@@ -86,7 +86,7 @@ unix {
         CONFIG(debug, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_debug/$$QT_ARCH/dist/
         CONFIG(release, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_release/$$QT_ARCH/dist/
         
-        isEmpty($$(ANDROID_SSL)) {
+        !isEmpty($$(ANDROID_SSL)) {
             INCLUDEPATH += $$(ANDROID_SSL)/include
             LIBS += -L$$(ANDROID_SSL)/$$QT_ARCH/ -lssl -lcrypto
         }
