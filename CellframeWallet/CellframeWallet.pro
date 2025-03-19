@@ -9,11 +9,11 @@ TARGET = $${BRAND}
 
 DEFINES += CPPHTTPLIB_OPENSSL_SUPPORT
 
-OPENSSL_LINKED = $$[OPENSSL_LINKED]
 linux {
-    !isEmpty($$(OPENSSL_LINKED)) {
-            INCLUDEPATH += $$(OPENSSL_LINKED)/include
-            LIBS += -L$$(OPENSSL_LINKED) -lssl -lcrypto
+
+    exists($$(OPENSSL_LINKED)) {
+        INCLUDEPATH += $$(OPENSSL_LINKED)/include
+        LIBS += -L$$(OPENSSL_LINKED) -lssl -lcrypto  
     }
 }
 
