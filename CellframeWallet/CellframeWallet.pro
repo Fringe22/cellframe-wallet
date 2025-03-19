@@ -1,4 +1,4 @@
-QT += qml quick widgets svg network
+QT += qml quick widgets svg network androidextras
 
 include (../config.pri)
 TARGET = $${BRAND}
@@ -10,6 +10,11 @@ linux {
     !isEmpty($$(OPENSSL_LINKED)) {
         LIBS += -lssl -lcrypto
     }
+}
+
+android {
+    INCLUDEPATH += /home/denis/Android/Sdk/android_openssl/ssl_3/arm64-v8a/include
+    LIBS += -L/home/denis/Android/Sdk/android_openssl/ssl_3/arm64-v8a -lssl -lcrypto
 }
 
 INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/

@@ -9,6 +9,7 @@
 #include <QtAndroid>
 #include <QAndroidJniObject>
 #include <QAndroidIntent>
+#include "android/log.h"
 #endif
 
 #include "DapLogHandler.h"

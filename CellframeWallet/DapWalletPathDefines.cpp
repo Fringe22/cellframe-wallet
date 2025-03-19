@@ -1,6 +1,13 @@
 #include "DapWalletPathDefines.h"
 #include <QDir>
 
+#ifdef ANDROID
+#include <QtAndroid>
+#include <QAndroidJniEnvironment>
+#include <QAndroidJniObject>
+#include <QAndroidIntent>
+#endif
+
 namespace Dap
 {
 
