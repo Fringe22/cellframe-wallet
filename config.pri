@@ -85,14 +85,16 @@ unix {
 
         CONFIG(debug, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_debug/$$QT_ARCH/dist/
         CONFIG(release, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_release/$$QT_ARCH/dist/
-        
+        A = $$(ANDROID_SSL)
+        B = $$[ANDROID_SSL]
+        message($$A $$B)
         !isEmpty($$(ANDROID_SSL)) {
             message("Android SSL path: " $$(ANDROID_SSL))
             message("Architecture: " $$QT_ARCH)
             INCLUDEPATH += $$(ANDROID_SSL)/include
             LIBS += -L$$(ANDROID_SSL)/$$QT_ARCH/ -lssl -lcrypto
         } else {
-            message("ANDROID_SSL environment variable is not set")
+            message("ANDROID_SSL environment variable is not set" $$(ANDROID_SSL))
         }
       
     }
