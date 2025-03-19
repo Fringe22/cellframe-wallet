@@ -88,6 +88,14 @@ unix {
         A = $$(ANDROID_SSL)
         B = $$[ANDROID_SSL]
         message($$A $$B)
+
+       
+        exists($$(ANDROID_SSL)) {
+            message("Android SSL environment variable is set:"  $$(ANDROID_SSL))
+        } else {
+            error("ANDROID_SSL environment variable not set!")
+        }
+    
         !isEmpty($$(ANDROID_SSL)) {
             message("Android SSL path: " $$(ANDROID_SSL))
             message("Architecture: " $$QT_ARCH)
