@@ -82,7 +82,7 @@ any:android:
     extends: .build
     image: demlabs/android/any:qt5
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
-    environment:
+    variables:
       ANDROID_SSL: /opt/android/android_openssl/ssl_3/
     script:
       - ./prod_build/build.sh --target android release
