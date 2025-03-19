@@ -1,4 +1,8 @@
-QT += qml quick widgets svg network androidextras
+QT += qml quick widgets svg network
+
+android {
+    QT += androidextras
+}
 
 include (../config.pri)
 TARGET = $${BRAND}
@@ -7,14 +11,10 @@ DEFINES += CPPHTTPLIB_OPENSSL_SUPPORT
 
 OPENSSL_LINKED = $$[OPENSSL_LINKED]
 linux {
-    !isEmpty($$(OPENSSL_LINKED)) {
-        LIBS += -lssl -lcrypto
+    isEmpty($$(OPENSSL_LINKED)) {
+            INCLUDEPATH += $$(OPENSSL_LINKED)/include
+            LIBS += -L$$(OPENSSL_LINKED) -lssl -lcrypto
     }
-}
-
-android {
-    INCLUDEPATH += /home/denis/Android/Sdk/android_openssl/ssl_3/arm64-v8a/include
-    LIBS += -L/home/denis/Android/Sdk/android_openssl/ssl_3/arm64-v8a -lssl -lcrypto
 }
 
 INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
@@ -23,6 +23,9 @@ include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
 include (Models/Models.pri)
 include (DataManager/DataManager.pri)
 include($$PWD/Modules/Modules.pri)
+
+
+include (../dap-ui-sdk/fs/libdap-fs.pri)
 
 include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
 include (../dap-ui-sdk/core/libdap-qt-helpers.pri)

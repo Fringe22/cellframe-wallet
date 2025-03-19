@@ -131,5 +131,5 @@ cd ${BUILD_DIR}/build
 export INSTALL_ROOT=${BUILD_DIR}/dist
 echo "$MHERE"
 "${QMAKE[@]}" $MHERE/../*.pro  ${BUILD_OPTIONS[@]}
-"${MAKE[@]}" -j4
+"${MAKE[@]}" -j$NPROC
 "${MAKE[@]}" install
