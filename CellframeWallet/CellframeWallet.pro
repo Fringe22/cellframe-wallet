@@ -25,6 +25,13 @@ linux {
     }
 }
 
+include (../dap-ui-sdk/fs/libdap-fs.pri)
+include (../cellframe-ui-sdk/cellframenode/libdap-qt-cellframe-node.pri)
+include (../dap-ui-sdk/core/libdap-qt-helpers.pri)
+include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
+include (../cellframe-ui-sdk/chain/wallet/libdap-qt-chain-wallet.pri)
+include (../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.pri)
+
 INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
 
 INCLUDEPATH +=  $$SDK_INSTALL_PATH/include/dap/core/ \
@@ -91,12 +98,7 @@ LIBS += $$SDK_INSTALL_PATH/lib/modules/net/libdap_chain_net.a \
     $$SDK_INSTALL_PATH/lib/libdap_json-c.a
 
 
-include (../dap-ui-sdk/fs/libdap-fs.pri)
-include (../cellframe-ui-sdk/cellframenode/libdap-qt-cellframe-node.pri)
-include (../dap-ui-sdk/core/libdap-qt-helpers.pri)
-include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
-include (../cellframe-ui-sdk/chain/wallet/libdap-qt-chain-wallet.pri)
-include (../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.pri)
+
 include (../cellframe-ui-sdk/web3_api/web3_api.pri)
 include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
 include (Models/Models.pri)
