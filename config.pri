@@ -91,20 +91,11 @@ unix {
 
        
         exists($$(ANDROID_SSL)) {
-            message("Android SSL environment variable is set:"  $$(ANDROID_SSL))
-        } else {
-            error("ANDROID_SSL environment variable not set!")
-        }
-    
-        !isEmpty($$(ANDROID_SSL)) {
-            message("Android SSL path: " $$(ANDROID_SSL))
-            message("Architecture: " $$QT_ARCH)
             INCLUDEPATH += $$(ANDROID_SSL)/include
             LIBS += -L$$(ANDROID_SSL)/$$QT_ARCH/ -lssl -lcrypto
         } else {
-            message("ANDROID_SSL environment variable is not set" $$(ANDROID_SSL))
+            error("ANDROID_SSL environment variable not set!")
         }
-      
     }
 }
 
