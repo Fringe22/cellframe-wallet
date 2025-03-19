@@ -2,6 +2,14 @@ QT += qml quick widgets svg network
 
 android {
     QT += androidextras
+    DISTFILES += \
+    $$PWD/../os/android/AndroidManifest.xml
+
+    gui_data_static.path = /
+    gui_data_static.files = $$PWD/../os/android/*
+
+    INSTALLS += gui_data_static
+
 }
 
 include (../config.pri)
