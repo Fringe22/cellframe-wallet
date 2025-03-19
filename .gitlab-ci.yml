@@ -82,8 +82,9 @@ any:android:
     extends: .build
     image: demlabs/android/any:qt5
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    environment:
+      ANDROID_SSL: /opt/android/android_openssl/ssl_3/
     script:
-      - export ANDROID_SSL=/opt/android/android_openssl/ssl_3/
       - ./prod_build/build.sh --target android release
       - ./prod_build/pack.sh --target android release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.apk    
