@@ -475,7 +475,8 @@ void DapModuleMasterNode::saveMasterNodeBase()
 void DapModuleMasterNode::loadMasterNodeBase()
 {
     QMap<QString, QVariantMap> nodes;
-    auto* settings = ConfigDataManger().getSettings();
+    auto configManager = ConfigDataManger();
+    auto* settings = configManager.getSettings();
     settings->beginGroup("masterNodes");
 
     QStringList groups = settings->childGroups();
