@@ -7,7 +7,7 @@
 DapModuleConsole::DapModuleConsole(DapModulesController *parent)
     : DapAbstractModule(parent)
 {
-    m_currentMode = (ConsoleMode)QSettings().value("ConsoleMode", 0).toInt();
+    m_currentMode = (ConsoleMode)ConfigDataManger().getSettings()->value("ConsoleMode", 0).toInt();
     connect(s_serviceCtrl, &DapServiceController::cmdRunned, this, &DapModuleConsole::getAnswer);
 
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelConsoleCommand", model);
@@ -52,7 +52,7 @@ int DapModuleConsole::Mode()
 void DapModuleConsole::setMode(int mode)
 {
     m_currentMode = (ConsoleMode)mode;
-    QSettings().setValue("ConsoleMode", mode);
+    ConfigDataManger().getSettings()->setValue("ConsoleMode", mode);
 
     emit ModeChanged();
 }

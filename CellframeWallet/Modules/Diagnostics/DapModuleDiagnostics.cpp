@@ -3,8 +3,8 @@
 DapModuleDiagnostics::DapModuleDiagnostics(DapModulesController *parent)
     : DapAbstractModule(parent)
 {
-    s_flagSendData        = m_settings.value("SendData").toBool();
-    s_node_list_selected  = m_settings.value("s_node_list_selected").toJsonDocument();
+    s_flagSendData        = ConfigDataManger().getSettings()->value("SendData").toBool();
+    s_node_list_selected  = ConfigDataManger().getSettings()->value("s_node_list_selected").toJsonDocument();
 
     s_node_list_timer = new QTimer();
     connect(s_node_list_timer, &QTimer::timeout,
@@ -127,7 +127,7 @@ void DapModuleDiagnostics::updateNode(const QJsonArray& array)
 {
     s_node_list_selected.setArray(array);
 
-    m_settings.setValue("s_node_list_selected", s_node_list_selected);
+    ConfigDataManger().getSettings()->setValue("s_node_list_selected", s_node_list_selected);
     m_diagnostic->set_node_list(s_node_list_selected);
 
     emit nodeListSelectedChanged();
@@ -222,7 +222,7 @@ void DapModuleDiagnostics::setflagSendData (const bool &flagSendData)
 
     s_flagSendData = flagSendData;
 
-    m_settings.setValue("SendData", s_flagSendData);
+    ConfigDataManger().getSettings()->setValue("SendData", s_flagSendData);
     m_diagnostic->changeDataSending(s_flagSendData);
     emit flagSendDataChanged();
 }

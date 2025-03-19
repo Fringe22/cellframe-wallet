@@ -1,4 +1,5 @@
 #include "DapApplication.h"
+#include "ConfigData/ConfigDataManger.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
@@ -101,14 +102,14 @@ void DapApplication::startService()
 #endif
 }
 
-void DapApplication::requestToService(QVariant sName, QVariantList sArgs)
+void DapApplication::requestToService(const QVariant& sName, const QVariantList& sArgs)
 {
     m_serviceController->requestToService(sName.toString(), sArgs);
 }
 
-void DapApplication::setRPCAddress(QString address)
+void DapApplication::setRPCAddress(const QString& address)
 {
-    QSettings().setValue("rpc_address", address);
+    ConfigDataManger().getSettings()->setValue("rpc_address", address);
     DapNodeMode::setRPCAddress(address.toStdString());
 
     if(m_modulesController) m_modulesController->updateModulesData();
@@ -116,7 +117,7 @@ void DapApplication::setRPCAddress(QString address)
 
 void DapApplication::resetRPCAddress()
 {
-    QSettings().setValue("rpc_address", "rpc.cellframe.net");
+    ConfigDataManger().getSettings()->setValue("rpc_address", "rpc.cellframe.net");
     DapNodeMode::resetRPCAddress();
 
     if(m_modulesController) m_modulesController->updateModulesData();
@@ -124,14 +125,14 @@ void DapApplication::resetRPCAddress()
 
 void DapApplication::setNodeMode(int mode)
 {
-    QSettings().setValue("node_mode", mode);
+    ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
 }
 
 void DapApplication::setDontShowNodeModeFlag(bool isDontShow)
 {
     m_dontShowNodeModeFlag = isDontShow;
-    QSettings().setValue("dontShowNodeModeFlag", m_dontShowNodeModeFlag);
+    ConfigDataManger().getSettings()->setValue("dontShowNodeModeFlag", m_dontShowNodeModeFlag);
 }
 
 void DapApplication::setGuiApp(DapGuiApplication *guiApp)
@@ -144,9 +145,9 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     initMigrateWallets();
     dateWorker = new DateWorker(this);
 
-    m_dontShowNodeModeFlag = QSettings().value("dontShowNodeModeFlag", false).toBool();
-    setNodeMode(QSettings().value("node_mode", DapNodeMode::REMOTE).toInt());
-    setRPCAddress(QSettings().value("rpc_address", "rpc.cellframe.net").toString());
+    m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
+    setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::REMOTE).toInt());
+    setRPCAddress(ConfigDataManger().getSettings()->value("rpc_address", "rpc.cellframe.net").toString());
 
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());

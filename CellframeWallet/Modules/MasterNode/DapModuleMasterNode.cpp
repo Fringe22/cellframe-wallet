@@ -321,14 +321,14 @@ void DapModuleMasterNode::saveStageList()
         stageList.append(static_cast<int>(stage.first));
         indexList.append(static_cast<int>(stage.second));
     }
-    m_modulesCtrl->getSettings()->setValue("startStageNode", QVariant::fromValue(stageList));
-    m_modulesCtrl->getSettings()->setValue("startIndexNode", QVariant::fromValue(indexList));
+    ConfigDataManger().getSettings()->setValue("startStageNode", QVariant::fromValue(stageList));
+    ConfigDataManger().getSettings()->setValue("startIndexNode", QVariant::fromValue(indexList));
 
-    qDebug() << "[DapModuleMasterNode] save start stages" <<m_modulesCtrl->getSettings()->allKeys();
-    qDebug() << "[DapModuleMasterNode] save start stages" <<m_modulesCtrl->getSettings()->value("startStageNode").value<QList<int>>();
+    qDebug() << "[DapModuleMasterNode] save start stages" <<ConfigDataManger().getSettings()->allKeys();
+    qDebug() << "[DapModuleMasterNode] save start stages" <<ConfigDataManger().getSettings()->value("startStageNode").value<QList<int>>();
 
-    m_modulesCtrl->getSettings()->setValue("errorStageMasterNode", QVariant::fromValue(m_errorStage));
-    m_modulesCtrl->getSettings()->setValue("errorMessageMasterNode", QVariant::fromValue(m_errorCode));
+    ConfigDataManger().getSettings()->setValue("errorStageMasterNode", QVariant::fromValue(m_errorStage));
+    ConfigDataManger().getSettings()->setValue("errorMessageMasterNode", QVariant::fromValue(m_errorCode));
 }
 
 void DapModuleMasterNode::saveFullStagesList()
@@ -340,20 +340,20 @@ void DapModuleMasterNode::saveFullStagesList()
         stageList.append(static_cast<int>(stage.first));
         indexList.append(static_cast<int>(stage.second));
     }
-    m_modulesCtrl->getSettings()->setValue("currentFullStagesStageNode", QVariant::fromValue(stageList));
-    m_modulesCtrl->getSettings()->setValue("currentFullStagesIndexNode", QVariant::fromValue(indexList));
+    ConfigDataManger().getSettings()->setValue("currentFullStagesStageNode", QVariant::fromValue(stageList));
+    ConfigDataManger().getSettings()->setValue("currentFullStagesIndexNode", QVariant::fromValue(indexList));
 
-    qDebug() << "[DapModuleMasterNode] save fullStages" << m_modulesCtrl->getSettings()->allKeys();
-    qDebug() << "[DapModuleMasterNode] save fullStages" << m_modulesCtrl->getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
+    qDebug() << "[DapModuleMasterNode] save fullStages" << ConfigDataManger().getSettings()->allKeys();
+    qDebug() << "[DapModuleMasterNode] save fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
 }
 
 void DapModuleMasterNode::loadFullStagesList()
 {
     QList<QPair<LaunchStage, int>> resultList;
-    qDebug() << "[DapModuleMasterNode] load fullStages" << m_modulesCtrl->getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
-    qDebug() << "[DapModuleMasterNode] load fullStages" << m_modulesCtrl->getSettings()->value("currentFullStagesIndexNode").value<QList<int>>();
-    QVariantList stageList = m_modulesCtrl->getSettings()->value("currentFullStagesStageNode").toList();
-    QVariantList indexList = m_modulesCtrl->getSettings()->value("currentFullStagesIndexNode").toList();
+    qDebug() << "[DapModuleMasterNode] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
+    qDebug() << "[DapModuleMasterNode] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").value<QList<int>>();
+    QVariantList stageList = ConfigDataManger().getSettings()->value("currentFullStagesStageNode").toList();
+    QVariantList indexList = ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").toList();
     if(stageList.size() != indexList.size())
     {
         return;
@@ -368,8 +368,8 @@ void DapModuleMasterNode::loadFullStagesList()
 
 void DapModuleMasterNode::clearFullStagesList()
 {
-    m_modulesCtrl->getSettings()->remove("currentFullStagesStageNode");
-    m_modulesCtrl->getSettings()->remove("currentFullStagesIndexNode");
+    ConfigDataManger().getSettings()->remove("currentFullStagesStageNode");
+    ConfigDataManger().getSettings()->remove("currentFullStagesIndexNode");
 }
 
 void DapModuleMasterNode::stageComplated()
@@ -407,12 +407,12 @@ void DapModuleMasterNode::stageComplated()
 
 void DapModuleMasterNode::loadStageList()
 {
-    m_errorStage = m_modulesCtrl->getSettings()->value("errorStageMasterNode").value<int>();
-    m_errorCode = m_modulesCtrl->getSettings()->value("errorMessageMasterNode").value<int>();
+    m_errorStage = ConfigDataManger().getSettings()->value("errorStageMasterNode").value<int>();
+    m_errorCode = ConfigDataManger().getSettings()->value("errorMessageMasterNode").value<int>();
 
     QList<QPair<LaunchStage, int>> resultList;
-    QVariantList stageList = m_modulesCtrl->getSettings()->value("startStageNode").toList();//value<QList<int>>();
-    QVariantList indexList = m_modulesCtrl->getSettings()->value("startIndexNode").toList();// value<QList<int>>();
+    QVariantList stageList = ConfigDataManger().getSettings()->value("startStageNode").toList();//value<QList<int>>();
+    QVariantList indexList = ConfigDataManger().getSettings()->value("startIndexNode").toList();// value<QList<int>>();
     if(stageList.size() != indexList.size())
     {
         return;
@@ -433,29 +433,29 @@ void DapModuleMasterNode::loadStageList()
 
 void DapModuleMasterNode::clearStageList()
 {
-    m_modulesCtrl->getSettings()->remove("startStageNode");
-    m_modulesCtrl->getSettings()->remove("startIndexNode");
-    m_modulesCtrl->getSettings()->remove("errorStageMasterNode");
+    ConfigDataManger().getSettings()->remove("startStageNode");
+    ConfigDataManger().getSettings()->remove("startIndexNode");
+    ConfigDataManger().getSettings()->remove("errorStageMasterNode");
 }
 
 void DapModuleMasterNode::saveCurrentRegistration()
 {
-    m_modulesCtrl->getSettings()->setValue("currentStartMaster", QVariant::fromValue(m_currentStartMaster));
+    ConfigDataManger().getSettings()->setValue("currentStartMaster", QVariant::fromValue(m_currentStartMaster));
 }
 
 void DapModuleMasterNode::loadCurrentRegistration()
 {
-    m_currentStartMaster = m_modulesCtrl->getSettings()->value("currentStartMaster").toMap();
+    m_currentStartMaster = ConfigDataManger().getSettings()->value("currentStartMaster").toMap();
 }
 
 void DapModuleMasterNode::clearCurrentRegistration()
 {
-    m_modulesCtrl->getSettings()->remove("currentStartMaster");
+    ConfigDataManger().getSettings()->remove("currentStartMaster");
 }
 
 void DapModuleMasterNode::saveMasterNodeBase()
 {
-    auto* settings = m_modulesCtrl->getSettings();
+    auto* settings = ConfigDataManger().getSettings();
     settings->beginGroup("masterNodes");
 
     for (auto it = m_masterNodes.constBegin(); it != m_masterNodes.constEnd(); ++it) {
@@ -475,7 +475,7 @@ void DapModuleMasterNode::saveMasterNodeBase()
 void DapModuleMasterNode::loadMasterNodeBase()
 {
     QMap<QString, QVariantMap> nodes;
-    auto* settings = m_modulesCtrl->getSettings();
+    auto* settings = ConfigDataManger().getSettings();
     settings->beginGroup("masterNodes");
 
     QStringList groups = settings->childGroups();
@@ -503,7 +503,7 @@ void DapModuleMasterNode::loadMasterNodeBase()
 
 void DapModuleMasterNode::clearMasterNodeBase()
 {
-    m_modulesCtrl->getSettings()->remove("masterNodes");
+    ConfigDataManger().getSettings()->remove("masterNodes");
 }
 
 void DapModuleMasterNode::createCertificate()

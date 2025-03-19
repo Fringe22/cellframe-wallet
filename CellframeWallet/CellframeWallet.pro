@@ -129,6 +129,7 @@ else: !win32 {
 
 HEADERS += $$PWD/DapServiceController.h \
     Autocomplete/CommandHelperController.h \
+    ConfigData/ConfigDataManger.h \
     DapApplication.h \
     DapGuiApplication.h \
     DapWalletPathDefines.h \
@@ -149,6 +150,7 @@ HEADERS += $$PWD/DapServiceController.h \
 SOURCES += $$PWD/main.cpp \
     $$PWD/DapServiceController.cpp \
     Autocomplete/CommandHelperController.cpp \
+    ConfigData/ConfigDataManger.cpp \
     DapApplication.cpp \
     DapGuiApplication.cpp \
     DapWalletPathDefines.cpp \

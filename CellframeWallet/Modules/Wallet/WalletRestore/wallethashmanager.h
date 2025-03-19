@@ -7,7 +7,6 @@
 #include <QByteArray>
 #include <QQmlContext>
 #include <QClipboard>
-#include <QSettings>
 
 #include "randomwords.h"
 #include "randomfile.h"

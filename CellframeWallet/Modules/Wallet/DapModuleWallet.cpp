@@ -1,5 +1,6 @@
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
+#include "ConfigData/ConfigDataManger.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -132,7 +133,7 @@ void DapModuleWallet::updateWalletInfo()
 
 QString DapModuleWallet::getSavedWallet()
 {
-    QString walletName = m_modulesCtrl->getSettings()->value("walletName", "").toString();
+    QString walletName = ConfigDataManger().getSettings()->value("walletName", "").toString();
     return walletName;
 }
 
@@ -209,7 +210,7 @@ void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
         return;
     }
     setCurrentWallet(newWallet);
-    m_modulesCtrl->getSettings()->setValue("walletName", getCurrentWallet().second);
+    ConfigDataManger().getSettings()->setValue("walletName", getCurrentWallet().second);
     if(!getCurrentWallet().second.isEmpty())
     {
         auto& walletsInfo = getWalletsInfo();

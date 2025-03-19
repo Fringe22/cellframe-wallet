@@ -12,10 +12,10 @@
 #include "DapAbstractModule.h"
 #include "../DapServiceController.h"
 #include "Models/DapStringListModel.h"
-#include "qsettings.h"
 #include "../ConfigWorker/configworker.h"
 
 #include "../NotifyController/DapNotifyController.h"
+#include "ConfigData/ConfigDataManger.h"
 
 class DapDataManagerController;
 
@@ -30,7 +30,6 @@ public:
     void setConfigWorker(ConfigWorker* worker) {m_configWorker = worker;}
     ConfigWorker* getConfigWorker() {return m_configWorker;}
 
-    QSettings* getSettings() {return s_settings;}
     void setWalletList(const QStringList& walletList);
 
     void initModules();
@@ -69,10 +68,6 @@ public slots:
     void setNodeLoadProgress(int progress);
     void setIsNodeWorking(bool);
 
-    void slotRcvNotifyWalletList(QJsonDocument doc);
-    void slotRcvNotifyWalletInfo(QJsonDocument doc);
-    void slotRcvNotifyWalletsInfo(QJsonDocument doc);
-
 signals:
     void initDone();
     void sigUpdateData();
@@ -102,9 +97,7 @@ private:
     StringWorker * m_stringWorker;
     MathWorker * m_mathWorker;
 
-    QSettings *s_settings;
-
-
+    ConfigDataManger* m_configData;
 
     QMap<QString, QMap<int, int>> m_networksLoadProgress;
     QJsonArray nodeLoadProgressJson;

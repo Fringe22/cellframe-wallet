@@ -1,5 +1,5 @@
 #include "DapModuleSettings.h"
-
+#include "ConfigData/ConfigDataManger.h"
 #include <QQmlApplicationEngine>
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
@@ -38,7 +38,7 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         setStatusInit(true);
     });
 
-    m_isNodeAutoRun = m_modulesCtrl->getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
+    m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
 }
 
 DapModuleSettings::~DapModuleSettings()
@@ -354,7 +354,7 @@ void DapModuleSettings::setNodeAutorun(bool isEnable)
     if(m_isNodeAutoRun != isEnable)
     {
         m_isNodeAutoRun = isEnable;
-        m_modulesCtrl->getSettings()->setValue(SETTINGS_NODE_ENABLE_KEY, m_isNodeAutoRun);
+        ConfigDataManger().getSettings()->setValue(SETTINGS_NODE_ENABLE_KEY, m_isNodeAutoRun);
         emit isNodeAutorunChanged();
     }
 }
