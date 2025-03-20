@@ -126,11 +126,10 @@ public:
     DapNotifyController* getNotifyController() const {return m_dapNotifyController; }
 
     void updateModulesData() {emit sigUpdateData();}
-signals:
-    void webConnectRespond(bool accept, int index);
-    void rcvWebConenctRequest(QString site, int index);
 
-    void onServiceStarted();
+    void setNodeParam(const QString& nodeMode, const QString& url = "");
+    const QString& getNodeMode() const { return m_nodeMode; }
+    const QString& getNodeUrl() const { return m_nodeUrl; }
 private slots:
     void registerCommand();
 
@@ -141,6 +140,7 @@ private:
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
 
     void initAdditionalParamrtrsService();
+    void configureManagers();
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManagerController* m_managerController = nullptr;
@@ -148,9 +148,16 @@ private:
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
-
+    QString m_nodeMode = "";
+    QString m_nodeUrl = "";
 signals:
+    void webConnectRespond(bool accept, int index);
+    void rcvWebConenctRequest(QString site, int index);
+
+    void onServiceStarted();
+
     void sigUpdateData();
+    void nodeParamChanged();
 
 ///------RCV HANDLERS SIGNALS------///
     /*Wallet*/

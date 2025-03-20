@@ -40,7 +40,8 @@ void DapServiceController::run()
 
     initAdditionalParamrtrsService();
     m_dapNotifyController = new DapNotifyController();
-    m_managerController =  new DapDataManagerController(this);
+    m_managerController =  new DapDataManagerController();
+    configureManagers();
     m_dapNotifyController->init();
 
     m_web3Controll = new DapWebControllerForService(this);
@@ -313,5 +314,24 @@ void DapServiceController::initAdditionalParamrtrsService()
         connect(controller, &DapTransactionQueueController::newTransactionAdded, command, &DapGetWalletHistoryCommand::transactionFromQueudAdded);
         connect(command, &DapGetWalletHistoryCommand::queuedUpdated,  this, &DapServiceController::queueUpdated);
         connect(command, &DapGetWalletHistoryCommand::transactionMoved,  controller, &DapTransactionQueueController::updateInfoTransaction);
+    }
+}
+
+void DapServiceController::configureManagers()
+{
+    if(m_managerController)
+    {
+            m_managerController->configureManagers(m_nodeMode, this);
+    }
+}
+
+void DapServiceController::setNodeParam(const QString& nodeMode, const QString& url)
+{
+    if(nodeMode != m_nodeMode || url != m_nodeUrl)
+    {
+        m_nodeMode = nodeMode;
+        m_nodeUrl = url;
+        configureManagers();
+        emit nodeParamChanged();
     }
 }

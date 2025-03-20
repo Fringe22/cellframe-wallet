@@ -49,12 +49,13 @@ public:
     void setCountRestart(int count) { m_countRestart = count; }
 private:
     void initMigrateWallets();
-private:
+
     void setContextProperties();
     void registerQmlTypes();
 
     void createPaths();
-
+    void setNodeParam();
+private:
     bool m_dontShowNodeModeFlag{false};
 
     DapModulesController     *m_modulesController    = nullptr;
@@ -63,7 +64,6 @@ private:
     QQmlApplicationEngine    *m_engine               = nullptr;
     DapServiceController     *m_serviceController    = nullptr;
     CellframeNodeQmlWrapper  *m_nodeWrapper          = nullptr;
-    // DapNotifyController      *s_dapNotifyController  = nullptr;
     DateWorker               *dateWorker             = nullptr;
 
     DapGuiApplication *m_guiApp = nullptr;
