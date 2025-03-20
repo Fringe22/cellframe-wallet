@@ -31,6 +31,20 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
                 updateWalletInfo();
             });
 
+    connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
+    {
+        QString currentNet = getSavedNetwork();
+        if(currentNet.isEmpty())
+        {
+            QStringList netList = getNetworkList();
+            currentNet = netList.first();
+        }
+
+        setCurrentNetworkName(currentNet);
+    });
+
+
+
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletHashManager", m_walletHashManager);
 }
@@ -111,7 +125,7 @@ void DapModuleWallet::walletInfoChangedSlot(const QString& walletName, const QSt
     if(walletsInfo.contains(getCurrentWallet().second))
     {
         m_infoWallet->updateModel(walletsInfo[getCurrentWallet().second].walletInfo);
-        emit walletsModelChanged();
+        emit walletsModelChanged(walletName);
     }
 }
 
@@ -135,6 +149,12 @@ QString DapModuleWallet::getSavedWallet()
 {
     QString walletName = ConfigDataManger().getSettings()->value("walletName", "").toString();
     return walletName;
+}
+
+QString DapModuleWallet::getSavedNetwork()
+{
+    QString networkName = ConfigDataManger().getSettings()->value("networkName", "").toString();
+    return networkName;
 }
 
 void DapModuleWallet::setCurrentWallet(int index)
@@ -509,9 +529,45 @@ QString DapModuleWallet::getAddressWallet(const QString &network, const QString&
     return info.walletInfo[network].address;
 }
 
+QString DapModuleWallet::getCurrentAddressWallet() const
+{
+    auto& walletsInfo = getWalletsInfo();
+    QString name = getCurrentWallet().second;
+    if(!walletsInfo.contains(name))
+    {
+        return QString();
+    }
+    const auto& info = walletsInfo[name];
+    QString network = getCurrentNetworkName();
+    if(!info.walletInfo.contains(network))
+    {
+        return QString();
+    }
+    return info.walletInfo[network].address;
+}
+
 QString DapModuleWallet::getCurrentWalletName() const
 {
     return getCurrentWallet().second;
+}
+
+QString DapModuleWallet::getWalletStatus(const QString &walletName) const
+{
+    auto& walletsInfo = getWalletsInfo();
+
+    if(!walletsInfo.contains(walletName))
+    {
+        return QString();
+    }
+
+    return walletsInfo.value(walletName).status;
+}
+
+void DapModuleWallet::setCurrentNetworkName(const QString &name)
+{
+    m_currentNetworkName = name;
+    ConfigDataManger().getSettings()->setValue("networkName", name);
+    emit currentNetworkChanged();
 }
 
 int DapModuleWallet::getCurrentIndex() const
@@ -558,4 +614,9 @@ void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
 
     QString result = byteArrayData.constData();
     emit passwordCreated(result);
+}
+
+const QStringList &DapModuleWallet::getNetworkList() const
+{
+    return m_modulesCtrl->getManagerController()->getNetworkList();
 }

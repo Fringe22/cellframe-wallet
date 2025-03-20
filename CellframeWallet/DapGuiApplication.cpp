@@ -28,6 +28,8 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     this->setApplicationName(DAP_BRAND);
     this->setWindowIcon(QIcon(":/Resources/icon.ico"));
 
+    m_url.setUrl(getSkinUrl());
+
     QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
     qDebug() << "DapApplication" << "currentLanguageName" << lang;
     translator->setLanguage(lang);
@@ -47,8 +49,6 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     context->setContextProperty("DEFAULT_HEIGHT", QVariant::fromValue(m_defaultHeight));
     context->setContextProperty("USING_NOTIFY", QVariant::fromValue(USING_NOTIFY));
     context->setContextProperty("CURRENT_OS", QVariant::fromValue(CURRENT_OS));
-
-    m_url.setUrl(getSkinUrl());
 
     QObject::connect(qmlEngine(), &QQmlApplicationEngine::objectCreated,
         this, [this](QObject *obj, const QUrl &objUrl) {
@@ -74,23 +74,27 @@ void DapGuiApplication::loadUrl()
 
 QString DapGuiApplication::getSkinUrl()
 {
-    auto projectSkin = ConfigDataManger().getSettings()->value("project_skin", "").toString();
-    if (projectSkin.isEmpty()) {
-        ConfigDataManger().getSettings()->setValue("project_skin", "dashboard");
+#ifdef Q_OS_ANDROID
+    return "qrc:/verticalMode/mainAndroid.qml";
+#endif
+
+    auto projectMode = ConfigDataManger().getSettings()->value("gui_mode", "").toString();
+    if (projectMode.isEmpty()) {
+        ConfigDataManger().getSettings()->setValue("gui_mode", "horizontal");
     }
 
-    bool walletSkin = projectSkin == "wallet";
-    walletSkin = false; // TODO: BLOCKED WALLET SKIN
+    bool isVertical = projectMode == "vertical";
+    isVertical = true; // TODO: for debug
 
-    if (walletSkin) {
+    if (isVertical) {
         qputenv("QT_IM_MODULE", QByteArray("qtvirtualkeyboard"));
         m_minWidth = 375;
         m_minHeight = 812;
         m_defaultWidth = 375;
         m_defaultHeight = 812;
 
-        return "qrc:/walletSkin/main.qml";
+        return "qrc:/verticalMode/main.qml";
     }
 
-    return "qrc:/main.qml";
+    return "qrc:/horizontalMode/main.qml";
 }

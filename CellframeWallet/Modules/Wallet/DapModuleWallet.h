@@ -39,6 +39,7 @@ public:
     explicit DapModuleWallet(DapModulesController *parent);
     ~DapModuleWallet();
 
+    Q_PROPERTY(QString currentNetworkName       READ getCurrentNetworkName  WRITE setCurrentNetworkName     NOTIFY currentNetworkChanged)
     Q_PROPERTY(int currentWalletIndex           READ getCurrentIndex        NOTIFY currentWalletChanged)
     Q_PROPERTY(QString currentWalletName        READ getCurrentWalletName   NOTIFY currentWalletChanged)
 
@@ -49,6 +50,9 @@ public:
     Q_INVOKABLE virtual void setCurrentWallet(const QString& walletName);
     Q_INVOKABLE int getCurrentIndex() const;
     Q_INVOKABLE QString getCurrentWalletName() const;
+    Q_INVOKABLE QString getWalletStatus(const QString &walletName) const;
+    Q_INVOKABLE QString getCurrentNetworkName() const { return m_currentNetworkName; }
+    Q_INVOKABLE void setCurrentNetworkName(const QString& name);
     Q_INVOKABLE QVariantMap getFee(QString net);
     Q_INVOKABLE QVariantMap getAvailableBalance(QVariantMap);
     Q_INVOKABLE QVariant calculatePrecentAmount(QVariantMap);
@@ -57,6 +61,7 @@ public:
     Q_INVOKABLE void setWalletTokenModel(const QString& network);
     Q_INVOKABLE QString getTokenBalance(const QString &network, const QString& tokenName, const QString& walletName = "") const;
     Q_INVOKABLE QString getAddressWallet(const QString &network, const QString& walletName = "") const;
+    Q_INVOKABLE QString getCurrentAddressWallet() const;
 
     Q_INVOKABLE void updateWalletList();
     Q_INVOKABLE void updateWalletInfo();
@@ -69,6 +74,7 @@ protected:
     virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();
     int getIndexWallet(const QString& walletName) const;
+    QString getSavedNetwork();
 
 signals:
     void sigWalletInfo(const QVariant& result);
@@ -78,10 +84,11 @@ signals:
     void sigWalletRemove(const QVariant& result);
     void sigHistory(const QVariant& result);
 
-    void walletsModelChanged();
+    void walletsModelChanged(QString walletName);
     void listWalletChanged();
     void listWalletFirstChenged();
     void currentWalletChanged();
+    void currentNetworkChanged();
 
     void tokenModelChanged();
 
@@ -106,6 +113,7 @@ private slots:
     void rcvDefatultTxReply(const QVariant &rcvData);
     void rcvPasswordCreated(const QVariant &rcvData);
 private:
+    const QStringList& getNetworkList() const;
     const QPair<int,QString>& getCurrentWallet() const;
     void setCurrentWallet(const QPair<int,QString>& wallet);
     DapWalletsManagerBase* getWalletManager() const;
@@ -124,6 +132,7 @@ private:
     WalletHashManager *m_walletHashManager;
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
+    QString m_currentNetworkName = "";
 
     const QMap<QString, QString> m_nativeTokens = {{"Backbone", QString("CELL")}
                                                   ,{"KelVPN",   QString("KEL")}

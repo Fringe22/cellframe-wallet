@@ -39,7 +39,6 @@ HEADERS += $$PWD/TxExplorer/DapModuleTxExplorer.h \
     $$PWD/Orders/DapModuleOrders.h \
     $$PWD/Tokens/DapModuleTokens.h \
     $$PWD/TxExplorer/DapModuleTxExplorerAddition.h \
-    $$PWD/Wallet/DapModuleWalletAddition.h \
     $$PWD/dApps/DapDappsNetworkManager.h \
     $$PWD/dApps/DapModuledApps.h \
     $$PWD/Wallet/WalletRestore/wallethashmanager.h \
@@ -85,7 +84,6 @@ HEADERS += $$PWD/TxExplorer/DapModuleTxExplorer.h \
     $$PWD/Tokens/DapModuleTokens.cpp \
     $$PWD/TxExplorer/DapModuleTxExplorerAddition.cpp \
     $$PWD/Wallet/BalanceFuncHelper.cpp \
-    $$PWD/Wallet/DapModuleWalletAddition.cpp \
     $$PWD/dApps/DapDappsNetworkManager.cpp \
     $$PWD/dApps/DapModuledApps.cpp \
     $$PWD/DapAbstractModule.cpp \

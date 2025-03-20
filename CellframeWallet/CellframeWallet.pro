@@ -110,14 +110,13 @@ mac {
   
 
 win32 {
-    RC_ICONS = $$PWD/Resources/icon_win32.ico
+    RC_ICONS = $$PWD/icon_win32.ico
 }
-
 mac {
-    ICON = Resources/CellframeWallet.icns
+    ICON = GUI/icon_macos.icns
 }
 else: !win32 {
-    ICON = qrc:/Resources/icon.ico
+    ICON = GUI/icon_linux
 }
 
 !android {
@@ -169,7 +168,9 @@ SOURCES += $$PWD/main.cpp \
 OTHER_FILES += libdap-qt-ui-qml \
                libdap-qt-ui-chain-wallet
 
-RESOURCES += $$PWD/qml.qrc
+RESOURCES += GUI/horizontalQrc.qrc \
+             GUI/verticalQrc.qrc
+
 RESOURCES += $$PWD/../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
 
 # Default rules for deployment.

@@ -4,7 +4,7 @@
 #include <QDebug>
 
 //***Modules***//
-#include "Wallet/DapModuleWalletAddition.h"
+#include "Wallet/DapModuleWallet.h"
 #include "Dex/DapModuleDexLightPanel.h"
 #include "TxExplorer/DapModuleTxExplorerAddition.h"
 #include "Certificates/DapModuleCertificates.h"
@@ -66,7 +66,7 @@ void DapModulesController::readyReceiveData()
 
 void DapModulesController::initModules()
 {
-    addModule("walletModule", m_skinWallet ? new DapModuleWalletAddition(this) : new DapModuleWallet(this));
+    addModule("walletModule", new DapModuleWallet(this));
     addModule("dexModule", new DapModuleDexLightPanel(this));
     addModule("txExplorerModule", m_skinWallet ? new DapModuleTxExplorerAddition(this) : new DapModuleTxExplorer(this));
     addModule("settingsModule", new DapModuleSettings(this));
