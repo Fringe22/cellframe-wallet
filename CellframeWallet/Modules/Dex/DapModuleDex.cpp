@@ -33,7 +33,7 @@ DapModuleDex::DapModuleDex(DapModulesController *parent)
 
     m_proxyModel->setIsHashCallback([this](const QString& hash) -> bool
     {
-        QString walletName = m_modulesCtrl->getManagerController()->getCurrentWallet().second;
+        QString walletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
         if(!m_txListsforWallet.contains(walletName))
         {
             return false;
@@ -666,7 +666,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
     {
         QString tokenSell = isSell ? m_currentPair.token1 : m_currentPair.token2;
         QString tokenBuy = !isSell ? m_currentPair.token1 : m_currentPair.token2;
-        QString walletName = m_modulesCtrl->getManagerController()->getCurrentWallet().second;
+        QString walletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
         QString amountOrder = checkValue(amount);
         QString feeOrder = checkValue(fee);
         if(feeOrder == "0.0")
@@ -764,7 +764,7 @@ QString DapModuleDex::tryExecuteOrder(const QString& hash, const QString& amount
         return result;
     };
 
-    QString walletName = m_modulesCtrl->getManagerController()->getCurrentWallet().second;
+    QString walletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
     QString amountOrder = checkValue(amount);
     QString feeOrder = checkValue(fee);
 
@@ -1020,12 +1020,12 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
         QVariantMap request = {
                              {Dap::KeysParam::NETWORK_NAME, network}
                             ,{Dap::KeysParam::TX_HASH, hash}
-                            ,{Dap::KeysParam::WALLET_NAME, m_modulesCtrl->getManagerController()->getCurrentWallet().second}
+                            ,{Dap::KeysParam::WALLET_NAME, s_serviceCtrl->getManagerController()->getCurrentWallet().second}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::TOKEN_NAME, tokenName}
                             ,{Dap::KeysParam::AMOUNT, amount}
                             };
-    m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderRemove", request);
+    s_serviceCtrl->requestToService("DapXchangeOrderRemove", request);
 }
 
 void DapModuleDex::currentRateFirstTimeSlot()
@@ -1074,17 +1074,17 @@ const QPair<int,QString>& DapModuleDex::getCurrentWallet() const
 
 DapWalletsManagerBase* DapModuleDex::getWalletManager() const
 {
-    Q_ASSERT_X(m_modulesCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
-    return m_modulesCtrl->getManagerController()->getWalletManager();
+    Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
+    return s_serviceCtrl->getManagerController()->getWalletManager();
 }
 
 QStringList DapModuleDex::getListNetwork() const
 {
-    Q_ASSERT_X(m_modulesCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    return m_modulesCtrl->getManagerController()->getNetworkList();
+    Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
+    return s_serviceCtrl->getManagerController()->getNetworkList();
 }
 
 QString DapModuleDex::getBalance(const QString& tokenName) const
@@ -1164,7 +1164,7 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
         return itemIt != infoNetwork.networkInfo.end() ? itemIt->value : QString();
     };
 
-    const auto& feeInfo = m_modulesCtrl->getManagerController()->getFee(network);
+    const auto& feeInfo = s_serviceCtrl->getManagerController()->getFee(network);
 
     QString netFeeTicker;
     QString netFee;

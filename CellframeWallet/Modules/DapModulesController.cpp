@@ -17,7 +17,7 @@
 #include "Orders/DapModuleOrders.h"
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
-#include "DapDataManagerController.h"
+// #include "DapDataManagerController.h"
 
 #include "Models/DapWalletListModel.h"
 
@@ -26,21 +26,21 @@ static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, int countRestart, QObject *parent)
     : QObject(parent)
     , s_serviceCtrl(serviceController)
-    , m_managerController(new DapDataManagerController(this))
+    // , m_managerController(new DapDataManagerController(this))
     , s_appEngine(appEngine)
     , m_configData(new ConfigDataManger())
     , m_countRestart(countRestart)
 {
-    connect(m_managerController, &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
+    connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
+    connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::REMOTE)
+    if(DapNodeMode::getNodeMode() != DapNodeMode::LOCAL)
     {
         connect(s_serviceCtrl, &DapServiceController::onServiceStarted, this, &DapModulesController::readyReceiveData);
     }
 
     initWorkers();
     initModules();
-    s_appEngine->rootContext()->setContextProperty("managerController", m_managerController);
 }
 
 DapModulesController::~DapModulesController()
@@ -53,6 +53,11 @@ DapModulesController::~DapModulesController()
     for(;it_w != m_listWorkers.end(); ++it_w)
         delete it_w.value();
 
+}
+
+void DapModulesController::notifyTimeOutSlot()
+{
+    setIsNodeWorking(true);
 }
 
 void DapModulesController::readyReceiveData()

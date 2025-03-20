@@ -15,7 +15,6 @@
 #include "Autocomplete/CommandHelperController.h"
 
 #include "CellframeNodeQmlWrapper.h"
-#include "NotifyController/DapNotifyController.h"
 
 #include "node_globals/NodeGlobals.h"
 
@@ -64,7 +63,7 @@ private:
     QQmlApplicationEngine    *m_engine               = nullptr;
     DapServiceController     *m_serviceController    = nullptr;
     CellframeNodeQmlWrapper  *m_nodeWrapper          = nullptr;
-    DapNotifyController      *s_dapNotifyController  = nullptr;
+    // DapNotifyController      *s_dapNotifyController  = nullptr;
     DateWorker               *dateWorker             = nullptr;
 
     DapGuiApplication *m_guiApp = nullptr;

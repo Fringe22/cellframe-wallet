@@ -11,6 +11,7 @@
 #include <QJsonDocument>
 #include <QThread>
 #include <QtConcurrent/QtConcurrent>
+#include "NotifyController/DapNotifyController.h"
 
 #include "dapconfigreader.h"
 #include "json.h"
@@ -103,6 +104,8 @@
 
 #include "handlers/DapCreateTxCommand.h"
 
+class DapDataManagerController;
+
 class DapServiceController : public QObject
 {
     Q_OBJECT
@@ -123,6 +126,10 @@ public:
 
     Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 
+    DapDataManagerController* getManagerController() const {return m_managerController; }
+    DapNotifyController* getNotifyController() const {return m_dapNotifyController; }
+
+    void updateModulesData() {emit sigUpdateData();}
 signals:
     void readingChainsChanged(bool bReadingChains);
     void webConnectRespond(bool accept, int index);
@@ -140,15 +147,19 @@ private:
 
     void initAdditionalParamrtrsService();
 private:
-    DapWebControllerForService *m_web3Controll;
+    DapNotifyController      *m_dapNotifyController  = nullptr;
+    DapDataManagerController* m_managerController = nullptr;
+    DapWebControllerForService *m_web3Controll = nullptr;
 
     bool m_bReadingChains;
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
-///------RCV HANDLERS SIGNALS------///
-signals:
 
+signals:
+    void sigUpdateData();
+
+///------RCV HANDLERS SIGNALS------///
     /*Wallet*/
     void walletCreated(const QVariant& wallet);
     void walletRemoved(const QVariant& wallet);

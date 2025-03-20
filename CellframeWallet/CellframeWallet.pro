@@ -16,7 +16,6 @@ INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
 
 include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
 include (Models/Models.pri)
-include (DataManager/DataManager.pri)
 include($$PWD/Modules/Modules.pri)
 
 include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
@@ -133,7 +132,6 @@ HEADERS += $$PWD/DapServiceController.h \
     DapApplication.h \
     DapGuiApplication.h \
     DapWalletPathDefines.h \
-    NotifyController/DapNotifyController.h \
     Workers/dateworker.h \
     Workers/mathworker.h \
     Workers/stringworker.h \
@@ -154,7 +152,6 @@ SOURCES += $$PWD/main.cpp \
     DapApplication.cpp \
     DapGuiApplication.cpp \
     DapWalletPathDefines.cpp \
-    NotifyController/DapNotifyController.cpp \
     Workers/dateworker.cpp \
     Workers/mathworker.cpp \
     Workers/stringworker.cpp \

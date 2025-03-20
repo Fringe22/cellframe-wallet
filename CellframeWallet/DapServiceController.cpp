@@ -1,5 +1,8 @@
 #include "DapServiceController.h"
 #include "DapWalletPathDefines.h"
+
+#include "DapDataManagerController.h"
+
 /// Standard constructor.
 /// @param apParent Parent.
 DapServiceController::DapServiceController(QObject *apParent)
@@ -10,7 +13,9 @@ DapServiceController::DapServiceController(QObject *apParent)
 DapServiceController::~DapServiceController()
 {
     disconnect();
+    if(m_managerController) delete m_managerController;
     if(m_web3Controll) delete m_web3Controll;
+    if(m_dapNotifyController) delete m_dapNotifyController;
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(controller)
@@ -36,6 +41,9 @@ void DapServiceController::run()
     }
 
     initAdditionalParamrtrsService();
+    m_dapNotifyController = new DapNotifyController();
+    m_managerController =  new DapDataManagerController(this);
+    m_dapNotifyController->init();
 
     m_web3Controll = new DapWebControllerForService(this);
     m_web3Controll->rcvFrontendConnectStatus(true);
