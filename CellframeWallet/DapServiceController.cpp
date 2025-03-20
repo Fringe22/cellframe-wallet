@@ -33,8 +33,6 @@ void DapServiceController::run()
 {
     DapConfigReader configReader;
 
-    m_bReadingChains = configReader.getItemBool("general", "reading_chains", false);
-
     if(m_transceivers.isEmpty())
     {
         registerCommand();
@@ -67,12 +65,6 @@ void DapServiceController::run()
     }
     controller->onInit();
     
-}
-
-void DapServiceController::setReadingChains(bool bReadingChains)
-{
-    m_bReadingChains = bReadingChains;
-    emit readingChainsChanged(bReadingChains);
 }
 
 /// Disconnect all signals

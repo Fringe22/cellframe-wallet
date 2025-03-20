@@ -115,14 +115,10 @@ public:
     void run();
     explicit DapServiceController(QObject *apParent = nullptr);
     ~DapServiceController();
-    // Q_INVOKABLE static DapServiceController &getInstance();
+
     Q_INVOKABLE void disconnectAll();
 
     Q_INVOKABLE void requestToService(const QString& asServiceName, const QVariant &args = QVariant());
-
-    Q_PROPERTY(bool ReadingChains MEMBER m_bReadingChains READ getReadingChains WRITE setReadingChains NOTIFY readingChainsChanged)
-    Q_INVOKABLE void setReadingChains(bool bReadingChains);
-    bool getReadingChains() const {return m_bReadingChains;}
 
     Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 
@@ -131,7 +127,6 @@ public:
 
     void updateModulesData() {emit sigUpdateData();}
 signals:
-    void readingChainsChanged(bool bReadingChains);
     void webConnectRespond(bool accept, int index);
     void rcvWebConenctRequest(QString site, int index);
 
@@ -150,8 +145,6 @@ private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManagerController* m_managerController = nullptr;
     DapWebControllerForService *m_web3Controll = nullptr;
-
-    bool m_bReadingChains;
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
