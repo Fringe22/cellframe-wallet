@@ -1,7 +1,6 @@
 import QtQuick 2.0
 import QtQml 2.12
 import QtQuick.Controls 2.5
-import QtGraphicalEffects 1.0
 import QtQuick.Window 2.0
 import Qt.labs.settings 1.0
 import windowframerect 1.0
@@ -58,14 +57,14 @@ ApplicationWindow
         visible: false
     }
     // Fast bluer application
-    FastBlur
-    {
-        id: fastBlurMainWindow
-        anchors.fill: screenShotMainWindow
-        source: screenShotMainWindow
-        radius: 50
-        visible: false
-    }
+    // FastBlur
+    // {
+    //     id: fastBlurMainWindow
+    //     anchors.fill: screenShotMainWindow
+    //     source: screenShotMainWindow
+    //     radius: 50
+    //     visible: false
+    // }
 
     DapMainApplicationWindow{
         id: mainWindow

@@ -978,10 +978,10 @@ void DapModuleDex::requestHistoryOrders()
 
 void DapModuleDex::requestTXList()
 {
-    auto& walletInfo = getWalletManager()->getWalletsInfo().value(getWalletManager()->getCurrentWallet().second);
+    const auto& walletInfo = getWalletManager()->getWalletsInfo().value(getWalletManager()->getCurrentWallet().second);
     auto netList = walletInfo.walletInfo.keys();
     QVariantMap networkAddresses;
-    for(const auto& net: netList)
+    for(const auto& net: std::as_const(netList))
     {
         QString address = walletInfo.walletInfo[net].address;
         if(!address.isEmpty())

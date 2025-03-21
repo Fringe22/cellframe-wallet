@@ -2,21 +2,24 @@
 #include <QDir>
 
 #ifdef ANDROID
-#include <QtAndroid>
-#include <QAndroidJniEnvironment>
-#include <QAndroidJniObject>
-#include <QAndroidIntent>
+// #include <QtAndroid>
+// #include <QAndroidJniEnvironment>
+// #include <QAndroidJniObject>
+// #include <QAndroidIntent>
+#include <QtCore>
 #endif
 
 namespace Dap
 {
 
 #if defined(Q_OS_ANDROID)
-static QAndroidJniObject l_pathObj = QtAndroid::androidContext().callObjectMethod(
-    "getExternalFilesDir"
-    , "(Ljava/lang/String;)Ljava/io/File;"
-    , QAndroidJniObject::fromString(QString("")).object());
-const QString WalletDefines::WalletStorage::STORAGE_PATH = QString(l_pathObj.toString());
+QJniObject activity = QNativeInterface::QAndroidApplication::context();
+QJniObject externalFilesDir = activity.callObjectMethod(
+                                                        "getExternalFilesDir",
+                                                        "(Ljava/lang/String;)Ljava/io/File;",
+                                                        QJniObject::fromString("").object()
+                                                        );
+const QString WalletDefines::WalletStorage::STORAGE_PATH = QString(externalFilesDir.toString());
 
 #elif defined(Q_OS_LINUX)
 const QString WalletDefines::WalletStorage::STORAGE_PATH = QString("/opt/%1").arg(DAP_BRAND_LO);

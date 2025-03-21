@@ -83,8 +83,8 @@ unix {
         
         DEFINES += DAP_VERSION=\\\"$$VERSION\\\" DAP_OS_ANDROID DAP_OS_LINUX
 
-        CONFIG(debug, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_debug/$$QT_ARCH/dist/
-        CONFIG(release, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_release/$$QT_ARCH/dist/
+        CONFIG(debug, debug | release): SDK_INSTALL_PATH = /home/denis/Projects/cellframe-wallet/build/Android_Qt_5_15_2_Clang_Multi_Abi-Debug/cellframe-sdk/build_android_release/arm64-v8a/dist
+        CONFIG(release, debug | release): SDK_INSTALL_PATH = /home/denis/Projects/cellframe-wallet/build/Android_Qt_5_15_2_Clang_Multi_Abi-Debug/cellframe-sdk/build_android_release/arm64-v8a/dist
         A = $$(ANDROID_SSL)
         B = $$[ANDROID_SSL]
         message($$A $$B)

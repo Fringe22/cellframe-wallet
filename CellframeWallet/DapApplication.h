@@ -20,7 +20,7 @@
 #include "node_globals/NodeGlobals.h"
 
 #ifdef Q_OS_ANDROID
-#include <QtAndroid>
+#include <QtCore>
 #endif
 
 class DapApplication : public QObject
@@ -34,7 +34,6 @@ public:
     QQmlApplicationEngine *qmlEngine();
 
     Q_INVOKABLE void setClipboardText(const QString &text);
-    Q_INVOKABLE void startService();
     Q_INVOKABLE void requestToService(QVariant sName, QVariantList sArgs);
 
     Q_INVOKABLE void setRPCAddress(QString address);
