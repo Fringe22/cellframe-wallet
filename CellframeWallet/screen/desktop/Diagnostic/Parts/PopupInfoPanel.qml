@@ -1,7 +1,8 @@
 import QtQuick 2.12
-import QtQuick.Layouts 1.12
-import QtGraphicalEffects 1.0
+import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
+import "../../controls"
 
 Item {
     id: popupInfoSystem
@@ -266,28 +267,13 @@ Item {
         }
     }
 
-    DropShadow {
+    CustomDropShadow {
         anchors.fill: contentPanel
         horizontalOffset: currTheme.hOffset
         verticalOffset: currTheme.vOffset
-        radius: currTheme.radiusShadow
-        color: currTheme.shadowColor
+        shadowColor: currTheme.shadowColor
         source: contentPanel
-        spread: 0.1
         smooth: true
-    }
-
-    InnerShadow {
-        id: light
-        anchors.fill: contentPanel
-        horizontalOffset: 1
-        verticalOffset: 1
-        radius: 0
-        samples: 10
-        cached: true
-        color: currTheme.reflectionLight
-        source: contentPanel
-        visible: contentPanel.visible
     }
 
     Timer{id:timer}

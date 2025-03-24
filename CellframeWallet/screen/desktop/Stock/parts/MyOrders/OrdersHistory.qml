@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.2
 import "parts"

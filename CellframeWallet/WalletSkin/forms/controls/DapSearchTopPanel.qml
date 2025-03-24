@@ -53,7 +53,7 @@ DapTopPanel {
                 id: searchBox
 
                 bottomLineVisible: false
-                validator: RegExpValidator { regExp:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/ }
+                regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 
                 placeholderText: qsTr("Search")
                 height: 30

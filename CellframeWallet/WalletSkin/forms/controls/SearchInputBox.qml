@@ -23,7 +23,7 @@ DapWalletTextField {
     implicitHeight: 30
     implicitWidth: 230 
     font:mainFont.dapFont.regular14
-    validator: RegExpValidator { regExp: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/ }
+    regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 
     backgroundColor: currTheme.backgroundPanel
 

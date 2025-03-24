@@ -28,7 +28,7 @@ DapNewPaymentMainRightPanelForm
     dapButtonClose.onClicked:
     {
         txExplorerModule.statusProcessing = true
-        pop()
+        dapRightPanel.pop()
     }
 
     dapButtonSend.onClicked:

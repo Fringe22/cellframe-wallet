@@ -54,7 +54,7 @@ DapRectangleLitAndShaded
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignRight
 
-            validator: RegExpValidator { regExp: /[0-9\.]+/ }
+            regExpValidator: /[0-9\.]+/
 
             borderWidth: 1
             borderRadius: 3

@@ -1,5 +1,5 @@
 import QtQuick 2.12
-import QtQml 2.12
+import QtQml
 import QtQuick.Window 2.2
 
 QtObject {

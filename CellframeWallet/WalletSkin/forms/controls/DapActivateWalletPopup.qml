@@ -84,7 +84,7 @@ DapBottomScreen{
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.margins: 1
 
-                validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/ }
+                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
 
                 indicator.anchors.rightMargin: -(16 + indicator.width/2 + 2)
 

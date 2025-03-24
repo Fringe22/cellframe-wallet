@@ -1,7 +1,6 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
 import "qrc:/widgets"
 
 Item{
@@ -149,28 +148,13 @@ Item{
         }
     }
 
-    InnerShadow {
+    CustomDropShadow {
         anchors.fill: farmeActivate
         source: farmeActivate
-        color: currTheme.reflection
-        horizontalOffset: 1
-        verticalOffset: 1
-        radius: 0
-        samples: 10
-        opacity: farmeActivate.opacity
-        fast: true
-        cached: true
-    }
-    DropShadow {
-        anchors.fill: farmeActivate
-        source: farmeActivate
-        color: currTheme.shadowMain
+        shadowColor: currTheme.shadowMain
         horizontalOffset: 5
         verticalOffset: 5
-        radius: 10
-        samples: 20
         opacity: farmeActivate.opacity ? 0.42 : 0
-        cached: true
     }
 
     function hide(){

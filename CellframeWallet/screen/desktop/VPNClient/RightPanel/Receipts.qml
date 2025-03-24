@@ -1,6 +1,5 @@
 import QtQuick 2.4
-import QtQuick.Controls 1.4 as Controls
-import QtQuick.Controls.Styles 1.4 as Styles
+import QtQuick.Controls as Controls
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"

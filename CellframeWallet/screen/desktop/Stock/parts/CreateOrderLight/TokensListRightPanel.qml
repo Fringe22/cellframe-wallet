@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.4
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
@@ -82,7 +82,7 @@ Page
             anchors.top: parent.top
             anchors.right: parent.right
             backgroundColor: "transparent"
-            validator: RegExpValidator { regExp:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/ }
+            regExpValidator:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/
             placeholderText: qsTr("Search by name")
             placeholderColor: currTheme.input
             font: mainFont.dapFont.regular14

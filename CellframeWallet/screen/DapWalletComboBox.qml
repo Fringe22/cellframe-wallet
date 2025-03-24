@@ -1,7 +1,8 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.12
-import QtGraphicalEffects 1.0
+import QtQuick.Layouts
+
+import "desktop/controls"
 
 Item
 {
@@ -111,31 +112,14 @@ Item
         }
     }
 
-    DropShadow
+    CustomDropShadow
     {
         visible: popupVisible
         anchors.fill: background
         horizontalOffset: currTheme.hOffset
         verticalOffset: currTheme.vOffset
-        radius: currTheme.radiusShadow
-        color: currTheme.shadowColor
+        shadowColor: currTheme.shadowColor
         source: background
-        samples: 10
-        cached: true
-    }
-
-    InnerShadow
-    {
-        visible: popupVisible
-        anchors.fill: background
-        horizontalOffset: 1
-        verticalOffset: 1
-        radius: 1
-        samples: 10
-        cached: true
-        color: "#524D64"
-        source: background
-        spread: 0
     }
 
     MouseArea
@@ -262,28 +246,13 @@ Item
             }
         }
 
-        DropShadow
+        CustomDropShadow
         {
             visible: popupVisible
             anchors.fill: popupBackground
             horizontalOffset: currTheme.hOffset
             verticalOffset: currTheme.vOffset
-            radius: currTheme.radiusShadow
-            color: currTheme.shadowColor
-            source: popupBackground
-            samples: 10
-            cached: true
-        }
-
-        InnerShadow {
-            visible: popupVisible
-            anchors.fill: popupBackground
-            horizontalOffset: 1
-            verticalOffset: 0
-            radius: 1
-            samples: 10
-            cached: true
-            color: "#524D64"
+            shadowColor: currTheme.shadowColor
             source: popupBackground
         }
     }

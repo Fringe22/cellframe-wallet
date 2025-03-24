@@ -1,5 +1,5 @@
 import QtQuick 2.7
-import QtQuick.Layouts 1.12
+import QtQuick.Layouts
 import "qrc:/widgets"
 
 RowLayout {

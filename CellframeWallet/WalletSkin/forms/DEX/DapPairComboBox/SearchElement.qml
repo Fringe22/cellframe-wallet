@@ -34,7 +34,7 @@ ColumnLayout
             Layout.leftMargin: 11
             Layout.topMargin: 8
 
-            validator: RegExpValidator { regExp:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/ }
+            regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/
 
             placeholderText: qsTr("Search")
             height: 28

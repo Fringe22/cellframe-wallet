@@ -127,7 +127,7 @@ DapBottomScreen{
                     Layout.minimumHeight: 40
                     Layout.maximumHeight: 40
                     placeholderText: qsTr("0.0")
-                    validator: RegExpValidator { regExp: /[0-9]*\.*\,?[0-9]{0,18}/ }
+                    regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
                     inputMethodHints: Qt.ImhDigitsOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
@@ -191,7 +191,7 @@ DapBottomScreen{
             Layout.maximumHeight: 40
 
             placeholderText: qsTr("Paste here")
-            validator: RegExpValidator { regExp: /[0-9A-Za-z]+/ }
+            regExpValidator: /[0-9A-Za-z]+/
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignLeft
             borderWidth: 0

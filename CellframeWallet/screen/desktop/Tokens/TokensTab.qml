@@ -1,6 +1,6 @@
 import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 1.4
+import QtQml
+import QtQuick.Controls
 import "qrc:/"
 import "../../"
 import "../controls"
@@ -107,7 +107,7 @@ DapPage
     }
     Component.onCompleted:
     {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
+        // certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
         logicMainApp.requestToService("DapGetListTokensCommand","")
         if (!updateTokensTimer.running)
             updateTokensTimer.start()
