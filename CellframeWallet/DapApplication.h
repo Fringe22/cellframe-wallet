@@ -15,7 +15,6 @@
 #include "Autocomplete/CommandHelperController.h"
 
 #include "CellframeNodeQmlWrapper.h"
-#include "NotifyController/DapNotifyController.h"
 
 #include "node_globals/NodeGlobals.h"
 
@@ -34,9 +33,9 @@ public:
     QQmlApplicationEngine *qmlEngine();
 
     Q_INVOKABLE void setClipboardText(const QString &text);
-    Q_INVOKABLE void requestToService(QVariant sName, QVariantList sArgs);
+    Q_INVOKABLE void requestToService(const QVariant &sName, const QVariantList &sArgs);
 
-    Q_INVOKABLE void setRPCAddress(QString address);
+    Q_INVOKABLE void setRPCAddress(const QString &address);
     Q_INVOKABLE QString getRPCAddress(){return QString::fromStdString(DapNodeMode::getRPCAddress());}
     Q_INVOKABLE void resetRPCAddress();
     Q_INVOKABLE void setNodeMode(int mode);
@@ -49,12 +48,13 @@ public:
     void setCountRestart(int count) { m_countRestart = count; }
 private:
     void initMigrateWallets();
-private:
+
     void setContextProperties();
     void registerQmlTypes();
 
     void createPaths();
-
+    void setNodeParam();
+private:
     bool m_dontShowNodeModeFlag{false};
 
     DapModulesController     *m_modulesController    = nullptr;
@@ -63,7 +63,6 @@ private:
     QQmlApplicationEngine    *m_engine               = nullptr;
     DapServiceController     *m_serviceController    = nullptr;
     CellframeNodeQmlWrapper  *m_nodeWrapper          = nullptr;
-    DapNotifyController      *s_dapNotifyController  = nullptr;
     DateWorker               *dateWorker             = nullptr;
 
     DapGuiApplication *m_guiApp = nullptr;

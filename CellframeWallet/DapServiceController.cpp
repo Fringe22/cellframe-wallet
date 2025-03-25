@@ -1,5 +1,8 @@
 #include "DapServiceController.h"
 #include "DapWalletPathDefines.h"
+
+#include "DapDataManagerController.h"
+
 /// Standard constructor.
 /// @param apParent Parent.
 DapServiceController::DapServiceController(QObject *apParent)
@@ -10,7 +13,9 @@ DapServiceController::DapServiceController(QObject *apParent)
 DapServiceController::~DapServiceController()
 {
     disconnect();
+    if(m_managerController) delete m_managerController;
     if(m_web3Controll) delete m_web3Controll;
+    if(m_dapNotifyController) delete m_dapNotifyController;
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
     if(controller)
@@ -28,14 +33,16 @@ void DapServiceController::run()
 {
     DapConfigReader configReader;
 
-    m_bReadingChains = configReader.getItemBool("general", "reading_chains", false);
-
     if(m_transceivers.isEmpty())
     {
         registerCommand();
     }
 
     initAdditionalParamrtrsService();
+    m_dapNotifyController = new DapNotifyController();
+    m_managerController =  new DapDataManagerController();
+    configureManagers();
+    m_dapNotifyController->init();
 
     m_web3Controll = new DapWebControllerForService(this);
     m_web3Controll->rcvFrontendConnectStatus(true);
@@ -59,12 +66,6 @@ void DapServiceController::run()
     }
     controller->onInit();
     
-}
-
-void DapServiceController::setReadingChains(bool bReadingChains)
-{
-    m_bReadingChains = bReadingChains;
-    emit readingChainsChanged(bReadingChains);
 }
 
 /// Disconnect all signals
@@ -313,5 +314,24 @@ void DapServiceController::initAdditionalParamrtrsService()
         connect(controller, &DapTransactionQueueController::newTransactionAdded, command, &DapGetWalletHistoryCommand::transactionFromQueudAdded);
         connect(command, &DapGetWalletHistoryCommand::queuedUpdated,  this, &DapServiceController::queueUpdated);
         connect(command, &DapGetWalletHistoryCommand::transactionMoved,  controller, &DapTransactionQueueController::updateInfoTransaction);
+    }
+}
+
+void DapServiceController::configureManagers()
+{
+    if(m_managerController)
+    {
+            m_managerController->configureManagers(m_nodeMode, this);
+    }
+}
+
+void DapServiceController::setNodeParam(const QString& nodeMode, const QString& url)
+{
+    if(nodeMode != m_nodeMode || url != m_nodeUrl)
+    {
+        m_nodeMode = nodeMode;
+        m_nodeUrl = url;
+        configureManagers();
+        emit nodeParamChanged();
     }
 }

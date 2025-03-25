@@ -1,9 +1,10 @@
 #include "DapModuleWalletAddition.h"
+#include "ConfigData/ConfigDataManger.h"
 
 DapModuleWalletAddition::DapModuleWalletAddition(DapModulesController *parent)
     : DapModuleWallet(parent)
 {
-    m_currentNetworkName = m_modulesCtrl->getSettings()->value("networkName", "").toString();
+    m_currentNetworkName = ConfigDataManger().getSettings()->value("networkName", "").toString();
     setCurrentNetworkName(m_currentNetworkName);
     connect(m_modulesCtrl, &DapModulesController::currentNetworkChanged, this, &DapModuleWalletAddition::setCurrentNetworkName, Qt::QueuedConnection);
 
@@ -17,7 +18,7 @@ DapModuleWalletAddition::~DapModuleWalletAddition()
 void DapModuleWalletAddition::setCurrentNetworkName(const QString& name)
 {
     m_currentNetworkName = name;
-    m_modulesCtrl->getSettings()->setValue("networkName", name);
+    ConfigDataManger().getSettings()->setValue("networkName", name);
     setWalletTokenModel(name);
     emit currentNetworkChanged(name);
     emit currentDataChange();

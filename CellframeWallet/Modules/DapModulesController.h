@@ -12,12 +12,12 @@
 #include "DapAbstractModule.h"
 #include "../DapServiceController.h"
 #include "Models/DapStringListModel.h"
-#include "qsettings.h"
 #include "../ConfigWorker/configworker.h"
 
 #include "../NotifyController/DapNotifyController.h"
+#include "ConfigData/ConfigDataManger.h"
 
-class DapDataManagerController;
+// class DapDataManagerController;
 
 class DapModulesController : public QObject
 {
@@ -30,7 +30,6 @@ public:
     void setConfigWorker(ConfigWorker* worker) {m_configWorker = worker;}
     ConfigWorker* getConfigWorker() {return m_configWorker;}
 
-    QSettings* getSettings() {return s_settings;}
     void setWalletList(const QStringList& walletList);
 
     void initModules();
@@ -56,7 +55,7 @@ public:
     void setNotifyCtrl(DapNotifyController * notifyController);
     DapNotifyController* getNotifyCtrl(){return m_notifyCtrl;}
 
-    DapDataManagerController* getManagerController() const {return m_managerController; }
+    // DapDataManagerController* getManagerController() const {return m_managerController; }
     
     Q_INVOKABLE QString getCurrentNetwork() const {return m_currentNetworkName;}
     void setCurrentNetwork(const QString& name);
@@ -69,10 +68,6 @@ public slots:
     void setNodeLoadProgress(int progress);
     void setIsNodeWorking(bool);
 
-    void slotRcvNotifyWalletList(QJsonDocument doc);
-    void slotRcvNotifyWalletInfo(QJsonDocument doc);
-    void slotRcvNotifyWalletsInfo(QJsonDocument doc);
-
 signals:
     void initDone();
     void sigUpdateData();
@@ -84,13 +79,14 @@ signals:
     void sigNotifyControllerIsInit();
 private slots:
     void readyReceiveData();
+    void notifyTimeOutSlot();
 private:
     void cleareProgressInfo();
 private:
 
     //Other
     DapNotifyController * m_notifyCtrl;
-    DapDataManagerController* m_managerController = nullptr;
+    // DapDataManagerController* m_managerController = nullptr;
 
     QQmlApplicationEngine *s_appEngine;
     //Modules
@@ -102,9 +98,7 @@ private:
     StringWorker * m_stringWorker;
     MathWorker * m_mathWorker;
 
-    QSettings *s_settings;
-
-
+    ConfigDataManger* m_configData;
 
     QMap<QString, QMap<int, int>> m_networksLoadProgress;
     QJsonArray nodeLoadProgressJson;

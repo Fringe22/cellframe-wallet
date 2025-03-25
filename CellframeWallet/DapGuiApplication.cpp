@@ -1,4 +1,5 @@
 #include "DapGuiApplication.h"
+#include "ConfigData/ConfigDataManger.h"
 
 const int USING_NOTIFY = 0;
 
@@ -27,7 +28,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     this->setApplicationName(DAP_BRAND);
     this->setWindowIcon(QIcon(":/Resources/icon.ico"));
 
-    QString lang = QSettings().value("currentLanguageName", "en").toString();
+    QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
     qDebug() << "DapApplication" << "currentLanguageName" << lang;
     translator->setLanguage(lang);
 
@@ -77,10 +78,9 @@ QString DapGuiApplication::getSkinUrl()
     return "qrc:/walletSkin/mainAndroid.qml";
 #endif
 
-    QSettings settings;
-    auto projectSkin = settings.value("project_skin", "").toString();
+    auto projectSkin = ConfigDataManger().getSettings()->value("project_skin", "").toString();
     if (projectSkin.isEmpty()) {
-        settings.setValue("project_skin", "dashboard");
+        ConfigDataManger().getSettings()->setValue("project_skin", "dashboard");
     }
 
     bool walletSkin = projectSkin == "wallet";

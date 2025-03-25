@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QThread>
-#include <QSettings>
 
 #include "Models/DapDiagnosticModel.h"
 
@@ -57,7 +56,6 @@ private:
     QThread *s_thread;
 
     QString m_node_version{""};
-    QSettings m_settings;
 
     bool m_flag_stop_send_data{false};
 

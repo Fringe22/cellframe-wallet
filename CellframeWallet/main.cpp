@@ -21,6 +21,7 @@
 #include "DapLogger.h"
 #include "DapLogHandler.h"
 #include "DapWalletPathDefines.h"
+#include "ConfigData/ConfigDataManger.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
@@ -76,6 +77,8 @@ int main(int argc, char *argv[])
 #endif
 
     createDapLogger();
+
+    ConfigDataManger().migrateNativeToFile();
 
     std::unique_ptr<DapApplication> mainApp = std::make_unique<DapApplication>();
 
@@ -206,8 +209,7 @@ QByteArray scaleCalculate(int argc, char *argv[])
 
     qDebug() << "maxWidth:" << maxWidth << "maxHeight:" << maxHeight;
 
-    QSettings settings;
-    double scale = settings.value("window_scale", 1.0).toDouble();
+    double scale = ConfigDataManger().getSettings()->value("window_scale", 1.0).toDouble();
     qDebug() << "Initial window_scale:" << scale;
 
     scale = qMax(scale, 0.6);
@@ -219,8 +221,7 @@ QByteArray scaleCalculate(int argc, char *argv[])
 
     scale = qMin(scale, qMin(widthScale, heightScale));
 
-    settings.setValue("window_scale", scale);
+    ConfigDataManger().getSettings()->setValue("window_scale", scale);
     qDebug() << "Final window_scale:" << scale;
-
     return QByteArray::number(scale, 'f', 1);
 }

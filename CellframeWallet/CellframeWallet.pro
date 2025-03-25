@@ -26,11 +26,18 @@ linux {
 }
 
 include (../dap-ui-sdk/fs/libdap-fs.pri)
-include (../cellframe-ui-sdk/cellframenode/libdap-qt-cellframe-node.pri)
 include (../dap-ui-sdk/core/libdap-qt-helpers.pri)
 include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
+
+include (../cellframe-ui-sdk/cellframenode/libdap-qt-cellframe-node.pri)
 include (../cellframe-ui-sdk/chain/wallet/libdap-qt-chain-wallet.pri)
 include (../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.pri)
+include (../cellframe-ui-sdk/web3_api/web3_api.pri)
+include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
+
+include (Models/Models.pri)
+include (DataManager/DataManager.pri)
+include($$PWD/Modules/Modules.pri)
 
 INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
 
@@ -97,14 +104,6 @@ LIBS += $$SDK_INSTALL_PATH/lib/modules/net/libdap_chain_net.a \
     $$SDK_INSTALL_PATH/lib/dap/core/libdap_core.a \
     $$SDK_INSTALL_PATH/lib/libdap_json-c.a
 
-
-
-include (../cellframe-ui-sdk/web3_api/web3_api.pri)
-include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
-include (Models/Models.pri)
-include (DataManager/DataManager.pri)
-include($$PWD/Modules/Modules.pri)
-
 mac {
     HOMEBREW_PREFIX = $$[HOMEBREW_PREFIX]
 
@@ -143,10 +142,10 @@ else: !win32 {
 
 HEADERS += $$PWD/DapServiceController.h \
     Autocomplete/CommandHelperController.h \
+    ConfigData/ConfigDataManger.h \
     DapApplication.h \
     DapGuiApplication.h \
     DapWalletPathDefines.h \
-    NotifyController/DapNotifyController.h \
     Workers/dateworker.h \
     Workers/mathworker.h \
     Workers/stringworker.h \
@@ -163,10 +162,10 @@ HEADERS += $$PWD/DapServiceController.h \
 SOURCES += $$PWD/main.cpp \
     $$PWD/DapServiceController.cpp \
     Autocomplete/CommandHelperController.cpp \
+    ConfigData/ConfigDataManger.cpp \
     DapApplication.cpp \
     DapGuiApplication.cpp \
     DapWalletPathDefines.cpp \
-    NotifyController/DapNotifyController.cpp \
     Workers/dateworker.cpp \
     Workers/mathworker.cpp \
     Workers/stringworker.cpp \

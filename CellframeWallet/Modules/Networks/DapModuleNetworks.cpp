@@ -21,7 +21,7 @@ DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
         m_modulesCtrl->setIsNodeWorking(true);
     }
 
-    auto* networkManager = m_modulesCtrl->getManagerController()->getNetworkManager();
+    auto* networkManager = s_serviceCtrl->getManagerController()->getNetworkManager();
     connect(networkManager, &DapNetworksManagerLocal::deleteNetworksSignal,    this, &DapModuleNetworks::deleteNetworksSlot);
     connect(networkManager, &DapNetworksManagerBase::updateNetworkInfoSignal,  this, &DapModuleNetworks::updateModelInfo);
     connect(networkManager, &DapNetworksManagerLocal::isConnectedChanged,      this, &DapModuleNetworks::slotNotifyIsConnected);
@@ -58,7 +58,7 @@ void DapModuleNetworks::goOffline(QString net)
 void DapModuleNetworks::networkListChangedSlot()
 {
     QStringList list = {"All"};
-    QStringList netList = m_modulesCtrl->getManagerController()->getNetworkList();
+    QStringList netList = s_serviceCtrl->getManagerController()->getNetworkList();
     list.append(netList);
     m_netListModel->setStringList(std::move(list));
 
@@ -111,7 +111,7 @@ void DapModuleNetworks::clearAll()
 
 void DapModuleNetworks::slotUpdateItemNetLoad()
 {
-    auto& netLoadProgress = m_modulesCtrl->getManagerController()->getNetworkManager()->getNetworkLoadProgress();
+    auto& netLoadProgress = s_serviceCtrl->getManagerController()->getNetworkManager()->getNetworkLoadProgress();
     int netsCount = netLoadProgress.count();
     double totalProgressLoading = 0.0f;
 

@@ -4,7 +4,6 @@
 #include <QObject>
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
-#include "QSettings"
 
 class DapModuleConsole : public DapAbstractModule
 {

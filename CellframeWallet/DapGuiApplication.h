@@ -6,9 +6,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QIcon>
-#include <QSettings>
 #include <QClipboard>
-#include <QSettings>
 #include <QStringLiteral>
 #include <QUrl>
 
