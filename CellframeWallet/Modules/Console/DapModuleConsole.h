@@ -31,7 +31,7 @@ public:
 
 private slots:
     void getAnswer(const QVariant &answer);
-
+    
 private:
     QString m_currentInputCommand;
     QVariantList model;

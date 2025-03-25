@@ -15,12 +15,14 @@ DapModuleConsole::DapModuleConsole(DapModulesController *parent)
 
 void DapModuleConsole::runCommand(const QString &command)
 {
-    QVariantList args;
-    args.append(command);
-    args.append("isConsole");
-    args.append((int)m_currentMode);
+    QVariantMap request = {{Dap::KeysParam::COMMAND_KEY, command}
+                           ,{Dap::KeysParam::IS_CONSOLE_KEY, true}
+                           ,{Dap::KeysParam::CONSOLE_MODE_KEY, static_cast<int>(m_currentMode)}};
 
-    s_serviceCtrl->requestToService("DapRunCmdCommand", args);
+    s_serviceCtrl->requestToService("DapRunCmdCommand", request);
+
+    if(!command.contains("-password"))
+        s_serviceCtrl->requestToService("DapSaveHistoryExecutedCmdCommand", command);
 }
 
 void DapModuleConsole::getAnswer(const QVariant &answer)
