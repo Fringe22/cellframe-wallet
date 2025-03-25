@@ -3,7 +3,7 @@
 #include <QQmlContext>
 #include <QRegularExpression>
 #include "../DapTypes/DapCoin.h"
-#include "DapDataManagerController.h"
+#include "DataManager/DapDataManagerController.h"
 
 DapModuleDex::DapModuleDex(DapModulesController *parent)
     : DapAbstractModule(parent)

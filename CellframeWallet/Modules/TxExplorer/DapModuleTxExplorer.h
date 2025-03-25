@@ -7,7 +7,7 @@
 #include "../DapModulesController.h"
 #include "Models/DapHistoryModel.h"
 #include "Models/DapHistoryProxyModel.h"
-#include "DapWalletsManagerBase.h"
+#include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include <QMutableListIterator>
 
 class DapModuleTxExplorer : public DapAbstractModule

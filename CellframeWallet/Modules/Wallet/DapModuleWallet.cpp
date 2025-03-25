@@ -1,5 +1,5 @@
 #include "DapModuleWallet.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)

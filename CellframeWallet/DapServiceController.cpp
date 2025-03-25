@@ -1,12 +1,11 @@
 #include "DapServiceController.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 
-#include "DapDataManagerController.h"
+#include "DataManager/DapDataManagerController.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
-DapServiceController::DapServiceController(QObject *apParent)
-    : QObject(apParent)
+DapServiceController::DapServiceController(QObject *apParent) : DapServiceControllerBase(apParent)
 {
 }
 

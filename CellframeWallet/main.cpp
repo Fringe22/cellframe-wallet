@@ -20,7 +20,7 @@
 
 #include "DapLogger.h"
 #include "DapLogHandler.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 
 #ifdef Q_OS_WIN

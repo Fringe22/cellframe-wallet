@@ -5,7 +5,7 @@
 #include <QDebug>
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
-#include "DapNodeInstallManager.h"
+#include "DapConfigManager/DapNodeInstallManager.h"
 
 class DapModuleSettings : public DapAbstractModule
 {
