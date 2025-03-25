@@ -173,6 +173,13 @@ void createDapLogger()
 
 QByteArray scaleCalculate(int argc, char *argv[])
 {
+
+#ifdef Q_OS_ANDROID
+    double scale_ = 1.0;
+    qDebug() << "Final window_scale:" << scale_;
+    return QByteArray::number(scale_, 'f', 1);
+#endif
+
     int localArgc = argc;
     char **localArgv = new char*[argc];
 

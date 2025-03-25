@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import QtQml 2.12
 import QtQuick.Controls 2.5
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import QtQuick.Window 2.15
 import Qt.labs.settings 1.0
 //import Scaling 1.0

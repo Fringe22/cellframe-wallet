@@ -93,6 +93,9 @@ unix {
         exists($$(ANDROID_SSL)) {
             INCLUDEPATH += $$(ANDROID_SSL)/include
             LIBS += -L$$(ANDROID_SSL)/$$QT_ARCH/ -lssl -lcrypto
+
+            ANDROID_EXTRA_LIBS += $$(ANDROID_SSL)/$$QT_ARCH/libssl_3.so
+            ANDROID_EXTRA_LIBS += $$(ANDROID_SSL)/$$QT_ARCH/libcrypto_3.so
         } else {
             error("ANDROID_SSL environment variable not set!")
         }

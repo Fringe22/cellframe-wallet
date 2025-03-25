@@ -35,6 +35,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     qmlRegisterType<WindowFrameRect>("windowframerect", 1, 0, "WindowFrameRect");
 
     m_engine.rootContext()->setContextProperty("translator", translator);
+    m_url.setUrl(getSkinUrl());
 
     QQmlContext *context = qmlEngine()->rootContext();
     context->setContextProperty("RESTART_CODE", QVariant::fromValue(m_restartCode));
@@ -47,7 +48,6 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     context->setContextProperty("USING_NOTIFY", QVariant::fromValue(USING_NOTIFY));
     context->setContextProperty("CURRENT_OS", QVariant::fromValue(CURRENT_OS));
 
-    m_url.setUrl(getSkinUrl());
 
     QObject::connect(qmlEngine(), &QQmlApplicationEngine::objectCreated,
         this, [this](QObject *obj, const QUrl &objUrl) {
@@ -73,6 +73,10 @@ void DapGuiApplication::loadUrl()
 
 QString DapGuiApplication::getSkinUrl()
 {
+#ifdef Q_OS_ANDROID
+    return "qrc:/walletSkin/mainAndroid.qml";
+#endif
+
     QSettings settings;
     auto projectSkin = settings.value("project_skin", "").toString();
     if (projectSkin.isEmpty()) {

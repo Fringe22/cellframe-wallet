@@ -1,8 +1,8 @@
 QT += qml quick widgets svg network core5compat
 
 android {
-    ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libssl_3.so
-    ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libcrypto_3.so
+    # ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libssl_3.so
+    # ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libcrypto_3.so
     DISTFILES += \
     $$PWD/../os/android/AndroidManifest.xml
 
@@ -182,6 +182,7 @@ OTHER_FILES += libdap-qt-ui-qml \
                libdap-qt-ui-chain-wallet
 
 RESOURCES += $$PWD/qml.qrc
+RESOURCES += $$PWD/WalletSkin/wallet.qrc
 RESOURCES += $$PWD/../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
 
 # Default rules for deployment.

@@ -2,6 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
 import QtQml 2.12
+import Qt5Compat.GraphicalEffects
 import "logic"
 import "../../controls"
 
@@ -291,7 +292,7 @@ ComboBox {
                     color: currTheme.secondaryBackground
                 }
 
-                CustomDropShadow
+                DropShadow
                 {
                     anchors.fill: popupBackGrnd
                     horizontalOffset: 0
