@@ -44,8 +44,8 @@ DapRectangleLitAndShaded
                 heightImage: 20
                 widthImage: 20
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             }
 
             Text
@@ -117,7 +117,7 @@ DapRectangleLitAndShaded
                         anchors.fill: parent
                         anchors.topMargin: 20
                         anchors.bottomMargin: 20
-                        validator: RegExpValidator { regExp: /[0-9A-Za-z\_\-]+/ }
+                        regExpValidator: /[0-9A-Za-z\_\-]+/
                         bottomLineVisible: true
                         bottomLineSpacing: 6
                         bottomLineLeftRightMargins: 7
@@ -289,7 +289,7 @@ DapRectangleLitAndShaded
 
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
-                        validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                        regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                         echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                         passwordChar: "•"
                         height: 26
@@ -303,10 +303,10 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2
                         indicatorVisible: true
-                        indicatorSourceDisabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                        indicatorSourceDisabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
+                        indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
                         DapContextMenu{isActiveCopy: false}
                     }
@@ -327,7 +327,7 @@ DapRectangleLitAndShaded
                         placeholderText: qsTr("Password (Confirmation)")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
-                        validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                        regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                         echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                         passwordChar: "•"
                         height: 26
@@ -341,10 +341,10 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2
                         indicatorVisible: true
-                        indicatorSourceDisabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                        indicatorSourceDisabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
+                        indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
                         DapContextMenu{isActiveCopy: false}
                     }
@@ -449,8 +449,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 46
                         sourceSize.height: 46
                         property bool isChecked: false
-                        source: isChecked ? "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea{
                             anchors.fill: parent

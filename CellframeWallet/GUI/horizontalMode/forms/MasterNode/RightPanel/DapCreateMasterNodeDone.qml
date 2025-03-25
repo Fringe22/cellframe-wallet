@@ -47,7 +47,7 @@ DapRectangleLitAndShaded
             width: 64
             height: 64
             mipmap: true
-            source: "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.svg"
+            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.svg"
         }
 
         //body

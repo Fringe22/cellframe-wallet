@@ -1,7 +1,6 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQml
+import QtQuick.Layouts
 import "qrc:/widgets"
 
 Item{
@@ -72,8 +71,8 @@ Item{
             heightImage: 20
             widthImage: 20
 
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
 
             onClicked: hide()
         }
@@ -146,7 +145,7 @@ Item{
 
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
-                    validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                    regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
                     height: 26
@@ -160,10 +159,10 @@ Item{
                     bottomLine.anchors.rightMargin: 0
                     indicatorTopMargin: 2
                     indicatorVisible: true
-                    indicatorSourceDisabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                    indicatorSourceEnabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                    indicatorSourceDisabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                    indicatorSourceEnabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                    indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
+                    indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
+                    indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
+                    indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                     selectByMouse: true
                     DapContextMenu{isActiveCopy: false}
                 }
@@ -303,7 +302,7 @@ Item{
                 Image{
                     Layout.alignment: Qt.AlignTop | Qt.AlignLeft
                     mipmap: true
-                    source: "qrc:/Resources/BlackTheme/icons/other/ic_infoGray.svg"
+                    source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
                 }
 
                 Text{
@@ -353,7 +352,7 @@ Item{
                                         dapMainWindow.width*0.5,
                                         8,
                                         qsTr("Wallet activated"),
-                                        "qrc:/Resources/" + pathTheme + "/icons/other/icon_walletUnlocked.svg")
+                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_walletUnlocked.svg")
                             walletModule.updateWalletInfo()
                             hide()
                         }
@@ -369,28 +368,13 @@ Item{
         }
     }
 
-    InnerShadow {
+    CustomDropShadow {
         anchors.fill: farmeActivate
         source: farmeActivate
-        color: currTheme.reflection
-        horizontalOffset: 1
-        verticalOffset: 1
-        radius: 0
-        samples: 10
-        opacity: farmeActivate.opacity
-        fast: true
-        cached: true
-    }
-    DropShadow {
-        anchors.fill: farmeActivate
-        source: farmeActivate
-        color: currTheme.shadowMain
+        shadowColor: currTheme.shadowMain
         horizontalOffset: 5
         verticalOffset: 5
-        radius: 10
-        samples: 20
         opacity: farmeActivate.opacity ? 0.42 : 0
-        cached: true
     }
 
     function hide(){

@@ -1,7 +1,7 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.0
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import qmlclipboard 1.0
 import "qrc:/widgets"
 import "../../"
@@ -83,7 +83,7 @@ Item
             {
                 anchors.fill: parent
                 rotation: root.baseInfoShow ? 180 : 0
-                source: "qrc:/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
                 mipmap: true
 
                 Behavior on rotation {NumberAnimation{duration: 200}}
@@ -202,8 +202,8 @@ Item
                         width: 20
                         height: 20
                         source: unlockItem.statusProtected === "non-Active" ?
-                                    (unlockArea.containsMouse ? "qrc:/Resources/" + pathTheme + "/icons/other/lock_hover_20.svg" : "qrc:/Resources/" + pathTheme + "/icons/other/lock_20.svg")
-                                  : (unlockArea.containsMouse ? "qrc:/Resources/" + pathTheme + "/icons/other/unlock_hover_20.svg" : "qrc:/Resources/" + pathTheme + "/icons/other/unlock_20.svg")
+                                    (unlockArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/lock_hover_20.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/lock_20.svg")
+                                  : (unlockArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/unlock_hover_20.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/unlock_20.svg")
                         mipmap: true
                     }
 

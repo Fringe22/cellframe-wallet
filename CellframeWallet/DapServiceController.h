@@ -11,6 +11,7 @@
 #include <QJsonDocument>
 #include <QThread>
 #include <QtConcurrent/QtConcurrent>
+#include "NotifyController/DapNotifyController.h"
 
 #include "dapconfigreader.h"
 #include "json.h"
@@ -103,6 +104,8 @@
 
 #include "handlers/DapCreateTxCommand.h"
 
+class DapDataManagerController;
+
 class DapServiceController : public QObject
 {
     Q_OBJECT
@@ -112,23 +115,21 @@ public:
     void run();
     explicit DapServiceController(QObject *apParent = nullptr);
     ~DapServiceController();
-    // Q_INVOKABLE static DapServiceController &getInstance();
+
     Q_INVOKABLE void disconnectAll();
 
     Q_INVOKABLE void requestToService(const QString& asServiceName, const QVariant &args = QVariant());
 
-    Q_PROPERTY(bool ReadingChains MEMBER m_bReadingChains READ getReadingChains WRITE setReadingChains NOTIFY readingChainsChanged)
-    Q_INVOKABLE void setReadingChains(bool bReadingChains);
-    bool getReadingChains() const {return m_bReadingChains;}
-
     Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 
-signals:
-    void readingChainsChanged(bool bReadingChains);
-    void webConnectRespond(bool accept, int index);
-    void rcvWebConenctRequest(QString site, int index);
+    DapDataManagerController* getManagerController() const {return m_managerController; }
+    DapNotifyController* getNotifyController() const {return m_dapNotifyController; }
 
-    void onServiceStarted();
+    void updateModulesData() {emit sigUpdateData();}
+
+    void setNodeParam(const QString& nodeMode, const QString& url = "");
+    const QString& getNodeMode() const { return m_nodeMode; }
+    const QString& getNodeUrl() const { return m_nodeUrl; }
 private slots:
     void registerCommand();
 
@@ -139,16 +140,26 @@ private:
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
 
     void initAdditionalParamrtrsService();
+    void configureManagers();
 private:
-    DapWebControllerForService *m_web3Controll;
-
-    bool m_bReadingChains;
+    DapNotifyController      *m_dapNotifyController  = nullptr;
+    DapDataManagerController* m_managerController = nullptr;
+    DapWebControllerForService *m_web3Controll = nullptr;
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
-///------RCV HANDLERS SIGNALS------///
+    QString m_nodeMode = "";
+    QString m_nodeUrl = "";
 signals:
+    void webConnectRespond(bool accept, int index);
+    void rcvWebConenctRequest(QString site, int index);
 
+    void onServiceStarted();
+
+    void sigUpdateData();
+    void nodeParamChanged();
+
+///------RCV HANDLERS SIGNALS------///
     /*Wallet*/
     void walletCreated(const QVariant& wallet);
     void walletRemoved(const QVariant& wallet);

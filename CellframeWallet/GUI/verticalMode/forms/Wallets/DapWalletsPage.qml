@@ -115,7 +115,7 @@ Page {
         walletModule.statusProcessing = true
         txExplorerModule.statusProcessing = true
 
-        modelHistory.setNetworkFilter(modulesController.getCurrentNetwork()) // Need change to currentNetwork
+        modelHistory.setNetworkFilter(walletModule.currentNetworkName) // Need change to currentNetwork
         modelHistory.setFilterString()
         modelHistory.setCurrentStatus("All statuses")
         modelHistory.setLastActions(false)
@@ -161,6 +161,7 @@ Page {
         {
             console.log("onWalletsModelChanged")
             logicWallet.updateWalletModel()
+            modelHistory.setNetworkFilter(walletModule.currentNetworkName)
         }
     }
 }

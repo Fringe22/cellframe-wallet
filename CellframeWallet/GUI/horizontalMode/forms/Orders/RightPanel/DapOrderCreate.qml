@@ -36,8 +36,8 @@ DapRectangleLitAndShaded {
                 heightImage: 20
                 widthImage: 20
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
                 onClicked: navigator.clear()
             }
 
@@ -232,7 +232,7 @@ DapRectangleLitAndShaded {
                         anchors.topMargin: 20
                         anchors.bottomMargin: 20
                         placeholderText: "0.0"
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
@@ -284,7 +284,7 @@ DapRectangleLitAndShaded {
                         Layout.minimumHeight: 40
                         Layout.maximumHeight: 40
                         placeholderText: "0.0"
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
@@ -361,7 +361,7 @@ DapRectangleLitAndShaded {
                         Layout.minimumHeight: 40
                         Layout.maximumHeight: 40
                         placeholderText: "0"
-                        validator: RegExpValidator { regExp: /[0-9]{0,40}/ }
+                        regExpValidator: /[0-9]{0,40}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
@@ -445,7 +445,7 @@ DapRectangleLitAndShaded {
                         bottomLineSpacing: 6
                         bottomLineLeftRightMargins: 6
 
-                        validator: RegExpValidator { regExp: /[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}/ }
+                        regExpValidator: /[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}/
 
                         selectByMouse: true
                         DapContextMenu{}
@@ -495,7 +495,7 @@ DapRectangleLitAndShaded {
                         bottomLineSpacing: 6
                         bottomLineLeftRightMargins: 6
 
-                        validator: RegExpValidator { regExp: /0x[0-9aA-fF]{0,64}/ }
+                        regExpValidator: /0x[0-9aA-fF]{0,64}/
 
                         selectByMouse: true
                         DapContextMenu{}
@@ -582,7 +582,7 @@ DapRectangleLitAndShaded {
                         bottomLineSpacing: 6
                         bottomLineLeftRightMargins: 6
 
-                        validator: RegExpValidator { regExp: /[aA-zZ]{0,100}/ }
+                        regExpValidator: /[aA-zZ]{0,100}/
 
                         selectByMouse: true
                         DapContextMenu{}

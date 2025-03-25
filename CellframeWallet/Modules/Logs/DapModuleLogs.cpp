@@ -236,7 +236,7 @@ void DapModuleLog::updateLog()
 
 QString DapModuleLog::getNodeLogPath()
 {
-    return Dap::UiSdkDefines::CellframeNode::LOG_FILE;
+    return Dap::UiSdkDefines::CellframeNode::LOG_PATH;
 }
 
 QString DapModuleLog::getBrandLogPath()

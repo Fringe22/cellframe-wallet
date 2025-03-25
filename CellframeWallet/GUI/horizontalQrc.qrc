@@ -416,5 +416,7 @@
         <file>horizontalMode/forms/UnderConstructions.qml</file>
         <file>horizontalMode/logic/MainApplicationLogic.qml</file>
         <file>horizontalMode/logic/MainParams.qml</file>
+        <file>horizontalMode/forms/controls/CustomDropShadow.qml</file>
+        <file>horizontalMode/forms/controls/CustomInnerShadow.qml</file>
     </qresource>
 </RCC>

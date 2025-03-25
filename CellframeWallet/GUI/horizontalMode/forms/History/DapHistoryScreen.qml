@@ -1,8 +1,7 @@
 import QtQuick 2.12
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
 import "qrc:/widgets"
 import "../controls"
 import qmlclipboard 1.0
@@ -291,13 +290,13 @@ Page
                 }
 
                 DapToolTipInfo{
-                    property string normalIcon: textSatus.text === "Queued" ? "qrc:/Resources/"+ pathTheme +"/icons/other/delete_button.svg"
-                                                                        : "qrc:/Resources/"+ pathTheme +"/icons/other/browser.svg"
+                    property string normalIcon: textSatus.text === "Queued" ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/delete_button.svg"
+                                                                        : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser.svg"
 
-                    property string hoverIcon: textSatus.text === "Queued" ? "qrc:/Resources/"+ pathTheme +"/icons/other/delete_button_hover.svg"
-                                                                        : "qrc:/Resources/"+ pathTheme +"/icons/other/browser_hover.svg"
+                    property string hoverIcon: textSatus.text === "Queued" ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/delete_button_hover.svg"
+                                                                        : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser_hover.svg"
 
-                    property string disabledIcon: "qrc:/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
+                    property string disabledIcon: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
 
                     id: explorerIcon
                     Layout.preferredHeight: textSatus.text === "Queued" ? 16 : 18

@@ -1,6 +1,6 @@
 import QtQuick.Window 2.2
-import QtQml 2.12
-import QtGraphicalEffects 1.0
+import QtQml
+import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
@@ -160,19 +160,19 @@ Page
                         Layout.alignment: Qt.AlignRight
                         Layout.rightMargin: 16
                         mipmap: true
-                        source: logsModule.flagLogUpdate ? "qrc:/Resources/BlackTheme/icons/other/icon_reload.svg"
-                                                         : "qrc:/Resources/BlackTheme/icons/other/icon_pause.svg"
+                        source: logsModule.flagLogUpdate ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
+                                                         : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause.svg"
 
                         function reset()
                         {
                             if(logsModule.flagLogUpdate)
                             {
-                                indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_reload.svg"
+                                indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
                                 animation.start()
                             }
                             else
                             {
-                                indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_pause.svg"
+                                indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause.svg"
                                 animation.stop()
                             }
                         }
@@ -198,11 +198,11 @@ Page
 
                                 if(logsModule.flagLogUpdate)
                                 {
-                                    indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_pause_hover.svg"
+                                    indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause_hover.svg"
                                 }
                                 else
                                 {
-                                    indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
+                                    indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
                                 }
                             }
 
@@ -211,11 +211,11 @@ Page
                                 if(logsModule.flagLogUpdate)
                                 {
                                     animation.stop()
-                                    indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_pause_hover.svg"
+                                    indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause_hover.svg"
                                 }
                                 else
                                 {
-                                    indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
+                                    indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
                                 }
                             }
                             onExited:
@@ -223,11 +223,11 @@ Page
                                 if(logsModule.flagLogUpdate)
                                 {
                                     animation.start()
-                                    indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_reload.svg"
+                                    indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
                                 }
                                 else
                                 {
-                                    indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_pause.svg"
+                                    indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause.svg"
                                 }
                             }
                         }
@@ -554,7 +554,7 @@ Page
                                     dapMainWindow.width*0.5,
                                     8,
                                     qsTr("Copied to clipboard"),
-                                    "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
                     }
                 }
 
@@ -567,8 +567,8 @@ Page
                     antialiasing: true
                     fillMode: Image.PreserveAspectFit
 
-                    source: copyArea.containsMouse ? "qrc:/Resources/"+ pathTheme +"/icons/other/ic_copy_black.svg"
-                                                   : "qrc:/Resources/"+ pathTheme +"/icons/other/ic_copy_white.svg"
+                    source: copyArea.containsMouse ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_copy_black.svg"
+                                                   : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_copy_white.svg"
 
 
                     mipmap: true
@@ -587,7 +587,7 @@ Page
         dapLogsListViewIndex = -1;
         dapLogsList.positionViewAtIndex(0, ListView.Beginning)
 
-        indicator.source = "qrc:/Resources/BlackTheme/icons/other/icon_reload.svg"
+        indicator.source = "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
         animation.start()
     }
 }

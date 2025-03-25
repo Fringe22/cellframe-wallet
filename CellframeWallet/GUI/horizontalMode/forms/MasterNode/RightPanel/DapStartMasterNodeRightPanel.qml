@@ -1,7 +1,7 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
-import QtQuick.Dialogs 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Dialogs
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -40,8 +40,8 @@ DapRectangleLitAndShaded
             heightImage: 20
             widthImage: 20
 
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
 
             onClicked: dapRightPanel.push(baseMasterNodePanel)
         }
@@ -176,7 +176,7 @@ DapRectangleLitAndShaded
                     placeholderText: qsTr("Enter certificate name")
                     height: 30
 
-                    validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/ }
+                    regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
@@ -288,7 +288,7 @@ DapRectangleLitAndShaded
                     anchors.rightMargin: 36
                     anchors.bottomMargin: 20
                     height: 40
-                    pathImage: !isUpload ? "qrc:/Resources/BlackTheme/icons/other/upload_icon.svg" : "qrc:/Resources/BlackTheme/icons/other/detach_icon.svg"
+                    pathImage: !isUpload ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/upload_icon.svg" : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/detach_icon.svg"
                     buttonText: !isUpload ? qsTr("Upload certificate") : qsTr("Unpin certificate")
 
                     onClicked:
@@ -311,7 +311,7 @@ DapRectangleLitAndShaded
             FileDialog
             {
                 id: fileDialog
-                folder: shortcuts.home
+                currentFolder: shortcuts.home
                 onAccepted:
                 {
                     console.log("File: ", fileUrl)
@@ -388,8 +388,8 @@ DapRectangleLitAndShaded
 
                 model: walletModelList
 
-                enabledIcon: "qrc:/Resources/BlackTheme/icons/other/icon_activate.svg"
-                disabledIcon: "qrc:/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+                enabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
+                disabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
                 backgroundColorShow: currTheme.secondaryBackground
                 Component.onCompleted:
                 {
@@ -465,7 +465,7 @@ DapRectangleLitAndShaded
                     anchors.top: parent.top
                     anchors.topMargin: 16
 
-                    validator: RegExpValidator { regExp: /^([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])$/ }
+                    regExpValidator: /^([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])$/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
@@ -512,7 +512,7 @@ DapRectangleLitAndShaded
                     anchors.top: parent.top
                     anchors.topMargin: 16
 
-                    validator: RegExpValidator { regExp: /^(\d{1,5})$/ }
+                    regExpValidator: /^(\d{1,5})$/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
@@ -569,7 +569,7 @@ DapRectangleLitAndShaded
                     height: 16
                     width: 0 //16
                     mipmap: true
-                    source: "qrc:/Resources/BlackTheme/icons/other/ic_infoGray.svg"
+                    source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
                 }
             }
 
@@ -591,7 +591,7 @@ DapRectangleLitAndShaded
                     Layout.minimumHeight: 40
                     Layout.maximumHeight: 40
                     text: "10.0"
-                    validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                    regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
                     borderWidth: 1

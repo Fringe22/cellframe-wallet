@@ -130,7 +130,7 @@ Item
                 Layout.minimumHeight: 40
                 Layout.maximumHeight: 40
 //                placeholderText: qsTr("Your wallet name")
-                validator: RegExpValidator { regExp: /[0-9\.]+/ }
+                regExpValidator: /[0-9\.]+/
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
 

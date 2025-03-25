@@ -1,7 +1,6 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
 import "qrc:/widgets"
 
 Item{
@@ -57,8 +56,8 @@ Item{
             heightImage: 20
             widthImage: 20
 
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
 
             onClicked: hide()
         }
@@ -127,7 +126,7 @@ Item{
                                         dapMainWindow.width*0.5,
                                         8,
                                         qsTr("Wallet deactivated"),
-                                        "qrc:/Resources/" + pathTheme + "/icons/other/icon_walletLocked.svg")
+                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_walletLocked.svg")
                             walletModule.updateWalletInfo()
                             hide()
                         }
@@ -140,7 +139,7 @@ Item{
                                         dapMainWindow.width*0.5,
                                         8,
                                         qsTr("Error deactivating"),
-                                        "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
                             buttonLock.enabled = true
                         }
                     }
@@ -149,28 +148,13 @@ Item{
         }
     }
 
-    InnerShadow {
+    CustomDropShadow {
         anchors.fill: farmeActivate
         source: farmeActivate
-        color: currTheme.reflection
-        horizontalOffset: 1
-        verticalOffset: 1
-        radius: 0
-        samples: 10
-        opacity: farmeActivate.opacity
-        fast: true
-        cached: true
-    }
-    DropShadow {
-        anchors.fill: farmeActivate
-        source: farmeActivate
-        color: currTheme.shadowMain
+        shadowColor: currTheme.shadowMain
         horizontalOffset: 5
         verticalOffset: 5
-        radius: 10
-        samples: 20
         opacity: farmeActivate.opacity ? 0.42 : 0
-        cached: true
     }
 
     function hide(){

@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Layouts 1.3
 import QtQuick.Controls 2.5
 import "../../controls"
@@ -37,8 +37,8 @@ DapRectangleLitAndShaded {
                 heightImage: 20 
                 widthImage: 20 
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
 
                 onClicked:
                     navigator.popPage()

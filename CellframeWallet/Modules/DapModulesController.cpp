@@ -6,7 +6,7 @@
 //***Modules***//
 #include "Wallet/DapModuleWallet.h"
 #include "Dex/DapModuleDexLightPanel.h"
-#include "TxExplorer/DapModuleTxExplorerAddition.h"
+#include "TxExplorer/DapModuleTxExplorer.h"
 #include "Certificates/DapModuleCertificates.h"
 #include "Tokens/DapModuleTokens.h"
 #include "Console/DapModuleConsole.h"
@@ -17,7 +17,7 @@
 #include "Orders/DapModuleOrders.h"
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
-#include "DapDataManagerController.h"
+// #include "DapDataManagerController.h"
 
 #include "Models/DapWalletListModel.h"
 
@@ -26,21 +26,21 @@ static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, int countRestart, QObject *parent)
     : QObject(parent)
     , s_serviceCtrl(serviceController)
-    , m_managerController(new DapDataManagerController(this))
+    // , m_managerController(new DapDataManagerController(this))
     , s_appEngine(appEngine)
     , m_configData(new ConfigDataManger())
     , m_countRestart(countRestart)
 {
-    connect(m_managerController, &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
+    connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
+    connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::REMOTE)
+    if(DapNodeMode::getNodeMode() != DapNodeMode::LOCAL)
     {
         connect(s_serviceCtrl, &DapServiceController::onServiceStarted, this, &DapModulesController::readyReceiveData);
     }
 
     initWorkers();
     initModules();
-    s_appEngine->rootContext()->setContextProperty("managerController", m_managerController);
 }
 
 DapModulesController::~DapModulesController()
@@ -53,6 +53,11 @@ DapModulesController::~DapModulesController()
     for(;it_w != m_listWorkers.end(); ++it_w)
         delete it_w.value();
 
+}
+
+void DapModulesController::notifyTimeOutSlot()
+{
+    setIsNodeWorking(true);
 }
 
 void DapModulesController::readyReceiveData()
@@ -68,14 +73,14 @@ void DapModulesController::initModules()
 {
     addModule("walletModule", new DapModuleWallet(this));
     addModule("dexModule", new DapModuleDexLightPanel(this));
-    addModule("txExplorerModule", m_skinWallet ? new DapModuleTxExplorerAddition(this) : new DapModuleTxExplorer(this));
+    addModule("txExplorerModule", new DapModuleTxExplorer(this));
     addModule("settingsModule", new DapModuleSettings(this));
     addModule("networksModule", new DapModuleNetworks(this));
     addModule("dAppsModule", new DApps::DapModuledApps(this));
 
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        //    addModule("tokensModule", new DapModuleTokens(s_modulesCtrl));
+        // addModule("tokensModule", new DapModuleTokens(this)); //todo: empty class
         addModule("certificatesModule", new DapModuleCertificates(this));
         addModule("consoleModule", new DapModuleConsole(this));
         addModule("logsModule", new DapModuleLog(this));

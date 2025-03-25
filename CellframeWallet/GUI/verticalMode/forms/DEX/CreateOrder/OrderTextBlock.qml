@@ -44,7 +44,7 @@ Rectangle
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignLeft
             selectByMouse: true
-            validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/}
+            regExpValidator:  /[0-9]*\.?[0-9]{0,18}/
 
             placeholderColor: currTheme.gray
 

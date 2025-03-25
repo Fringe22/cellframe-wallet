@@ -36,8 +36,8 @@ DapRectangleLitAndShaded
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/back.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/back_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
                 onClicked:
                 {
                     dapRightPanel.pop()
@@ -197,8 +197,8 @@ DapRectangleLitAndShaded
         function onCreatedStakeOrder(result)
         {
             var msg = result ? qsTr("Order created") : qsTr("Not created")
-            var iconPath = result ? "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png" :
-                                    "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png"
+            var iconPath = result ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png" :
+                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png"
             dapMainWindow.infoItem.showInfo(
                                         0,0,
                                         dapMainWindow.width*0.5,

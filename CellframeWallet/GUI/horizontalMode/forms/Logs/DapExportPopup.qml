@@ -1,8 +1,7 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import Qt.labs.platform 1.0
 
 import "qrc:/widgets"
@@ -44,8 +43,8 @@ DapMessagePopup {
             heightImage: 20
             widthImage: 20
 
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
 
             onClicked: root.close()
         }
@@ -293,7 +292,7 @@ DapMessagePopup {
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Logs exported"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
             else
                 dapMainWindow.infoItem.showInfo(
@@ -301,7 +300,7 @@ DapMessagePopup {
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Fail exported logs"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
 
             root.close();
         }

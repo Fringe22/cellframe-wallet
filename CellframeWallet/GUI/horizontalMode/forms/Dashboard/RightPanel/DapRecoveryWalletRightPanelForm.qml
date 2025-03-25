@@ -1,14 +1,14 @@
-import QtQuick 2.9
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.5
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
 
 DapRectangleLitAndShaded
 {
-//    dapButtonClose.normalImageButton: "qrc:/resources/icons/" + pathTheme + "/back_icon.png"
-//    dapButtonClose.hoverImageButton: "qrc:/resources/icons/" + pathTheme + "/back_icon_hover.png"
+//    dapButtonClose.normalImageButton: "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/back_icon.png"
+//    dapButtonClose.hoverImageButton: "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/back_icon_hover.png"
 
 //    dapButtonClose.heightImageButton: 14 
 //    dapButtonClose.widthImageButton: 13 
@@ -65,7 +65,7 @@ DapRectangleLitAndShaded
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Words copied"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
        }
     }
@@ -93,8 +93,8 @@ DapRectangleLitAndShaded
                 heightImage: 20 
                 widthImage: 20 
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/back.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/back_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
             }
 
             Text
@@ -236,8 +236,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 50
                         sourceSize.height: 50
                         property bool isChecked: false
-                        source: isChecked ? "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea{
                             anchors.fill: parent
@@ -284,8 +284,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 50
                         sourceSize.height: 50
                         property bool isChecked: false
-                        source: isChecked ? "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea{
                             anchors.fill: parent

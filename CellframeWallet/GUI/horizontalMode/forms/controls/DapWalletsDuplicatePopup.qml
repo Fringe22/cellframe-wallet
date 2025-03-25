@@ -1,7 +1,7 @@
-import QtQuick 2.9
-import QtQml 2.12
+import QtQuick
+import QtQml
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import QtQuick.Controls 2.5
 import "qrc:/widgets"
 
@@ -77,8 +77,8 @@ Item
             width: 20
             heightImage: 20
             widthImage: 20
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked: hide()
         }
 

@@ -1,9 +1,7 @@
-import QtQuick 2.9
+import QtQuick
 import QtQuick.Layouts 1.2
-import QtQuick.Controls 1.4
-import QtQuick.Controls.Styles 1.4
+import QtQuick.Controls
 import QtQuick.Controls 2.12 as Controls
-import QtGraphicalEffects 1.0
 import "qrc:/widgets"
 import "../parts"
 import "../models"
@@ -44,7 +42,7 @@ DapRectangleLitAndShaded {
                     if (data !== "" && !utils.validDomain(optionalField.data)) {
                         //messagePopup.smartOpen(qsTr("%1 not correct").arg(optionalField.placeHolderText)
                           //                     , "Please fill field correctly.")
-                        dapRightPanel.push("qrc:/screen/desktop/Certificates/RightPanels/CreateFinishedItem.qml",
+                        dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateFinishedItem.qml",
                                            {"accept": false, "titleText": qsTr("Certificate not created."),
                                            "contentText": qsTr("%1 not correct. Please fill field correctly.").arg(optionalField.placeHolderText)})
 
@@ -68,7 +66,7 @@ DapRectangleLitAndShaded {
                     if (data !== "" && (!utils.validDate(optionalField.data) || dataDate < nextDay || data.length !== 10)) {
                         //messagePopup.smartOpen(qsTr("%1 not correct").arg(optionalField.placeHolderText)
                           //                     , "Please fill field correctly.")
-                        dapRightPanel.push("qrc:/screen/desktop/Certificates/RightPanels/CreateFinishedItem.qml",
+                        dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateFinishedItem.qml",
                                            {"accept": false, "titleText": qsTr("Certificate not created."),
                                            "contentText": qsTr("%1 not correct. Please fill field correctly.").arg(optionalField.placeHolderText)})
                         return false;
@@ -79,7 +77,7 @@ DapRectangleLitAndShaded {
                     if (data !== "" && !utils.validEmail(optionalField.data)) {
                         //messagePopup.smartOpen(qsTr("%1 not correct").arg(optionalField.placeHolderText)
                                                //, "Please fill field correctly.")
-                        dapRightPanel.push("qrc:/screen/desktop/Certificates/RightPanels/CreateFinishedItem.qml",
+                        dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateFinishedItem.qml",
                                            {"accept": false, "titleText": qsTr("Certificate not created."),
                                            "contentText": qsTr("%1 not correct. Please fill field correctly.").arg(optionalField.placeHolderText)})
                         return false;
@@ -112,8 +110,8 @@ DapRectangleLitAndShaded {
                 heightImage: 20 
                 widthImage: 20 
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
                 onClicked: certificateNavigator.clearRightPanel()
             }
 
@@ -190,7 +188,7 @@ DapRectangleLitAndShaded {
                     }
 
 
-                validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/ }
+                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
 
             }
             Rectangle //bottom line
@@ -246,7 +244,7 @@ DapRectangleLitAndShaded {
                         Layout.preferredHeight: 29
                         Layout.fillWidth: true
                         placeholderText: model.placeHolderText
-                        validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/ }
+                        regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
 
                         onFocusChanged:
                         {

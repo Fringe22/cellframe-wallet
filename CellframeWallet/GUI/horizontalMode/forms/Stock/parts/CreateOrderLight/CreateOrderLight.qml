@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.4
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
@@ -246,7 +246,7 @@ Page
                             anchors.bottom: parent.bottom
                             width: 24
                             height: 24
-                            source: "qrc:/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
+                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
                         }
 
                         MouseArea
@@ -271,7 +271,7 @@ Page
                         anchors.rightMargin: -8
                         anchors.bottomMargin: -7
                         placeholderText: ""
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
                         height: 32
                         horizontalAlignment: Text.AlignRight
@@ -318,7 +318,7 @@ Page
                 {
                     id: animArrowIcon
                     anchors.fill: parent
-                    source: arrowMouseArea.containsMouse ? "qrc:/Resources/"+ pathTheme +"/icons/other/arrow_button_hover.svg" : "qrc:/Resources/"+ pathTheme +"/icons/other/arrow_button.svg"
+                    source: arrowMouseArea.containsMouse ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_button_hover.svg" : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_button.svg"
 
                     Behavior on rotation {NumberAnimation{duration: 100}}
                 }
@@ -428,7 +428,7 @@ Page
                             anchors.bottom: parent.bottom
                             width: 24
                             height: 24
-                            source: "qrc:/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
+                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
                         }
 
                         MouseArea
@@ -453,7 +453,7 @@ Page
                         anchors.rightMargin: -8
                         anchors.bottomMargin: -7
                         placeholderText: ""
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
                         height: 32
                         horizontalAlignment: Text.AlignRight
@@ -546,7 +546,7 @@ Page
                         anchors.leftMargin: -8
                         anchors.bottomMargin: -7
                         placeholderText: ""
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
                         height: 32
                         horizontalAlignment: Text.AlignLeft
@@ -622,7 +622,7 @@ Page
                             height: 16
                             anchors.right: parent.right
                             anchors.rightMargin: 3
-                            source: "qrc:/Resources/"+ pathTheme +"/icons/other/arrow_left_right.svg"
+                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_left_right.svg"
                         }
                         MouseArea
                         {
@@ -694,7 +694,7 @@ Page
                             id: orderIcon
                             anchors.fill: parent
                             mipmap: true
-                            source: "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info_small.svg"
+                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_small.svg"
                         }
 
                         DapCustomToolTip
@@ -737,7 +737,7 @@ Page
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             height: 24
-                            source: "qrc:/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
+                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
                         }
                         MouseArea
                         {

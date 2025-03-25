@@ -1,4 +1,4 @@
-Qt.include("qrc:/resources/JS/TimeFunctions.js")
+Qt.include("qrc:/horizontalMode/Resources/JS/TimeFunctions.js")
 
 //Fills in the model.
 WorkerScript.onMessage = function(msg)

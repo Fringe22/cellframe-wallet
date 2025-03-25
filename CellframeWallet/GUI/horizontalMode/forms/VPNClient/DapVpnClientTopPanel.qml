@@ -42,8 +42,8 @@ DapTopPanel {
             heightImage: 24 * pt
             widthImage: 24 * pt
 
-            normalImage: _isReceiptsOpen ? "qrc:/Resources/" + pathTheme + "/icons/other/receipt_hover.svg" : "qrc:/Resources/" + pathTheme + "/icons/other/receipt_normal.svg"
-            hoverImage:  "qrc:/Resources/" + pathTheme + "/icons/other/receipt_hover.svg"
+            normalImage: _isReceiptsOpen ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/receipt_hover.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/receipt_normal.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/receipt_hover.svg"
             onClicked: vpnClientNavigator.openVpnReceipts()
         }
     }

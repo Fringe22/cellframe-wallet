@@ -1,15 +1,15 @@
 import QtQuick 2.12
 import QtQuick.Window 2.0
-import QtQuick.Layouts 1.12
+import QtQuick.Layouts
 import QtQuick.Controls 2.0
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
 
 Item {
     property bool isFakeStateButton: false
     property alias fakeButtonText: fakeButtonText.text
-    property string fakeButtonUrlSpinner: "qrc:/Resources/"+ pathTheme +"/icons/other/spinner_network.svg"
+    property string fakeButtonUrlSpinner: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/spinner_network.svg"
 
     property bool isSynch : false
     property alias textBut: button_caption.text
@@ -196,8 +196,8 @@ Item {
             antialiasing: true
             fillMode: Image.PreserveAspectFit
 
-            source: isSynch ? "qrc:/Resources/"+ pathTheme +"/icons/other/sync.svg" :
-                              "qrc:/Resources/"+ pathTheme +"/icons/other/on_off.svg"
+            source: isSynch ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/sync.svg" :
+                              "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/on_off.svg"
         }
 
         Text {

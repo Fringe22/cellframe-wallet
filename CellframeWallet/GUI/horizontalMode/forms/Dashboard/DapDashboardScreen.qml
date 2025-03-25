@@ -1,7 +1,6 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.2
-import QtQuick.Layouts 1.2
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import "../controls"
 import "qrc:/widgets"
 import "../../"
@@ -17,10 +16,10 @@ Page
     }
 
     // Paths to currency emblems
-    property string bitCoinImagePath: "qrc:/resources/icons/tkn1_icon_light.png"
-    property string ethereumImagePath: "qrc:/resources/icons/tkn2_icon.png"
-    property string newGoldImagePath: "qrc:/resources/icons/ng_icon.png"
-    property string kelvinImagePath: "qrc:/resources/icons/ic_klvn.png"
+    property string bitCoinImagePath: "qrc:/horizontalMode/Resources/icons/tkn1_icon_light.png"
+    property string ethereumImagePath: "qrc:/horizontalMode/Resources/icons/tkn2_icon.png"
+    property string newGoldImagePath: "qrc:/horizontalMode/Resources/icons/ng_icon.png"
+    property string kelvinImagePath: "qrc:/horizontalMode/Resources/icons/ic_klvn.png"
     ///@param dapButtonNewPayment Button to create a new payment.
 //    property alias dapButtonNewPayment: buttonNewPayment
     // property alias listViewWallet: walletShowFrame.listViewWallet

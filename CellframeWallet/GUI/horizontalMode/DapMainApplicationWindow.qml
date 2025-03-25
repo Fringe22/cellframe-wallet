@@ -1,16 +1,16 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
-import QtGraphicalEffects 1.0
-import Qt.labs.settings 1.0
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQml
+import QtQuick.Controls
+import Qt.labs.settings
+import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 // import VPNOrdersController 1.0
 
-import "qrc:/screen"
+import "forms"
 import "qrc:/widgets"
-import "desktop/Networks"
-import "qrc:/logic"
-import "desktop/controls"
+import "forms/Networks"
+import "logic"
+import "forms/controls"
 
 Rectangle {
     id: dapMainWindow
@@ -320,25 +320,25 @@ Rectangle {
                 name: qsTr("Wallet"),
                 bttnIco: "icon_wallet.svg",
                 showTab: true,
-                page: "qrc:/screen/desktop/Dashboard/DapDashboardTab.qml"})
+                page: "qrc:/horizontalMode/forms/Dashboard/DapDashboardTab.qml"})
 
             append ({ tag: "DEX",
                 name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
                 showTab: true,
-                page: "qrc:/screen/desktop/Stock/DapStockTab.qml"})
+                page: "qrc:/horizontalMode/forms/Stock/DapStockTab.qml"})
 
             append ({ tag: "TX explorer",
                 name: qsTr("TX explorer"),
                 bttnIco: "icon_history.svg",
                 showTab: true,
-                page: "qrc:/screen/desktop/History/DapHistoryTab.qml"})
+                page: "qrc:/horizontalMode/forms/History/DapHistoryTab.qml"})
 
             append ({ tag: "Tokens",
                 name: qsTr("Tokens"),
                 bttnIco: "icon_tokens.svg",
                 showTab: true,
-                page: "qrc:/screen/desktop/Tokens/TokensTab.qml"})
+                page: "qrc:/horizontalMode/forms/Tokens/TokensTab.qml"})
 
             if(app.getNodeMode() === 0) //LOCAL MODE
             {
@@ -347,44 +347,44 @@ Rectangle {
                     name: qsTr("Certificates"),
                     bttnIco: "icon_certificates.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop/Certificates/DapCertificateTab.qml"})
+                    page: "qrc:/horizontalMode/forms/Certificates/DapCertificateTab.qml"})
 
 
                 append ({ tag: "Orders",
                     name: qsTr("Orders"),
                     bttnIco: "icon_vpn_service.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop//Orders/DapOrdersTab.qml"})
+                    page: "qrc:/horizontalMode/forms//Orders/DapOrdersTab.qml"})
 
                 append ({ tag: "Console",
                     name: qsTr("Console"),
                     bttnIco: "icon_console.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop/Console/DapConsoleTab.qml"})
+                    page: "qrc:/horizontalMode/forms/Console/DapConsoleTab.qml"})
 
                 append ({ tag: "Logs",
                     name: qsTr("Logs"),
                     bttnIco: "icon_logs.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop/Logs/DapLogsTab.qml"})
+                    page: "qrc:/horizontalMode/forms/Logs/DapLogsTab.qml"})
 
                 append ({ tag: "Master Node",
                     name: qsTr("Master Node"),
                     bttnIco: "icon_master_node.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop/MasterNode/DapMasterNodeTab.qml"})
+                    page: "qrc:/horizontalMode/forms/MasterNode/DapMasterNodeTab.qml"})
 
                 append ({ tag: "dApps",
                     name: qsTr("dApps"),
                     bttnIco: "icon_daaps.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop/dApps/DapAppsTab.qml"})
+                    page: "qrc:/horizontalMode/forms/dApps/DapAppsTab.qml"})
 
                 append ({ tag: "Diagnostics",
                     name: qsTr("Diagnostics"),
                     bttnIco: "icon_settings.svg",
                     showTab: true,
-                    page: "qrc:/screen/desktop/Diagnostic/DapDiagnosticTab.qml"})
+                    page: "qrc:/horizontalMode/forms/Diagnostic/DapDiagnosticTab.qml"})
 
             }
 
@@ -392,25 +392,25 @@ Rectangle {
                 name: qsTr("Settings"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: "qrc:/screen/desktop/Settings/DapSettingsTab.qml"})
+                page: "qrc:/horizontalMode/forms/Settings/DapSettingsTab.qml"})
 
 //        append ({ tag: "VPN client",
 //            name: qsTr("VPN client"),
 //            bttnIco: "icon_vpn_client.svg",
 //            showTab: true,
-//            page: "qrc:/screen/desktop/UnderConstructions.qml"})
+//            page: "qrc:/horizontalMode/forms/UnderConstructions.qml"})
 //        append ({ tag: "VPN service",
 //            name: qsTr("VPN service"),
 //            bttnIco: "icon_vpn_service.svg",
 //            showTab: true,
-//            page: "qrc:/screen/desktop/VPNService/DapVPNServiceTab.qml"})
+//            page: "qrc:/horizontalMode/forms/VPNService/DapVPNServiceTab.qml"})
 
 //            FOR DEBUG
 //        append ({ tag: "Plugin",
 //            name: qsTr("Plugin"),
 //            bttnIco: "icon_settings.svg",
 //            showTab: true,
-//            page: "qrc:/screen/desktop/Plugins/Plugin/DapApp.qml"})
+//            page: "qrc:/horizontalMode/forms/Plugins/Plugin/DapApp.qml"})
 
             logicMainApp.initTabs()
             pluginsTabChanged(true,false,"")
@@ -507,7 +507,7 @@ Rectangle {
                         width: 24
                         height: 22
                         mipmap: true
-                        source: "qrc:/Resources/" + pathTheme + "/only-logo-dashboard.svg"
+                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.leftMargin: 24
@@ -517,7 +517,7 @@ Rectangle {
                     Image {
                         height: 22
                         mipmap: true
-                        source: "/Resources/BlackTheme/cellframe-logo-dashboard.svg"
+                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/cellframe-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.leftMargin: 24
@@ -557,7 +557,8 @@ Rectangle {
                 ListView {
                     id: mainButtonsList
                     Layout.fillHeight: true
-                    Layout.fillWidth: true
+                    // Layout.fillWidth: true
+                    width: 180
                     spacing: 0
                     clip: true
                     model: modelMenuTab
@@ -630,6 +631,7 @@ Rectangle {
         spread: 0.1
         smooth: true
     }
+
 
     DapNetworksPanel
     {
@@ -746,7 +748,7 @@ Rectangle {
             dapMainWindow.width*0.5,
             8,
             text,
-            "qrc:/Resources/" + pathTheme + "/icons/other/" + icon)
+            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/" + icon)
     }
 
     Connections
@@ -769,7 +771,7 @@ Rectangle {
                 dapMainWindow.width*0.5,
                 8,
                 result,
-                "qrc:/Resources/" + pathTheme + "/icons/other/" + icon)
+                "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/" + icon)
         }
 
         function onSignalTokensListReceived(tokensResult)

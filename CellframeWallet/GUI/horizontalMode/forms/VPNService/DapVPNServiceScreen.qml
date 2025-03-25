@@ -1,6 +1,6 @@
 import QtQuick 2.4
 import QtQuick.Layouts 1.2
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import Qt.labs.platform 1.0
 import QtQuick.Controls 2.2
 import "qrc:/widgets"
@@ -51,7 +51,7 @@ Page {
                 {
                     anchors.fill: parent
                     id: iconCreateWallet
-                    source: "qrc:/Resources/" + pathTheme + "/Illustratons/illustration_vpn-service.svg"
+                    source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/illustration_vpn-service.svg"
                     sourceSize.width: 500 
                     sourceSize.height: 261 
                     fillMode: Image.PreserveAspectFit

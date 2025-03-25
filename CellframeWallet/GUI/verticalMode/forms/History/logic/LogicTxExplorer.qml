@@ -13,19 +13,19 @@ QtObject {
         selectedTX.append(model)
     }
 
-    function updateWalletHistory(isLastActions, update)
-    {
-        if (logicMainApp.currentWalletIndex >= 0)
-        {
-            if(isLastActions)
-            {
-                lastDate = new Date(0)
-                prevDate = new Date(0)
-            }
-            logicMainApp.getAllWalletHistory(
-                logicMainApp.currentWalletIndex, update, isLastActions)
-        }
-    }
+    // function updateWalletHistory(isLastActions, update)
+    // {
+    //     if (logicMainApp.currentWalletIndex >= 0)
+    //     {
+    //         if(isLastActions)
+    //         {
+    //             lastDate = new Date(0)
+    //             prevDate = new Date(0)
+    //         }
+    //         logicMainApp.getAllWalletHistory(
+    //             logicMainApp.currentWalletIndex, update, isLastActions)
+    //     }
+    // }
 
     function checkText(item, line)
     {

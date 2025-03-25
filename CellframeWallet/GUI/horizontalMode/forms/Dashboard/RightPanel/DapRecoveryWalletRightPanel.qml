@@ -23,7 +23,7 @@ DapRecoveryWalletRightPanelForm
                         dapMainWindow.width*0.5,
                         8,
                         qsTr("The clipboard does not\ncontain 24 words"),
-                        "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
 
         }
 
@@ -42,7 +42,7 @@ DapRecoveryWalletRightPanelForm
                         dapMainWindow.width*0.5,
                         8,
                         result,
-                        "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
         }
 
         function onSetFileName(fileName)
@@ -165,7 +165,7 @@ DapRecoveryWalletRightPanelForm
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Words copied"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
@@ -225,7 +225,7 @@ DapRecoveryWalletRightPanelForm
     dapButtonClose.onClicked:
     {
         txExplorerModule.statusProcessing = true
-        pop()
+        dapRightPanel.pop()
     }
 
     Connections

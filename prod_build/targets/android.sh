@@ -31,7 +31,7 @@ echo "Using QT ${ANDROID_QT_VERSION} from ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSIO
 
 if [ -z "$ANDROID_ABIS" ]
 then
-      ANDROID_ABIS="armeabi-v7a arm64-v8a x86_64"
+     ANDROID_ABIS="armeabi-v7a arm64-v8a x86_64"
      # ANDROID_ABIS="x86_64"
 fi
 

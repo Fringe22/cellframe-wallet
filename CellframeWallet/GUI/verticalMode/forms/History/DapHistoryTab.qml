@@ -73,7 +73,7 @@ Page
 
     function checkProtected()
     {
-        historyScreen.visible = walletModule.checkWalletLocked(walletModule.currentWalletName) ? false : true
+        historyScreen.visible = walletModule.getWalletStatus(walletModule.currentWalletName) !== "non-Active" ? true : false
     }
 
 }

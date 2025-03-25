@@ -1,8 +1,8 @@
 import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Layouts 1.12
+import QtQml
+import QtQuick.Layouts
 import QtQuick.Controls 2.0
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 import "../../controls"
 
@@ -199,7 +199,7 @@ Item {
                 antialiasing: true
                 fillMode: Image.PreserveAspectFit
                 sourceSize: Qt.size(15,15)
-                source: "qrc:/Resources/" + pathTheme + "/icons/other/sync_15x15.svg"
+                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/sync_15x15.svg"
 
                 NumberAnimation on rotation
                 {

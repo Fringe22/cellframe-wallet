@@ -1,7 +1,7 @@
- import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQml
+import QtQuick.Layouts
+import QtQuick.Controls
 import "qrc:/widgets"
 
 Item
@@ -84,7 +84,7 @@ Item
 
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignLeft
-                    validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                    validator: RegularExpressionValidator { regularExpression: /[^а-яёъьА-ЯЁЪЬ\s]+/}
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
                     height: 24
@@ -98,10 +98,10 @@ Item
                     bottomLine.anchors.rightMargin: 0
                     indicatorTopMargin: 2
                     indicatorVisible: true
-                    indicatorSourceDisabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                    indicatorSourceEnabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                    indicatorSourceDisabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                    indicatorSourceEnabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                    indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
+                    indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
+                    indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
+                    indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                     selectByMouse: true
                     DapContextMenu{isActiveCopy: false}
 
@@ -129,7 +129,7 @@ Item
                     placeholderText: qsTr("Password (Confirmation)")
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignLeft
-                    validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                    regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
                     height: 24
@@ -144,10 +144,10 @@ Item
                     indicatorTopMargin: 2
                     indicatorVisible: true
 
-                    indicatorSourceDisabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                    indicatorSourceEnabled: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                    indicatorSourceDisabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                    indicatorSourceEnabledHover: "qrc:/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                    indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
+                    indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
+                    indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
+                    indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                     selectByMouse: true
                     DapContextMenu{isActiveCopy: false}
 
@@ -230,7 +230,7 @@ Item
                                      dapMainWindow.width*0.5,
                                      8,
                                      qsTr("Password created"),
-                                     "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
 
                      }
@@ -241,7 +241,7 @@ Item
                                      dapMainWindow.width*0.5,
                                      8,
                                      qsTr("Error wallet convert"),
-                                     "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
                      }
                      hide()
                  }
@@ -249,30 +249,14 @@ Item
         }
     }
 
-    InnerShadow 
+    CustomDropShadow
     {
         anchors.fill: farmeActivate
         source: farmeActivate
-        color: currTheme.reflection
-        horizontalOffset: 1
-        verticalOffset: 1
-        radius: 0
-        samples: 10
-        opacity: farmeActivate.opacity
-        fast: true
-        cached: true
-    }
-    DropShadow 
-    {
-        anchors.fill: farmeActivate
-        source: farmeActivate
-        color: currTheme.shadowMain
+        shadowColor: currTheme.shadowMain
         horizontalOffset: 5
         verticalOffset: 5
-        radius: 10
-        samples: 20
         opacity: farmeActivate.opacity ? 0.42 : 0
-        cached: true
     }
 
     function hide()

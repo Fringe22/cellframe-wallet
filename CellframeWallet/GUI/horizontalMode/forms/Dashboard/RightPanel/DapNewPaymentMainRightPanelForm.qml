@@ -1,9 +1,6 @@
-import QtQuick 2.4
-import QtQuick.Controls 1.4
-import QtQuick.Controls.Styles 1.4
-import QtQuick.Controls 2.5 as Controls
-import QtQuick.Layouts 1.4
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 import "qrc:/widgets"
 import "../../../"
@@ -88,8 +85,8 @@ DapRectangleLitAndShaded
                 heightImage: 20 
                 widthImage: 20 
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             }
 
             Text
@@ -293,7 +290,7 @@ DapRectangleLitAndShaded
                     Layout.minimumHeight: 40
                     Layout.maximumHeight: 40
                     placeholderText: "0.0"
-                    validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                    regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
                     borderWidth: 1
@@ -550,7 +547,7 @@ DapRectangleLitAndShaded
                 anchors.topMargin: 20
 
                 placeholderText: "nTSTphWddAcMUpSNXEOTztqLUifmLuhbZMycDbGNVZCdQEelLewojIrlyQtRvwZtIFYuLEKOMoulwTEyotCdUjdZnzBEqkLnaGpQxp"
-                validator: RegExpValidator { regExp: /[0-9A-Za-z]+/ }
+                regExpValidator: /[0-9A-Za-z]+/
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
 

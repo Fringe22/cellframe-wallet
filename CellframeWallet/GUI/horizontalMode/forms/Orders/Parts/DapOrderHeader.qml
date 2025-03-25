@@ -1,5 +1,5 @@
 import QtQuick 2.7
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import QtQuick.Controls 2.7
 import QtQuick.Layouts 1.2
 
@@ -58,7 +58,7 @@ DapRectangleLitAndShaded {
                 anchors.right: parent.right
                 anchors.rightMargin: 16
                 mipmap: true
-                source: "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info.svg"
+                source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.svg"
             }
         }
 

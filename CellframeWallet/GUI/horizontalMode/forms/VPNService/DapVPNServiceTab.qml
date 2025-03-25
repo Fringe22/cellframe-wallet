@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQuick.Controls 1.4
+import QtQuick.Controls
 import "qrc:/"
 import "../../"
 //import "../../desktop/VPNService/"
@@ -10,10 +10,10 @@ import "RightPanel"
 DapPage {
 
     ///@detalis Path to the right panel of input name wallet.
-    readonly property string createOrder: "qrc:/screen/desktop/VPNService/RightPanel/CreateOrder.qml"
-    readonly property string earnedFundsOrder: "qrc:/screen/desktop/VPNService/RightPanel/DapEarnedFunds.qml"
-    readonly property string doneOrder: "qrc:/screen/desktop/Dashboard/RightPanel/DapDoneWalletRightPanel.qml"
-    readonly property string orderDetails: "qrc:/screen/desktop/VPNService/RightPanel/DapOrderDetails.qml"
+    readonly property string createOrder: "qrc:/horizontalMode/forms/desktop/VPNService/RightPanel/CreateOrder.qml"
+    readonly property string earnedFundsOrder: "qrc:/horizontalMode/forms/desktop/VPNService/RightPanel/DapEarnedFunds.qml"
+    readonly property string doneOrder: "qrc:/horizontalMode/forms/desktop/Dashboard/RightPanel/DapDoneWalletRightPanel.qml"
+    readonly property string orderDetails: "qrc:/horizontalMode/forms/desktop/VPNService/RightPanel/DapOrderDetails.qml"
 
     id: vpnServiceTab
 

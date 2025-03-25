@@ -26,7 +26,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     this->setOrganizationName("Cellframe Network");
     this->setOrganizationDomain(DAP_BRAND_BASE_LO ".net");
     this->setApplicationName(DAP_BRAND);
-    this->setWindowIcon(QIcon(":/Resources/icon.ico"));
+    this->setWindowIcon(QIcon(":/icon_linux.ico"));
 
     m_url.setUrl(getSkinUrl());
 
@@ -38,6 +38,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode, in
     qmlRegisterType<WindowFrameRect>("windowframerect", 1, 0, "WindowFrameRect");
 
     m_engine.rootContext()->setContextProperty("translator", translator);
+    m_url.setUrl(getSkinUrl());
 
     QQmlContext *context = qmlEngine()->rootContext();
     context->setContextProperty("RESTART_CODE", QVariant::fromValue(m_restartCode));

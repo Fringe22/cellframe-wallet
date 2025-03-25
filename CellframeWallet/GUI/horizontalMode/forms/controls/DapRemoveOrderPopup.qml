@@ -1,6 +1,6 @@
 import QtQuick 2.4
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
 Item {
@@ -63,8 +63,8 @@ Item {
             width: 20
             heightImage: 20
             widthImage: 20
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked: hide()
         }
 
@@ -184,8 +184,8 @@ Item {
                     sourceSize.width: 46
                     sourceSize.height: 46
                     property bool isChecked: false
-                    source: isChecked ? "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                      : "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                    source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                      : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
                     MouseArea{
                         anchors.fill: parent
                         onClicked: checkBox.isChecked = !checkBox.isChecked

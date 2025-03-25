@@ -1,7 +1,6 @@
-import QtQuick 2.9
-import QtGraphicalEffects 1.0
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.12
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
 import "qrc:/widgets"
 import "../../controls"
 
@@ -77,7 +76,7 @@ ColumnLayout {
 
             mipmap: true
 
-            source: "qrc:/Resources/"+ pathTheme +"/icons/other/search.svg"
+            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
         }
 
         SearchInputBox{
@@ -181,8 +180,8 @@ ColumnLayout {
                 radius: 4
 
                 Image{
-                    source: childArea.containsMouse ? "qrc:/Resources/"+ pathTheme +"/icons/other/icon_arrow_hover.svg"
-                                                    : "qrc:/Resources/"+ pathTheme +"/icons/other/icon_arrow.svg"
+                    source: childArea.containsMouse ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/icon_arrow_hover.svg"
+                                                    : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/icon_arrow.svg"
                     mipmap: true
                     anchors.centerIn: parent
                 }

@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.4
 import "qrc:/widgets"
@@ -110,7 +110,7 @@ DapRectangleLitAndShaded
                         smooth: true
                         antialiasing: true
                         fillMode: Image.PreserveAspectFit
-                        source: "qrc:/Resources/"+ pathTheme +"/icons/other/loader.svg"
+                        source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/loader.svg"
 
                         RotationAnimator
                         {
@@ -154,7 +154,7 @@ DapRectangleLitAndShaded
                         smooth: true
                         antialiasing: true
                         fillMode: Image.PreserveAspectFit
-                        source: "qrc:/Resources/"+ pathTheme +"/icons/other/no_icon.svg"
+                        source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/no_icon.svg"
                     }
 
                     Text
@@ -258,7 +258,7 @@ DapRectangleLitAndShaded
                     antialiasing: true
                     fillMode: Image.PreserveAspectFit
                     visible: currentStage > index || result === 2
-                    source: currentStage > index ? "qrc:/Resources/"+ pathTheme +"/icons/other/check_icon.svg" : result === 2 ? "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.svg": ""
+                    source: currentStage > index ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/check_icon.svg" : result === 2 ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.svg": ""
                 }
 
                 Text

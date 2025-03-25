@@ -109,18 +109,18 @@ void DapModuleDiagnostics::addNodeToList(QString mac)
 void DapModuleDiagnostics::removeNodeFromList(QString mac)
 {
     QJsonArray arr = s_node_list_selected.array();
-
-    for (auto itr = arr.begin(); itr != arr.end(); itr++)
+    QJsonArray newArr;
+    for(const auto &item : std::as_const(arr))
     {
-        QJsonObject obj = itr->toObject();
+        QJsonObject obj = item.toObject();
         if(obj["mac"].toString() == mac)
         {
-            arr.removeAt(itr.i);
             break;
         }
+        newArr.append(obj);
     }
 
-    updateNode(arr);
+    updateNode(newArr);
 }
 
 void DapModuleDiagnostics::updateNode(const QJsonArray& array)
@@ -137,42 +137,41 @@ void DapModuleDiagnostics::updateNode(const QJsonArray& array)
 void DapModuleDiagnostics::searchSelectedNodes(QString filtr)
 {
     QJsonArray arr = s_node_list_selected.array();
+    QJsonArray newArr;
 
-    for (auto itr = arr.begin(); itr != arr.end(); itr++)
+    for (const auto &item : std::as_const(arr))
     {
-        QJsonObject obj = itr->toObject();
+        QJsonObject obj = item.toObject();
 
-        if(!obj["mac"].toString().toLower().contains(filtr.toLower()))
+        if (obj["mac"].toString().toLower().contains(filtr.toLower()))
         {
-            arr.removeAt(itr.i);
-            itr--;
+            newArr.append(obj);
         }
     }
 
     QJsonDocument result;
-    result.setArray(arr);
+    result.setArray(newArr);
     emit filtrSelectedNodesDone(result.toJson());
 }
 
 void DapModuleDiagnostics::searchAllNodes(QString filtr)
 {
     QJsonArray arr = s_node_list.array();
+    QJsonArray newArr;
 
-    for (auto itr = arr.begin(); itr != arr.end(); itr++)
+    for (const auto &item : std::as_const(arr))
     {
-        QJsonObject obj = itr->toObject();
+        QJsonObject obj = item.toObject();
 
-        if(!obj["mac"].toString().toLower().contains(filtr.toLower()))
+        if (obj["mac"].toString().toLower().contains(filtr.toLower()))
         {
-            arr.removeAt(itr.i);
-            itr--;
+            newArr.append(obj);
         }
     }
 
     QJsonDocument result;
-    result.setArray(arr);
+    result.setArray(newArr);
     emit filtrAllNodesDone(result.toJson());
-
 }
 
 QByteArray DapModuleDiagnostics::nodeListSelected() const

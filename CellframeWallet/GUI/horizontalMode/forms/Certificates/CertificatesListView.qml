@@ -1,5 +1,5 @@
-import QtQuick 2.9
-import QtQml 2.12
+import QtQuick
+import QtQml
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import "parts"
@@ -194,7 +194,7 @@ DapRectangleLitAndShaded {
                                 width: 30
                                 height: 30
                                 mipmap: true
-                                source: "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info.png"
+                                source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.png"
 
                                 opacity: model.selected || delegateClicked._entered ? 1 : 0
 

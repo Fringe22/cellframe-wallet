@@ -1,9 +1,7 @@
-import QtQuick.Window 2.2
-import QtQml 2.12
-import QtGraphicalEffects 1.0
-import QtQuick 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQml
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import "../controls"
 import "qrc:/widgets"
 import "Parts"
@@ -110,7 +108,7 @@ Page
                                 Layout.alignment: Qt.AlignRight
                                 Layout.rightMargin: 16
                                 rotation: layout.isShow? 180 : 0
-                                source: "qrc:/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
                                 mipmap: true
                                 Behavior on rotation {NumberAnimation{duration: 200}}
                             }

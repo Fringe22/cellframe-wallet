@@ -1,4 +1,4 @@
-import QtQuick 2.9
+import QtQuick
 
 Image{
 
@@ -9,8 +9,8 @@ Image{
     width: 28
     height: 28
     sourceSize: Qt.size(28,28)
-    source: area.containsMouse ? "qrc:/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
-                               : "qrc:/Resources/BlackTheme/icons/other/icon_reload.svg"
+    source: area.containsMouse ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
+                               : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
     MouseArea{
         id: area
         anchors.fill: parent

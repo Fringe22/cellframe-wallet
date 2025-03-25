@@ -1,6 +1,5 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.0
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
 import "../controls" as Controls
 import "Parts"
@@ -83,8 +82,8 @@ Controls.DapTopPanel {
                     innerWidth: 8
                     innerHeight: 8
 
-                    source: diagnosticsModule.socketConnectStatus? "qrc:/Resources/" + pathTheme + "/icons/other/indicator_online.svg":
-                                                                   "qrc:/Resources/" + pathTheme + "/icons/other/indicator_error.svg"
+                    source: diagnosticsModule.socketConnectStatus? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.svg":
+                                                                   "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.svg"
 
                     DapToolTipInfo
                     {
@@ -127,7 +126,7 @@ Controls.DapTopPanel {
                 anchors.verticalCenter: parent.verticalCenter
                 rotation: moreButton.isShow? 0: 180
 
-                source: "qrc:/Resources/" + pathTheme + "/icons/other/icon_up_green.svg"
+                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_up_green.svg"
 
                 mipmap: true
 

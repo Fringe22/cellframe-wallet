@@ -1,6 +1,5 @@
 import QtQuick 2.4
-import QtQuick.Controls 1.4 as Controls
-import QtQuick.Controls.Styles 1.4 as Styles
+import QtQuick.Controls as Controls
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
@@ -86,8 +85,8 @@ Item {
             heightImageButton: 10 * pt
             widthImageButton: 10 * pt
             activeFrame: false
-            normalImageButton: "qrc:/resources/icons/BlackTheme/back_icon.png"
-            hoverImageButton:  "qrc:/resources/icons/BlackTheme/back_icon_hover.png"
+            normalImageButton: "qrc:/horizontalMode/Resources/icons/BlackTheme/back_icon.png"
+            hoverImageButton:  "qrc:/horizontalMode/Resources/icons/BlackTheme/back_icon_hover.png"
             onClicked: vpnClientNavigator.closeVpnReceiptsDetails()
         }
 

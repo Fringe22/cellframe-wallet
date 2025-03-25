@@ -34,8 +34,8 @@ DapRectangleLitAndShaded
             heightImage: 20
             widthImage: 20
 
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             
             onClicked: dapRightPanel.push(baseMasterNodePanel)
         }

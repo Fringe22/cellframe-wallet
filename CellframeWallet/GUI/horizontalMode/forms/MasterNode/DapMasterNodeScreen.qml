@@ -1,7 +1,7 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.2
 import QtQuick.Layouts 1.2
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "../controls"
 import "../../"
 import "qrc:/widgets"
@@ -108,7 +108,7 @@ Page
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
                         anchors.leftMargin: spacing
-                        source: "qrc:/Resources/" + pathTheme + "/icons/navigation/icon_master_node.svg"
+                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/navigation/icon_master_node.svg"
                         mipmap: true
                         visible: isMaster
                     }

@@ -1,4 +1,4 @@
-import QtQml 2.12
+import QtQml
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
@@ -14,7 +14,7 @@ ColumnLayout
     {
         Layout.alignment: Qt.AlignHCenter
 
-        source: "qrc:/Resources/" + pathTheme + "/Illustratons/wallet_illustration.png"
+        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/wallet_illustration.png"
         mipmap: true
         fillMode: Image.PreserveAspectFit
     }

@@ -1,7 +1,7 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
 Item{
@@ -241,8 +241,8 @@ Item{
 
                     id: checkBoxImg
                     Layout.alignment: Qt.AlignVCenter
-                    source: checked ? "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                    : "qrc:/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                    source: checked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                    : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
                     mipmap: true
                     sourceSize: Qt.size(36,36)
 

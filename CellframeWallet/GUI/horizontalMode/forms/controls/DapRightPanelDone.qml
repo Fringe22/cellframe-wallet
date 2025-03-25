@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.4
 import "qrc:/widgets"
@@ -10,8 +10,8 @@ DapRectangleLitAndShaded {
     property alias doneButton: buttonDone
     property alias messageImage: imageMessage.source
 
-    property string iconOk:"qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png"
-    property string iconBad:"qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png"
+    property string iconOk:"qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
+    property string iconBad:"qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png"
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius

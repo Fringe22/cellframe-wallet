@@ -1,8 +1,6 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
-import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 import "qrc:/widgets"
 import "../../"
@@ -38,8 +36,8 @@ DapMessagePopup {
             width: 20
             heightImage: 20
             widthImage: 20
-            normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked:
             {
                 root.close()
@@ -102,7 +100,7 @@ DapMessagePopup {
             {
                 id: loadImage
                 mipmap: true
-                source: "qrc:/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
+                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
                 width: 24
                 height: 24
 

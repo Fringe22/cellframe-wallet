@@ -1,6 +1,6 @@
 import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 1.4
+import QtQml
+import QtQuick.Controls
 import "qrc:/"
 import "../../"
 import "../controls"
@@ -111,7 +111,7 @@ DapPage {
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Success"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
@@ -120,7 +120,7 @@ DapPage {
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Not a success"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }
         }
 
@@ -133,7 +133,7 @@ DapPage {
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Success"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
@@ -142,7 +142,7 @@ DapPage {
                             dapMainWindow.width*0.5,
                             8,
                             qsTr("Not a success"),
-                            "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }
         }
     }

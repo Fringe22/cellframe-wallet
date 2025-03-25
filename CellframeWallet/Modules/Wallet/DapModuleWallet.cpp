@@ -447,12 +447,13 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString sendTicker    = data.value("send_ticker").toString();
     QString userFee       = data.value("validator_fee").toString();
 
-    QString feeDatoshi    = m_modulesCtrl->getManagerController()->getFee(net).validatorFee.value("median_fee_datoshi");
-    QString fee           = m_modulesCtrl->getManagerController()->getFee(net).validatorFee.value("median_fee_coins");
-    QString nativeToken   = m_modulesCtrl->getManagerController()->getFee(net).validatorFee.value("fee_ticker");
-    QString feeNet        = m_modulesCtrl->getManagerController()->getFee(net).netFee.value("fee_coins");
-    QString feeNetDatoshi = m_modulesCtrl->getManagerController()->getFee(net).netFee.value("fee_datoshi");
-    QString feeNetAddr    = m_modulesCtrl->getManagerController()->getFee(net).netFee.value("fee_addr");
+    const auto& feeInfo = s_serviceCtrl->getManagerController()->getFee(net);
+    QString feeDatoshi    = feeInfo.validatorFee.value("median_fee_datoshi");
+    QString fee           = feeInfo.validatorFee.value("median_fee_coins");
+    QString nativeToken   = feeInfo.validatorFee.value("fee_ticker");
+    QString feeNet        = feeInfo.netFee.value("fee_coins");
+    QString feeNetDatoshi = feeInfo.netFee.value("fee_datoshi");
+    QString feeNetAddr    = feeInfo.netFee.value("fee_addr");
 
     MathWorker mathWorker;
     amount = mathWorker.balanceToCoins(mathWorker.coinsToBalance(amount)).toString();
@@ -594,18 +595,18 @@ bool DapModuleWallet::isConteinListWallets(const QString& walletName)
 
 DapWalletsManagerBase* DapModuleWallet::getWalletManager() const
 {
-    Q_ASSERT_X(m_modulesCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
-    return m_modulesCtrl->getManagerController()->getWalletManager();
+    Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
+    return s_serviceCtrl->getManagerController()->getWalletManager();
 }
 
 DapTransactionManager *DapModuleWallet::getTransactionManager() const
 {
-    Q_ASSERT_X(m_modulesCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(m_modulesCtrl->getManagerController()->getTransactionManager(), "DapModuleWallet", "TransactionManager not found");
-    return m_modulesCtrl->getManagerController()->getTransactionManager();
+    Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getTransactionManager(), "DapModuleWallet", "TransactionManager not found");
+    return s_serviceCtrl->getManagerController()->getTransactionManager();
 }
 
 void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
@@ -618,5 +619,5 @@ void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
 
 const QStringList &DapModuleWallet::getNetworkList() const
 {
-    return m_modulesCtrl->getManagerController()->getNetworkList();
+    return s_serviceCtrl->getManagerController()->getNetworkList();
 }

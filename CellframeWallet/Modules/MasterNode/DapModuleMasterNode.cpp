@@ -31,7 +31,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     setStageCallback(m_updateConfig);
     setStageCallback(m_nodeDelStage);
 
-    connect(m_modulesCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
+    connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
 
     connect(s_serviceCtrl, &DapServiceController::certificateManagerOperationResult, this, &DapModuleMasterNode::respondCreateCertificate);
     connect(s_serviceCtrl, &DapServiceController::rcvAddNode, this, &DapModuleMasterNode::addedNode);
@@ -475,7 +475,8 @@ void DapModuleMasterNode::saveMasterNodeBase()
 void DapModuleMasterNode::loadMasterNodeBase()
 {
     QMap<QString, QVariantMap> nodes;
-    auto* settings = ConfigDataManger().getSettings();
+    auto configManager = ConfigDataManger();
+    auto* settings = configManager.getSettings();
     settings->beginGroup("masterNodes");
 
     QStringList groups = settings->childGroups();
@@ -971,7 +972,7 @@ void DapModuleMasterNode::networkListUpdateSlot()
         }
     }
 
-    QStringList netlist = m_modulesCtrl->getManagerController()->getNetworkList();
+    QStringList netlist = s_serviceCtrl->getManagerController()->getNetworkList();
     for(const auto &net: netlist)
     {
         if(checkList.contains(net))

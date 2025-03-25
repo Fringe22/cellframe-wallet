@@ -1,4 +1,4 @@
-import QtQuick 2.9
+import QtQuick
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
@@ -56,6 +56,7 @@ Page
             id: listViewHistoryConsole
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.leftMargin: 16
             Layout.topMargin: 4
             clip: true
             spacing: 12
@@ -68,7 +69,6 @@ Page
                 Item
                 {
                     width: listViewHistoryConsole.width - 32
-                    x: 16
                     height: textCommand.implicitHeight + textDateTime.implicitHeight + 4
 
                     Text

@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.4
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
@@ -208,8 +208,8 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             contentText: qsTr("Warning! To unstake you need to have the exact amount of cell in the wallet you staked.")
             text.color: currTheme.textColorYellow
-            indicatorSrcNormal: "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
-            indicatorSrcHover: "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
+            indicatorSrcNormal: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
+            indicatorSrcHover: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
         }
     }
 

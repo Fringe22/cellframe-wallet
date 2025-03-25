@@ -1,6 +1,6 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.0
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 
 DapTopPanel
 {
@@ -57,14 +57,14 @@ DapTopPanel
                 if(app.getNodeMode() === 0)
                 {
                     if(!cellframeNodeWrapper.nodeServiceLoaded)
-                        return "qrc:/Resources/" + pathTheme + "/icons/other/disabled-node_icon.svg"
+                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/disabled-node_icon.svg"
                     else if (percentLoading >= 100 || doneDelay)
-                        return "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.svg"
+                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.svg"
                     else
-                        return "qrc:/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
+                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
                 }
                 else
-                    return "qrc:/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
+                    return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
             }
 
             z: parent.z + 1

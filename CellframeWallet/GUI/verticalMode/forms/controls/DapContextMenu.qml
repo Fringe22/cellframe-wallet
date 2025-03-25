@@ -1,6 +1,6 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.10
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import qmlclipboard 1.0
 
 MouseArea {

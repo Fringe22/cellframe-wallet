@@ -1,10 +1,9 @@
-import QtQuick 2.4
+import QtQuick 6.5
 import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
 
 import "qrc:/widgets"
+import "forms/controls"
 
 Popup {
     id: dialog
@@ -36,28 +35,13 @@ Popup {
             radius: 16
             color: currTheme.secondaryBackground
         }
-        InnerShadow {
+        CustomDropShadow {
             anchors.fill: backgroundFrame
             source: backgroundFrame
-            color: currTheme.reflection
-            horizontalOffset: 1
-            verticalOffset: 1
-            radius: 0
-            samples: 10
-            opacity: backgroundFrame.opacity
-            fast: true
-            cached: true
-        }
-        DropShadow {
-            anchors.fill: backgroundFrame
-            source: backgroundFrame
-            color: currTheme.shadowMain
+            shadowColor: currTheme.shadowMain
             horizontalOffset: 5
             verticalOffset: 5
-            radius: 10
-            samples: 20
             opacity: backgroundFrame.opacity ? 0.42 : 0
-            cached: true
         }
     }
     contentItem:

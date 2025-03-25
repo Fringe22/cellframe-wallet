@@ -11,13 +11,6 @@ const int OS_WIN_FLAG = 1;
 const int OS_WIN_FLAG = 0;
 #endif
 
-#ifdef ANDROID
-#include <QtAndroid>
-#include <QAndroidJniEnvironment>
-#include <QAndroidJniObject>
-#include <QAndroidIntent>
-#endif
-
 #include "DapWalletPathDefines.h"
 using namespace Dap::WalletDefines;
 
@@ -94,12 +87,12 @@ void DapApplication::createPaths()
     qDebug()<<"WalletNode - " << dirDataWalletNode.path();
 }
 
-void DapApplication::startService()
+void DapApplication::setNodeParam()
 {
-    qInfo()<<"C++ -> < Go run Wallet Service >";
-#ifdef Q_OS_ANDROID
-    QtAndroid::androidContext().callMethod<void>("startService", "()V");
-#endif
+    if(m_serviceController)
+    {
+        m_serviceController->setNodeParam(DapNodeMode::getNodeModeString(), QString::fromStdString(DapNodeMode::getRPCAddress()));
+    }
 }
 
 void DapApplication::requestToService(const QVariant& sName, const QVariantList& sArgs)
@@ -111,16 +104,18 @@ void DapApplication::setRPCAddress(const QString& address)
 {
     ConfigDataManger().getSettings()->setValue("rpc_address", address);
     DapNodeMode::setRPCAddress(address.toStdString());
-
+    setNodeParam();
     if(m_modulesController) m_modulesController->updateModulesData();
+    if(m_serviceController) m_serviceController->updateModulesData();
 }
 
 void DapApplication::resetRPCAddress()
 {
     ConfigDataManger().getSettings()->setValue("rpc_address", "rpc.cellframe.net");
     DapNodeMode::resetRPCAddress();
-
+    setNodeParam();
     if(m_modulesController) m_modulesController->updateModulesData();
+    if(m_serviceController) m_serviceController->updateModulesData();
 }
 
 void DapApplication::setNodeMode(int mode)
@@ -140,33 +135,24 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
 
+    m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
+    setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::REMOTE).toInt());
+    setRPCAddress(ConfigDataManger().getSettings()->value("rpc_address", "rpc.cellframe.net").toString());
+    
     m_serviceController = new DapServiceController();
+    setNodeParam();
     m_serviceController->run();
     initMigrateWallets();
     dateWorker = new DateWorker(this);
 
-    m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
-    setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::REMOTE).toInt());
-    setRPCAddress(ConfigDataManger().getSettings()->value("rpc_address", "rpc.cellframe.net").toString());
-
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
-
-#ifdef Q_OS_ANDROID
-    QAndroidIntent serviceIntent(QtAndroid::androidActivity().object(),
-                                 "com/Cellframe/Wallet/WalletService");
-    QAndroidJniObject result = QtAndroid::androidActivity().callObjectMethod(
-        "startForegroundService",
-        "(Landroid/content/Intent;)Landroid/content/ComponentName;",
-        serviceIntent.handle().object());
-#endif
 
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
         m_commandHelper = new CommandHelperController(m_serviceController);
-        s_dapNotifyController = new DapNotifyController();
-        m_modulesController->setNotifyCtrl(s_dapNotifyController);
-        s_dapNotifyController->init();
+
+        m_modulesController->setNotifyCtrl(m_serviceController->getNotifyController());
     }
 
     this->registerQmlTypes();
@@ -187,16 +173,12 @@ void DapApplication::initMigrateWallets()
 void DapApplication::clearData()
 {
     if(dateWorker)            delete dateWorker;
-    if(m_commandHelper)       delete m_commandHelper;
     if(m_nodeWrapper)         delete m_nodeWrapper;
-    if(s_dapNotifyController) delete s_dapNotifyController;
     if(m_modulesController)   delete m_modulesController;
     if(m_serviceController)   delete m_serviceController;
 
     dateWorker            = nullptr;
-    m_commandHelper       = nullptr;
     m_nodeWrapper         = nullptr;
-    s_dapNotifyController = nullptr;
     m_modulesController   = nullptr;
     m_serviceController   = nullptr;
 
@@ -215,6 +197,6 @@ void DapApplication::setContextProperties()
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
         m_engine->rootContext()->setContextProperty("commandHelperController", m_commandHelper);
-        m_engine->rootContext()->setContextProperty("dapNotifyController", s_dapNotifyController);
+        m_engine->rootContext()->setContextProperty("dapNotifyController", m_serviceController->getNotifyController());
     }
 }

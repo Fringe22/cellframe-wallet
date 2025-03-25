@@ -1,8 +1,7 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.1
-import QtQuick.Controls.Styles 1.4
-// import QtQuick.VirtualKeyboard 2.1
-// import QtQuick.VirtualKeyboard.Settings 2.1
+import QtQuick
+import QtQuick.Controls
+import QtQuick.VirtualKeyboard
+import QtQuick.VirtualKeyboard.Settings
 import "qrc:/widgets"
 
 TextField {
@@ -31,14 +30,18 @@ TextField {
     property alias indicator: indicator
     property bool isActiveCopy: true
 
+    property var regExpValidator
+
+    RegularExpressionValidator { regularExpression: regExpValidator}
+
     signal updateFeild()
 
     Keys.onReturnPressed: focus = false
 
-    color: textColor
-    placeholderTextColor: placeholderColor
-    selectionColor: selectColor
-    selectedTextColor: selectTextColor
+    placeholderTextColor: root.placeholderColor
+    color: root.textColor
+    selectionColor: root.selectColor
+    selectedTextColor: root.selectTextColor
     background:
         Rectangle
         {

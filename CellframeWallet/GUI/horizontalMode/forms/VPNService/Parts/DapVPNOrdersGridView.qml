@@ -1,5 +1,5 @@
 import QtQuick 2.7
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
 GridView {
@@ -101,8 +101,8 @@ GridView {
                             anchors.rightMargin: (control.delegateContentMargin / 2)   // / 2 - ic_info_order.svg have space right
                             mipmap: true
                             sourceSize: Qt.size(16, 16)
-                            source: cell.GridView.isCurrentItem ? "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info_hover.svg":
-                                                                  "qrc:/Resources/"+ pathTheme +"/icons/other/ic_info.svg"
+                            source: cell.GridView.isCurrentItem ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_hover.svg":
+                                                                  "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.svg"
                         }
                         Rectangle
                         {

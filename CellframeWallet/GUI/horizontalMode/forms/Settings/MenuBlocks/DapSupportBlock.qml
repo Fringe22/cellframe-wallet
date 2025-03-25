@@ -1,12 +1,11 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
 import "../../controls"
 import "qrc:/widgets"
 
-import "qrc:/screen"
+import "qrc:/horizontalMode/forms"
 
 ColumnLayout
 {
@@ -78,8 +77,8 @@ ColumnLayout
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 Layout.rightMargin: 24
 
-                source: area.containsMouse ? "qrc:/Resources/BlackTheme/icons/other/icon_linkHover.svg"
-                                           : "qrc:/Resources/BlackTheme/icons/other/icon_link.svg"
+                source: area.containsMouse ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_linkHover.svg"
+                                           : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_link.svg"
                 mipmap: true
             }
         }

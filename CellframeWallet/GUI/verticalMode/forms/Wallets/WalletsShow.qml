@@ -35,6 +35,9 @@ Page {
 
     Component.onCompleted:
     {
+        modelHistory.setLastActions(true)
+        modelHistory.setNetworkFilter(walletModule.currentNetworkName)
+
         // updateTokens()
         // updateHistory()
         // isHistoryRequest = txExplorerModule.isRequest
@@ -318,12 +321,17 @@ Page {
                 Behavior on height {
                     NumberAnimation{duration: 200}
                 }
+
+                onModelChanged:
+                {
+                    console.log("")
+                }
             }
 
             Rectangle
             {
                 id: historyButton
-                visible: historyModelCount > 0 && historyModelCount < fullModelHistory.count && (showLastActions.isShow || !showLastActionsContainer.visible)
+                visible: historyModelCount > 0 && historyModelCount < modelHistory.count && (showLastActions.isShow || !showLastActionsContainer.visible)
 
                 width: parent.width
                 height: visible ? 50 : 0
@@ -460,6 +468,7 @@ Page {
 
     function getHeight(showAll, minHeight, realHeight)
     {
+
         if (!realHeight)
             return 0
 

@@ -1,8 +1,8 @@
 import QtQuick 2.12
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.12
-import QtGraphicalEffects 1.0
+import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 
 import "../controls" as Controls
 import "qrc:/widgets"
@@ -75,8 +75,8 @@ Controls.DapTopPanel
 
             model: walletModelList
 
-            enabledIcon: "qrc:/Resources/BlackTheme/icons/other/icon_activate.svg"
-            disabledIcon: "qrc:/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+            enabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
+            disabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
 
             Component.onCompleted:
             {

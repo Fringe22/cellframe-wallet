@@ -1,6 +1,5 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.0
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
 import "../controls" as Controls
 import "qrc:/widgets" as Widgets
@@ -151,10 +150,10 @@ Controls.DapTopPanel
                     {
                         if(app.getNodeMode() === 0)
                         {
-                            return dapNotifyController.isConnected ? "qrc:/Resources/" + pathTheme + "/icons/other/indicator_online.png":
-                                                                     "qrc:/Resources/" + pathTheme + "/icons/other/indicator_error.png"
+                            return dapNotifyController.isConnected ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
+                                                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
                         }
-                        return "qrc:/Resources/" + pathTheme + "/icons/other/indicator_error.png"
+                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
                     }
                 }
             }

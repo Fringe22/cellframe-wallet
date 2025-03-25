@@ -1,4 +1,4 @@
-import QtQuick 2.9
+import QtQuick
 import "../../Certificates/parts/"
 
 Item {
@@ -43,7 +43,7 @@ Item {
             if(activeBtn){
                 orderText.color = currTheme.lightGreen
                 infoText.color = currTheme.lightGreen
-                img.source = "qrc:/Resources/"+ pathTheme +"/icons/other/back_hover.svg"
+                img.source = "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back_hover.svg"
             }
         }
 
@@ -53,7 +53,7 @@ Item {
             {
                 orderText.color = currTheme.white
                 infoText.color = currTheme.white
-                img.source = "qrc:/Resources/"+ pathTheme +"/icons/other/back.svg"
+                img.source = "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back.svg"
             }
         }
     }
@@ -87,7 +87,7 @@ Item {
                 rightMargin: 14 
                 verticalCenter: parent.verticalCenter
             }
-            source: "qrc:/Resources/"+ pathTheme +"/icons/other/back.svg"
+            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back.svg"
             width: 20 
             height: 20 
             mirror: true

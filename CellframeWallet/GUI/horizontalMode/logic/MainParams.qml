@@ -1,5 +1,5 @@
 import QtQuick 2.12
-import QtQml 2.12
+import QtQml
 import QtQuick.Window 2.2
 
 QtObject {
@@ -233,9 +233,9 @@ QtObject {
     function initScreen()
     {
         if(isMobile)
-            component = Qt.createComponent("qrc:/screen/mobile/MainMobileWindow.qml");
+            component = Qt.createComponent("qrc:/horizontalMode/forms/mobile/MainMobileWindow.qml");
         else
-            component = Qt.createComponent("qrc:/screen/DapMainApplicationWindow.qml");
+            component = Qt.createComponent("qrc:/horizontalMode/forms/DapMainApplicationWindow.qml");
         mainWindow = component.createObject(window);
     }
 }

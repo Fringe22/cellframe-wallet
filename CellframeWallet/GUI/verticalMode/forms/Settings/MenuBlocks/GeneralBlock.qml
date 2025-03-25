@@ -272,7 +272,7 @@ ColumnLayout
                                 function updateAddress()
                                 {
                                     var addr = ""
-                                    if(rowLay.visible) addr = walletModule.getAddressNetworkByWallet(walletName)
+                                    if(rowLay.visible) addr = walletModule.getAddressWallet(walletModule.currentNetworkName, walletName)
                                     textMetworkAddress.fullText = addr
                                     textMetworkAddress.checkTextElide()
                                     textMetworkAddress.updateText()

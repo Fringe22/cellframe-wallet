@@ -1,7 +1,7 @@
 import QtQuick 2.4
 import QtQml 2.12
 import QtQuick.Controls 2.5
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
 import "../../controls"
@@ -97,7 +97,7 @@ DapBottomScreen{
             Layout.minimumHeight: 40
             Layout.maximumHeight: 40
             placeholderText: qsTr("Your wallet name")
-            validator: RegExpValidator { regExp: /[0-9A-Za-z\_]+/ }
+            regExpValidator: /[0-9A-Za-z\_]+/
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignLeft
             placeholderColor: currTheme.gray
@@ -229,7 +229,7 @@ DapBottomScreen{
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
                 anchors.rightMargin: 16 + indicator.width + 5
-                validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/ }
+                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
                 indicator.anchors.rightMargin: -(16 + indicator.width/2 + 2)
                 indicatorVisible: true
                 indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"

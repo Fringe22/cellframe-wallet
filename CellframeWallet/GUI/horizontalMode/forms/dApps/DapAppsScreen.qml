@@ -1,6 +1,6 @@
 import QtQuick 2.4
 import QtQuick.Layouts 1.2
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import Qt.labs.platform 1.0
 import QtQuick.Controls 2.2
 import "qrc:/widgets"
@@ -266,8 +266,8 @@ Page
                                                     width: 20 
                                                     height: 20 
                                                     mipmap: true
-                                                    source: verifed === "0" ? "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png" :
-                                                                              "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png"
+                                                    source: verifed === "0" ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png" :
+                                                                              "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
                                                 }
                                             }
                                         }

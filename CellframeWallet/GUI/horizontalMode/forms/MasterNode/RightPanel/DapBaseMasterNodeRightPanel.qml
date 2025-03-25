@@ -1,7 +1,7 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
-import QtQuick.Dialogs 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Dialogs
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -47,7 +47,7 @@ Rectangle
         FileDialog
         {
             id: walletDialog
-            folder: shortcuts.home
+            currentFolder: shortcuts.home
             nameFilters: ["Wallets (*.dwallet)"]
             onAccepted:
             {
@@ -73,7 +73,7 @@ Rectangle
         FileDialog
         {
             id: certDialog
-            folder: shortcuts.home
+            currentFolder: shortcuts.home
             nameFilters: ["Certifiacates (*.dcert)"]
             onAccepted:
             {
@@ -175,10 +175,10 @@ Rectangle
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14
             visible: true
-            defaultColorNormal0: red
-            defaultColorNormal1: red
-            defaultColorHovered0: gray
-            defaultColorHovered1: gray
+            defaultColorNormal0: "red"
+            defaultColorNormal1: "red"
+            defaultColorHovered0: "gray"
+            defaultColorHovered1: "gray"
             onClicked:
             {
                 nodeMasterModule.cleareMasterNodeData()

@@ -1,6 +1,5 @@
 import QtQuick 2.4
-import QtQuick.Controls 1.4 as Controls
-import QtQuick.Controls.Styles 1.4 as Styles
+import QtQuick.Controls as Controls
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import "qrc:/widgets" as Widgests
@@ -43,8 +42,8 @@ Item
                 heightImage: 20 * pt
                 widthImage: 20 * pt
 
-                normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
+                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
                 onClicked: vpnClientNavigator.openVpnOrders()
             }
 
@@ -112,7 +111,7 @@ Item
                             width: 150 * pt
                             Layout.minimumHeight: 40 * pt
                             placeholderText: "0.0"
-                            validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                            regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                             font: mainFont.dapFont.regular16
                             horizontalAlignment: Text.AlignRight
 
@@ -224,7 +223,7 @@ Item
                                     width: 150 * pt
                                     Layout.minimumHeight: 40 * pt
                                     placeholderText: "0.0"
-                                    validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                                    regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                                     font: mainFont.dapFont.regular16
                                     horizontalAlignment: Text.AlignRight
 

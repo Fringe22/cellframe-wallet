@@ -1,13 +1,12 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
 import "../../controls"
 import "qrc:/widgets"
 import "../../"
-import "qrc:/logic"
-import "qrc:/screen"
+import "qrc:/horizontalMode/logic"
+import "qrc:/horizontalMode/forms"
 
 ColumnLayout
 {

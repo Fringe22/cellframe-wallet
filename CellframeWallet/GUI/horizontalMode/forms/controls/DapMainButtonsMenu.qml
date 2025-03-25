@@ -1,6 +1,6 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.12
+import QtQuick.Layouts
 
 Drawer {
     id: control
@@ -52,7 +52,7 @@ Drawer {
 
                 Image {
                     anchors.fill: parent
-                    source: "qrc:/resources/icons/burger_menu_icon.png"
+                    source: "qrc:/horizontalMode/Resources/icons/burger_menu_icon.png"
                 }
             }
             Text {

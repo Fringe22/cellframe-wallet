@@ -249,7 +249,7 @@ Item {
                         dapMainWindow.width*0.5,
                         8,
                         text,
-                        "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
         }
         else
         {
@@ -258,7 +258,7 @@ Item {
                         dapMainWindow.width*0.5,
                         8,
                         text,
-                        "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
         }
     }
 

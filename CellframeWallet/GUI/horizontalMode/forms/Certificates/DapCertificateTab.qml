@@ -1,9 +1,8 @@
-import QtQuick 2.9
-import QtQml 2.12
+import QtQuick
+import QtQml
 import QtQuick.Controls 2.2
 import DapCertificateManager.Commands 1.0
 import QtQuick.Layouts 1.2
-import QtGraphicalEffects 1.0
 import "qrc:/widgets"
 import "parts"
 import "../../"
@@ -37,7 +36,7 @@ DapPage
         function openCreateCertificateItem() {
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanelFrame.visible = true
-            dapRightPanel.push("qrc:/screen/desktop/Certificates/RightPanels/CreateCertificateItem.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateCertificateItem.qml")
             openedRightPanelPage = "createCertificate"
         }
 
@@ -45,7 +44,7 @@ DapPage
             certScreen.dapDefaultRightPanel.visible = false
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             dapRightPanelFrame.visible = true
-            dapRightPanel.push("qrc:/screen/desktop/Certificates/RightPanels/CreateFinishedItem.qml", {"accept": "true", "titleText": "Certificate created\nsuccessfully"})
+            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateFinishedItem.qml", {"accept": "true", "titleText": "Certificate created\nsuccessfully"})
             openedRightPanelPage = "createFinished"
         }
 
@@ -60,7 +59,7 @@ DapPage
 
             dapRightPanelFrame.visible = true
             certScreen.dapDefaultRightPanel.visible = false
-            dapRightPanel.push("qrc:/screen/desktop/Certificates/RightPanels/CertificateInfoItem.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CertificateInfoItem.qml")
             openedRightPanelPage = "Info"
             infoIndex = index
         }
@@ -103,7 +102,7 @@ DapPage
                             dapMainWindow.width*0.5,
                             8,
                             "Certificate is imported",
-                            "qrc:/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
                 certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
                 // logicMainApp.requestToService(DapCertificateCommands.serviceName
@@ -116,7 +115,7 @@ DapPage
                             dapMainWindow.width*0.5,
                             8,
                             "Certificate is not imported",
-                            "qrc:/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }
         }
     }

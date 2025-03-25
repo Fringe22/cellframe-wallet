@@ -1,6 +1,6 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.4
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 
 Rectangle{
     color: currTheme.mainBackground
@@ -20,7 +20,7 @@ Rectangle{
             Layout.leftMargin: (parent.width - width) / 2 - 18 
             Layout.topMargin: (parent.height - height) / 2 - 24 
 
-            source: "qrc:/Resources/" + pathTheme + "/Illustratons/comingsoon_illustration.png"
+            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/comingsoon_illustration.png"
             fillMode: Image.PreserveAspectFit
             sourceSize.width: 500 
             sourceSize.height: 211 

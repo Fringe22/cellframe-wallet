@@ -47,8 +47,8 @@ Controls.DapTopPanel
 
             model: walletModelList
 
-            enabledIcon: "qrc:/Resources/BlackTheme/icons/other/icon_activate.svg"
-            disabledIcon: "qrc:/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+            enabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
+            disabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
 
             Component.onCompleted:
             {
@@ -75,10 +75,10 @@ Controls.DapTopPanel
                 {
                     if(statusProtected === "")
                     {
-                        return "qrc:/Resources/BlackTheme/icons/other/icon_activate_pass.svg"
+                        return "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate_pass.svg"
                     }
-                    return statusProtected === "non-Active" ? "qrc:/Resources/BlackTheme/icons/other/icon_deactivate.svg"
-                                                                                         : "qrc:/Resources/BlackTheme/icons/other/icon_activate.svg"
+                    return statusProtected === "non-Active" ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+                                                                                         : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
                 }
                 mipmap: true
             }

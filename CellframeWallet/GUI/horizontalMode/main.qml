@@ -1,19 +1,18 @@
 import QtQuick 2.0
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.5
-import QtGraphicalEffects 1.0
 import QtQuick.Window 2.0
 import Qt.labs.settings 1.0
 import windowframerect 1.0
 
 import "Resources/theme"
 import "qrc:/resources/QML"
-import "screen"
+import "forms"
 import "logic"
 
 ApplicationWindow
 {
-    property string path: "qrc:/screen/desktop"
+    property string path: "qrc:/horizontalMode/forms"
     property string pathTheme: currThemeVal ? "BlackTheme" : "LightTheme"
     property bool currThemeVal: true
     property var currTheme: currThemeVal ? blackTheme : lightTheme
@@ -58,14 +57,14 @@ ApplicationWindow
         visible: false
     }
     // Fast bluer application
-    FastBlur
-    {
-        id: fastBlurMainWindow
-        anchors.fill: screenShotMainWindow
-        source: screenShotMainWindow
-        radius: 50
-        visible: false
-    }
+    // FastBlur
+    // {
+    //     id: fastBlurMainWindow
+    //     anchors.fill: screenShotMainWindow
+    //     source: screenShotMainWindow
+    //     radius: 50
+    //     visible: false
+    // }
 
     DapMainApplicationWindow{
         id: mainWindow
