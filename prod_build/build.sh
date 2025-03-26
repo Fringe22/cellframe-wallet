@@ -133,4 +133,4 @@ echo "$MHERE"
 echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]}"
 "${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} 
 "${CMAKE[@]}" --build . --parallel 4
-"${CMAKE[@]}" . --install
+"${CMAKE[@]}" --install .
