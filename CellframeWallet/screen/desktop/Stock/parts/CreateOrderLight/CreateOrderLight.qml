@@ -1,5 +1,5 @@
 import QtQuick 2.4
-import QtQml 2.12
+import QtQml
 import QtQuick.Controls 2.4
 import QtQuick.Layouts 1.3
 import "qrc:/widgets"
@@ -271,7 +271,7 @@ Page
                         anchors.rightMargin: -8
                         anchors.bottomMargin: -7
                         placeholderText: ""
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
                         height: 32
                         horizontalAlignment: Text.AlignRight
@@ -453,7 +453,7 @@ Page
                         anchors.rightMargin: -8
                         anchors.bottomMargin: -7
                         placeholderText: ""
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
                         height: 32
                         horizontalAlignment: Text.AlignRight
@@ -546,7 +546,7 @@ Page
                         anchors.leftMargin: -8
                         anchors.bottomMargin: -7
                         placeholderText: ""
-                        validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
                         height: 32
                         horizontalAlignment: Text.AlignLeft

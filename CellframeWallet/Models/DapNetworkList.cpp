@@ -348,8 +348,8 @@ void DapNetworkList::_setValue (DapNetworkList::Item &a_item, int a_fieldId, con
     case DapNetworkList::FieldId::networkState      :  a_item.networkState  = a_value.toString(); break;
     case DapNetworkList::FieldId::targetState       :  a_item.targetState  = a_value.toString(); break;
     case DapNetworkList::FieldId::address           :  a_item.address  = a_value.toString(); break;
-    case DapNetworkList::FieldId::activeLinksCount  :  a_item.activeLinksCount  = a_value.toInt(); break;
-    case DapNetworkList::FieldId::linksCount        :  a_item.linksCount  = a_value.toInt(); break;
+    case DapNetworkList::FieldId::activeLinksCount  :  a_item.activeLinksCount  = QString::number(a_value.toInt()); break;
+    case DapNetworkList::FieldId::linksCount        :  a_item.linksCount  = QString::number(a_value.toInt()); break;
     }
 }
 

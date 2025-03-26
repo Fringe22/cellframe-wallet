@@ -5,7 +5,7 @@ import "RightPanel"
 import "qrc:/"
 import "../../"
 import "../controls"
-import QtQml 2.12
+import QtQml
 
 DapPage {
     id: vpnCLientTab

@@ -1,8 +1,7 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
-import QtQuick.Controls 1.4
-import QtQuick.Layouts 1.12
-import QtQuick.Controls.Styles 1.4
+import QtQuick.Controls
+import QtQuick.Layouts
 
 import "qrc:/widgets"
 import "../Parts"
@@ -56,7 +55,7 @@ Page {
 
                 normalImage: "qrc:/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
-                onClicked: pop()
+                onClicked: dapRightPanel.pop()
             }
 
             Text
@@ -113,7 +112,7 @@ Page {
                 anchors.margins: 10 
                 anchors.leftMargin: 29 
 
-                validator: RegExpValidator { regExp: /[0-9A-Za-z\.\-]+/ }
+                regExpValidator: /[0-9A-Za-z\.\-]+/
                 style:
                     TextFieldStyle
                     {

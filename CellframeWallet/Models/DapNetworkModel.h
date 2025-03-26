@@ -2,7 +2,7 @@
 #define DAPNETWORKMODEL_H
 
 #include <QAbstractTableModel>
-#include "DapNetworksTypes.h"
+#include "DataManager/NetworkManager/DapNetworksTypes.h"
 
 class DapNetworkModel;
 

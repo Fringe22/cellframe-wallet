@@ -1,7 +1,7 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
-import QtQuick.Dialogs 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Dialogs
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -176,7 +176,7 @@ DapRectangleLitAndShaded
                     placeholderText: qsTr("Enter certificate name")
                     height: 30
 
-                    validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/ }
+                    regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
@@ -311,7 +311,7 @@ DapRectangleLitAndShaded
             FileDialog
             {
                 id: fileDialog
-                folder: shortcuts.home
+                currentFolder: shortcuts.home
                 onAccepted:
                 {
                     console.log("File: ", fileUrl)
@@ -465,7 +465,7 @@ DapRectangleLitAndShaded
                     anchors.top: parent.top
                     anchors.topMargin: 16
 
-                    validator: RegExpValidator { regExp: /^([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])$/ }
+                    regExpValidator: /^([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])$/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
@@ -512,7 +512,7 @@ DapRectangleLitAndShaded
                     anchors.top: parent.top
                     anchors.topMargin: 16
 
-                    validator: RegExpValidator { regExp: /^(\d{1,5})$/ }
+                    regExpValidator: /^(\d{1,5})$/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
@@ -591,7 +591,7 @@ DapRectangleLitAndShaded
                     Layout.minimumHeight: 40
                     Layout.maximumHeight: 40
                     text: "10.0"
-                    validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                    regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
                     borderWidth: 1

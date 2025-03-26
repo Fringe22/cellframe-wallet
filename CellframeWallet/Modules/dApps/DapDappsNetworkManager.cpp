@@ -151,7 +151,7 @@ void DapDappsNetworkManager::onReload()
 void DapDappsNetworkManager::fetchPluginsList()
 {
     httplib::Client cli(m_path.toStdString().c_str());
-    cli.enable_server_certificate_verification(false); //Disable ssl verify
+    cli.enable_server_certificate_verification(false); // Disable ssl verify
     cli.set_follow_location(true);  // Auto redirect
     cli.set_keep_alive(false);  // Disable keep-alive
     cli.set_tcp_nodelay(true);  // Disable delay send pack
@@ -164,16 +164,20 @@ void DapDappsNetworkManager::fetchPluginsList()
 
     if (res && res->status == 200) {
         QString response = QString::fromStdString(res->body);
-        QRegExp rw("[\\w+|\\s+]{,}.zip");
+        QRegularExpression rw("[\\w+|\\s+]{,}.zip");
         int lastPos = 0;
 
-        while ((lastPos = rw.indexIn(response, lastPos)) != -1) {
-            lastPos += rw.matchedLength();
-            m_bufferFiles.append(rw.cap(0));
+        while (true) {
+            QRegularExpressionMatch match = rw.match(response, lastPos);
+            if (!match.hasMatch()) break;
+
+            lastPos = match.capturedEnd();
+            m_bufferFiles.append(match.captured(0));
         }
         m_bufferFiles.removeDuplicates();
         emit sigPluginsListFetched();
     } else {
         qWarning() << "Failed to fetch plugin list. Code:  " << (res ? res->status : -1 ) << ". Error: " << QString::fromStdString(httplib::to_string(res.error()));
     }
+
 }

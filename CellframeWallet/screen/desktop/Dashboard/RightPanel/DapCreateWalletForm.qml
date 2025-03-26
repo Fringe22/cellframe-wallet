@@ -117,7 +117,7 @@ DapRectangleLitAndShaded
                         anchors.fill: parent
                         anchors.topMargin: 20
                         anchors.bottomMargin: 20
-                        validator: RegExpValidator { regExp: /[0-9A-Za-z\_\-]+/ }
+                        regExpValidator: /[0-9A-Za-z\_\-]+/
                         bottomLineVisible: true
                         bottomLineSpacing: 6
                         bottomLineLeftRightMargins: 7
@@ -289,7 +289,7 @@ DapRectangleLitAndShaded
 
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
-                        validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                        regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                         echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                         passwordChar: "•"
                         height: 26
@@ -327,7 +327,7 @@ DapRectangleLitAndShaded
                         placeholderText: qsTr("Password (Confirmation)")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
-                        validator: RegExpValidator { regExp: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                        regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                         echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                         passwordChar: "•"
                         height: 26

@@ -1,10 +1,9 @@
-import QtQuick 2.9
-import QtGraphicalEffects 1.0
+import QtQuick
+import Qt5Compat.GraphicalEffects
 import QtQuick.Layouts 1.3
-import QtQuick.Controls 1.4
-import QtQuick.Controls.Styles 1.4
+import QtQuick.Controls
 import QtQuick.Controls 2.12 as Controls
-import QtQml 2.12
+import QtQml
 import "qrc:/widgets"
 import "../parts"
 import "../../controls"
@@ -136,7 +135,7 @@ DapRectangleLitAndShaded {
                     id: textInputAmount
                     anchors.fill: parent
                     placeholderText: "0.0"
-                    validator: RegExpValidator { regExp: /[0-9]*\.?[0-9]{0,18}/ }
+                    regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
 
@@ -183,7 +182,7 @@ DapRectangleLitAndShaded {
                 id: textInputRecipientWalletAddress
                 anchors.verticalCenter: parent.verticalCenter
                 placeholderText: qsTr("Paste here")
-                validator: RegExpValidator { regExp: /[0-9A-Za-z]+/ }
+                regExpValidator: /[0-9A-Za-z]+/
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent

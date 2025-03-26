@@ -12,7 +12,7 @@
 #include <QCryptographicHash>
 #include <dap_hash.h>
 #include <optional>
-#include "zip/unpackzip.h"
+#include "unpackzip.h"
 
 namespace DApps {
 
@@ -88,7 +88,7 @@ private:
         quint64 lastTimeInterval = 0;
         quint64 prevDownloaded = 0;
         quint64 totalBytes = 0;
-        QTime timeRecord;
+        QElapsedTimer timeRecord;
         QString speedStr;
         QString timeRemainStr;
     };

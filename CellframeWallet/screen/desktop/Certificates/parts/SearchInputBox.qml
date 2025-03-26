@@ -1,7 +1,6 @@
-import QtQuick 2.9
-import QtQuick.Controls 1.4
-import QtQuick.Layouts 1.3
-import QtQuick.Controls.Styles 1.4
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 
 /*
@@ -24,20 +23,15 @@ TextField {
     implicitHeight: 27 
     implicitWidth: 230 
     font:mainFont.dapFont.regular14
+    color: currTheme.textColor
+    placeholderTextColor: currTheme.textColorGray
 
-    style:
-        TextFieldStyle
+    background:
+        Rectangle
         {
-            textColor: currTheme.textColor
-            placeholderTextColor: currTheme.textColorGray
-            background:
-                Rectangle
-                {
-                    border.width: 0
-                    color: currTheme.backgroundPanel
-                }
+            border.width: 0
+            color: currTheme.backgroundPanel
         }
-
 
     //bottom line
     Rectangle {

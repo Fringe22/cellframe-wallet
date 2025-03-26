@@ -413,5 +413,7 @@
         <file>screen/desktop/MasterNode/parts/DapStringInfoMasterNode.qml</file>
         <file>screen/desktop/controls/DapFirstSelectMode.qml</file>
         <file>screen/desktop/controls/DapUpdateButton.qml</file>
+        <file>screen/desktop/controls/CustomDropShadow.qml</file>
+        <file>screen/desktop/controls/CustomInnerShadow.qml</file>
     </qresource>
 </RCC>

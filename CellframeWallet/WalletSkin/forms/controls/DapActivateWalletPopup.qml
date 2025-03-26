@@ -2,7 +2,7 @@ import QtQuick 2.4
 import QtQml 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
 DapBottomScreen{
@@ -84,7 +84,7 @@ DapBottomScreen{
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.margins: 1
 
-                validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/ }
+                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
 
                 indicator.anchors.rightMargin: -(16 + indicator.width/2 + 2)
 

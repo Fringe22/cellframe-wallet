@@ -17,7 +17,7 @@
 #include "Models/DEXModel/TokenPairsProxyModel.h"
 #include "Models/DapStringListModel.h"
 #include "StockDataWorker/StockDataWorker.h"
-#include "DapWalletsManagerBase.h"
+#include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include "Models/DapTokensWalletModel.h"
 #include "Models/TokenProxyModel.h"
 

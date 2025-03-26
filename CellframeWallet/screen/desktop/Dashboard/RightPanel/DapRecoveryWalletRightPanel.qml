@@ -225,7 +225,7 @@ DapRecoveryWalletRightPanelForm
     dapButtonClose.onClicked:
     {
         txExplorerModule.statusProcessing = true
-        pop()
+        dapRightPanel.pop()
     }
 
     Connections
