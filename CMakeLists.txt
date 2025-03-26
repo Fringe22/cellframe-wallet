@@ -32,6 +32,8 @@ set(BRAND_BASE_LO "cellframe")
 set(BRAND "Cellframe-Wallet")
 set(BRAND_LO "cellframe-wallet")
 
+set(CELLFRAME_NO_OPTIMIZATION ON)
+
 add_definitions(
     -DQT_DEPRECATED_WARNINGS
     -DDAP_BRAND="${BRAND}"
