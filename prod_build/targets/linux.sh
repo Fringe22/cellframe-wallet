@@ -10,7 +10,7 @@ else
 fi
 
 
-QMAKE=(cmake)
+CMAKE=(cmake)
 MAKE=(make)
 
 echo "Linux target"
