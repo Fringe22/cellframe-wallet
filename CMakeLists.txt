@@ -108,6 +108,7 @@ target_link_libraries(cellframe-wallet PRIVATE
     dap-ui-fs
     dap-ui-core
     dap-ui-zip
+    dap_compose
     cellframe-ui-sdk
     cellframe-sdk
     )

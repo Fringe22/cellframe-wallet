@@ -228,7 +228,8 @@ void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
 
 void DapModuleWallet::createTx(const QVariant& args)
 {
-    s_serviceCtrl->requestToService("DapCreateTransactionCommand", args);
+    s_serviceCtrl->requestToService("DapTxCreate", args);
+    // s_serviceCtrl->requestToService("DapCreateTransactionCommand", args);
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)
@@ -440,41 +441,41 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString validatorFee         = userFee.isEmpty() || userFee == "0.0" ? fee : userFee;
     QString validatorFeeDatoshi  = mathWorker.coinsToBalance(validatorFee).toString();
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
-    {
-        QString walletPath     = getWalletManager()->getWalletsInfo()[walletName].path + "/" + walletName + ".dwallet";
-        QString walletPassword = ""; //don't use
-        QString walletAddress  = getWalletManager()->getWalletsInfo()[walletName].walletInfo[net].address;
+    // if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
+    // {
+    //     QString walletPath     = getWalletManager()->getWalletsInfo()[walletName].path + "/" + walletName + ".dwallet";
+    //     QString walletPassword = ""; //don't use
+    //     QString walletAddress  = getWalletManager()->getWalletsInfo()[walletName].walletInfo[net].address;
 
-        QJsonObject txData;
-        txData.insert(Dap::KeysParam::NETWORK_NAME,    net);
-        txData.insert(Dap::KeysParam::FEE_DATOSHI,     feeDatoshi);
-        txData.insert(Dap::KeysParam::FEE,             validatorFee);
-        txData.insert(Dap::KeysParam::FEE_NET,         feeNet);
-        txData.insert(Dap::KeysParam::FEE_NET_DATOSHI, feeNetDatoshi);
-        txData.insert(Dap::KeysParam::FEE_NET_ADDR,    feeNetAddr);
-        txData.insert(Dap::KeysParam::AMOUNT_DATOSHI,  amount);
-        txData.insert(Dap::KeysParam::TOKEN_NATIVE,    nativeToken);
-        txData.insert(Dap::KeysParam::AMOUNT,          amount);
-        txData.insert(Dap::KeysParam::WALLET_NAME,     walletName);
-        txData.insert(Dap::KeysParam::WALLET_PATH,     walletPath);
-        txData.insert(Dap::KeysParam::WALLET_PASSWORD, walletPassword);//don't use
-        txData.insert(Dap::KeysParam::ADDR_FROM,       walletAddress);
-        txData.insert(Dap::KeysParam::ADDR_TO,         addrTo);
-        txData.insert(Dap::KeysParam::TOKEN_TICKER,    sendTicker);
+    //     QJsonObject txData;
+    //     txData.insert(Dap::KeysParam::NETWORK_NAME,    net);
+    //     txData.insert(Dap::KeysParam::FEE_DATOSHI,     feeDatoshi);
+    //     txData.insert(Dap::KeysParam::FEE,             validatorFee);
+    //     txData.insert(Dap::KeysParam::FEE_NET,         feeNet);
+    //     txData.insert(Dap::KeysParam::FEE_NET_DATOSHI, feeNetDatoshi);
+    //     txData.insert(Dap::KeysParam::FEE_NET_ADDR,    feeNetAddr);
+    //     txData.insert(Dap::KeysParam::AMOUNT_DATOSHI,  amount);
+    //     txData.insert(Dap::KeysParam::TOKEN_NATIVE,    nativeToken);
+    //     txData.insert(Dap::KeysParam::AMOUNT,          amount);
+    //     txData.insert(Dap::KeysParam::WALLET_NAME,     walletName);
+    //     txData.insert(Dap::KeysParam::WALLET_PATH,     walletPath);
+    //     txData.insert(Dap::KeysParam::WALLET_PASSWORD, walletPassword);//don't use
+    //     txData.insert(Dap::KeysParam::ADDR_FROM,       walletAddress);
+    //     txData.insert(Dap::KeysParam::ADDR_TO,         addrTo);
+    //     txData.insert(Dap::KeysParam::TOKEN_TICKER,    sendTicker);
 
-        QJsonDocument docData(txData);
+    //     QJsonDocument docData(txData);
 
-        QVariantMap mapData;
-        mapData.insert(Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE);
-        mapData.insert(Dap::CommandParamKeys::COMMAND_KEY,   "DapCreateTxCommand");
-        mapData.insert(Dap::CommandParamKeys::DATA_KEY,      docData.toJson());
-        mapData.insert(Dap::KeysParam::TYPE_TX,              "Default");
+    //     QVariantMap mapData;
+    //     mapData.insert(Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE);
+    //     mapData.insert(Dap::CommandParamKeys::COMMAND_KEY,   "DapCreateTxCommand");
+    //     mapData.insert(Dap::CommandParamKeys::DATA_KEY,      docData.toJson());
+    //     mapData.insert(Dap::KeysParam::TYPE_TX,              "Default");
 
-        getTransactionManager()->sendTx(mapData);
-    }
-    else
-    {
+    //     getTransactionManager()->sendTx(mapData);
+    // }
+    // else
+    // {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                                ,{Dap::KeysParam::WALLET_NAME, walletName}
                                ,{Dap::KeysParam::ADDR, addrTo}
@@ -482,7 +483,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
                                ,{Dap::KeysParam::AMOUNT, amount}
                                ,{Dap::KeysParam::FEE, validatorFeeDatoshi}};
         createTx(request);
-    }
+    // }
 }
 
 void DapModuleWallet::setWalletTokenModel(const QString& network)

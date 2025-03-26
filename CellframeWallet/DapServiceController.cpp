@@ -232,6 +232,8 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapOrderCreateStakerCommandStack,     QObject*>("DapOrderCreateStakerCommand",               "rcvOrderCreateStaker",                  nullptr);
     addServiceGeneric<DapCreateOrderValidatorCommand,       QObject*>("DapCreateOrderValidatorCommand",            "rcvCreateOrderValidator",               nullptr);
 
+    addServiceGeneric<DapTxCreate,                          QObject*>("DapTxCreate",                               "transactionCreated",                    nullptr);
+
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
     {
         if(!tokensResult.isValid())
