@@ -10,9 +10,9 @@ else
 fi
 
 
-QMAKE=(qmake)
+QMAKE=(cmake)
 MAKE=(make)
 
 echo "Linux target"
-echo "QMAKE=${QMAKE[@]}"
-echo "MAKE=${MAKE[@]}"
+echo "CMAKE=${CMAKE[@]}"
+echo "CAKE=${MAKE[@]}"
