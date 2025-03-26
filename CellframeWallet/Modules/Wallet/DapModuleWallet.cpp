@@ -18,7 +18,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
 
     connect(walletsManager, &DapWalletsManagerBase::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
     connect(walletsManager, &DapWalletsManagerBase::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
-    connect(walletsManager, &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleWallet::currentWalletChanged);
+    connect(walletsManager, &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
 
     connect(transtactionManager, &DapTransactionManager::sigDefatultTxReply, this, &DapModuleWallet::rcvDefatultTxReply);
     connect(s_serviceCtrl, &DapServiceController::walletRemoved, this, &DapModuleWallet::rcvRemoveWallet, Qt::QueuedConnection);
@@ -116,17 +116,33 @@ void DapModuleWallet::walletListChangedSlot()
 void DapModuleWallet::walletInfoChangedSlot(const QString& walletName, const QString& networkName)
 {
     auto curWall = getCurrentWallet().second;
-    if(getCurrentWallet().second != walletName)
+    if(curWall != walletName)
     {
         return;
     }
 
     auto& walletsInfo = getWalletsInfo();
-    if(walletsInfo.contains(getCurrentWallet().second))
+    if(walletsInfo.contains(curWall))
     {
-        m_infoWallet->updateModel(walletsInfo[getCurrentWallet().second].walletInfo);
+        auto walletInfo = walletsInfo[curWall].walletInfo;
+        m_infoWallet->updateModel(walletInfo);
         emit walletsModelChanged(walletName);
+
+        m_dataIsLoad = walletInfo[getCurrentNetworkName()].isLoad;
+        emit dataIsLoadChanged();
+
+        setWalletTokenModel(getCurrentNetworkName());
     }
+}
+
+void DapModuleWallet::currentWalletChangedSlot()
+{
+    auto walletModel = getWalletsInfo();
+    auto walletInfo = walletModel[getCurrentWallet().second].walletInfo;
+    m_dataIsLoad = walletInfo[getCurrentNetworkName()].isLoad;
+    emit dataIsLoadChanged();
+
+    emit currentWalletChanged();
 }
 
 const QMap<QString, CommonWallet::WalletInfo>& DapModuleWallet::getWalletsInfo() const
@@ -219,7 +235,10 @@ int DapModuleWallet::getIndexWallet(const QString& walletName) const
 
 void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
 {
-    if(getCurrentWallet().second == newWallet.second)
+    QString currentWalletName = getCurrentWallet().second;
+    QString newWalletName = newWallet.second;
+
+    if(currentWalletName == newWalletName)
     {
         if(newWallet.first != getCurrentWallet().first)
         {
@@ -230,19 +249,26 @@ void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
         return;
     }
     setCurrentWallet(newWallet);
-    ConfigDataManger().getSettings()->setValue("walletName", getCurrentWallet().second);
-    if(!getCurrentWallet().second.isEmpty())
+    ConfigDataManger().getSettings()->setValue("walletName", newWalletName);
+    if(!newWalletName.isEmpty())
     {
         auto& walletsInfo = getWalletsInfo();
-        if(walletsInfo.contains(getCurrentWallet().second))
+        if(walletsInfo.contains(newWalletName))
         {
-            m_infoWallet->updateModel(walletsInfo[getCurrentWallet().second].walletInfo);
+            auto walletInfo = walletsInfo[newWalletName].walletInfo;
+            m_infoWallet->updateModel(walletInfo);
+
+            m_dataIsLoad = walletInfo[getCurrentNetworkName()].isLoad;
+            emit dataIsLoadChanged();
+
+            setWalletTokenModel(getCurrentNetworkName());
         }
     }
     else
     {
         qDebug()<<"[DapModuleWallet::setNewCurrentWallet] m_infoWallet->set empty model";
         m_infoWallet->updateModel({});
+        setWalletTokenModel(getCurrentNetworkName());
     }
 }
 
@@ -507,6 +533,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
 
 void DapModuleWallet::setWalletTokenModel(const QString& network)
 {
+    auto currentWallet = getCurrentWallet();
     auto model = m_infoWallet->getModel(network);
 
     m_tokenModel->setDataFromOtherModel(model->getData());
@@ -584,6 +611,8 @@ const QPair<int,QString>& DapModuleWallet::getCurrentWallet() const
 
 void DapModuleWallet::setCurrentWallet(const QPair<int,QString>& wallet)
 {
+    m_dataIsLoad = false;
+    emit dataIsLoadChanged();
     auto* walletsManager = getWalletManager();
     walletsManager->setCurrentWallet(wallet);
 }

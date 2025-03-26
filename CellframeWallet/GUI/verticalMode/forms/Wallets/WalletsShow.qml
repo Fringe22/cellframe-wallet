@@ -2,6 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import qmlclipboard 1.0
+import Qt.labs.lottieqt
 import "Parts"
 import "../controls"
 import "qrc:/widgets"
@@ -17,26 +18,17 @@ Page {
         id: clipboard
     }
 
-    property bool isHistoryRequest: false
-    property bool isHasDataWallet: walletTokensModel.count > 0
-
-    readonly property int horizBorder: 16
-    readonly property int verticalSpacing: 20
-    readonly property int tokenMinHeight: 240
-    readonly property int lastActionsMinHeight: 220
-
-    readonly property int sectionHeight: 60
-    readonly property int elementHeight: 50
-
-    property int historyModelCount: modelHistory.getCount()
-
-    property bool shortHistoryView: (typeof (modelHistory) === "undefined" ||
-                             modelHistory.getCount() <= 2 ? false : true)
-
     Component.onCompleted:
     {
         modelHistory.setLastActions(true)
         modelHistory.setNetworkFilter(walletModule.currentNetworkName)
+
+        modelHistory.setFilterString()
+        modelHistory.setCurrentStatus("All statuses")
+        modelHistory.setLastActions(true)
+
+        logicWallet.updateWalletModel()
+        isRcvWallets = tokenModel.count
 
         // updateTokens()
         // updateHistory()
@@ -45,533 +37,252 @@ Page {
         // setHeightTokenList()
     }
 
-    ListView
+    Component.onDestruction:
     {
-        id: networkMenu
+        modelHistory.setLastActions(false)
+    }
 
-        width: page.width - horizBorder*2
-        height: 31
+    ColumnLayout
+    {
+        anchors.fill: parent
+        spacing: 16
 
-        x: horizBorder
-        y: verticalSpacing
-
-        clip: true
-        orientation: ListView.Horizontal
-        interactive: true
-
-        model: walletModelInfo
-
-        spacing: 12
-
-        delegate:
-        Rectangle
+        ListView
         {
-            id: networkItemMenu
-            width: nameNet.width + 32
-            height: 30
-            color: (walletModule.currentNetworkName === "" && index === 0) ||
-                   walletModule.currentNetworkName === networkName || netArea.containsMouse ?
-                       currTheme.lime : currTheme.secondaryBackground
-            radius: 10
+            id: networkMenu
 
-            Text {
-                id: nameNet
-                anchors.centerIn: parent
-                elide: Text.ElideMiddle
-                text: networkName
-                font: mainFont.dapFont.medium13
-                horizontalAlignment: Text.AlignHCenter
+            Layout.topMargin: 16
+            Layout.fillWidth: true
+            Layout.preferredHeight: 31
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+
+            clip: true
+            orientation: ListView.Horizontal
+            interactive: true
+
+            model: walletModelInfo
+
+            spacing: 12
+
+            delegate:
+            Rectangle
+            {
+                id: networkItemMenu
+                width: nameNet.width + 32
+                height: 30
                 color: (walletModule.currentNetworkName === "" && index === 0) ||
                        walletModule.currentNetworkName === networkName || netArea.containsMouse ?
-                           currTheme.mainBackground : currTheme.white
-            }
+                           currTheme.lime : currTheme.secondaryBackground
+                radius: 10
 
-            MouseArea
-            {
-                id: netArea
-                anchors.fill: parent
-                hoverEnabled: true
-
-                onClicked:
-                {
-                    if(walletModule.currentNetworkName !== networkName)
-                    {
-                        walletModule.currentNetworkName = networkName
-                        networkMenu.currentIndex = index
-                        showLastActions.isShow = false
-                        showAllTokens.isShow = false
-                        tokenView.forceLayout()
-                        lastActionsView.forceLayout()
-
-                        flickablePlace.contentY = 0
-                    }
-                }
-            }
-        }
-    }
-
-    Rectangle
-    {
-        id: addrWallet
-
-        width: page.width - horizBorder*2
-        height: 40
-
-        x: horizBorder
-        y: networkMenu.y + networkMenu.height + verticalSpacing
-
-        color: currTheme.mainBackground
-        border.width: 1
-        border.color: currTheme.secondaryBackground
-
-        radius: 12
-
-        RowLayout{
-            anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
-            spacing: 0
-
-            Text{
-                text: walletModule.currentNetworkName + qsTr(" address:")
-                font: mainFont.dapFont.regular14
-                horizontalAlignment: Text.AlignHCenter
-                color: currTheme.gray
-
-            }
-
-            Text{
-                id: addrWalletText
-                Layout.preferredWidth: 80
-                text: walletModule.getCurrentAddressWallet()
-                font: mainFont.dapFont.regular14
-                horizontalAlignment: Text.AlignHCenter
-                color: currTheme.white
-                elide: Text.ElideMiddle
-            }
-
-            Item{Layout.fillWidth: true}
-
-            CopyButton
-            {
-                id: networkAddressCopyButton
-                Layout.alignment: Qt.AlignRight
-                popupText: qsTr("Address copied")
-                onCopyClicked:
-                    clipboard.setText(addrWalletText.text)
-            }
-        }
-    }
-
-    Flickable
-    {
-        id: flickablePlace
-        width: page.width
-        height: page.height - y
-
-        x: 0
-        y: addrWallet.y + addrWallet.height + verticalSpacing
-
-        contentWidth: page.width
-        contentHeight: mainLayout.height
-        interactive: true
-        clip: true
-
-
-        Text
-        {
-            visible: walletTokensModel.count === 0
-
-            width: parent.width
-
-            x: 0
-            y: 0
-
-            verticalAlignment: Qt.AlignVCenter
-            horizontalAlignment: Qt.AlignHCenter
-
-            color: currTheme.gray
-            text: qsTr("There are no tokens yet")
-            font: mainFont.dapFont.medium14
-        }
-
-        Item
-        {
-            id: mainLayout
-
-            visible: isHasDataWallet
-
-            width: parent.width
-            height: showLastActionsContainer.y +
-                    showLastActionsContainer.height + 100
-            x: 0
-            y: 0
-
-            ListView
-            {
-                id: tokenView
-                visible: walletTokensModel.count > 0
-                property int tokenIndex: -1
-                property int heightDelegate: 60
-
-                width: parent.width
-                x: 0
-                y: 0
-
-                model: walletTokensModel
-                interactive: false
-
-                clip: true
-
-                spacing: 30
-
-                delegate: TokensDelegate{}
-
-                Behavior on height {
-                    NumberAnimation{duration: 200}
-                }
-            }
-
-            Rectangle
-            {
-                id: showAllTokensContainer
-                width: parent.width
-                color: "transparent"
-
-
-                visible: walletTokensModel.count <= 3 ? false : true && walletTokensModel.count > 0
-                height: visible ? 20 : 0
-
-                x: 0
-                y: tokenView.y + tokenView.height + (visible ? verticalSpacing : 0)
-
-                ShowButton
-                {
-                    id: showAllTokens
-
-                    width: parent.width
-                    y: (parent.height - height)/2
-
-                    text: isShow ?  qsTr("Show less tokens") : qsTr("Show all tokens")
-
-                    onButtonClicked:
-                    {
-                        tokenView.height =
-                                getHeight(showAllTokens.isShow,
-                                          tokenMinHeight, tokenView.contentHeight)
-                    }
-                }
-            }
-
-            AnimatedImage
-            {
-                visible: !isHasDataWallet && isHistoryRequest && !walletModelInfo.size
-                source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
-
-                width: 240
-                height: 240
-
-                playing: visible
-
-                mipmap: true
-
-                anchors.horizontalCenter: parent.horizontalCenter
-
-                Text{
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: 42
-
-                    text: qsTr("Wallet loading...")
-                    color: currTheme.gray
-                    font: mainFont.dapFont.medium14
-                    verticalAlignment: Text.AlignVCenter
+                Text {
+                    id: nameNet
+                    anchors.centerIn: parent
+                    elide: Text.ElideMiddle
+                    text: networkName
+                    font: mainFont.dapFont.medium13
                     horizontalAlignment: Text.AlignHCenter
-                }
-            }
-
-            ListView
-            {
-                id: lastActionsView
-
-                visible: historyModelCount > 0
-
-                property int heightDelegate: elementHeight
-                property int heightSection: sectionHeight
-
-                width: parent.width
-
-                x: 0
-                y: showAllTokensContainer.y +
-                   showAllTokensContainer.height + verticalSpacing
-
-                section.property: "date"
-                section.criteria: ViewSection.FullString
-                section.delegate: SectionDelegate{}
-
-                spacing: 0
-
-                model: modelHistory
-
-                clip: true
-                interactive: false
-
-                delegate: LastActionsDelegate{}
-
-                Behavior on height {
-                    NumberAnimation{duration: 200}
+                    color: (walletModule.currentNetworkName === "" && index === 0) ||
+                           walletModule.currentNetworkName === networkName || netArea.containsMouse ?
+                               currTheme.mainBackground : currTheme.white
                 }
 
-                onModelChanged:
+                MouseArea
                 {
-                    console.log("")
-                }
-            }
-
-            Rectangle
-            {
-                id: historyButton
-                visible: historyModelCount > 0 && historyModelCount < modelHistory.count && (showLastActions.isShow || !showLastActionsContainer.visible)
-
-                width: parent.width
-                height: visible ? 50 : 0
-                color: "transparent"
-
-                x: 0
-                y: lastActionsView.y + lastActionsView.height + 12
-
-                DapButton
-                {
-                    x: horizBorder
-                    y: (parent.height - height)/2
-
-                    width: parent.width - horizBorder*2
-                    height: 36
-
-                    textButton: qsTr("See all transactions")
-
-                    fontButton: mainFont.dapFont.medium14
-                    horizontalAligmentText: Text.AlignHCenter
-
-                    defaultColor: currTheme.secondaryBackground
-                    defaultColorNormal0: currTheme.secondaryBackground
-                    defaultColorNormal1: currTheme.secondaryBackground
-
-                    opacityDropShadow: 0
-                    opacityInnerShadow: 0
-                    defaultColorHovered0: currTheme.grayDark
-                    defaultColorHovered1: currTheme.grayDark
-
-                    radius: 10
+                    id: netArea
+                    anchors.fill: parent
+                    hoverEnabled: true
 
                     onClicked:
                     {
-                        dapMainWindow.openHistory()
+                        if(walletModule.currentNetworkName !== networkName)
+                        {
+                            walletModule.currentNetworkName = networkName
+                            networkMenu.currentIndex = index
+                        }
                     }
                 }
             }
+        }
 
-            Rectangle
-            {
-                id: showLastActionsContainer
-                width: parent.width
-                color: "transparent"
+        Rectangle
+        {
+            id: addrWallet
 
-                visible: historyModelCount > 2
-                height: visible ? 20 : 0
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.fillWidth: true
+            height: 40
 
-                x: 0
-                y: historyButton.y + historyButton.height
+            color: currTheme.mainBackground
+            border.width: 1
+            border.color: currTheme.secondaryBackground
 
-                ShowButton
-                {
-                    id: showLastActions
+            radius: 12
 
-                    visible: historyModelCount > 0
-
-                    width: parent.width
-                    y: (parent.height - height)/2
-
-                    text: isShow ? qsTr("Show less transactions") : qsTr("Show more transactions")
-
-                    onButtonClicked:
-                    {
-                        lastActionsView.height =
-                                getHeight(showLastActions.isShow,
-                                          lastActionsMinHeight, getLastActionsHeight())
-                    }
-                }
-
-            }
-
-            AnimatedImage
-            {
-                visible: !isHistoryRequest
-                source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
-
-                width: 240
-                height: 240
-
-                mipmap: true
-
-                playing: visible
-
-                anchors.horizontalCenter: parent.horizontalCenter
-
-                y: showAllTokensContainer.y +
-                   showAllTokensContainer.height
+            RowLayout{
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                spacing: 0
 
                 Text{
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: 42
-
-                    text: qsTr("History loading...")
-                    color: currTheme.gray
-                    font: mainFont.dapFont.medium14
-                    verticalAlignment: Text.AlignVCenter
+                    text: walletModule.currentNetworkName + qsTr(" address:")
+                    font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignHCenter
+                    color: currTheme.gray
+
+                }
+
+                Text{
+                    id: addrWalletText
+                    Layout.preferredWidth: 80
+                    text: walletModule.getCurrentAddressWallet()
+                    font: mainFont.dapFont.regular14
+                    horizontalAlignment: Text.AlignHCenter
+                    color: currTheme.white
+                    elide: Text.ElideMiddle
+                }
+
+                Item{Layout.fillWidth: true}
+
+                CopyButton
+                {
+                    id: networkAddressCopyButton
+                    Layout.alignment: Qt.AlignRight
+                    popupText: qsTr("Address copied")
+                    onCopyClicked:
+                        clipboard.setText(addrWalletText.text)
                 }
             }
         }
 
-        AnimatedImage
-        {
-            visible: !isHasDataWallet && !isHistoryRequest && isHasDataWallet//walletTokensModel.size
+        Flickable {
+            id: flickableContainer
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentHeight: mainLayout.height + 84 //84 - height menu navigation
+            clip: true
 
-            source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+            ColumnLayout {
+                id: mainLayout
+                width: parent.width
+                spacing: 16
 
-            width: 240
-            height: 240
+                ListView {
+                    property bool expanded: false
 
-            playing: visible
+                    id: tokenListView
+                    visible: walletModule.dataIsLoad
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, 3 * 60 + spacing * 2)
+                    model: walletTokensModel
+                    spacing: 16
+                    delegate: TokensDelegate {}
+                    interactive: false
+                    clip: true
 
-            mipmap: true
+                    Behavior on height { NumberAnimation { duration: 200 } }
+                }
 
-            y: (page.height - height)/4
-            x: (page.width - width) /2
+                ShowButton {
+                    id: buttonExpandTokens
+                    Layout.fillWidth: true
+                    visible: walletTokensModel.count > 3 && walletModule.dataIsLoad
+                    text: tokenListView.expanded ? qsTr("Show less tokens") : qsTr("Show all tokens")
+                    onButtonClicked: tokenListView.expanded = !tokenListView.expanded
+                }
 
-            Text{
-                anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottomMargin: 42
+                AnimatedImage
+                {
+                    Layout.alignment:  Qt.AlignHCenter
+                    visible: !walletModule.dataIsLoad
+                    // visible: true
+                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-                text: qsTr("Data loading...")
-                color: currTheme.gray
-                font: mainFont.dapFont.medium14
-                verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignHCenter
+                    // Layout.fillWidth: true
+                    Layout.preferredHeight: 100
+                    Layout.preferredWidth: 100
+
+                    playing: visible
+
+                    mipmap: true
+
+                    Text{
+                        anchors.top: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.topMargin: 42
+
+                        text: qsTr("Wallet loading...")
+                        color: currTheme.gray
+                        font: mainFont.dapFont.medium14
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+
+                ListView {
+                    id: transactionListView
+                    property int heightDelegate: 50
+                    Layout.preferredHeight: Math.min(contentHeight, 15 * heightDelegate)
+                    Layout.fillWidth: true
+                    model: modelHistory
+                    delegate: LastActionsDelegate {}
+                    clip: true
+                    interactive: false
+                    spacing: 8
+
+                    section.property: "date"
+                    section.criteria: ViewSection.FullString
+                    section.delegate: SectionDelegate {}
+
+                    Behavior on height { NumberAnimation { duration: 200 } }
+                }
             }
         }
-
     }
 
-    function getHeight(showAll, minHeight, realHeight)
-    {
-
-        if (!realHeight)
-            return 0
-
-        if (showAll)
-            return realHeight
-
-        if(realHeight < minHeight)
-            return realHeight
-        else
-            return minHeight
-    }
-
-    function updateSize(item)
-    {
-        tokenView.forceLayout()
-        lastActionsView.forceLayout()
-
-        if(item === "wallets")
-            tokenView.height =
-                    getHeight(showAllTokens.isShow, tokenMinHeight, tokenView.contentHeight)
-        else if(item === "history")
-            lastActionsView.height =
-                    getHeight(showLastActions.isShow, lastActionsMinHeight, getLastActionsHeight())
-        else
-        {
-            tokenView.height =
-                    getHeight(showAllTokens.isShow, tokenMinHeight, tokenView.contentHeight)
-            lastActionsView.height =
-                    getHeight(showLastActions.isShow, lastActionsMinHeight, getLastActionsHeight())
-        }
-
-        console.log("lastActionsView.height", lastActionsView.height)
-
-    }
-
-    function getLastActionsHeight()
-    {
-        var height = modelHistory.getLastDays() * sectionHeight +
-                historyModelCount * elementHeight
-
-        return height
-    }
-
-    function updateTokens()
-    {
-        isHasDataWallet = true
-        showAllTokens.isShow = false
-        tokenView.height = getHeight(showAllTokens.isShow,
-                                          tokenMinHeight, tokenView.contentHeight)
-        tokenView.forceLayout()
-        mainLayout.visible = true;
-
-        updateSize("wallets")        
-    }
-
-    function updateHistory()
-    {
-        historyModelCount = modelHistory.getCount()
-        showLastActions.isShow = false
-        lastActionsView.height = getHeight(showLastActions.isShow, lastActionsMinHeight, getLastActionsHeight())
-        lastActionsView.forceLayout()
-        updateSize("history")
-    }
 
     Connections
     {
         target: walletModule
         function onTokenModelChanged()
         {
-            updateTokens()
+            // updateTokens()
         }
 
         function onWalletsModelChanged(walletName)
         {
             if(walletName !== "" && walletName === walletModule.currentWalletName)
             {
-                walletModule.setWalletTokenModel(walletModule.currentNetworkName)
-                updateTokens()
+                // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
+                // updateTokens()
                 addrWalletText.text = walletModule.getCurrentAddressWallet()
             }
         }
 
         function onCurrentWalletChanged()
         {
-            isHasDataWallet = false
-            isHistoryRequest = false
-            updateHistory()
+            // isHasDataWallet = false
+            // isHistoryRequest = false
+            // updateHistory()
 
-            walletModule.setWalletTokenModel(walletModule.currentNetworkName)
-            updateTokens()
+            // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
+            // updateTokens()
             addrWalletText.text = walletModule.getCurrentAddressWallet()
         }
 
         function onCurrentNetworkChanged()
         {
-            isHasDataWallet = false
-            walletModule.setWalletTokenModel(walletModule.currentNetworkName)
+            // isHasDataWallet = false
+            // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
             addrWalletText.text = walletModule.getCurrentAddressWallet()
         }
 
         function onListWalletChanged()
         {
-            isHasDataWallet = true
+            // isHasDataWallet = true
         }        
     }
 
@@ -580,8 +291,7 @@ Page {
         target: txExplorerModule
         function onUpdateHistoryModel()
         {
-            isHistoryRequest = true
-            updateSize("history")
+
         }
     }
 
@@ -590,28 +300,17 @@ Page {
         target: modelHistory
         function onCountChanged()
         {
-            updateHistory()
+
         }
     }
 
-    function setHeightTokenList()
-    {
-        var countTokenModel = walletTokensModel.count
-        var visibleListHeight = (tokenView.heightDelegate * countTokenModel) + (tokenView.spacing * (countTokenModel - 1))
-        if(visibleListHeight < 0)
-        {
-            visibleListHeight = 0
-        }
-    }
 
     Connections
     {
         target: walletTokensModel
         function onSizeChanged()
         {
-            isHasDataWallet = true
-            
-            setHeightTokenList()
+
         }
     }
 }

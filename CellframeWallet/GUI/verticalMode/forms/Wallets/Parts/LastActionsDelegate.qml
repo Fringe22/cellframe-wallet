@@ -7,14 +7,15 @@ import "qrc:/widgets"
 Component {
 
     Item{
-        width: lastActionsView.width
-        height: lastActionsView.heightDelegate
+        width: transactionListView.width
+        height: transactionListView.heightDelegate
+        // visible: currentIndex <= 15
 
         Item
         {
             anchors.fill: parent
-            anchors.rightMargin: 16
             anchors.leftMargin: 16
+            anchors.rightMargin: 16
 
             RowLayout
             {

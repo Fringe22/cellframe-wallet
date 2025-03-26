@@ -6,14 +6,14 @@ import "qrc:/widgets"
 
 Component {
     Item{
-        width: tokenView.width
-        height: tokenView.heightDelegate
+        width: tokenListView.width
+        height: 60
 
         Item
         {
             anchors.fill: parent
-            anchors.rightMargin: 16
             anchors.leftMargin: 16
+            anchors.rightMargin: 16
 
             Rectangle
             {

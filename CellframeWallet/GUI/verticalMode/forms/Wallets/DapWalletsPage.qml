@@ -114,14 +114,6 @@ Page {
     {
         walletModule.statusProcessing = true
         txExplorerModule.statusProcessing = true
-
-        modelHistory.setNetworkFilter(walletModule.currentNetworkName) // Need change to currentNetwork
-        modelHistory.setFilterString()
-        modelHistory.setCurrentStatus("All statuses")
-        modelHistory.setLastActions(false)
-
-        logicWallet.updateWalletModel()
-        isRcvWallets = tokenModel.count
     }
 
     Component.onDestruction:
