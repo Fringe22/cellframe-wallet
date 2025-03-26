@@ -21,11 +21,11 @@ then
 fi
 
 #qmake command
-QMAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-qmake-qt5)
+CMAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake)
 export PATH=${MXE_ROOT}/usr/bin:$PATH
 #everything else can be done by default make
 MAKE=(make)
 
 echo "Windows target"
-echo "QMAKE=${QMAKE[@]}"
+echo "CMAKE=${CMAKE[@]}"
 echo "MAKE=${MAKE[@]}"
