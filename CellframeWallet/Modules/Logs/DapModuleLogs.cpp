@@ -76,7 +76,7 @@ void DapModuleLog::setFlagLogUpdate(bool flag)
 void DapModuleLog::exportLog(QString newPath, int type, QString period)
 {
 #ifdef Q_OS_WIN
-    if(newPath[0] == "/" || newPath[0] == "\\" )
+    if(newPath[0] == '/' || newPath[0] == '\\' )
             newPath.remove(0,1);
 #endif
 //    qDebug()<< newPath << type << period;
@@ -205,12 +205,14 @@ double DapModuleLog::getPosition()
 {
 //    double pos = static_cast<double>(currentIndex)/currentLog->getLength();
 //    return pos;
+    return 0.0f;
 }
 
 double DapModuleLog::getScrollSize()
 {
 //    double pos = static_cast<double>(bufferSize)/currentLog->getLength();
 //    return pos;
+    return 0.0f;
 }
 
 QString DapModuleLog::getLineText(qint64 index)
@@ -227,6 +229,7 @@ QString DapModuleLog::getLineText(qint64 index)
                               itm.type + " " + itm.file + " " + itm.info);
         return res;
     }
+    return QString();
 }
 
 void DapModuleLog::updateLog()

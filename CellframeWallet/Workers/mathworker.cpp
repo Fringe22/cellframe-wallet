@@ -175,7 +175,7 @@ QVariant MathWorker::coinsToBalance(QVariant coins)
 
     QString cointStr = coins.toString();
     QString value;
-    if(cointStr.contains(".") && cointStr[cointStr.length() - 1] != ".")
+    if(cointStr.contains('.') && cointStr[cointStr.length() - 1] != '.')
         value = cointStr;
     else
         value = QString::number(coins.toDouble(), 'f', 1);

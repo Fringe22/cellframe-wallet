@@ -93,7 +93,7 @@ void DapModuleDiagnostics::try_update_data(const QJsonDocument list, const QJson
 void DapModuleDiagnostics::addNodeToList(QString mac)
 {
     QJsonArray arr = s_node_list_selected.array();
-    for(const QJsonValue& objectJson: qAsConst(arr))
+    for(const QJsonValue& objectJson: std::as_const(arr))
     {
         if(objectJson.toObject()["mac"].toString() == mac)
         {
