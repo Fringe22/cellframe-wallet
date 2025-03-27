@@ -36,7 +36,7 @@ void DapUpdateConfigStage::updateConfigForCancel(const QVariantMap& masterNodeIn
 
 void DapUpdateConfigStage::setConfigValue(QString config, QString group, QString param, QString value)
 {
-    QtConcurrent::run([config, group, param, value]
+    (void)QtConcurrent::run([config, group, param, value]
     {
         std::string std_config = config.toStdString();
         std::string std_group  = group.toStdString();

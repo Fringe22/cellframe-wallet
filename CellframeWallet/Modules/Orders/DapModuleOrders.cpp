@@ -215,7 +215,7 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
 
     QStringList networks = resultObj.keys();
 
-    for(const QString &network : qAsConst(networks))
+    for(const QString &network : std::as_const(networks))
     {
         QJsonArray ordersArr = resultObj[network].toArray();
 

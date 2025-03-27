@@ -400,7 +400,7 @@ DapModuleDex::PairFoundResultType DapModuleDex::isPair(const QString& token1, co
         return DapModuleDex::PairFoundResultType::BASE_IS_EMPTY;
     }
 
-    for(const auto& pair: qAsConst(m_tokensPair))
+    for(const auto& pair: std::as_const(m_tokensPair))
     {
         if(pair.network != network)
         {

@@ -39,7 +39,7 @@ void DapDappsNetworkManager::downloadFile(QString name)
 
     QString dAppUrlName = "/wallet/"+name;
 
-    QtConcurrent::run([this, dAppUrlName, path]()
+    (void)QtConcurrent::run([this, dAppUrlName, path]()
     {
         if (s_wait_http_req.exchange(true))
             return;

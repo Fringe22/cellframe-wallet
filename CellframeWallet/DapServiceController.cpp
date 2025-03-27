@@ -80,7 +80,7 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
         qWarning()<<QString("Command " + asServiceName + " was not found");
         return;
     }
-    QtConcurrent::run([this, asServiceName, args]{
+    (void)QtConcurrent::run([this, asServiceName, args]{
         DapAbstractCommand * transceiver = m_transceivers[asServiceName];
         if(!transceiver)
         {
