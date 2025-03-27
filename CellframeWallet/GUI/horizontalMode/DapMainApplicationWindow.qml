@@ -340,53 +340,47 @@ Rectangle {
                 showTab: true,
                 page: "qrc:/horizontalMode/forms/Tokens/TokensTab.qml"})
 
-            if(app.getNodeMode() === 0) //LOCAL MODE
-            {
+            append ({ tag: "Certificates",
+                name: qsTr("Certificates"),
+                bttnIco: "icon_certificates.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms/Certificates/DapCertificateTab.qml"})
 
-                append ({ tag: "Certificates",
-                    name: qsTr("Certificates"),
-                    bttnIco: "icon_certificates.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms/Certificates/DapCertificateTab.qml"})
+            append ({ tag: "Orders",
+                name: qsTr("Orders"),
+                bttnIco: "icon_vpn_service.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms//Orders/DapOrdersTab.qml"})
 
+            append ({ tag: "Console",
+                name: qsTr("Console"),
+                bttnIco: "icon_console.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms/Console/DapConsoleTab.qml"})
 
-                append ({ tag: "Orders",
-                    name: qsTr("Orders"),
-                    bttnIco: "icon_vpn_service.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms//Orders/DapOrdersTab.qml"})
+            append ({ tag: "Logs",
+                name: qsTr("Logs"),
+                bttnIco: "icon_logs.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms/Logs/DapLogsTab.qml"})
 
-                append ({ tag: "Console",
-                    name: qsTr("Console"),
-                    bttnIco: "icon_console.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms/Console/DapConsoleTab.qml"})
+            append ({ tag: "Master Node",
+                name: qsTr("Master Node"),
+                bttnIco: "icon_master_node.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms/MasterNode/DapMasterNodeTab.qml"})
 
-                append ({ tag: "Logs",
-                    name: qsTr("Logs"),
-                    bttnIco: "icon_logs.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms/Logs/DapLogsTab.qml"})
+            append ({ tag: "dApps",
+                name: qsTr("dApps"),
+                bttnIco: "icon_daaps.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms/dApps/DapAppsTab.qml"})
 
-                append ({ tag: "Master Node",
-                    name: qsTr("Master Node"),
-                    bttnIco: "icon_master_node.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms/MasterNode/DapMasterNodeTab.qml"})
-
-                append ({ tag: "dApps",
-                    name: qsTr("dApps"),
-                    bttnIco: "icon_daaps.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms/dApps/DapAppsTab.qml"})
-
-                append ({ tag: "Diagnostics",
-                    name: qsTr("Diagnostics"),
-                    bttnIco: "icon_settings.svg",
-                    showTab: true,
-                    page: "qrc:/horizontalMode/forms/Diagnostic/DapDiagnosticTab.qml"})
-
-            }
+            append ({ tag: "Diagnostics",
+                name: qsTr("Diagnostics"),
+                bttnIco: "icon_settings.svg",
+                showTab: true,
+                page: "qrc:/horizontalMode/forms/Diagnostic/DapDiagnosticTab.qml"})
 
             append ({ tag: "Settings",
                 name: qsTr("Settings"),
@@ -414,6 +408,8 @@ Rectangle {
 
             logicMainApp.initTabs()
             pluginsTabChanged(true,false,"")
+
+            updateTabsForNodeMode()
         }
     }
 
@@ -749,6 +745,38 @@ Rectangle {
             8,
             text,
             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/" + icon)
+    }
+
+    function updateTabsForNodeMode()
+    {
+        var tabList = [
+            "Certificates", "Orders", "Console", "Logs",
+            "Master Node", "dApps", "Diagnostics"
+        ];
+
+        var enabled = !app.getNodeMode();
+
+        for (var i = 0; i < tabList.length; ++i)
+        {
+            var tab = tabList[i];
+            for (var j = 0; j < modelMenuTab.count; ++j)
+            {
+                if (modelMenuTab.get(j).tag === tab)
+                {
+                    modelMenuTab.setProperty(j, "showTab", enabled);
+                }
+            }
+        }
+        menuTabChanged()
+    }
+
+    Connections
+    {
+        target: app
+        function onNodeModeChanged()
+        {
+            updateTabsForNodeMode()
+        }
     }
 
     Connections

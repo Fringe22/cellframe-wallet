@@ -44,7 +44,7 @@ public:
     Q_PROPERTY(QString currentWalletName    READ getCurrentWalletName   NOTIFY currentWalletChanged)
     Q_PROPERTY(bool    dataIsLoad           READ getDataIsLoad          NOTIFY dataIsLoadChanged)
 
-    Q_INVOKABLE const bool getDataIsLoad(){return m_dataIsLoad;}
+    const bool getDataIsLoad(){return m_dataIsLoad;}
     Q_INVOKABLE void createWallet(const QStringList &args);
     Q_INVOKABLE void removeWallet(QStringList args);
     Q_INVOKABLE void createPassword(QStringList args);
@@ -53,7 +53,7 @@ public:
     Q_INVOKABLE int getCurrentIndex() const;
     Q_INVOKABLE QString getCurrentWalletName() const;
     Q_INVOKABLE QString getWalletStatus(const QString &walletName) const;
-    Q_INVOKABLE QString getCurrentNetworkName() const { return m_currentNetworkName; }
+    Q_INVOKABLE QString getCurrentNetworkName() const;
     Q_INVOKABLE void setCurrentNetworkName(const QString& name);
     Q_INVOKABLE QVariantMap getFee(QString net);
     Q_INVOKABLE QVariantMap getAvailableBalance(QVariantMap);

@@ -68,6 +68,9 @@ private:
     DapGuiApplication *m_guiApp = nullptr;
 
     int m_countRestart = 0;
+
+signals:
+    void nodeModeChanged();
 };
 
 #endif // DAPAPPLICATION_H

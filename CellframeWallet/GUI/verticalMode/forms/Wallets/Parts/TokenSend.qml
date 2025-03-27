@@ -32,27 +32,22 @@ DapBottomScreen{
         onSignalAccept:
         {
             console.log("dapWalletMessagePopup.onSignalAccept", accept)
+
             if (accept)
             {
-                feeStruct = walletModule.getFee(walletModule.currentNetworkName);
-                console.log("Validator fee:", feeStruct.validator_fee)
+                textNotEnoughTokensWarning.text = ""
+                //create tx
 
-                var amount = logicWallet.toDatoshi(textInputAmountPayment.text)
-                var commission = logicWallet.toDatoshi(feeStruct.validator_fee)
+                var dataTx = {
+                "network"           : walletModule.currentNetworkName,
+                "amount"            : textInputAmountPayment.text,
+                "send_ticker"       : tokenData.tokenName,
+                "wallet_from"       : walletModule.currentWalletName,
+                "wallet_to"         : textInputRecipientWalletAddress.text,
+                "validator_fee"     : valueToFloat(feeStruct.validator_fee)}
 
-                console.log("DapCreateTransactionCommand:")
-                console.log("   network:", walletModule.currentNetworkName )
-                console.log("   wallet from:", walletModule.currentWalletName)
-                console.log("   wallet to:", textInputRecipientWalletAddress.text)
-                console.log("   token:", tokenData.tokenName)
-                console.log("   amount:", amount)
-                console.log("   comission:", commission)
-
-                logicMainApp.requestToService("DapCreateTransactionCommand",
-                    walletModule.currentNetworkName,
-                    walletModule.currentWalletName,
-                    textInputRecipientWalletAddress.text,tokenData.tokenName,
-                    amount, commission)
+                console.info(dataTx)
+                walletModule.sendTx(dataTx)
             }
         }
     }
@@ -274,8 +269,14 @@ DapBottomScreen{
                     textNotEnoughTokensWarning.visible = true
                     textNotEnoughTokensWarning.text = qsTr("Zero value.")
                 }
+                else if (walletModule.getCurrentAddressWallet() === textInputRecipientWalletAddress.text)
+                {
+                    console.warn("An attempt to transfer tokens to your address.")
+                    textNotEnoughTokensWarning.visible = true
+                    textNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.")
+                }
                 else
-                if (textInputRecipientWalletAddress.text.length != 104 && textInputRecipientWalletAddress.text !== "null")
+                if (textInputRecipientWalletAddress.text.length !== 104 && textInputRecipientWalletAddress.text !== "null")
                 {
                     console.log("Wrong address length")
                     textNotEnoughTokensWarning.visible = true
@@ -283,11 +284,14 @@ DapBottomScreen{
                 }
                 else
                 {
+                    textNotEnoughTokensWarning.visible = false
+                    textNotEnoughTokensWarning.text = ""
                     var data = {
                         "network"      : walletModule.currentNetworkName,
                         "amount"       : textInputAmountPayment.text,
                         "send_ticker"  : tokenData.tokenName,
-                        "wallet_name"  : walletModule.currentWalletName}
+                        "wallet_name"  : walletModule.currentWalletName,
+                        "validator_fee" : valueToFloat(feeStruct.validator_fee)}
 
                     var res = walletModule.approveTx(data);
 
@@ -306,7 +310,6 @@ DapBottomScreen{
                             walletMessagePopup.smartOpen(
                                         qsTr("Confirming the transaction"),
                                         qsTr("Attention, the transaction fee will be") + feeMsg)
-                            console.log("Stop update fee timer")
                         }
                         else
                         {
@@ -382,5 +385,17 @@ DapBottomScreen{
                 }
             }
         }
+    }
+
+    function valueToFloat(value)
+    {
+        let result;
+        result = parseFloat(value);
+
+        if (Number.isInteger(value)) {
+            result = value.toFixed(1)
+        }
+
+        return result
     }
 }

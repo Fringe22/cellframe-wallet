@@ -117,6 +117,64 @@ ColumnLayout
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
+            text: qsTr("Window mode")
+        }
+    }
+
+    DapSelectorSwitch
+    {
+        id: orientationSwitcher
+        Layout.leftMargin: 16
+        Layout.rightMargin: 16
+        Layout.topMargin: 10
+        Layout.bottomMargin: 20
+        height: 35
+        firstName: qsTr("Horizontal")
+        secondName: qsTr("Vertical")
+        firstColor: currTheme.green
+        secondColor: currTheme.red
+        itemHorisontalBorder: 16
+
+        onToggled:
+        {
+            if (guiApp.guiMode === "horizontal")
+            {
+                guiApp.guiMode = "vertical"
+            }
+            else
+            {
+                guiApp.guiMode = "horizontal"
+            }
+        }
+
+        Component.onCompleted:
+        {
+            if(guiApp.guiMode === "horizontal")
+            {
+                orientationSwitcher.setSelected("first")
+            }
+            else
+            {
+                orientationSwitcher.setSelected("second")
+            }
+        }
+    }
+
+    Rectangle
+    {
+        Layout.fillWidth: true
+        height: 30
+        color: currTheme.mainBackground
+
+        Text
+        {
+            anchors.fill: parent
+            anchors.leftMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+
+            font: mainFont.dapFont.medium12
+            color: currTheme.white
+            verticalAlignment: Qt.AlignVCenter
             text: qsTr("Window scale")
         }
     }
@@ -325,8 +383,7 @@ ColumnLayout
         ColumnLayout
         {
             id:columnMenuTab
-            anchors.left: parent.left
-            anchors.right: parent.right
+            width: listMenuTab.width
             height: 50
             onHeightChanged: listMenuTab.contentHeight = height
 

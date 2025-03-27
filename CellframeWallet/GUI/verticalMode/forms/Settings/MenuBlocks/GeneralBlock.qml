@@ -112,54 +112,109 @@ ColumnLayout
                 }
             }*/
 
-            Settings
-            {
-                id: skinSettings
-                property string project_skin: ""
-
-                Component.onCompleted:
-                {
-                    if(project_skin == "wallet")
-                    {
-                        skinSwitcher.setSelected("second")
-                    }
-                    else
-                    {
-                        skinSwitcher.setSelected("first")
-                    }
-                }
-            }
-
             HeaderSection
             {
+                visible: CURRENT_OS !== "android"
+
                 Layout.fillWidth: true
                 height: 30
-                text: qsTr("Choose a skin")
+                text: qsTr("Choose a orientation")
             }
 
             DapSelectorSwitch
             {
-                id: skinSwitcher
+                visible: CURRENT_OS !== "android"
+
+                id: orientationSwitcher
                 Layout.leftMargin: 16
                 height: 35
-                firstName: qsTr("Dashboard")
-                secondName: qsTr("Wallet")
+                firstName: qsTr("Horizontal")
+                secondName: qsTr("Vertical")
                 firstColor: currTheme.green
                 secondColor: currTheme.red
                 itemHorisontalBorder: 16
 
                 onToggled:
                 {
-                    var walletSkin = secondSelected
-                    if (walletSkin)
+
+                    if (guiApp.guiMode === "horizontal")
                     {
-                        skinSettings.setValue("project_skin", "wallet")
-                        Qt.exit(RESTART_CODE)
+                        guiApp.guiMode = "vertical"
                     }
                     else
                     {
-                        skinSettings.setValue("project_skin", "dashboard")
-                        Qt.exit(RESTART_CODE)
+                        guiApp.guiMode = "horizontal"
+                    }
+                }
+
+                Component.onCompleted:
+                {
+                    if(guiApp.guiMode === "horizontal")
+                    {
+                        orientationSwitcher.setSelected("first")
+                    }
+                    else
+                    {
+                        orientationSwitcher.setSelected("second")
+                    }
+                }
+            }
+
+            HeaderSection
+            {
+                visible: CURRENT_OS !== "android"
+
+                Layout.fillWidth: true
+                height: 30
+                text: qsTr("Node connect mode")
+            }
+
+            DapSelectorSwitch
+            {
+                property int selectedItem: app.getNodeMode()
+
+                visible: CURRENT_OS !== "android"
+
+                id: nodeSwitch
+                Layout.leftMargin: 16
+                height: 35
+                firstName: qsTr("Local")
+                secondName: qsTr("Remote")
+                firstColor: currTheme.green
+                secondColor: currTheme.red
+                itemHorisontalBorder: 16
+
+                onToggled:
+                {
+                    if (selectedItem)
+                    {
+                        nodeSwitch.selectedItem = 0
+                        nodeSwitch.clickSwitchMode()
+                    }
+                    else
+                    {
+                        nodeSwitch.selectedItem = 1
+                        nodeSwitch.clickSwitchMode()
+                    }
+                }
+
+                Component.onCompleted:
+                {
+                    if(!selectedItem)
+                    {
+                        nodeSwitch.setSelected("first")
+                    }
+                    else
+                    {
+                        nodeSwitch.setSelected("second")
+                    }
+                }
+
+                function clickSwitchMode()
+                {
+                    if(app.getNodeMode() !== nodeSwitch.selectedItem)
+                    {
+                        app.setNodeMode(nodeSwitch.selectedItem)
                     }
                 }
             }

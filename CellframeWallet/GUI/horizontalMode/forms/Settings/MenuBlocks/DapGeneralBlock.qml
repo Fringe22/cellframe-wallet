@@ -296,7 +296,7 @@ ColumnLayout
             if(app.getNodeMode() !== customModeSwitch.selectedItem)
             {
                 app.setNodeMode(customModeSwitch.selectedItem)
-                Qt.exit(RESTART_CODE)
+                // Qt.exit(RESTART_CODE)
             }
         }
     }
@@ -571,56 +571,6 @@ ColumnLayout
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
             text: qsTr("Skin")
-        }
-    }
-
-    Settings
-    {
-        id: skinSettings
-        property string project_skin: ""
-
-        Component.onCompleted:
-        {
-            if(project_skin == "wallet")
-            {
-                skinSwitcher.setSelected("second")
-            }
-            else
-            {
-                skinSwitcher.setSelected("first")
-            }
-        }
-    }
-
-    DapSelectorSwitch
-    {
-        visible: false
-
-        id: skinSwitcher
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: 10
-        Layout.bottomMargin: 20
-        height: 35
-        firstName: qsTr("Dashboard")
-        secondName: qsTr("Wallet")
-        firstColor: currTheme.green
-        secondColor: currTheme.red
-        itemHorisontalBorder: 16
-
-        onToggled:
-        {
-            var walletSkin = secondSelected
-            if (walletSkin)
-            {
-                skinSettings.setValue("project_skin", "wallet")
-                Qt.exit(RESTART_CODE)
-            }
-            else
-            {
-                skinSettings.setValue("project_skin", "dashboard")
-                Qt.exit(RESTART_CODE)
-            }
         }
     }
 

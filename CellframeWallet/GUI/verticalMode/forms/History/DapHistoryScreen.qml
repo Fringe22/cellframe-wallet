@@ -126,8 +126,8 @@ Page
         visible: !isHistoryRequest
         source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-        width: 240
-        height: 240
+        width: 100
+        height: 100
 
         mipmap: true
 
@@ -138,9 +138,9 @@ Page
         y: historyScreen.height/3
 
         Text{
-            anchors.bottom: parent.bottom
+            anchors.top: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottomMargin: 42
+            anchors.topMargin: 42
 
             text: qsTr("History loading...")
             color: currTheme.gray

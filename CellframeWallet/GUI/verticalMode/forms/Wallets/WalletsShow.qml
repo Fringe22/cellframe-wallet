@@ -29,12 +29,6 @@ Page {
 
         logicWallet.updateWalletModel()
         isRcvWallets = tokenModel.count
-
-        // updateTokens()
-        // updateHistory()
-        // isHistoryRequest = txExplorerModule.isRequest
-        // isHasDataWallet = walletModule.isModel()
-        // setHeightTokenList()
     }
 
     Component.onDestruction:
@@ -172,9 +166,10 @@ Page {
 
                 ListView {
                     property bool expanded: false
+                    property int tokenIndex: -1
 
                     id: tokenListView
-                    visible: walletModule.dataIsLoad
+                    visible: !loadWallet.visible && !loadData.visible && walletTokensModel.count
                     Layout.fillWidth: true
                     Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, 3 * 60 + spacing * 2)
                     model: walletTokensModel
@@ -189,19 +184,33 @@ Page {
                 ShowButton {
                     id: buttonExpandTokens
                     Layout.fillWidth: true
-                    visible: walletTokensModel.count > 3 && walletModule.dataIsLoad
+                    visible: walletTokensModel.count > 3 && !loadWallet.visible
                     text: tokenListView.expanded ? qsTr("Show less tokens") : qsTr("Show all tokens")
                     onButtonClicked: tokenListView.expanded = !tokenListView.expanded
                 }
 
+                Text
+                {
+                    visible: !loadData.visible && !loadWallet.visible && !walletTokensModel.count
+                    Layout.fillWidth: true
+                    Layout.topMargin: 16
+                    height: 30
+
+                    verticalAlignment: Qt.AlignVCenter
+                    horizontalAlignment: Qt.AlignHCenter
+
+                    color: currTheme.gray
+                    text: qsTr("There are no tokens yet")
+                    font: mainFont.dapFont.medium14
+                }
+
                 AnimatedImage
                 {
+                    id: loadWallet
                     Layout.alignment:  Qt.AlignHCenter
-                    visible: !walletModule.dataIsLoad
-                    // visible: true
+                    visible: !walletModule.dataIsLoad && txExplorerModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-                    // Layout.fillWidth: true
                     Layout.preferredHeight: 100
                     Layout.preferredWidth: 100
 
@@ -223,8 +232,10 @@ Page {
                 }
 
                 ListView {
-                    id: transactionListView
                     property int heightDelegate: 50
+
+                    id: transactionListView
+                    visible: !loadHistory.visible && !loadData.visible
                     Layout.preferredHeight: Math.min(contentHeight, 15 * heightDelegate)
                     Layout.fillWidth: true
                     model: modelHistory
@@ -238,6 +249,62 @@ Page {
                     section.delegate: SectionDelegate {}
 
                     Behavior on height { NumberAnimation { duration: 200 } }
+                }
+
+                AnimatedImage
+                {
+                    id: loadHistory
+                    Layout.alignment:  Qt.AlignHCenter
+                    visible: !txExplorerModule.dataIsLoad && walletModule.dataIsLoad
+                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+
+                    Layout.preferredHeight: 100
+                    Layout.preferredWidth: 100
+
+                    playing: visible
+
+                    mipmap: true
+
+                    Text{
+                        anchors.top: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.topMargin: 42
+
+                        text: qsTr("Last Actions loading...")
+                        color: currTheme.gray
+                        font: mainFont.dapFont.medium14
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+
+
+                AnimatedImage
+                {
+                    id: loadData
+                    Layout.alignment:  Qt.AlignHCenter
+                    Layout.preferredHeight: 100
+                    Layout.preferredWidth: 100
+                    Layout.topMargin: 60
+
+                    visible: !txExplorerModule.dataIsLoad && !walletModule.dataIsLoad
+                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+
+                    playing: visible
+
+                    mipmap: true
+
+                    Text{
+                        anchors.top: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.topMargin: 42
+
+                        text: qsTr("Data loading...")
+                        color: currTheme.gray
+                        font: mainFont.dapFont.medium14
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                    }
                 }
             }
         }

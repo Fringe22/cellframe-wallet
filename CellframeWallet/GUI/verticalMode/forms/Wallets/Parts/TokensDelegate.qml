@@ -87,7 +87,7 @@ Component {
                 hoverEnabled: true
                 onClicked:
                 {
-                    tokenView.tokenIndex = index
+                    tokenListView.tokenIndex = index
                     selectedToken.clear()
                     var data = model
                     selectedToken.append(data)

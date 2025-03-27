@@ -43,8 +43,6 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         setCurrentNetworkName(currentNet);
     });
 
-
-
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletHashManager", m_walletHashManager);
 }
@@ -533,7 +531,6 @@ void DapModuleWallet::sendTx(QVariantMap data)
 
 void DapModuleWallet::setWalletTokenModel(const QString& network)
 {
-    auto currentWallet = getCurrentWallet();
     auto model = m_infoWallet->getModel(network);
 
     m_tokenModel->setDataFromOtherModel(model->getData());
@@ -591,11 +588,20 @@ QString DapModuleWallet::getWalletStatus(const QString &walletName) const
     return walletsInfo.value(walletName).status;
 }
 
+QString DapModuleWallet::getCurrentNetworkName() const
+{
+    auto* walletsManager = getWalletManager();
+    return walletsManager->getCurrentNetwork();
+}
+
 void DapModuleWallet::setCurrentNetworkName(const QString &name)
 {
-    m_currentNetworkName = name;
+    auto* walletsManager = getWalletManager();
+    walletsManager->setCurrentNetwork(name);
     ConfigDataManger().getSettings()->setValue("networkName", name);
     emit currentNetworkChanged();
+
+    setWalletTokenModel(name);
 }
 
 int DapModuleWallet::getCurrentIndex() const

@@ -27,6 +27,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         updateHistory();
     });
     connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
+    connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentNetworkChanged, this, &DapModuleTxExplorer::dataIsLoadResetSlot);
 }
 
 void DapModuleTxExplorer::initConnect()
@@ -130,6 +131,12 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
 
     emit updateHistoryModel();
     updateHistory();
+
+    if(s_serviceCtrl->getManagerController()->getCurrentNetwork() == networkName)
+    {
+        m_dataIsLoad = true;
+        emit dataIsLoadChanged();
+    }
 }
 
 void DapModuleTxExplorer::deleteNetworksSlot(const QStringList& list)
@@ -239,6 +246,7 @@ bool DapModuleTxExplorer::updateModelBySaves()
 
 void DapModuleTxExplorer::cleareData()
 {
+    dataIsLoadResetSlot();
     m_lastWalletName.clear();
     m_lastNetworkName.clear();
     m_timerHistoryUpdate->stop();

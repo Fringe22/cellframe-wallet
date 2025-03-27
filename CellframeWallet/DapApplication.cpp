@@ -122,6 +122,8 @@ void DapApplication::setNodeMode(int mode)
 {
     ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
+
+    emit nodeModeChanged();
 }
 
 void DapApplication::setDontShowNodeModeFlag(bool isDontShow)

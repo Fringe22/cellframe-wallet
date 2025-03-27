@@ -56,7 +56,7 @@ DapBottomScreen{
             Layout.minimumHeight: 95
 //            width: 343
 //            height: 20
-            text:  walletModule.currentAddress
+            text:  walletModule.getCurrentAddressWallet()
             font: mainFont.dapFont.medium16
             color: currTheme.white
             wrapMode: Text.WrapAnywhere
