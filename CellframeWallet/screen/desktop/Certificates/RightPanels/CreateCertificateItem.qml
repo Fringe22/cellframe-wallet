@@ -1,9 +1,7 @@
-import QtQuick 2.9
+import QtQuick
 import QtQuick.Layouts 1.2
-import QtQuick.Controls 1.4
-import QtQuick.Controls.Styles 1.4
+import QtQuick.Controls
 import QtQuick.Controls 2.12 as Controls
-import QtGraphicalEffects 1.0
 import "qrc:/widgets"
 import "../parts"
 import "../models"
@@ -190,7 +188,7 @@ DapRectangleLitAndShaded {
                     }
 
 
-                validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/ }
+                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
 
             }
             Rectangle //bottom line
@@ -246,7 +244,7 @@ DapRectangleLitAndShaded {
                         Layout.preferredHeight: 29
                         Layout.fillWidth: true
                         placeholderText: model.placeHolderText
-                        validator: RegExpValidator { regExp: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/ }
+                        regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
 
                         onFocusChanged:
                         {

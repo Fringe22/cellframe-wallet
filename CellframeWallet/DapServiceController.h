@@ -20,7 +20,8 @@
 
 
 #include "serviceClient/DapServiceClient.h"
-#include "DapServiceClientMessage.h"
+//from ui
+#include "chain/wallet/DapServiceClientMessage.h"
 
 #include "handlers/DapAbstractCommand.h"
 
@@ -102,15 +103,14 @@
 #include "handlers/DapCreateOrderValidatorCommand.h"
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"
 
+
+#include "DapService.h"
+//#include "DataManager/DapDataManagerController.h"
 #include "handlers/DapCreateTxCommand.h"
 
-class DapDataManagerController;
-
-class DapServiceController : public QObject
+class DapServiceController : public DapServiceControllerBase
 {
     Q_OBJECT
-    Q_DISABLE_COPY(DapServiceController)
-
 public:
     void run();
     explicit DapServiceController(QObject *apParent = nullptr);

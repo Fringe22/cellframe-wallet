@@ -1,7 +1,6 @@
-import QtQuick 2.9
-import QtQuick.Controls 2.0
-import QtQuick.Layouts 1.3
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 DapConsoleScreenForm
 {
@@ -83,25 +82,16 @@ DapConsoleScreenForm
                     selectedTextColor: "#2E3138"
                 }
 
-                LinearGradient
-                {
-                    anchors.fill: parent
-                    source: parent
-                    start: Qt.point(0,parent.height/2)
-                    end: Qt.point(parent.width,parent.height/2)
-                    gradient:
-                        Gradient {
-                            GradientStop
-                            {
-                                position: 0;
-                                color: "#1F87DCE7"
-                            }
-                            GradientStop
-                            {
-                                position: 1;
-                                color: "#0087DCE7"
-                            }
-                        }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop {
+                        position: 0
+                        color: "#1F87DCE7"
+                    }
+                    GradientStop {
+                        position: 1
+                        color: "#0087DCE7"
+                    }
                 }
             }
 
@@ -114,25 +104,17 @@ DapConsoleScreenForm
                 radius: 2
                 color: currTheme.secondaryBackground
 
-                LinearGradient
-                {
-                    anchors.fill: parent
-                    source: parent
-                    start: Qt.point(0,parent.height/2)
-                    end: Qt.point(parent.width,parent.height/2)
-                    gradient:
-                        Gradient {
-                            GradientStop
-                            {
-                                position: 0;
-                                color: "#1FAABCDE"
-                            }
-                            GradientStop
-                            {
-                                position: 1;
-                                color: "#00AABCDE"
-                            }
-                        }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+
+                    GradientStop {
+                        position: 0
+                        color: "#1FAABCDE"
+                    }
+                    GradientStop {
+                        position: 1
+                        color: "#00AABCDE"
+                    }
                 }
 
                 TextEdit

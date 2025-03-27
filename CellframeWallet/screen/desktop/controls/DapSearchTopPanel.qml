@@ -1,6 +1,5 @@
 import QtQuick 2.4
 import QtQuick.Controls 2.0
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.3
 //import "qrc:/widgets"
 //import "parts"
@@ -58,7 +57,7 @@ DapTopPanel {
                 id: searchBox
 
                 bottomLineVisible: false
-                validator: RegExpValidator { regExp:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/ }
+                regExpValidator:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 
                 placeholderText: qsTr("Search")
                 height: 30

@@ -1,30 +1,45 @@
-QT += qml quick widgets svg network
+QT += qml quick widgets svg network core5compat
+
+android {
+    # ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libssl_3.so
+    # ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libcrypto_3.so
+    DISTFILES += \
+    $$PWD/../os/android/AndroidManifest.xml
+
+    gui_data_static.path = /
+    gui_data_static.files = $$PWD/../os/android/*
+
+    INSTALLS += gui_data_static
+}
 
 include (../config.pri)
 TARGET = $${BRAND}
 
 DEFINES += CPPHTTPLIB_OPENSSL_SUPPORT
 
-OPENSSL_LINKED = $$[OPENSSL_LINKED]
 linux {
-    !isEmpty($$(OPENSSL_LINKED)) {
-        LIBS += -lssl -lcrypto
+
+    exists($$(OPENSSL_LINKED)) {
+        INCLUDEPATH += $$(OPENSSL_LINKED)/include
+        LIBS += -L$$(OPENSSL_LINKED) -lssl -lcrypto
     }
 }
 
-INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
+include (../dap-ui-sdk/fs/libdap-fs.pri)
+include (../dap-ui-sdk/core/libdap-qt-helpers.pri)
+include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
 
+include (../cellframe-ui-sdk/cellframenode/libdap-qt-cellframe-node.pri)
+include (../cellframe-ui-sdk/chain/wallet/libdap-qt-chain-wallet.pri)
+include (../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.pri)
+include (../cellframe-ui-sdk/web3_api/web3_api.pri)
 include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
+
 include (Models/Models.pri)
+include (DataManager/DataManager.pri)
 include($$PWD/Modules/Modules.pri)
 
-include (../dap-ui-sdk/qml/libdap-qt-ui-qml.pri)
-include (../dap-ui-sdk/core/libdap-qt-helpers.pri)
-include (../cellframe-ui-sdk/web3_api/web3_api.pri)
-
-include (../cellframe-ui-sdk/chain/wallet/libdap-qt-chain-wallet.pri)
-include (../cellframe-ui-sdk/cellframenode/libdap-qt-cellframe-node.pri)
-include (../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.pri)
+INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
 
 INCLUDEPATH +=  $$SDK_INSTALL_PATH/include/dap/core/ \
                 $$SDK_INSTALL_PATH/include/dap/core/win32 \
@@ -51,7 +66,7 @@ INCLUDEPATH +=  $$SDK_INSTALL_PATH/include/dap/core/ \
                 $$SDK_INSTALL_PATH/include/modules/net/ \
                 $$SDK_INSTALL_PATH/include/modules/chain/ \
                 $$PWD/../cellframe-sdk/dap-sdk/3rdparty/ \
-              
+
 CONFIG += no_lflags_merge
 
 LIBS += $$SDK_INSTALL_PATH/lib/modules/net/libdap_chain_net.a \
@@ -89,10 +104,9 @@ LIBS += $$SDK_INSTALL_PATH/lib/modules/net/libdap_chain_net.a \
     $$SDK_INSTALL_PATH/lib/dap/core/libdap_core.a \
     $$SDK_INSTALL_PATH/lib/libdap_json-c.a
 
-
 mac {
     HOMEBREW_PREFIX = $$[HOMEBREW_PREFIX]
-    
+
     !isEmpty($$(HOMEBREW_PREFIX)) {
         INCLUDEPATH += /opt/osxcross/macports/pkgs/opt/local/libexec/openssl3/include/
 
@@ -101,12 +115,12 @@ mac {
 
     } else {
 
-        INCLUDEPATH += $$(HOMEBREW_PREFIX)/opt/openssl@3/include    
+        INCLUDEPATH += $$(HOMEBREW_PREFIX)/opt/openssl@3/include
         LIBS += -L $$(HOMEBREW_PREFIX)/opt/openssl@3/lib/ -lssl -lcrypto
-     
+
     }
 }
-  
+
 
 win32 {
     RC_ICONS = $$PWD/Resources/icon_win32.ico
@@ -167,6 +181,7 @@ OTHER_FILES += libdap-qt-ui-qml \
                libdap-qt-ui-chain-wallet
 
 RESOURCES += $$PWD/qml.qrc
+RESOURCES += $$PWD/WalletSkin/wallet.qrc
 RESOURCES += $$PWD/../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
 
 # Default rules for deployment.
@@ -204,8 +219,8 @@ win32  {
 
     nsisfmt.commands += (echo !define APP_NAME \"$$BRAND\" && \
                         echo !define APP_VERSION \"$${VERSION}.0\" && \
-			echo !define APP_VER \"$${VER_MAJ}.$${VER_MIN}-$${VER_PAT}\") \
-			> $$shell_path($$OUT_PWD/nsis.defines.nsh)
+                        echo !define APP_VER \"$${VER_MAJ}.$${VER_MIN}-$${VER_PAT}\") \
+                        > $$shell_path($$OUT_PWD/nsis.defines.nsh)
 
     QMAKE_EXTRA_TARGETS += nsisfmt
     POST_TARGETDEPS += nsisfmt
@@ -232,20 +247,20 @@ mac {
     QMAKE_INFO_PLIST = $$_PRO_FILE_PWD_/../os/macos/Info.plist
     QMAKE_PROVISIONING_PROFILE=1677e600-eb71-4cab-a38f-13b4aa7bd976
     QMAKE_DEVELOPMENT_TEAM=5W95PVWDQ3
-        
+
     gui_target.files = $${OUT_PWD}/$${TARGET}.app
     gui_target.path = /
     gui_target.CONFIG += no_check_exist
     INSTALLS += gui_target
 
     WALLET_RESOURCES.files += $$_PRO_FILE_PWD_/../os/macos/cellframe-uninstaller \
-	$$_PRO_FILE_PWD_/../os/macos/uninstall \
-	$$_PRO_FILE_PWD_/../os/macos/uninstall_icon.rsrc
+        $$_PRO_FILE_PWD_/../os/macos/uninstall \
+        $$_PRO_FILE_PWD_/../os/macos/uninstall_icon.rsrc
     WALLET_RESOURCES.path = Contents/Resources
 
     WALLET_CLEANUP_RESOURCES.files += $$_PRO_FILE_PWD_/../os/macos/cleanup/
     WALLET_CLEANUP_RESOURCES.path = Contents/Resources/cleunup/
-        
+
     QMAKE_BUNDLE_DATA += WALLET_RESOURCES WALLET_CLEANUP_RESOURCES
 
     pkginstall.files = $$_PRO_FILE_PWD_/../os/macos/PKGINSTALL/

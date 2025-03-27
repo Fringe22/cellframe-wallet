@@ -83,8 +83,22 @@ unix {
         
         DEFINES += DAP_VERSION=\\\"$$VERSION\\\" DAP_OS_ANDROID DAP_OS_LINUX
 
-        CONFIG(debug, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_debug/$$QT_ARCH/dist/
-        CONFIG(release, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_android_release/$$QT_ARCH/dist/
+        CONFIG(debug, debug | release): SDK_INSTALL_PATH = /home/denis/Projects/cellframe-wallet/build/Android_Qt_5_15_2_Clang_Multi_Abi-Debug/cellframe-sdk/build_android_release/arm64-v8a/dist
+        CONFIG(release, debug | release): SDK_INSTALL_PATH = /home/denis/Projects/cellframe-wallet/build/Android_Qt_5_15_2_Clang_Multi_Abi-Debug/cellframe-sdk/build_android_release/arm64-v8a/dist
+        A = $$(ANDROID_SSL)
+        B = $$[ANDROID_SSL]
+        message($$A $$B)
+
+       
+        exists($$(ANDROID_SSL)) {
+            INCLUDEPATH += $$(ANDROID_SSL)/include
+            LIBS += -L$$(ANDROID_SSL)/$$QT_ARCH/ -lssl -lcrypto
+
+            ANDROID_EXTRA_LIBS += $$(ANDROID_SSL)/$$QT_ARCH/libssl_3.so
+            ANDROID_EXTRA_LIBS += $$(ANDROID_SSL)/$$QT_ARCH/libcrypto_3.so
+        } else {
+            error("ANDROID_SSL environment variable not set!")
+        }
     }
 }
 
@@ -94,8 +108,8 @@ win32 {
         DAP_VERSION=\\\"$${VER_MAJ}.$${VER_MIN}-$$VER_PAT\\\" \
 	HAVE_STRNDUP
 
-    CONFIG(debug, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_windows_rwd/dist/
-    CONFIG(release, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_windows_release/dist/
+    CONFIG(debug, debug | release): SDK_INSTALL_PATH =$$OUT_PWD/../cellframe-sdk/build_osx_release/dist/
+    CONFIG(release, debug | release): SDK_INSTALL_PATH = $$OUT_PWD/../cellframe-sdk/build_osx_release/dist/
 
     QMAKE_CFLAGS_DEBUG += -Wall -g3 -ggdb
     QMAKE_CXXFLAGS_DEBUG += -Wall -ggdb -g3

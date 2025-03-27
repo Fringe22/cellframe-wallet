@@ -1,9 +1,9 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
-import QtGraphicalEffects 1.0
-import Qt.labs.settings 1.0
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQml
+import QtQuick.Controls
+import Qt.labs.settings
+import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 // import VPNOrdersController 1.0
 
 import "qrc:/screen"
@@ -557,7 +557,8 @@ Rectangle {
                 ListView {
                     id: mainButtonsList
                     Layout.fillHeight: true
-                    Layout.fillWidth: true
+                    // Layout.fillWidth: true
+                    width: 180
                     spacing: 0
                     clip: true
                     model: modelMenuTab
@@ -630,6 +631,7 @@ Rectangle {
         spread: 0.1
         smooth: true
     }
+
 
     DapNetworksPanel
     {

@@ -1,6 +1,6 @@
 #include "DapModuleTxExplorer.h"
 #include <QQmlContext>
-#include "DapDataManagerController.h"
+#include "DataManager/DapDataManagerController.h"
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -192,7 +192,7 @@ bool DapModuleTxExplorer::addHistory(const QString& wallet, const QString& netwo
         }
     }
 
-    QStringList toRemoveList = DapCommonMethods::getDifference(currentQueueList.toList(), queueList);
+    QStringList toRemoveList = DapCommonMethods::getDifference(QStringList(currentQueueList.begin(), currentQueueList.end()), queueList);
     if(!toRemoveList.isEmpty())
     {
         QMutableListIterator<DapHistoryModel::Item> history(walletData.history);
@@ -272,7 +272,7 @@ void DapModuleTxExplorer::updateHistory()
     {
         return;
     }
-    auto& walletInfo = getWalletManager()->getWalletsInfo().value(m_lastWalletName);
+    const auto& walletInfo = getWalletManager()->getWalletsInfo().value(m_lastWalletName);
     if(walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY || walletInfo.walletInfo.isEmpty())
     {
         return;
@@ -322,7 +322,7 @@ void DapModuleTxExplorer::walletInfoChangedsSlot(const QString& walletName, cons
 
 QString DapModuleTxExplorer::getNewLastNetwork()
 {
-    auto& walletInfo = getWalletManager()->getWalletsInfo().value(m_lastWalletName);
+    const auto& walletInfo = getWalletManager()->getWalletsInfo().value(m_lastWalletName);
     auto netList = walletInfo.walletInfo.keys();
     if(m_lastNetworkName.isEmpty())
     {

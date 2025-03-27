@@ -1,14 +1,15 @@
 #include <QApplication>
 #include <QGuiApplication>
-#include <QSystemSemaphore>
+
 #include <QSharedMemory>
 #include <QScreen>
 #include <memory>
 
 #ifdef Q_OS_ANDROID
-#include <QtAndroid>
-#include <QAndroidJniObject>
-#include <QAndroidIntent>
+#include <QtCore>
+#include <android/log.h>
+#else
+#include <QSystemSemaphore>
 #endif
 
 #include "DapLogHandler.h"
@@ -19,7 +20,7 @@
 
 #include "DapLogger.h"
 #include "DapLogHandler.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 
 #ifdef Q_OS_WIN
@@ -69,9 +70,11 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
 
+#ifndef Q_OS_ANDROID
     if (!SingleApplicationTest(DAP_BRAND)) {
         return 1;
     }
+#endif
 
     createDapLogger();
 
@@ -106,6 +109,7 @@ int main(int argc, char *argv[])
     return result;
 }
 
+#ifndef Q_OS_ANDROID
 bool SingleApplicationTest(const QString &appName)
 {
     static QSystemSemaphore semaphore("<" + appName + " uniq semaphore id>", 1);
@@ -134,6 +138,7 @@ bool SingleApplicationTest(const QString &appName)
 
     return true;
 }
+#endif
 
 void createDapLogger()
 {
@@ -171,6 +176,13 @@ void createDapLogger()
 
 QByteArray scaleCalculate(int argc, char *argv[])
 {
+
+#ifdef Q_OS_ANDROID
+    double scale_ = 1.0;
+    qDebug() << "Final window_scale:" << scale_;
+    return QByteArray::number(scale_, 'f', 1);
+#endif
+
     int localArgc = argc;
     char **localArgv = new char*[argc];
 

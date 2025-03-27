@@ -11,14 +11,7 @@ const int OS_WIN_FLAG = 1;
 const int OS_WIN_FLAG = 0;
 #endif
 
-#ifdef ANDROID
-#include <QtAndroid>
-#include <QAndroidJniEnvironment>
-#include <QAndroidJniObject>
-#include <QAndroidIntent>
-#endif
-
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)
@@ -102,14 +95,6 @@ void DapApplication::setNodeParam()
     }
 }
 
-void DapApplication::startService()
-{
-    qInfo()<<"C++ -> < Go run Wallet Service >";
-#ifdef Q_OS_ANDROID
-    QtAndroid::androidContext().callMethod<void>("startService", "()V");
-#endif
-}
-
 void DapApplication::requestToService(const QVariant& sName, const QVariantList& sArgs)
 {
     m_serviceController->requestToService(sName.toString(), sArgs);
@@ -162,15 +147,6 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
-
-#ifdef Q_OS_ANDROID
-    QAndroidIntent serviceIntent(QtAndroid::androidActivity().object(),
-                                 "com/Cellframe/Wallet/WalletService");
-    QAndroidJniObject result = QtAndroid::androidActivity().callObjectMethod(
-        "startForegroundService",
-        "(Landroid/content/Intent;)Landroid/content/ComponentName;",
-        serviceIntent.handle().object());
-#endif
 
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {

@@ -1,6 +1,5 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.10
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQuick.Controls
 import qmlclipboard 1.0
 
 MouseArea {
@@ -176,18 +175,15 @@ MouseArea {
                 radius: 4
                 color: backgroundColor
             }
-            DropShadow {
+            CustomDropShadow {
                 id: shadow
                 anchors.fill: background
                 horizontalOffset: 2
                 verticalOffset: 2
-                radius: 4
-                samples: 10
-                cached: true
-                color: "#000000"
+                shadowColor: "#000000"
                 opacity: 0.56
                 source: background
-                }
+            }
         }
 
         font: mainFont.dapFont.medium12

@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QPointer>
 #include "DapServiceController.h"
-#include "../chain/wallet/autocomplete/HelpDictionaryController.h"
+#include "autocomplete/HelpDictionaryController.h"
 
 class CommandHelperController : public QObject
 {

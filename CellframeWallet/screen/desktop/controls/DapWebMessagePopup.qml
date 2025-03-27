@@ -1,8 +1,7 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Layouts 1.12
-import QtQuick.Controls 2.0
-import QtGraphicalEffects 1.0
+import QtQuick
+import QtQml
+import QtQuick.Layouts
+import QtQuick.Controls
 import "qrc:/widgets"
 
 Page {
@@ -62,26 +61,20 @@ Page {
             radius: currTheme.frameRadius
         }
 
-        DropShadow {
+        CustomDropShadow {
             anchors.fill: rPopup
             source: rPopup
-            color: currTheme.reflection
+            shadowColor: currTheme.reflection
             horizontalOffset: -1
             verticalOffset: -1
-            radius: 0
-            samples: 0
             opacity: 1
-            fast: true
-            cached: true
         }
-        DropShadow {
+        CustomDropShadow {
             anchors.fill: rPopup
             source: rPopup
-            color: currTheme.shadowColor
+            shadowColor: currTheme.shadowColor
             horizontalOffset: 5
             verticalOffset: 5
-            radius: 10
-            samples: 20
             opacity: 1
         }
     }

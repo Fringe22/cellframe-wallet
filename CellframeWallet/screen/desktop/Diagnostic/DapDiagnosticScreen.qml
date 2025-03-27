@@ -1,9 +1,7 @@
-import QtQuick.Window 2.2
-import QtQml 2.12
-import QtGraphicalEffects 1.0
-import QtQuick 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQml
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import "../controls"
 import "qrc:/widgets"
 import "Parts"

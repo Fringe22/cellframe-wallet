@@ -1,8 +1,7 @@
-import QtQuick 2.9
-import QtQuick.Controls 1.4
-import QtQuick.Controls.Styles 1.4
-import QtQuick.Layouts 1.12
-import QtQml 2.12
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQml
 import "qrc:/widgets"
 
 
@@ -35,7 +34,7 @@ ColumnLayout
             Layout.leftMargin: 11
             Layout.topMargin: 8
 
-            validator: RegExpValidator { regExp:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/ }
+            regExpValidator:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/
 
             placeholderText: qsTr("Search")
             height: 28

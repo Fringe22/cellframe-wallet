@@ -1,5 +1,5 @@
 #include "ConfigDataManger.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 
 #define DEBUG qDebug() << "[ConfigDataManger]"
 

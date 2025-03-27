@@ -4,7 +4,7 @@
 #include <QRegularExpression>
 #include "loginfo.h"
 #include "qqmlcontext.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
@@ -236,7 +236,7 @@ void DapModuleLog::updateLog()
 
 QString DapModuleLog::getNodeLogPath()
 {
-    return Dap::UiSdkDefines::CellframeNode::LOG_FILE;
+    return Dap::UiSdkDefines::CellframeNode::LOG_PATH;
 }
 
 QString DapModuleLog::getBrandLogPath()
