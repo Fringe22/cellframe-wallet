@@ -29,6 +29,7 @@ Item
         anchors.left: textElement.right
         anchors.leftMargin: 8
         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_chevronDown.svg"
+        sourceSize: Qt.size(24,24)
 
         rotation: isShow ? 180 : 0
 

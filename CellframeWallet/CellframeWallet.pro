@@ -8,6 +8,7 @@ android {
 
     gui_data_static.path = /
     gui_data_static.files = $$PWD/../os/android/*
+    ANDROID_PACKAGE_SOURCE_DIR = $$PWD/../os/android/
 
     INSTALLS += gui_data_static
 }
@@ -36,7 +37,6 @@ include (../cellframe-ui-sdk/web3_api/web3_api.pri)
 include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
 
 include (Models/Models.pri)
-include (DataManager/DataManager.pri)
 include($$PWD/Modules/Modules.pri)
 
 INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/

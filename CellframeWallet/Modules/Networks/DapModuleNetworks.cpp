@@ -6,10 +6,12 @@ DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
     :DapAbstractModule(parent)
     , m_networkModel(new DapNetworkModel())
     , m_netListModel(new DapStringListModel)
+    , m_netListModelLight(new DapStringListModel)
 {
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("networkModel", m_networkModel);
     m_netListModel->setStringList({"All"});
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("netListModel", m_netListModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("netListModelLight", m_netListModelLight); // does't contains All element
 
     if(DapNodeMode::g_node_mode == DapNodeMode::LOCAL)
     {
@@ -61,6 +63,7 @@ void DapModuleNetworks::networkListChangedSlot()
     QStringList netList = s_serviceCtrl->getManagerController()->getNetworkList();
     list.append(netList);
     m_netListModel->setStringList(std::move(list));
+    m_netListModelLight->setStringList(std::move(netList));  // does't contains All element
 
     m_networkModel->updateListModel(netList);
 }

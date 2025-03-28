@@ -104,6 +104,7 @@ Item
                 id: indicator
                 source: indicatorSource
                 rotation: popupVisible ? 180 : 0
+                sourceSize: Qt.size(24,24);
 
                 Behavior on rotation
                 {

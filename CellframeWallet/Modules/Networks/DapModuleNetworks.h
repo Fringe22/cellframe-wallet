@@ -47,6 +47,7 @@ private:
 private:
     DapNetworkModel *m_networkModel = nullptr;
     DapStringListModel* m_netListModel = nullptr;
+    DapStringListModel* m_netListModelLight = nullptr;
 };
 
 #endif // DAPMODULENETWORKS_H

@@ -53,6 +53,7 @@ Drawer {
 
                 DapImageRender {
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
+                    sourceSize: Qt.size(24,24);
                 }
 
                 Item {

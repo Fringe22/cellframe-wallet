@@ -149,19 +149,25 @@ Page {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
-                            HeaderButtonForRightPanels
-                            {
+            //                 HeaderButtonForRightPanels
+            //                 {
+            //                     Layout.alignment: Qt.AlignTop
+            //                     Layout.preferredHeight: 24
+            //                     Layout.preferredWidth: 24
+            //                     id: toolButton
+            //                     normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps.svg"
+            //                     hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
+
+            // //                    enabled: stackView.depth <= 1
+            //                     onClicked: {
+            //                         //dappsDrawer.open()
+            //                     }
+            //                 }
+
+                            Item{
                                 Layout.alignment: Qt.AlignTop
                                 Layout.preferredHeight: 24
                                 Layout.preferredWidth: 24
-                                id: toolButton
-                                normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps.svg"
-                                hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
-
-            //                    enabled: stackView.depth <= 1
-                                onClicked: {
-                                    //dappsDrawer.open()
-                                }
                             }
 
                             Label {

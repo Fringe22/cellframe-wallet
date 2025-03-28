@@ -66,6 +66,8 @@ Item{
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
                                         "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
 
+            sourceSize: Qt.size(24,24)
+
             MouseArea{
                 id: area
                 anchors.fill: parent

@@ -2,10 +2,11 @@
 
 #include <QFile>
 #include <QRandomGenerator>
+#include <QDebug>
 
 RandomWords::RandomWords()
 {
-    QFile file("://Modules/Wallet/WalletRestore/english_words.txt");
+    QFile file(":/Modules/Wallet/WalletRestore/english_words.txt");
 
     if (file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
@@ -13,10 +14,13 @@ RandomWords::RandomWords()
 
         file.close();
     }
+
+    qDebug()<<"------------- WORDS - " << words.count();
 }
 
 QStringList RandomWords::getRandomWords(int number) const
 {
+    qDebug()<<"------------- WORDS - " << words.count();
     if (words.isEmpty())
         return QStringList();
 
@@ -28,5 +32,6 @@ QStringList RandomWords::getRandomWords(int number) const
         result.append(words[index]);
     }
 
+    qDebug()<<"------------- WORDS - " << result;
     return result;
 }

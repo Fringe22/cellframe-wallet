@@ -124,6 +124,8 @@ Item {
                         source: delegate.isPushed? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
                                                    "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIco
 
+                        sourceSize: Qt.size(24,24);
+
                     }
 
                     Text {

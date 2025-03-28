@@ -23,14 +23,14 @@ Page
 //            name: "dApps"
 //            url: "qrc:/verticalMode/forms/Settings/MenuBlocks/ExtensionsBlock.qml"
 //        }
-        ListElement{
-            name: qsTr("Requests")
-            url: "qrc:/verticalMode/forms/Settings/MenuBlocks/RequestsBlock.qml"
-        }
-        ListElement{
-            name: qsTr("Node")
-            url: "qrc:/verticalMode/forms/Settings/NodeSettings/NodeBlock.qml"
-        }
+        // ListElement{
+        //     name: qsTr("Requests")
+        //     url: "qrc:/verticalMode/forms/Settings/MenuBlocks/RequestsBlock.qml"
+        // }
+        // ListElement{
+        //     name: qsTr("Node")
+        //     url: "qrc:/verticalMode/forms/Settings/NodeSettings/NodeBlock.qml"
+        // }
     }
 
     ColumnLayout

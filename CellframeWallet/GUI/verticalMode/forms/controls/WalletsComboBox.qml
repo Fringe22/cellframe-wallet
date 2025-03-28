@@ -88,6 +88,7 @@ Item
 
                 id: indicator
                 source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                sourceSize: Qt.size(24,24);
                 rotation: popupVisible ? 180 : 0
 
                 Behavior on rotation

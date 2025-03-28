@@ -40,6 +40,7 @@ DapBottomScreen{
 //        { "Export to file" or "Backup file" }
     }
 
+    closeButton.sourceSize: Qt.size(20,20)
     heightForm: comboBoxTypeWallet.displayText === qsTr("Protected") ? 563 : 482
     header.text: logicMainApp.restoreWalletMode ? qsTr("Restore a wallet") : qsTr("Create wallet")
 
@@ -230,6 +231,7 @@ DapBottomScreen{
                 anchors.fill: parent
                 anchors.rightMargin: 16 + indicator.width + 5
                 regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
+                indicator.sourceSize: Qt.size(24,24)
                 indicator.anchors.rightMargin: -(16 + indicator.width/2 + 2)
                 indicatorVisible: true
                 indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
@@ -238,6 +240,7 @@ DapBottomScreen{
                 indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
+
 
                 onUpdateFeild:
                 {

@@ -62,6 +62,8 @@ TextField {
         visible: indicatorVisible
         source: indicatorSourceDisabled
 
+        sourceSize: Qt.size(24,24)
+
         MouseArea{
             anchors.fill: parent
             hoverEnabled: true

@@ -35,12 +35,12 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     {
         QString currentNet = getSavedNetwork();
         QStringList netList = getNetworkList();
-        if(currentNet.isEmpty() || !netList.contains(currentNet))
+        if(currentNet.isEmpty() || (netList.count() && !netList.contains(currentNet)))
         {
             currentNet = netList.first();
         }
 
-        setCurrentNetworkName(currentNet);
+        if(!currentNet.isEmpty()) setCurrentNetworkName(currentNet);
     });
 
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());

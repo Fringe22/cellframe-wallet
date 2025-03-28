@@ -462,7 +462,7 @@ ColumnLayout
 
                     property bool isInit: false
 
-                    model: networksModule.netListModel
+                    model: netListModelLight
                     mainTextRole: "name"
 
                     anchors.fill: parent
@@ -700,7 +700,7 @@ ColumnLayout
                         horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignVCenter
 
-                        text: qsTr( "Wallet version ") + app.Version
+                        text: qsTr( "Wallet version ") + settingsModule.walletVersion
                         font: mainFont.dapFont.regular14
                         color: currTheme.white
                     }
@@ -775,6 +775,7 @@ ColumnLayout
             }
 
             Item{
+                visible: !params.isMobile
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -835,6 +836,8 @@ ColumnLayout
             }
             Item
             {
+                visible: !params.isMobile
+
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
