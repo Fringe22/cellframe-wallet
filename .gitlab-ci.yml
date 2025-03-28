@@ -22,9 +22,9 @@ stages:
   allow_failure: true
   when: manual
 
-amd64:macos:
+.amd64:macos:
     extends: .build
-    image: demlabs/macos/amd64:qt5
+    image: demlabs/macos/amd64:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-osx
     script:
       - ./prod_build/build.sh --target osx release
@@ -43,20 +43,19 @@ amd64:debian:
     script: 
       - export OPENSSL_LINKED=/opt/openssl/
       - ./prod_build/build.sh --target linux release
-      - ./prod_build/pack.sh --target linux release
-      - anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
+      #- ./prod_build/pack.sh --target linux release
+      #- anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
+      #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
+      #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
     artifacts:
       paths:
         - build_*/*.deb
 
-arm64:debian:
+.arm64:debian:
     extends: .build
     image: demlabs/debian/arm64:qt5
     before_script: /opt/buildtools/prepare_environment.sh arm64-linux
     script: 
-      - export OPENSSL_LINKED=1
       - ./prod_build/build.sh --target linux release
       - ./prod_build/pack.sh --target linux release
       - anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
@@ -68,17 +67,17 @@ arm64:debian:
 
 amd64:windows:
     extends: .build
-    image: demlabs/windows/amd64:qt5
+    image: demlabs/windows/amd64:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     script:
       - ./prod_build/build.sh --target windows release
-      - ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
-      - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe     
+      #- ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
+      #- /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe     
     artifacts:
       paths:
         - build_*/*.exe
 
-any:android:
+.any:android:
     extends: .build
     image: demlabs/android/any:qt5
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
@@ -95,52 +94,18 @@ any:android:
  #==================DEBUG BUILDS=====================
 amd64:debian_debug:
     extends: .build
-    image: demlabs/debian/amd64:qt5
+    image: demlabs/debian/amd64:qt6
     rules:
      - when: manual
        allow_failure: true
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     script: 
-      - export OPENSSL_LINKED=1
       - ./prod_build/build.sh --target linux debug
-      - ./prod_build/pack.sh --target linux debug
-      - anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
+      #- ./prod_build/pack.sh --target linux debug
+      #- anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
+      #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
+      #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
     artifacts:
       paths:
         - build_*/*.deb    
   
-  #=================PUBLISH KELVPN===================
-publish-linux:
-  extends: .publish
-  needs: 
-    - amd64:debian 
-    - arm64:debian
-  script: 
-    - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*amd64.deb --redirect-with-link linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect
-    - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*arm64.deb --redirect-with-link linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest-arm64 --just-redirect
-    - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*amd64.deb --redirect-from linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
-    - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*arm64.deb --redirect-from linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest.arm64 --just-redirect
-    - anybadge -l "pub linux" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c green
-    - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest ./version-badge.svg
-    
-publish-windows:
-  extends: .publish
-  needs: 
-    - amd64:windows 
-  script: 
-    - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*.exe  --redirect-with-link windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect
-    - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*.exe  --redirect-from windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
-    - anybadge -l "pub windows" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c green
-    - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest ./version-badge.svg    
-
-publish-macos:
-  extends: .publish
-  needs: 
-    - amd64:macos
-  script: 
-    - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*-signed.pkg --redirect-with-link macos/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect
-    - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-dashboard/$CI_COMMIT_REF_NAME/  build_*/*-signed.pkg --redirect-from macos/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
-    - anybadge -l "pub macos" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c green
-    - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-dashboard/$CI_COMMIT_REF_NAME/latest ./version-badge.svg

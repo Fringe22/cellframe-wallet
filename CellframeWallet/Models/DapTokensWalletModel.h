@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QAbstractTableModel>
-#include "../Modules/Wallet/CommonWallet/DapWalletInfo.h"
+#include "DataManager/WalletInfo.h"
 
 class DapTokensWalletModel;
 

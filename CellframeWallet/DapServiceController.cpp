@@ -1,12 +1,11 @@
 #include "DapServiceController.h"
-#include "DapWalletPathDefines.h"
+#include "DataManager/DapWalletPathDefines.h"
 
-#include "DapDataManagerController.h"
+#include "DataManager/DapDataManagerController.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
-DapServiceController::DapServiceController(QObject *apParent)
-    : QObject(apParent)
+DapServiceController::DapServiceController(QObject *apParent) : DapServiceControllerBase(apParent)
 {
 }
 
@@ -81,7 +80,7 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
         qWarning()<<QString("Command " + asServiceName + " was not found");
         return;
     }
-    QtConcurrent::run([this, asServiceName, args]{
+    (void)QtConcurrent::run([this, asServiceName, args]{
         DapAbstractCommand * transceiver = m_transceivers[asServiceName];
         if(!transceiver)
         {

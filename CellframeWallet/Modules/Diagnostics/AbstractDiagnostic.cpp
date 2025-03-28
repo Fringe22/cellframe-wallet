@@ -211,7 +211,7 @@ void AbstractDiagnostic::update_full_data()
     if (s_wait_http_req.exchange(true))
         return;
 
-    QtConcurrent::run([this] {
+    (void)QtConcurrent::run([this] {
         send_http_request(GET_KEYS);
         send_http_request(GET_VIEW);
         s_wait_http_req = false;
@@ -229,7 +229,7 @@ const QJsonDocument AbstractDiagnostic::get_list_keys(QJsonArray& listNoMacInfo)
 
     auto isContains = [this](const QString& mac) -> bool
     {
-        for(const auto &item: qAsConst(s_selected_nodes_list))
+        for(const auto &item: std::as_const(s_selected_nodes_list))
         {
             if(item.toObject()["mac"].toString() == mac)
             {
@@ -268,7 +268,7 @@ const QJsonDocument AbstractDiagnostic::get_list_data(QJsonArray& listNoMacInfo)
 
     QJsonObject list = m_jsonData->object();
     QJsonArray nodesArray;
-    for(const QJsonValue &mac : qAsConst(s_selected_nodes_list))
+    for(const QJsonValue &mac : std::as_const(s_selected_nodes_list))
     {
         if(list.contains(mac["mac"].toString()))
         {

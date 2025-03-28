@@ -2,7 +2,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "../DapTypes/DapCoin.h"
-#include "DapDataManagerController.h"
+#include "DataManager/DapDataManagerController.h"
 #include "CellframeNode.h"
 
 Q_DECLARE_METATYPE(QList<int>)
@@ -59,7 +59,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
 
     if(!m_masterNodes.isEmpty())
     {
-        for(const auto& item: qAsConst(m_masterNodes))
+        for(const auto& item: std::as_const(m_masterNodes))
         {
             addNetwork(item[MasterNode::NETWORK_KEY].toString());
         }
@@ -98,7 +98,7 @@ void DapModuleMasterNode::updateStakeNode()
         m_updateStakeData = nullptr;
         if(!m_masterNodes.isEmpty())
         {
-            for(const auto& item: qAsConst(m_masterNodes))
+            for(const auto& item: std::as_const(m_masterNodes))
             {
                 addNetwork(item[MasterNode::NETWORK_KEY].toString());
             }
@@ -145,7 +145,7 @@ QString DapModuleMasterNode::networksList() const
 {
     QJsonArray resultArr;
     auto keys = m_masterNodeInfo.keys();
-    for(const auto &net: qAsConst(keys))
+    for(const auto &net: std::as_const(keys))
     {
         QJsonObject obj;
         obj["net"] = net;
@@ -316,7 +316,7 @@ void DapModuleMasterNode::saveStageList()
 {
     QVariantList stageList;
     QVariantList indexList;
-    for (const auto &stage : qAsConst(m_startStage))
+    for (const auto &stage : std::as_const(m_startStage))
     {
         stageList.append(static_cast<int>(stage.first));
         indexList.append(static_cast<int>(stage.second));
@@ -335,7 +335,7 @@ void DapModuleMasterNode::saveFullStagesList()
 {
     QVariantList stageList;
     QVariantList indexList;
-    for (const auto &stage : qAsConst(m_currentFullStages))
+    for (const auto &stage : std::as_const(m_currentFullStages))
     {
         stageList.append(static_cast<int>(stage.first));
         indexList.append(static_cast<int>(stage.second));
@@ -480,12 +480,12 @@ void DapModuleMasterNode::loadMasterNodeBase()
     settings->beginGroup("masterNodes");
 
     QStringList groups = settings->childGroups();
-    for (const QString& group : qAsConst(groups)) {
+    for (const QString& group : std::as_const(groups)) {
         settings->beginGroup(group);
 
         QVariantMap valueMap;
         QStringList keys = settings->allKeys();
-        for (const QString& key : qAsConst(keys)) {
+        for (const QString& key : std::as_const(keys)) {
             valueMap.insert(key, settings->value(key));
         }
 
@@ -946,7 +946,7 @@ void DapModuleMasterNode::respondNodeListCommand(const QVariant &rcvData)
 
         auto resultArr = replyObj["result"].toArray();
         auto addr = m_currentStartMaster[MasterNode::NODE_ADDR_KEY].toString();
-        for(const auto& itemValue: qAsConst(resultArr))
+        for(const auto& itemValue: std::as_const(resultArr))
         {
             QJsonObject item = itemValue.toObject();
             if(item.contains("node address") && item["node address"].toString() == addr)

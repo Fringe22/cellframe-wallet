@@ -34,11 +34,6 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
 
-    if(DapNodeMode::getNodeMode() != DapNodeMode::LOCAL)
-    {
-        connect(s_serviceCtrl, &DapServiceController::onServiceStarted, this, &DapModulesController::readyReceiveData);
-    }
-
     initWorkers();
     initModules();
 }

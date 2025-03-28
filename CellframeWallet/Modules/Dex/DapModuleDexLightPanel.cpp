@@ -1,5 +1,5 @@
 #include "DapModuleDexLightPanel.h"
-#include "DapDataManagerController.h"
+#include "DataManager/DapDataManagerController.h"
 #include <QJsonValue>
 
 DapModuleDexLightPanel::DapModuleDexLightPanel(DapModulesController *parent)
@@ -34,7 +34,7 @@ void DapModuleDexLightPanel::updateRegularModels()
     QString sellTokenName = m_currentPair.token1;
     QString network = m_currentPair.network;
     QMap<QString, QString> tmpDataSell, tmpDataBuy;
-    for(const auto& item: qAsConst(m_tokensPair))
+    for(const auto& item: std::as_const(m_tokensPair))
     {
         if(item.network != network) continue;
 
@@ -163,7 +163,7 @@ void DapModuleDexLightPanel::setTypePanel(const QString& type)
 
     if(!isRegularTypePanel())
     {
-        for(const auto& item: qAsConst(m_tokensPair))
+        for(const auto& item: std::as_const(m_tokensPair))
         {
             if(item.network == m_currentPair.network)
             {
@@ -227,7 +227,7 @@ void DapModuleDexLightPanel::setNetworkFilterText(const QString &network)
         {
             return;
         }
-        for(const auto& item: qAsConst(m_tokensPair))
+        for(const auto& item: std::as_const(m_tokensPair))
         {
             if(item.network == network)
             {

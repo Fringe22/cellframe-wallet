@@ -14,7 +14,7 @@
 #include "Models/DapStringListModel.h"
 #include "../ConfigWorker/configworker.h"
 
-#include "../NotifyController/DapNotifyController.h"
+#include "NotifyController/DapNotifyController.h"
 #include "ConfigData/ConfigDataManger.h"
 
 // class DapDataManagerController;

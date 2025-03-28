@@ -53,22 +53,22 @@ then
 
       #define QMAKE & MAKE commands for build.sh script
 
-      QMAKE=(${OSXCROSS_QT_ROOT}/${OSXCROSS_QT_VERSION}/bin/qmake)
+      CMAKE=(${OSXCROSS_QT_ROOT}/${OSXCROSS_QT_VERSION}/bin/cmake)
 
       #everything else can be done by default make
       MAKE=(make)
 
       echo "OSXcross target"
-      echo "QMAKE=${QMAKE[@]}"
-      echo "MAKE=${MAKE[@]}"  
+      echo "QMAKE=${CMAKE[@]}"
+      echo "MAKE=${CAKE[@]}"  
 else
       echo "Host is $MACHINE, use native build toolchain"
 
-      QMAKE=(qmake)
+      CMAKE=(cmake)
       MAKE=(make)
 
       echo "Native target"
-      echo "QMAKE=${QMAKE[@]}"
-      echo "MAKE=${MAKE[@]}"  
+      echo "CMAKE=${CMAKE[@]}"
+      echo "MAKE=${CAKE[@]}"  
 fi
 

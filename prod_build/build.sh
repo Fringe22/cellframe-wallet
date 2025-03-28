@@ -102,11 +102,11 @@ VALIDATE_BUILD_TYPE $BUILD_TYPE
 
 #append qmake debug\release qmake options for this
 if [ "${BUILD_TYPE}" = "debug" ]; then
-    BUILD_OPTIONS[${#BUILD_OPTIONS[@]}]="CONFIG+=debug"
+    BUILD_OPTIONS[${#BUILD_OPTIONS[@]}]="-DCMAKE_BUILD_TYPE=Debug"
 elif [ "${BUILD_TYPE}" = "rwd" ]; then
-    BUILD_OPTIONS[${#BUILD_OPTIONS[@]}]="CONFIG+=force_debug_info"
+    BUILD_OPTIONS[${#BUILD_OPTIONS[@]}]="-DCMAKE_BUILD_TYPE=RelWithDebInfo"
 else
-    BUILD_OPTIONS[${#BUILD_OPTIONS[@]}]="CONFIG+=release"
+    BUILD_OPTIONS[${#BUILD_OPTIONS[@]}]="-DCMAKE_BUILD_TYPE=Release"
 fi
 
 . ${HERE}/targets/${BUILD_TARGET}.sh
@@ -130,6 +130,7 @@ cd ${BUILD_DIR}/build
 #this will install all to DIST folder for futher packaging
 export INSTALL_ROOT=${BUILD_DIR}/dist
 echo "$MHERE"
-"${QMAKE[@]}" $MHERE/../*.pro  ${BUILD_OPTIONS[@]}
-"${MAKE[@]}" -j$NPROC
-"${MAKE[@]}" install
+echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]}"
+"${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} 
+"${CMAKE[@]}" --build . --parallel 4
+"${CMAKE[@]}" --install .

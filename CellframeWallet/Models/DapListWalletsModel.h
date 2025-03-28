@@ -3,7 +3,7 @@
 #include <QAbstractTableModel>
 #include "DapInfoWalletModel.h"
 #include <QJsonDocument>
-#include "../Modules/Wallet/CommonWallet/DapWalletInfo.h"
+#include "DataManager/WalletInfo.h"
 
 class DapListWalletsModel;
 
