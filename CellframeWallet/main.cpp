@@ -28,10 +28,6 @@
 #endif
 
 const int RESTART_CODE = 12345;
-int MIN_WIDTH = 1280;
-int MIN_HEIGHT = 720;
-int DEFAULT_WIDTH = 1280;
-int DEFAULT_HEIGHT = 720;
 
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
@@ -94,13 +90,15 @@ int main(int argc, char *argv[])
         qputenv("QT_SCALE_FACTOR", scaleCalculate(argc, argv));
         qDebug()<<argv[argc-1];
 
-        std::unique_ptr<DapGuiApplication> app = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE, DEFAULT_WIDTH, DEFAULT_HEIGHT, MIN_WIDTH, MIN_HEIGHT);
+        std::unique_ptr<DapGuiApplication> app = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE);
         mainApp->setCountRestart(countRestart);
         mainApp->setGuiApp(app.get());
 
-        app->loadUrl();
+        app->initEngine();
         result = app->exec();
+        app->deinitEngine();
         app->qmlEngine()->deleteLater();
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
         app.reset();
     }
 
@@ -176,12 +174,20 @@ void createDapLogger()
 
 QByteArray scaleCalculate(int argc, char *argv[])
 {
-
 #ifdef Q_OS_ANDROID
     double scale_ = 1.0;
     qDebug() << "Final window_scale:" << scale_;
     return QByteArray::number(scale_, 'f', 1);
 #endif
+
+    QString mode = ConfigDataManger().getSettings()->value("gui_mode", "").toString();
+    int MIN_WIDTH = 1280;
+    int MIN_HEIGHT = 720;
+
+    if (mode == "vertical") {
+        MIN_WIDTH = 375;
+        MIN_HEIGHT = 812;
+    }
 
     int localArgc = argc;
     char **localArgv = new char*[argc];

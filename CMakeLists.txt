@@ -64,8 +64,9 @@ file(GLOB_RECURSE HEADERS
 
 # Add QML resources
 qt_add_resources(SOURCES
-    CellframeWallet/qml.qrc
-    CellframeWallet/WalletSkin/wallet.qrc
+    CellframeWallet/GUI/horizontalQrc.qrc
+    CellframeWallet/GUI/verticalQrc.qrc
+    CellframeWallet/GUI/iconsQrc.qrc
     cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
     dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
 )

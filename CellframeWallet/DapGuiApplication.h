@@ -18,24 +18,36 @@ class DapGuiApplication : public QApplication
 {
     Q_OBJECT
 public:
-    DapGuiApplication(int &argc, char **argv, int restartCode, int defaultWidth, int defaultHeight, int minWidth, int minHeight);
+    DapGuiApplication(int &argc, char **argv, int restartCode);
     ~DapGuiApplication();
 
     QQmlApplicationEngine *qmlEngine();
-    void loadUrl();
-    QUrl m_url;
+
+    Q_INVOKABLE void initEngine();
+    Q_INVOKABLE void deinitEngine();
+    Q_INVOKABLE void reloadEngine();
+
+    Q_PROPERTY(QString guiMode READ getGuiMode WRITE setGuiMode NOTIFY guiModeChanged)
+    void setGuiMode(const QString& mode);
+    const QString& getGuiMode();
 
 private:
-    QString getSkinUrl();
+    QString getUrl();
 
     QQmlApplicationEngine m_engine;
     QMLTranslator * translator;
+    QUrl m_url;
+
+    QString m_guiMode{"horizontal"};
 
     int m_restartCode{12345};
     int m_defaultWidth{1280};
     int m_defaultHeight{720};
     int m_minWidth{1280};
     int m_minHeight{720};
+
+signals:
+    void guiModeChanged();
 };
 
 #endif // DAPGUIAPPLICATION_H

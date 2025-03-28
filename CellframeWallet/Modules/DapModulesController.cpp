@@ -4,9 +4,9 @@
 #include <QDebug>
 
 //***Modules***//
-#include "Wallet/DapModuleWalletAddition.h"
+#include "Wallet/DapModuleWallet.h"
 #include "Dex/DapModuleDexLightPanel.h"
-#include "TxExplorer/DapModuleTxExplorerAddition.h"
+#include "TxExplorer/DapModuleTxExplorer.h"
 #include "Certificates/DapModuleCertificates.h"
 #include "Tokens/DapModuleTokens.h"
 #include "Console/DapModuleConsole.h"
@@ -33,11 +33,6 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
 {
     connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
-
-    if(DapNodeMode::getNodeMode() != DapNodeMode::LOCAL)
-    {
-        connect(s_serviceCtrl, &DapServiceController::onServiceStarted, this, &DapModulesController::readyReceiveData);
-    }
 
     initWorkers();
     initModules();
@@ -71,16 +66,16 @@ void DapModulesController::readyReceiveData()
 
 void DapModulesController::initModules()
 {
-    addModule("walletModule", m_skinWallet ? new DapModuleWalletAddition(this) : new DapModuleWallet(this));
+    addModule("walletModule", new DapModuleWallet(this));
     addModule("dexModule", new DapModuleDexLightPanel(this));
-    addModule("txExplorerModule", m_skinWallet ? new DapModuleTxExplorerAddition(this) : new DapModuleTxExplorer(this));
+    addModule("txExplorerModule", new DapModuleTxExplorer(this));
     addModule("settingsModule", new DapModuleSettings(this));
     addModule("networksModule", new DapModuleNetworks(this));
     addModule("dAppsModule", new DApps::DapModuledApps(this));
 
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        //    addModule("tokensModule", new DapModuleTokens(s_modulesCtrl));
+        // addModule("tokensModule", new DapModuleTokens(this)); //todo: empty class
         addModule("certificatesModule", new DapModuleCertificates(this));
         addModule("consoleModule", new DapModuleConsole(this));
         addModule("logsModule", new DapModuleLog(this));

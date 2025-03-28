@@ -14,6 +14,7 @@ class ItemTokensBridge : public QObject
 protected:
     struct Data;
 
+    Q_PROPERTY (bool    isLoad              READ isLoad             NOTIFY isLoadChanged)
     Q_PROPERTY (QString tokenName           READ tokenName          NOTIFY tokenNameChanged)
     Q_PROPERTY (QString value               READ value              NOTIFY valueChanged)
     Q_PROPERTY (QString valueDatoshi        READ valueDatoshi       NOTIFY valueDatoshiChanged)
@@ -34,6 +35,7 @@ public:
     ~ItemTokensBridge();
 
 public:
+    Q_INVOKABLE bool isLoad() const;
     Q_INVOKABLE QString tokenName() const;
     Q_INVOKABLE QString value() const;
     Q_INVOKABLE QString valueDatoshi() const;
@@ -43,6 +45,7 @@ public:
     Q_INVOKABLE QString availableCoins() const;
 
 signals:
+    void isLoadChanged();
     void tokenNameChanged();
     void valueChanged();
     void valueDatoshiChanged();
@@ -64,8 +67,9 @@ public:
     enum class FieldId
     {
         invalid = -1,
-        tokenName = Qt::DisplayRole,
-        value     = Qt::UserRole,
+        isLoad    = Qt::DisplayRole,
+        tokenName = Qt::UserRole,
+        value,
         valueDatoshi,
         tiker,
         network,
@@ -76,6 +80,7 @@ public:
 
     struct Item
     {
+        bool isLoad = false;
         QString tokenName = QString();
         QString value = QString();
         QString valueDatoshi = QString();
@@ -86,7 +91,8 @@ public:
 
         Item() = default;
         Item(const CommonWallet::WalletTokensInfo& token)
-            : tokenName(token.tokenName)
+            : isLoad(token.isLoad)
+            , tokenName(token.tokenName)
             , value(token.value)
             , valueDatoshi(token.datoshi)
             , tiker(token.ticker)
