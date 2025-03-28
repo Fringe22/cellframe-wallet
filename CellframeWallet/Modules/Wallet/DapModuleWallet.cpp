@@ -34,9 +34,9 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
     {
         QString currentNet = getSavedNetwork();
-        if(currentNet.isEmpty())
+        QStringList netList = getNetworkList();
+        if(currentNet.isEmpty() || !netList.contains(currentNet))
         {
-            QStringList netList = getNetworkList();
             currentNet = netList.first();
         }
 
