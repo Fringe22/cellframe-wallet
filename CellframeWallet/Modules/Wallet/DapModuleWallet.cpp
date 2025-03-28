@@ -476,13 +476,20 @@ void DapModuleWallet::sendTx(QVariantMap data)
     // }
     // else
     // {
-        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
-                               ,{Dap::KeysParam::WALLET_NAME, walletName}
-                               ,{Dap::KeysParam::ADDR, addrTo}
-                               ,{Dap::KeysParam::TOKEN_NAME, sendTicker}
-                               ,{Dap::KeysParam::AMOUNT, amount}
-                               ,{Dap::KeysParam::FEE, validatorFeeDatoshi}};
-        createTx(request);
+    auto& wallets = getWalletsInfo();
+    QString path = wallets.value(walletName).path;
+    QString nodeMode = DapNodeMode::getNodeModeString();
+    QString url = QString::fromStdString(DapNodeMode::getRPCAddress());
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
+                           ,{Dap::KeysParam::WALLET_NAME, walletName}
+                           ,{Dap::KeysParam::ADDR, addrTo}
+                           ,{Dap::KeysParam::TOKEN_NAME, sendTicker}
+                           ,{Dap::KeysParam::AMOUNT, amount}
+                           ,{Dap::KeysParam::FEE, validatorFeeDatoshi}
+                           ,{Dap::KeysParam::WALLET_PATH, path}
+                           ,{Dap::KeysParam::URL, url}
+                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+    createTx(request);
     // }
 }
 
