@@ -14,13 +14,10 @@ RandomWords::RandomWords()
 
         file.close();
     }
-
-    qDebug()<<"------------- WORDS - " << words.count();
 }
 
 QStringList RandomWords::getRandomWords(int number) const
 {
-    qDebug()<<"------------- WORDS - " << words.count();
     if (words.isEmpty())
         return QStringList();
 
@@ -32,6 +29,5 @@ QStringList RandomWords::getRandomWords(int number) const
         result.append(words[index]);
     }
 
-    qDebug()<<"------------- WORDS - " << result;
     return result;
 }
