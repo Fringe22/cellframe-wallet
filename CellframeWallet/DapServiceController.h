@@ -101,6 +101,7 @@
 #include "handlers/DapMigrateWalletsCommand.h"
 
 #include "handlers/Transactions/Commands/DapTxCreate.h"
+#include "handlers/Transactions/Commands/DapTxDexOrderCreate.h"
 
 #include "handlers/DapCreateOrderValidatorCommand.h"
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"

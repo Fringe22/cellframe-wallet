@@ -234,6 +234,8 @@ void DapServiceController::registerCommand()
 
     addServiceGeneric<DapTxCreate,                          QObject*>("DapTxCreate",                               "transactionCreated",                    nullptr);
 
+    addServiceGeneric<DapTxDexOrderCreate,                  QObject*>("DapTxDexOrderCreate",                       "rcvXchangeCreate",                      nullptr);
+    
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
     {
         if(!tokensResult.isValid())

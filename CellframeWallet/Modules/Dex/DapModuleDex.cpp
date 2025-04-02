@@ -715,6 +715,10 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
 
         if(suitableOrder == model.end())
         {
+            auto& wallets = getWalletManager()->getWalletsInfo();
+            QString path = wallets.value(walletName).path;
+            QString nodeMode = DapNodeMode::getNodeModeString();
+            QString url = QString::fromStdString(DapNodeMode::getRPCAddress());
             QVariantMap request = {
                 {Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
                 ,{Dap::KeysParam::WALLET_NAME, walletName}
@@ -723,6 +727,9 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 ,{Dap::KeysParam::AMOUNT, amountDatoshi}
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::RATE, priceOrder}
+                ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                ,{Dap::KeysParam::URL, url}
+                ,{Dap::KeysParam::WALLET_PATH, path}
             };
             requestOrderCreate(request);
         }
@@ -1010,7 +1017,8 @@ void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
 
 void DapModuleDex::requestOrderCreate(const QVariantMap& params)
 {
-    m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderCreate", params);
+    m_modulesCtrl->getServiceController()->requestToService("DapTxDexOrderCreate", params);
+    // m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderCreate", params);
 }
 
 void DapModuleDex::requestOrderDelete(const QString& network, const QString& hash, const QString& fee, const QString& tokenName, const QString& amount)
