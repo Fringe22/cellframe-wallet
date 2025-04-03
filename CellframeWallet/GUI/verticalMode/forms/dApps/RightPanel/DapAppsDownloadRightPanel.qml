@@ -52,7 +52,7 @@ DapRectangleLitAndShaded {
         Item {
 
             Layout.fillWidth: true
-            height: 68 
+            height: guiApp.scale(68)
             Layout.alignment: Qt.AlignTop
             Layout.bottomMargin: 0
 
@@ -62,18 +62,18 @@ DapRectangleLitAndShaded {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: 42 
+                height: guiApp.scale(42)
 
                 HeaderButtonForRightPanels{
-                    Layout.topMargin: 9 
-                    Layout.bottomMargin: 8 
-                    Layout.leftMargin: 24 
+                    Layout.topMargin: guiApp.scale(9)
+                    Layout.bottomMargin: guiApp.scale(8)
+                    Layout.leftMargin: guiApp.scale(24)
 
                     id: buttonClose
-                    height: 20 
-                    width: 20 
-                    heightImage: 20 
-                    widthImage: 20 
+                    height: guiApp.scale(20)
+                    width: guiApp.scale(20)
+                    heightImage: guiApp.scale(20)
+                    widthImage: guiApp.scale(20)
 
                     normalImage: "qrc:/verticalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                     hoverImage:  "qrc:/verticalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -81,8 +81,8 @@ DapRectangleLitAndShaded {
 
                 Text
                 {
-                    Layout.topMargin: 12 
-                    Layout.bottomMargin: 8 
+                    Layout.topMargin: guiApp.scale(12)
+                    Layout.bottomMargin: guiApp.scale(8)
 //                        Layout.leftMargin: 13 
 
                     id: textHeader
@@ -105,7 +105,7 @@ DapRectangleLitAndShaded {
                 anchors.right: parent.right
 
                 color: currTheme.backgroundMainScreen
-                height: 30 
+                height: guiApp.scale(30)
 
                 Text
                 {
@@ -116,9 +116,9 @@ DapRectangleLitAndShaded {
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 15 
-                    anchors.topMargin: 8
-                    anchors.bottomMargin: 7
+                    anchors.leftMargin: guiApp.scale(15)
+                    anchors.topMargin: guiApp.scale(8)
+                    anchors.bottomMargin: guiApp.scale(7)
                 }
             }
         }
@@ -128,14 +128,14 @@ DapRectangleLitAndShaded {
             id: bar_progress
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
-            Layout.topMargin: 41 
+            Layout.topMargin: guiApp.scale(41)
         }
 
         Text{
 
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
-            Layout.topMargin: 5 
+            Layout.topMargin: guiApp.scale(5)
 
             id:_errors
             color: currTheme.placeHolderTextColor
@@ -150,12 +150,12 @@ DapRectangleLitAndShaded {
         {
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
-            Layout.topMargin: 47 
+            Layout.topMargin: guiApp.scale(47)
 
             Item {
-                Layout.preferredHeight: 80 
-                Layout.preferredWidth: 150 
-                Layout.leftMargin: 27 
+                Layout.preferredHeight: guiApp.scale(80)
+                Layout.preferredWidth: guiApp.scale(150)
+                Layout.leftMargin: guiApp.scale(27)
                 //Total
                 Text{
 
@@ -188,9 +188,9 @@ DapRectangleLitAndShaded {
 
             Item
             {
-                Layout.preferredHeight: 80 
-                Layout.preferredWidth: 150 
-                Layout.rightMargin: 25 
+                Layout.preferredHeight: guiApp.scale(80)
+                Layout.preferredWidth: guiApp.scale(150)
+                Layout.rightMargin: guiApp.scale(25)
 
                 //Speed
                 Text{
@@ -211,8 +211,8 @@ DapRectangleLitAndShaded {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.topMargin: 7 
-                    anchors.rightMargin: 6 
+                    anchors.topMargin: guiApp.scale(7)
+                    anchors.rightMargin: guiApp.scale(6)
 
                     text: qsTr("SPEED")
 
@@ -230,9 +230,9 @@ DapRectangleLitAndShaded {
 
             Item
             {
-                Layout.preferredHeight: 80 
-                Layout.preferredWidth: 150 
-                Layout.leftMargin: 25 
+                Layout.preferredHeight: guiApp.scale(80)
+                Layout.preferredWidth: guiApp.scale(150)
+                Layout.leftMargin: guiApp.scale(25)
                 //Download
                 Text{
 
@@ -252,7 +252,7 @@ DapRectangleLitAndShaded {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.topMargin: 7 
+                    anchors.topMargin: guiApp.scale(7)
 
                     text: qsTr("DOWNLOAD")
 
@@ -264,9 +264,9 @@ DapRectangleLitAndShaded {
 
             Item
             {
-                Layout.preferredHeight: 80 
-                Layout.preferredWidth: 150 
-                Layout.rightMargin: 25 
+                Layout.preferredHeight: guiApp.scale(80)
+                Layout.preferredWidth: guiApp.scale(150)
+                Layout.rightMargin: guiApp.scale(25)
                 //Time remain
                 Text{
 
@@ -286,8 +286,8 @@ DapRectangleLitAndShaded {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.topMargin: 7 
-                    anchors.rightMargin: 4 
+                    anchors.topMargin: guiApp.scale(7)
+                    anchors.rightMargin: guiApp.scale(4)
 
 
                     text: qsTr("TIME REMAIN")
@@ -303,19 +303,19 @@ DapRectangleLitAndShaded {
         {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.topMargin: 66 
-            Layout.leftMargin: 2 
-            Layout.bottomMargin: 108 
-            spacing: 17 
+            Layout.topMargin: guiApp.scale(66)
+            Layout.leftMargin: guiApp.scale(2)
+            Layout.bottomMargin: guiApp.scale(108)
+            spacing: guiApp.scale(17)
 
             DapButton
             {
-                Layout.preferredHeight: 36 
-                Layout.preferredWidth: 132 
-                Layout.leftMargin: 35 
+                Layout.preferredHeight: guiApp.scale(36)
+                Layout.preferredWidth: guiApp.scale(132)
+                Layout.leftMargin: guiApp.scale(35)
 
-                implicitHeight: 36 
-                implicitWidth: 132 
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(132)
 //                radius: currTheme.radiusRectangle
 
                 id:reloadDownload
@@ -326,11 +326,11 @@ DapRectangleLitAndShaded {
 
             DapButton
             {
-                Layout.preferredHeight: 36 
-                Layout.preferredWidth: 132 
+                Layout.preferredHeight: guiApp.scale(36)
+                Layout.preferredWidth: guiApp.scale(132)
 
-                implicitHeight: 36 
-                implicitWidth: 132 
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(132)
 //                radius: currTheme.radiusRectangle
 
                 id: canceledDownload

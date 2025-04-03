@@ -133,6 +133,8 @@ Item{
             source: areaBack.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/back_hover.svg" :
                                             "qrc:/verticalMode/Resources/BlackTheme/icons/new/back.svg"
 
+            sourceSize: Qt.size(24,24)
+
             MouseArea{
                 id: areaBack
                 anchors.fill: parent

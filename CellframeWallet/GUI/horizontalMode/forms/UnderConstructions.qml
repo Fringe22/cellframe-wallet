@@ -12,18 +12,18 @@ Rectangle{
 
         Image {
             id: under_cunstruct_img
-            Layout.preferredWidth: 500 
-            Layout.preferredHeight: 210.8 
+            Layout.preferredWidth: guiApp.scale(500)
+            Layout.preferredHeight: guiApp.scale(210.8)
 
             Layout.alignment: Qt.AlignTop
 
-            Layout.leftMargin: (parent.width - width) / 2 - 18 
-            Layout.topMargin: (parent.height - height) / 2 - 24 
+            Layout.leftMargin: (parent.width - width) / 2 - guiApp.scale(18)
+            Layout.topMargin: (parent.height - height) / 2 - guiApp.scale(24)
 
             source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/comingsoon_illustration.png"
             fillMode: Image.PreserveAspectFit
-            sourceSize.width: 500 
-            sourceSize.height: 211 
+            sourceSize.width: guiApp.scale(500)
+            sourceSize.height: guiApp.scale(211)
 
             ColorOverlay {
                 id: overlay

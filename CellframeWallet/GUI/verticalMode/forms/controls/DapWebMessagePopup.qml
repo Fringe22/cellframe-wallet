@@ -88,6 +88,8 @@ Popup {
             Layout.preferredHeight: 20
             Layout.preferredWidth: 20
 
+            sourceSize: Qt.size(24,24)
+
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
                                         "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
 

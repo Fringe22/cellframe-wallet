@@ -10,7 +10,7 @@ Item
     property string headerName: ""
 
     Layout.fillWidth: true
-    height: 30
+    height: guiApp.scale(30)
 
     //background
     Rectangle
@@ -50,8 +50,8 @@ Item
     Text
     {
         anchors.fill: parent
-        anchors.topMargin: 1
-        anchors.leftMargin: 14
+        anchors.topMargin: guiApp.scale(1)
+        anchors.leftMargin: guiApp.scale(14)
         verticalAlignment: Qt.AlignVCenter
         horizontalAlignment: Qt.AlignLeft
         color: currTheme.white

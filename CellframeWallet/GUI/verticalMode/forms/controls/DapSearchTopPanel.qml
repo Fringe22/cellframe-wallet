@@ -45,6 +45,8 @@ DapTopPanel {
                 horizontalAlignment: Image.AlignHCenter
 
                 source: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
+
+                sourceSize: Qt.size(24,24)
             }
 
             SearchInputBox {

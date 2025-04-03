@@ -14,17 +14,17 @@ Page {
         spacing: 0
 
         DapImageRender {
-            Layout.topMargin: 80
+            Layout.topMargin: guiApp.scale(80)
             Layout.alignment: Qt.AlignHCenter
-            sourceSize.width: 134
-            sourceSize.height: 214
+            sourceSize.width: guiApp.scale(134)
+            sourceSize.height: guiApp.scale(214)
 //            mipmap: true
             source: "qrc:/verticalMode/Resources/" + pathTheme + "/Illustratons/Wallet.svg"
         }
         Text {
-            Layout.topMargin: 47
-            Layout.leftMargin: 27
-            Layout.rightMargin: 27
+            Layout.topMargin: guiApp.scale(47)
+            Layout.leftMargin: guiApp.scale(27)
+            Layout.rightMargin: guiApp.scale(27)
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
             verticalAlignment: Text.AlignVCenter
@@ -38,11 +38,11 @@ Page {
 
         DapButton
         {
-            Layout.topMargin: 32
+            Layout.topMargin: guiApp.scale(32)
             Layout.alignment: Qt.AlignHCenter
 
-            implicitWidth: 165
-            implicitHeight: 36
+            implicitWidth: guiApp.scale(165)
+            implicitHeight: guiApp.scale(36)
             radius: currTheme.radiusButton
 
             textButton: qsTr("Get started")

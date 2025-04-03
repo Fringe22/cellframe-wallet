@@ -7,13 +7,16 @@ import "qrc:/widgets"
 Component {
     Item{
         width: tokenListView.width
-        height: 60
+        // height: 100 // 60 + spacing
+        height: guiApp.scale(60)
 
         Item
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.rightMargin: guiApp.scale(16)
+            // anchors.topMargin: 20
+            // anchors.bottomMargin: 20
 
             Rectangle
             {
@@ -50,10 +53,10 @@ Component {
             RowLayout
             {
                 anchors.fill: parent
-                anchors.topMargin: 20
-                anchors.bottomMargin: 20
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                // anchors.topMargin: 20
+                // anchors.bottomMargin: 20
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
 
                 Text {
 //                    Layout.fillWidth: true
@@ -65,7 +68,7 @@ Component {
 
                 DapBigText {
                     Layout.fillWidth: true
-                    height: 20
+                    height: guiApp.scale(20)
                     fullText: value
                     textFont: mainFont.dapFont.medium16
                     textColor: currTheme.white
@@ -74,9 +77,10 @@ Component {
 
                 DapImageRender{
                     Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: guiApp.scale(16)
                     id: aboutButton
                     source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
+                    sourceSize: Qt.size(guiApp.scale(20),guiApp.scale(20))
                 }
             }
 

@@ -16,7 +16,7 @@ Item {
         anchors.centerIn: parent
         source: area.containsMouse? hoverImage: normalImage
 
-        sourceSize: Qt.size(24,24);
+        sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24));
     }
 
     MouseArea{

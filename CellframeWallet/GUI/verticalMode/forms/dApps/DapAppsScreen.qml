@@ -30,13 +30,13 @@ Page
 
         DapDappsTopPanel{
             Layout.fillWidth: true
-            Layout.topMargin: 20
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            height: 32
+            Layout.topMargin: guiApp.scale(20)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
+            height: guiApp.scale(32)
 
             itemWidthEnabled: true
-            itemWidth: 90
+            itemWidth: guiApp.scale(90)
 
             onSelected:
             {
@@ -47,12 +47,12 @@ Page
 
         ListView{
             id: listViewDapps
-            Layout.topMargin: 20
+            Layout.topMargin: guiApp.scale(20)
             Layout.fillWidth: true
             Layout.fillHeight: true
             model: dapAppsModel
             clip: true
-            spacing: 20
+            spacing: guiApp.scale(20)
 
             ScrollBar.vertical: ScrollBar{
                 active: true
@@ -66,15 +66,15 @@ Page
         DapButton
         {
             visible: false //todo
-            Layout.margins: 16
+            Layout.margins: guiApp.scale(16)
             Layout.fillWidth: true
 
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
+            Layout.minimumHeight: guiApp.scale(36)
+            Layout.maximumHeight: guiApp.scale(36)
 
             textButton: qsTr("Add dApp")
 
-            implicitHeight: 36
+            implicitHeight: guiApp.scale(36)
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -103,13 +103,13 @@ Page
 
         Item{
             width: listViewDapps.width
-            height: 64
+            height: guiApp.scale(64)
 
             Item
             {
                 anchors.fill: parent
-                anchors.rightMargin: 16
-                anchors.leftMargin: 16
+                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: guiApp.scale(16)
 
                 Rectangle
                 {
@@ -148,10 +148,10 @@ Page
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.topMargin: 12
-                    anchors.bottomMargin: 12
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.topMargin: guiApp.scale(12)
+                    anchors.bottomMargin: guiApp.scale(12)
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
 
                     Text {
                         Layout.fillWidth: true
@@ -180,12 +180,13 @@ Page
                         RowLayout{
                             Layout.alignment:  Qt.AlignBottom | Qt.AlignRight
 
-                            spacing: 4
+                            spacing: guiApp.scale(4)
 
                             DapImageRender{
                                 id:indicatorVerified
                                 source: verifed === "0" ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/ico_noVerified.svg" :
                                                           "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_verified.svg"
+                                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
                             }
 
                             Text {
@@ -198,9 +199,10 @@ Page
 
                     DapImageRender{
                         Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
-                        Layout.leftMargin: 16
+                        Layout.leftMargin: guiApp.scale(16)
                         id: aboutButton
                         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
+                        sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
                     }
                 }
 

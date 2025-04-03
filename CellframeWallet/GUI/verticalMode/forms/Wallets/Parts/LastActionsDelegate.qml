@@ -14,21 +14,21 @@ Component {
         Item
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.rightMargin: guiApp.scale(16)
 
             RowLayout
             {
                 anchors.fill: parent
-                anchors.rightMargin: 16
-                anchors.leftMargin: 16
-                spacing: 12
+                anchors.rightMargin: guiApp.scale(6)
+                anchors.leftMargin: guiApp.scale(16)
+                spacing: guiApp.scale(12)
 
                 ColumnLayout
                 {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
-                    spacing: 3
+                    spacing: guiApp.scale(3)
 
                     Text
                     {
@@ -58,25 +58,25 @@ Component {
                     {
                         property string sign: direction === "to"? "- " : "+ "
                         Layout.fillWidth: true
-                        height: 20
+                        height: guiApp.scale(20)
                         horizontalAlign: Qt.AlignRight
                         verticalAlign: Qt.AlignVCenter
                         fullText: sign + value + " " + token
                         textFont: mainFont.dapFont.regular14
 
-                        width: 160
+                        width: guiApp.scale(160)
                     }
                     DapBigText
                     {
                         Layout.fillWidth: true
-                        height: 15
+                        height: guiApp.scale(15)
                         textColor: currTheme.gray
                         horizontalAlign: Qt.AlignRight
                         verticalAlign: Qt.AlignVCenter
                         fullText: qsTr("fee: ") + fee + " " + fee_token
                         textFont: mainFont.dapFont.regular12
 
-                        width: 160
+                        width: guiApp.scale(160)
                     }
                 }
 
@@ -85,12 +85,13 @@ Component {
                     property string hoverIcon: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/browser_hover.svg"
                     property string disabledIcon: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
                     id: explorerIcon
-                    Layout.preferredHeight: 18
-                    Layout.preferredWidth: 18
+                    Layout.preferredHeight: guiApp.scale(18)
+                    Layout.preferredWidth: guiApp.scale(18)
                     contentText: qsTr("Explorer")
 
-                    toolTip.width: text.implicitWidth + 16
-                    toolTip.x: -toolTip.width/2 + 8
+                    toolTip.width: text.implicitWidth + guiApp.scale(16)
+                    toolTip.x: -toolTip.width/2 + guiApp.scale(8)
+                    scaleFactor: guiApp.scaleFactor
 
                     enabled: tx_status === "DECLINED" || tx_status === "PROCESSING" ? false : true 
 
@@ -106,7 +107,7 @@ Component {
             Rectangle
             {
                 width: parent.width
-                height: 1
+                height: guiApp.scale(1)
                 color: currTheme.secondaryBackground
                 anchors.bottom: parent.bottom
             }

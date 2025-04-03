@@ -12,7 +12,7 @@ ColumnLayout {
 
     HeaderSection{
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         text: qsTr("Requests to work with the wallet")
     }
 
@@ -20,8 +20,8 @@ ColumnLayout {
         id: requestsView
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
 
         model: dapMessageBuffer
         interactive: true
@@ -43,9 +43,9 @@ ColumnLayout {
 
             Text{
                 id: infoText
-                Layout.topMargin: 16
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.topMargin: guiApp.scale(16)
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignLeft
@@ -57,9 +57,9 @@ ColumnLayout {
             }
 
             Text{
-                Layout.topMargin: 8
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.topMargin: guiApp.scale(8)
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignLeft
@@ -73,16 +73,16 @@ ColumnLayout {
             RowLayout{
                 id: buttonsLayout
                 Layout.fillWidth: true
-                Layout.topMargin: 12
+                Layout.topMargin: guiApp.scale(12)
 
-                spacing: 13
+                spacing: guiApp.scale(13)
 
                 DapButton{
                     id: leftBut
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.leftMargin: 17
-                    implicitWidth: 152
-                    implicitHeight: 26
+                    Layout.leftMargin: guiApp.scale(17)
+                    implicitWidth: guiApp.scale(152)
+                    implicitHeight: guiApp.scale(26)
 
                     listInteractivFlagDisabled: true
                     parentList: requestsView
@@ -98,9 +98,9 @@ ColumnLayout {
 
                 DapButton{
                     id: righttBut
-                    Layout.rightMargin: 16
-                    implicitWidth: 152
-                    implicitHeight: 26
+                    Layout.rightMargin: guiApp.scale(16)
+                    implicitWidth: guiApp.scale(152)
+                    implicitHeight: guiApp.scale(26)
 
                     listInteractivFlagDisabled: true
                     parentList: requestsView
@@ -116,7 +116,7 @@ ColumnLayout {
             }
             Rectangle{
                 Layout.fillWidth: true
-                Layout.topMargin: 16
+                Layout.topMargin: guiApp.scale(16)
                 height: 1
                 color: currTheme.secondaryBackground
             }

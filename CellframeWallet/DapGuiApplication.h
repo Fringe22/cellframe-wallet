@@ -27,9 +27,15 @@ public:
     Q_INVOKABLE void deinitEngine();
     Q_INVOKABLE void reloadEngine();
 
+    Q_INVOKABLE void calculateScaleFactor();
+    Q_INVOKABLE double scale(double value);
+
     Q_PROPERTY(QString guiMode READ getGuiMode WRITE setGuiMode NOTIFY guiModeChanged)
     void setGuiMode(const QString& mode);
     const QString& getGuiMode();
+
+    Q_PROPERTY(float scaleFactor READ scaleFactor NOTIFY scaleFactorChanged)
+    float scaleFactor(){return m_scaleFactor;}
 
 private:
     QString getUrl();
@@ -46,8 +52,11 @@ private:
     int m_minWidth{1280};
     int m_minHeight{720};
 
+    float m_scaleFactor{1.0f};
+
 signals:
     void guiModeChanged();
+    void scaleFactorChanged();
 };
 
 #endif // DAPGUIAPPLICATION_H

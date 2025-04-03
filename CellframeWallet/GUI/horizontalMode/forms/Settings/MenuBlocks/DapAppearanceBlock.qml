@@ -117,7 +117,7 @@ ColumnLayout
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Window mode")
+            text: qsTr("Window")
         }
     }
 
@@ -160,154 +160,154 @@ ColumnLayout
         }
     }
 
-    Rectangle
-    {
-        Layout.fillWidth: true
-        height: 30
-        color: currTheme.mainBackground
+//     Rectangle
+//     {
+//         Layout.fillWidth: true
+//         height: 30
+//         color: currTheme.mainBackground
 
-        Text
-        {
-            anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.verticalCenter: parent.verticalCenter
+//         Text
+//         {
+//             anchors.fill: parent
+//             anchors.leftMargin: 16
+//             anchors.verticalCenter: parent.verticalCenter
 
-            font: mainFont.dapFont.medium12
-            color: currTheme.white
-            verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Window scale")
-        }
-    }
+//             font: mainFont.dapFont.medium12
+//             color: currTheme.white
+//             verticalAlignment: Qt.AlignVCenter
+//             text: qsTr("Window scale")
+//         }
+//     }
 
-    Item {
-        height: 40
-        Layout.fillWidth: true
+//     Item {
+//         height: 40
+//         Layout.fillWidth: true
 
-        RowLayout
-        {
-            anchors.fill: parent
-            anchors.topMargin: 18
-//            anchors.bottomMargin: 16
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+//         RowLayout
+//         {
+//             anchors.fill: parent
+//             anchors.topMargin: 18
+// //            anchors.bottomMargin: 16
+//             anchors.leftMargin: 16
+//             anchors.rightMargin: 16
 
-            Text
-            {
-                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                Layout.preferredHeight: 25
-                Layout.fillWidth: true
-//                Layout.leftMargin: 13
+//             Text
+//             {
+//                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+//                 Layout.preferredHeight: 25
+//                 Layout.fillWidth: true
+// //                Layout.leftMargin: 13
 
-                font: mainFont.dapFont.regular14
-                color: currTheme.white
-                verticalAlignment: Qt.AlignVCenter
-                text: qsTr("Scale value")
-            }
+//                 font: mainFont.dapFont.regular14
+//                 color: currTheme.white
+//                 verticalAlignment: Qt.AlignVCenter
+//                 text: qsTr("Scale value")
+//             }
 
-            DapDoubleSpinBox
-            {
-                id: scaleSpinbox
+//             DapDoubleSpinBox
+//             {
+//                 id: scaleSpinbox
 
-                Layout.alignment: Qt.AlignRight
-                Layout.maximumWidth: 94
-                Layout.minimumWidth: 94
+//                 Layout.alignment: Qt.AlignRight
+//                 Layout.maximumWidth: 94
+//                 Layout.minimumWidth: 94
 
-                Layout.minimumHeight: 18
-                Layout.maximumHeight: 18
+//                 Layout.minimumHeight: 18
+//                 Layout.maximumHeight: 18
 
-                font: mainFont.dapFont.regular14
+//                 font: mainFont.dapFont.regular14
 
-                realFrom: params.minWindowScale
-                realTo: params.maxWindowScale
-                realStep: 0.05
-                decimals: 2
+//                 realFrom: params.minWindowScale
+//                 realTo: params.maxWindowScale
+//                 realStep: 0.05
+//                 decimals: 2
 
-                maxSym: 4
+//                 maxSym: 4
 
-                //defaultValue: mainWindowScale
+//                 //defaultValue: mainWindowScale
 
-                value: Math.round(params.mainWindowScale*100)
-            }
-        }
-    }
+//                 value: Math.round(params.mainWindowScale*100)
+//             }
+//         }
+//     }
 
-    property real newScale: 1.0
+//     property real newScale: 1.0
 
-    DapMessagePopup
-    {
-        id: restartPopup
-        dapButtonCancel.visible: true
-        onSignalAccept: accept ? params.setNewScale(newScale) : close()
-    }
+    // DapMessagePopup
+    // {
+    //     id: restartPopup
+    //     dapButtonCancel.visible: true
+    //     onSignalAccept: accept ? params.setNewScale(newScale) : close()
+    // }
 
-    Item {
-        height: 26
-        Layout.fillWidth: true
-        Layout.topMargin: 20
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
+    // Item {
+    //     height: 26
+    //     Layout.fillWidth: true
+    //     Layout.topMargin: 20
+    //     Layout.leftMargin: 16
+    //     Layout.rightMargin: 16
 
-        RowLayout
-        {
-            anchors.fill: parent
-            spacing: 10
+    //     RowLayout
+    //     {
+    //         anchors.fill: parent
+    //         spacing: 10
 
-            DapButton
-            {
-                id: resetScale
+    //         DapButton
+    //         {
+    //             id: resetScale
 
-                focus: false
-                enabled: settings.window_scale !== 1
+    //             focus: false
+    //             enabled: settings.window_scale !== 1
                 
-                Layout.fillWidth: true
+    //             Layout.fillWidth: true
 
-                Layout.minimumHeight: 26
-                Layout.maximumHeight: 26
+    //             Layout.minimumHeight: 26
+    //             Layout.maximumHeight: 26
 
-                textButton: qsTr("Reset scale")
+    //             textButton: qsTr("Reset scale")
 
-                fontButton: mainFont.dapFont.medium14
-                horizontalAligmentText: Text.AlignHCenter
+    //             fontButton: mainFont.dapFont.medium14
+    //             horizontalAligmentText: Text.AlignHCenter
 
-                onClicked: {
-                    newScale = 1.0
-                    restartPopup.smartOpen(qsTr("Confirm reboot"), qsTr("You must restart the application to apply the new scale. Do you want to restart now?"))
-                }
+    //             onClicked: {
+    //                 newScale = 1.0
+    //                 restartPopup.smartOpen(qsTr("Confirm reboot"), qsTr("You must restart the application to apply the new scale. Do you want to restart now?"))
+    //             }
 
-                DapCustomToolTip{
-                    contentText: qsTr("Reset scale")
-                }
-            }
+    //             DapCustomToolTip{
+    //                 contentText: qsTr("Reset scale")
+    //             }
+    //         }
 
-            DapButton
-            {
-                id: applyScale
+    //         DapButton
+    //         {
+    //             id: applyScale
 
-                focus: false
+    //             focus: false
 
-                Layout.fillWidth: true
+    //             Layout.fillWidth: true
 
-                Layout.minimumHeight: 26
-                Layout.maximumHeight: 26
+    //             Layout.minimumHeight: 26
+    //             Layout.maximumHeight: 26
 
-                enabled: scaleSpinbox.realValue !== settings.window_scale
+    //             enabled: scaleSpinbox.realValue !== settings.window_scale
 
-                textButton: qsTr("Apply scale")
+    //             textButton: qsTr("Apply scale")
 
-                fontButton: mainFont.dapFont.medium14
-                horizontalAligmentText: Text.AlignHCenter
+    //             fontButton: mainFont.dapFont.medium14
+    //             horizontalAligmentText: Text.AlignHCenter
 
-                onClicked: {
-                    newScale = scaleSpinbox.realValue
-                    restartPopup.smartOpen(qsTr("Confirm reboot"), qsTr("You must restart the application to apply the new scale. Do you want to restart now?"))
-                }
+    //             onClicked: {
+    //                 newScale = scaleSpinbox.realValue
+    //                 restartPopup.smartOpen(qsTr("Confirm reboot"), qsTr("You must restart the application to apply the new scale. Do you want to restart now?"))
+    //             }
 
-                DapCustomToolTip{
-                    contentText: qsTr("Apply scale")
-                }
-            }
-        }
-    }
+    //             DapCustomToolTip{
+    //                 contentText: qsTr("Apply scale")
+    //             }
+    //         }
+    //     }
+    // }
 
     DapButton
     {
@@ -322,7 +322,7 @@ ColumnLayout
 
         Layout.leftMargin: 16
         Layout.rightMargin: 16
-        Layout.topMargin: 10
+        Layout.topMargin: 8
         Layout.bottomMargin: 20
 
         textButton: qsTr("Reset window size")

@@ -8,12 +8,10 @@ Item
 {
     id: mainItem
 
-    implicitHeight: 45
+    implicitHeight: guiApp.scale(45)
 
-    property int rightMarginIndicator: 16
-    property int maximumPopupHeight: 200
-    property int padding: 15
-    property int spacing: 15
+    property int rightMarginIndicator: guiApp.scale(16)
+    property int maximumPopupHeight: guiApp.scale(200)
 
     property alias model: popupListView.model
 
@@ -78,7 +76,7 @@ Item
         RowLayout
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: rightMarginIndicator
             anchors.rightMargin: rightMarginIndicator
 
             Text
@@ -145,7 +143,7 @@ Item
     {
         id: popup
 
-        scale: mainWindow.scale
+        scale: guiApp.scaleFactor
 
         x: -width*(1/scale-1)*0.5
         y: mainItem.height - height*(1/scale-1)*0.5

@@ -53,7 +53,7 @@ ColumnLayout
         {
             id: mainLay
             anchors.fill: parent
-            spacing: 10
+            spacing: guiApp.scale(10)
 
             // TEMPORARY HIDE
             // Until dictionary will not filled
@@ -117,7 +117,7 @@ ColumnLayout
                 visible: CURRENT_OS !== "android"
 
                 Layout.fillWidth: true
-                height: 30
+                height: guiApp.scale(30)
                 text: qsTr("Choose a orientation")
             }
 
@@ -126,13 +126,13 @@ ColumnLayout
                 visible: CURRENT_OS !== "android"
 
                 id: orientationSwitcher
-                Layout.leftMargin: 16
-                height: 35
+                Layout.leftMargin: guiApp.scale(16)
+                height: guiApp.scale(35)
                 firstName: qsTr("Horizontal")
                 secondName: qsTr("Vertical")
                 firstColor: currTheme.green
                 secondColor: currTheme.red
-                itemHorisontalBorder: 16
+                itemHorisontalBorder: guiApp.scale(16)
 
                 onToggled:
                 {
@@ -165,7 +165,7 @@ ColumnLayout
                 visible: CURRENT_OS !== "android"
 
                 Layout.fillWidth: true
-                height: 30
+                height: guiApp.scale(30)
                 text: qsTr("Node connect mode")
             }
 
@@ -176,13 +176,13 @@ ColumnLayout
                 visible: CURRENT_OS !== "android"
 
                 id: nodeSwitch
-                Layout.leftMargin: 16
-                height: 35
+                Layout.leftMargin: guiApp.scale(16)
+                height: guiApp.scale(35)
                 firstName: qsTr("Local")
                 secondName: qsTr("Remote")
                 firstColor: currTheme.green
                 secondColor: currTheme.red
-                itemHorisontalBorder: 16
+                itemHorisontalBorder: guiApp.scale(16)
 
                 onToggled:
                 {
@@ -221,7 +221,7 @@ ColumnLayout
 
             HeaderSection{
                 Layout.fillWidth: true
-                height: 30
+                height: guiApp.scale(30)
                 text: qsTr("Choose a wallet")
             }
 
@@ -234,8 +234,8 @@ ColumnLayout
                 id: walletView
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
 
                 model: walletModelList
                 interactive: false
@@ -251,7 +251,7 @@ ColumnLayout
                 {
                     id: rowWallets
                     width: walletView.width
-                    height: 64
+                    height: guiApp.scale(64)
 
                     Item
                     {
@@ -272,12 +272,12 @@ ColumnLayout
 
                         Item
                         {
-                            width: 250
-                            height: 16
+                            width: guiApp.scale(250)
+                            height: guiApp.scale(16)
                             anchors.top: parent.top
                             anchors.left: parent.left
-                            anchors.topMargin: 10
-                            anchors.leftMargin: 14
+                            anchors.topMargin: guiApp.scale(10)
+                            anchors.leftMargin:guiApp.scale(14)
 
                             DapBigText
                             {
@@ -291,18 +291,18 @@ ColumnLayout
                         Item
                         {
                             id: rowLay
-                            width: 107
-                            height: 20
+                            width: guiApp.scale(107)
+                            height: guiApp.scale(20)
                             anchors.top: parent.top
                             anchors.left: parent.left
-                            anchors.topMargin: 34
-                            anchors.leftMargin: 14
+                            anchors.topMargin: guiApp.scale(34)
+                            anchors.leftMargin: guiApp.scale(14)
                             visible: statusProtected === "Active" || statusProtected === ""
 
                             DapText
                             {
                                 id: textMetworkAddress
-                                width: 77
+                                width: guiApp.scale(77)
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
 
@@ -350,12 +350,15 @@ ColumnLayout
                             id: activeStatus
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
-                            anchors.rightMargin: 45
+                            anchors.rightMargin: guiApp.scale(45)
                             visible: model.statusProtected !== ""
                             text.wrapMode: Text.NoWrap
 
-                            toolTip.width: text.implicitWidth + 16
-                            toolTip.x: -toolTip.width/2 + 8
+                            sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+
+                            toolTip.width: text.implicitWidth + guiApp.scale(16)
+                            toolTip.x: -toolTip.width/2 + guiApp.scale(8)
+                            scaleFactor: guiApp.scaleFactor
 
                             contentText: model.statusProtected === "Active" ? qsTr("Deactivate wallet") : qsTr("Activate wallet")
 
@@ -363,6 +366,8 @@ ColumnLayout
                                                                                      "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
                             indicatorSrcHover: model.statusProtected === "Active" ? "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_activateHover.svg":
                                                                                     "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_deactivateHover.svg"
+
+
 
                             onClicked:
                             {
@@ -398,25 +403,25 @@ ColumnLayout
 
                         Item
                         {
-                            width: 20
-                            height: 20
+                            width: guiApp.scale(20)
+                            height: guiApp.scale(20)
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
-                            anchors.rightMargin: 14
+                            anchors.rightMargin: guiApp.scale(14)
 
                             DapRadioButton
                             {
                                 id: radioBut
-                                width: 46
-                                height: 46
+                                width: guiApp.scale(46)
+                                height: guiApp.scale(46)
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.horizontalCenter: parent.horizontalCenter
 
                                 ButtonGroup.group: buttonGroup
 
                                 nameRadioButton: qsTr("")
-                                indicatorInnerSize: 46
-                                spaceIndicatorText: 3
+                                indicatorInnerSize: guiApp.scale(46)
+                                spaceIndicatorText: guiApp.scale(3)
                                 fontRadioButton: mainFont.dapFont.regular16
                                 implicitHeight: indicatorInnerSize
                                 checked: walletName === walletModule.currentWalletName ? true : false
@@ -446,13 +451,13 @@ ColumnLayout
 
             HeaderSection{
                 Layout.fillWidth: true
-                height: 30
+                height: guiApp.scale(30)
                 text: qsTr("Networks")
             }
 
             Item {
-                Layout.topMargin: -17
-                height: 60
+                Layout.topMargin: guiApp.scale(-17)
+                height: guiApp.scale(60)
                 Layout.fillWidth: true
                 z: 1
 
@@ -467,9 +472,9 @@ ColumnLayout
 
                     anchors.fill: parent
                     anchors.bottomMargin: 0
-                    anchors.topMargin: 5
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.topMargin: guiApp.scale(5)
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
 
                     font: mainFont.dapFont.regular14
 
@@ -508,27 +513,27 @@ ColumnLayout
             ColumnLayout
             {
                 Layout.fillWidth: true
-                Layout.topMargin: -17
+                Layout.topMargin: guiApp.scale(-17)
                 visible: !params.isMobile
 
                 HeaderSection{
                     Layout.fillWidth: true
-                    height: 30
+                    height: guiApp.scale(30)
                     text: qsTr("Window scale")
                 }
 
                 Item{
                     Layout.fillWidth: true
-                    Layout.leftMargin: 16
-                    Layout.rightMargin: 16
+                    Layout.leftMargin: guiApp.scale(16)
+                    Layout.rightMargin: guiApp.scale(16)
 //                    Layout.topMargin: -17
-                    height: 50
+                    height: guiApp.scale(50)
 
                     RowLayout
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.rightMargin: guiApp.scale(16)
 
                         Text {
                             Layout.alignment: Qt.AlignLeft
@@ -545,11 +550,11 @@ ColumnLayout
                             id: scaleSpinbox
 
                             Layout.alignment: Qt.AlignRight
-                            Layout.maximumWidth: 94
-                            Layout.minimumWidth: 94
+                            Layout.maximumWidth: guiApp.scale(94)
+                            Layout.minimumWidth: guiApp.scale(94)
 
-                            Layout.minimumHeight: 18
-                            Layout.maximumHeight: 18
+                            Layout.minimumHeight: guiApp.scale(18)
+                            Layout.maximumHeight: guiApp.scale(18)
 
                             font: mainFont.dapFont.regular14
 
@@ -591,17 +596,17 @@ ColumnLayout
                 }
 
                 Item {
-                    height: 26
+                    height: guiApp.scale(26)
                     Layout.fillWidth: true
     //                Layout.topMargin: 20
 //                    Layout.topMargin: -17
-                    Layout.leftMargin: 16
-                    Layout.rightMargin: 16
+                    Layout.leftMargin: guiApp.scale(16)
+                    Layout.rightMargin: guiApp.scale(16)
 
                     RowLayout
                     {
                         anchors.fill: parent
-                        spacing: 10
+                        spacing: guiApp.scale(10)
 
                         DapButton
                         {
@@ -611,8 +616,8 @@ ColumnLayout
 
                             Layout.fillWidth: true
 
-                            Layout.minimumHeight: 26
-                            Layout.maximumHeight: 26
+                            Layout.minimumHeight: guiApp.scale(26)
+                            Layout.maximumHeight: guiApp.scale(26)
 
                             textButton: qsTr("Reset scale")
 
@@ -638,8 +643,8 @@ ColumnLayout
 
                             Layout.fillWidth: true
 
-                            Layout.minimumHeight: 26
-                            Layout.maximumHeight: 26
+                            Layout.minimumHeight: guiApp.scale(26)
+                            Layout.maximumHeight: guiApp.scale(26)
 
                             textButton: qsTr("Apply scale")
 
@@ -675,7 +680,7 @@ ColumnLayout
             HeaderSection
             {
                 Layout.fillWidth: true
-                height: 30
+                height: guiApp.scale(30)
                 text: qsTr("Info")
                 z: 0
             }
@@ -683,17 +688,17 @@ ColumnLayout
             Item
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: -17
-                height: 50
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
+                Layout.topMargin: guiApp.scale(-17)
+                height: guiApp.scale(50)
                 z: 0
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
 
                     Text {
                         Layout.alignment: Qt.AlignLeft
@@ -743,17 +748,17 @@ ColumnLayout
             Item
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: -17
-                height: 50
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
+                Layout.topMargin: guiApp.scale(-17)
+                height: guiApp.scale(50)
                 z: 0
 
                 Text
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
 
                     Layout.alignment: Qt.AlignLeft
                     horizontalAlignment: Text.AlignLeft
@@ -777,18 +782,18 @@ ColumnLayout
             Item{
                 visible: !params.isMobile
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: -17
-                height: 50
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
+                Layout.topMargin: guiApp.scale(-17)
+                height: guiApp.scale(50)
                 z: 0
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
-                    spacing: 5
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
+                    spacing: guiApp.scale(5)
 
                     Text
                     {
@@ -806,11 +811,11 @@ ColumnLayout
                     DapImageLoader
                     {
                         id: notifyState
-                        Layout.preferredHeight: 8
-                        Layout.preferredWidth: 8
-                        innerWidth: 8
-                        innerHeight: 8
-                        source: dapServiceController.notifyState ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
+                        Layout.preferredHeight: guiApp.scale(8)
+                        Layout.preferredWidth: guiApp.scale(8)
+                        innerWidth: guiApp.scale(8)
+                        innerHeight: guiApp.scale(8)
+                        source: dapNotifyController.isConnected ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
                                                           "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
                     }
 
@@ -819,9 +824,9 @@ ColumnLayout
                         Layout.alignment: Qt.AlignRight
                         horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignVCenter
-                        text: dapServiceController.notifyState ? qsTr("Online") : qsTr("Offline")
+                        text: dapNotifyController.isConnected ? qsTr("Online") : qsTr("Offline")
                         font: mainFont.dapFont.regular14
-                        color: dapServiceController.notifyState ? currTheme.green : currTheme.red
+                        color: dapNotifyController.isConnected ? currTheme.green : currTheme.red
                     }
                 }
 
@@ -839,29 +844,29 @@ ColumnLayout
                 visible: !params.isMobile
 
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: -17
-                height: !modulesController.FULL_SCREEN_USE ? 50 : 0
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
+                Layout.topMargin: guiApp.scale(-17)
+                height: !modulesController.FULL_SCREEN_USE ? guiApp.scale(50) : 0
                 z: 0
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    spacing: 10
+                    spacing: guiApp.scale(10)
 
                     DapButton
                     {
                         Layout.fillWidth: true
 
 
-                        Layout.minimumHeight: 26
-                        Layout.maximumHeight: 26
+                        Layout.minimumHeight: guiApp.scale(26)
+                        Layout.maximumHeight: guiApp.scale(26)
                         hoverEnabled: true
 
                         textButton: qsTr("Full screen")
 
-                        implicitHeight: 26
+                        implicitHeight: guiApp.scale(26)
                         fontButton: mainFont.dapFont.medium14
                         horizontalAligmentText: Text.AlignHCenter
 
@@ -875,13 +880,13 @@ ColumnLayout
                     {
                         Layout.fillWidth: true
 
-                        Layout.minimumHeight: 26
-                        Layout.maximumHeight: 26
+                        Layout.minimumHeight: guiApp.scale(26)
+                        Layout.maximumHeight: guiApp.scale(26)
                         hoverEnabled: true
 
                         textButton: qsTr("Close")
 
-                        implicitHeight: 26
+                        implicitHeight: guiApp.scale(26)
                         fontButton: mainFont.dapFont.medium14
                         horizontalAligmentText: Text.AlignHCenter
 
@@ -907,7 +912,7 @@ ColumnLayout
     Item
     {
         Layout.fillWidth: true
-        height: 108
+        height: guiApp.scale(108)
 
         MouseArea
         {
@@ -921,23 +926,23 @@ ColumnLayout
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.leftMargin: 81
-            anchors.rightMargin: 81
-            anchors.topMargin: 12
-            anchors.bottomMargin: 12
-            spacing: 12
+            anchors.leftMargin: guiApp.scale(81)
+            anchors.rightMargin: guiApp.scale(81)
+            anchors.topMargin: guiApp.scale(12)
+            anchors.bottomMargin: guiApp.scale(12)
+            spacing: guiApp.scale(12)
 
             DapButton
             {
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
                 hoverEnabled: true
 
                 textButton: qsTr("Create a new wallet")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -954,13 +959,13 @@ ColumnLayout
             {
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
                 hoverEnabled: true
 
                 textButton: qsTr("Import an existing wallet")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -974,26 +979,6 @@ ColumnLayout
             }
         }
     }
-
-    Timer
-    {
-        id: updateSettingsTimer
-        interval: 4000; running: false; repeat: true
-        onTriggered:
-        {
-            if(!dapServiceController.notifyState || logicMainApp.nodeVersion === "")
-                dapServiceController.requestToService("DapVersionController", "version node")
-        }
-    }
-
-    Component.onCompleted:
-    {
-        dapServiceController.requestToService("DapVersionController", "version node")
-        updateSettingsTimer.start()
-    }
-
-    Component.onDestruction:
-        updateSettingsTimer.stop()
 
     onSendRequestChanged: if(sendRequest) timeout.start()
 

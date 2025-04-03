@@ -39,17 +39,17 @@ Page {
     ColumnLayout
     {
         anchors.fill: parent
-        spacing: 16
+        spacing: guiApp.scale(16)
 
         ListView
         {
             id: networkMenu
 
-            Layout.topMargin: 16
+            Layout.topMargin: guiApp.scale(16)
             Layout.fillWidth: true
-            Layout.preferredHeight: 31
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
+            Layout.preferredHeight: guiApp.scale(31)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
 
             clip: true
             orientation: ListView.Horizontal
@@ -57,14 +57,14 @@ Page {
 
             model: walletModelInfo
 
-            spacing: 12
+            spacing: guiApp.scale(12)
 
             delegate:
             Rectangle
             {
                 id: networkItemMenu
-                width: nameNet.width + 32
-                height: 30
+                width: nameNet.width + guiApp.scale(32)
+                height: guiApp.scale(30)
                 color: (walletModule.currentNetworkName === "" && index === 0) ||
                        walletModule.currentNetworkName === networkName || netArea.containsMouse ?
                            currTheme.lime : currTheme.secondaryBackground
@@ -104,10 +104,10 @@ Page {
         {
             id: addrWallet
 
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
             Layout.fillWidth: true
-            height: 40
+            height: guiApp.scale(40)
 
             color: currTheme.mainBackground
             border.width: 1
@@ -117,8 +117,8 @@ Page {
 
             RowLayout{
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 spacing: 0
 
                 Text{
@@ -131,7 +131,7 @@ Page {
 
                 Text{
                     id: addrWalletText
-                    Layout.preferredWidth: 80
+                    Layout.preferredWidth: guiApp.scale(80)
                     text: walletModule.getCurrentAddressWallet()
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignHCenter
@@ -146,6 +146,7 @@ Page {
                     id: networkAddressCopyButton
                     Layout.alignment: Qt.AlignRight
                     popupText: qsTr("Address copied")
+                    scale: guiApp.scaleFactor
                     onCopyClicked:
                         clipboard.setText(addrWalletText.text)
                 }
@@ -156,13 +157,13 @@ Page {
             id: flickableContainer
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentHeight: mainLayout.height + 84 //84 - height menu navigation
+            contentHeight: mainLayout.height + guiApp.scale(84) //84 - height menu navigation
             clip: true
 
             ColumnLayout {
                 id: mainLayout
                 width: parent.width
-                spacing: 16
+                spacing: guiApp.scale(16)
 
                 ListView {
                     property bool expanded: false
@@ -171,9 +172,9 @@ Page {
                     id: tokenListView
                     visible: !loadWallet.visible && !loadData.visible && walletTokensModel.count
                     Layout.fillWidth: true
-                    Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, 3 * 60 + spacing * 2)
+                    Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, (3 * guiApp.scale(60)) + spacing * 2)
                     model: walletTokensModel
-                    spacing: 16
+                    spacing: guiApp.scale(20)
                     delegate: TokensDelegate {}
                     interactive: false
                     clip: true
@@ -194,7 +195,7 @@ Page {
                     visible: !loadData.visible && !loadWallet.visible && !walletTokensModel.count
                     Layout.fillWidth: true
                     Layout.topMargin: 16
-                    height: 30
+                    height: guiApp.scale(30)
 
                     verticalAlignment: Qt.AlignVCenter
                     horizontalAlignment: Qt.AlignHCenter
@@ -211,8 +212,8 @@ Page {
                     visible: !walletModule.dataIsLoad && txExplorerModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-                    Layout.preferredHeight: 100
-                    Layout.preferredWidth: 100
+                    Layout.preferredHeight: guiApp.scale(100)
+                    Layout.preferredWidth: guiApp.scale(100)
 
                     playing: visible
 
@@ -221,7 +222,7 @@ Page {
                     Text{
                         anchors.top: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: 42
+                        anchors.topMargin: guiApp.scale(42)
 
                         text: qsTr("Wallet loading...")
                         color: currTheme.gray
@@ -232,7 +233,7 @@ Page {
                 }
 
                 ListView {
-                    property int heightDelegate: 50
+                    property int heightDelegate: guiApp.scale(50)
 
                     id: transactionListView
                     visible: !loadHistory.visible && !loadData.visible
@@ -242,7 +243,7 @@ Page {
                     delegate: LastActionsDelegate {}
                     clip: true
                     interactive: false
-                    spacing: 8
+                    spacing: guiApp.scale(8)
 
                     section.property: "date"
                     section.criteria: ViewSection.FullString
@@ -258,8 +259,8 @@ Page {
                     visible: !txExplorerModule.dataIsLoad && walletModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-                    Layout.preferredHeight: 100
-                    Layout.preferredWidth: 100
+                    Layout.preferredHeight: guiApp.scale(100)
+                    Layout.preferredWidth: guiApp.scale(100)
 
                     playing: visible
 
@@ -268,7 +269,7 @@ Page {
                     Text{
                         anchors.top: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: 42
+                        anchors.topMargin: guiApp.scale(42)
 
                         text: qsTr("Last Actions loading...")
                         color: currTheme.gray
@@ -283,9 +284,9 @@ Page {
                 {
                     id: loadData
                     Layout.alignment:  Qt.AlignHCenter
-                    Layout.preferredHeight: 100
-                    Layout.preferredWidth: 100
-                    Layout.topMargin: 60
+                    Layout.preferredHeight: guiApp.scale(100)
+                    Layout.preferredWidth: guiApp.scale(100)
+                    Layout.topMargin: guiApp.scale(60)
 
                     visible: !txExplorerModule.dataIsLoad && !walletModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
@@ -297,7 +298,7 @@ Page {
                     Text{
                         anchors.top: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: 42
+                        anchors.topMargin: guiApp.scale(42)
 
                         text: qsTr("Data loading...")
                         color: currTheme.gray

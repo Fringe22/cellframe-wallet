@@ -122,8 +122,8 @@ ColumnLayout
         ColumnLayout
         {
             id: mainLayout
-            width: parent.width - 32
-            x: 16
+            width: parent.width - guiApp.scale(32)
+            x: guiApp.scale(16)
 //            anchors.leftMargin: 16
 //            anchors.rightMargin: 16
 
@@ -262,7 +262,7 @@ ColumnLayout
 
             ResetUpdateButtons
             {
-                Layout.topMargin: 10
+                Layout.topMargin: guiApp.scale(10)
 
                 resetVisible: edited
                 updateVisible: updateAvailable && edited
@@ -318,25 +318,25 @@ ColumnLayout
     ColumnLayout
     {
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: 12
-        Layout.bottomMargin: 12
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
+        Layout.topMargin: guiApp.scale(12)
+        Layout.bottomMargin: guiApp.scale(12)
 
-        height: 108
+        height: guiApp.scale(108)
 
         DapButton
         {
             Layout.fillWidth: true
 
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
+            Layout.minimumHeight: guiApp.scale(36)
+            Layout.maximumHeight: guiApp.scale(36)
             hoverEnabled: true
 
             textButton: edited ? qsTr("Save node settings") :
                                  qsTr("Edit node settings")
 
-            implicitHeight: 36
+            implicitHeight: guiApp.scale(36)
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -368,7 +368,7 @@ ColumnLayout
 
             HeaderItem
             {
-                Layout.topMargin: 30
+                Layout.topMargin: guiApp.scale(30)
                 headerName: name + qsTr(" network")
             }
 
@@ -411,7 +411,7 @@ ColumnLayout
 
             ResetUpdateButtons
             {
-                Layout.topMargin: 10
+                Layout.topMargin: guiApp.scale(10)
 
                 resetVisible: edited
                 updateVisible: updateAvailable && edited

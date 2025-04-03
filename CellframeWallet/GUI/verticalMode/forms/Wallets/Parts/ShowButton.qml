@@ -12,7 +12,7 @@ Item
 
     signal buttonClicked()
 
-    height: 20
+    height: guiApp.scale(20)
 
     Text{
         id: textElement
@@ -27,11 +27,11 @@ Item
 
     DapImageRender{
         anchors.left: textElement.right
-        anchors.leftMargin: 8
+        anchors.leftMargin: guiApp.scale(8)
         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_chevronDown.svg"
-        sourceSize: Qt.size(24,24)
+        sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
 
-        rotation: isShow ? 180 : 0
+        rotation: isShow ? 180: 0
 
         Behavior on rotation{
             NumberAnimation{

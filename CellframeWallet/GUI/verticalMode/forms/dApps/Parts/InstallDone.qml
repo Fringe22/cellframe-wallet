@@ -8,7 +8,7 @@ DapDoneScreen
     headerText: qsTr("App \n successfuly installed!")
     messageText: qsTr("")
 
-    pageHeight: 550
+    pageHeight: guiApp.scale(550)
 
     doneButton.onClicked: dapBottomPopup.hide()
 

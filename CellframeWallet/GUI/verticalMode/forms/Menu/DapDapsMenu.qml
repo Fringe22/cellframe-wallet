@@ -16,22 +16,22 @@ Drawer {
         color: currTheme.secondaryBackground
         radius: 16
         Rectangle {
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.top: parent.top
             anchors.left: parent.left
             color: currTheme.secondaryBackground
         }
         Rectangle {
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             color: currTheme.secondaryBackground
         }
         Rectangle {
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             color: currTheme.secondaryBackground
@@ -53,7 +53,7 @@ Drawer {
 
                 DapImageRender {
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
-                    sourceSize: Qt.size(24,24);
+                    sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24));
                 }
 
                 Item {
@@ -62,7 +62,7 @@ Drawer {
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-                    Layout.rightMargin: 40
+                    Layout.rightMargin: guiApp.scale(40)
                     text: qsTr("dApps")
                     color: currTheme.white
                     font: mainFont.dapFont.medium18
@@ -84,7 +84,7 @@ Drawer {
 
         ListView {
             id: mainButtonsList
-            Layout.margins: 16
+            Layout.margins: guiApp.scale(16)
             Layout.bottomMargin: 0
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -101,14 +101,14 @@ Drawer {
         Rectangle{
             property var appData: mainButtonsList.model.get(index)
             width: mainButtonsList.width
-            height: 56
+            height: guiApp.scale(56)
             radius: 12
 
             color: area.containsMouse ? currTheme.lime : currTheme.grayDark
 
             Text{
                 anchors.fill: parent
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignLeft

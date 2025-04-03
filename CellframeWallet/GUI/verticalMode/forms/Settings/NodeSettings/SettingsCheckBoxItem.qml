@@ -20,7 +20,7 @@ Item
 
     property alias checked: checkBox.checked
 
-    height: 80
+    height: guiApp.scale(80)
     Layout.fillWidth: true
 
     Component.onCompleted:
@@ -53,8 +53,8 @@ Item
         anchors.left: parent.left
         anchors.right: checkBox.visible ? checkBox.left : textState.left
         anchors.bottom: separator.top
-        anchors.leftMargin: 16
-        anchors.rightMargin: 10
+        anchors.leftMargin: guiApp.scale(16)
+        anchors.rightMargin: guiApp.scale(10)
 
         spacing: 0
 
@@ -67,7 +67,7 @@ Item
         {
             id: mainText
             Layout.fillWidth: true
-            Layout.bottomMargin: 5
+            Layout.bottomMargin: guiApp.scale(5)
 
             text: mainTextMessage
             color: currTheme.white
@@ -108,8 +108,8 @@ Item
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
 //        anchors.rightMargin: 16
-        width: 46
-        height: 46
+        width: guiApp.scale(46)
+        height: guiApp.scale(46)
 
         indicatorInnerSize: width
 
@@ -127,7 +127,7 @@ Item
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.rightMargin: 16
+        anchors.rightMargin: guiApp.scale(16)
 
         text: checked ? qsTr("Enabled") : qsTr("Disabled")
         color: currTheme.white

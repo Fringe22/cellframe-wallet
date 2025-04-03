@@ -56,7 +56,7 @@ Rectangle {
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet:settingsWallet
 
-    property var vpnClientTokenModel: new Array()
+    property var vpnClientTokenModel: []
 
     signal showPopupUpdateNode();
 
@@ -433,10 +433,7 @@ Rectangle {
 
     //----------------------//
 
-    anchors.centerIn: parent
-    width: parent.width / scale
-    height: parent.height / scale
-    scale: 1.0
+    anchors.fill: parent
     color:currTheme.mainBackground
 
     Item {
@@ -446,8 +443,8 @@ Rectangle {
         // Current state of LeftMenuButtons
         property bool isCompact: canCompactLeftMenu
 
-        property int compactWidth: 76
-        property int expandWidth: 180
+        property int compactWidth: guiApp.scale(76)
+        property int expandWidth: guiApp.scale(180)
 
         id: mainRowLayout
         anchors {
@@ -460,11 +457,11 @@ Rectangle {
         Rectangle {
             id: leftMenuBackGrnd
             width: mainRowLayout.isCompact ? mainRowLayout.compactWidth : mainRowLayout.expandWidth
-            height: parent.height - 7
+            height: parent.height - guiApp.scale(7)
             radius: 20
             color: currTheme.mainBackground
             anchors.left: parent.left
-            anchors.bottomMargin: 7
+            anchors.bottomMargin: guiApp.scale(7)
 
             Behavior on width { NumberAnimation { duration: 150 } }
 
@@ -496,28 +493,28 @@ Rectangle {
                 Item {
                     id: logo
                     Layout.fillWidth: true
-                    height: 60
+                    height: guiApp.scale(60)
                     clip: true
 
                     Image {
-                        width: 24
-                        height: 22
+                        width: guiApp.scale(24)
+                        height: guiApp.scale(22)
                         mipmap: true
                         source: "qrc:/horizontalMode/Resources/" + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        anchors.leftMargin: 24
-                        anchors.topMargin: 20
+                        anchors.leftMargin: guiApp.scale(24)
+                        anchors.topMargin: guiApp.scale(20)
                     }
 
                     Image {
-                        height: 22
-                        mipmap: true
-                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/cellframe-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        anchors.leftMargin: 24
-                        anchors.topMargin: 20
+                        anchors.leftMargin: guiApp.scale(24)
+                        anchors.topMargin: guiApp.scale(20)
+                        mipmap: true
+                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/cellframe-logo-dashboard.svg"
+                        sourceSize: Qt.size(guiApp.scale(109),guiApp.scale(22))
                         opacity: mainRowLayout.isCompact ? 0.0 : 1.0
 
                         Behavior on opacity {
@@ -533,7 +530,7 @@ Rectangle {
                         contentText: "https://cellframe.net"
                         textFont: mainFont.dapFont.regular14
                         onVisibleChanged: updatePos()
-                        y: 45
+                        y: guiApp.scale(45)
                     }
 
                     MouseArea
@@ -554,7 +551,7 @@ Rectangle {
                     id: mainButtonsList
                     Layout.fillHeight: true
                     // Layout.fillWidth: true
-                    width: 180
+                    width: guiApp.scale(180)
                     spacing: 0
                     clip: true
                     model: modelMenuTab
@@ -632,7 +629,7 @@ Rectangle {
     DapNetworksPanel
     {
         id: networksPanel
-        height: 42
+        height: guiApp.scale(42)
     }
 
 
@@ -655,8 +652,8 @@ Rectangle {
         anchors.left: networksPanel.left
         anchors.right: networksPanel.right
         anchors.bottom: networksPanel.top
-        anchors.topMargin: -2
-        height: 2
+        anchors.topMargin: guiApp.scale(-2)
+        height: guiApp.scale(2)
 //        color: currTheme.reflection
 
         gradient: Gradient {

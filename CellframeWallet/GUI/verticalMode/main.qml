@@ -4,8 +4,6 @@ import QtQuick.Controls 2.5
 import Qt5Compat.GraphicalEffects
 import QtQuick.Window 2.0
 import Qt.labs.settings 1.0
-// import QtQuick.VirtualKeyboard 2.15
-// import QtQuick.VirtualKeyboard.Settings 2.1
 
 import "Resources/theme"
 import "qrc:/resources/QML"
@@ -25,20 +23,11 @@ ApplicationWindow
     property var framerect: app
     property alias frameMainWindow: systemFrameContent
 
-    // property alias keyboard: inputPanel
-
     property int defaultMaxValue: undefined
 
     property bool newScaleRestart: false
-//    property var windowFlags: Qt.Windowe
-//    flags: Qt.Window
-//        | Qt.CustomizeWindowHint
-//        | Qt.WindowTitleHint
-//        | Qt.WindowSystemMenuHint
-//        | Qt.WindowMinimizeButtonHint
-//        | Qt.WindowCloseButtonHint
 
-    flags: OS_WIN_FLAG ? Qt.FramelessWindowHint | Qt.Window
+    flags: params.isMobile ? Qt.Window : OS_WIN_FLAG ? Qt.FramelessWindowHint | Qt.Window
                        : Qt.Window
                        | Qt.CustomizeWindowHint
                        | Qt.WindowTitleHint
@@ -49,38 +38,16 @@ ApplicationWindow
     MainLogic{ id: params}
     Black {id: darkTheme}
     Light {id: lightTheme}
-    DapFontQuicksand { id: quicksandFonts }
-
-    readonly property int testNewCoordinate: -1000
-
-    Settings {
-        id: settings
-        property alias x: window.x
-        property alias y: window.y
-        property int newX: testNewCoordinate
-        property int newY: testNewCoordinate
-//        property alias width: window.width
-//        property alias height: window.height
-        property real window_scale: 1.0
-    }
-
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor}
 
     visible: true
 
     color: darkTheme.mainBackground
 
-    width: DEFAULT_WIDTH
-    height: DEFAULT_HEIGHT
-
     SystemFrameComponent
     {
         id: systemFrameContent
         anchors.fill: parent
-//        x: 0
-//        y: 0
-
-        width: DEFAULT_WIDTH
-        height: DEFAULT_HEIGHT
 
         header.enabled: OS_WIN_FLAG && !fullScreen.FULLSCREEN
 
@@ -91,118 +58,18 @@ ApplicationWindow
         }
     }
 
-    onClosing: {
-        console.log("onClosing")
-
-        close.accepted = false
-        Qt.quit()
-    }
-
-    Component.onCompleted: {
-        defaultMaxValue = window.maximumHeight
-        if (OS_WIN_FLAG && !fullScreen.FULLSCREEN)
-        {
-            params.defaultWidth  += systemFrameContent.border.width*2
-//            params.defaultHeight += systemFrameContent.header.height
-//            params.minimumWidth  += systemFrameContent.border.width*2
-//            params.minimumHeight += systemFrameContent.header.height
-        }
-
-        params.initSize()
-
-//        window.showMaximized()
-    }
-
-    Component.onDestruction: {
-        console.log("Component.onDestruction", newScaleRestart)
-
-        if (!newScaleRestart)
-        {
-            settings.newX = window.x
-            settings.newY = window.y
-        }
-    }
-
-/*    Connections {
-        target: systemTray
-        onSignalShow: {
-            restoreWindow()
-
-        }
-
-        onSignalQuit: {
-            systemTray.hideIconTray()
-            Qt.quit()
-        }
-
-        onSignalIconActivated: {
-             if(window.visibility === Window.Hidden)
-             {
-                 restoreWindow()
-
-             }
-             else
-             {
-                 hideWindow()
-             }
-        }
-    }*/
-
-    // UNHIDE LATER
-    // At now work only for Wallet
-    /*
-    Connections
+    Component.onCompleted:
     {
-        target: fullScreen
-
-        function onCloseWindow()
+        if(params.isMobile)
         {
-            window.close()
+            window.showMaximized()
         }
-
-        function onFullScreenChanged(isFull)
+        else
         {
-            if (isFull) {
-                window.minimumWidth = 0
-                window.maximumWidth = defaultMaxValue
-                window.minimumHeight = 0
-                window.maximumHeight = defaultMaxValue
-                window.flags = Qt.FramelessWindowHint | Qt.Window
-                window.showFullScreen()
-            }
-            else
-            {
-                console.log("[FULL SCREEN] onFullScreenChanged", isFull)
-                window.width = DEFAULT_WIDTH
-                window.height = DEFAULT_HEIGHT
-                params.initSize()
-                window.x = 50
-                window.y = 50
-                if (OS_WIN_FLAG && !fullScreen.FULLSCREEN)
-                {
-                    params.defaultWidth  += systemFrameContent.border.width*2
-                }
-                window.flags = OS_WIN_FLAG ? Qt.FramelessWindowHint | Qt.Window
-                                           : Qt.Window
-                                           | Qt.CustomizeWindowHint
-                                           | Qt.WindowTitleHint
-                                           | Qt.WindowSystemMenuHint
-                                           | Qt.WindowMinimizeButtonHint
-                                           | Qt.WindowCloseButtonHint
-            }
+            minimumWidth = guiApp.scale(DEFAULT_WIDTH)
+            maximumWidth = guiApp.scale(DEFAULT_WIDTH)
+            minimumHeight = guiApp.scale(DEFAULT_HEIGHT)
+            maximumHeight = guiApp.scale(DEFAULT_HEIGHT)
         }
     }
-    */
-
-    // InputPanel
-    // {
-    //     id: inputPanel
-    //     z: 99
-    //     visible: false
-    //     externalLanguageSwitchEnabled: false
-
-    //     Component.onCompleted: {
-    //         VirtualKeyboardSettings.locale = "en_GB"
-    //     }
-    // }
 }

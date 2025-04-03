@@ -11,39 +11,39 @@ import "../../controls"
 DapBottomScreen{
     property var tokenData: selectedToken.get(0)
 
-    heightForm: 372
+    heightForm: guiApp.scale(372)
     header.text: tokenData.tokenName
 
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: guiApp.scale(16)
         anchors.bottomMargin: 0
         spacing: 0
 
         Text
         {
-            Layout.topMargin: 4
+            Layout.topMargin: guiApp.scale(4)
             text: qsTr("Balance")
             font: mainFont.dapFont.medium14
             color: currTheme.gray
         }
         DapBigText
         {
-            Layout.topMargin: 8
+            Layout.topMargin: guiApp.scale(8)
             Layout.fillWidth: true
-            height: 20
+            height: guiApp.scale(20)
             textColor: currTheme.white
             horizontalAlign: Qt.AlignLeft
             verticalAlign: Qt.AlignVCenter
             fullText: tokenData.value + " " + tokenData.tokenName
             textFont: mainFont.dapFont.medium16
-            width: 343
+            width: guiApp.scale(343)
         }
 
         Text
         {
-            Layout.topMargin: 20
+            Layout.topMargin: guiApp.scale(20)
             text: qsTr("Wallet address")
             font: mainFont.dapFont.medium14
             color: currTheme.gray
@@ -51,9 +51,9 @@ DapBottomScreen{
         Text
         {
             id: addressWallet
-            Layout.topMargin: 8
+            Layout.topMargin: guiApp.scale(8)
             Layout.fillWidth: true
-            Layout.minimumHeight: 95
+            Layout.minimumHeight: guiApp.scale(95)
 //            width: 343
 //            height: 20
             text:  walletModule.getCurrentAddressWallet()
@@ -63,20 +63,20 @@ DapBottomScreen{
         }
 
         RowLayout{
-            Layout.topMargin: 40
+            Layout.topMargin: guiApp.scale(40)
             Layout.fillWidth: true
-            Layout.leftMargin: 47
-            Layout.rightMargin: 47
-            spacing: 17
+            Layout.leftMargin: guiApp.scale(47)
+            Layout.rightMargin: guiApp.scale(47)
+            spacing: guiApp.scale(17)
 
             DapButton{
                 Layout.fillWidth: true
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Copy address")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -95,12 +95,12 @@ DapBottomScreen{
 
             DapButton{
                 Layout.fillWidth: true
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Send")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

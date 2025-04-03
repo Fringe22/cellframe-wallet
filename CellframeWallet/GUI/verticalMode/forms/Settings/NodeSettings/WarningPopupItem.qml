@@ -19,7 +19,7 @@ Item
         x: 0
         y: dapMainWindow.height + height
         width: dapMainWindow.width
-        height: 320
+        height: guiApp.scale(320)
 
         Behavior on y{
             NumberAnimation{
@@ -41,8 +41,8 @@ Item
             border.width: 1
             border.color: currTheme.border
             Rectangle {
-                width: 30
-                height: 30
+                width: guiApp.scale(30)
+                height: guiApp.scale(30)
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 1
@@ -50,8 +50,8 @@ Item
                 color: currTheme.mainBackground
             }
             Rectangle {
-                width: 30
-                height: 30
+                width: guiApp.scale(30)
+                height: guiApp.scale(30)
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.rightMargin: 1
@@ -65,7 +65,7 @@ Item
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: 16
+            anchors.margins: guiApp.scale(16)
 
             horizontalAlignment: Text.AlignHCenter
 
@@ -78,7 +78,7 @@ Item
         Image {
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: 16
+            anchors.margins: guiApp.scale(16)
             z: 1
 
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
@@ -100,17 +100,17 @@ Item
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.topMargin: 100
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.topMargin: guiApp.scale(100)
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.rightMargin: guiApp.scale(16)
 
-            spacing: 10
+            spacing: guiApp.scale(10)
 
             Text
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 20
-                Layout.rightMargin: 20
+                Layout.leftMargin: guiApp.scale(20)
+                Layout.rightMargin:guiApp.scale(20)
 
                 text: qsTr(
 "Are you sure you want to change the node settings? After saving the settings, the node will be rebooted.")
@@ -126,10 +126,10 @@ Item
             DapButton
             {
         //        enabled: false
-                Layout.topMargin: 50
+                Layout.topMargin: guiApp.scale(50)
                 Layout.alignment: Qt.AlignCenter
-                implicitHeight: 36
-                implicitWidth: 132
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(132)
                 textButton: qsTr("Save changes")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

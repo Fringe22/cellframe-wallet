@@ -21,9 +21,9 @@ ColumnLayout
     DapButton
     {
         id: resetButton
-        Layout.topMargin: 10
+        Layout.topMargin: guiApp.scale(10)
         Layout.fillWidth: true
-        Layout.minimumHeight: 36
+        Layout.minimumHeight: guiApp.scale(36)
 
         textButton: qsTr("Reset to default")
 
@@ -51,9 +51,9 @@ ColumnLayout
     {
         id: updateButton
 
-        Layout.topMargin: 10
+        Layout.topMargin: guiApp.scale(10)
         Layout.fillWidth: true
-        Layout.minimumHeight: 36
+        Layout.minimumHeight: guiApp.scale(36)
 
         textButton: qsTr("Update config")
 

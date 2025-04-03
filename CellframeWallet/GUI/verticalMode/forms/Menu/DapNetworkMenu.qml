@@ -23,22 +23,22 @@ Drawer {
         color: currTheme.secondaryBackground
         radius: 16
         Rectangle {
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.top: parent.top
             anchors.right: parent.right
             color: currTheme.secondaryBackground
         }
         Rectangle {
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             color: currTheme.secondaryBackground
         }
         Rectangle {
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             color: currTheme.secondaryBackground
@@ -51,26 +51,27 @@ Drawer {
 
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 50
+            Layout.preferredHeight: guiApp.scale(50)
 
             RowLayout
             {
                 anchors.fill: parent
-                anchors.rightMargin: 16
+                anchors.rightMargin: guiApp.scale(16)
                 Item {
                     Layout.fillWidth: true
                 }
 
                 Text {
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-                    Layout.rightMargin: 108
+                    Layout.rightMargin: guiApp.scale(108)
                     text: qsTr("Networks")
                     color: currTheme.white
                     font: mainFont.dapFont.medium18
+                    scale: guiApp.scaleFactor
                 }
                 DapImageRender {
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_networkHover.svg"
-                    sourceSize: Qt.size(24,24)
+                    sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
                 }
             }
 
@@ -92,35 +93,9 @@ Drawer {
             Layout.fillHeight: true
             Layout.fillWidth: true
             clip: true
-            spacing: 20
+            spacing: guiApp.scale(20)
             model: networkModel
             delegate: DapNetworkDelegate{}
         }
     }
-    // Component.onCompleted:  {
-    //     console.log("Network menu complate")
-    //     logicMainApp.requestToService("DapGetListNetworksCommand")
-    // }
-
-    // Connections
-    // {
-    //     target: dapServiceController
-    //     function onRcvNotifyNetworkData(netState)
-    //     {
-    //         logicNet.notifyModelUpdate(netState)
-    //     }
-
-    //     function onNetworkStatesListReceived(networksStateList)
-    //     {
-    //         var jsonDocument = JSON.parse(networksStateList)
-
-    //         if(!jsonDocument)
-    //         {
-    //             networksModel.clear()
-    //             return
-    //         }
-    //         logicNet.modelUpdate(jsonDocument)
-    //         logicNet.updateContentInAllOpenedPopups(networksModel)
-    //     }
-    // }
 }

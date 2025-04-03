@@ -80,14 +80,14 @@ Component
 
         function setInfoPosition() {
             info.x = controlDelegate.width/2 - info.width/2/info.scale
-            if (params.mainWindowScale < 1.0)
+            if (guiApp.scaleFactor < 1.0)
             {
                 info.startY = controlDelegate.height + 2
                 info.stopY = -info.height*(1 + 1/info.scale)*0.5 + controlDelegate.height + 2
 //                print("setInfoPosition info.scale < 1.0")
             }
             else
-            if (params.mainWindowScale === 1.0)
+            if (guiApp.scaleFactor === 1.0)
             {
                 info.startY = controlDelegate.height + 2
                 info.stopY = -info.height*(1 + 1/info.scale)*0.5 + controlDelegate.height + 2

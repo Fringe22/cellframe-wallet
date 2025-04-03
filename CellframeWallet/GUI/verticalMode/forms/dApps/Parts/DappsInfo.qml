@@ -12,16 +12,16 @@ DapBottomScreen {
 
     property var model: selectedDapps.get(0)
 
-    heightForm: 330
+    heightForm: guiApp.scale(330)
     header.text: qsTr("dApp info")
 
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
-        anchors.topMargin: 28
+        anchors.margins: guiApp.scale(16)
+        anchors.topMargin: guiApp.scale(28)
         anchors.bottomMargin: 0
-        spacing: 20
+        spacing: guiApp.scale(20)
 
         TextDetailsTx {
             title.text: qsTr("Name")
@@ -49,17 +49,17 @@ DapBottomScreen {
 //        Item{Layout.fillHeight: true}
 
         RowLayout{
-            Layout.topMargin: 50
+            Layout.topMargin: guiApp.scale(50)
             Layout.fillWidth: true
-            Layout.leftMargin: 31
-            Layout.rightMargin: 31
-            Layout.bottomMargin: 48
-            spacing: 17
+            Layout.leftMargin: guiApp.scale(31)
+            Layout.rightMargin: guiApp.scale(31)
+            Layout.bottomMargin: guiApp.scale(48)
+            spacing: guiApp.scale(17)
 
             DapButton{
                 Layout.fillWidth: true
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 enabled: model.urlPath.indexOf("https://")
 
@@ -70,7 +70,7 @@ DapBottomScreen {
                 defaultColorHovered0: currTheme.redHover
                 defaultColorHovered1: currTheme.redHover
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -88,12 +88,12 @@ DapBottomScreen {
 
             DapButton{
                 Layout.fillWidth: true
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: model.status === "1" ? qsTr("Deactivate dApp") : qsTr("Activate dApp")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -103,7 +103,7 @@ DapBottomScreen {
                         pluginsController.installPlugin(model.name, 0, model.verifed)
 
                         dapMainWindow.infoItem.showInfo(
-                                    185,0,
+                                    guiApp.scale(185),0,
                                     qsTr("dApp deactivated"),
                                     "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 

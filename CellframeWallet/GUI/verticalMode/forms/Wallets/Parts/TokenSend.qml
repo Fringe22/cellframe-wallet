@@ -55,14 +55,14 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: guiApp.scale(16)
         anchors.bottomMargin: 0
         spacing: 0
 
 
         RowLayout{
-            Layout.topMargin: 4
-            width: 15
+            Layout.topMargin: guiApp.scale(4)
+            width: guiApp.scale(15)
             spacing: 0
 
             Text
@@ -78,7 +78,7 @@ DapBottomScreen{
 
             Item{
                 Layout.fillWidth: true
-                height: 15
+                height: guiApp.scale(15)
 
                 Text
                 {
@@ -93,8 +93,8 @@ DapBottomScreen{
                 {
                     id: balanceValue
                     anchors.right: parent.right
-                    width: 120
-                    height: 15
+                    width: guiApp.scale(120)
+                    height: guiApp.scale(15)
                     textColor: currTheme.white
                     horizontalAlign: Qt.AlignRight
                     fullText: tokenData.value + " " + tokenData.tokenName
@@ -105,8 +105,8 @@ DapBottomScreen{
 
         Rectangle{
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            height: 40
+            Layout.topMargin: guiApp.scale(6)
+            height: guiApp.scale(40)
             radius: 4
             color: currTheme.secondaryBackground
 
@@ -119,8 +119,8 @@ DapBottomScreen{
                 {
                     id: textInputAmountPayment
                     Layout.fillWidth: true
-                    Layout.minimumHeight: 40
-                    Layout.maximumHeight: 40
+                    Layout.minimumHeight: guiApp.scale(40)
+                    Layout.maximumHeight: guiApp.scale(40)
                     placeholderText: qsTr("0.0")
                     regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
                     inputMethodHints: Qt.ImhDigitsOnly
@@ -154,6 +154,7 @@ DapBottomScreen{
                             form.y = root.parent.height - heightForm
                         }
                     }
+                    // inputMethodHints:
                 }
 
                 Text
@@ -161,7 +162,7 @@ DapBottomScreen{
                     id: textToken
                     Layout.fillHeight: true
                     verticalAlignment: Qt.AlignVCenter
-                    Layout.rightMargin: 12
+                    Layout.rightMargin: guiApp.scale(12)
                     color: currTheme.white
                     font: mainFont.dapFont.regular16
                     text: tokenData.tokenName
@@ -171,7 +172,7 @@ DapBottomScreen{
 
         Text
         {
-            Layout.topMargin: 20
+            Layout.topMargin: guiApp.scale(20)
             text: qsTr("To")
             font: mainFont.dapFont.medium12
             color: currTheme.gray
@@ -181,9 +182,9 @@ DapBottomScreen{
         {
             id: textInputRecipientWalletAddress
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.topMargin: guiApp.scale(6)
+            Layout.minimumHeight: guiApp.scale(40)
+            Layout.maximumHeight: guiApp.scale(40)
 
             placeholderText: qsTr("Paste here")
             regExpValidator: /[0-9A-Za-z]+/
@@ -221,8 +222,8 @@ DapBottomScreen{
             id: textNotEnoughTokensWarning
 
             Layout.fillWidth: true
-            Layout.bottomMargin: 12
-            Layout.maximumWidth: 281
+            Layout.bottomMargin: guiApp.scale(12)
+            Layout.maximumWidth: guiApp.scale(281)
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
 
             color: currTheme.neon
@@ -241,17 +242,17 @@ DapBottomScreen{
 
         DapButton{
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-            Layout.bottomMargin: 48
+            Layout.bottomMargin: guiApp.scale(48)
 
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
-            Layout.maximumWidth: 132
-            Layout.minimumWidth: 132
+            Layout.minimumHeight: guiApp.scale(36)
+            Layout.maximumHeight: guiApp.scale(36)
+            Layout.maximumWidth: guiApp.scale(132)
+            Layout.minimumWidth: guiApp.scale(132)
 
             textButton: qsTr("Send")
 
-            implicitHeight: 36
-            implicitWidth: 132
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(132)
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 

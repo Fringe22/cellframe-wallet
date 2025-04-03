@@ -12,7 +12,7 @@ DapBottomScreen {
 
     property string nameDapp: ""
 
-    heightForm: 700
+    heightForm: guiApp.scale(700)
     header.text: qsTr("Install dApp")
 
     onClosedClicked:{
@@ -99,8 +99,8 @@ DapBottomScreen {
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
-        anchors.topMargin: 9
+        anchors.margins: guiApp.scale(16)
+        anchors.topMargin: guiApp.scale(9)
         anchors.bottomMargin: 0
         spacing: 0
 
@@ -121,7 +121,7 @@ DapBottomScreen {
             id: _progress
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
-            Layout.topMargin: 71
+            Layout.topMargin: guiApp.scale(71)
 
             text: "0 %"
         }
@@ -130,7 +130,7 @@ DapBottomScreen {
 
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
-            Layout.topMargin: 24
+            Layout.topMargin: guiApp.scale(24)
 
             id:_errors
             color: currTheme.lightGreen
@@ -144,7 +144,7 @@ DapBottomScreen {
         GridLayout{
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
             Layout.fillWidth: true
-            Layout.topMargin: 56
+            Layout.topMargin: guiApp.scale(56)
             rows: 2
             columns: 2
 
@@ -174,17 +174,17 @@ DapBottomScreen {
         RowLayout
         {
             Layout.fillWidth: true
-            Layout.topMargin: 88
-            spacing: 17
+            Layout.topMargin: guiApp.scale(88)
+            spacing: guiApp.scale(17)
 
             DapButton
             {
-                Layout.preferredHeight: 36
-                Layout.preferredWidth: 132
-                Layout.leftMargin: 35
+                Layout.preferredHeight: guiApp.scale(36)
+                Layout.preferredWidth: guiApp.scale(132)
+                Layout.leftMargin: guiApp.scale(35)
 
-                implicitHeight: 36
-                implicitWidth: 132
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(132)
 
                 id:reloadDownload
                 textButton: qsTr("Reload")
@@ -198,11 +198,11 @@ DapBottomScreen {
 
             DapButton
             {
-                Layout.preferredHeight: 36
-                Layout.preferredWidth: 132
+                Layout.preferredHeight: guiApp.scale(36)
+                Layout.preferredWidth: guiApp.scale(132)
 
-                implicitHeight: 36
-                implicitWidth: 132
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(132)
 
                 id: canceledDownload
                 textButton: qsTr("Cancel")

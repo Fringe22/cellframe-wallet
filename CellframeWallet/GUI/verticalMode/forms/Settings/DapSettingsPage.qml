@@ -36,24 +36,24 @@ Page
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.topMargin: 20
+        anchors.topMargin: guiApp.scale(20)
 
-        spacing: 30
+        spacing: guiApp.scale(30)
 
         ListView {
 
             clip: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
             orientation: ListView.Horizontal
             Layout.fillWidth: true
-            height: 31
+            height: guiApp.scale(31)
             interactive: true
 
             model: blockTabs
             currentIndex: logicMainApp.currentNetwork
 
-            spacing: 48
+            spacing: guiApp.scale(48)
 
             delegate:
             ColumnLayout
@@ -61,8 +61,8 @@ Page
                 spacing: 0
 
                 Label {
-                    Layout.minimumHeight: 15
-                    Layout.maximumHeight: 15
+                    Layout.minimumHeight: guiApp.scale(15)
+                    Layout.maximumHeight: guiApp.scale(15)
                     elide: Text.ElideMiddle
                     text: name
                     font: mainFont.dapFont.medium13
@@ -72,9 +72,9 @@ Page
                     Rectangle{
 
                         x: parent.width + 4
-                        height: 16
-                        width: value.implicitWidth > 8 ? value.implicitWidth + 12  : 16
-                        radius: 16
+                        height: guiApp.scale(16)
+                        width: value.implicitWidth > guiApp.scale(8) ? value.implicitWidth + guiApp.scale(12)  : guiApp.scale(16)
+                        radius: guiApp.scale(16)
                         visible: logicMainApp.requestsMessageCounter > 0 && name === "Requests"
 
                         color: currTheme.lime
@@ -93,11 +93,11 @@ Page
 
                 Rectangle
                 {
-                    Layout.topMargin: 11
+                    Layout.topMargin: guiApp.scale(11)
                     Layout.alignment: Qt.AlignCenter
-                    Layout.minimumHeight: 3
-                    Layout.maximumHeight: 3
-                    width: 20
+                    Layout.minimumHeight: guiApp.scale(3)
+                    Layout.maximumHeight: guiApp.scale(3)
+                    width: guiApp.scale(20)
                     radius: 2
                     color: name === currentBlock ? currTheme.lime : currTheme.white
                 }

@@ -242,6 +242,7 @@ DapBottomScreen{
             DapImageRender{
                 Layout.alignment: Qt.AlignTop | Qt.AlignLeft
                 source: "qrc:/verticalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
+                sourceSize: Qt.size(24,24)
             }
 
             Text{

@@ -9,13 +9,13 @@ ColumnLayout {
     property alias value: value.text
     property alias name: name.text
 
-    Layout.preferredHeight: 81
-    Layout.preferredWidth: 151
+    Layout.preferredHeight: guiApp.scale(81)
+    Layout.preferredWidth: guiApp.scale(151)
 
-    spacing: 6
+    spacing: guiApp.scale(6)
 
     Text{
-        Layout.topMargin: 16
+        Layout.topMargin: guiApp.scale(16)
         Layout.alignment: Qt.AlignHCenter
         id: value
         color: currTheme.white;
@@ -24,7 +24,7 @@ ColumnLayout {
     }
 
     Text{
-        Layout.bottomMargin: 17
+        Layout.bottomMargin: guiApp.scale(17)
         Layout.alignment: Qt.AlignHCenter
         id: name
         color: currTheme.gray

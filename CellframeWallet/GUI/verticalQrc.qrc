@@ -250,7 +250,6 @@
         <file>verticalMode/Resources/theme/Black.qml</file>
         <file>verticalMode/forms/Wallets/WalletProtected.qml</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/lock_illustration.svg</file>
-        <file>verticalMode/mainAndroid.qml</file>
         <file>verticalMode/main.qml</file>
         <file>verticalMode/MainLogic.qml</file>
         <file>../Modules/Wallet/WalletRestore/english_words.txt</file>

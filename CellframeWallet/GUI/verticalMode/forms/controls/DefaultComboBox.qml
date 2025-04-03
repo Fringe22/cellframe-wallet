@@ -8,12 +8,12 @@ Item
 {
     id: mainItem
 
-    implicitHeight: 45
+    implicitHeight: guiApp.scale(45)
 
-    property int rightMarginIndicator: 16
-    property int leftMarginText: 16
-    property int rightMarginText: 16
-    property int maximumPopupHeight: 200
+    property int rightMarginIndicator: guiApp.scale(16)
+    property int leftMarginText: guiApp.scale(16)
+    property int rightMarginText: guiApp.scale(16)
+    property int maximumPopupHeight: guiApp.scale(200)
 
     property int bgRadius: 0
 
@@ -104,7 +104,7 @@ Item
                 id: indicator
                 source: indicatorSource
                 rotation: popupVisible ? 180 : 0
-                sourceSize: Qt.size(24,24);
+                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24));
 
                 Behavior on rotation
                 {
@@ -252,7 +252,7 @@ Item
                 {
                     id: menuDelegate
                     width: mainItem.width
-                    height: 40
+                    height: guiApp.scale(40)
 
                     color: area.containsMouse ?
                                currTheme.lime :
