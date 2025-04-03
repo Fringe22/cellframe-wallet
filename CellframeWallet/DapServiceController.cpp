@@ -237,8 +237,8 @@ void DapServiceController::registerCommand()
 
     addServiceGeneric<DapTxCreate,                          QObject*>("DapTxCreate",                               "transactionCreated",                    nullptr);
     addServiceGeneric<DapTxCond,                            QObject*>("DapTxCond",                                 "rcvTXCondCreateCommand",                nullptr);
-    addServiceGeneric<DapTxStakeLock,                       QObject*>("DapTxStakeLock",                            "rcvStakeLockHoldCommand",                nullptr);
-
+    addServiceGeneric<DapTxStakeLock,                       QObject*>("DapTxStakeLock",                            "rcvStakeLockHoldCommand",               nullptr);
+    addServiceGeneric<DapTxStakeTake,                       QObject*>("DapTxStakeTake",                            "rcvStakeLockTakeCommand",               nullptr);
     addServiceGeneric<DapTxDexOrderCreate,                  QObject*>("DapTxDexOrderCreate",                       "rcvXchangeCreate",                      nullptr);
     
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
