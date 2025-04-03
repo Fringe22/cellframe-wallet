@@ -102,6 +102,7 @@
 
 #include "handlers/Transactions/Commands/DapTxCreate.h"
 #include "handlers/Transactions/Commands/DapTxDexOrderCreate.h"
+#include "handlers/Transactions/Commands/DapTxStakeLock.h"
 
 #include "handlers/DapCreateOrderValidatorCommand.h"
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"
