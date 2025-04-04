@@ -12,12 +12,12 @@ ColumnLayout
     Item
     {
         Layout.fillWidth: true
-        height: guiApp.scaleFactor * 42
+        height: 42 * guiApp.scaleFactor
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scaleFactor * 16
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
 
             font: mainFont.dapFont.bold14
@@ -105,35 +105,35 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: guiApp.scaleFactor * 30
+        height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scaleFactor * 16
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
 
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Window")
+            text: qsTr("Window mode")
         }
     }
 
     DapSelectorSwitch
     {
         id: orientationSwitcher
-        Layout.leftMargin: guiApp.scaleFactor * 16
-        Layout.rightMargin: guiApp.scaleFactor * 16
-        Layout.topMargin: guiApp.scaleFactor * 10
-        Layout.bottomMargin: guiApp.scaleFactor * 20
-        height: guiApp.scaleFactor * 35
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.topMargin: 10 * guiApp.scaleFactor
+        Layout.bottomMargin: 20 * guiApp.scaleFactor
+        height: 35 * guiApp.scaleFactor
         firstName: qsTr("Horizontal")
         secondName: qsTr("Vertical")
         firstColor: currTheme.green
         secondColor: currTheme.red
-        itemHorisontalBorder: guiApp.scaleFactor * 16
+        itemHorisontalBorder: 16 * guiApp.scaleFactor
 
         onToggled:
         {
@@ -160,171 +160,112 @@ ColumnLayout
         }
     }
 
-    Slider {
+    Rectangle
+    {
         Layout.fillWidth: true
-        height: guiApp.scaleFactor * 30
-        Layout.topMargin: guiApp.scaleFactor * 10
-        Layout.bottomMargin: guiApp.scaleFactor * 20
+        height: 30 * guiApp.scaleFactor
+        color: currTheme.mainBackground
 
-        from: 60
-        value: guiApp.scaleFactor * 100
-        to: 200
-
-        onValueChanged:
+        Text
         {
-            guiApp.scaleFactor = value*0.01
+            anchors.fill: parent
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.verticalCenter: parent.verticalCenter
 
+            font: mainFont.dapFont.medium12
+            color: currTheme.white
+            verticalAlignment: Qt.AlignVCenter
+            text: qsTr("Window scale")
         }
     }
 
-//     Rectangle
-//     {
-//         Layout.fillWidth: true
-//         height: 30
-//         color: currTheme.mainBackground
+    Item {
+        height: 40 * guiApp.scaleFactor
+        Layout.fillWidth: true
 
-//         Text
-//         {
-//             anchors.fill: parent
-//             anchors.leftMargin: 16
-//             anchors.verticalCenter: parent.verticalCenter
+        RowLayout
+        {
+            anchors.fill: parent
+            anchors.topMargin: 18 * guiApp.scaleFactor
+//            anchors.bottomMargin: 16
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.rightMargin: 16 * guiApp.scaleFactor
 
-//             font: mainFont.dapFont.medium12
-//             color: currTheme.white
-//             verticalAlignment: Qt.AlignVCenter
-//             text: qsTr("Window scale")
-//         }
-//     }
+            Text
+            {
+                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                Layout.preferredHeight: 25 * guiApp.scaleFactor
+                Layout.fillWidth: true
+//                Layout.leftMargin: 13
 
-//     Item {
-//         height: 40
-//         Layout.fillWidth: true
+                font: mainFont.dapFont.regular14
+                color: currTheme.white
+                verticalAlignment: Qt.AlignVCenter
+                text: qsTr("Scale value")
+            }
 
-//         RowLayout
-//         {
-//             anchors.fill: parent
-//             anchors.topMargin: 18
-// //            anchors.bottomMargin: 16
-//             anchors.leftMargin: 16
-//             anchors.rightMargin: 16
+            DapDoubleSpinBox
+            {
+                id: scaleSpinbox
 
-//             Text
-//             {
-//                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-//                 Layout.preferredHeight: 25
-//                 Layout.fillWidth: true
-// //                Layout.leftMargin: 13
+                Layout.alignment: Qt.AlignRight
+                Layout.maximumWidth: 93 * guiApp.scaleFactor
+                Layout.minimumWidth: 93 * guiApp.scaleFactor
 
-//                 font: mainFont.dapFont.regular14
-//                 color: currTheme.white
-//                 verticalAlignment: Qt.AlignVCenter
-//                 text: qsTr("Scale value")
-//             }
+                Layout.minimumHeight: 18 * guiApp.scaleFactor
+                Layout.maximumHeight: 18 * guiApp.scaleFactor
 
-//             DapDoubleSpinBox
-//             {
-//                 id: scaleSpinbox
+                font: mainFont.dapFont.regular14
 
-//                 Layout.alignment: Qt.AlignRight
-//                 Layout.maximumWidth: 94
-//                 Layout.minimumWidth: 94
+                realFrom: guiApp.scaleFactorMin
+                realTo: guiApp.scaleFactorMax
+                realStep: 0.05
+                decimals: 2
 
-//                 Layout.minimumHeight: 18
-//                 Layout.maximumHeight: 18
+                maxSym: 4
 
-//                 font: mainFont.dapFont.regular14
+                // defaultValue: mainWindowScale
 
-//                 realFrom: params.minWindowScale
-//                 realTo: params.maxWindowScale
-//                 realStep: 0.05
-//                 decimals: 2
+                value: Math.round(guiApp.scaleFactor*100)
 
-//                 maxSym: 4
+                onValueChanged:
+                {
+                    window.autoResize = true
+                    guiApp.scaleFactor = value * 0.01
+                }
+            }
+        }
+    }
 
-//                 //defaultValue: mainWindowScale
+    DapButton
+    {
+        id: resetScale
 
-//                 value: Math.round(params.mainWindowScale*100)
-//             }
-//         }
-//     }
+        focus: false
+        enabled: guiApp.scaleFactor !== guiApp.scaleFactorBAse
 
-//     property real newScale: 1.0
+        Layout.fillWidth: true
 
-    // DapMessagePopup
-    // {
-    //     id: restartPopup
-    //     dapButtonCancel.visible: true
-    //     onSignalAccept: accept ? params.setNewScale(newScale) : close()
-    // }
+        Layout.minimumHeight: 26 * guiApp.scaleFactor
+        Layout.maximumHeight: 26 * guiApp.scaleFactor
 
-    // Item {
-    //     height: 26
-    //     Layout.fillWidth: true
-    //     Layout.topMargin: 20
-    //     Layout.leftMargin: 16
-    //     Layout.rightMargin: 16
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.topMargin: 20 * guiApp.scaleFactor
 
-    //     RowLayout
-    //     {
-    //         anchors.fill: parent
-    //         spacing: 10
+        textButton: qsTr("Reset scale")
 
-    //         DapButton
-    //         {
-    //             id: resetScale
+        fontButton: mainFont.dapFont.medium14
+        horizontalAligmentText: Text.AlignHCenter
 
-    //             focus: false
-    //             enabled: settings.window_scale !== 1
-                
-    //             Layout.fillWidth: true
+        onClicked: {
+            guiApp.resetScaleFactor()
+        }
 
-    //             Layout.minimumHeight: 26
-    //             Layout.maximumHeight: 26
-
-    //             textButton: qsTr("Reset scale")
-
-    //             fontButton: mainFont.dapFont.medium14
-    //             horizontalAligmentText: Text.AlignHCenter
-
-    //             onClicked: {
-    //                 newScale = 1.0
-    //                 restartPopup.smartOpen(qsTr("Confirm reboot"), qsTr("You must restart the application to apply the new scale. Do you want to restart now?"))
-    //             }
-
-    //             DapCustomToolTip{
-    //                 contentText: qsTr("Reset scale")
-    //             }
-    //         }
-
-    //         DapButton
-    //         {
-    //             id: applyScale
-
-    //             focus: false
-
-    //             Layout.fillWidth: true
-
-    //             Layout.minimumHeight: 26
-    //             Layout.maximumHeight: 26
-
-    //             enabled: scaleSpinbox.realValue !== settings.window_scale
-
-    //             textButton: qsTr("Apply scale")
-
-    //             fontButton: mainFont.dapFont.medium14
-    //             horizontalAligmentText: Text.AlignHCenter
-
-    //             onClicked: {
-    //                 newScale = scaleSpinbox.realValue
-    //                 restartPopup.smartOpen(qsTr("Confirm reboot"), qsTr("You must restart the application to apply the new scale. Do you want to restart now?"))
-    //             }
-
-    //             DapCustomToolTip{
-    //                 contentText: qsTr("Apply scale")
-    //             }
-    //         }
-    //     }
-    // }
+        DapCustomToolTip{
+            contentText: qsTr("Reset scale")
+        }
+    }
 
     DapButton
     {
@@ -334,13 +275,13 @@ ColumnLayout
 
         Layout.fillWidth: true
 
-        Layout.minimumHeight: guiApp.scaleFactor * 26
-        Layout.maximumHeight: guiApp.scaleFactor * 26
+        Layout.minimumHeight: 26 * guiApp.scaleFactor
+        Layout.maximumHeight: 26 * guiApp.scaleFactor
 
-        Layout.leftMargin: guiApp.scaleFactor * 16
-        Layout.rightMargin: guiApp.scaleFactor * 16
-        Layout.topMargin: guiApp.scaleFactor * 8
-        Layout.bottomMargin: guiApp.scaleFactor * 20
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.topMargin: 10 * guiApp.scaleFactor
+        Layout.bottomMargin: 20 * guiApp.scaleFactor
 
         textButton: qsTr("Reset window size")
 
@@ -348,7 +289,8 @@ ColumnLayout
         horizontalAligmentText: Text.AlignHCenter
 
         onClicked: {
-            params.resetSize()
+            window.width = window.baseWidth * guiApp.scaleFactor
+            window.height = window.baseHeight * guiApp.scaleFactor
         }
 
         DapCustomToolTip{
@@ -360,14 +302,14 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: guiApp.scaleFactor * 30
+        height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
         visible: app.getNodeMode() === 0
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scaleFactor * 16
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
 
             font: mainFont.dapFont.medium12
@@ -401,7 +343,7 @@ ColumnLayout
         {
             id:columnMenuTab
             width: listMenuTab.width
-            height: guiApp.scaleFactor * 50
+            height: 50 * guiApp.scaleFactor
             onHeightChanged: listMenuTab.contentHeight = height
 
             Item {
@@ -414,8 +356,8 @@ ColumnLayout
                 {
                     anchors.fill: parent
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: guiApp.scaleFactor * 16
-                    anchors.rightMargin: guiApp.scaleFactor * 16
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
 
                     Text
                     {
@@ -433,10 +375,10 @@ ColumnLayout
                     {
                         id: switchTab
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        Layout.preferredHeight: guiApp.scaleFactor * 26
-                        Layout.preferredWidth: guiApp.scaleFactor * 46
+                        Layout.preferredHeight: 26 * guiApp.scaleFactor
+                        Layout.preferredWidth: 46 * guiApp.scaleFactor
 //                        Layout.rightMargin: 19
-                        indicatorSize: guiApp.scaleFactor * 30
+                        indicatorSize: 30 * guiApp.scaleFactor
 
                         backgroundColor: currTheme.mainBackground
                         borderColor: currTheme.reflectionLight

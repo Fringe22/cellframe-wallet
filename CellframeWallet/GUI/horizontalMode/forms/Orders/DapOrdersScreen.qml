@@ -42,7 +42,7 @@ Page {
     ColumnLayout
     {
         anchors.fill: parent
-        spacing: guiApp.scale(16)
+        spacing: 16 * guiApp.scaleFactor
         visible: !ordersModule.statusInit
         //visible: logicWallet.spiner === true
 
@@ -51,9 +51,9 @@ Page {
         DapLoadIndicator {
             Layout.alignment: Qt.AlignHCenter
 
-            indicatorSize: guiApp.scale(64)
+            indicatorSize: 64 * guiApp.scaleFactor
             countElements: 8
-            elementSize: guiApp.scale(10)
+            elementSize: 10 * guiApp.scaleFactor
 
             running: !ordersModule.statusInit
         }
@@ -74,13 +74,13 @@ Page {
     {
         id: layout
         anchors.fill: parent
-        spacing: guiApp.scale(24)
+        spacing: 24 * guiApp.scaleFactor
         visible: ordersModule.statusInit
 
         DapRectangleLitAndShaded
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             color: currTheme.secondaryBackground
             radius: currTheme.frameRadius
@@ -108,8 +108,8 @@ Page {
                 delegate:
                 Item{
                     property int textWidth: tabName.implicitWidth
-                    property int spacing: guiApp.scale(24)
-                    height: guiApp.scale(42)
+                    property int spacing: 24 * guiApp.scaleFactor
+                    height: 42 * guiApp.scaleFactor
                     width: textWidth + spacing*2
 
                     MouseArea
@@ -136,9 +136,9 @@ Page {
                 Rectangle
                 {
                     anchors.top: parent.bottom
-                    anchors.topMargin: guiApp.scale(-3)
+                    anchors.topMargin: -3 * guiApp.scaleFactor
                     width: tabsView.currentItem.width
-                    height: guiApp.scale(2)
+                    height: 2 * guiApp.scaleFactor
 
                     radius: 8
                     x: tabsView.currentItem.x
@@ -155,7 +155,7 @@ Page {
             Layout.fillHeight: true
             Layout.fillWidth: true
 
-            Layout.rightMargin: guiApp.scale(-24)
+            Layout.rightMargin: -24 * guiApp.scaleFactor
 
             model: modelOrders
         }

@@ -34,8 +34,8 @@ DapRectangleLitAndShaded
         {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: guiApp.scale(20)
-            Layout.rightMargin: guiApp.scale(20)
+            Layout.leftMargin: 20 * guiApp.scaleFactor
+            Layout.rightMargin: 20 * guiApp.scaleFactor
 
             text: qsTr(
 "Are you sure you want to change the node settings? After saving the settings, the node will be rebooted.")
@@ -51,10 +51,10 @@ DapRectangleLitAndShaded
         DapButton
         {
             Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: guiApp.scale(10)
-            Layout.bottomMargin: guiApp.scale(40)
-            implicitHeight: guiApp.scale(36)
-            implicitWidth: guiApp.scale(162)
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            Layout.bottomMargin: 40 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 162 * guiApp.scaleFactor
 
             textButton: qsTr("Save changes")
             horizontalAligmentText: Text.AlignHCenter

@@ -96,13 +96,13 @@ Item
     RowLayout
     {
         anchors.fill: parent
-        spacing: guiApp.scale(20)
+        spacing: 20 * guiApp.scaleFactor
 
         ColumnLayout
         {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: guiApp.scale(20)
+            spacing: 20 * guiApp.scaleFactor
 
             DapRectangleLitAndShaded
             {
@@ -126,14 +126,14 @@ Item
             {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
-                spacing: guiApp.scale(20)
+                spacing: 20 * guiApp.scaleFactor
 
                 DapButton
                 {
                     enabled: !modulesController.isNodeWorking ? false : dexModule.balance ? true : false
                     id: createOrderButton
                     Layout.fillWidth: visible
-                    implicitHeight: guiApp.scale(36)
+                    implicitHeight: 36 * guiApp.scaleFactor
                     textButton: qsTr("Create order")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -152,8 +152,8 @@ Item
                 DapButton
                 {
                     Layout.fillWidth: createOrderButton.visible
-                    Layout.preferredWidth: createOrderButton.visible ? guiApp.scale(-1) : guiApp.scale(331)
-                    implicitHeight: guiApp.scale(36)
+                    Layout.preferredWidth: createOrderButton.visible ? -1 * guiApp.scaleFactor : 331 * guiApp.scaleFactor
+                    implicitHeight: 36 * guiApp.scaleFactor
                     textButton: !dexModule.isRegularTypePanel ? qsTr("Orders") : qsTr("My orders")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -179,7 +179,7 @@ Item
         DapRectangleLitAndShaded
         {
             id: rightFrame
-            Layout.minimumWidth: guiApp.scale(350)
+            Layout.minimumWidth: 350 * guiApp.scaleFactor
             Layout.fillHeight: true
 
             color: currTheme.secondaryBackground

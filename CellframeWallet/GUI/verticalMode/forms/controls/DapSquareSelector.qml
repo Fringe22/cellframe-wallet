@@ -7,8 +7,8 @@ Rectangle
 {
     id: selectorItem
 
-    property int itemHorisontalBorder: guiApp.scale(10)
-    property int itemVerticalBorder: guiApp.scale(-2)
+    property int itemHorisontalBorder: 10 * guiApp.scaleFactor
+    property int itemVerticalBorder: -2 * guiApp.scaleFactor
     property int viewerBorder: 0
     property int currentIndex: viewerItem.currentIndex
     property alias selectorModel: viewerItem.model
@@ -28,7 +28,7 @@ Rectangle
         x: 0
         y: 0
         z: 2
-        height: guiApp.scale(1)
+        height: 1 * guiApp.scaleFactor
         width: parent.width
         color: currTheme.secondaryBackground
     }
@@ -38,7 +38,7 @@ Rectangle
         x: 0
         y: parent.height-1
         z: 2
-        height: guiApp.scale(1)
+        height: 1 * guiApp.scaleFactor
         width: parent.width
         color: currTheme.secondaryBackground
     }

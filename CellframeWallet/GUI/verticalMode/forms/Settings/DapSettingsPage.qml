@@ -36,24 +36,24 @@ Page
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.topMargin: guiApp.scale(20)
+        anchors.topMargin: 20 * guiApp.scaleFactor
 
-        spacing: guiApp.scale(30)
+        spacing: 30 * guiApp.scaleFactor
 
         ListView {
 
             clip: true
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
             orientation: ListView.Horizontal
             Layout.fillWidth: true
-            height: guiApp.scale(31)
+            height: 31 * guiApp.scaleFactor
             interactive: true
 
             model: blockTabs
             currentIndex: logicMainApp.currentNetwork
 
-            spacing: guiApp.scale(48)
+            spacing: 48 * guiApp.scaleFactor
 
             delegate:
             ColumnLayout
@@ -61,8 +61,8 @@ Page
                 spacing: 0
 
                 Label {
-                    Layout.minimumHeight: guiApp.scale(15)
-                    Layout.maximumHeight: guiApp.scale(15)
+                    Layout.minimumHeight: 15 * guiApp.scaleFactor
+                    Layout.maximumHeight: 15 * guiApp.scaleFactor
                     elide: Text.ElideMiddle
                     text: name
                     font: mainFont.dapFont.medium13
@@ -72,9 +72,9 @@ Page
                     Rectangle{
 
                         x: parent.width + 4
-                        height: guiApp.scale(16)
-                        width: value.implicitWidth > guiApp.scale(8) ? value.implicitWidth + guiApp.scale(12)  : guiApp.scale(16)
-                        radius: guiApp.scale(16)
+                        height: 16 * guiApp.scaleFactor
+                        width: value.implicitWidth > 8 * guiApp.scaleFactor ? value.implicitWidth + 12 * guiApp.scaleFactor  : 16 * guiApp.scaleFactor
+                        radius: 16 * guiApp.scaleFactor
                         visible: logicMainApp.requestsMessageCounter > 0 && name === "Requests"
 
                         color: currTheme.lime
@@ -93,11 +93,11 @@ Page
 
                 Rectangle
                 {
-                    Layout.topMargin: guiApp.scale(11)
+                    Layout.topMargin: 11 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignCenter
-                    Layout.minimumHeight: guiApp.scale(3)
-                    Layout.maximumHeight: guiApp.scale(3)
-                    width: guiApp.scale(20)
+                    Layout.minimumHeight: 3 * guiApp.scaleFactor
+                    Layout.maximumHeight: 3 * guiApp.scaleFactor
+                    width: 20 * guiApp.scaleFactor
                     radius: 2
                     color: name === currentBlock ? currTheme.lime : currTheme.white
                 }

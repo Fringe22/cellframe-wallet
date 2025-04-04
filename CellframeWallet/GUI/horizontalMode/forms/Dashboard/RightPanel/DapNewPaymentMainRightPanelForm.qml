@@ -60,7 +60,7 @@ DapRectangleLitAndShaded
         id: walletMessagePopup
         dapButtonCancel.visible: true
         fee2Layout.visible: false
-        height: guiApp.scale(258)
+        height: 258 * guiApp.scaleFactor
     }
 
     contentData:
@@ -72,18 +72,18 @@ DapRectangleLitAndShaded
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: guiApp.scale(20)
-                width: guiApp.scale(20)
-                heightImage: guiApp.scale(20)
-                widthImage: guiApp.scale(20)
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -96,7 +96,7 @@ DapRectangleLitAndShaded
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(10)
+                anchors.leftMargin: 10 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -109,7 +109,7 @@ DapRectangleLitAndShaded
             id: frameSenderWallet
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
             Text
             {
                 id: textFrameSenderWallet
@@ -119,7 +119,7 @@ DapRectangleLitAndShaded
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
@@ -128,14 +128,14 @@ DapRectangleLitAndShaded
             id: frameSenderWalletAddress
 
             Layout.fillWidth: true
-            spacing: guiApp.scale(10)
-            Layout.margins: guiApp.scale(10)
-            Layout.leftMargin: guiApp.scale(16)
+            spacing: 10 * guiApp.scaleFactor
+            Layout.margins: 10 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
 
             Rectangle
             {
                 id: frameSignatureType
-                height: guiApp.scale(42)
+                height: 42 * guiApp.scaleFactor
                 color: "transparent"
                 Layout.fillWidth: true
 
@@ -145,8 +145,8 @@ DapRectangleLitAndShaded
 
                     anchors.centerIn: parent
                     anchors.fill: parent
-                    anchors.leftMargin: guiApp.scale(5)
-                    anchors.rightMargin: guiApp.scale(5)
+                    anchors.leftMargin: 5 * guiApp.scaleFactor
+                    anchors.rightMargin: 5 * guiApp.scaleFactor
                     backgroundColorShow: currTheme.secondaryBackground
                     mainTextRole: "networkName"
                     font: mainFont.dapFont.regular16
@@ -169,8 +169,8 @@ DapRectangleLitAndShaded
                 id: chainGroup
 
                 Layout.fillWidth: true
-                Layout.minimumHeight: guiApp.scale(40)
-                Layout.maximumHeight: guiApp.scale(40)
+                Layout.minimumHeight: 40 * guiApp.scaleFactor
+                Layout.maximumHeight: 40 * guiApp.scaleFactor
                 visible: false
 
                 Text
@@ -184,8 +184,8 @@ DapRectangleLitAndShaded
 
                 Rectangle
                 {
-                    width: guiApp.scale(200)
-                    height: guiApp.scale(40)
+                    width: 200 * guiApp.scaleFactor
+                    height: 40 * guiApp.scaleFactor
                     color: "transparent"
 
                     DapCustomComboBox
@@ -207,7 +207,7 @@ DapRectangleLitAndShaded
             id: frameAmountPayment
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             RowLayout{
                 anchors.fill: parent
@@ -216,7 +216,7 @@ DapRectangleLitAndShaded
                 Text
                 {
                     Layout.alignment:  Qt.AlignLeft | Qt.AlignVCenter
-                    Layout.leftMargin: guiApp.scale(16)
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
 
                     color: currTheme.white
                     text: qsTr("Amount")
@@ -226,7 +226,7 @@ DapRectangleLitAndShaded
 
                 RowLayout{
                     Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
-                    Layout.maximumWidth: guiApp.scale(150)
+                    Layout.maximumWidth: 150 * guiApp.scaleFactor
                     spacing: 0
 
                     Text
@@ -245,7 +245,7 @@ DapRectangleLitAndShaded
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
-                        Layout.rightMargin: guiApp.scale(16)
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
                         textFont: mainFont.dapFont.medium12
                         textColor: currTheme.white
 
@@ -265,13 +265,13 @@ DapRectangleLitAndShaded
 
             id: frameInputAmountPayment
             Layout.fillWidth: true
-            Layout.margins: guiApp.scale(10)
+            Layout.margins: 10 * guiApp.scaleFactor
 
-            Layout.topMargin: guiApp.scale(20)
-            Layout.leftMargin: guiApp.scale(36)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.leftMargin: 36 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
-            spacing: guiApp.scale(10)
+            spacing: 10 * guiApp.scaleFactor
 
             RowLayout
             {
@@ -286,15 +286,15 @@ DapRectangleLitAndShaded
 
                     id: textInputAmountPayment
                     Layout.fillWidth: true
-                    width: guiApp.scale(171)
-                    Layout.minimumHeight: guiApp.scale(40)
-                    Layout.maximumHeight: guiApp.scale(40)
+                    width: 171 * guiApp.scaleFactor
+                    Layout.minimumHeight: 40 * guiApp.scaleFactor
+                    Layout.maximumHeight: 40 * guiApp.scaleFactor
                     placeholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
-                    borderWidth: guiApp.scale(1)
-                    borderRadius: guiApp.scale(4)
+                    borderWidth: 1 * guiApp.scaleFactor
+                    borderRadius: 4 * guiApp.scaleFactor
                     selectByMouse: true
 
                     onTextChanged: {
@@ -314,9 +314,9 @@ DapRectangleLitAndShaded
                 {
                     id: frameSenderWalletToken
                     color: "transparent"
-                    height: guiApp.scale(42)
-                    width: guiApp.scale(125)
-                    Layout.leftMargin: guiApp.scale(5)
+                    height: 42 * guiApp.scaleFactor
+                    width: 125 * guiApp.scaleFactor
+                    Layout.leftMargin: 5 * guiApp.scaleFactor
                     Layout.rightMargin: 0
                     DapCustomComboBox
                     {
@@ -341,13 +341,13 @@ DapRectangleLitAndShaded
             RowLayout
             {
                 Layout.fillWidth: true
-                Layout.rightMargin: guiApp.scale(20)
+                Layout.rightMargin: 20 * guiApp.scaleFactor
 
                 DapButton
                 {
                     id: button25
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("25%")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -385,7 +385,7 @@ DapRectangleLitAndShaded
                 {
                     id: button50
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("50%")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -422,7 +422,7 @@ DapRectangleLitAndShaded
                 {
                     id: button75
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("75%")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -459,7 +459,7 @@ DapRectangleLitAndShaded
                 {
                     id: button100
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("100%")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -497,7 +497,7 @@ DapRectangleLitAndShaded
             Text{
                 id: warnMtoken
                 Layout.fillWidth: true
-                height: guiApp.scale(32)
+                height: 32 * guiApp.scaleFactor
                 visible: comboboxToken.currentText[0] === "m"
                 text: qsTr("Warning! To unstake you need to have the exact amount of m-tokens in the wallet you staked")
                 font: mainFont.dapFont.regular12
@@ -512,10 +512,10 @@ DapRectangleLitAndShaded
         Rectangle
         {
             id: frameRecipientWallet
-            Layout.topMargin: guiApp.scale(10)
+            Layout.topMargin: 10 * guiApp.scaleFactor
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
             Text
             {
                 id: textRecipientWallet
@@ -525,7 +525,7 @@ DapRectangleLitAndShaded
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
@@ -533,9 +533,9 @@ DapRectangleLitAndShaded
         {
             id: frameRecipientWalletAddress
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(28)
-            Layout.rightMargin: guiApp.scale(28)
-            height: guiApp.scale(53)
+            Layout.leftMargin: 28 * guiApp.scaleFactor
+            Layout.rightMargin: 28 * guiApp.scaleFactor
+            height: 53 * guiApp.scaleFactor
             color: "transparent"
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
 
@@ -544,7 +544,7 @@ DapRectangleLitAndShaded
                 id: textInputRecipientWalletAddress
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.fill: parent
-                anchors.topMargin: guiApp.scale(20)
+                anchors.topMargin: 20 * guiApp.scaleFactor
 
                 placeholderText: "nTSTphWddAcMUpSNXEOTztqLUifmLuhbZMycDbGNVZCdQEelLewojIrlyQtRvwZtIFYuLEKOMoulwTEyotCdUjdZnzBEqkLnaGpQxp"
                 regExpValidator: /[0-9A-Za-z]+/
@@ -552,8 +552,8 @@ DapRectangleLitAndShaded
                 horizontalAlignment: Text.AlignLeft
 
                 bottomLineVisible: true
-                bottomLineSpacing: guiApp.scale(6)
-                bottomLineLeftRightMargins: guiApp.scale(7)
+                bottomLineSpacing: 6 * guiApp.scaleFactor
+                bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
 
                 selectByMouse: true
                 DapContextMenu{}
@@ -567,9 +567,9 @@ DapRectangleLitAndShaded
             id: feeController
 
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(20)
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
             editable: false
 
             onValueChange: {
@@ -659,10 +659,10 @@ DapRectangleLitAndShaded
             id: textNotEnoughTokensWarning
 
             Layout.fillWidth: true
-            Layout.maximumWidth: guiApp.scale(281)
+            Layout.maximumWidth: 281 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
-            Layout.topMargin: guiApp.scale(12)
-            Layout.bottomMargin: guiApp.scale(12)
+            Layout.topMargin: 12 * guiApp.scaleFactor
+            Layout.bottomMargin: 12 * guiApp.scaleFactor
 
             color: currTheme.neon
             text: qsTr("Not enough available tokens. Enter a lower value.")
@@ -680,11 +680,11 @@ DapRectangleLitAndShaded
         DapLoadIndicator {
             id: loadIndicator
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: guiApp.scale(12)
+            Layout.bottomMargin: 12 * guiApp.scaleFactor
 
-            indicatorSize: guiApp.scale(32)
-            countElements: guiApp.scale(6)
-            elementSize: guiApp.scale(5)
+            indicatorSize: 32 * guiApp.scaleFactor
+            countElements: 6 * guiApp.scaleFactor
+            elementSize: 5 * guiApp.scaleFactor
             visible: running
 
             running: true
@@ -695,12 +695,12 @@ DapRectangleLitAndShaded
         {
             id: buttonSend
 
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(36)
-            Layout.rightMargin: guiApp.scale(36)
+            Layout.leftMargin: 36 * guiApp.scaleFactor
+            Layout.rightMargin: 36 * guiApp.scaleFactor
 
-            Layout.bottomMargin: guiApp.scale(40)
+            Layout.bottomMargin: 40 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -710,8 +710,8 @@ DapRectangleLitAndShaded
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(6)
-                anchors.rightMargin: guiApp.scale(6)
+                anchors.leftMargin: 6 * guiApp.scaleFactor
+                anchors.rightMargin: 6 * guiApp.scaleFactor
 
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

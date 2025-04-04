@@ -8,8 +8,8 @@ import QtQml
 Item
 {
     id: root
-    width: guiApp.scale(16)
-    height: guiApp.scale(17)
+    width: 16 * guiApp.scaleFactor
+    height: 17 * guiApp.scaleFactor
 
     signal copyClicked()
 
@@ -33,7 +33,7 @@ Item
             dapMainWindow.infoItem.showInfo(
                         0,0,
                         dapMainWindow.width*0.5,
-                        guiApp.scale(8),
+                        8 * guiApp.scaleFactor,
                         qsTr("Address copied"),
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             copyClicked()

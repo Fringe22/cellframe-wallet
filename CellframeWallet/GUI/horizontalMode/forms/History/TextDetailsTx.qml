@@ -26,8 +26,8 @@ RowLayout {
         Layout.fillHeight: true
         font: mainFont.dapFont.regular12
         color: currTheme.white
-        Layout.maximumWidth: guiApp.scale(138)
-        Layout.minimumWidth: guiApp.scale(138)
+        Layout.maximumWidth: 138 * guiApp.scaleFactor
+        Layout.minimumWidth: 138 * guiApp.scaleFactor
     }
 
 
@@ -36,8 +36,8 @@ RowLayout {
 
         Layout.alignment: Qt.AlignRight
         Layout.fillHeight: true
-        Layout.maximumWidth: copyButton.visible ? guiApp.scale(158) : guiApp.scale(180)
-        Layout.minimumWidth: copyButton.visible ? guiApp.scale(158) : guiApp.scale(180)
+        Layout.maximumWidth: copyButton.visible ? 158 * guiApp.scaleFactor : 180 * guiApp.scaleFactor
+        Layout.minimumWidth: copyButton.visible ? 158 * guiApp.scaleFactor : 180 * guiApp.scaleFactor
         id: content
 
         font: mainFont.dapFont.regular13
@@ -56,15 +56,15 @@ RowLayout {
         ToolTip{
             id: toolTip
             visible: area.containsMouse && content.width < content.implicitWidth
-            width: text.implicitWidth + guiApp.scale(16)
-            x: -toolTip.width/2 + guiApp.scale(8)
-            y: -(height + guiApp.scale(10))
+            width: text.implicitWidth + 16 * guiApp.scaleFactor
+            x: -toolTip.width/2 + 8 * guiApp.scaleFactor
+            y: -(height + 10 * guiApp.scaleFactor)
 
 
             contentItem:
             Item{
                 anchors.fill: parent
-                anchors.margins: guiApp.scale(8)
+                anchors.margins: 8 * guiApp.scaleFactor
                 Text
                 {
                     id: text
@@ -114,7 +114,7 @@ RowLayout {
 
     DapCopyButton{
         id: copyButton
-        Layout.leftMargin: guiApp.scale(6)
+        Layout.leftMargin: 6 * guiApp.scaleFactor
         visible: false
         popupText: qsTr("Address copied")
         onCopyClicked:

@@ -11,7 +11,7 @@ Rectangle {
 
     property int cur_index: 0
     property int visible_count: 4
-    readonly property int item_width: guiApp.scale(295)
+    readonly property int item_width: 295 * guiApp.scaleFactor
 
     LogicNetworks{id: logicNet}
     Timer{id: timer}
@@ -31,7 +31,7 @@ Rectangle {
         {
             id: left_button
             Layout.alignment: Qt.AlignLeft
-            Layout.leftMargin: guiApp.scale(7)
+            Layout.leftMargin: 7 * guiApp.scaleFactor
             visible: networkList.count > visible_count && networkList.currentIndex !== 0 ? true : false
 
             mirror: true
@@ -69,13 +69,13 @@ Rectangle {
             property bool isRight:true
             id: networkList
             model: networkModel
-            highlightMoveDuration : guiApp.scale(200)
+            highlightMoveDuration : 200 * guiApp.scaleFactor
 
             orientation: ListView.Horizontal
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: guiApp.scale(10)
-            Layout.rightMargin: guiApp.scale(10)
+            Layout.leftMargin: 10 * guiApp.scaleFactor
+            Layout.rightMargin: 10 * guiApp.scaleFactor
 
             delegate: DapNetworkDelegate{}
             interactive: false
@@ -91,7 +91,7 @@ Rectangle {
         {
             id: right_button
             Layout.alignment: Qt.AlignRight
-            Layout.rightMargin: guiApp.scale(7)
+            Layout.rightMargin: 7 * guiApp.scaleFactor
 
             visible: networkList.count > visible_count && networkList.currentIndex !== networkList.count -1 ? true : false
 

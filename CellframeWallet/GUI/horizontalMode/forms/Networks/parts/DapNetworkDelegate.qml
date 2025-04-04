@@ -13,12 +13,12 @@ Component
         width: networkModel.count >= visible_count ?
                    networkList.width / visible_count :
                    networkList.width / networkModel.count
-        height: guiApp.scale(40)
+        height: 40 * guiApp.scaleFactor
 
         Rectangle
         {
             anchors.centerIn: parent
-            width: guiApp.scale(295)
+            width: 295 * guiApp.scaleFactor
             height: parent.height
             color: area.containsMouse? currTheme.rowHover : "transparent"
 
@@ -42,7 +42,7 @@ Component
         {
             id: info
             width: item_width
-            height: app.getNodeMode() === 0 ? guiApp.scale(190) : guiApp.scale(190) - guiApp.scale(32) //32 - height buttons and spacing
+            height: app.getNodeMode() === 0 ? 190 * guiApp.scaleFactor : 190 * guiApp.scaleFactor - 32 * guiApp.scaleFactor //32 - height buttons and spacing
             x: 0
             y: 0
             scale: mainWindow.scale
@@ -60,7 +60,7 @@ Component
 
         MouseArea {
             anchors.centerIn: parent
-            width: guiApp.scale(295)
+            width: 295 * guiApp.scaleFactor
             height: parent.height
 
             onClicked: {

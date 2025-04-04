@@ -12,7 +12,7 @@ Item
 
     signal buttonClicked()
 
-    height: guiApp.scale(20)
+    height: 20 * guiApp.scaleFactor
 
     Text{
         id: textElement
@@ -27,9 +27,9 @@ Item
 
     DapImageRender{
         anchors.left: textElement.right
-        anchors.leftMargin: guiApp.scale(8)
+        anchors.leftMargin: 8 * guiApp.scaleFactor
         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_chevronDown.svg"
-        sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
         rotation: isShow ? 180: 0
 

@@ -91,6 +91,7 @@ void DapGuiApplication::initEngine()
                      }, Qt::QueuedConnection);
 
     qmlEngine()->load(m_url);
+    m_isFirstStart = false;
 }
 
 QString DapGuiApplication::getUrl()
@@ -159,25 +160,23 @@ void DapGuiApplication::calculateScaleFactor()
     // emit scaleFactorChanged();
     // return;
 
-    int MIN_WIDTH = m_minWidth;
-    int MIN_HEIGHT = m_minHeight;
-
-    int maxWidth = 0;
-    int maxHeight = 0;
-    qreal dpi = 0;
 
     QScreen *screen = this->primaryScreen();
     if (!screen) {
         qWarning() << "No primary screen found!";
-        m_scaleFactor = 1.0f;
+        m_scaleFactor = m_scaleFactorBase = 1.0f;
+        emit scaleFactorBaseChanged();
         emit scaleFactorChanged();
         return;
     }
 
-    QRect screenGeometry = screen->availableGeometry();
-    maxWidth = screenGeometry.width();
-    maxHeight = screenGeometry.height();
-    dpi = screen->logicalDotsPerInch();
+    const int& MIN_WIDTH = m_minWidth;
+    const int& MIN_HEIGHT = m_minHeight;
+
+    const QRect screenGeometry = screen->availableGeometry();
+    const int maxWidth = screenGeometry.width();
+    const int maxHeight = screenGeometry.height();
+    const qreal dpi = screen->logicalDotsPerInch();
 
     qDebug() << "DPI:" << dpi;
 
@@ -187,7 +186,7 @@ void DapGuiApplication::calculateScaleFactor()
     if (dpi < 160)
     {
         scaleFactor = 1.0f;
-        qDebug() << "DPI is less than 160, scaleFactor set to:" << scaleFactor;
+        qDebug() << "DPI < 160 -> scaleFactor set to:" << scaleFactor;
     }
     else
     {
@@ -207,10 +206,6 @@ void DapGuiApplication::calculateScaleFactor()
         qDebug() << "Adjusted scaleFactor due to screen size constraints:" << scaleFactor;
     }
 
-    const float maxScaleFactor = 2.0f;
-    scaleFactor = std::min(scaleFactor, maxScaleFactor);
-    qDebug() << "Final scaleFactor after applying maxScaleFactor:" << scaleFactor;
-
     int windowWidth = static_cast<int>(MIN_WIDTH * scaleFactor);
     int windowHeight = static_cast<int>(MIN_HEIGHT * scaleFactor);
     qDebug() << "Calculated window dimensions - width:" << windowWidth << "height:" << windowHeight;
@@ -221,14 +216,28 @@ void DapGuiApplication::calculateScaleFactor()
         qDebug() << "Adjusted scaleFactor based on final window dimensions:" << scaleFactor;
     }
 
+    scaleFactor = std::clamp(scaleFactor, m_scaleFactorMin, m_scaleFactorMax);
+
     ConfigDataManger().getSettings()->setValue("window_scale", scaleFactor);
     qDebug() << "Final window_scale:" << scaleFactor;
     m_scaleFactor = scaleFactor;
 
     emit scaleFactorChanged();
+
+    if(m_isFirstStart)
+    {
+        m_scaleFactorBase = scaleFactor;
+        emit scaleFactorBaseChanged();
+    }
 }
 
 double DapGuiApplication::scale(double value)
 {
     return value * m_scaleFactor;
+}
+
+void DapGuiApplication::resetScaleFactor()
+{
+    m_scaleFactor = m_scaleFactorBase;
+    emit scaleFactorChanged();
 }

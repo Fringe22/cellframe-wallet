@@ -13,7 +13,7 @@ DapBottomScreen{
     property bool isOpen: false
     property bool isExpired: false
 
-    heightForm:  isExpired? guiApp.scale(439) : guiApp.scale(397)
+    heightForm:  isExpired? 439 * guiApp.scaleFactor : 397 * guiApp.scaleFactor
     header.text: qsTr("Activate ") + "'" + nameWallet + "'" + qsTr(" wallet")
     header.elide: Text.ElideMiddle
 
@@ -22,18 +22,18 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: guiApp.scale(16)
+        anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 0
 
         Text{
-            Layout.topMargin: guiApp.scale(10)
+            Layout.topMargin: 10 * guiApp.scaleFactor
             id: textExpired
             visible: isExpired
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignCenter
-            Layout.leftMargin: guiApp.scale(48)
-            Layout.rightMargin: guiApp.scale(48)
+            Layout.leftMargin: 48 * guiApp.scaleFactor
+            Layout.rightMargin: 48 * guiApp.scaleFactor
 
             color: currTheme.white
             text: qsTr("Secure session time expired. Please enter your password to continue")
@@ -45,10 +45,10 @@ DapBottomScreen{
 
         Rectangle
         {
-            Layout.topMargin: guiApp.scale(30)
+            Layout.topMargin: 30 * guiApp.scaleFactor
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: guiApp.scale(15)
+            height: 15 * guiApp.scaleFactor
             Text
             {
                 color: currTheme.gray
@@ -63,9 +63,9 @@ DapBottomScreen{
         Rectangle
         {
             id: framePass
-            Layout.topMargin: guiApp.scale(6)
+            Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.fillWidth: true
-            height: guiApp.scale(40)
+            height: 40 * guiApp.scaleFactor
             color: currTheme.secondaryBackground
 
             DapWalletTextField
@@ -80,13 +80,13 @@ DapBottomScreen{
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
-                anchors.rightMargin: guiApp.scale(16) + indicator.width + guiApp.scale(5)
+                anchors.rightMargin: 16 * guiApp.scaleFactor + indicator.width + 5 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: guiApp.scale(1)
+                anchors.margins: 1 * guiApp.scaleFactor
 
                 regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
 
-                indicator.anchors.rightMargin: -(guiApp.scale(16) + indicator.width/2 + guiApp.scale(2))
+                indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
 
                 indicatorVisible: true
                 indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
@@ -118,7 +118,7 @@ DapBottomScreen{
             id: textError
             visible: false
             Layout.alignment: Qt.AlignLeft
-            Layout.topMargin: guiApp.scale(4)
+            Layout.topMargin: 4 * guiApp.scaleFactor
 
             color: currTheme.red
             text: qsTr("Invalid password")
@@ -131,8 +131,8 @@ DapBottomScreen{
         {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(20)
-            height: guiApp.scale(15)
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            height: 15 * guiApp.scaleFactor
             Text
             {
                 color: currTheme.gray
@@ -149,13 +149,13 @@ DapBottomScreen{
             id: layoutPeriod
 
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(15)
+            Layout.topMargin: 15 * guiApp.scaleFactor
 
             DapButton
             {
                 id: button10Min
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(26)
+                implicitHeight: 26 * guiApp.scaleFactor
                 textButton: qsTr("10m")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -176,7 +176,7 @@ DapBottomScreen{
             {
                 id: button30Min
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(26)
+                implicitHeight: 26 * guiApp.scaleFactor
                 textButton: qsTr("30m")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -197,7 +197,7 @@ DapBottomScreen{
             {
                 id: button1Hour
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(26)
+                implicitHeight: 26 * guiApp.scaleFactor
                 textButton: qsTr("1h")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -217,7 +217,7 @@ DapBottomScreen{
             {
                 id: button2Hour
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(26)
+                implicitHeight: 26 * guiApp.scaleFactor
                 textButton: qsTr("2h")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -236,13 +236,13 @@ DapBottomScreen{
 
         RowLayout{
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(20)
-            height: guiApp.scale(32)
-            spacing: guiApp.scale(6)
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
+            spacing: 6 * guiApp.scaleFactor
             DapImageRender{
                 Layout.alignment: Qt.AlignTop | Qt.AlignLeft
                 source: "qrc:/verticalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
-                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+                sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             }
 
             Text{
@@ -261,10 +261,10 @@ DapBottomScreen{
         {
             id: buttonUnlock
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(118)
-            Layout.rightMargin: guiApp.scale(118)
-            Layout.bottomMargin: guiApp.scale(48)
-            implicitHeight: guiApp.scale(36)
+            Layout.leftMargin: 118 * guiApp.scaleFactor
+            Layout.rightMargin: 118 * guiApp.scaleFactor
+            Layout.bottomMargin: 48 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
             textButton: qsTr("Activate")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -307,7 +307,7 @@ DapBottomScreen{
                 activatingSignal(nameWallet, true)
 
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(171),0,
+                            171 * guiApp.scaleFactor,0,
                             qsTr("Wallet activated"),
                             "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_walletUnlocked.svg")
 
@@ -317,7 +317,7 @@ DapBottomScreen{
             {
                 textError.visible = true
 
-                framePass.border.width = guiApp.scale(1)
+                framePass.border.width = 1 * guiApp.scaleFactor
                 framePass.border.color = currTheme.red
                 framePass.radius = 4
 

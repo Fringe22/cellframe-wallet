@@ -55,10 +55,10 @@ Page
             id: historyTopPanel
             Layout.alignment:  Qt.AlignTop
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(20)
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
-            height: guiApp.scale(32)
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
 
             onSelected:
             {
@@ -71,20 +71,20 @@ Page
             id: periodComboBox
             Layout.alignment:  Qt.AlignTop
             z: 10
-            Layout.topMargin: guiApp.scale(4)
-            Layout.bottomMargin: guiApp.scale(4)
+            Layout.topMargin: 4 * guiApp.scaleFactor
+            Layout.bottomMargin: 4 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
-            Layout.minimumHeight: guiApp.scale(40)
-            Layout.maximumHeight: guiApp.scale(40)
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
 
             font: mainFont.dapFont.regular14
 
             backgroundColor: popupVisible? currTheme.secondaryBackground : "transparent"
             indicatorSource: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
 
-            rightMarginIndicator: guiApp.scale(4)
+            rightMarginIndicator: 4 * guiApp.scaleFactor
             model: periodModel
 
 
@@ -126,20 +126,20 @@ Page
 
             // sourceSize: Qt.size(86, 86)
 
-            Layout.preferredHeight: guiApp.scale(86)
-            Layout.preferredWidth: guiApp.scale(86)
+            Layout.preferredHeight: 86 * guiApp.scaleFactor
+            Layout.preferredWidth: 86 * guiApp.scaleFactor
 
             mipmap: true
 
             playing: visible
 
-            Layout.topMargin: guiApp.scale(180)
+            Layout.topMargin: 180 * guiApp.scaleFactor
             Layout.alignment:  Qt.AlignHCenter
 
             Text{
                 anchors.top: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.topMargin: guiApp.scale(42)
+                anchors.topMargin: 42 * guiApp.scaleFactor
 
                 text: qsTr("History loading...")
                 color: currTheme.gray
@@ -158,15 +158,15 @@ Page
 
         Item{
             property date payDate: new Date(Date.parse(section))
-            height: guiApp.scale(60)
+            height: 60 * guiApp.scaleFactor
             width: listViewHistory.width
             x: 0
             Item{
                 anchors.fill: parent
-                anchors.rightMargin: guiApp.scale(16)
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.topMargin: guiApp.scale(20)
-                anchors.bottomMargin: guiApp.scale(10)
+                anchors.rightMargin: 16 * guiApp.scaleFactor
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.topMargin: 20 * guiApp.scaleFactor
+                anchors.bottomMargin: 10 * guiApp.scaleFactor
 
                 //background
                 Rectangle
@@ -204,8 +204,8 @@ Page
                 Text
                 {
                     anchors.fill: parent
-                    anchors.topMargin: guiApp.scale(1)
-                    anchors.leftMargin: guiApp.scale(14)
+                    anchors.topMargin: 1 * guiApp.scaleFactor
+                    anchors.leftMargin: 14 * guiApp.scaleFactor
                     verticalAlignment: Qt.AlignVCenter
                     horizontalAlignment: Qt.AlignLeft
                     color: currTheme.white
@@ -227,23 +227,23 @@ Page
 
             width: listViewHistory.width
             x: 0
-            height: guiApp.scale(lastItem ? 150 : 50)
+            height: guiApp.scaleFactor * (lastItem ? 150 : 50)
 
             Rectangle
             {
                 anchors.fill: parent
-                anchors.rightMargin: guiApp.scale(16)
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.bottomMargin: guiApp.scale(lastItem ? 100 : 0)
+                anchors.rightMargin: 16 * guiApp.scaleFactor
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.bottomMargin: guiApp.scaleFactor * (lastItem ? 100 : 0)
 
                 color: logicExplorer.selectTxIndex === index? currTheme.grayDark : "transparent"
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.rightMargin: guiApp.scale(16)
-                    anchors.leftMargin: guiApp.scale(16)
-                    spacing: guiApp.scale(12)
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    spacing: 12 * guiApp.scaleFactor
 
                     ColumnLayout
                     {
@@ -279,26 +279,26 @@ Page
                         {
                             property string sign: direction === "to"? "- " : "+ "
                             Layout.fillWidth: true
-                            height: guiApp.scale(20)
+                            height: 20 * guiApp.scaleFactor
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
                             fullText: sign + value + " " + token
                             textFont: mainFont.dapFont.regular14
 
-                            width: guiApp.scale(160)
+                            width: 160 * guiApp.scaleFactor
                         }
                         DapBigText
                         {
                             visible: fee !== ""
                             Layout.fillWidth: true
-                            height: guiApp.scale(15)
+                            height: 15 * guiApp.scaleFactor
                             textColor: currTheme.gray
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
                             fullText: qsTr("fee: ") + fee + " " + token
                             textFont: mainFont.dapFont.regular12
 
-                            width: guiApp.scale(160)
+                            width: 160 * guiApp.scaleFactor
                         }
                     }
                 }

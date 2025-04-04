@@ -107,18 +107,18 @@ DapPage {
             if(numberMessage === 1)
             {
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(120),0,
+                            120 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(160),0,
+                            160 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Not a success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }
@@ -129,18 +129,18 @@ DapPage {
             if(numberMessage === 1)
             {
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(120),0,
+                            120 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(160),0,
+                            160 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Not a success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }

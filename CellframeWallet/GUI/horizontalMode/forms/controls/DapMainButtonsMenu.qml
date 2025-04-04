@@ -15,22 +15,22 @@ Drawer {
         color: currTheme.backgroundElements
         radius: 30
         Rectangle {
-            width: guiApp.scale(30)
-            height: guiApp.scale(30)
+            width: 30 * guiApp.scaleFactor
+            height: 30 * guiApp.scaleFactor
             anchors.top: parent.top
             anchors.left: parent.left
             color: currTheme.backgroundElements
         }
         Rectangle {
-            width: guiApp.scale(30)
-            height: guiApp.scale(30)
+            width: 30 * guiApp.scaleFactor
+            height: 30 * guiApp.scaleFactor
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             color: currTheme.backgroundElements
         }
         Rectangle {
-            width: guiApp.scale(30)
-            height: guiApp.scale(30)
+            width: 30 * guiApp.scaleFactor
+            height: 30 * guiApp.scaleFactor
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             color: currTheme.backgroundElements
@@ -43,12 +43,12 @@ Drawer {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: guiApp.scale(10)
+            spacing: 10 * guiApp.scaleFactor
 
             ItemDelegate {
-                Layout.preferredWidth: guiApp.scale(25)
-                Layout.preferredHeight: guiApp.scale(25)
-                Layout.margins: guiApp.scale(10)
+                Layout.preferredWidth: 25 * guiApp.scaleFactor
+                Layout.preferredHeight: 25 * guiApp.scaleFactor
+                Layout.margins: 10 * guiApp.scaleFactor
 
                 Image {
                     anchors.fill: parent
@@ -58,7 +58,7 @@ Drawer {
             Text {
                 id: headerText
                 Layout.fillWidth: true
-                Layout.margins: guiApp.scale(10)
+                Layout.margins: 10 * guiApp.scaleFactor
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignLeft
                 font.bold: true
@@ -70,7 +70,7 @@ Drawer {
         Rectangle {
             implicitHeight: 1
             Layout.fillWidth: true
-            Layout.rightMargin: guiApp.scale(25)
+            Layout.rightMargin: 25 * guiApp.scaleFactor
             color: "#4f4f4f"
         }
 
@@ -78,7 +78,7 @@ Drawer {
             id: mainButtonsList
             Layout.fillHeight: true
             Layout.fillWidth: true
-            spacing: guiApp.scale(5)
+            spacing: 5 * guiApp.scaleFactor
             clip: true
             model: mainButtonsModel
 

@@ -8,7 +8,7 @@ import "../controls"
 Item {
     id: deleagte
     width: ListView.view.width
-    height: guiApp.scale(117)
+    height: 117 * guiApp.scaleFactor
 
     QMLClipboard{
         id: clipboard
@@ -16,9 +16,9 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: guiApp.scale(16)
-        anchors.rightMargin: guiApp.scale(16)
-        anchors.topMargin: guiApp.scale(13)
+        anchors.leftMargin: 16 * guiApp.scaleFactor
+        anchors.rightMargin: 16 * guiApp.scaleFactor
+        anchors.topMargin: 13 * guiApp.scaleFactor
 
         RowLayout {
             Layout.fillWidth: true
@@ -28,13 +28,13 @@ Item {
                 source: networkState === "NET_STATE_ONLINE"  ?  "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/indicator_online.png" :
                         networkState === "NET_STATE_OFFLINE" ?  "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/indicator_error.png":
                                                       "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/indicator_offline.png"
-                Layout.preferredWidth: guiApp.scale(10)
-                Layout.preferredHeight: guiApp.scale(10)
+                Layout.preferredWidth: 10 * guiApp.scaleFactor
+                Layout.preferredHeight: 10 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
             }
 
             Text {
-                Layout.leftMargin: guiApp.scale(12)
+                Layout.leftMargin: 12 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 text: networkName
                 font: mainFont.dapFont.regular16
@@ -45,8 +45,8 @@ Item {
             DapButton
             {
                 visible: CURRENT_OS !== "android" && !app.getNodeMode()
-                Layout.preferredWidth: guiApp.scale(30)
-                Layout.preferredHeight: guiApp.scale(30)
+                Layout.preferredWidth: 30 * guiApp.scaleFactor
+                Layout.preferredHeight: 30 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 defaultColor: currTheme.secondaryBackground
                 defaultColorNormal0: currTheme.secondaryBackground
@@ -59,7 +59,7 @@ Item {
                 DapImageRender{
                     anchors.centerIn: parent
                     source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/sync.svg"
-                    sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                 }
 
                 onClicked: logicMainApp.requestToService("DapNetworkSingleSyncCommand", networkName)
@@ -77,9 +77,9 @@ Item {
             DapButton
             {
                 visible: CURRENT_OS !== "android" && !app.getNodeMode()
-                Layout.leftMargin: guiApp.scale(16)
-                Layout.preferredWidth: guiApp.scale(30)
-                Layout.preferredHeight: guiApp.scale(30)
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.preferredWidth: 30 * guiApp.scaleFactor
+                Layout.preferredHeight: 30 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 defaultColor: currTheme.secondaryBackground
                 defaultColorNormal0: currTheme.secondaryBackground
@@ -93,7 +93,7 @@ Item {
                     source: networkState === "NET_STATE_OFFLINE" ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_on.svg"
                                                        : "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_off.svg"
 
-                    sourceSize: Qt.size(guiApp.scale(12), guiApp.scale(12))
+                    sourceSize: Qt.size(12 * guiApp.scaleFactor, 12 * guiApp.scaleFactor)
                 }
 
                 onClicked: {
@@ -117,7 +117,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(20)
+            Layout.leftMargin: 20 * guiApp.scaleFactor
 
             Text {
                 text: qsTr("State:")
@@ -137,7 +137,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(20)
+            Layout.leftMargin: 20 * guiApp.scaleFactor
 
             Text {
                 text: qsTr("Target state:")
@@ -157,7 +157,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(20)
+            Layout.leftMargin: 20 * guiApp.scaleFactor
 
             Text {
                 text: qsTr("Active links:")
@@ -177,7 +177,7 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(20)
+            Layout.leftMargin: 20 * guiApp.scaleFactor
 
             Text {
                 text: qsTr("Address:")

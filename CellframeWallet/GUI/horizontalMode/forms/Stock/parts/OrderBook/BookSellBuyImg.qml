@@ -12,7 +12,7 @@ Image {
 
     opacity: isActive? 1 : 0.6
 
-    sourceSize: Qt.size(guiApp.scale(16),guiApp.scale(16))
+    sourceSize: Qt.size(16 * guiApp.scaleFactor,16 * guiApp.scaleFactor)
 
     MouseArea {
         anchors.fill: parent

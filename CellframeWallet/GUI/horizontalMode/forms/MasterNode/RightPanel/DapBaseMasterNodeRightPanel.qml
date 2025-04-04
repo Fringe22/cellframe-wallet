@@ -18,8 +18,8 @@ Rectangle
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.margins: guiApp.scale(12)
-        spacing: guiApp.scale(12)
+        anchors.margins: 12 * guiApp.scaleFactor
+        spacing: 12 * guiApp.scaleFactor
 
         Text
         {
@@ -31,9 +31,9 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(4)
+            Layout.topMargin: 4 * guiApp.scaleFactor
             textButton: qsTr("Import an existing wallet")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -58,7 +58,7 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
             textButton: qsTr("Import certificate")
             horizontalAligmentText: Text.AlignHCenter
@@ -84,7 +84,7 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
             textButton: qsTr("Add service")
             horizontalAligmentText: Text.AlignHCenter
@@ -99,7 +99,7 @@ Rectangle
         Text
         {
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(12)
+            Layout.topMargin: 12 * guiApp.scaleFactor
             font: mainFont.dapFont.medium14
             color: currTheme.white
             text: qsTr("Validator Actions")
@@ -108,9 +108,9 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(4)
+            Layout.topMargin: 4 * guiApp.scaleFactor
             textButton: qsTr("Last Actions")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -124,7 +124,7 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
             textButton: qsTr("Orders")
             horizontalAligmentText: Text.AlignHCenter
@@ -139,7 +139,7 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
             textButton: qsTr("Blocks")
             horizontalAligmentText: Text.AlignHCenter
@@ -153,7 +153,7 @@ Rectangle
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
             textButton: qsTr("Config")
             horizontalAligmentText: Text.AlignHCenter
@@ -168,7 +168,7 @@ Rectangle
         /// TODO: The button deletes the data, it is needed only for tests.
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
             textButton: qsTr("Delete all data")
             horizontalAligmentText: Text.AlignHCenter

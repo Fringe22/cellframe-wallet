@@ -19,8 +19,8 @@ DapWalletTextField {
 
     placeholderColor: currTheme.textColorGray
 
-    implicitHeight: guiApp.scale(30)
-    implicitWidth: guiApp.scale(230)
+    implicitHeight: 30 * guiApp.scaleFactor
+    implicitWidth: 230 * guiApp.scaleFactor
     font:mainFont.dapFont.regular14
     regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 

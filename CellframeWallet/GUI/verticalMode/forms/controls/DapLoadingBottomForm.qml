@@ -8,9 +8,9 @@ Item {
 
         anchors.centerIn: parent
 
-        indicatorSize: guiApp.scale(64)
+        indicatorSize: 64 * guiApp.scaleFactor
         countElements: 8
-        elementSize: guiApp.scale(10)
+        elementSize: 10 * guiApp.scaleFactor
 
         running: !isModelLoaded
     }

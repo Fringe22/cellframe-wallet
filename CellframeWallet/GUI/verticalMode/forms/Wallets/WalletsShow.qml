@@ -39,17 +39,17 @@ Page {
     ColumnLayout
     {
         anchors.fill: parent
-        spacing: guiApp.scale(16)
+        spacing: 16 * guiApp.scaleFactor
 
         ListView
         {
             id: networkMenu
 
-            Layout.topMargin: guiApp.scale(16)
+            Layout.topMargin: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.preferredHeight: guiApp.scale(31)
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.preferredHeight: 31 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
             clip: true
             orientation: ListView.Horizontal
@@ -57,14 +57,14 @@ Page {
 
             model: walletModelInfo
 
-            spacing: guiApp.scale(12)
+            spacing: 12 * guiApp.scaleFactor
 
             delegate:
             Rectangle
             {
                 id: networkItemMenu
-                width: nameNet.width + guiApp.scale(32)
-                height: guiApp.scale(30)
+                width: nameNet.width + 32 * guiApp.scaleFactor
+                height: 30 * guiApp.scaleFactor
                 color: (walletModule.currentNetworkName === "" && index === 0) ||
                        walletModule.currentNetworkName === networkName || netArea.containsMouse ?
                            currTheme.lime : currTheme.secondaryBackground
@@ -104,10 +104,10 @@ Page {
         {
             id: addrWallet
 
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
-            height: guiApp.scale(40)
+            height: 40 * guiApp.scaleFactor
 
             color: currTheme.mainBackground
             border.width: 1
@@ -117,8 +117,8 @@ Page {
 
             RowLayout{
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 spacing: 0
 
                 Text{
@@ -131,7 +131,7 @@ Page {
 
                 Text{
                     id: addrWalletText
-                    Layout.preferredWidth: guiApp.scale(80)
+                    Layout.preferredWidth: 80 * guiApp.scaleFactor
                     text: walletModule.getCurrentAddressWallet()
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignHCenter
@@ -157,13 +157,13 @@ Page {
             id: flickableContainer
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentHeight: mainLayout.height + guiApp.scale(84) //84 - height menu navigation
+            contentHeight: mainLayout.height + 84 * guiApp.scaleFactor //84 - height menu navigation
             clip: true
 
             ColumnLayout {
                 id: mainLayout
                 width: parent.width
-                spacing: guiApp.scale(16)
+                spacing: 16 * guiApp.scaleFactor
 
                 ListView {
                     property bool expanded: false
@@ -172,9 +172,9 @@ Page {
                     id: tokenListView
                     visible: !loadWallet.visible && !loadData.visible && walletTokensModel.count
                     Layout.fillWidth: true
-                    Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, (3 * guiApp.scale(60)) + spacing * 2)
+                    Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, (3 * 60 * guiApp.scaleFactor) + spacing * 2)
                     model: walletTokensModel
-                    spacing: guiApp.scale(20)
+                    spacing: 20 * guiApp.scaleFactor
                     delegate: TokensDelegate {}
                     interactive: false
                     clip: true
@@ -195,7 +195,7 @@ Page {
                     visible: !loadData.visible && !loadWallet.visible && !walletTokensModel.count
                     Layout.fillWidth: true
                     Layout.topMargin: 16
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
 
                     verticalAlignment: Qt.AlignVCenter
                     horizontalAlignment: Qt.AlignHCenter
@@ -212,8 +212,8 @@ Page {
                     visible: !walletModule.dataIsLoad && txExplorerModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-                    Layout.preferredHeight: guiApp.scale(100)
-                    Layout.preferredWidth: guiApp.scale(100)
+                    Layout.preferredHeight: 100 * guiApp.scaleFactor
+                    Layout.preferredWidth: 100 * guiApp.scaleFactor
 
                     playing: visible
 
@@ -222,7 +222,7 @@ Page {
                     Text{
                         anchors.top: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: guiApp.scale(42)
+                        anchors.topMargin: 42 * guiApp.scaleFactor
 
                         text: qsTr("Wallet loading...")
                         color: currTheme.gray
@@ -233,7 +233,7 @@ Page {
                 }
 
                 ListView {
-                    property int heightDelegate: guiApp.scale(50)
+                    property int heightDelegate: 50 * guiApp.scaleFactor
 
                     id: transactionListView
                     visible: !loadHistory.visible && !loadData.visible
@@ -243,7 +243,7 @@ Page {
                     delegate: LastActionsDelegate {}
                     clip: true
                     interactive: false
-                    spacing: guiApp.scale(8)
+                    spacing: 8 * guiApp.scaleFactor
 
                     section.property: "date"
                     section.criteria: ViewSection.FullString
@@ -259,8 +259,8 @@ Page {
                     visible: !txExplorerModule.dataIsLoad && walletModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
-                    Layout.preferredHeight: guiApp.scale(100)
-                    Layout.preferredWidth: guiApp.scale(100)
+                    Layout.preferredHeight: 100 * guiApp.scaleFactor
+                    Layout.preferredWidth: 100 * guiApp.scaleFactor
 
                     playing: visible
 
@@ -269,7 +269,7 @@ Page {
                     Text{
                         anchors.top: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: guiApp.scale(42)
+                        anchors.topMargin: 42 * guiApp.scaleFactor
 
                         text: qsTr("Last Actions loading...")
                         color: currTheme.gray
@@ -284,9 +284,9 @@ Page {
                 {
                     id: loadData
                     Layout.alignment:  Qt.AlignHCenter
-                    Layout.preferredHeight: guiApp.scale(100)
-                    Layout.preferredWidth: guiApp.scale(100)
-                    Layout.topMargin: guiApp.scale(60)
+                    Layout.preferredHeight: 100 * guiApp.scaleFactor
+                    Layout.preferredWidth: 100 * guiApp.scaleFactor
+                    Layout.topMargin: 60 * guiApp.scaleFactor
 
                     visible: !txExplorerModule.dataIsLoad && !walletModule.dataIsLoad
                     source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
@@ -298,7 +298,7 @@ Page {
                     Text{
                         anchors.top: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: guiApp.scale(42)
+                        anchors.topMargin: 42 * guiApp.scaleFactor
 
                         text: qsTr("Data loading...")
                         color: currTheme.gray

@@ -8,16 +8,16 @@ Item {
     property alias info_text: infoText
 
     width: root.width
-    height: guiApp.scale(40)
+    height: 40 * guiApp.scaleFactor
     anchors.left: parent.left
-    anchors.leftMargin: guiApp.scale(10)
+    anchors.leftMargin: 10 * guiApp.scaleFactor
     anchors.right: parent.right
-    anchors.rightMargin: guiApp.scale(10)
+    anchors.rightMargin: 10 * guiApp.scaleFactor
 
     Text {
         id: orderText
-        x: guiApp.scale(14)
-        width: guiApp.scale(612)
+        x: 14 * guiApp.scaleFactor
+        width: 612 * guiApp.scaleFactor
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         font: mainFont.dapFont.regular16
@@ -64,7 +64,7 @@ Item {
         text: "0"
         height: parent.height
         anchors.right: parent.right
-        anchors.rightMargin: activeBtn? guiApp.scale(50) : guiApp.scale(10)
+        anchors.rightMargin: activeBtn? 50 * guiApp.scaleFactor : 10 * guiApp.scaleFactor
         color: currTheme.white
         font: mainFont.dapFont.regular16
         verticalAlignment: Text.AlignVCenter
@@ -84,12 +84,12 @@ Item {
             id: img
             anchors {
                 right: infoButton.right
-                rightMargin: guiApp.scale(14)
+                rightMargin: 14 * guiApp.scaleFactor
                 verticalCenter: parent.verticalCenter
             }
             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back.svg"
-            width: guiApp.scale(20)
-            height: guiApp.scale(20)
+            width: 20 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
             mirror: true
         }
     }
@@ -98,8 +98,8 @@ Item {
         id: bottomLine
         x: orderText.x
         y: parent.height
-        width: guiApp.scale(648)
-        height: guiApp.scale(1)
+        width: 648 * guiApp.scaleFactor
+        height: 1 * guiApp.scaleFactor
         color: currTheme.mainBackground
     }
 }

@@ -8,7 +8,7 @@ Item {
 
     property alias title: title
     property alias content: content
-    property int verticalSpacing: guiApp.scale(10)
+    property int verticalSpacing: 10 * guiApp.scaleFactor
 
     implicitWidth: parent.width - x * 2
     implicitHeight: title.height + verticalSpacing + content.height

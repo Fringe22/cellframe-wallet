@@ -12,7 +12,7 @@ import "logic"
 DapBottomScreen{
     property var model: selectedTX.get(0)
 
-    heightForm: guiApp.scale(492)
+    heightForm: 492 * guiApp.scaleFactor
     header.text: qsTr("Transaction details")
 
     LogicTxExplorer
@@ -24,13 +24,13 @@ DapBottomScreen{
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.margins: guiApp.scale(16)
+        anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
 
-        spacing: guiApp.scale(20)
+        spacing: 20 * guiApp.scaleFactor
 
         TextDetailsTx {
-            Layout.topMargin: guiApp.scale(16)
+            Layout.topMargin: 16 * guiApp.scaleFactor
             title.text: qsTr("Network")
             content.text: model.network
             title.color: currTheme.gray

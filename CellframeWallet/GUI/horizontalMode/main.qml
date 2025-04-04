@@ -19,6 +19,10 @@ ApplicationWindow
     property alias mainFont: quicksandFonts
     property alias mainWindow : mainWindow
 
+    property int baseWidth: DEFAULT_WIDTH
+    property int baseHeight: DEFAULT_HEIGHT
+    property bool autoResize: true
+
     id: window
 
     WindowFrameRect{ id: framerect }
@@ -27,6 +31,9 @@ ApplicationWindow
     Light {id: lightTheme}
     Black {id: blackTheme}
     DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor }
+
+    minimumWidth: guiApp.scaleFactor * MIN_WIDTH
+    minimumHeight:  guiApp.scaleFactor * MIN_HEIGHT
 
     visible: true
 
@@ -45,10 +52,25 @@ ApplicationWindow
         id: mainWindow
     }
 
-    Component.onCompleted: {
-        minimumWidth = guiApp.scale(MIN_WIDTH)
-        minimumHeight = guiApp.scale(MIN_HEIGHT)
-        height = guiApp.scale(DEFAULT_HEIGHT)
-        width = guiApp.scale(DEFAULT_WIDTH)
+    onWidthChanged: {
+        if (Math.abs(window.width - baseWidth * guiApp.scaleFactor) > 1)
+            autoResize = false
+    }
+
+    onHeightChanged: {
+        if (Math.abs(window.height - baseHeight * guiApp.scaleFactor) > 1)
+            autoResize = false
+    }
+
+    Connections
+    {
+        target: guiApp
+        function onScaleFactorChanged()
+        {
+            if (autoResize) {
+                window.width = baseWidth * guiApp.scaleFactor
+                window.height = baseHeight * guiApp.scaleFactor
+            }
+        }
     }
 }

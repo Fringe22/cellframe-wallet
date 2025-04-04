@@ -8,10 +8,10 @@ import "logic"
 ComboBox {
     id: control
 
-    implicitHeight: guiApp.scale(45)
+    implicitHeight: 45 * guiApp.scaleFactor
     property bool searchVisible: true
-    property int maximumPopupHeight: guiApp.scale(230)
-    property int widthPopup: guiApp.scale(296)
+    property int maximumPopupHeight: 230 * guiApp.scaleFactor
+    property int widthPopup: 296 * guiApp.scaleFactor
 
     property string defaultText: qsTr("Undefined")
 
@@ -44,7 +44,7 @@ ComboBox {
         {
             id: menuDelegate
             width: widthPopup
-            height: guiApp.scale(40)
+            height: 40 * guiApp.scaleFactor
 
             contentItem:
             Item
@@ -53,9 +53,9 @@ ComboBox {
                 Text
                 {
                     anchors.left: parent.left
-                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
-                    width: guiApp.scale(122)
+                    width: 122 * guiApp.scaleFactor
                     text: displayText
                     color: menuDelegate.highlighted ?
                                currTheme.mainBackground :
@@ -84,7 +84,7 @@ ComboBox {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: guiApp.scale(1)
+                    height: 1 * guiApp.scaleFactor
                     color: currTheme.mainBackground
                 }
 
@@ -116,13 +116,13 @@ ComboBox {
         Image
         {
             id: canvas
-            width: guiApp.scale(24)
-            height: guiApp.scale(24)
+            width: 24 * guiApp.scaleFactor
+            height: 24 * guiApp.scaleFactor
             anchors.right: control.right
             y: control.topPadding + (control.availableHeight - height) / 2
             fillMode: Image.PreserveAspectFit
             source: "icons/icon_arrow_down.png"
-            sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
+            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
             rotation: control.popup.opened ? 180 : 0
 
             Behavior on rotation { NumberAnimation { duration: 200 } }
@@ -138,17 +138,17 @@ ComboBox {
                 id: coin1
                 mipmap: true
 //                source: logic.getIcon(displayElement.tokenBuy)
-                sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
+                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
             }
             Image{
                 id: coin2
                 mipmap: true
 //                source: logic.getIcon(displayElement.tokenSell)
-                sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
+                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
             }
             Text
             {
-                Layout.leftMargin: guiApp.scale(4)
+                Layout.leftMargin: 4 * guiApp.scaleFactor
                 leftPadding: 0
                 text: dexModule.displayText
                 font: mainFont.dapFont.medium14
@@ -178,8 +178,8 @@ ComboBox {
 
         topPadding: 0
         bottomPadding: 0
-        leftPadding: guiApp.scale(1)
-        rightPadding: guiApp.scale(1)
+        leftPadding: 1 * guiApp.scaleFactor
+        rightPadding: 1 * guiApp.scaleFactor
 
         contentItem:
 
@@ -190,14 +190,14 @@ ComboBox {
             Rectangle
             {
                 width: popup.width
-                implicitHeight: searchVisible ? guiApp.scale(71) : guiApp.scale(35)
+                implicitHeight: searchVisible ? 71 * guiApp.scaleFactor : 35 * guiApp.scaleFactor
                 z:2
                 color: currTheme.secondaryBackground
 
                 ColumnLayout{
                     anchors.fill: parent
 
-                    spacing: guiApp.scale(8)
+                    spacing: 8 * guiApp.scaleFactor
                     SearchElement{
                         id: search
                         visible: searchVisible
@@ -229,8 +229,8 @@ ComboBox {
                         Item
                         {
                             anchors.fill: parent
-                            anchors.leftMargin: guiApp.scale(16)
-                            anchors.rightMargin: guiApp.scale(16)
+                            anchors.leftMargin: 16 * guiApp.scaleFactor
+                            anchors.rightMargin: 16 * guiApp.scaleFactor
 
                             Text{
                                 anchors.left: parent.left

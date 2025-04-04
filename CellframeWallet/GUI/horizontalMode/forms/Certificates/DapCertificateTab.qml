@@ -98,9 +98,9 @@ DapPage
             if(status)
             {
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(220),0,
+                            220 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             "Certificate is imported",
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
@@ -111,9 +111,9 @@ DapPage
             else
             {
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(240),0,
+                            240 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             "Certificate is not imported",
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }

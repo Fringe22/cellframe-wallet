@@ -16,7 +16,7 @@ DapRectangleLitAndShaded {
             id: headerFrame
 
             width: parent.width
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             LinearGradient
             {
@@ -45,7 +45,7 @@ DapRectangleLitAndShaded {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 font:  mainFont.dapFont.medium12
                 elide: Text.ElideRight
                 color: currTheme.white
@@ -56,7 +56,7 @@ DapRectangleLitAndShaded {
                 id: orderIcon
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 mipmap: true
                 source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.svg"
             }

@@ -14,7 +14,7 @@ Page
     Item
     {
         id: headerItem
-        height: guiApp.scale(42)
+        height: 42 * guiApp.scaleFactor
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -24,12 +24,12 @@ Page
             id: itemButtonClose
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: guiApp.scale(16)
+            anchors.leftMargin: 16 * guiApp.scaleFactor
 
-            height: guiApp.scale(20)
-            width: guiApp.scale(20)
-            heightImage: guiApp.scale(20)
-            widthImage: guiApp.scale(20)
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked:
@@ -44,7 +44,7 @@ Page
             text: qsTr("Select a token")
             horizontalAlignment: Qt.AlignLeft
             anchors.left: itemButtonClose.right
-            anchors.leftMargin: guiApp.scale(10)
+            anchors.leftMargin: 10 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -54,19 +54,19 @@ Page
     Item
     {
         id: searchItem
-        height: guiApp.scale(24)
+        height: 24 * guiApp.scaleFactor
         anchors.top: headerItem.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: guiApp.scale(20)
-        anchors.rightMargin: guiApp.scale(12)
-        anchors.topMargin: guiApp.scale(10)
+        anchors.leftMargin: 20 * guiApp.scaleFactor
+        anchors.rightMargin: 12 * guiApp.scaleFactor
+        anchors.topMargin: 10 * guiApp.scaleFactor
 
         Image
         {
             id: searchIcon
-            width: guiApp.scale(20)
-            height: guiApp.scale(20)
+            width: 20 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
             anchors.left: parent.left
             anchors.top: parent.top
             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
@@ -76,9 +76,9 @@ Page
         DapTextField
         {
             id: searchBox
-            height: guiApp.scale(20)
+            height: 20 * guiApp.scaleFactor
             anchors.left: parent.left
-            anchors.leftMargin: guiApp.scale(26)
+            anchors.leftMargin: 26 * guiApp.scaleFactor
             anchors.top: parent.top
             anchors.right: parent.right
             backgroundColor: "transparent"
@@ -100,7 +100,7 @@ Page
 
         Rectangle
         {
-            height: guiApp.scale(1)
+            height: 1 * guiApp.scaleFactor
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -115,7 +115,7 @@ Page
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.topMargin: guiApp.scale(10)
+        anchors.topMargin: 10 * guiApp.scaleFactor
         clip: true
         ScrollBar.vertical: ScrollBar { active: true }
         model: modelTokensList
@@ -125,7 +125,7 @@ Page
         {
             id: tokenDelegate
             width: tokensListView.width
-            height: guiApp.scale(48)
+            height: 48 * guiApp.scaleFactor
 
             Rectangle
             {
@@ -135,10 +135,10 @@ Page
                 Text
                 {
                     id: tokenName
-                    height: guiApp.scale(18)
-                    width: guiApp.scale(60)
+                    height: 18 * guiApp.scaleFactor
+                    width: 60 * guiApp.scaleFactor
                     anchors.left: parent.left
-                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignLeft
                     font: mainFont.dapFont.medium14
@@ -149,11 +149,11 @@ Page
                 DapBigText
                 {
                     id: rateText
-                    height: guiApp.scale(18)
+                    height: 18 * guiApp.scaleFactor
                     anchors.left: tokenName.right
                     anchors.right: tokenText.left
-                    anchors.leftMargin: guiApp.scale(10)
-                    anchors.rightMargin: guiApp.scale(4)
+                    anchors.leftMargin: 10 * guiApp.scaleFactor
+                    anchors.rightMargin: 4 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlign: Text.AlignRight
                     textElement.elide: Text.ElideRight
@@ -164,9 +164,9 @@ Page
                 Text
                 {
                     id: tokenText
-                    height: guiApp.scale(18)
+                    height: 18 * guiApp.scaleFactor
                     anchors.right: parent.right
-                    anchors.rightMargin: guiApp.scale(15)
+                    anchors.rightMargin: 15 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
                     color: currTheme.white
@@ -176,7 +176,7 @@ Page
 
                 Rectangle
                 {
-                    height: guiApp.scale(1)
+                    height: 1 * guiApp.scaleFactor
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -207,7 +207,7 @@ Page
 
         Rectangle
         {
-            height: guiApp.scale(1)
+            height: 1 * guiApp.scaleFactor
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top

@@ -8,12 +8,12 @@ Item
 {
     id: mainItem
 
-    implicitHeight: guiApp.scale(45)
+    implicitHeight: 45 * guiApp.scaleFactor
 
-    property int rightMarginIndicator: guiApp.scale(16)
-    property int leftMarginText: guiApp.scale(16)
-    property int rightMarginText: guiApp.scale(16)
-    property int maximumPopupHeight: guiApp.scale(200)
+    property int rightMarginIndicator: 16 * guiApp.scaleFactor
+    property int leftMarginText: 16 * guiApp.scaleFactor
+    property int rightMarginText: 16 * guiApp.scaleFactor
+    property int maximumPopupHeight: 200 * guiApp.scaleFactor
 
     property int bgRadius: 0
 
@@ -104,7 +104,7 @@ Item
                 id: indicator
                 source: indicatorSource
                 rotation: popupVisible ? 180 : 0
-                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24));
+                sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor);
 
                 Behavior on rotation
                 {
@@ -226,7 +226,7 @@ Item
 
             color: currTheme.secondaryBackground
 
-            border.width: guiApp.scale(1)
+            border.width: 1 * guiApp.scaleFactor
             border.color: currTheme.secondaryBackground
 
             ListView
@@ -252,7 +252,7 @@ Item
                 {
                     id: menuDelegate
                     width: mainItem.width
-                    height: guiApp.scale(40)
+                    height: 40 * guiApp.scaleFactor
 
                     color: area.containsMouse ?
                                currTheme.lime :
@@ -283,7 +283,7 @@ Item
                                        currTheme.mainBackground :
                                        currTheme.white
                             font.family: mainItem.font.family
-                            font.pointSize: mainItem.font.pointSize - guiApp.scale(3)
+                            font.pointSize: mainItem.font.pointSize - 3 * guiApp.scaleFactor
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }

@@ -50,11 +50,11 @@ Page
                 {
                     id: tokensShowHeader
                     Layout.fillWidth: true
-                    height: guiApp.scale(42)
+                    height: 42 * guiApp.scaleFactor
                     Text
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
                         font: mainFont.dapFont.bold14
                         color: currTheme.white
@@ -69,7 +69,7 @@ Page
                         horizontalAlignment: Text.AlignRight
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.right: parent.right
-                        anchors.rightMargin: guiApp.scale(16)
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
@@ -90,14 +90,14 @@ Page
                         Rectangle
                         {
                             id: stockNameBlock
-                            height: guiApp.scale(30)
+                            height: 30 * guiApp.scaleFactor
                             width: parent.width
                             color: currTheme.mainBackground
 
                             Text
                             {
                                 anchors.left: parent.left
-                                anchors.leftMargin: guiApp.scale(16)
+                                anchors.leftMargin: 16 * guiApp.scaleFactor
                                 anchors.verticalCenter: parent.verticalCenter
                                 font: mainFont.dapFont.medium12
                                 color: currTheme.white
@@ -116,15 +116,15 @@ Page
                             {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
-                                height: guiApp.scale(50)
+                                height: 50 * guiApp.scaleFactor
                                 color: currTheme.secondaryBackground
 
                                 RowLayout
                                 {
                                     anchors.fill: parent
-                                    anchors.leftMargin: guiApp.scale(16)
-                                    anchors.rightMargin: guiApp.scale(16)
-                                    spacing: guiApp.scale(10)
+                                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                                    anchors.rightMargin: 16 * guiApp.scaleFactor
+                                    spacing: 10 * guiApp.scaleFactor
 
                                     Text
                                     {
@@ -132,7 +132,7 @@ Page
                                         font: mainFont.dapFont.regular16
                                         color: logicTokens.selectTokenIndex === index && logicTokens.selectNetworkIndex === delegateTokenView.idx || mouseArea.containsMouse ? currTheme.lime : currTheme.white
                                         text: name
-                                        width: guiApp.scale(172)
+                                        width: 172 * guiApp.scaleFactor
                                         horizontalAlignment: Text.AlignLeft
                                     }
 
@@ -155,10 +155,10 @@ Page
                                 //  Underline
                                 Rectangle
                                 {
-                                    x: guiApp.scale(16)
-                                    y: parent.height - guiApp.scale(1)
-                                    width: parent.width - guiApp.scale(32)
-                                    height: guiApp.scale(1)
+                                    x: 16 * guiApp.scaleFactor
+                                    y: parent.height - 1 * guiApp.scaleFactor
+                                    width: parent.width - 32 * guiApp.scaleFactor
+                                    height: 1 * guiApp.scaleFactor
                                     color: currTheme.mainBackground
                                 }
 

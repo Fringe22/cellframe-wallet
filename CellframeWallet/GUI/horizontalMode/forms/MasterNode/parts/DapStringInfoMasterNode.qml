@@ -8,7 +8,7 @@ Item {
     Text
     {
         id: keyText
-        width: guiApp.scale(140)
+        width: 140 * guiApp.scaleFactor
         anchors.left: parent.left
         anchors.top: parent.top
         font: mainFont.dapFont.regular14

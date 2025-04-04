@@ -31,11 +31,11 @@ Page
             {
                 id: tokensShowHeader
                 Layout.fillWidth: true
-                height: guiApp.scale(42)
+                height: 42 * guiApp.scaleFactor
                 Text
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
                     font: mainFont.dapFont.bold14
                     color: currTheme.white
@@ -61,13 +61,13 @@ Page
 
                     id: layout
                     width: listViewDiagnostic.width
-                    height: isShow ? guiApp.scale(482) : guiApp.scale(40)
-                    spacing: guiApp.scale(20)
+                    height: isShow ? 482 * guiApp.scaleFactor : 40 * guiApp.scaleFactor
+                    spacing: 20 * guiApp.scaleFactor
 
                     Rectangle{
                         id: header
                         Layout.fillWidth: true
-                        height: guiApp.scale(40)
+                        height: 40 * guiApp.scaleFactor
                         color: currTheme.mainBackground
 
                         RowLayout{
@@ -75,7 +75,7 @@ Page
 
                             Text{
                                 Layout.alignment: Qt.AlignLeft
-                                Layout.leftMargin: guiApp.scale(16)
+                                Layout.leftMargin: 16 * guiApp.scaleFactor
                                 font: mainFont.dapFont.medium13
                                 color: currTheme.white
                                 verticalAlignment: Text.AlignVCenter
@@ -89,8 +89,8 @@ Page
 
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                Layout.leftMargin: guiApp.scale(16)
-                                width: guiApp.scale(190)
+                                Layout.leftMargin: 16 * guiApp.scaleFactor
+                                width: 190 * guiApp.scaleFactor
 
                                 Text{
                                     anchors.fill: parent
@@ -106,10 +106,10 @@ Page
 
                             Image{
                                 Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: guiApp.scale(16)
+                                Layout.rightMargin: 16 * guiApp.scaleFactor
                                 rotation: layout.isShow? 180 : 0
                                 source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
-                                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                                 mipmap: true
                                 Behavior on rotation {NumberAnimation{duration: 200}}
                             }
@@ -125,30 +125,30 @@ Page
 
                     Item{
                         visible: layout.isShow
-                        Layout.preferredHeight: guiApp.scale(236)
+                        Layout.preferredHeight: 236 * guiApp.scaleFactor
                         Layout.fillWidth: true
 
                         ColumnLayout{
                             anchors.fill: parent
-                            anchors.leftMargin: guiApp.scale(16)
-                            anchors.rightMargin: guiApp.scale(16)
-                            spacing: guiApp.scale(16)
+                            anchors.leftMargin: 16 * guiApp.scaleFactor
+                            anchors.rightMargin: 16 * guiApp.scaleFactor
+                            spacing: 16 * guiApp.scaleFactor
 
                             TextInfoElement{
                                 title: qsTr("MAC address: ")
                                 content: system_mac
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
 
                             TextInfoElement{
                                 title: qsTr("System uptime: ")
                                 content: system_uptime
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                             TextInfoElement{
                                 title: qsTr("Wallet uptime: ")
                                 content: system_uptime_wallet
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
 
                             }
                             TextInfoElement{
@@ -156,7 +156,7 @@ Page
                                 content: system_CPU_load + " %"
                                 progress.visible: true
                                 progress.value: system_CPU_load
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
 
                             TextInfoElement{
@@ -164,18 +164,18 @@ Page
                                 content: system_memory_load + " %"
                                 progress.visible: true
                                 progress.value: system_memory_load
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
 
                             TextInfoElement{
                                 title: qsTr("Memory: ")
                                 content: system_memory_total
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                             TextInfoElement{
                                 title: qsTr("Memory free: ")
                                 content: system_memory_free
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                         }
                     }
@@ -190,29 +190,29 @@ Page
 
                     RowLayout{
                         visible: layout.isShow
-                        Layout.preferredHeight: guiApp.scale(128)
+                        Layout.preferredHeight: 128 * guiApp.scaleFactor
                         Layout.fillWidth: true
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(130)
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 130 * guiApp.scaleFactor
                         spacing: 0
 
                         ColumnLayout{
                             Layout.fillHeight: true
                             Layout.fillWidth: true
-                            spacing: guiApp.scale(16)
+                            spacing: 16 * guiApp.scaleFactor
 
                             TextInfoElement{
                                 title: qsTr("Node version: ")
                                 content: proc_version
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                             TextInfoElement{
                                 title: qsTr("Node uptime: ")
                                 content: proc_uptime
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                             TextInfoElement{
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                                 title: qsTr("Node status: ")
                                 content: proc_status
                                 contentColor: proc_status === "Online" ? currTheme.lightGreen
@@ -224,7 +224,7 @@ Page
                                 content: proc_memory_use + " %"
                                 progress.visible: true
                                 progress.value: proc_memory_use
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
 
                         }
@@ -234,34 +234,34 @@ Page
                         ColumnLayout{
                             Layout.fillHeight: true
                             Layout.fillWidth: true
-                            spacing: guiApp.scale(16)
+                            spacing: 16 * guiApp.scaleFactor
 
                             TextInfoElement{
                                 Layout.fillWidth: true
                                 title: qsTr("Log size: ")
                                 content: proc_log_size
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                             TextInfoElement{
                                 title: qsTr("DB size: ")
                                 content: proc_DB_size
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
                             TextInfoElement{
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                                 title: qsTr("Chain size: ")
                                 content: proc_chain_size
                             }
                             TextInfoElement{
                                 title: qsTr("Node RSS: ")
                                 content: proc_memory_use_value
-                                widthTitle: guiApp.scale(156)
+                                widthTitle: 156 * guiApp.scaleFactor
                             }
 
                         }
                     }
 
-                    Item{height: guiApp.scale(20)}
+                    Item{height: 20 * guiApp.scaleFactor}
                 }
             }
         }

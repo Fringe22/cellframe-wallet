@@ -21,18 +21,18 @@ Page
     Item
     {
 
-        height: guiApp.scale(42)
+        height: 42 * guiApp.scaleFactor
 
         HeaderButtonForRightPanels{
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: guiApp.scale(16)
+            anchors.leftMargin: 16 * guiApp.scaleFactor
 
             id: itemButtonClose
-            height: guiApp.scale(20)
-            width: guiApp.scale(20)
-            heightImage: guiApp.scale(20)
-            widthImage: guiApp.scale(20)
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
 
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -46,7 +46,7 @@ Page
             verticalAlignment: Qt.AlignLeft
             anchors.left: itemButtonClose.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: guiApp.scale(10)
+            anchors.leftMargin: 10 * guiApp.scaleFactor
 
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -60,7 +60,7 @@ Page
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.topMargin: guiApp.scale(50)
+        anchors.topMargin: 50 * guiApp.scaleFactor
 
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AlwaysOn
@@ -76,8 +76,8 @@ Page
             {
                 id: textBalance
                 Layout.fillWidth: true
-                Layout.leftMargin: guiApp.scale(16)
-                Layout.topMargin: guiApp.scale(10)
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.topMargin: 10 * guiApp.scaleFactor
                 label: qsTr("Balance:")
                 textColor: currTheme.white
                 textFont: mainFont.dapFont.regular14
@@ -92,10 +92,10 @@ Page
             RowLayout
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: guiApp.scale(16)
-                Layout.rightMargin: guiApp.scale(16)
-                Layout.topMargin: guiApp.scale(12)
-                spacing: guiApp.scale(10)
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                Layout.topMargin: 12 * guiApp.scaleFactor
+                spacing: 10 * guiApp.scaleFactor
 
                 Text
                 {
@@ -110,12 +110,12 @@ Page
                 DapSelectorSwitch
                 {
                     id: buySellSwitcher
-                    height: guiApp.scale(35)
+                    height: 35 * guiApp.scaleFactor
                     firstName: qsTr("Buy")
                     secondName: qsTr("Sell")
                     firstColor: currTheme.green
                     secondColor: currTheme.red
-                    itemHorisontalBorder: guiApp.scale(16)
+                    itemHorisontalBorder: 16 * guiApp.scaleFactor
 
                     onToggled:
                     {
@@ -161,19 +161,19 @@ Page
             RowLayout
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: guiApp.scale(5)
-                Layout.topMargin: guiApp.scale(7)
-                Layout.rightMargin: guiApp.scale(16)
-                spacing: guiApp.scale(36)
+                Layout.leftMargin: 5 * guiApp.scaleFactor
+                Layout.topMargin: 7 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                spacing: 36 * guiApp.scaleFactor
 
                 DapRadioButton
                 {
                     Layout.fillWidth: true
 
-                    indicatorInnerSize: guiApp.scale(46)
-                    spaceIndicatorText: guiApp.scale(-5)
+                    indicatorInnerSize: 46 * guiApp.scaleFactor
+                    spaceIndicatorText: -5 * guiApp.scaleFactor
                     fontRadioButton: mainFont.dapFont.regular14
-                    implicitHeight: guiApp.scale(35)
+                    implicitHeight: 35 * guiApp.scaleFactor
 
                     nameRadioButton: qsTr("Limit")
                     checked: true
@@ -189,10 +189,10 @@ Page
                 {
                     Layout.fillWidth: true
 
-                    indicatorInnerSize: guiApp.scale(46)
-                    spaceIndicatorText: guiApp.scale(-5)
+                    indicatorInnerSize: 46 * guiApp.scaleFactor
+                    spaceIndicatorText: -5 * guiApp.scaleFactor
                     fontRadioButton: mainFont.dapFont.regular14
-                    implicitHeight: guiApp.scale(35)
+                    implicitHeight: 35 * guiApp.scaleFactor
 
                     nameRadioButton: qsTr("Market")
                     checked: false
@@ -209,10 +209,10 @@ Page
                     Layout.fillWidth: true
                     enabled: false
 
-                    indicatorInnerSize: guiApp.scale(46)
-                    spaceIndicatorText: guiApp.scale(-5)
+                    indicatorInnerSize: 46 * guiApp.scaleFactor
+                    spaceIndicatorText: -5 * guiApp.scaleFactor
                     fontRadioButton: mainFont.dapFont.regular14
-                    implicitHeight: guiApp.scale(35)
+                    implicitHeight: 35 * guiApp.scaleFactor
 
                     nameRadioButton: qsTr("Stop limit")
                     checked: false

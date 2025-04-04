@@ -23,18 +23,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: guiApp.scale(20)
-                width: guiApp.scale(20)
-                heightImage: guiApp.scale(20)
-                widthImage: guiApp.scale(20)
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -48,7 +48,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(10)
+                anchors.leftMargin: 10 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -76,7 +76,7 @@ DapRectangleLitAndShaded {
                 Rectangle {
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
 
                     Text {
                         color: currTheme.white
@@ -85,17 +85,17 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
-                    height: guiApp.scale(60)
+                    height: 60 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(20)
-                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.leftMargin: 20 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
 
                     ListModel
                     {
@@ -164,7 +164,7 @@ DapRectangleLitAndShaded {
                     color: currTheme.mainBackground
 //                    Layout.topMargin: 20
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
 
                     Text {
                         color: currTheme.white
@@ -173,17 +173,17 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
-                    height: guiApp.scale(60)
+                    height: 60 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(20)
-                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.leftMargin: 20 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
 
                     DapCustomComboBox {
                         id: networks
@@ -200,7 +200,7 @@ DapRectangleLitAndShaded {
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
 //                    Layout.topMargin: 20
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
 
                     visible: types.currentText === "Stake"
 
@@ -211,16 +211,16 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(34)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(80)
+                    Layout.leftMargin: 34 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 80 * guiApp.scaleFactor
                     color: "transparent"
                     visible: types.currentText === "Stake"
 
@@ -228,16 +228,16 @@ DapRectangleLitAndShaded {
                     {
                         id: textInputValue
                         anchors.fill: parent
-                        anchors.rightMargin: guiApp.scale(10)
-                        anchors.topMargin: guiApp.scale(20)
-                        anchors.bottomMargin: guiApp.scale(20)
+                        anchors.rightMargin: 10 * guiApp.scaleFactor
+                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.bottomMargin: 20 * guiApp.scaleFactor
                         placeholderText: "0.0"
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
-                        borderWidth: guiApp.scale(1)
-                        borderRadius: guiApp.scale(4)
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
                         placeholderColor: currTheme.gray
 
                         selectByMouse: true
@@ -249,7 +249,7 @@ DapRectangleLitAndShaded {
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
 //                    Layout.topMargin: 20
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
                     Text {
@@ -259,7 +259,7 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
@@ -267,10 +267,10 @@ DapRectangleLitAndShaded {
                 {
                     id: framePriceField
                     Layout.fillWidth: true
-                    Layout.topMargin: guiApp.scale(20)
-                    Layout.leftMargin: guiApp.scale(36)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(80)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 80 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
 
@@ -280,16 +280,16 @@ DapRectangleLitAndShaded {
                     {
                         id: textInputPrice
                         Layout.fillWidth: true
-                        width: guiApp.scale(171)
-                        Layout.minimumHeight: guiApp.scale(40)
-                        Layout.maximumHeight: guiApp.scale(40)
+                        width: 171 * guiApp.scaleFactor
+                        Layout.minimumHeight: 40 * guiApp.scaleFactor
+                        Layout.maximumHeight: 40 * guiApp.scaleFactor
                         placeholderText: "0.0"
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
-                        borderWidth: guiApp.scale(1)
-                        borderRadius: guiApp.scale(4)
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
                         placeholderColor: currTheme.gray
 
                         selectByMouse: true
@@ -300,10 +300,10 @@ DapRectangleLitAndShaded {
                     {
                         id: frameTokens
                         color: "transparent"
-                        height: guiApp.scale(42)
-                        Layout.minimumWidth: guiApp.scale(125)
-                        Layout.maximumWidth: guiApp.scale(125)
-                        Layout.leftMargin: guiApp.scale(5)
+                        height: 42 * guiApp.scaleFactor
+                        Layout.minimumWidth: 125 * guiApp.scaleFactor
+                        Layout.maximumWidth: 125 * guiApp.scaleFactor
+                        Layout.leftMargin: 5 * guiApp.scaleFactor
                         Layout.rightMargin: 0
 
                         DapCustomComboBox {
@@ -322,9 +322,9 @@ DapRectangleLitAndShaded {
 
                 Rectangle {
                     color: currTheme.mainBackground
-                    Layout.topMargin: guiApp.scale(20)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
 
@@ -335,7 +335,7 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
@@ -343,10 +343,10 @@ DapRectangleLitAndShaded {
                 {
                     id: frameUnits
                     Layout.fillWidth: true
-                    Layout.topMargin: guiApp.scale(20)
-                    Layout.leftMargin: guiApp.scale(36)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(80)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 80 * guiApp.scaleFactor
 
                     visible: types.currentText === "VPN"
 
@@ -357,15 +357,15 @@ DapRectangleLitAndShaded {
                     {
                         id: textInputUnits
                         Layout.fillWidth: true
-                        width: guiApp.scale(171)
-                        Layout.minimumHeight: guiApp.scale(40)
-                        Layout.maximumHeight: guiApp.scale(40)
+                        width: 171 * guiApp.scaleFactor
+                        Layout.minimumHeight: 40 * guiApp.scaleFactor
+                        Layout.maximumHeight: 40 * guiApp.scaleFactor
                         placeholderText: "0"
                         regExpValidator: /[0-9]{0,40}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
-                        borderWidth: guiApp.scale(1)
+                        borderWidth: 1 * guiApp.scaleFactor
                         borderRadius: 4
                         placeholderColor: currTheme.gray
 
@@ -377,10 +377,10 @@ DapRectangleLitAndShaded {
                     {
                         id: framePriceUnit
                         color: "transparent"
-                        height: guiApp.scale(42)
-                        Layout.minimumWidth: guiApp.scale(125)
-                        Layout.maximumWidth: guiApp.scale(125)
-                        Layout.leftMargin: guiApp.scale(5)
+                        height: 42 * guiApp.scaleFactor
+                        Layout.minimumWidth: 125 * guiApp.scaleFactor
+                        Layout.maximumWidth: 125 * guiApp.scaleFactor
+                        Layout.leftMargin: 5 * guiApp.scaleFactor
                         Layout.rightMargin: 0
 
                         ListModel{
@@ -403,8 +403,8 @@ DapRectangleLitAndShaded {
                 Rectangle {
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
-                    Layout.topMargin: guiApp.scale(20)
-                    height: guiApp.scale(30)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    height: 30 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
 
@@ -415,16 +415,16 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(34)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(69)
+                    Layout.leftMargin: 34 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 69 * guiApp.scaleFactor
                     color: "transparent"
                     visible: types.currentText === "VPN"
 
@@ -437,13 +437,13 @@ DapRectangleLitAndShaded {
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
-                        anchors.rightMargin: guiApp.scale(10)
-                        anchors.topMargin: guiApp.scale(20)
-                        anchors.bottomMargin: guiApp.scale(20)
+                        anchors.rightMargin: 10 * guiApp.scaleFactor
+                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.bottomMargin: 20 * guiApp.scaleFactor
 
                         bottomLineVisible: true
-                        bottomLineSpacing: guiApp.scale(6)
-                        bottomLineLeftRightMargins: guiApp.scale(6)
+                        bottomLineSpacing: 6 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 6 * guiApp.scaleFactor
 
                         regExpValidator: /[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}::[0-9aA-zZ]{0,4}/
 
@@ -455,8 +455,8 @@ DapRectangleLitAndShaded {
                 Rectangle {
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
-                    Layout.topMargin: guiApp.scale(20)
-                    height: guiApp.scale(30)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    height: 30 * guiApp.scaleFactor
                     visible: false
 
                     Text {
@@ -466,16 +466,16 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(34)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(69)
+                    Layout.leftMargin: 34 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 69 * guiApp.scaleFactor
                     color: "transparent"
                     visible: false
 
@@ -487,13 +487,13 @@ DapRectangleLitAndShaded {
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
-                        anchors.rightMargin: guiApp.scale(10)
-                        anchors.topMargin: guiApp.scale(20)
-                        anchors.bottomMargin: guiApp.scale(20)
+                        anchors.rightMargin: 10 * guiApp.scaleFactor
+                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.bottomMargin: 20 * guiApp.scaleFactor
 
                         bottomLineVisible: true
-                        bottomLineSpacing: guiApp.scale(6)
-                        bottomLineLeftRightMargins: guiApp.scale(6)
+                        bottomLineSpacing: 6 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 6 * guiApp.scaleFactor
 
                         regExpValidator: /0x[0-9aA-fF]{0,64}/
 
@@ -504,9 +504,9 @@ DapRectangleLitAndShaded {
 
                 Rectangle {
                     color: currTheme.mainBackground
-                    Layout.topMargin: guiApp.scale(20)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
 
                     Text {
                         color: currTheme.white
@@ -515,17 +515,17 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
-                    height: types.displayText === "VPN" ? guiApp.scale(60) : guiApp.scale(55)
+                    height: types.displayText === "VPN" ? 60 * guiApp.scaleFactor : 55 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(24)
-                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.leftMargin: 24 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
 
                     DapCustomComboBox {
                         id: certificate
@@ -542,7 +542,7 @@ DapRectangleLitAndShaded {
                     color: currTheme.mainBackground
 //                    Layout.topMargin: 20
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
 
@@ -553,16 +553,16 @@ DapRectangleLitAndShaded {
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(34)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(69)
+                    Layout.leftMargin: 34 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 69 * guiApp.scaleFactor
                     color: "transparent"
                     visible: types.currentText === "VPN"
 
@@ -574,13 +574,13 @@ DapRectangleLitAndShaded {
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
-                        anchors.rightMargin: guiApp.scale(10)
-                        anchors.topMargin: guiApp.scale(20)
-                        anchors.bottomMargin: guiApp.scale(20)
+                        anchors.rightMargin: 10 * guiApp.scaleFactor
+                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.bottomMargin: 20 * guiApp.scaleFactor
 
                         bottomLineVisible: true
-                        bottomLineSpacing: guiApp.scale(6)
-                        bottomLineLeftRightMargins: guiApp.scale(6)
+                        bottomLineSpacing: 6 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 6 * guiApp.scaleFactor
 
                         regExpValidator: /[aA-zZ]{0,100}/
 
@@ -592,9 +592,9 @@ DapRectangleLitAndShaded {
 
                 Rectangle {
                     color: currTheme.mainBackground
-                    Layout.topMargin: guiApp.scale(20)
+                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
                     Text {
@@ -610,11 +610,11 @@ DapRectangleLitAndShaded {
 
                 Rectangle
                 {
-                    height: guiApp.scale(55)
+                    height: 55 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(24)
-                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.leftMargin: 24 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
                     visible: types.currentText === "VPN"
 
                     ListModel
@@ -653,11 +653,11 @@ DapRectangleLitAndShaded {
                 {
                     id: error
 
-                    Layout.minimumHeight: guiApp.scale(64)
-                    Layout.maximumHeight: guiApp.scale(64)
+                    Layout.minimumHeight: 64 * guiApp.scaleFactor
+                    Layout.maximumHeight: 64 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                    Layout.bottomMargin: guiApp.scale(12)
-                    Layout.maximumWidth: guiApp.scale(281)
+                    Layout.bottomMargin: 12 * guiApp.scaleFactor
+                    Layout.maximumWidth: 281 * guiApp.scaleFactor
                     color: currTheme.neon
                     text: ""
                     font: mainFont.dapFont.regular14
@@ -669,10 +669,10 @@ DapRectangleLitAndShaded {
 
                 DapButton
                 {
-                    implicitHeight: guiApp.scale(36)
-                    implicitWidth: guiApp.scale(163)
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    implicitWidth: 163 * guiApp.scaleFactor
 
-                    Layout.bottomMargin: guiApp.scale(40)
+                    Layout.bottomMargin: 40 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
                     textButton: qsTr("Create new Order")
                     fontButton: mainFont.dapFont.medium14

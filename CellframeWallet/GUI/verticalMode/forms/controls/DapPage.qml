@@ -36,11 +36,11 @@ Page {
         anchors
         {
             fill: parent
-            margins: guiApp.scale(24)
-            bottomMargin: guiApp.scale(23)
+            margins: 24 * guiApp.scaleFactor
+            bottomMargin: 23 * guiApp.scaleFactor
         }
 
-        spacing: guiApp.scale(24)
+        spacing: 24 * guiApp.scaleFactor
 
         DapScreenPage {
             Layout.fillHeight: true
@@ -58,8 +58,8 @@ Page {
             id: frameRightPanel
             visible: onRightPanel
 //            Layout.fillWidth: true
-            Layout.maximumWidth: guiApp.scale(350)
-            Layout.minimumWidth: guiApp.scale(350)
+            Layout.maximumWidth: 350 * guiApp.scaleFactor
+            Layout.minimumWidth: 350 * guiApp.scaleFactor
             Layout.fillHeight: true
             data:
             StackView {

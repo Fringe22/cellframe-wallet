@@ -41,9 +41,9 @@ ColumnLayout {
 
     RowLayout{
         id: header
-        Layout.leftMargin: guiApp.scale(16)
+        Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.fillWidth: true
-        Layout.preferredHeight: guiApp.scale(42)
+        Layout.preferredHeight: 42 * guiApp.scaleFactor
         spacing: 0
 
         Text{
@@ -64,10 +64,10 @@ ColumnLayout {
     RowLayout{
         id: rowLay
         Layout.fillWidth: true
-        spacing: guiApp.scale(10)
-        Layout.preferredHeight: guiApp.scale(40)
-        Layout.leftMargin: guiApp.scale(16)
-        Layout.rightMargin: guiApp.scale(16)
+        spacing: 10 * guiApp.scaleFactor
+        Layout.preferredHeight: 40 * guiApp.scaleFactor
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
 
         // Frame icon search
         Image
@@ -81,7 +81,7 @@ ColumnLayout {
 
         SearchInputBox{
             Layout.fillWidth: true
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             bottomLineVisible: false
 
@@ -111,8 +111,8 @@ ColumnLayout {
     }
 
     Rectangle {
-        Layout.leftMargin: guiApp.scale(16)
-        Layout.rightMargin: guiApp.scale(16)
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
         Layout.fillWidth: true
 //        Layout.topMargin: -2
         height: 1
@@ -121,7 +121,7 @@ ColumnLayout {
 
     ListView{
         id: view
-        Layout.topMargin: guiApp.scale(20)
+        Layout.topMargin: 20 * guiApp.scaleFactor
         Layout.fillHeight: true
         Layout.fillWidth: true
         clip: true
@@ -129,7 +129,7 @@ ColumnLayout {
 
         delegate:Item{
             width: view.width
-            height: guiApp.scale(50)
+            height: 50 * guiApp.scaleFactor
 
             Rectangle{
                 anchors.fill: parent
@@ -163,7 +163,7 @@ ColumnLayout {
 
             Text{
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
                 text: mac
@@ -174,10 +174,10 @@ ColumnLayout {
             Rectangle{
                 id: rectImg
                 visible: area.containsMouse
-                width: guiApp.scale(32)
-                height: guiApp.scale(32)
+                width: 32 * guiApp.scaleFactor
+                height: 32 * guiApp.scaleFactor
                 anchors.right: parent.right
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
                 color: childArea.containsMouse ? currTheme.lime
                                                : currTheme.mainBackground
@@ -187,7 +187,7 @@ ColumnLayout {
                     rotation: 180
                     source: childArea.containsMouse ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/icon_arrow_hover.svg"
                                                     : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/icon_arrow.svg"
-                    sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                     mipmap: true
                     anchors.centerIn: parent
                 }

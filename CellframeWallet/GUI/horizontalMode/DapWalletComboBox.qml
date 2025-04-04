@@ -8,10 +8,10 @@ Item
 {
     id: mainItem
 
-    implicitHeight: guiApp.scale(45)
+    implicitHeight: 45 * guiApp.scaleFactor
 
-    property int rightMarginIndicator: guiApp.scale(16)
-    property int maximumPopupHeight: guiApp.scale(200)
+    property int rightMarginIndicator: 16 * guiApp.scaleFactor
+    property int maximumPopupHeight: 200 * guiApp.scaleFactor
 
     property alias model: popupListView.model
 

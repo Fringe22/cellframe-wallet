@@ -24,18 +24,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: guiApp.scale(20)
-                width: guiApp.scale(20)
-                heightImage: guiApp.scale(20)
-                widthImage: guiApp.scale(20)
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -49,7 +49,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(10)
+                anchors.leftMargin: 10 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -59,7 +59,7 @@ DapRectangleLitAndShaded {
         Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             Text {
                 color: currTheme.white
@@ -68,16 +68,16 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
         Rectangle
         {
             Layout.fillWidth: true
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
-            height: guiApp.scale(53)
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            height: 53 * guiApp.scaleFactor
             color: "transparent"
 
             DapTextField
@@ -88,14 +88,14 @@ DapRectangleLitAndShaded {
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(10)
-                anchors.rightMargin: guiApp.scale(10)
-                anchors.topMargin: guiApp.scale(10)
-                anchors.bottomMargin: guiApp.scale(10)
+                anchors.leftMargin: 10 * guiApp.scaleFactor
+                anchors.rightMargin: 10 * guiApp.scaleFactor
+                anchors.topMargin: 10 * guiApp.scaleFactor
+                anchors.bottomMargin: 10 * guiApp.scaleFactor
 
                 bottomLineVisible: true
-                bottomLineSpacing: guiApp.scale(6)
-                bottomLineLeftRightMargins: guiApp.scale(6)
+                bottomLineSpacing: 6 * guiApp.scaleFactor
+                bottomLineLeftRightMargins: 6 * guiApp.scaleFactor
 
                 regExpValidator: /[0-9A-Za-z\.\-]+/
 
@@ -106,9 +106,9 @@ DapRectangleLitAndShaded {
 
         Rectangle {
             color: currTheme.mainBackground
-            Layout.topMargin: guiApp.scale(20)
+            Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.fillWidth: true
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             Text {
                 color: currTheme.white
@@ -117,20 +117,20 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
         Item
         {
-            height: guiApp.scale(56)
+            height: 56 * guiApp.scaleFactor
             Layout.fillWidth: true
 
             DapCustomComboBox {
                 id: networks
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 model: dapModelTokens
                 backgroundColorShow: currTheme.secondaryBackground
 
@@ -142,7 +142,7 @@ DapRectangleLitAndShaded {
         Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             Text {
                 color: currTheme.white
@@ -151,20 +151,20 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
         Item
         {
-            height: guiApp.scale(56)
+            height: 56 * guiApp.scaleFactor
             Layout.fillWidth: true
 
             DapCustomComboBox {
                 id: certificates
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 model: certificatesModel
                 backgroundColorShow: currTheme.secondaryBackground
 
@@ -176,7 +176,7 @@ DapRectangleLitAndShaded {
         Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
 
             Text {
                 color: currTheme.white
@@ -185,24 +185,24 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
         Item
         {
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(10)
-            height: guiApp.scale(60)
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            height: 60 * guiApp.scaleFactor
 
             Rectangle
             {
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(33)
-                anchors.rightMargin: guiApp.scale(33)
-                anchors.topMargin: guiApp.scale(10)
-                anchors.bottomMargin: guiApp.scale(10)
-                border.width: guiApp.scale(1)
+                anchors.leftMargin: 33 * guiApp.scaleFactor
+                anchors.rightMargin: 33 * guiApp.scaleFactor
+                anchors.topMargin: 10 * guiApp.scaleFactor
+                anchors.bottomMargin: 10 * guiApp.scaleFactor
+                border.width: 1 * guiApp.scaleFactor
                 radius: 4
                 border.color: "#666E7D"
                 color: "transparent"
@@ -216,7 +216,7 @@ DapRectangleLitAndShaded {
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
 
-                    borderWidth: guiApp.scale(1)
+                    borderWidth: 1 * guiApp.scaleFactor
                     borderRadius: 4
                     placeholderColor: currTheme.white
 
@@ -238,11 +238,11 @@ DapRectangleLitAndShaded {
         {
             id: error
 
-            Layout.minimumHeight: guiApp.scale(30)
-            Layout.maximumHeight: guiApp.scale(30)
+            Layout.minimumHeight: 30 * guiApp.scaleFactor
+            Layout.maximumHeight: 30 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-            Layout.bottomMargin: guiApp.scale(12)
-            Layout.maximumWidth: guiApp.scale(281)
+            Layout.bottomMargin: 12 * guiApp.scaleFactor
+            Layout.maximumWidth: 281 * guiApp.scaleFactor
 
             color: "#79FFFA"
             text: ""
@@ -255,10 +255,10 @@ DapRectangleLitAndShaded {
 
         DapButton
         {
-            implicitHeight: guiApp.scale(36)
-            implicitWidth: guiApp.scale(163)
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 163 * guiApp.scaleFactor
 
-            Layout.bottomMargin: guiApp.scale(40)
+            Layout.bottomMargin: 40 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             textButton: qsTr("Create new token")
             fontButton: mainFont.dapFont.medium14

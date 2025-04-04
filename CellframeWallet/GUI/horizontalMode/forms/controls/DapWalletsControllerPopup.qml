@@ -52,8 +52,8 @@ Item{
 
         Behavior on opacity {NumberAnimation{duration: minAnimDuration*2}}
 
-        width: guiApp.scale(328)
-        height: walletModelList.count > 4 ? guiApp.scale(401) : guiApp.scale(97) + walletModelList.count * guiApp.scale(61)
+        width: 328 * guiApp.scaleFactor
+        height: walletModelList.count > 4 ? 401 * guiApp.scaleFactor : 97 * guiApp.scaleFactor + walletModelList.count * 61 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -67,12 +67,12 @@ Item{
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: guiApp.scale(9)
-            anchors.rightMargin: guiApp.scale(10)
-            height: guiApp.scale(20)
-            width: guiApp.scale(20)
-            heightImage: guiApp.scale(20)
-            widthImage: guiApp.scale(20)
+            anchors.topMargin: 9 * guiApp.scaleFactor
+            anchors.rightMargin: 10 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked: hide()
@@ -81,12 +81,12 @@ Item{
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.bottomMargin: guiApp.scale(16)
+            anchors.bottomMargin: 16 * guiApp.scaleFactor
             spacing: 0
 
             Item {
                 Layout.fillWidth: true
-                height: guiApp.scale(66)
+                height: 66 * guiApp.scaleFactor
 
                 Text{
                     width: parent.width
@@ -104,7 +104,7 @@ Item{
                 id: section
                 color: currTheme.mainBackground
                 Layout.fillWidth: true
-                height: guiApp.scale(29)
+                height: 29 * guiApp.scaleFactor
 
                 Text
                 {
@@ -114,7 +114,7 @@ Item{
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: guiApp.scale(24)
+                    anchors.leftMargin: 24 * guiApp.scaleFactor
                 }
             }
 
@@ -129,20 +129,20 @@ Item{
                 delegate:
                 Item
                 {
-                    height: guiApp.scale(61)
+                    height: 61 * guiApp.scaleFactor
                     width: walletsListView.width
 
                     RowLayout
                     {
                         anchors.fill: parent
-                        anchors.bottomMargin: guiApp.scale(1)
+                        anchors.bottomMargin: 1 * guiApp.scaleFactor
                         spacing: 0
 
                         Item
                         {
                             Layout.fillHeight: true
                             Layout.fillWidth: true
-                            Layout.leftMargin: guiApp.scale(24)
+                            Layout.leftMargin: 24 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignLeft
 
                             DapBigText
@@ -160,9 +160,9 @@ Item{
                         {
                             id: migrateIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: guiApp.scale(8)
-                            width: guiApp.scale(32)
-                            height: guiApp.scale(32)
+                            Layout.rightMargin: 8 * guiApp.scaleFactor
+                            width: 32 * guiApp.scaleFactor
+                            height: 32 * guiApp.scaleFactor
                             visible: isMigrate
 
                             Image
@@ -190,9 +190,9 @@ Item{
                         {
                             id: protectIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: guiApp.scale(8)
-                            width: guiApp.scale(32)
-                            height: guiApp.scale(32)
+                            Layout.rightMargin: 8 * guiApp.scaleFactor
+                            width: 32 * guiApp.scaleFactor
+                            height: 32 * guiApp.scaleFactor
                             radius: 4
                             color: protectArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
                             visible: statusProtected !== ""
@@ -237,9 +237,9 @@ Item{
                             property bool isProtected: statusProtected === "non-Active"
                             id: removeIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: guiApp.scale(24)
-                            width: guiApp.scale(32)
-                            height: guiApp.scale(32)
+                            Layout.rightMargin: 24 * guiApp.scaleFactor
+                            width: 32 * guiApp.scaleFactor
+                            height: 32 * guiApp.scaleFactor
                             radius: 4
                             color: area.containsMouse || isProtected ? currTheme.rowHover : currTheme.mainBackground
 
@@ -296,18 +296,18 @@ Item{
                     if(result.success)
                     {
                         dapMainWindow.infoItem.showInfo(
-                                                    guiApp.scale(175), 0,
+                                                    175 * guiApp.scaleFactor, 0,
                                                     dapMainWindow.width * 0.5,
-                                                    guiApp.scale(8),
+                                                    8 * guiApp.scaleFactor,
                                                     qsTr("Removed ") + result.message,
                                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
                     }
                     else
                     {
                         dapMainWindow.infoItem.showInfo(
-                                                    guiApp.scale(200), 0,
+                                                    200 * guiApp.scaleFactor, 0,
                                                     dapMainWindow.width * 0.5,
-                                                    guiApp.scale(8),
+                                                    8 * guiApp.scaleFactor,
                                                     qsTr("Removed ") + result.message,
                                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
                     }

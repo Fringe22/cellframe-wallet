@@ -18,12 +18,12 @@ ColumnLayout
     Item
     {
         Layout.fillWidth: true
-        height: guiApp.scale(42)
+        height: 42 * guiApp.scaleFactor
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scale(16)
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -35,13 +35,13 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: guiApp.scale(30)
+        height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scale(16)
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -70,7 +70,7 @@ ColumnLayout
             id:columnMenuTab
             anchors.left: parent.left
             anchors.right: parent.right
-            height: guiApp.scale(50)
+            height: 50 * guiApp.scaleFactor
             onHeightChanged: listMenuLinked.contentHeight = height
 
             Item {
@@ -81,8 +81,8 @@ ColumnLayout
                 {
                     anchors.fill: parent
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: guiApp.scale(16)
-                    anchors.rightMargin: guiApp.scale(16)
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
 
                     Text
                     {
@@ -122,9 +122,9 @@ ColumnLayout
                     {
                         id: switchTab
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        Layout.preferredHeight: guiApp.scale(26)
-                        Layout.preferredWidth: guiApp.scale(46)
-                        indicatorSize: guiApp.scale(30)
+                        Layout.preferredHeight: 26 * guiApp.scaleFactor
+                        Layout.preferredWidth: 46 * guiApp.scaleFactor
+                        indicatorSize: 30 * guiApp.scaleFactor
 
                         backgroundColor: currTheme.mainBackground
                         borderColor: currTheme.reflectionLight
@@ -143,7 +143,7 @@ ColumnLayout
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: guiApp.scale(1)
+                    height: 1 * guiApp.scaleFactor
                     color: currTheme.mainBackground
                 }
             }

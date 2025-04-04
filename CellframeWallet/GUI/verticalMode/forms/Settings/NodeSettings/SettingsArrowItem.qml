@@ -21,7 +21,7 @@ Item
 
     signal clicked()
 
-    height: guiApp.scale(80)
+    height: 80 * guiApp.scaleFactor
     Layout.fillWidth: true
 
     Component.onCompleted:
@@ -69,8 +69,8 @@ Item
         anchors.left: parent.left
         anchors.right: arrowItem.left
         anchors.bottom: separator.top
-        anchors.leftMargin: guiApp.scale(16)
-        anchors.rightMargin: guiApp.scale(10)
+        anchors.leftMargin: 16 * guiApp.scaleFactor
+        anchors.rightMargin: 10 * guiApp.scaleFactor
 
         spacing: 0
 
@@ -83,7 +83,7 @@ Item
         {
             id: mainText
             Layout.fillWidth: true
-            Layout.bottomMargin: guiApp.scale(5)
+            Layout.bottomMargin: 5 * guiApp.scaleFactor
 
             text: mainTextMessage
             color: currTheme.white
@@ -125,7 +125,7 @@ Item
         anchors.rightMargin: 5
         anchors.verticalCenter: parent.verticalCenter
         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
-        sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
     }
 
     Rectangle

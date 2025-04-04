@@ -8,7 +8,7 @@ Button {
     property color textColorHover: "#FFFFFF"
     property color backgroundColor: "#271C4E"
     property color backgroundColorHover: "#D51F5D"
-    property real backgroudRadius: guiApp.scale(4)
+    property real backgroudRadius: 4 * guiApp.scaleFactor
     property int borderWidth: 0
     property color borderColor
 

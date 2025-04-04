@@ -8,15 +8,15 @@ ItemDelegate
 {
     id: buttonDelegate
 
-    width: guiApp.scale(180)
-    height: guiApp.scale(40)
+    width: 180 * guiApp.scaleFactor
+    height: 40 * guiApp.scaleFactor
 
     property bool isPushed: mainButtonsList.currentIndex === index
 
     background: Rectangle {
         color: currTheme.secondaryBackground
         radius: 20
-        anchors.leftMargin: guiApp.scale(-10)
+        anchors.leftMargin: -10 * guiApp.scaleFactor
     }
 
     DapImageRender {
@@ -29,11 +29,11 @@ ItemDelegate
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: guiApp.scale(20)
+        anchors.leftMargin: 20 * guiApp.scaleFactor
         Item {
             id: ico
-            width: guiApp.scale(18)
-            height: guiApp.scale(18)
+            width: 18 * guiApp.scaleFactor
+            height: 18 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignLeft
             DapImageRender {
                 anchors.fill: parent
@@ -44,7 +44,7 @@ ItemDelegate
         Text {
             id: buttonText
             anchors.left: ico.right
-            anchors.leftMargin: guiApp.scale(15)
+            anchors.leftMargin: 15 * guiApp.scaleFactor
             text: modelData.name
             color: currTheme.white
         }

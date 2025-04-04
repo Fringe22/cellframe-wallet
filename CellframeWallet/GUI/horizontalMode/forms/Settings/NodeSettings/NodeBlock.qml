@@ -305,10 +305,10 @@ DapRectangleLitAndShaded
         {
             id: buttonDone
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-            Layout.topMargin: guiApp.scale(10)
-            Layout.bottomMargin: guiApp.scale(40)
-            implicitHeight: guiApp.scale(36)
-            implicitWidth: guiApp.scale(162)
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            Layout.bottomMargin: 40 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 162 * guiApp.scaleFactor
             textButton: edited ? qsTr("Save node settings") :
                                  qsTr("Edit node settings")
             horizontalAligmentText: Text.AlignHCenter

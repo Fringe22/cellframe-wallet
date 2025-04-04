@@ -7,17 +7,17 @@ ColumnLayout
     id: main
     property alias text: textItem.text
     property bool current: true
-    property int margin: guiApp.scale(26)
-    spacing: guiApp.scale(10)
+    property int margin: 26 * guiApp.scaleFactor
+    spacing: 10 * guiApp.scaleFactor
 
-    height: guiApp.scale(42)
+    height: 42 * guiApp.scaleFactor
 
     signal itemClicked()
 
     Text
     {
         id: textItem
-        Layout.topMargin: guiApp.scale(12)
+        Layout.topMargin: 12 * guiApp.scaleFactor
         Layout.fillHeight: true
         Layout.leftMargin: margin
         Layout.rightMargin: margin
@@ -39,8 +39,8 @@ ColumnLayout
     Rectangle
     {
         Layout.alignment: Qt.AlignBottom
-        Layout.bottomMargin: guiApp.scale(1)
-        Layout.minimumHeight: guiApp.scale(2)
+        Layout.bottomMargin: 1 * guiApp.scaleFactor
+        Layout.minimumHeight: 2 * guiApp.scaleFactor
         radius: 8
         width: textItem.width + margin*2
         color: current ? currTheme.lime : "transparent"

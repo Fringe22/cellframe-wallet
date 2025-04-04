@@ -27,10 +27,10 @@ Item {
     }
     Rectangle{
         id: contentPanel
-        width: parent.width - guiApp.scale(257) - guiApp.scale(21) - guiApp.scale(21)
-        height: guiApp.scale(374)
-        x: guiApp.scale(21)
-        y: guiApp.scale(-500)
+        width: parent.width - 257 * guiApp.scaleFactor - 21 * guiApp.scaleFactor - 21 * guiApp.scaleFactor
+        height: 374 * guiApp.scaleFactor
+        x: 21 * guiApp.scaleFactor
+        y: -500 * guiApp.scaleFactor
         radius: 12
         color: currTheme.secondaryBackground
 
@@ -57,16 +57,16 @@ Item {
             opacity: 0
 
             Rectangle{
-                height: guiApp.scale(42)
+                height: 42 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
 
                 //header
                 RowLayout{
                     anchors.fill: parent
-                    anchors.leftMargin: guiApp.scale(16)
-                    anchors.topMargin: guiApp.scale(12)
-                    anchors.bottomMargin: guiApp.scale(12)
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    anchors.topMargin: 12 * guiApp.scaleFactor
+                    anchors.bottomMargin: 12 * guiApp.scaleFactor
 
                     spacing: 0
 
@@ -102,11 +102,11 @@ Item {
                 }
                 //horizontal line
                 Rectangle{
-                    height: guiApp.scale(1)
+                    height: 1 * guiApp.scaleFactor
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.topMargin: guiApp.scale(171)
+                    anchors.topMargin: 171 * guiApp.scaleFactor
                     color: currTheme.mainBackground
                 }
 
@@ -124,19 +124,19 @@ Item {
 
                     ColumnLayout{
                         Layout.alignment: Qt.AlignTop
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(16)
-                        Layout.topMargin: guiApp.scale(20)
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
+                        Layout.topMargin: 20 * guiApp.scaleFactor
 
-                        Layout.minimumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.maximumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.minimumHeight: guiApp.scale(151)
-                        Layout.maximumHeight: guiApp.scale(151)
+                        Layout.minimumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.maximumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.minimumHeight: 151 * guiApp.scaleFactor
+                        Layout.maximumHeight: 151 * guiApp.scaleFactor
 
                         Layout.row: 0
                         Layout.column: 0
 
-                        spacing: guiApp.scale(16)
+                        spacing: 16 * guiApp.scaleFactor
 
                         TextInfoElement{
                             title: qsTr("MAC address: ")
@@ -162,16 +162,16 @@ Item {
 
                     ColumnLayout{
                         Layout.alignment: Qt.AlignTop
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(16)
-                        Layout.topMargin: guiApp.scale(15)
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
+                        Layout.topMargin: 15 * guiApp.scaleFactor
 
-                        Layout.minimumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.maximumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.minimumHeight: guiApp.scale(156)
-                        Layout.maximumHeight: guiApp.scale(156)
+                        Layout.minimumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.maximumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.minimumHeight: 156 * guiApp.scaleFactor
+                        Layout.maximumHeight: 156 * guiApp.scaleFactor
 
-                        spacing: guiApp.scale(10)
+                        spacing: 10 * guiApp.scaleFactor
 
                         TextInfoElement{
                             title: qsTr("System uptime: ")
@@ -195,16 +195,16 @@ Item {
                     }
 
                     ColumnLayout{
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(16)
-                        Layout.topMargin: guiApp.scale(20)
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
+                        Layout.topMargin: 20 * guiApp.scaleFactor
 
-                        Layout.minimumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.maximumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.minimumHeight: guiApp.scale(148)
-                        Layout.maximumHeight: guiApp.scale(148)
+                        Layout.minimumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.maximumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.minimumHeight: 148 * guiApp.scaleFactor
+                        Layout.maximumHeight: 148 * guiApp.scaleFactor
 
-                        spacing: guiApp.scale(16)
+                        spacing: 16 * guiApp.scaleFactor
 
                         TextInfoElement{
                             title: qsTr("Node version: ")
@@ -233,16 +233,16 @@ Item {
 
 
                     ColumnLayout{
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(16)
-                        Layout.topMargin: guiApp.scale(20)
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
+                        Layout.topMargin: 20 * guiApp.scaleFactor
 
-                        Layout.minimumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.maximumWidth: panelLayout.width/2 - guiApp.scale(32)
-                        Layout.minimumHeight: guiApp.scale(148)
-                        Layout.maximumHeight: guiApp.scale(148)
+                        Layout.minimumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.maximumWidth: panelLayout.width/2 - 32 * guiApp.scaleFactor
+                        Layout.minimumHeight: 148 * guiApp.scaleFactor
+                        Layout.maximumHeight: 148 * guiApp.scaleFactor
 
-                        spacing: guiApp.scale(16)
+                        spacing: 16 * guiApp.scaleFactor
 
                         TextInfoElement{
                             title: qsTr("Log size: ")
@@ -288,7 +288,7 @@ Item {
             })
 
         background.opacity = isShow? 0.72: 0
-        contentPanel.y = isShow? guiApp.scale(8): guiApp.scale(-500)
+        contentPanel.y = isShow? 8 * guiApp.scaleFactor: -500 * guiApp.scaleFactor
     }
 
     function delay(delayTime, cb) {

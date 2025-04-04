@@ -23,7 +23,7 @@ Controls.DapTopPanel {
             text: qsTr("Console mode: ")
             font: mainFont.dapFont.medium14
             color: currTheme.white
-            Layout.leftMargin: guiApp.scale(21)
+            Layout.leftMargin: 21 * guiApp.scaleFactor
         }
 
         DapSelectorSwitch{
@@ -33,12 +33,12 @@ Controls.DapTopPanel {
             id: modeSelector
             visible: true
 
-            height: guiApp.scale(32)
+            height: 32 * guiApp.scaleFactor
             firstName: qsTr("Cli")
             secondName: qsTr("Tool")
             firstColor: currTheme.mainButtonColorNormal0
             secondColor: currTheme.mainButtonColorNormal0
-            itemHorisontalBorder: guiApp.scale(16)
+            itemHorisontalBorder: 16 * guiApp.scaleFactor
             onToggled: consoleModule.Mode = !consoleModule.Mode
 
             Component.onCompleted: setSelected(consoleModule.Mode ? "first" : "second")
@@ -55,8 +55,8 @@ Controls.DapTopPanel {
         Item{
             Layout.alignment: Qt.AlignRight
             Layout.fillHeight: true
-            Layout.rightMargin: guiApp.scale(24)
-            width: guiApp.scale(58)
+            Layout.rightMargin: 24 * guiApp.scaleFactor
+            width: 58 * guiApp.scaleFactor
             id: wikiButton
 
             Item {
@@ -84,9 +84,9 @@ Controls.DapTopPanel {
                 }
 
                 Text{
-                    width: guiApp.scale(28)
+                    width: 28 * guiApp.scaleFactor
                     anchors.left: img.right
-                    anchors.leftMargin: guiApp.scale(6)
+                    anchors.leftMargin: 6 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
 
                     verticalAlignment: Text.AlignVCenter

@@ -9,16 +9,16 @@ Component
     RowLayout{
         property date payDate: new Date(Date.parse(section))
 
-        height: guiApp.scale(60)
+        height: 60 * guiApp.scaleFactor
         width: transactionListView.width
 
         Item{
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(20)
-            Layout.bottomMargin: guiApp.scale(10)
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.bottomMargin: 10 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
             //background
             Rectangle
@@ -59,7 +59,7 @@ Component
 
                 Text
                 {
-                    Layout.leftMargin: guiApp.scale(14)
+                    Layout.leftMargin: 14 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignLeft
                     color: currTheme.white
                     text: logicExplorer.getDateString(payDate)

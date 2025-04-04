@@ -22,7 +22,7 @@ DapCustomComboBox
         {name: "Bliss",     sign: "sig_bliss",  secondName: "Deprecated"},
         {name: "Picnic",    sign: "sig_picnic", secondName: "Deprecated"}
     ]
-    height: guiApp.scale(42)
+    height: 42 * guiApp.scaleFactor
     model: sigModel
 
     backgroundColorShow: currTheme.secondaryBackground

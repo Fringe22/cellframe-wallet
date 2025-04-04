@@ -18,12 +18,12 @@ Page {
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
 
                 font: mainFont.dapFont.bold14
@@ -37,11 +37,11 @@ Page {
         {
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
 
                 font: mainFont.dapFont.medium12
@@ -69,9 +69,9 @@ Page {
                     Text
                     {
                         Layout.fillWidth: true
-                        Layout.topMargin: guiApp.scale(14)
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(16)
+                        Layout.topMargin: 14 * guiApp.scaleFactor
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
                         text: infoText
                         color: currTheme.white
                         font: mainFont.dapFont.regular14
@@ -81,9 +81,9 @@ Page {
 
                     RowLayout{
                         Layout.fillWidth: true
-                        Layout.leftMargin: guiApp.scale(16)
-                        Layout.rightMargin: guiApp.scale(16)
-                        Layout.topMargin: guiApp.scale(8)
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
+                        Layout.topMargin: 8 * guiApp.scaleFactor
                         spacing: 0
 
                         Text{
@@ -107,9 +107,9 @@ Page {
                     }
                     Rectangle
                     {
-                        Layout.topMargin: guiApp.scale(13)
+                        Layout.topMargin: 13 * guiApp.scaleFactor
                         Layout.fillWidth: true
-                        height: guiApp.scale(1)
+                        height: 1 * guiApp.scaleFactor
                         color: currTheme.mainBackground
                     }
                 }

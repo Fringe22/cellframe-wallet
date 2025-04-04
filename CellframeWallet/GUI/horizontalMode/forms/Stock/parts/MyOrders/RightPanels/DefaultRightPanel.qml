@@ -36,12 +36,12 @@ Item
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: guiApp.scale(16)
+        anchors.leftMargin: 16 * guiApp.scaleFactor
         spacing: 0
 
         Text {
-            Layout.minimumHeight: guiApp.scale(35)
-            Layout.maximumHeight: guiApp.scale(35)
+            Layout.minimumHeight: 35 * guiApp.scaleFactor
+            Layout.maximumHeight: 35 * guiApp.scaleFactor
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -54,9 +54,9 @@ Item
 
         DapSelector
         {
-            height: guiApp.scale(35)
-            Layout.topMargin: guiApp.scale(10)
-            itemHorisontalBorder: guiApp.scale(20)
+            height: 35 * guiApp.scaleFactor
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            itemHorisontalBorder: 20 * guiApp.scaleFactor
 
             selectorModel: selectorModel
 
@@ -179,9 +179,9 @@ Item
             id: buysellText
             visible: true
 
-            Layout.topMargin: guiApp.scale(24)
-            Layout.minimumHeight: guiApp.scale(35)
-            Layout.maximumHeight: guiApp.scale(35)
+            Layout.topMargin: 24 * guiApp.scaleFactor
+            Layout.minimumHeight: 35 * guiApp.scaleFactor
+            Layout.maximumHeight: 35 * guiApp.scaleFactor
 //            Layout.leftMargin: 16
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
@@ -209,9 +209,9 @@ Item
         {
             id: buysellbothSelector
             visible: false
-            Layout.topMargin: guiApp.scale(10)
-            height: guiApp.scale(35)
-            itemHorisontalBorder: guiApp.scale(40)
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            height: 35 * guiApp.scaleFactor
+            itemHorisontalBorder: 40 * guiApp.scaleFactor
 
             radius: 30
 
@@ -240,13 +240,13 @@ Item
             id: buysellSelector
             visible: true
 
-            Layout.topMargin: guiApp.scale(10)
-            height: guiApp.scale(35)
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            height: 35 * guiApp.scaleFactor
             firstName: qsTr("Buy")
             secondName: qsTr("Sell")
             firstColor: currTheme.green
             secondColor: currTheme.red
-            itemHorisontalBorder: guiApp.scale(68)
+            itemHorisontalBorder: 68 * guiApp.scaleFactor
 
             onToggled:
             {
@@ -268,9 +268,9 @@ Item
             id: textPair
             visible: false
 
-            Layout.topMargin: guiApp.scale(24)
-            Layout.minimumHeight: guiApp.scale(35)
-            Layout.maximumHeight: guiApp.scale(35)
+            Layout.topMargin: 24 * guiApp.scaleFactor
+            Layout.minimumHeight: 35 * guiApp.scaleFactor
+            Layout.maximumHeight: 35 * guiApp.scaleFactor
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -282,9 +282,9 @@ Item
             id: comboboxPair
             visible: false
 
-            Layout.topMargin: guiApp.scale(16)
+            Layout.topMargin: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
             font: mainFont.dapFont.regular16
             defaultText: qsTr("All pairs")
             model: dexRightPairModel
@@ -295,9 +295,9 @@ Item
             id: textPeriod
             visible: false
 
-            Layout.topMargin: guiApp.scale(24)
-            Layout.minimumHeight: guiApp.scale(35)
-            Layout.maximumHeight: guiApp.scale(35)
+            Layout.topMargin: 24 * guiApp.scaleFactor
+            Layout.minimumHeight: 35 * guiApp.scaleFactor
+            Layout.maximumHeight: 35 * guiApp.scaleFactor
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -310,13 +310,13 @@ Item
             visible: false
 
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(12)
+            Layout.topMargin: 12 * guiApp.scaleFactor
 
             DapButton
             {
                 id: button1Day
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(25)
+                implicitHeight: 25 * guiApp.scaleFactor
                 textButton: qsTr("1 Day")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -334,7 +334,7 @@ Item
             {
                 id: button1Week
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(25)
+                implicitHeight: 25 * guiApp.scaleFactor
                 textButton: qsTr("1 Week")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -352,7 +352,7 @@ Item
             {
                 id: button1Month
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(25)
+                implicitHeight: 25 * guiApp.scaleFactor
                 textButton: qsTr("1 Month")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -374,13 +374,13 @@ Item
             visible: false
 
             Layout.fillWidth: true
-            Layout.topMargin: guiApp.scale(12)
+            Layout.topMargin: 12 * guiApp.scaleFactor
 
             DapButton
             {
                 id: button3Month
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(25)
+                implicitHeight: 25 * guiApp.scaleFactor
                 textButton: qsTr("3 Month")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -398,7 +398,7 @@ Item
             {
                 id: button6Month
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(25)
+                implicitHeight: 25 * guiApp.scaleFactor
                 textButton: qsTr("6 Month")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -416,7 +416,7 @@ Item
             {
                 id: button1Year
                 Layout.fillWidth: true
-                implicitHeight: guiApp.scale(25)
+                implicitHeight: 25 * guiApp.scaleFactor
                 textButton: qsTr("All time")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

@@ -14,13 +14,13 @@ Page
     id:dapLogsScreenForm
 
     ///@detalis firstMarginList First indent in the delegate to the first word.
-    property int firstMarginList: guiApp.scale(16)
+    property int firstMarginList: 16 * guiApp.scaleFactor
     ///@detalis secondMarginList Second indent between the first and second word.
-    property int secondMarginList: guiApp.scale(18)
+    property int secondMarginList: 18 * guiApp.scaleFactor
     ///@detalis thirdMarginList Third indent between the second and third word and the following.
-    property int thirdMarginList: guiApp.scale(40)
+    property int thirdMarginList: 40 * guiApp.scaleFactor
     ///@detalis fifthMarginList Fifth indent between the second and third word and the following.
-    property int fifthMarginList: guiApp.scale(20)
+    property int fifthMarginList: 20 * guiApp.scaleFactor
     ///@detalis Font color.
     property string fontColor: "#070023"
 
@@ -57,8 +57,8 @@ Page
                 RowLayout
                 {
                     id: titleItem
-                    Layout.minimumHeight: guiApp.scale(45)
-                    Layout.maximumHeight: guiApp.scale(45)
+                    Layout.minimumHeight: 45 * guiApp.scaleFactor
+                    Layout.maximumHeight: 45 * guiApp.scaleFactor
 //                    Layout.leftMargin: 16
 
                     spacing: 0
@@ -95,7 +95,7 @@ Page
                     Image{
                         id: indicator
                         Layout.alignment: Qt.AlignRight
-                        Layout.rightMargin: guiApp.scale(16)
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
                         mipmap: true
                         source: logsModule.flagLogUpdate ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
                                                          : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause.svg"
@@ -209,7 +209,7 @@ Page
 
         ColumnLayout{
             anchors.fill: parent
-            spacing: guiApp.scale(16)
+            spacing: 16 * guiApp.scaleFactor
             visible: !logsModule.statusInit
 
             Item{Layout.fillHeight: true}
@@ -217,9 +217,9 @@ Page
             DapLoadIndicator {
                 Layout.alignment: Qt.AlignHCenter
 
-                indicatorSize: guiApp.scale(64)
+                indicatorSize: 64 * guiApp.scaleFactor
                 countElements: 8
-                elementSize: guiApp.scale(10)
+                elementSize: 10 * guiApp.scaleFactor
 
                 running: !logsModule.statusInit
             }
@@ -260,15 +260,15 @@ Page
         id: delegateLogsHeader
         Rectangle
         {
-            height: guiApp.scale(30)
+            height: 30 * guiApp.scaleFactor
             width: parent.width
             color: currTheme.mainBackground
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 verticalAlignment: Qt.AlignVCenter
                 horizontalAlignment: Qt.AlignLeft
                 color: currTheme.white
@@ -293,7 +293,7 @@ Page
 //            anchors.right: parent.right
             width: dapLogsList.width
             color: area.containsMouse || dapLogsList.currentIndex === index  ? currTheme.rowHover :"transparent"
-            height: row.implicitHeight < guiApp.scale(36) ? guiApp.scale(50) : row.implicitHeight + guiApp.scale(27)
+            height: row.implicitHeight < 36 * guiApp.scaleFactor ? 50 * guiApp.scaleFactor : row.implicitHeight + 27 * guiApp.scaleFactor
 
             MouseArea{
                 id: area
@@ -305,17 +305,17 @@ Page
             RowLayout{
                 id: row
                 anchors.fill: parent
-                anchors.topMargin: guiApp.scale(14)
-                anchors.bottomMargin: guiApp.scale(13)
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.topMargin: 14 * guiApp.scaleFactor
+                anchors.bottomMargin: 13 * guiApp.scaleFactor
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 spacing: 0
 
                 Text
                 {
                     id: typeLog
-                    Layout.minimumWidth: guiApp.scale(34)
-                    Layout.maximumWidth: guiApp.scale(34)
+                    Layout.minimumWidth: 34 * guiApp.scaleFactor
+                    Layout.maximumWidth: 34 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignLeft
 //                    width: 34
                     verticalAlignment: Qt.AlignVCenter
@@ -334,7 +334,7 @@ Page
                     id: textLog
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignLeft
-                    Layout.leftMargin: guiApp.scale(30)
+                    Layout.leftMargin: 30 * guiApp.scaleFactor
                     verticalAlignment: Qt.AlignVCenter
                     wrapMode: Text.WrapAnywhere
                     font:  mainFont.dapFont.regular14
@@ -345,10 +345,10 @@ Page
                 Text
                 {
                     id: fileLog
-                    Layout.minimumWidth: guiApp.scale(150)
-                    Layout.maximumWidth: guiApp.scale(150)
+                    Layout.minimumWidth: 150 * guiApp.scaleFactor
+                    Layout.maximumWidth: 150 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignLeft
-                    Layout.leftMargin: guiApp.scale(40)
+                    Layout.leftMargin: 40 * guiApp.scaleFactor
                     verticalAlignment: Qt.AlignVCenter
                     wrapMode: Text.WrapAnywhere
                     font:  mainFont.dapFont.regular13
@@ -359,9 +359,9 @@ Page
                 Text
                 {
                     id: timeLog
-                    Layout.minimumWidth: guiApp.scale(50)
-                    Layout.maximumWidth: guiApp.scale(50)
-                    Layout.leftMargin: guiApp.scale(20)
+                    Layout.minimumWidth: 50 * guiApp.scaleFactor
+                    Layout.maximumWidth: 50 * guiApp.scaleFactor
+                    Layout.leftMargin: 20 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignLeft
                     verticalAlignment: Qt.AlignVCenter
                     font:  mainFont.dapFont.regular14
@@ -377,7 +377,7 @@ Page
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
 //                anchors.topMargin: 13 
-                height: guiApp.scale(1)
+                height: 1 * guiApp.scaleFactor
                 color: currTheme.mainBackground
             }
 
@@ -396,10 +396,10 @@ Page
             Rectangle{
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: guiApp.scale(16)
+                anchors.margins: 16 * guiApp.scaleFactor
 
-                width: guiApp.scale(32)
-                height: guiApp.scale(32)
+                width: 32 * guiApp.scaleFactor
+                height: 32 * guiApp.scaleFactor
 
                 color: copyArea.containsMouse ? currTheme.lime
                                               : currTheme.mainBackground
@@ -420,9 +420,9 @@ Page
                         clipboard.setText(logsModule.getLineText(index))
 
                         dapMainWindow.infoItem.showInfo(
-                                    guiApp.scale(196),0,
+                                    196 * guiApp.scaleFactor,0,
                                     dapMainWindow.width*0.5,
-                                    guiApp.scale(8),
+                                    8 * guiApp.scaleFactor,
                                     qsTr("Copied to clipboard"),
                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
                     }

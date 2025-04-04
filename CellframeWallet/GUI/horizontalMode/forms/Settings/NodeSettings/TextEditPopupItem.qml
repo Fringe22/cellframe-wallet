@@ -45,18 +45,18 @@ DapRectangleLitAndShaded
         {
             id: textInput
             Layout.fillWidth: true
-            Layout.minimumHeight: guiApp.scale(40)
-            Layout.maximumHeight: guiApp.scale(40)
-            Layout.topMargin: guiApp.scale(16)
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.rightMargin: guiApp.scale(16)
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
+            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignRight
 
             regExpValidator: /[0-9\.]+/
 
-            borderWidth: guiApp.scale(1)
+            borderWidth: 1 * guiApp.scaleFactor
             borderRadius: 3
             selectByMouse: true
             DapContextMenu{}
@@ -70,10 +70,10 @@ DapRectangleLitAndShaded
         DapButton
         {
             Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: guiApp.scale(10)
-            Layout.bottomMargin: guiApp.scale(40)
-            implicitHeight: guiApp.scale(36)
-            implicitWidth: guiApp.scale(162)
+            Layout.topMargin: 10 * guiApp.scaleFactor
+            Layout.bottomMargin: 40 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 162 * guiApp.scaleFactor
 
             textButton: qsTr("Confirm")
             horizontalAligmentText: Text.AlignHCenter

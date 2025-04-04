@@ -80,7 +80,7 @@ Page {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: stackView.isDappLoad ? guiApp.scale(60) : walletModelList.count ? guiApp.scale(81) : guiApp.scale(60)
+            height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
 
             ToolBar
             {
@@ -99,7 +99,7 @@ Page {
                         id: headerRect
                         Rectangle {
                             width: parent.width
-                            height: guiApp.scale(30)
+                            height: 30 * guiApp.scaleFactor
                             anchors.top: parent.top
                             color: currTheme.mainBackground
                         }
@@ -122,10 +122,10 @@ Page {
                     {
                         id: contentLayout
                         anchors.fill: parent
-                        anchors.leftMargin: guiApp.scale(16)
-                        anchors.rightMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
                         spacing: 0
-                        anchors.topMargin: guiApp.scale(16)
+                        anchors.topMargin: 16 * guiApp.scaleFactor
 
                         Rectangle{
                             parent: headerWindow
@@ -168,8 +168,8 @@ Page {
 
                             Item{
                                 Layout.alignment: Qt.AlignTop
-                                Layout.preferredHeight: guiApp.scale(24)
-                                Layout.preferredWidth: guiApp.scale(24)
+                                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                                Layout.preferredWidth: 24 * guiApp.scaleFactor
                             }
 
                             Label {
@@ -185,8 +185,8 @@ Page {
                             HeaderButtonForRightPanels
                             {
                                 Layout.alignment: Qt.AlignTop
-                                Layout.preferredHeight: guiApp.scale(24)
-                                Layout.preferredWidth: guiApp.scale(24)
+                                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                                Layout.preferredWidth: 24 * guiApp.scaleFactor
                                 id: toolButton1
                                 normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_network.svg"
                                 hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_networkHover.svg"
@@ -210,7 +210,7 @@ Page {
                             }
                             
                             Layout.bottomMargin: 11
-                            height: guiApp.scale(30)
+                            height: 30 * guiApp.scaleFactor
                             mainTextRole: "walletName"
                             imageRole: "statusProtected"
                             font: mainFont.dapFont.regular14
@@ -439,7 +439,7 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: guiApp.scale(72)
+        height: 72 * guiApp.scaleFactor
 
         blurBackground: mainMenu.pushedPage === 0 ||
                         mainMenu.pushedPage === 1

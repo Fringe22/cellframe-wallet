@@ -24,18 +24,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: guiApp.scale(20)
-                width: guiApp.scale(20)
-                heightImage: guiApp.scale(20)
-                widthImage: guiApp.scale(20)
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -52,7 +52,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(10)
+                anchors.leftMargin: 10 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -72,8 +72,8 @@ DapRectangleLitAndShaded {
             Loader{
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.rightMargin: guiApp.scale(16)
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: 16 * guiApp.scaleFactor
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 anchors.fill: parent
 
                 sourceComponent: logicOrders.currentTabTechName === "VPN"   ||
@@ -91,7 +91,7 @@ DapRectangleLitAndShaded {
         ColumnLayout
         {
             anchors.fill: parent
-            spacing: guiApp.scale(16)
+            spacing: 16 * guiApp.scaleFactor
 
             DetailsText {
                 title.text: qsTr("Order Type")
@@ -172,7 +172,7 @@ DapRectangleLitAndShaded {
         ColumnLayout
         {
             anchors.fill: parent
-            spacing: guiApp.scale(16)
+            spacing: 16 * guiApp.scaleFactor
 
             DetailsText {
                 title.text: qsTr("Order Type")

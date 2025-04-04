@@ -12,8 +12,8 @@ Popup {
     property int hideDelay: 500
     property string iconPath: ""
     property string infoText: ""
-    property int commonHeight: guiApp.scale(20)
-    property int yShift: guiApp.scale(50)
+    property int commonHeight: 20 * guiApp.scaleFactor
+    property int yShift: 50 * guiApp.scaleFactor
 
     property real startY: -popup.parent.y - height
     property real stopY: -popup.parent.y + yShift
@@ -73,8 +73,8 @@ Popup {
     Rectangle
     {
         id: rectItem
-        width: guiApp.scale(168)
-        height: guiApp.scale(48)
+        width: 168 * guiApp.scaleFactor
+        height: 48 * guiApp.scaleFactor
         radius: 16
         color: currTheme.secondaryBackground
     }
@@ -110,9 +110,9 @@ Popup {
     RowLayout
     {
         anchors.fill: rectItem
-        anchors.leftMargin: guiApp.scale(16)
-        anchors.rightMargin: guiApp.scale(16)
-        spacing: guiApp.scale(10)
+        anchors.leftMargin: 16 * guiApp.scaleFactor
+        anchors.rightMargin: 16 * guiApp.scaleFactor
+        spacing: 10 * guiApp.scaleFactor
 
 /*        DapImageLoader
         {

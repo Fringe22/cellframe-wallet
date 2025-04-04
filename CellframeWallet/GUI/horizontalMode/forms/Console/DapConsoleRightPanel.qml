@@ -32,20 +32,20 @@ Page
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             Text
             {
                 id: textHeader
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.topMargin: guiApp.scale(11)
-                anchors.bottomMargin: guiApp.scale(13)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.topMargin: 11 * guiApp.scaleFactor
+                anchors.bottomMargin: 13 * guiApp.scaleFactor
                 verticalAlignment: Text.AlignBottom
                 horizontalAlignment: Text.AlignLeft
                 text: qsTr("Last actions")
                 font.family: "Quicksand"
-                font.pixelSize: guiApp.scale(14)
+                font.pixelSize: 14 * guiApp.scaleFactor
                 font.bold: true
                 color: currTheme.white
             }
@@ -56,10 +56,10 @@ Page
             id: listViewHistoryConsole
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.topMargin: guiApp.scale(4)
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 4 * guiApp.scaleFactor
             clip: true
-            spacing: guiApp.scale(12)
+            spacing: 12 * guiApp.scaleFactor
             model: modelHistoryConsole
             ScrollBar.vertical: ScrollBar {
                 active: true
@@ -68,8 +68,8 @@ Page
             delegate:
                 Item
                 {
-                    width: listViewHistoryConsole.width - guiApp.scale(32)
-                    height: textCommand.implicitHeight + textDateTime.implicitHeight + guiApp.scale(4)
+                    width: listViewHistoryConsole.width - 32 * guiApp.scaleFactor
+                    height: textCommand.implicitHeight + textDateTime.implicitHeight + 4 * guiApp.scaleFactor
 
                     Text
                     {
@@ -82,7 +82,7 @@ Page
                         color: currTheme.white
                         wrapMode: Text.Wrap
                         font.family: "Quicksand"
-                        font.pixelSize: guiApp.scale(13)
+                        font.pixelSize: 13 * guiApp.scaleFactor
                         //For the automatic sending selected command from history
                         MouseArea
                         {
@@ -99,10 +99,10 @@ Page
                         height: contentHeight
                         verticalAlignment: Qt.AlignBottom
                         anchors.fill: parent
-                        anchors.bottomMargin: guiApp.scale(4)
+                        anchors.bottomMargin: 4 * guiApp.scaleFactor
                         color: "#B2B2B2"
                         font.family: "Quicksand"
-                        font.pixelSize: guiApp.scale(11)
+                        font.pixelSize: 11 * guiApp.scaleFactor
                     }
                 }
             //It allows to see last element of list by default

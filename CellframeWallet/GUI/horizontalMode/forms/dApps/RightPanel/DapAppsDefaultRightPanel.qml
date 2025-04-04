@@ -26,13 +26,13 @@ Item
     ColumnLayout {
         anchors.fill: parent
 //        anchors.margins: 5 
-        anchors.topMargin: guiApp.scale(3)
+        anchors.topMargin: 3 * guiApp.scaleFactor
         spacing: 0 
 
         Text {
-            Layout.minimumHeight: guiApp.scale(35)
-            Layout.maximumHeight: guiApp.scale(35)
-            Layout.leftMargin: guiApp.scale(15)
+            Layout.minimumHeight: 35 * guiApp.scaleFactor
+            Layout.maximumHeight: 35 * guiApp.scaleFactor
+            Layout.leftMargin: 15 * guiApp.scaleFactor
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -42,8 +42,8 @@ Item
         ColumnLayout
         {
 //            Layout.margins: 3 
-            Layout.leftMargin: guiApp.scale(2)
-            Layout.topMargin: guiApp.scale(3)
+            Layout.leftMargin: 2 * guiApp.scaleFactor
+            Layout.topMargin: 3 * guiApp.scaleFactor
             spacing: 0
 
             DapRadioButton
@@ -51,8 +51,8 @@ Item
                 id: buttonSelectionAllStatuses
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Verified")
-                indicatorInnerSize: guiApp.scale(46)
-                spaceIndicatorText: guiApp.scale(3)
+                indicatorInnerSize: 46 * guiApp.scaleFactor
+                spaceIndicatorText: 3 * guiApp.scaleFactor
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -65,9 +65,9 @@ Item
                 id: buttonSelectionPending
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Unverified")
-                Layout.topMargin: guiApp.scale(5)
-                indicatorInnerSize: guiApp.scale(46)
-                spaceIndicatorText: guiApp.scale(3)
+                Layout.topMargin: 5 * guiApp.scaleFactor
+                indicatorInnerSize: 46 * guiApp.scaleFactor
+                spaceIndicatorText: 3 * guiApp.scaleFactor
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -80,9 +80,9 @@ Item
                 id: buttonSelectionSent
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Both")
-                Layout.topMargin: guiApp.scale(6)
-                indicatorInnerSize: guiApp.scale(46)
-                spaceIndicatorText: guiApp.scale(3)
+                Layout.topMargin: 6 * guiApp.scaleFactor
+                indicatorInnerSize: 46 * guiApp.scaleFactor
+                spaceIndicatorText: 3 * guiApp.scaleFactor
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -93,10 +93,10 @@ Item
         }
 
         Text {
-            Layout.topMargin: guiApp.scale(24)
-            Layout.leftMargin: guiApp.scale(15)
-            Layout.minimumHeight: guiApp.scale(35)
-            Layout.maximumHeight: guiApp.scale(35)
+            Layout.topMargin: 24 * guiApp.scaleFactor
+            Layout.leftMargin: 15 * guiApp.scaleFactor
+            Layout.minimumHeight: 35 * guiApp.scaleFactor
+            Layout.maximumHeight: 35 * guiApp.scaleFactor
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -107,16 +107,16 @@ Item
 
         ColumnLayout
         {
-            Layout.topMargin: guiApp.scale(16)
-            spacing: guiApp.scale(24)
+            Layout.topMargin: 16 * guiApp.scaleFactor
+            spacing: 24 * guiApp.scaleFactor
 
             DapButton
             {
 
-                Layout.preferredWidth: guiApp.scale(350)
+                Layout.preferredWidth: 350 * guiApp.scaleFactor
 
-                implicitHeight: guiApp.scale(36)
-                implicitWidth: guiApp.scale(350)
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 350 * guiApp.scaleFactor
 
                 id:loadPlug
                 textButton: qsTr("Add dApp")
@@ -153,10 +153,10 @@ Item
             }
             DapButton
             {
-                Layout.preferredWidth: guiApp.scale(350)
+                Layout.preferredWidth: 350 * guiApp.scaleFactor
 
-                implicitHeight: guiApp.scale(36)
-                implicitWidth: guiApp.scale(350)
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 350 * guiApp.scaleFactor
 
                 id:installPlug
                 textButton: qsTr("Activate dApp")
@@ -180,10 +180,10 @@ Item
             }
             DapButton
             {
-                Layout.preferredWidth: guiApp.scale(350)
+                Layout.preferredWidth: 350 * guiApp.scaleFactor
 
-                implicitHeight: guiApp.scale(36)
-                implicitWidth: guiApp.scale(350)
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 350 * guiApp.scaleFactor
 
                 id:uninstallPlug
                 textButton: qsTr("Deactivate dApp")
@@ -211,10 +211,10 @@ Item
             }
             DapButton
             {
-                Layout.preferredWidth: guiApp.scale(350)
+                Layout.preferredWidth: 350 * guiApp.scaleFactor
 
-                implicitHeight: guiApp.scale(36)
-                implicitWidth: guiApp.scale(350)
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 350 * guiApp.scaleFactor
 
                 id:deletePlug
                 textButton: qsTr("Delete dApp")

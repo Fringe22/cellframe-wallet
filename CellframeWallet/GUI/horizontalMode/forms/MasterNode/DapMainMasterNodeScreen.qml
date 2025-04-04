@@ -11,7 +11,7 @@ Item
     property string headerText: qsTr("What is needed to set up a master node?")
     property string variableText: qsTr("At least 10000 $%1 ready for staking or at least 10 %2 (received for prior stakes in total of at least 10000 $%1)")
 
-    anchors.margins: guiApp.scale(16)
+    anchors.margins: 16 * guiApp.scaleFactor
 
     ListModel
     {
@@ -61,17 +61,17 @@ A mechanism has been developed to track the participation of master nodes in the
         anchors.left: parent.left
         anchors.top: header.bottom
         anchors.bottom: startMasterNode.top
-        anchors.topMargin: guiApp.scale(16)
-        anchors.bottomMargin: guiApp.scale(16)
+        anchors.topMargin: 16 * guiApp.scaleFactor
+        anchors.bottomMargin: 16 * guiApp.scaleFactor
         clip: true
         model: textBlocks
-        spacing: guiApp.scale(16)
+        spacing: 16 * guiApp.scaleFactor
 
         delegate:
             Item
         {
             width: parent.width
-            height: headText.contentHeight + guiApp.scale(8) + bodyText.contentHeight
+            height: headText.contentHeight + 8 * guiApp.scaleFactor + bodyText.contentHeight
 
             Text
             {
@@ -105,7 +105,7 @@ A mechanism has been developed to track the participation of master nodes in the
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        implicitHeight: guiApp.scale(36)
+        implicitHeight: 36 * guiApp.scaleFactor
         textButton: qsTr("Start Master Node")
         horizontalAligmentText: Text.AlignHCenter
         indentTextRight: 0

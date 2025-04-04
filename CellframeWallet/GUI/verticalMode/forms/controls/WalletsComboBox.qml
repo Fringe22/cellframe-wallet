@@ -8,10 +8,10 @@ Item
 {
     id: mainItem
 
-    implicitHeight: guiApp.scale(45)
+    implicitHeight: 45 * guiApp.scaleFactor
 
-    property int rightMarginIndicator: guiApp.scale(16)
-    property int maximumPopupHeight: guiApp.scale(200)
+    property int rightMarginIndicator: 16 * guiApp.scaleFactor
+    property int maximumPopupHeight: 200 * guiApp.scaleFactor
 
     property alias model: popupListView.model
 
@@ -57,9 +57,9 @@ Item
         RowLayout
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scale(16)
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.rightMargin: rightMarginIndicator
-            spacing: guiApp.scale(8)
+            spacing: 8 * guiApp.scaleFactor
 
             Item{
                 Layout.fillWidth: true
@@ -68,8 +68,8 @@ Item
             Text
             {
 //                Layout.fillWidth: true
-                Layout.maximumWidth: guiApp.scale(250)
-                Layout.leftMargin: guiApp.scale(28)
+                Layout.maximumWidth: 250 * guiApp.scaleFactor
+                Layout.leftMargin: 28 * guiApp.scaleFactor
                 id: mainTextItem
 //                Layout.fillWidth: true
 
@@ -86,7 +86,7 @@ Item
 
                 id: indicator
                 source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
-                sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24));
+                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor);
                 rotation: popupVisible ? 180 : 0
 
                 Behavior on rotation
@@ -193,7 +193,7 @@ Item
             color: currTheme.secondaryBackground
             radius: 4
 
-            border.width: guiApp.scale(1)
+            border.width: 1 * guiApp.scaleFactor
             border.color: currTheme.secondaryBackground
 
             ListView
@@ -218,8 +218,8 @@ Item
                 Rectangle
                 {
                     id: menuDelegate
-                    width: mainItem.width - guiApp.scale(2)
-                    height: guiApp.scale(40)
+                    width: mainItem.width - 2 * guiApp.scaleFactor
+                    height: 40 * guiApp.scaleFactor
 
                     color: area.containsMouse ?
                                currTheme.lime :
@@ -228,8 +228,8 @@ Item
                     RowLayout
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: guiApp.scale(16)
-                        anchors.rightMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
 
                         Text
                         {
@@ -259,7 +259,7 @@ Item
                             visible: statusProtected === "" ? false : true
                             // wallets combobox
                             source: statusProtected === "Active" ? enabledIcon : disabledIcon
-                            sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
                         }
                     }

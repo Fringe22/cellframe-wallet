@@ -7,7 +7,7 @@ import "qrc:/widgets"
 TextField {
     id: root
     property bool bottomLineVisible: false
-    property int bottomLineSpacing: guiApp.scale(8)
+    property int bottomLineSpacing: 8 * guiApp.scaleFactor
     property string bottomLineColor: borderColor
     property int bottomLineLeftRightMargins: 0
     property alias bottomLine: bottomLine
@@ -62,7 +62,7 @@ TextField {
         visible: indicatorVisible
         source: indicatorSourceDisabled
 
-        sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
         MouseArea{
             anchors.fill: parent
@@ -113,7 +113,7 @@ TextField {
         anchors.rightMargin: bottomLineLeftRightMargins
         anchors.topMargin: bottomLineSpacing
 
-        height: guiApp.scale(1)
+        height: 1 * guiApp.scaleFactor
 
         color: bottomLineColor
 

@@ -88,7 +88,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: guiApp.scale(8)
+            height: 8 * guiApp.scaleFactor
             color: currTheme.mainBackground
             LinearGradient
             {
@@ -119,8 +119,8 @@ Item {
         Rectangle{
             id: block
             anchors.top: parent.top
-            width: guiApp.scale(8)
-            height: guiApp.scale(8)
+            width: 8 * guiApp.scaleFactor
+            height: 8 * guiApp.scaleFactor
             color: {
                 if(control.enabled)
                     return mouseArea.containsMouse && isSynch  ? currTheme.mainButtonColorNormal1 :
@@ -188,10 +188,10 @@ Item {
 
         Image {
             id: baseImage
-            Layout.leftMargin: isSynch ? guiApp.scale(23)  : guiApp.scale(29)
+            Layout.leftMargin: isSynch ? 23 * guiApp.scaleFactor  : 29 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignVCenter
 
-            sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             smooth: false
             antialiasing: true
             fillMode: Image.PreserveAspectFit
@@ -203,7 +203,7 @@ Item {
         Text {
             id: button_caption
             Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: isSynch ? guiApp.scale(22)  : guiApp.scale(28)
+            Layout.rightMargin: isSynch ? 22 * guiApp.scaleFactor  : 28 * guiApp.scaleFactor
             font: mainFont.dapFont.medium12
             color: currTheme.white
             text: isSynch ? qsTr("Sync network") : qsTr("On network")
@@ -211,9 +211,9 @@ Item {
 
         Image {
             id: indicatorNetwork
-            Layout.leftMargin: guiApp.scale(27)
+            Layout.leftMargin: 27 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignVCenter
-            sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
+            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             smooth: true
             antialiasing: true
             fillMode: Image.PreserveAspectFit
@@ -235,7 +235,7 @@ Item {
         Text {
             id: fakeButtonText
             Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: guiApp.scale(27)
+            Layout.rightMargin: 27 * guiApp.scaleFactor
             font: mainFont.dapFont.medium12
             color: currTheme.white
             text: qsTr("Processing...")

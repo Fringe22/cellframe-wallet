@@ -16,16 +16,16 @@ Page{
 
         DapImageRender {
             id: under_cunstruct_img
-            Layout.preferredWidth: guiApp.scale(200)
-            Layout.preferredHeight: guiApp.scale(100)
+            Layout.preferredWidth: 200 * guiApp.scaleFactor
+            Layout.preferredHeight: 100 * guiApp.scaleFactor
 
             Layout.alignment: Qt.AlignCenter
 
 
             source: "qrc:/verticalMode/Resources/" + pathTheme + "/Illustratons/comingsoon_illustration.svg"
             fillMode: Image.PreserveAspectFit
-            sourceSize.width: guiApp.scale(200)
-            sourceSize.height: guiApp.scale(100)
+            sourceSize.width: 200 * guiApp.scaleFactor
+            sourceSize.height: 100 * guiApp.scaleFactor
 
             ColorOverlay {
                 id: overlay

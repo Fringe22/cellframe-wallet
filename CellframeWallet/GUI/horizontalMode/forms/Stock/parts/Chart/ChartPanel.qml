@@ -75,20 +75,20 @@ Item
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.margins: guiApp.scale(16)
+        anchors.margins: 16 * guiApp.scaleFactor
         spacing: 0
 
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(24)
+            height: 24 * guiApp.scaleFactor
 
             DapCustomComboBox
             {
                 id: comboboxNetwork
-                width: guiApp.scale(100)
-                implicitHeight: guiApp.scale(24)
-                delegateHeight: guiApp.scale(40)
+                width: 100 * guiApp.scaleFactor
+                implicitHeight: 24 * guiApp.scaleFactor
+                delegateHeight: 40 * guiApp.scaleFactor
                 popupWidth: width + leftMarginPopupContain + rightMarginPopupContain
                 popupBorderWidth: 0
 
@@ -96,8 +96,8 @@ Item
 
                 leftMarginDisplayText: 0
                 rightMarginIndicator: 0
-                leftMarginPopupContain: guiApp.scale(16)
-                rightMarginPopupContain: guiApp.scale(16)
+                leftMarginPopupContain: 16 * guiApp.scaleFactor
+                rightMarginPopupContain: 16 * guiApp.scaleFactor
 
                 isHighlightDisplayTextPopup: true
                 isSingleColor: true
@@ -201,10 +201,10 @@ Item
             DapPairComboBox
             {
                 id: pairBox
-                width: guiApp.scale(137)
-                implicitHeight: guiApp.scale(24)
+                width: 137 * guiApp.scaleFactor
+                implicitHeight: 24 * guiApp.scaleFactor
                 anchors.left: comboboxNetwork.right
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 searchVisible: !dexModule.isRegularTypePanel
                 model: dexModule.isRegularTypePanel ? modelTokenPairRegular : modelTokenPair
@@ -245,7 +245,7 @@ Item
             DapSelector
             {
                 id: modeSelector
-                height: guiApp.scale(24)
+                height: 24 * guiApp.scaleFactor
                 anchors.right: parent.right
                 textFont: mainFont.dapFont.regular13
                 defaultIndex:
@@ -272,22 +272,22 @@ Item
 
         Item
         {
-            height: guiApp.scale(33)
-            Layout.topMargin: guiApp.scale(16)
+            height: 33 * guiApp.scaleFactor
+            Layout.topMargin: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
             
             Item
             {
                 id: rateArea
-                width: dexModule.isReadyDataPair ? guiApp.scale(240) : guiApp.scale(500)
-                height: guiApp.scale(30)
+                width: dexModule.isReadyDataPair ? 240 * guiApp.scaleFactor : 500 * guiApp.scaleFactor
+                height: 30 * guiApp.scaleFactor
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
 
                 Text
                 {
                     id: textItem
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     anchors.left: parent.left
                     font: mainFont.dapFont.regular24
                     color: currTheme.white
@@ -298,7 +298,7 @@ Item
                 DapBigText
                 {
                     id: tokenPriceText
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     anchors.left: textItem.right
                     anchors.right: parent.right
                     textFont: mainFont.dapFont.regular24
@@ -312,10 +312,10 @@ Item
             Item
             {
                 id: hightArea
-                width: guiApp.scale(55)
-                height: guiApp.scale(33)
+                width: 55 * guiApp.scaleFactor
+                height: 33 * guiApp.scaleFactor
                 anchors.left: rateArea.right
-                anchors.leftMargin: guiApp.scale(37)
+                anchors.leftMargin: 37 * guiApp.scaleFactor
                 visible: dexModule.isReadyDataPair
 
                 Text
@@ -343,10 +343,10 @@ Item
             Item
             {
                 id: lowArea
-                width: guiApp.scale(55)
-                height: guiApp.scale(33)
+                width: 55 * guiApp.scaleFactor
+                height: 33 * guiApp.scaleFactor
                 anchors.left: hightArea.right
-                anchors.leftMargin: guiApp.scale(40)
+                anchors.leftMargin: 40 * guiApp.scaleFactor
                 visible: dexModule.isReadyDataPair
 
                 Text
@@ -374,11 +374,11 @@ Item
             Item
             {
                 id: volumeArea
-                width: guiApp.scale(60)
-                height: guiApp.scale(33)
+                width: 60 * guiApp.scaleFactor
+                height: 33 * guiApp.scaleFactor
                 visible: false
                 anchors.left: lowArea.right
-                anchors.leftMargin: guiApp.scale(40)
+                anchors.leftMargin: 40 * guiApp.scaleFactor
 
                 Text
                 {
@@ -403,12 +403,12 @@ Item
 
             Item
             {
-                width: guiApp.scale(60)
-                height: guiApp.scale(33)
+                width: 60 * guiApp.scaleFactor
+                height: 33 * guiApp.scaleFactor
                 visible: false
                 id: changeArea
                 anchors.left: volumeArea.right
-                anchors.leftMargin: guiApp.scale(40)
+                anchors.leftMargin: 40 * guiApp.scaleFactor
 
                 Text
                 {
@@ -440,8 +440,8 @@ Item
 
         DapSelector
         {
-            Layout.topMargin: guiApp.scale(16)
-            height: guiApp.scale(32)
+            Layout.topMargin: 16 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
             defaultIndex: dexModule.stepChart
             selectorModel: selectorModel
             selectorListView.interactive: false
@@ -462,7 +462,7 @@ Item
         CandleChart
         {
             id: chartItem
-            Layout.topMargin: guiApp.scale(5)
+            Layout.topMargin: 5 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -526,7 +526,7 @@ Item
     {
         parent: chartItem
         x: 0
-        y: guiApp.scale(16)
+        y: 16 * guiApp.scaleFactor
         width: childrenRect.width
         height: childrenRect.height
         color: "#a0363A42"
@@ -534,7 +534,7 @@ Item
         Component.onCompleted:
         {
             candleLogic.topInfoTextField = y
-            candleLogic.bottomInfoTextField = y + guiApp.scale(16)
+            candleLogic.bottomInfoTextField = y + 16 * guiApp.scaleFactor
         }
 
         Item
@@ -545,7 +545,7 @@ Item
             ChartTextBlock
             {
                 id: textDate
-                width: guiApp.scale(110)
+                width: 110 * guiApp.scaleFactor
                 anchors.left: parent.left
                 labelVisible: false
                 textFont: mainFont.dapFont.regular13
@@ -555,9 +555,9 @@ Item
             ChartBigTextBlock
             {
                 id: textOpen
-                width: guiApp.scale(80)
+                width: 80 * guiApp.scaleFactor
                 anchors.left: textDate.right
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 label: qsTr("Open: ")
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
@@ -565,9 +565,9 @@ Item
             ChartBigTextBlock
             {
                 id: textHigh
-                width: guiApp.scale(80)
+                width: 80 * guiApp.scaleFactor
                 anchors.left: textOpen.right
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 label: qsTr("High: ")
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
@@ -575,9 +575,9 @@ Item
             ChartBigTextBlock
             {
                 id: textLow
-                width: guiApp.scale(80)
+                width: 80 * guiApp.scaleFactor
                 anchors.left: textHigh.right
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 label: qsTr("Low: ")
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
@@ -585,9 +585,9 @@ Item
             ChartBigTextBlock
             {
                 id: textClose
-                width: guiApp.scale(80)
+                width: 80 * guiApp.scaleFactor
                 anchors.left: textLow.right
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 label: qsTr("Close: ")
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
@@ -595,9 +595,9 @@ Item
             ChartTextBlock
             {
                 id: textChange
-                width: guiApp.scale(80)
+                width: 80 * guiApp.scaleFactor
                 anchors.left: textClose.right
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 label: qsTr("Change: ")
                 text: "-"
                 textFont: mainFont.dapFont.regular13

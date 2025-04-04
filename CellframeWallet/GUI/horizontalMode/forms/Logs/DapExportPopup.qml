@@ -18,8 +18,8 @@ DapMessagePopup {
 
     id: root
 
-    width: guiApp.scale(328)
-    height: guiApp.scale(356) - guiApp.scale(76) // 76 - hide buttons period
+    width: 328 * guiApp.scaleFactor
+    height: 356 * guiApp.scaleFactor - 76 * guiApp.scaleFactor // 76 - hide buttons period
 
     ListModel{
         id: logsModel
@@ -33,15 +33,15 @@ DapMessagePopup {
 
         HeaderButtonForRightPanels{
             anchors.top: parent.top
-            anchors.topMargin: guiApp.scale(9)
+            anchors.topMargin: 9 * guiApp.scaleFactor
             anchors.right: parent.right
-            anchors.rightMargin: guiApp.scale(10)
+            anchors.rightMargin: 10 * guiApp.scaleFactor
 
             id: itemButtonClose
-            height: guiApp.scale(20)
-            width: guiApp.scale(20)
-            heightImage: guiApp.scale(20)
-            widthImage: guiApp.scale(20)
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
 
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -53,7 +53,7 @@ DapMessagePopup {
             id: title
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.topMargin: guiApp.scale(24)
+            anchors.topMargin: 24 * guiApp.scaleFactor
 
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -72,18 +72,18 @@ DapMessagePopup {
             anchors.right: parent.right
             anchors.bottom: buttonExport.top
 
-            anchors.topMargin: guiApp.scale(24)
-            anchors.bottomMargin: guiApp.scale(44)
-            spacing: guiApp.scale(20)
+            anchors.topMargin: 24 * guiApp.scaleFactor
+            anchors.bottomMargin: 44 * guiApp.scaleFactor
+            spacing: 20 * guiApp.scaleFactor
 
             Rectangle{
                 Layout.fillWidth: true
-                height: guiApp.scale(30)
+                height: 30 * guiApp.scaleFactor
                 color: currTheme.mainBackground
 
                 Text{
                     anchors.fill: parent
-                    anchors.leftMargin: guiApp.scale(24)
+                    anchors.leftMargin: 24 * guiApp.scaleFactor
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignLeft
 
@@ -95,7 +95,7 @@ DapMessagePopup {
 
             Rectangle
             {
-                height: guiApp.scale(40)
+                height: 40 * guiApp.scaleFactor
                 color: "transparent"
                 Layout.fillWidth: true
 
@@ -105,8 +105,8 @@ DapMessagePopup {
 
                     anchors.centerIn: parent
                     anchors.fill: parent
-                    anchors.leftMargin: guiApp.scale(24)
-                    anchors.rightMargin: guiApp.scale(24)
+                    anchors.leftMargin: 24 * guiApp.scaleFactor
+                    anchors.rightMargin: 24 * guiApp.scaleFactor
                     model: logsModel
 //                    backgroundColorShow: currTheme.secondaryBackground
 
@@ -119,12 +119,12 @@ DapMessagePopup {
             Rectangle{
                 visible: false
                 Layout.fillWidth: true
-                height: guiApp.scale(30)
+                height: 30 * guiApp.scaleFactor
                 color: currTheme.mainBackground
 
                 Text{
                     anchors.fill: parent
-                    anchors.leftMargin: guiApp.scale(24)
+                    anchors.leftMargin: 24 * guiApp.scaleFactor
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignLeft
 
@@ -138,14 +138,14 @@ DapMessagePopup {
             {
                 visible: false
                 Layout.fillWidth: true
-                Layout.rightMargin: guiApp.scale(24)
-                Layout.leftMargin: guiApp.scale(24)
+                Layout.rightMargin: 24 * guiApp.scaleFactor
+                Layout.leftMargin: 24 * guiApp.scaleFactor
 
                 DapButton
                 {
                     id: button1h
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("1h")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -166,7 +166,7 @@ DapMessagePopup {
                 {
                     id: button12h
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("12h")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -187,7 +187,7 @@ DapMessagePopup {
                 {
                     id: button24h
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("24h")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -208,7 +208,7 @@ DapMessagePopup {
                 {
                     id: buttonWeek
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(26)
+                    implicitHeight: 26 * guiApp.scaleFactor
                     textButton: qsTr("Week")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -236,18 +236,18 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: guiApp.scale(24)
-            anchors.rightMargin: guiApp.scale(24)
-            anchors.leftMargin: guiApp.scale(24)
+            anchors.bottomMargin: 24 * guiApp.scaleFactor
+            anchors.rightMargin: 24 * guiApp.scaleFactor
+            anchors.leftMargin: 24 * guiApp.scaleFactor
 
             Layout.fillWidth: true
 
-            Layout.minimumHeight: guiApp.scale(36)
-            Layout.maximumHeight: guiApp.scale(36)
+            Layout.minimumHeight: 36 * guiApp.scaleFactor
+            Layout.maximumHeight: 36 * guiApp.scaleFactor
 
             textButton: qsTr("Export failure logs")
 
-            implicitHeight: guiApp.scale(36)
+            implicitHeight: 36 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -290,15 +290,15 @@ DapMessagePopup {
                 dapMainWindow.infoItem.showInfo(
                             0,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Logs exported"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
             else
                 dapMainWindow.infoItem.showInfo(
-                            guiApp.scale(196),0,
+                            196 * guiApp.scaleFactor,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Fail exported logs"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
 

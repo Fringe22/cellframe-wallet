@@ -19,9 +19,9 @@ DapRecoveryWalletRightPanelForm
             dapButtonNext.enabled = false
 
             dapMainWindow.infoItem.showInfo(
-                        guiApp.scale(220),guiApp.scale(60),
+                        220 * guiApp.scaleFactor,60 * guiApp.scaleFactor,
                         dapMainWindow.width*0.5,
-                        guiApp.scale(8),
+                        8 * guiApp.scaleFactor,
                         qsTr("The clipboard does not\ncontain 24 words"),
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
 
@@ -38,9 +38,9 @@ DapRecoveryWalletRightPanelForm
                 result = qsTr("File loading error.")
 
             dapMainWindow.infoItem.showInfo(
-                        guiApp.scale(185),0,
+                        185 * guiApp.scaleFactor,0,
                         dapMainWindow.width*0.5,
-                        guiApp.scale(8),
+                        8 * guiApp.scaleFactor,
                         result,
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
         }
@@ -163,7 +163,7 @@ DapRecoveryWalletRightPanelForm
                 dapMainWindow.infoItem.showInfo(
                             0,0,
                             dapMainWindow.width*0.5,
-                            guiApp.scale(8),
+                            8 * guiApp.scaleFactor,
                             qsTr("Words copied"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }

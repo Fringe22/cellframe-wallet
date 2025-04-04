@@ -7,10 +7,10 @@ import "qrc:/widgets"
 GridView {
     id: control
 
-    property int delegateMargin: guiApp.scale(12)
-    property int delegateContentMargin: guiApp.scale(11)
-    property int delegateWidth: guiApp.scale(327)
-    property int delegateHeight: guiApp.scale(174)
+    property int delegateMargin: 12 * guiApp.scaleFactor
+    property int delegateContentMargin: 11 * guiApp.scaleFactor
+    property int delegateWidth: 327 * guiApp.scaleFactor
+    property int delegateHeight: 174 * guiApp.scaleFactor
 
     signal orderDetailsShow(var index)
 
@@ -53,10 +53,10 @@ GridView {
             ColumnLayout {
 
                 anchors.fill: parent
-                anchors.topMargin: guiApp.scale(30) + delegateContentMargin //header height + margin
-                anchors.rightMargin: guiApp.scale(15)
-                anchors.leftMargin: guiApp.scale(15)
-                anchors.bottomMargin: guiApp.scale(12)
+                anchors.topMargin: 30 * guiApp.scaleFactor + delegateContentMargin //header height + margin
+                anchors.rightMargin: 15 * guiApp.scaleFactor
+                anchors.leftMargin: 15 * guiApp.scaleFactor
+                anchors.bottomMargin: 12 * guiApp.scaleFactor
 
                 spacing: delegateContentMargin
 
@@ -112,10 +112,10 @@ GridView {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.topMargin: guiApp.scale(30) + delegateContentMargin //header height + margin
-                anchors.rightMargin: guiApp.scale(15)
-                anchors.leftMargin: guiApp.scale(15)
-                anchors.bottomMargin: guiApp.scale(12)
+                anchors.topMargin: 30 * guiApp.scaleFactor + delegateContentMargin //header height + margin
+                anchors.rightMargin: 15 * guiApp.scaleFactor
+                anchors.leftMargin: 15 * guiApp.scaleFactor
+                anchors.bottomMargin: 12 * guiApp.scaleFactor
 
                 spacing: delegateContentMargin
 
@@ -170,10 +170,10 @@ GridView {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.topMargin: guiApp.scale(30) + delegateContentMargin //header height + margin
-                anchors.rightMargin: guiApp.scale(15)
-                anchors.leftMargin: guiApp.scale(15)
-                anchors.bottomMargin: guiApp.scale(12)
+                anchors.topMargin: 30 * guiApp.scaleFactor + delegateContentMargin //header height + margin
+                anchors.rightMargin: 15 * guiApp.scaleFactor
+                anchors.leftMargin: 15 * guiApp.scaleFactor
+                anchors.bottomMargin: 12 * guiApp.scaleFactor
 
                 spacing: delegateContentMargin
 

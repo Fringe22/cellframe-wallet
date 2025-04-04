@@ -20,8 +20,8 @@ ColumnLayout
         // Frame icon search
         Image
         {
-            Layout.leftMargin: guiApp.scale(16)
-            Layout.topMargin: guiApp.scale(8)
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 8 * guiApp.scaleFactor
             id: frameIconSearch
             source: "icons/searchIcon.svg"
             mipmap: true
@@ -29,15 +29,15 @@ ColumnLayout
 
         DapTextField {
             id: searchBox
-            property int spacing: guiApp.scale(10)
+            property int spacing: 10 * guiApp.scaleFactor
 
-            Layout.leftMargin: guiApp.scale(11)
-            Layout.topMargin: guiApp.scale(8)
+            Layout.leftMargin: 11 * guiApp.scaleFactor
+            Layout.topMargin: 8 * guiApp.scaleFactor
 
             regExpValidator:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/
 
             placeholderText: qsTr("Search")
-            height: guiApp.scale(28)
+            height: 28 * guiApp.scaleFactor
             font: mainFont.dapFont.regular14
             placeholderColor: currTheme.gray
 
@@ -58,9 +58,9 @@ ColumnLayout
     //separator
     Rectangle{
         Layout.fillWidth: true
-        Layout.leftMargin: guiApp.scale(16)
-        Layout.rightMargin: guiApp.scale(16)
-        height: guiApp.scale(1)
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        height: 1 * guiApp.scaleFactor
         color: currTheme.input
     }
 }

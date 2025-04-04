@@ -12,8 +12,8 @@ Item{
 
     Item{
         anchors.fill: parent
-        anchors.rightMargin: guiApp.scale(16)
-        anchors.leftMargin: guiApp.scale(16)
+        anchors.rightMargin: 16 * guiApp.scaleFactor
+        anchors.leftMargin: 16 * guiApp.scaleFactor
 
         //background
         Rectangle
@@ -52,8 +52,8 @@ Item{
         Text
         {
             anchors.fill: parent
-            anchors.topMargin: guiApp.scale(1)
-            anchors.leftMargin: guiApp.scale(14)
+            anchors.topMargin: 1 * guiApp.scaleFactor
+            anchors.leftMargin: 14 * guiApp.scaleFactor
             verticalAlignment: Qt.AlignVCenter
             horizontalAlignment: Qt.AlignLeft
             color: root.textColor

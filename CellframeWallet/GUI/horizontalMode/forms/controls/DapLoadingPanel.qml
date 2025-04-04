@@ -15,7 +15,7 @@ Rectangle
     property bool fillEmptyItems: false
 
     property int radiusPower: 100
-    property int emptyItemHeight: guiApp.scale(32)
+    property int emptyItemHeight: 32 * guiApp.scaleFactor
 
     id: mainRect
     anchors.fill: parent
@@ -35,10 +35,10 @@ Rectangle
     Image
     {
         id: spiner
-        width: guiApp.scale(48)
-        height: guiApp.scale(48)
+        width: 48 * guiApp.scaleFactor
+        height: 48 * guiApp.scaleFactor
         anchors.centerIn: parent
-        sourceSize: Qt.size(guiApp.scale(48),guiApp.scale(48))
+        sourceSize: Qt.size(48 * guiApp.scaleFactor,48 * guiApp.scaleFactor)
         smooth: true
         antialiasing: true
         fillMode: Image.PreserveAspectFit
@@ -73,10 +73,10 @@ Rectangle
             Rectangle
             {
                 anchors.fill: parent
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
-                anchors.topMargin: guiApp.scale(6)
-                anchors.bottomMargin: guiApp.scale(6)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
+                anchors.topMargin: 6 * guiApp.scaleFactor
+                anchors.bottomMargin: 6 * guiApp.scaleFactor
                 color: secondColor
                 radius: radiusPower
             }

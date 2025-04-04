@@ -8,13 +8,13 @@ Component {
     Item{
         width: tokenListView.width
         // height: 100 // 60 + spacing
-        height: guiApp.scale(60)
+        height: 60 * guiApp.scaleFactor
 
         Item
         {
             anchors.fill: parent
-            anchors.leftMargin: guiApp.scale(16)
-            anchors.rightMargin: guiApp.scale(16)
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.rightMargin: 16 * guiApp.scaleFactor
             // anchors.topMargin: 20
             // anchors.bottomMargin: 20
 
@@ -55,8 +55,8 @@ Component {
                 anchors.fill: parent
                 // anchors.topMargin: 20
                 // anchors.bottomMargin: 20
-                anchors.leftMargin: guiApp.scale(16)
-                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
 
                 Text {
 //                    Layout.fillWidth: true
@@ -68,7 +68,7 @@ Component {
 
                 DapBigText {
                     Layout.fillWidth: true
-                    height: guiApp.scale(20)
+                    height: 20 * guiApp.scaleFactor
                     fullText: value
                     textFont: mainFont.dapFont.medium16
                     textColor: currTheme.white
@@ -77,10 +77,10 @@ Component {
 
                 DapImageRender{
                     Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
-                    Layout.leftMargin: guiApp.scale(16)
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
                     id: aboutButton
                     source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
-                    sourceSize: Qt.size(guiApp.scale(20),guiApp.scale(20))
+                    sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
                 }
             }
 

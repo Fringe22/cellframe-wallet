@@ -31,18 +31,18 @@ DapRectangleLitAndShaded
         Item
         {
             Layout.fillWidth: true
-            height: guiApp.scale(42)
+            height: 42 * guiApp.scaleFactor
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(16)
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: guiApp.scale(20)
-                width: guiApp.scale(20)
-                heightImage: guiApp.scale(20)
-                widthImage: guiApp.scale(20)
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -55,7 +55,7 @@ DapRectangleLitAndShaded
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: guiApp.scale(10)
+                anchors.leftMargin: 10 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -85,7 +85,7 @@ DapRectangleLitAndShaded
                     id: frameNameWallet
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     Text
                     {
                         id: textNameWallet
@@ -95,16 +95,16 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(28)
-                    Layout.rightMargin: guiApp.scale(28)
-                    height: guiApp.scale(69)
+                    Layout.leftMargin: 28 * guiApp.scaleFactor
+                    Layout.rightMargin: 28 * guiApp.scaleFactor
+                    height: 69 * guiApp.scaleFactor
                     color: "transparent"
 
                     DapTextField
@@ -115,12 +115,12 @@ DapRectangleLitAndShaded
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
-                        anchors.topMargin: guiApp.scale(20)
-                        anchors.bottomMargin: guiApp.scale(20)
+                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.bottomMargin: 20 * guiApp.scaleFactor
                         regExpValidator: /[0-9A-Za-z\_\-]+/
                         bottomLineVisible: true
-                        bottomLineSpacing: guiApp.scale(6)
-                        bottomLineLeftRightMargins: guiApp.scale(7)
+                        bottomLineSpacing: 6 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
 
                         selectByMouse: true
                         DapContextMenu{}
@@ -131,7 +131,7 @@ DapRectangleLitAndShaded
                 {
                     id: frameChooseSignatureType
                     color: currTheme.mainBackground
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
         //            Layout.topMargin: 20
                     Text
@@ -143,14 +143,14 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 Rectangle
                 {
                     id: frameSignatureType
-                    height: guiApp.scale(60)
+                    height: 60 * guiApp.scaleFactor
         //            width: 350
                     color: "transparent"
                     Layout.fillWidth: true
@@ -159,9 +159,9 @@ DapRectangleLitAndShaded
                     {
                         id: comboBoxSignatureTypeWallet
                         anchors.fill: parent
-                        anchors.margins: guiApp.scale(10)
-                        anchors.leftMargin: guiApp.scale(22)
-                        anchors.rightMargin: guiApp.scale(18)
+                        anchors.margins: 10 * guiApp.scaleFactor
+                        anchors.leftMargin: 22 * guiApp.scaleFactor
+                        anchors.rightMargin: 18 * guiApp.scaleFactor
                         isRestoreMode: logicWallet.restoreWalletMode
                     }
                 }
@@ -170,7 +170,7 @@ DapRectangleLitAndShaded
                 {
                     id: frameTypeWallet
                     color: currTheme.mainBackground
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     Text
                     {
@@ -181,12 +181,12 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
 
                     DapToolTipInfo{
                         anchors.right: parent.right
-                        anchors.rightMargin: guiApp.scale(16)
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
                         contentText: qsTr("A protected wallet differs from a standard wallet by having a password to access the wallet.")
                     }
@@ -198,13 +198,13 @@ DapRectangleLitAndShaded
                     height: columnChooseTypeWallet.implicitHeight
                     color: "transparent"
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(23)
-                    Layout.topMargin: guiApp.scale(13)
+                    Layout.leftMargin: 23 * guiApp.scaleFactor
+                    Layout.topMargin: 13 * guiApp.scaleFactor
 
                     ColumnLayout
                     {
                         id: columnChooseTypeWallet
-                        spacing: guiApp.scale(10)
+                        spacing: 10 * guiApp.scaleFactor
                         anchors.fill: parent
 
                         DapRadioButton
@@ -213,8 +213,8 @@ DapRectangleLitAndShaded
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("Standard")
                             checked: true
-                            indicatorInnerSize: guiApp.scale(46)
-                            spaceIndicatorText: guiApp.scale(3)
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
                             onClicked:
@@ -231,8 +231,8 @@ DapRectangleLitAndShaded
                             id: buttonSelectionProtected
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("Protected")
-                            indicatorInnerSize: guiApp.scale(46)
-                            spaceIndicatorText: guiApp.scale(3)
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
                             implicitHeight: indicatorInnerSize
                             fontRadioButton: mainFont.dapFont.regular16
                             onClicked:{
@@ -247,10 +247,10 @@ DapRectangleLitAndShaded
                 {
                     id: frameWalletPassword
                     color: currTheme.mainBackground
-                    height: guiApp.scale(30)
+                    height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     visible: false
-                    Layout.topMargin: guiApp.scale(13)
+                    Layout.topMargin: 13 * guiApp.scaleFactor
                     Text
                     {
                         id: textWalletPassword
@@ -260,12 +260,12 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
 
                     DapToolTipInfo{
                         anchors.right: parent.right
-                        anchors.rightMargin: guiApp.scale(16)
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
                         contentText: !logicWallet.restoreWalletMode? qsTr("Remember the password for further activation of the wallet"):
                                     qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
@@ -276,9 +276,9 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(28)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(55)
+                    Layout.leftMargin: 28 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 55 * guiApp.scaleFactor
                     color: "transparent"
                     visible: frameWalletPassword.visible
 
@@ -292,16 +292,16 @@ DapRectangleLitAndShaded
                         regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                         echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                         passwordChar: "•"
-                        height: guiApp.scale(26)
+                        height: 26 * guiApp.scaleFactor
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.topMargin: guiApp.scale(17)
+                        anchors.topMargin: 17 * guiApp.scaleFactor
                         bottomLineVisible: true
-                        bottomLineSpacing: guiApp.scale(5)
-                        bottomLine.anchors.leftMargin: guiApp.scale(8)
+                        bottomLineSpacing: 5 * guiApp.scaleFactor
+                        bottomLine.anchors.leftMargin: 8 * guiApp.scaleFactor
                         bottomLine.anchors.rightMargin: 0
-                        indicatorTopMargin: guiApp.scale(2)
+                        indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
                         indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
                         indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
@@ -315,9 +315,9 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: guiApp.scale(28)
-                    Layout.rightMargin: guiApp.scale(36)
-                    height: guiApp.scale(64)
+                    Layout.leftMargin: 28 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    height: 64 * guiApp.scaleFactor
                     color: "transparent"
                     visible: frameWalletPassword.visible
 
@@ -330,16 +330,16 @@ DapRectangleLitAndShaded
                         regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                         echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                         passwordChar: "•"
-                        height: guiApp.scale(26)
+                        height: 26 * guiApp.scaleFactor
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.topMargin: guiApp.scale(11)
+                        anchors.topMargin: 11 * guiApp.scaleFactor
                         bottomLineVisible: true
-                        bottomLineSpacing: guiApp.scale(5)
-                        bottomLine.anchors.leftMargin: guiApp.scale(8)
+                        bottomLineSpacing: 5 * guiApp.scaleFactor
+                        bottomLine.anchors.leftMargin: 8 * guiApp.scaleFactor
                         bottomLine.anchors.rightMargin: 0
-                        indicatorTopMargin: guiApp.scale(2)
+                        indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
                         indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
                         indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
@@ -354,8 +354,8 @@ DapRectangleLitAndShaded
                 {
                     id: frameRecoveryMethod
                     color: currTheme.mainBackground
-                    height: guiApp.scale(30)
-                    Layout.topMargin: frameWalletPassword.visible ? 0 : guiApp.scale(13)
+                    height: 30 * guiApp.scaleFactor
+                    Layout.topMargin: frameWalletPassword.visible ? 0 : 13 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     Text
                     {
@@ -366,7 +366,7 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
@@ -377,13 +377,13 @@ DapRectangleLitAndShaded
                     color: "transparent"
                     Layout.fillWidth: true
         //            Layout.margins: 15
-                    Layout.leftMargin: guiApp.scale(23)
-                    Layout.topMargin: guiApp.scale(13)
+                    Layout.leftMargin: 23 * guiApp.scaleFactor
+                    Layout.topMargin: 13 * guiApp.scaleFactor
 
                     ColumnLayout
                     {
                         id: columnChooseRecoveryMethod
-                        spacing: guiApp.scale(10)
+                        spacing: 10 * guiApp.scaleFactor
                         anchors.fill: parent
 
                         DapRadioButton
@@ -392,8 +392,8 @@ DapRectangleLitAndShaded
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("24 words")
                             checked: true
-                            indicatorInnerSize: guiApp.scale(46)
-                            spaceIndicatorText: guiApp.scale(3)
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
                             onClicked: logicWallet.walletRecoveryType = "Words"
@@ -404,8 +404,8 @@ DapRectangleLitAndShaded
                             id: buttonSelectionExportToFile
                             Layout.fillWidth: true
                             nameRadioButton: logicWallet.restoreWalletMode ? qsTr("Import from file") : qsTr("Export to file")
-                            indicatorInnerSize: guiApp.scale(46)
-                            spaceIndicatorText: guiApp.scale(3)
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
                             implicitHeight: indicatorInnerSize
                             fontRadioButton: mainFont.dapFont.regular16
                             onClicked: logicWallet.walletRecoveryType = "File"
@@ -419,8 +419,8 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     color: currTheme.mainBackground
-                    height: guiApp.scale(30)
-                    Layout.topMargin: guiApp.scale(13)
+                    height: 30 * guiApp.scaleFactor
+                    Layout.topMargin: 13 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     Text
                     {
@@ -430,24 +430,24 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
 
                 RowLayout{
-                    Layout.topMargin: guiApp.scale(23)
-                    Layout.maximumWidth: guiApp.scale(291)
-                    Layout.leftMargin: guiApp.scale(23)
-                    Layout.rightMargin: guiApp.scale(36)
-                    spacing: guiApp.scale(3)
+                    Layout.topMargin: 23 * guiApp.scaleFactor
+                    Layout.maximumWidth: 291 * guiApp.scaleFactor
+                    Layout.leftMargin: 23 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    spacing: 3 * guiApp.scaleFactor
 
                     Image
                     {
                         id: checkBox
                         Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: guiApp.scale(-10)
-                        sourceSize.width: guiApp.scale(46)
-                        sourceSize.height: guiApp.scale(46)
+                        Layout.topMargin: -10 * guiApp.scaleFactor
+                        sourceSize.width: 46 * guiApp.scaleFactor
+                        sourceSize.height: 46 * guiApp.scaleFactor
                         property bool isChecked: false
                         source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                           : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
@@ -485,11 +485,11 @@ DapRectangleLitAndShaded
                 {
                     id: textWalletNameWarning
 
-                    Layout.minimumHeight: guiApp.scale(64)
-                    Layout.maximumHeight:guiApp.scale(64)
+                    Layout.minimumHeight: 64 * guiApp.scaleFactor
+                    Layout.maximumHeight:64 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                    Layout.bottomMargin: guiApp.scale(12)
-                    Layout.maximumWidth: guiApp.scale(281)
+                    Layout.bottomMargin: 12 * guiApp.scaleFactor
+                    Layout.maximumWidth: 281 * guiApp.scaleFactor
                     color: currTheme.neon
                     text: ""
                     font: mainFont.dapFont.regular14
@@ -502,11 +502,11 @@ DapRectangleLitAndShaded
                 DapButton
                 {
                     id: buttonNext
-                    implicitHeight: guiApp.scale(36)
-                    implicitWidth: guiApp.scale(132)
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    implicitWidth: 132 * guiApp.scaleFactor
                     enabled: checkBox.isChecked
 
-                    Layout.bottomMargin: guiApp.scale(40)
+                    Layout.bottomMargin: 40 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
                     textButton: qsTr("Next")
                     horizontalAligmentText: Text.AlignHCenter

@@ -12,8 +12,8 @@ Item {
 
     signal clicked
 
-    implicitWidth: guiApp.scale(40)
-    implicitHeight: guiApp.scale(40)
+    implicitWidth: 40 * guiApp.scaleFactor
+    implicitHeight: 40 * guiApp.scaleFactor
 
     Image {
 //        property alias controlMirror: img.mirror

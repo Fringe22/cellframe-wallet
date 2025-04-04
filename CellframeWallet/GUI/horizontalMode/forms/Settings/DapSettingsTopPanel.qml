@@ -13,25 +13,25 @@ Controls.DapTopPanel
     RowLayout
     {
         anchors.fill: parent
-        anchors.leftMargin: guiApp.scale(24)
-        anchors.rightMargin: guiApp.scale(24)
+        anchors.leftMargin: 24 * guiApp.scaleFactor
+        anchors.rightMargin: 24 * guiApp.scaleFactor
 
 
         //Requests
         Item {
             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
             width: row.implicitWidth
-            height: guiApp.scale(20)
+            height: 20 * guiApp.scaleFactor
 
             RowLayout{
                 id: row
-                spacing: guiApp.scale(6)
+                spacing: 6 * guiApp.scaleFactor
                 anchors.fill: parent
 
                 Text{
                     Layout.fillHeight: true
-                    Layout.topMargin: guiApp.scale(1)
-                    Layout.bottomMargin: guiApp.scale(1)
+                    Layout.topMargin: 1 * guiApp.scaleFactor
+                    Layout.bottomMargin: 1 * guiApp.scaleFactor
                     id: requestsBut
                     text: qsTr("Requests")
                     font: mainFont.dapFont.medium14
@@ -44,7 +44,7 @@ Controls.DapTopPanel
                 Rectangle{
                     Layout.fillHeight: true
                     Layout.alignment: Qt.AlignVCenter
-                    width: value.implicitWidth > 8 ? value.implicitWidth + guiApp.scale(12)  : guiApp.scale(20)
+                    width: value.implicitWidth > 8 ? value.implicitWidth + 12 * guiApp.scaleFactor  : 20 * guiApp.scaleFactor
                     radius: 20
                     visible: logicMainApp.requestsMessageCounter > 0
                     color: mouseArea.containsMouse ? currTheme.orange : currTheme.lime
@@ -80,11 +80,11 @@ Controls.DapTopPanel
         // Wallet controller
         ColumnLayout{
             Layout.alignment: Qt.AlignRight
-            Layout.rightMargin: guiApp.scale(6)
-            spacing: guiApp.scale(2)
+            Layout.rightMargin: 6 * guiApp.scaleFactor
+            spacing: 2 * guiApp.scaleFactor
 
             RowLayout{
-                spacing: guiApp.scale(8)
+                spacing: 8 * guiApp.scaleFactor
 
                 Text {
                     Layout.alignment: Qt.AlignLeft
@@ -96,7 +96,7 @@ Controls.DapTopPanel
             }
 
             RowLayout{
-                spacing: guiApp.scale(8)
+                spacing: 8 * guiApp.scaleFactor
 
                 Text {
                     Layout.alignment: Qt.AlignLeft
@@ -119,12 +119,12 @@ Controls.DapTopPanel
         // Node settings
         ColumnLayout{
             Layout.alignment: Qt.AlignRight
-            Layout.leftMargin: guiApp.scale(45)
-            spacing: guiApp.scale(2)
+            Layout.leftMargin: 45 * guiApp.scaleFactor
+            spacing: 2 * guiApp.scaleFactor
             visible: app.getNodeMode() === 0
 
             RowLayout{
-                spacing: guiApp.scale(8)
+                spacing: 8 * guiApp.scaleFactor
 
                 Text {
                     id: notifyStateText
@@ -139,11 +139,11 @@ Controls.DapTopPanel
 
                 Widgets.DapImageLoader {
                     id: notifyState
-                    Layout.preferredHeight: guiApp.scale(8)
-                    Layout.preferredWidth: guiApp.scale(8)
+                    Layout.preferredHeight: 8 * guiApp.scaleFactor
+                    Layout.preferredWidth: 8 * guiApp.scaleFactor
 
-                    innerWidth: guiApp.scale(8)
-                    innerHeight: guiApp.scale(8)
+                    innerWidth: 8 * guiApp.scaleFactor
+                    innerHeight: 8 * guiApp.scaleFactor
 
                     source:
                     {
@@ -158,7 +158,7 @@ Controls.DapTopPanel
             }
 
             RowLayout{
-                spacing: guiApp.scale(8)
+                spacing: 8 * guiApp.scaleFactor
 
                 Text {
                     Layout.alignment: Qt.AlignLeft
@@ -208,10 +208,10 @@ Controls.DapTopPanel
         // Version
         ColumnLayout
         {
-            Layout.leftMargin: guiApp.scale(53)
+            Layout.leftMargin: 53 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignRight
-            Layout.rightMargin: guiApp.scale(32)
-            spacing: guiApp.scale(2)
+            Layout.rightMargin: 32 * guiApp.scaleFactor
+            spacing: 2 * guiApp.scaleFactor
 
             Text {
                 id: vesion
@@ -263,8 +263,8 @@ Controls.DapTopPanel
             textButton: qsTr("Check update")
             Layout.alignment: Qt.AlignRight
 
-            implicitHeight: guiApp.scale(36)
-            implicitWidth: guiApp.scale(164)
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 164 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -274,11 +274,11 @@ Controls.DapTopPanel
                 anchors.verticalCenter: parent.verticalCenter
 
                 anchors.right: checkUpdate.right
-                anchors.rightMargin: guiApp.scale(5)
-                indicatorSize: guiApp.scale(16)
+                anchors.rightMargin: 5 * guiApp.scaleFactor
+                indicatorSize: 16 * guiApp.scaleFactor
 
                 countElements: 5
-                elementSize: guiApp.scale(4)
+                elementSize: 4 * guiApp.scaleFactor
 
                 running: settingsModule.guiRequest
             }

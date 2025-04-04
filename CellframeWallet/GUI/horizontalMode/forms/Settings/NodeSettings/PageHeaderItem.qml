@@ -11,7 +11,7 @@ Item
     property bool exitToRoot: false
 
     Layout.fillWidth: true
-    height: guiApp.scale(42)
+    height: 42 * guiApp.scaleFactor
 
     signal closePage()
 
@@ -20,12 +20,12 @@ Item
         id: itemButtonClose
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: guiApp.scale(16)
+        anchors.leftMargin: 16 * guiApp.scaleFactor
 
-        height: guiApp.scale(20)
-        width: guiApp.scale(20)
-        heightImage: guiApp.scale(20)
-        widthImage: guiApp.scale(20)
+        height: 20 * guiApp.scaleFactor
+        width: 20 * guiApp.scaleFactor
+        heightImage: 20 * guiApp.scaleFactor
+        widthImage: 20 * guiApp.scaleFactor
 
         normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
         hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -48,7 +48,7 @@ Item
         verticalAlignment: Qt.AlignLeft
         anchors.left: itemButtonClose.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: guiApp.scale(10)
+        anchors.leftMargin: 10 * guiApp.scaleFactor
 
         font: mainFont.dapFont.bold14
         color: currTheme.white

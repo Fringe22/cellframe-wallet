@@ -38,8 +38,8 @@ Item
 
         Behavior on opacity {NumberAnimation{duration: 200}}
 
-        width: guiApp.scale(298)
-        height: guiApp.scale(324)
+        width: 298 * guiApp.scaleFactor
+        height: 324 * guiApp.scaleFactor
 
         color: currTheme.popup
         radius: currTheme.popupRadius
@@ -52,15 +52,15 @@ Item
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.topMargin: guiApp.scale(33)
-            anchors.bottomMargin: guiApp.scale(32)
+            anchors.topMargin: 33 * guiApp.scaleFactor
+            anchors.bottomMargin: 32 * guiApp.scaleFactor
             spacing: 0
 
             Text
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: guiApp.scale(32)
-                Layout.rightMargin: guiApp.scale(32)
+                Layout.leftMargin: 32 * guiApp.scaleFactor
+                Layout.rightMargin: 32 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Create password")
@@ -72,9 +72,9 @@ Item
             Rectangle
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: guiApp.scale(26)
-                Layout.rightMargin: guiApp.scale(32)
-                height: guiApp.scale(32)
+                Layout.leftMargin: 26 * guiApp.scaleFactor
+                Layout.rightMargin: 32 * guiApp.scaleFactor
+                height: 32 * guiApp.scaleFactor
                 color: "transparent"
 
                 DapTextField
@@ -87,16 +87,16 @@ Item
                     validator: RegularExpressionValidator { regularExpression: /[^а-яёъьА-ЯЁЪЬ\s]+/}
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
-                    height: guiApp.scale(24)
+                    height: 24 * guiApp.scaleFactor
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.topMargin: guiApp.scale(21)
+                    anchors.topMargin: 21 * guiApp.scaleFactor
                     bottomLineVisible: true
-                    bottomLineSpacing: guiApp.scale(6)
-                    bottomLine.anchors.leftMargin: guiApp.scale(6)
+                    bottomLineSpacing: 6 * guiApp.scaleFactor
+                    bottomLine.anchors.leftMargin: 6 * guiApp.scaleFactor
                     bottomLine.anchors.rightMargin: 0
-                    indicatorTopMargin: guiApp.scale(2)
+                    indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
                     indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
                     indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
@@ -118,9 +118,9 @@ Item
             Rectangle
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: guiApp.scale(26)
-                Layout.rightMargin: guiApp.scale(32)
-                height: guiApp.scale(60)
+                Layout.leftMargin: 26 * guiApp.scaleFactor
+                Layout.rightMargin: 32 * guiApp.scaleFactor
+                height: 60 * guiApp.scaleFactor
                 color: "transparent"
 
                 DapTextField
@@ -132,16 +132,16 @@ Item
                     regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
-                    height: guiApp.scale(24)
+                    height: 24 * guiApp.scaleFactor
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.topMargin: guiApp.scale(33)
+                    anchors.topMargin: 33 * guiApp.scaleFactor
                     bottomLineVisible: true
-                    bottomLineSpacing: guiApp.scale(6)
-                    bottomLine.anchors.leftMargin: guiApp.scale(6)
+                    bottomLineSpacing: 6 * guiApp.scaleFactor
+                    bottomLine.anchors.leftMargin: 6 * guiApp.scaleFactor
                     bottomLine.anchors.rightMargin: 0
-                    indicatorTopMargin: guiApp.scale(2)
+                    indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
 
                     indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
@@ -166,9 +166,9 @@ Item
                 id: textExpired
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignCenter
-                Layout.topMargin: guiApp.scale(25)
-                Layout.leftMargin: guiApp.scale(32)
-                Layout.rightMargin: guiApp.scale(32)
+                Layout.topMargin: 25 * guiApp.scaleFactor
+                Layout.leftMargin: 32 * guiApp.scaleFactor
+                Layout.rightMargin: 32 * guiApp.scaleFactor
                 color: currTheme.white
                 text: qsTr("After confirmation, you will be required to enter your password every time you use the wallet")
                 font: mainFont.dapFont.regular14
@@ -182,14 +182,14 @@ Item
                 id: layoutPeriod
 
                 Layout.fillWidth: true
-                Layout.topMargin: guiApp.scale(24)
-                Layout.leftMargin: guiApp.scale(32)
-                Layout.rightMargin: guiApp.scale(32)
+                Layout.topMargin: 24 * guiApp.scaleFactor
+                Layout.leftMargin: 32 * guiApp.scaleFactor
+                Layout.rightMargin: 32 * guiApp.scaleFactor
                 DapButton
                 {
                     id: cancelBtn
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(40)
+                    implicitHeight: 40 * guiApp.scaleFactor
                     textButton: qsTr("Cancel")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -205,7 +205,7 @@ Item
                 {
                     id: continueBtn
                     Layout.fillWidth: true
-                    implicitHeight: guiApp.scale(40)
+                    implicitHeight: 40 * guiApp.scaleFactor
                     textButton: qsTr("Confirm")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -226,9 +226,9 @@ Item
                      if(rcvData === "Success")
                      {
                          dapMainWindow.infoItem.showInfo(
-                                     guiApp.scale(180),0,
+                                     180 * guiApp.scaleFactor,0,
                                      dapMainWindow.width*0.5,
-                                     guiApp.scale(8),
+                                     8 * guiApp.scaleFactor,
                                      qsTr("Password created"),
                                      "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
@@ -237,9 +237,9 @@ Item
                      else
                      {
                          dapMainWindow.infoItem.showInfo(
-                                     guiApp.scale(210),0,
+                                     210 * guiApp.scaleFactor,0,
                                      dapMainWindow.width*0.5,
-                                     guiApp.scale(8),
+                                     8 * guiApp.scaleFactor,
                                      qsTr("Error wallet convert"),
                                      "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
                      }
