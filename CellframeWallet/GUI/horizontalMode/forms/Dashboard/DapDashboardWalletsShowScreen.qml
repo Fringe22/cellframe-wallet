@@ -29,13 +29,13 @@ DapRectangleLitAndShaded
         {
             id: walletShowHeader
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
             visible: listViewWallet.visible  && logicWallet.spiner !== true
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
                 anchors.verticalCenter: parent.verticalCenter
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -48,7 +48,7 @@ DapRectangleLitAndShaded
                 visible: app.getNodeMode()
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.rightMargin: 8
+                anchors.rightMargin: guiApp.scale(8)
                 onClickUpdate: {
                     console.log("update wallets data")
                     walletModule.updateWalletInfo();
@@ -61,7 +61,7 @@ DapRectangleLitAndShaded
             Layout.alignment: Qt.AlignCenter
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 16
+            spacing: guiApp.scale(16)
             visible: !listViewWallet.visible && !addWalletButtonLayout.visible
             //visible: logicWallet.spiner === true
 
@@ -70,9 +70,9 @@ DapRectangleLitAndShaded
             DapLoadIndicator {
                 Layout.alignment: Qt.AlignHCenter
 
-                indicatorSize: 64
+                indicatorSize: guiApp.scale(64)
                 countElements: 8
-                elementSize: 10
+                elementSize: guiApp.scale(10)
 
                 running: !listViewWallet.visible
             }
@@ -110,12 +110,12 @@ DapRectangleLitAndShaded
             DapButton
             {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 48
+                Layout.topMargin: guiApp.scale(48)
 
                 id: addWalletButton
 
-                implicitWidth: 184
-                implicitHeight: 36
+                implicitWidth: guiApp.scale(184)
+                implicitHeight: guiApp.scale(36)
                 textButton: qsTr("Unlock wallet")
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText:Qt.AlignCenter
@@ -147,21 +147,21 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     id: stockNameBlock
-                    height: 30
+                    height: guiApp.scale(30)
                     width: parent.width
                     color: currTheme.mainBackground
 
                     RowLayout
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.rightMargin: guiApp.scale(16)
                         spacing: 0
 
                         Text
                         {
 //                            Layout.fillWidth: true
-                            Layout.minimumWidth: 100
+                            Layout.minimumWidth: guiApp.scale(100)
                             font: mainFont.dapFont.medium12
                             color: currTheme.white
                             verticalAlignment: Qt.AlignVCenter
@@ -171,7 +171,7 @@ DapRectangleLitAndShaded
                         Item
                         {
                             Layout.fillWidth: true
-                            Layout.minimumWidth: 40
+                            Layout.minimumWidth: guiApp.scale(40)
 //                            Layout.maximumWidth: stockNameBlock.width
                         }
 
@@ -180,8 +180,8 @@ DapRectangleLitAndShaded
                             Layout.alignment: Qt.AlignRight
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            Layout.maximumWidth: netAddrtext.implicitWidth + textMetworkAddress.implicitWidth + networkAddressCopyButtonImage.implicitWidth + 20
-                            spacing: 8
+                            Layout.maximumWidth: netAddrtext.implicitWidth + textMetworkAddress.implicitWidth + networkAddressCopyButtonImage.implicitWidth + guiApp.scale(20)
+                            spacing: guiApp.scale(8)
 
                             Text
                             {
@@ -221,8 +221,8 @@ DapRectangleLitAndShaded
                             {
                                 id:networkAddressCopyButtonImage
                                 Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                                width: 16
-                                height: 16
+                                width: guiApp.scale(16)
+                                height: guiApp.scale(16)
                                 mipmap: true
                                 source: addrArea.containsMouse ||
                                         addrImgArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/copy_hover_small.svg":
@@ -264,15 +264,15 @@ DapRectangleLitAndShaded
                     {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        height: 50
+                        height: guiApp.scale(50)
                         color: currTheme.secondaryBackground
 
                         RowLayout
                         {
                             anchors.fill: parent
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 16
-                            spacing: 10
+                            anchors.leftMargin: guiApp.scale(16)
+                            anchors.rightMargin: guiApp.scale(16)
+                            spacing: guiApp.scale(10)
 
                             Text
                             {
@@ -280,7 +280,7 @@ DapRectangleLitAndShaded
                                 font: mainFont.dapFont.regular16
                                 color: currTheme.white
                                 text: tokenName
-                                width: 172
+                                width: guiApp.scale(172)
                                 horizontalAlignment: Text.AlignLeft
                             }
 
@@ -315,7 +315,7 @@ DapRectangleLitAndShaded
                                 Layout.fillWidth: false
                                 Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignRight
-                                spacing: 4
+                                spacing: guiApp.scale(4)
 
                                 RowLayout
                                 {
@@ -356,13 +356,13 @@ DapRectangleLitAndShaded
                                     {
                                         Layout.fillWidth: true
 
-                                        height: 19
-                                        width: 100
+                                        height: guiApp.scale(19)
+                                        width: guiApp.scale(100)
                                         Text
                                         {
                                             id: availableText
                                             font: mainFont.dapFont.regular12
-                                            anchors.topMargin: 2
+                                            anchors.topMargin: guiApp.scale(2)
                                             anchors.fill: parent
                                             color: currTheme.textColorGrayTwo
                                             text: qsTr("available balance:")
@@ -371,7 +371,7 @@ DapRectangleLitAndShaded
 
                                         Image {
                                             width: availableText.width
-                                            height: 1
+                                            height: guiApp.scale(1)
                                             anchors.bottom: parent.bottom
                                             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/dash.svg"
                                         }
@@ -402,10 +402,10 @@ DapRectangleLitAndShaded
                         //  Underline
                         Rectangle
                         {
-                            x: 16
-                            y: parent.height - 1
-                            width: parent.width - 32
-                            height: 1
+                            x: guiApp.scale(16)
+                            y: parent.height - guiApp.scale(1)
+                            width: parent.width - guiApp.scale(32)
+                            height: guiApp.scale(1)
                             color: currTheme.mainBackground
                         }
                     }

@@ -36,12 +36,12 @@ Item
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
+        anchors.leftMargin: guiApp.scale(16)
         spacing: 0
 
         Text {
-            Layout.minimumHeight: 35
-            Layout.maximumHeight: 35
+            Layout.minimumHeight: guiApp.scale(35)
+            Layout.maximumHeight: guiApp.scale(35)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -54,9 +54,9 @@ Item
 
         DapSelector
         {
-            height: 35
-            Layout.topMargin: 10
-            itemHorisontalBorder: 20
+            height: guiApp.scale(35)
+            Layout.topMargin: guiApp.scale(10)
+            itemHorisontalBorder: guiApp.scale(20)
 
             selectorModel: selectorModel
 
@@ -179,9 +179,9 @@ Item
             id: buysellText
             visible: true
 
-            Layout.topMargin: 24
-            Layout.minimumHeight: 35
-            Layout.maximumHeight: 35
+            Layout.topMargin: guiApp.scale(24)
+            Layout.minimumHeight: guiApp.scale(35)
+            Layout.maximumHeight: guiApp.scale(35)
 //            Layout.leftMargin: 16
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
@@ -209,9 +209,9 @@ Item
         {
             id: buysellbothSelector
             visible: false
-            Layout.topMargin: 10
-            height: 35
-            itemHorisontalBorder: 40
+            Layout.topMargin: guiApp.scale(10)
+            height: guiApp.scale(35)
+            itemHorisontalBorder: guiApp.scale(40)
 
             radius: 30
 
@@ -240,13 +240,13 @@ Item
             id: buysellSelector
             visible: true
 
-            Layout.topMargin: 10
-            height: 35
+            Layout.topMargin: guiApp.scale(10)
+            height: guiApp.scale(35)
             firstName: qsTr("Buy")
             secondName: qsTr("Sell")
             firstColor: currTheme.green
             secondColor: currTheme.red
-            itemHorisontalBorder: 68
+            itemHorisontalBorder: guiApp.scale(68)
 
             onToggled:
             {
@@ -268,9 +268,9 @@ Item
             id: textPair
             visible: false
 
-            Layout.topMargin: 24
-            Layout.minimumHeight: 35
-            Layout.maximumHeight: 35
+            Layout.topMargin: guiApp.scale(24)
+            Layout.minimumHeight: guiApp.scale(35)
+            Layout.maximumHeight: guiApp.scale(35)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -282,9 +282,9 @@ Item
             id: comboboxPair
             visible: false
 
-            Layout.topMargin: 16
+            Layout.topMargin: guiApp.scale(16)
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
             font: mainFont.dapFont.regular16
             defaultText: qsTr("All pairs")
             model: dexRightPairModel
@@ -295,9 +295,9 @@ Item
             id: textPeriod
             visible: false
 
-            Layout.topMargin: 24
-            Layout.minimumHeight: 35
-            Layout.maximumHeight: 35
+            Layout.topMargin: guiApp.scale(24)
+            Layout.minimumHeight: guiApp.scale(35)
+            Layout.maximumHeight: guiApp.scale(35)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -310,13 +310,13 @@ Item
             visible: false
 
             Layout.fillWidth: true
-            Layout.topMargin: 12
+            Layout.topMargin: guiApp.scale(12)
 
             DapButton
             {
                 id: button1Day
                 Layout.fillWidth: true
-                implicitHeight: 25
+                implicitHeight: guiApp.scale(25)
                 textButton: qsTr("1 Day")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -334,7 +334,7 @@ Item
             {
                 id: button1Week
                 Layout.fillWidth: true
-                implicitHeight: 25
+                implicitHeight: guiApp.scale(25)
                 textButton: qsTr("1 Week")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -352,7 +352,7 @@ Item
             {
                 id: button1Month
                 Layout.fillWidth: true
-                implicitHeight: 25
+                implicitHeight: guiApp.scale(25)
                 textButton: qsTr("1 Month")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -374,13 +374,13 @@ Item
             visible: false
 
             Layout.fillWidth: true
-            Layout.topMargin: 12
+            Layout.topMargin: guiApp.scale(12)
 
             DapButton
             {
                 id: button3Month
                 Layout.fillWidth: true
-                implicitHeight: 25
+                implicitHeight: guiApp.scale(25)
                 textButton: qsTr("3 Month")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -398,7 +398,7 @@ Item
             {
                 id: button6Month
                 Layout.fillWidth: true
-                implicitHeight: 25
+                implicitHeight: guiApp.scale(25)
                 textButton: qsTr("6 Month")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -416,7 +416,7 @@ Item
             {
                 id: button1Year
                 Layout.fillWidth: true
-                implicitHeight: 25
+                implicitHeight: guiApp.scale(25)
                 textButton: qsTr("All time")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

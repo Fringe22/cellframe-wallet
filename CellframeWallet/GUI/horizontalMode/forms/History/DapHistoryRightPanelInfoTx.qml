@@ -21,18 +21,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 id: itemButtonClose
-                height: 20
-                width: 20
-                heightImage: 20
-                widthImage: 20
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -50,7 +50,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -61,7 +61,7 @@ DapRectangleLitAndShaded {
             Layout.fillWidth: true
             Layout.fillHeight: true
 //            Layout.topMargin: 12
-            Layout.leftMargin: 16
+            Layout.leftMargin: guiApp.scale(16)
             clip: true
 
 //            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
@@ -70,10 +70,10 @@ DapRectangleLitAndShaded {
             contentData:
             ColumnLayout
             {
-                spacing: 20
+                spacing: guiApp.scale(20)
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.rightMargin: 16
+                anchors.rightMargin: guiApp.scale(16)
 
                 TextDetailsTx {
                     title.text: qsTr("Network")
@@ -187,7 +187,7 @@ DapRectangleLitAndShaded {
                     visible: detailsModel.get(0).x_value !== ""
                 }
                 Item{
-                    height: 10
+                    height: guiApp.scale(10)
                 }
             }
         }

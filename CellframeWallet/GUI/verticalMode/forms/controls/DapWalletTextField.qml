@@ -113,7 +113,7 @@ TextField {
         anchors.rightMargin: bottomLineLeftRightMargins
         anchors.topMargin: bottomLineSpacing
 
-        height: 1
+        height: guiApp.scale(1)
 
         color: bottomLineColor
 

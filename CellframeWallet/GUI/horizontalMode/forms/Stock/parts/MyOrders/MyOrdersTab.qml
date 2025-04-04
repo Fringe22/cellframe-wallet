@@ -96,18 +96,18 @@ RowLayout
             {
                 var msg = rcvData.toQueue ? qsTr("Placed to queue") : qsTr("Order removed")
                 dapMainWindow.infoItem.showInfo(
-                            180,0,
+                            guiApp.scale(180),0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             msg,
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
                 dapMainWindow.infoItem.showInfo(
-                            210,0,
+                            guiApp.scale(210),0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             qsTr("Error order remove"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }
@@ -139,13 +139,13 @@ RowLayout
     }
 
     anchors.fill: parent
-    spacing: 20
+    spacing: guiApp.scale(20)
 
     ColumnLayout
     {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: 20
+        spacing: guiApp.scale(20)
 
         DapRectangleLitAndShaded
         {
@@ -171,7 +171,7 @@ RowLayout
     DefaultRightPanel
     {
         id: defaultRightPanel
-        Layout.minimumWidth: !dexModule.isRegularTypePanel ? 350 : 270
+        Layout.minimumWidth: !dexModule.isRegularTypePanel ? guiApp.scale(350) : guiApp.scale(270)
         Layout.fillHeight: true
     }
 
@@ -179,7 +179,7 @@ RowLayout
     {
         id: rightFrame
         visible: false
-        Layout.minimumWidth: 350
+        Layout.minimumWidth: guiApp.scale(350)
         Layout.fillHeight: true
 
         color: currTheme.secondaryBackground

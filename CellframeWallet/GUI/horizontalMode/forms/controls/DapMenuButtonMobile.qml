@@ -7,15 +7,15 @@ ItemDelegate
 {
     id: buttonDelegate
 
-    width: 180 
-    height: 40 
+    width: guiApp.scale(180)
+    height: guiApp.scale(40)
 
     property bool isPushed: mainButtonsList.currentIndex === index
 
     background: Rectangle {
         color: currTheme.backgroundElements
         radius: 20
-        anchors.leftMargin: -10
+        anchors.leftMargin: guiApp.scale(-10)
     }
 
     Image {
@@ -28,11 +28,11 @@ ItemDelegate
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 20
+        anchors.leftMargin: guiApp.scale(20)
         Item {
             id: ico
-            width: 18 
-            height: 18 
+            width: guiApp.scale(18)
+            height: guiApp.scale(18)
             Layout.alignment: Qt.AlignLeft
             Image {
                 anchors.fill: parent
@@ -43,7 +43,7 @@ ItemDelegate
         Text {
             id: buttonText
             anchors.left: ico.right
-            anchors.leftMargin: 15
+            anchors.leftMargin: guiApp.scale(15)
             text: modelData.name
             color: currTheme.textColor
         }

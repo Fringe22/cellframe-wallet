@@ -28,9 +28,9 @@ Controls.DapTopPanel
             text: qsTr("Wallet:")
             font: mainFont.dapFont.regular14
             color: currTheme.gray
-            Layout.leftMargin: 24
+            Layout.leftMargin: guiApp.scale(24)
             Layout.alignment: Qt.AlignVCenter
-            Layout.bottomMargin: 1
+            Layout.bottomMargin: guiApp.scale(1)
         }
 
         DapWalletComboBox
@@ -38,10 +38,10 @@ Controls.DapTopPanel
             id: comboBoxCurrentWallet
 
             Layout.fillHeight: true
-            Layout.topMargin: 9
-            Layout.bottomMargin: 10
-            Layout.leftMargin: 6
-            width: 220
+            Layout.topMargin: guiApp.scale(9)
+            Layout.bottomMargin: guiApp.scale(10)
+            Layout.leftMargin: guiApp.scale(6)
+            width: guiApp.scale(220)
             displayText: walletModule.currentWalletName
             font: mainFont.dapFont.regular14
 
@@ -62,9 +62,9 @@ Controls.DapTopPanel
 
         Rectangle{
             id: buttonActivate
-            Layout.leftMargin: 2
-            width: 32
-            height: 32
+            Layout.leftMargin: guiApp.scale(2)
+            width: guiApp.scale(32)
+            height: guiApp.scale(32)
             radius: 4
             color: area.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
 
@@ -111,12 +111,12 @@ Controls.DapTopPanel
 
         Widgets.DapButton
         {
-            Layout.leftMargin: 29
+            Layout.leftMargin: guiApp.scale(29)
 
             textButton: qsTr("Restore wallet")
 
-            implicitHeight: 36
-            implicitWidth: 164
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(164)
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
             selected: false
@@ -130,12 +130,12 @@ Controls.DapTopPanel
 
         Widgets.DapButton
         {
-            Layout.leftMargin: 16
+            Layout.leftMargin: guiApp.scale(16)
 
             textButton: qsTr("Create new wallet")
 
-            implicitHeight: 36
-            implicitWidth: 164
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(164)
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
             selected: false
@@ -156,13 +156,13 @@ Controls.DapTopPanel
         Widgets.DapButton
         {
             id: newPaymentButton
-            Layout.rightMargin: 24
+            Layout.rightMargin: guiApp.scale(24)
             enabled: statusProtected !== "non-Active"
 
             textButton: qsTr("Send")
 
-            implicitHeight: 36
-            implicitWidth: 164
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(164)
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 

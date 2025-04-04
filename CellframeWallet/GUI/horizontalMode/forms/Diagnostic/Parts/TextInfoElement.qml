@@ -10,7 +10,7 @@ RowLayout{
     property alias progress: progress
     property alias _switch: _switch
 
-    property int widthTitle: 135
+    property int widthTitle: guiApp.scale(135)
 
     Layout.fillWidth: true
     Text{
@@ -24,8 +24,8 @@ RowLayout{
     }
     Text{
         id: content
-        Layout.minimumWidth: 35
-        Layout.maximumWidth: 35
+        Layout.minimumWidth: guiApp.scale(35)
+        Layout.maximumWidth: guiApp.scale(35)
         font: mainFont.dapFont.regular14
         color: currTheme.white
         verticalAlignment: Text.AlignVCenter
@@ -42,9 +42,9 @@ RowLayout{
         visible: false
         checked: false
         Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-        Layout.preferredHeight: 26
-        Layout.preferredWidth: 46
-        indicatorSize: 30
+        Layout.preferredHeight: guiApp.scale(26)
+        Layout.preferredWidth: guiApp.scale(46)
+        indicatorSize: guiApp.scale(30)
 //        Layout.rightMargin: 16
 
         backgroundColor: currTheme.mainBackground

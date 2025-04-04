@@ -9,7 +9,7 @@ DapBottomScreen{
 
     property string nameWallet:""
 
-    heightForm: 330
+    heightForm: guiApp.scale(330)
     header.text: qsTr("Deactivate ") + "'" + nameWallet + "'" + qsTr(" wallet")
 
     id: popup
@@ -17,12 +17,12 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: guiApp.scale(16)
         anchors.bottomMargin: 0
         spacing: 0
 
         Text{
-            Layout.topMargin: -6
+            Layout.topMargin: guiApp.scale(-6)
             Layout.alignment: Qt.AlignHCenter
             text: qsTr("Are you sure?")
             font: mainFont.dapFont.medium14
@@ -33,8 +33,8 @@ DapBottomScreen{
         {
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: true
-            innerWidth: 120
-            innerHeight: 120
+            innerWidth: guiApp.scale(120)
+            innerHeight: guiApp.scale(120)
             source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_deactivate.svg"
         }
 
@@ -42,7 +42,7 @@ DapBottomScreen{
             id: textError
             visible: false
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 14
+            Layout.bottomMargin: guiApp.scale(14)
             color: currTheme.red
             text: qsTr("")
             font: mainFont.dapFont.regular12
@@ -54,10 +54,10 @@ DapBottomScreen{
         {
             id: buttonLock
             Layout.fillWidth: true
-            Layout.leftMargin: 118
-            Layout.rightMargin: 118
-            Layout.bottomMargin: 48
-            implicitHeight: 36
+            Layout.leftMargin: guiApp.scale(118)
+            Layout.rightMargin: guiApp.scale(118)
+            Layout.bottomMargin: guiApp.scale(48)
+            implicitHeight: guiApp.scale(36)
             textButton: qsTr("Deactivate")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -93,7 +93,7 @@ DapBottomScreen{
                 deactivatingSignal(nameWallet, true)
 
                 dapMainWindow.infoItem.showInfo(
-                            191,0,
+                            guiApp.scale(191),0,
                             qsTr("Wallet deactivated"),
                             "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_walletLocked.svg")
 

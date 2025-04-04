@@ -42,10 +42,10 @@ DapRectangleLitAndShaded
         {
             id: okIcon
             anchors.top: parent.top
-            anchors.topMargin: 24
+            anchors.topMargin: guiApp.scale(24)
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 64
-            height: 64
+            width: guiApp.scale(64)
+            height: guiApp.scale(64)
             mipmap: true
             source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.svg"
         }
@@ -58,8 +58,8 @@ DapRectangleLitAndShaded
             anchors.right: parent.right
             anchors.top: okIcon.bottom
             anchors.bottom: buttonDone.top
-            anchors.topMargin: 12
-            anchors.bottomMargin: 12
+            anchors.topMargin: guiApp.scale(12)
+            anchors.bottomMargin: guiApp.scale(12)
 
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AlwaysOff
@@ -75,8 +75,8 @@ DapRectangleLitAndShaded
                 {
                     id: textHeader
                     Layout.fillWidth: true
-                    Layout.leftMargin: 36
-                    Layout.rightMargin: 36
+                    Layout.leftMargin: guiApp.scale(36)
+                    Layout.rightMargin: guiApp.scale(36)
                     horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     color: currTheme.white
@@ -87,10 +87,10 @@ DapRectangleLitAndShaded
                 RowLayout{
 
                     Layout.fillWidth: true
-                    Layout.leftMargin: 36
-                    Layout.rightMargin: 36
-                    Layout.topMargin: 12
-                    spacing: 4
+                    Layout.leftMargin: guiApp.scale(36)
+                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.topMargin: guiApp.scale(12)
+                    spacing: guiApp.scale(4)
 
                     Text
                     {
@@ -127,9 +127,9 @@ DapRectangleLitAndShaded
                 {
                     id: textA2
                     Layout.fillWidth: true
-                    Layout.leftMargin: 36
-                    Layout.rightMargin: 36
-                    Layout.topMargin: 8
+                    Layout.leftMargin: guiApp.scale(36)
+                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.topMargin: guiApp.scale(8)
                     horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     color: currTheme.white
@@ -143,10 +143,10 @@ DapRectangleLitAndShaded
                     id: ulView
                     implicitHeight: contentHeight
                     Layout.fillWidth: true
-                    Layout.leftMargin: 36
-                    Layout.rightMargin: 36
-                    Layout.topMargin: 16
-                    spacing: 12
+                    Layout.leftMargin: guiApp.scale(36)
+                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.topMargin: guiApp.scale(16)
+                    spacing: guiApp.scale(12)
                     clip: true
                     model: ulTextModel
                     interactive: false
@@ -161,7 +161,7 @@ DapRectangleLitAndShaded
                         {
                             anchors.left: parent.left
                             anchors.top: parent.top
-                            anchors.leftMargin: 8
+                            anchors.leftMargin: guiApp.scale(8)
                             font: mainFont.dapFont.regular13
                             color: currTheme.white
                             text: "•"
@@ -173,7 +173,7 @@ DapRectangleLitAndShaded
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            anchors.leftMargin: 20
+                            anchors.leftMargin: guiApp.scale(20)
                             text: str
                             onLinkClicked: tryOpenLink(foundLink)
                         }
@@ -184,9 +184,9 @@ DapRectangleLitAndShaded
                 {
                     id: textC1
                     Layout.fillWidth: true
-                    Layout.leftMargin: 36
-                    Layout.rightMargin: 36
-                    Layout.topMargin: 16
+                    Layout.leftMargin: guiApp.scale(36)
+                    Layout.rightMargin: guiApp.scale(36)
+                    Layout.topMargin: guiApp.scale(16)
                     onLinkClicked: tryOpenLink(foundLink)
                 }
 
@@ -201,11 +201,11 @@ DapRectangleLitAndShaded
         DapButton
         {
             id: buttonDone
-            implicitHeight: 36
-            implicitWidth: 132
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(132)
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottomMargin: 40
+            anchors.bottomMargin: guiApp.scale(40)
             textButton: qsTr("Done")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0

@@ -14,8 +14,8 @@ Item
     // spiner
     Item
     {
-        width: 15
-        height: 15
+        width: guiApp.scale(15)
+        height: guiApp.scale(15)
         anchors.right: nameAndIndicatorItem.left
         anchors.rightMargin: 2
         y: parent.height / 2 - height / 2
@@ -27,7 +27,7 @@ Item
             anchors.centerIn: parent
             antialiasing: true
             fillMode: Image.PreserveAspectFit
-            sourceSize: Qt.size(15,15)
+            sourceSize: Qt.size(guiApp.scale(15),guiApp.scale(15))
             source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/sync_15x15.svg"
 
             NumberAnimation on rotation
@@ -45,16 +45,16 @@ Item
     {
         id: nameAndIndicatorItem
         width: nameText.contentWidth + nameText.anchors.rightMargin + indicatorIcon.width
-        height: 15
+        height: guiApp.scale(15)
         anchors.centerIn: parent
-        anchors.leftMargin: 2
+        anchors.leftMargin: guiApp.scale(2)
 
         Text
         {
             id: nameText
             height: parent.height
             anchors.right: indicatorIcon.left
-            anchors.rightMargin: 8
+            anchors.rightMargin: guiApp.scale(8)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -67,11 +67,11 @@ Item
         Image
         {
             id: indicatorIcon
-            width: 8
-            height: 8
+            width: guiApp.scale(8)
+            height: guiApp.scale(8)
             anchors.right: parent.right
             anchors.verticalCenter: nameText.verticalCenter
-            sourceSize: Qt.size(8,8)
+            sourceSize: Qt.size(guiApp.scale(8),guiApp.scale(8))
             antialiasing: true
             fillMode: Image.PreserveAspectFit
             source: stateOfNetwork === "NET_STATE_OFFLINE" ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_offline.svg" :
@@ -83,18 +83,18 @@ Item
     Item
     {
         id: progressItem
-        height: 3
+        height: guiApp.scale(3)
         anchors.left: nameAndIndicatorItem.left
         anchors.right: nameAndIndicatorItem.right
         anchors.top: nameAndIndicatorItem.bottom
-        anchors.topMargin: 3
+        anchors.topMargin: guiApp.scale(3)
         visible: !(stateOfNetwork === "NET_STATE_OFFLINE" || stateOfNetwork === "NET_STATE_ONLINE")
 
         Rectangle
         {
             id: backProgress
             width: parent.width
-            height: 2
+            height: guiApp.scale(2)
             anchors.centerIn: parent
             radius: 400
             color: currTheme.clickableObjects
@@ -104,7 +104,7 @@ Item
         {
             id: frontProgress
             implicitWidth: logicNet.percentToRatio(percentOfSync) * parent.width
-            height: 2
+            height: guiApp.scale(2)
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             radius: 400

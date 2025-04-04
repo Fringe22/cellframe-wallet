@@ -36,8 +36,8 @@ Item{
 
         Behavior on opacity {NumberAnimation{duration: 200}}
 
-        width: 328
-        height: 150
+        width: guiApp.scale(328)
+        height: guiApp.scale(150)
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -48,13 +48,13 @@ Item{
         HeaderButtonForRightPanels{
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.rightMargin: 10
+            anchors.topMargin: guiApp.scale(9)
+            anchors.rightMargin: guiApp.scale(10)
 
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            height: guiApp.scale(20)
+            width: guiApp.scale(20)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
 
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -64,31 +64,31 @@ Item{
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.topMargin: 17
-            anchors.bottomMargin: 24
+            anchors.topMargin: guiApp.scale(17)
+            anchors.bottomMargin: guiApp.scale(24)
             spacing: 0
 
             Text{
                 Layout.fillWidth: true
-                Layout.leftMargin: 50
-                Layout.rightMargin: 50
+                Layout.leftMargin: guiApp.scale(50)
+                Layout.rightMargin: guiApp.scale(50)
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Deactivate wallet")
                 font: mainFont.dapFont.bold14
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 17.5
+                lineHeight: guiApp.scale(17.5)
                 color: currTheme.white
                 elide: Text.ElideMiddle
             }
 
             Text{
-                Layout.topMargin: 5
+                Layout.topMargin: guiApp.scale(5)
                 Layout.alignment: Qt.AlignHCenter
                 text: qsTr("Are you sure you want to deactivate your wallet?")
                 font: mainFont.dapFont.medium12
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 16
+                lineHeight: guiApp.scale(16)
                 color: currTheme.white
             }
 
@@ -96,10 +96,10 @@ Item{
             {
                 id: buttonLock
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.leftMargin: guiApp.scale(24)
+                Layout.rightMargin: guiApp.scale(24)
                 Layout.alignment: Qt.AlignBottom
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 textButton: qsTr("Deactivate")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -122,9 +122,9 @@ Item{
                         if(rcvData.success){
                             deactivatingSignal(nameWallet, true)
                             dapMainWindow.infoItem.showInfo(
-                                        191,0,
+                                        guiApp.scale(191),0,
                                         dapMainWindow.width*0.5,
-                                        8,
+                                        guiApp.scale(8),
                                         qsTr("Wallet deactivated"),
                                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_walletLocked.svg")
                             walletModule.updateWalletInfo()
@@ -135,9 +135,9 @@ Item{
                             console.log("Error deactivating wallet:", JSON.stringify(rcvData.message))
                             deactivatingSignal(nameWallet, false)
                             dapMainWindow.infoItem.showInfo(
-                                        191,0,
+                                        guiApp.scale(191),0,
                                         dapMainWindow.width*0.5,
-                                        8,
+                                        guiApp.scale(8),
                                         qsTr("Error deactivating"),
                                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
                             buttonLock.enabled = true

@@ -10,7 +10,7 @@ RowLayout {
     property alias textColor: textItem.textColor
     property var textFont: mainFont.dapFont.regular13
 
-    spacing: 3
+    spacing: guiApp.scale(3)
     Text
     {
         id: labelItem

@@ -24,18 +24,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42 
+            height: guiApp.scale(42)
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 id: itemButtonClose
-                height: 20
-                width: 20
-                heightImage: 20
-                widthImage: 20
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -53,7 +53,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -73,11 +73,11 @@ DapRectangleLitAndShaded {
             contentData:
             ColumnLayout
             {
-                spacing: 16
+                spacing: guiApp.scale(16)
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.rightMargin: 16
-                anchors.leftMargin: 16
+                anchors.rightMargin: guiApp.scale(16)
+                anchors.leftMargin: guiApp.scale(16)
 
                 DetailsText {
                     title.text: qsTr("Name")
@@ -134,15 +134,15 @@ DapRectangleLitAndShaded {
                 }
 
                 Rectangle{
-                    Layout.leftMargin: -16
-                    Layout.rightMargin: -16
+                    Layout.leftMargin: guiApp.scale(-16)
+                    Layout.rightMargin: guiApp.scale(-16)
                     Layout.fillWidth: true
-                    height: 30
+                    height: guiApp.scale(30)
                     color: currTheme.mainBackground
 
                     Text {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
 //                        Layout.leftMargin: 16
 //                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
@@ -159,7 +159,7 @@ DapRectangleLitAndShaded {
                     model: detailsModel.get(0).signatures
 
                     ColumnLayout{
-                        spacing: 16
+                        spacing: guiApp.scale(16)
 
                         DetailsText {
                             title.text: qsTr("KEY")
@@ -178,10 +178,10 @@ DapRectangleLitAndShaded {
                             title.color: currTheme.gray
                         }
                         Rectangle{
-                            Layout.leftMargin: -16
-                            Layout.rightMargin: -16
+                            Layout.leftMargin: guiApp.scale(-16)
+                            Layout.rightMargin: guiApp.scale(-16)
                             Layout.fillWidth: true
-                            height: 1
+                            height: guiApp.scale(1)
                             color: currTheme.mainBackground
                         }
                     }
@@ -189,16 +189,16 @@ DapRectangleLitAndShaded {
 
 
                 Item{
-                    height: 10
+                    height: guiApp.scale(10)
                 }
             }
         }
         DapButton
         {
             enabled: false
-            implicitWidth: 163
-            implicitHeight: 36
-            Layout.bottomMargin: 40
+            implicitWidth: guiApp.scale(163)
+            implicitHeight: guiApp.scale(36)
+            Layout.bottomMargin: guiApp.scale(40)
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             textButton: qsTr("Emission")
             fontButton: mainFont.dapFont.medium14

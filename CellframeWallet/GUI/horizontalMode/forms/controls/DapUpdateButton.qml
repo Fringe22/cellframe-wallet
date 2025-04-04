@@ -6,9 +6,9 @@ Image{
 
     id: indicator
     mipmap: true
-    width: 28
-    height: 28
-    sourceSize: Qt.size(28,28)
+    width: guiApp.scale(28)
+    height: guiApp.scale(28)
+    sourceSize: Qt.size(guiApp.scale(28),guiApp.scale(28))
     source: area.containsMouse ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg"
                                : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
     MouseArea{

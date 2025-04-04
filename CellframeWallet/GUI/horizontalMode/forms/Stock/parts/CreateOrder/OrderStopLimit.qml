@@ -7,7 +7,7 @@ import "../Chart"
 
 ColumnLayout {
     Layout.fillWidth: true
-    Layout.topMargin: 16
+    Layout.topMargin: guiApp.scale(16)
     spacing: 0
 
     Component.onCompleted:
@@ -20,7 +20,7 @@ ColumnLayout {
     {
         Layout.fillWidth: true
         color: currTheme.mainBackground
-        height: 30
+        height: guiApp.scale(30)
         Text
         {
             color: currTheme.white
@@ -29,9 +29,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.topMargin: guiApp.scale(20)
+            anchors.bottomMargin: guiApp.scale(5)
         }
     }
 
@@ -39,11 +39,11 @@ ColumnLayout {
     {
         id: stop
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.minimumHeight: 40
-        Layout.maximumHeight: 40
+        Layout.topMargin: guiApp.scale(12)
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
+        Layout.minimumHeight: guiApp.scale(40)
+        Layout.maximumHeight: guiApp.scale(40)
         textToken: logicStock.unselectedTokenNameWallet
         textValue: candleChartWorker.currentTokenPrice
     }
@@ -51,9 +51,9 @@ ColumnLayout {
     Rectangle
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
+        Layout.topMargin: guiApp.scale(12)
         color: currTheme.mainBackground
-        height: 30
+        height: guiApp.scale(30)
         Text
         {
             color: currTheme.white
@@ -62,9 +62,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.topMargin: guiApp.scale(20)
+            anchors.bottomMargin: guiApp.scale(5)
         }
         Text
         {
@@ -74,9 +74,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            anchors.rightMargin: 57
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.rightMargin: guiApp.scale(57)
+            anchors.topMargin: guiApp.scale(20)
+            anchors.bottomMargin: guiApp.scale(5)
 
         }
     }
@@ -84,18 +84,18 @@ ColumnLayout {
     RowLayout
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        spacing: 8
+        Layout.topMargin: guiApp.scale(12)
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
+        spacing: guiApp.scale(8)
 
         OrderTextBlock
         {
             id: limit
             Layout.fillWidth: true
-            Layout.minimumWidth: 215
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.minimumWidth: guiApp.scale(215)
+            Layout.minimumHeight: guiApp.scale(40)
+            Layout.maximumHeight: guiApp.scale(40)
             textToken: logicStock.unselectedTokenNameWallet
             textValue: candleChartWorker.currentTokenPrice
         }
@@ -104,9 +104,9 @@ ColumnLayout {
         {
             id: expiresRect
             Layout.fillWidth: true
-            Layout.minimumWidth: 95
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.minimumWidth: guiApp.scale(95)
+            Layout.minimumHeight: guiApp.scale(40)
+            Layout.maximumHeight: guiApp.scale(40)
 
             border.color: currTheme.mainBackground
             color: "transparent"
@@ -116,7 +116,7 @@ ColumnLayout {
             {
                 id: expiresComboBox
                 anchors.fill: parent
-                anchors.margins: 2
+                anchors.margins: guiApp.scale(2)
                 font: mainFont.dapFont.regular16
                 backgroundColorShow: currTheme.secondaryBackground
 
@@ -128,9 +128,9 @@ ColumnLayout {
     Rectangle
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
+        Layout.topMargin: guiApp.scale(12)
         color: currTheme.mainBackground
-        height: 30
+        height: guiApp.scale(30)
         Text
         {
             color: currTheme.white
@@ -139,9 +139,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.topMargin: guiApp.scale(20)
+            anchors.bottomMargin: guiApp.scale(5)
         }
     }
 
@@ -149,11 +149,11 @@ ColumnLayout {
     {
         id: amount
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.minimumHeight: 40
-        Layout.maximumHeight: 40
+        Layout.topMargin: guiApp.scale(12)
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
+        Layout.minimumHeight: guiApp.scale(40)
+        Layout.maximumHeight: guiApp.scale(40)
         textToken: logicStock.selectedTokenNameWallet
         textValue: "0.0"
         onEdited:
@@ -168,15 +168,15 @@ ColumnLayout {
     RowLayout
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
+        Layout.topMargin: guiApp.scale(12)
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
 
         DapButton
         {
             id: button25
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: guiApp.scale(25)
             textButton: qsTr("25%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -198,7 +198,7 @@ ColumnLayout {
         {
             id: button50
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: guiApp.scale(25)
             textButton: qsTr("50%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -220,7 +220,7 @@ ColumnLayout {
         {
             id: button75
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: guiApp.scale(25)
             textButton: qsTr("75%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -242,7 +242,7 @@ ColumnLayout {
         {
             id: button100
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: guiApp.scale(25)
             textButton: qsTr("100%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -265,9 +265,9 @@ ColumnLayout {
     {
         enabled: false
         Layout.alignment: Qt.AlignCenter
-        Layout.topMargin: 22
-        implicitHeight: 36
-        implicitWidth: 132
+        Layout.topMargin: guiApp.scale(22)
+        implicitHeight: guiApp.scale(36)
+        implicitWidth: guiApp.scale(132)
         textButton: qsTr("Create")
         horizontalAligmentText: Text.AlignHCenter
         indentTextRight: 0

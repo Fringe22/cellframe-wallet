@@ -63,10 +63,10 @@ MouseArea {
             onTriggered: {
                 area.parent.cut()
             }
-            topPadding: 8
-            bottomPadding: 8
-            leftPadding: 12
-            rightPadding: 12
+            topPadding: guiApp.scale(8)
+            bottomPadding: guiApp.scale(8)
+            leftPadding: guiApp.scale(12)
+            rightPadding: guiApp.scale(12)
 
             contentItem:
             Text {
@@ -83,7 +83,7 @@ MouseArea {
             Item{
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 4
+                    anchors.margins: guiApp.scale(4)
                     radius: 4
                     opacity: enabled ? 1 : 0.3
                     color: cut.hovered ? backgroundDelegateColorHover : backgroundDelegateColorNormal
@@ -98,10 +98,10 @@ MouseArea {
             onTriggered: {
                 area.parent.copy()
             }
-            topPadding: 8
-            bottomPadding: 8
-            leftPadding: 12
-            rightPadding: 12
+            topPadding: guiApp.scale(8)
+            bottomPadding: guiApp.scale(8)
+            leftPadding: guiApp.scale(12)
+            rightPadding: guiApp.scale(12)
 
             contentItem:
             Text {
@@ -119,7 +119,7 @@ MouseArea {
             Item{
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 4
+                    anchors.margins: guiApp.scale(4)
                     radius: 4
                     opacity: enabled ? 1 : 0.3
                     color: copy.hovered ? backgroundDelegateColorHover : backgroundDelegateColorNormal
@@ -132,10 +132,10 @@ MouseArea {
             onTriggered: {
                 area.parent.paste()
             }
-            topPadding: 8
-            bottomPadding: 8
-            leftPadding: 12
-            rightPadding: 12
+            topPadding: guiApp.scale(8)
+            bottomPadding: guiApp.scale(8)
+            leftPadding: guiApp.scale(12)
+            rightPadding: guiApp.scale(12)
 
             contentItem:
             Text {
@@ -153,7 +153,7 @@ MouseArea {
             Item{
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 4
+                    anchors.margins: guiApp.scale(4)
                     radius: 4
                     opacity: enabled ? 1 : 0.3
                     color: paste.hovered ? backgroundDelegateColorHover : backgroundDelegateColorNormal
@@ -166,7 +166,7 @@ MouseArea {
 
         background:
             Item{
-            implicitWidth: 90
+            implicitWidth: guiApp.scale(90)
 
             Rectangle
             {

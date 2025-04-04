@@ -12,12 +12,12 @@ ColumnLayout
     Item
     {
         Layout.fillWidth: true
-        height: 42
+        height: guiApp.scaleFactor * 42
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scaleFactor * 16
             anchors.verticalCenter: parent.verticalCenter
 
             font: mainFont.dapFont.bold14
@@ -105,13 +105,13 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scaleFactor * 30
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scaleFactor * 16
             anchors.verticalCenter: parent.verticalCenter
 
             font: mainFont.dapFont.medium12
@@ -124,16 +124,16 @@ ColumnLayout
     DapSelectorSwitch
     {
         id: orientationSwitcher
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: 10
-        Layout.bottomMargin: 20
-        height: 35
+        Layout.leftMargin: guiApp.scaleFactor * 16
+        Layout.rightMargin: guiApp.scaleFactor * 16
+        Layout.topMargin: guiApp.scaleFactor * 10
+        Layout.bottomMargin: guiApp.scaleFactor * 20
+        height: guiApp.scaleFactor * 35
         firstName: qsTr("Horizontal")
         secondName: qsTr("Vertical")
         firstColor: currTheme.green
         secondColor: currTheme.red
-        itemHorisontalBorder: 16
+        itemHorisontalBorder: guiApp.scaleFactor * 16
 
         onToggled:
         {
@@ -157,6 +157,23 @@ ColumnLayout
             {
                 orientationSwitcher.setSelected("second")
             }
+        }
+    }
+
+    Slider {
+        Layout.fillWidth: true
+        height: guiApp.scaleFactor * 30
+        Layout.topMargin: guiApp.scaleFactor * 10
+        Layout.bottomMargin: guiApp.scaleFactor * 20
+
+        from: 60
+        value: guiApp.scaleFactor * 100
+        to: 200
+
+        onValueChanged:
+        {
+            guiApp.scaleFactor = value*0.01
+
         }
     }
 
@@ -317,13 +334,13 @@ ColumnLayout
 
         Layout.fillWidth: true
 
-        Layout.minimumHeight: 26
-        Layout.maximumHeight: 26
+        Layout.minimumHeight: guiApp.scaleFactor * 26
+        Layout.maximumHeight: guiApp.scaleFactor * 26
 
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: 8
-        Layout.bottomMargin: 20
+        Layout.leftMargin: guiApp.scaleFactor * 16
+        Layout.rightMargin: guiApp.scaleFactor * 16
+        Layout.topMargin: guiApp.scaleFactor * 8
+        Layout.bottomMargin: guiApp.scaleFactor * 20
 
         textButton: qsTr("Reset window size")
 
@@ -343,14 +360,14 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scaleFactor * 30
         color: currTheme.mainBackground
         visible: app.getNodeMode() === 0
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scaleFactor * 16
             anchors.verticalCenter: parent.verticalCenter
 
             font: mainFont.dapFont.medium12
@@ -384,7 +401,7 @@ ColumnLayout
         {
             id:columnMenuTab
             width: listMenuTab.width
-            height: 50
+            height: guiApp.scaleFactor * 50
             onHeightChanged: listMenuTab.contentHeight = height
 
             Item {
@@ -397,8 +414,8 @@ ColumnLayout
                 {
                     anchors.fill: parent
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.leftMargin: guiApp.scaleFactor * 16
+                    anchors.rightMargin: guiApp.scaleFactor * 16
 
                     Text
                     {
@@ -416,10 +433,10 @@ ColumnLayout
                     {
                         id: switchTab
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        Layout.preferredHeight: 26
-                        Layout.preferredWidth: 46
+                        Layout.preferredHeight: guiApp.scaleFactor * 26
+                        Layout.preferredWidth: guiApp.scaleFactor * 46
 //                        Layout.rightMargin: 19
-                        indicatorSize: 30
+                        indicatorSize: guiApp.scaleFactor * 30
 
                         backgroundColor: currTheme.mainBackground
                         borderColor: currTheme.reflectionLight

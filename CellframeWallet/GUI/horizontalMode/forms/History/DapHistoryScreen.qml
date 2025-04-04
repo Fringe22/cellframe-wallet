@@ -25,7 +25,7 @@ Page
     RowLayout
     {
         anchors.fill: parent
-        spacing: 24 
+        spacing: guiApp.scale(24)
 
         DapRectangleLitAndShaded
         {
@@ -63,7 +63,7 @@ Page
 
                 ColumnLayout{
                     anchors.fill: parent
-                    spacing: 16
+                    spacing: guiApp.scale(16)
                     visible: !txExplorerModule.statusInit && !cellframeNodeWrapper.nodeRunning
 
                     Item{Layout.fillHeight: true}
@@ -71,9 +71,9 @@ Page
                     DapLoadIndicator {
                         Layout.alignment: Qt.AlignHCenter
 
-                        indicatorSize: 64
+                        indicatorSize: guiApp.scale(64)
                         countElements: 8
-                        elementSize: 10
+                        elementSize: guiApp.scale(10)
 
                         running: !txExplorerModule.statusInit
                     }
@@ -99,8 +99,8 @@ Page
             id: historyRightPanel
 
             Layout.fillHeight: true
-            Layout.minimumWidth: 350 
-            Layout.maximumWidth: 350
+            Layout.minimumWidth: guiApp.scale(350)
+            Layout.maximumWidth: guiApp.scale(350)
         }
 
     }
@@ -110,7 +110,7 @@ Page
         id: delegateDate
         Rectangle
         {
-            height: 30
+            height: guiApp.scale(30)
             width: parent.width
             color: currTheme.mainBackground
 
@@ -119,8 +119,8 @@ Page
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16 
-                anchors.rightMargin: 16 
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 verticalAlignment: Qt.AlignVCenter
                 horizontalAlignment: Qt.AlignLeft
                 color: currTheme.white
@@ -136,20 +136,20 @@ Page
         Rectangle
         {
             width:  dapListViewHistory.width
-            height: 50 
+            height: guiApp.scale(50)
             color: listViewHistory.currentIndex === index? currTheme.rowHover : currTheme.secondaryBackground
 
             RowLayout
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
-                spacing: 10
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
+                spacing: guiApp.scale(10)
 
                 // Network name and timestamp
                 Item
                 {
-                    Layout.minimumWidth: 190
+                    Layout.minimumWidth: guiApp.scale(190)
                     Layout.alignment: Qt.AlignLeft
                     Layout.fillHeight: true
 
@@ -161,7 +161,7 @@ Page
                         font:  mainFont.dapFont.regular14
                         anchors.top: parent.top
                         anchors.left: parent.left
-                        anchors.topMargin: 4
+                        anchors.topMargin: guiApp.scale(4)
                     }
 
                     Text
@@ -172,7 +172,7 @@ Page
                         font: mainFont.dapFont.regular11
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        anchors.topMargin: 26
+                        anchors.topMargin: guiApp.scale(26)
                     }
 
                     Text
@@ -182,7 +182,7 @@ Page
                         font: mainFont.dapFont.regular11
                         anchors.left: textTimestamp.right
                         anchors.top: textTimestamp.top
-                        anchors.leftMargin: 3
+                        anchors.leftMargin: guiApp.scale(3)
                     }
                 }
 
@@ -190,7 +190,7 @@ Page
                 Text
                 {
                     id: textSatus
-                    Layout.minimumWidth: 80
+                    Layout.minimumWidth: guiApp.scale(80)
                     text: tx_status === "ACCEPTED" || tx_status === "PROCESSING" ? status : "Declined"
                     color: text === "Sent"      ?  currTheme.orange :
                            text === "Pending"   ?  currTheme.darkYellow :
@@ -218,12 +218,12 @@ Page
                     DapBigText
                     {
                         id: lblAmount
-                        height: 20
+                        height: guiApp.scale(20)
                         property string sign: direction === "to"? "- " : "+ "
                         anchors.right: copyBtn.left
-                        anchors.rightMargin: 4
+                        anchors.rightMargin: guiApp.scale(4)
                         anchors.top: parent.top
-                        anchors.topMargin: !x_lblAmount.visible ? 16 : 4
+                        anchors.topMargin: !x_lblAmount.visible ? guiApp.scale(16) : guiApp.scale(4)
                         anchors.left: parent.left
                         textFont: mainFont.dapFont.regular14
                         fullText: sign + value + " " + token
@@ -232,11 +232,11 @@ Page
 
                     DapCopyButton {
                         id: copyBtn
-                        height: 16
+                        height: guiApp.scale(16)
                         popupText: qsTr("Value copied")
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        anchors.topMargin: !x_lblAmount.visible ? 18 : 6
+                        anchors.topMargin: !x_lblAmount.visible ? guiApp.scale(18) : guiApp.scale(6)
                         onCopyClicked: {
                             clipboard.setText(value)
                         }
@@ -247,10 +247,10 @@ Page
                     {
                         id: x_lblAmount
                         visible: x_value !== ""
-                        height: 20
+                        height: guiApp.scale(20)
                         property string sign: x_direction === "to"? "- " : "+ "
                         anchors.right: copyBtn.left
-                        anchors.rightMargin: 4
+                        anchors.rightMargin: guiApp.scale(4)
                         anchors.left: parent.left
                         anchors.topMargin: 0
                         anchors.top: lblAmount.bottom
@@ -262,12 +262,12 @@ Page
                     DapCopyButton
                     {
                         id: copyBtn2
-                        height: 16
+                        height: guiApp.scale(16)
                         visible: x_lblAmount.visible
                         popupText: qsTr("Value copied")
                         anchors.right: parent.right
                         anchors.top: copyBtn.bottom
-                        anchors.topMargin: 4
+                        anchors.topMargin: guiApp.scale(4)
                         onCopyClicked: {
                             clipboard.setText(x_value)
                         }
@@ -275,7 +275,7 @@ Page
                 }
 
                 Item{
-                    Layout.minimumWidth: 142
+                    Layout.minimumWidth: guiApp.scale(142)
                     Layout.fillHeight: true
 
                     DapBigText
@@ -299,12 +299,13 @@ Page
                     property string disabledIcon: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
 
                     id: explorerIcon
-                    Layout.preferredHeight: textSatus.text === "Queued" ? 16 : 18
-                    Layout.preferredWidth: textSatus.text === "Queued" ? 16 : 18
+                    Layout.preferredHeight: textSatus.text === "Queued" ? guiApp.scale(16) : guiApp.scale(18)
+                    Layout.preferredWidth: textSatus.text === "Queued" ? guiApp.scale(16) : guiApp.scale(18)
                     contentText: textSatus.text === "Queued" ? qsTr("Remove") : qsTr("Explorer")
 
-                    toolTip.width: text.implicitWidth + 16
-                    toolTip.x: -toolTip.width/2 + 8
+                    toolTip.width: text.implicitWidth + guiApp.scale(16)
+                    toolTip.x: -toolTip.width/2 + guiApp.scale(8)
+                    scaleFactor: guiApp.scaleFactor
 
                     enabled: textSatus.text === "Queued" ? true : tx_status === "DECLINED" || tx_status === "PROCESSING" ? false :
                               network !== "private"?
@@ -345,10 +346,10 @@ Page
             //  Underline
             Rectangle
             {
-                x: 16
-                y: parent.height - 1
-                width: parent.width - 32
-                height: 1 
+                x: guiApp.scale(16)
+                y: parent.height - guiApp.scale(1)
+                width: parent.width - guiApp.scale(32)
+                height: guiApp.scale(1)
                 color: currTheme.mainBackground
             }
         }

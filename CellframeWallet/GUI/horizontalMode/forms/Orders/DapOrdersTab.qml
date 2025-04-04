@@ -56,10 +56,10 @@ DapPage {
                 id: newTokenButton
                 textButton: qsTr("New Order")
                 anchors.right: parent.right
-                anchors.rightMargin: 24
+                anchors.rightMargin: guiApp.scale(24)
                 anchors.verticalCenter: parent.verticalCenter
-                implicitHeight: 36
-                implicitWidth: 164
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(164)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

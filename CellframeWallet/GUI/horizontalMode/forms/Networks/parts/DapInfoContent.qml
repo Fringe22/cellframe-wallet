@@ -62,7 +62,7 @@ Item {
     //bottom hide line
     Item {
         width: parent.width
-        height: 8
+        height: guiApp.scale(8)
         anchors.bottom: parent.bottom
 
         Rectangle{
@@ -101,9 +101,9 @@ Item {
     {
 //        opacity: 0
         id: layout
-        spacing: 8
+        spacing: guiApp.scale(8)
         anchors.fill: parent
-        anchors.topMargin: 2
+        anchors.topMargin: guiApp.scale(2)
         clip: true
 
         //Buttons
@@ -111,10 +111,10 @@ Item {
             visible: app.getNodeMode() === 0 //local
             id:buttonsLayout
             Layout.fillWidth: true
-            Layout.leftMargin: 2
-            Layout.maximumHeight: 24
-            Layout.minimumHeight: 24
-            spacing: 1
+            Layout.leftMargin: guiApp.scale(2)
+            Layout.maximumHeight: guiApp.scale(24)
+            Layout.minimumHeight: guiApp.scale(24)
+            spacing: guiApp.scale(1)
 
             DapInfoButton {
                 id: buttonSync
@@ -172,10 +172,10 @@ Item {
             property string progressText: showProgress ? " " + (logicNet.percentToRatio(syncPercent) * 100).toFixed(0) + "%" : ""
             property int spinerWidth: showProgress ? stateSpinerIcon.width : 0
 
-            Layout.topMargin: 8
+            Layout.topMargin: guiApp.scale(8)
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: stateTextBlock.staticText.implicitWidth + stateTextBlock.dynamicText.implicitWidth + spinerWidth
-            Layout.preferredHeight: 15
+            Layout.preferredHeight: guiApp.scale(15)
 
             DapRowInfoText
             {
@@ -191,14 +191,14 @@ Item {
             Image
             {
                 id: stateSpinerIcon
-                width: 15
-                height: 15
+                width: guiApp.scale(15)
+                height: guiApp.scale(15)
                 anchors.right: parent.right
                 y: parent.height / 2 - height / 2
                 visible: parent.showProgress
                 antialiasing: true
                 fillMode: Image.PreserveAspectFit
-                sourceSize: Qt.size(15,15)
+                sourceSize: Qt.size(guiApp.scale(15),guiApp.scale(15))
                 source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/sync_15x15.svg"
 
                 NumberAnimation on rotation
@@ -216,9 +216,9 @@ Item {
             id:errorMsg
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
-            Layout.leftMargin: 40
-            Layout.rightMargin: 40
-            Layout.preferredHeight: 15
+            Layout.leftMargin: guiApp.scale(40)
+            Layout.rightMargin: guiApp.scale(40)
+            Layout.preferredHeight: guiApp.scale(15)
             visible: errorMessage === "" || errorMessage === " "  ? false : true
 
             text: errorMessage
@@ -232,7 +232,7 @@ Item {
         {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: staticText.implicitWidth + dynamicText.implicitWidth
-            Layout.preferredHeight: 15
+            Layout.preferredHeight: guiApp.scale(15)
 
             staticText.text: qsTr("Target state: ")
             dynamicText.text: displayTargetState
@@ -243,7 +243,7 @@ Item {
         {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: staticText.implicitWidth + dynamicText.implicitWidth
-            Layout.preferredHeight: 15
+            Layout.preferredHeight: guiApp.scale(15)
 
             staticText.text: qsTr("Active links: ")
             dynamicText.text: activeLinksCount + qsTr(" of ") + linksCount
@@ -253,7 +253,7 @@ Item {
         {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: staticText.implicitWidth + dynamicText.implicitWidth
-            Layout.preferredHeight: 15
+            Layout.preferredHeight: guiApp.scale(15)
 
             staticText.text: qsTr("Address: ")
             dynamicText.text: address + " "
@@ -279,7 +279,7 @@ Item {
     Item
     {
         width: parent.width
-        height: 42
+        height: guiApp.scale(42)
         anchors.bottom: parent.bottom
 
         DapNetworkNameStatusComponent

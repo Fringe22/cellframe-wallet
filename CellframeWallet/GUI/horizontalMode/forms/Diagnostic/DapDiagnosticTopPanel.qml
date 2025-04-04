@@ -14,8 +14,8 @@ Controls.DapTopPanel {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: rightPlace.left
-        anchors.leftMargin: 40
-        anchors.rightMargin: 24
+        anchors.leftMargin: guiApp.scale(40)
+        anchors.rightMargin: guiApp.scale(24)
 
 
         Text{
@@ -26,8 +26,8 @@ Controls.DapTopPanel {
 
         ListView{
             id: topListView
-            Layout.leftMargin: 32
-            Layout.rightMargin: 20
+            Layout.leftMargin: guiApp.scale(32)
+            Layout.rightMargin: guiApp.scale(20)
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -45,7 +45,7 @@ Controls.DapTopPanel {
                 spacing: 0
 
                 TextElement{
-                    Layout.minimumWidth: 165
+                    Layout.minimumWidth: guiApp.scale(165)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     id: _nodeUptime
@@ -54,7 +54,7 @@ Controls.DapTopPanel {
                     Layout.alignment: Qt.AlignVCenter
                 }
                 TextElement{
-                    Layout.minimumWidth: 165
+                    Layout.minimumWidth: guiApp.scale(165)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     id: _memoryUsage
@@ -63,7 +63,7 @@ Controls.DapTopPanel {
                     Layout.alignment: Qt.AlignVCenter
                 }
                 TextElement{
-                    Layout.minimumWidth: 145
+                    Layout.minimumWidth: guiApp.scale(145)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     id: _CPULoad
@@ -75,12 +75,12 @@ Controls.DapTopPanel {
                 DapImageLoader {
                     id: connectState
 //                    Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredHeight: 8
-                    Layout.preferredWidth: 8
-                    Layout.topMargin: 4
+                    Layout.preferredHeight: guiApp.scale(8)
+                    Layout.preferredWidth: guiApp.scale(8)
+                    Layout.topMargin: guiApp.scale(4)
 
-                    innerWidth: 8
-                    innerHeight: 8
+                    innerWidth: guiApp.scale(8)
+                    innerHeight: guiApp.scale(8)
 
                     source: diagnosticsModule.socketConnectStatus? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.svg":
                                                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.svg"
@@ -102,7 +102,7 @@ Controls.DapTopPanel {
             id: moreButton
             property bool isShow: false
 
-            Layout.preferredWidth: 66
+            Layout.preferredWidth: guiApp.scale(66)
             Layout.fillHeight: true
 
 
@@ -110,7 +110,7 @@ Controls.DapTopPanel {
 
                 anchors.left: parent.left
                 anchors.right: image.left
-                anchors.rightMargin: 8
+                anchors.rightMargin: guiApp.scale(8)
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 text: qsTr("More")
@@ -150,15 +150,15 @@ Controls.DapTopPanel {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
 //        anchors.rightMargin: 24
-        width: 274
-        spacing: 24
+        width: guiApp.scale(274)
+        spacing: guiApp.scale(24)
 
         Rectangle{
-            width: 1
+            width: guiApp.scale(1)
             Layout.alignment: Qt.AlignLeft
             Layout.fillHeight: true
-            Layout.topMargin: 8
-            Layout.bottomMargin: 8
+            Layout.topMargin: guiApp.scale(8)
+            Layout.bottomMargin: guiApp.scale(8)
             color: currTheme.grid
         }
 
@@ -172,9 +172,9 @@ Controls.DapTopPanel {
         DapSwitch{
             id: swithSendData
             Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-            Layout.preferredHeight: 26
-            Layout.preferredWidth: 46
-            indicatorSize: 30
+            Layout.preferredHeight: guiApp.scale(26)
+            Layout.preferredWidth: guiApp.scale(46)
+            indicatorSize: guiApp.scale(30)
 
             backgroundColor: currTheme.mainBackground
             borderColor: currTheme.reflectionLight
@@ -188,6 +188,6 @@ Controls.DapTopPanel {
             }
         }
 
-        Item{width: 24}
+        Item{width: guiApp.scale(24)}
     }
 }

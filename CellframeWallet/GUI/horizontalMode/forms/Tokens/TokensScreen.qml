@@ -50,11 +50,11 @@ Page
                 {
                     id: tokensShowHeader
                     Layout.fillWidth: true
-                    height: 42
+                    height: guiApp.scale(42)
                     Text
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
                         anchors.verticalCenter: parent.verticalCenter
                         font: mainFont.dapFont.bold14
                         color: currTheme.white
@@ -69,7 +69,7 @@ Page
                         horizontalAlignment: Text.AlignRight
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.right: parent.right
-                        anchors.rightMargin: 16
+                        anchors.rightMargin: guiApp.scale(16)
                     }
                 }
 
@@ -90,14 +90,14 @@ Page
                         Rectangle
                         {
                             id: stockNameBlock
-                            height: 30
+                            height: guiApp.scale(30)
                             width: parent.width
                             color: currTheme.mainBackground
 
                             Text
                             {
                                 anchors.left: parent.left
-                                anchors.leftMargin: 16
+                                anchors.leftMargin: guiApp.scale(16)
                                 anchors.verticalCenter: parent.verticalCenter
                                 font: mainFont.dapFont.medium12
                                 color: currTheme.white
@@ -116,15 +116,15 @@ Page
                             {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
-                                height: 50
+                                height: guiApp.scale(50)
                                 color: currTheme.secondaryBackground
 
                                 RowLayout
                                 {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 16
-                                    anchors.rightMargin: 16
-                                    spacing: 10
+                                    anchors.leftMargin: guiApp.scale(16)
+                                    anchors.rightMargin: guiApp.scale(16)
+                                    spacing: guiApp.scale(10)
 
                                     Text
                                     {
@@ -132,7 +132,7 @@ Page
                                         font: mainFont.dapFont.regular16
                                         color: logicTokens.selectTokenIndex === index && logicTokens.selectNetworkIndex === delegateTokenView.idx || mouseArea.containsMouse ? currTheme.lime : currTheme.white
                                         text: name
-                                        width: 172
+                                        width: guiApp.scale(172)
                                         horizontalAlignment: Text.AlignLeft
                                     }
 
@@ -155,10 +155,10 @@ Page
                                 //  Underline
                                 Rectangle
                                 {
-                                    x: 16
-                                    y: parent.height - 1
-                                    width: parent.width - 32
-                                    height: 1
+                                    x: guiApp.scale(16)
+                                    y: parent.height - guiApp.scale(1)
+                                    width: parent.width - guiApp.scale(32)
+                                    height: guiApp.scale(1)
                                     color: currTheme.mainBackground
                                 }
 

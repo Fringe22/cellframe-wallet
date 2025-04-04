@@ -1,9 +1,8 @@
-import QtQuick.Window 2.2
 import QtQml
 import Qt5Compat.GraphicalEffects
-import QtQuick 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import "../controls"
 import "qrc:/widgets"
 import "../../"
@@ -15,13 +14,13 @@ Page
     id:dapLogsScreenForm
 
     ///@detalis firstMarginList First indent in the delegate to the first word.
-    property int firstMarginList: 16
+    property int firstMarginList: guiApp.scale(16)
     ///@detalis secondMarginList Second indent between the first and second word.
-    property int secondMarginList: 18
+    property int secondMarginList: guiApp.scale(18)
     ///@detalis thirdMarginList Third indent between the second and third word and the following.
-    property int thirdMarginList: 40
+    property int thirdMarginList: guiApp.scale(40)
     ///@detalis fifthMarginList Fifth indent between the second and third word and the following.
-    property int fifthMarginList: 20
+    property int fifthMarginList: guiApp.scale(20)
     ///@detalis Font color.
     property string fontColor: "#070023"
 
@@ -31,71 +30,9 @@ Page
     property alias dapLogsListView: dapLogsList
     property bool isModelLoaded: true
 
-//    property date today: new Date()
-//    property date yesterday: new Date(new Date().setDate(new Date().getDate()-1))
-//    property date today: new Date(new Date().setDate(new Date().getDate()-1))
-//    property date yesterday: new Date(new Date().setDate(new Date().getDate()-2))
-
     QMLClipboard{
         id: clipboard
     }
-
-//    Timer {
-//        id: updateTimer
-//        interval: 5000;
-//        running: true;
-//        repeat: true
-
-//        property int count: 0
-
-//        onTriggered:
-//        {
-//            ++count
-
-//            var currentDate = new Date()
-
-//            console.info("Log updateTimer", count)
-
-//            console.log("today.getDate()", today.getDate(),
-//                        "currentDate.getDate()", currentDate.getDate())
-
-//            var pos = logsModule.getPosition()
-
-////            console.log("logsModule.getPosition()", logsModule.getPosition(),
-////                        "vertBar.position", vertBar.position)
-
-//            if (currentDate.getDate() !==  today.getDate())
-//            {
-//                today = new Date()
-//                yesterday = new Date(new Date().setDate(new Date().getDate()-1))
-
-//                logsModule.fullUpdate()
-//                vertBar.position = 0
-//            }
-//            else
-//            {
-////                logsModule.fullUpdate()
-////                vertBar.position = 0
-//                logsModule.updateLog()
-//            }
-
-//            vertBar.size = logsModule.getScrollSize()
-
-//            if (!vertBar.position > 0)
-//            {
-//                vertBar.position = 0
-//                logsModule.setPosition(0)
-//            }
-//            else
-//            {
-//                console.log("logsModule.getPosition()", logsModule.getPosition(),
-//                            "vertBar.position", vertBar.position)
-
-//                vertBar.position = logsModule.getPosition()
-////                logsModule.setPosition(pos)
-//            }
-//        }
-//    }
 
     background: Rectangle
     {
@@ -120,8 +57,8 @@ Page
                 RowLayout
                 {
                     id: titleItem
-                    Layout.minimumHeight: 45
-                    Layout.maximumHeight: 45
+                    Layout.minimumHeight: guiApp.scale(45)
+                    Layout.maximumHeight: guiApp.scale(45)
 //                    Layout.leftMargin: 16
 
                     spacing: 0
@@ -158,7 +95,7 @@ Page
                     Image{
                         id: indicator
                         Layout.alignment: Qt.AlignRight
-                        Layout.rightMargin: 16
+                        Layout.rightMargin: guiApp.scale(16)
                         mipmap: true
                         source: logsModule.flagLogUpdate ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_reload.svg"
                                                          : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_pause.svg"
@@ -272,7 +209,7 @@ Page
 
         ColumnLayout{
             anchors.fill: parent
-            spacing: 16
+            spacing: guiApp.scale(16)
             visible: !logsModule.statusInit
 
             Item{Layout.fillHeight: true}
@@ -280,9 +217,9 @@ Page
             DapLoadIndicator {
                 Layout.alignment: Qt.AlignHCenter
 
-                indicatorSize: 64
+                indicatorSize: guiApp.scale(64)
                 countElements: 8
-                elementSize: 10
+                elementSize: guiApp.scale(10)
 
                 running: !logsModule.statusInit
             }
@@ -298,73 +235,6 @@ Page
             }
             Item{Layout.fillHeight: true}
         }
-
-//        DapLoadIndicator {
-////            x: parent.width / 2
-////            y: parent.height / 2
-
-//            anchors.centerIn: parent
-
-//            indicatorSize: 64
-//            countElements: 8
-//            elementSize: 10
-
-//            running: !logsModule.statusInit
-//        }
-
-//        ScrollBar {
-//            id: vertBar
-//            hoverEnabled: true
-//            active: true
-//            orientation: Qt.Vertical
-////            size: frame.height / content.height
-//            anchors.top: parent.top
-//            anchors.right: parent.right
-//            anchors.bottom: parent.bottom
-//            anchors.topMargin: titleItem.height
-//            policy: ScrollBar.AlwaysOn
-
-//            Component.onCompleted:
-//            {
-//                size = logsModule.getScrollSize()
-//            }
-
-//            onPositionChanged:
-//            {
-//                if (pressed)
-//                {
-////                    console.log("ScrollBar onPositionChanged", position)
-//                    logsModule.setPosition(position)
-//                }
-//            }
-//        }
-
-//        MouseArea
-//        {
-//            anchors.top: parent.top
-//            anchors.bottom: parent.bottom
-//            anchors.left: parent.left
-//            anchors.right: vertBar.left
-//            preventStealing: true
-//            acceptedButtons: Qt.NoButton
-//            onWheel:
-//            {
-//                var change = -0.125*wheel.angleDelta.y/120
-
-////                console.log("MouseArea onWheel", wheel.angleDelta.y, change)
-
-//                logsModule.changePosition(change)
-
-//                vertBar.position = logsModule.getPosition()
-
-////                console.log("vertBar.position", vertBar.position,
-////                            logsModule.getPosition())
-//            }
-////            onPositionChanged:
-////            {
-////                console.log("MouseArea onDragChanged", wheel.angleDelta)
-////            }
-//        }
     }
 
     //Creates a list model for the example
@@ -390,15 +260,15 @@ Page
         id: delegateLogsHeader
         Rectangle
         {
-            height: 30
+            height: guiApp.scale(30)
             width: parent.width
             color: currTheme.mainBackground
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 verticalAlignment: Qt.AlignVCenter
                 horizontalAlignment: Qt.AlignLeft
                 color: currTheme.white
@@ -423,7 +293,7 @@ Page
 //            anchors.right: parent.right
             width: dapLogsList.width
             color: area.containsMouse || dapLogsList.currentIndex === index  ? currTheme.rowHover :"transparent"
-            height: row.implicitHeight < 36 ? 50 : row.implicitHeight + 27
+            height: row.implicitHeight < guiApp.scale(36) ? guiApp.scale(50) : row.implicitHeight + guiApp.scale(27)
 
             MouseArea{
                 id: area
@@ -435,17 +305,17 @@ Page
             RowLayout{
                 id: row
                 anchors.fill: parent
-                anchors.topMargin: 14 
-                anchors.bottomMargin: 13 
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.topMargin: guiApp.scale(14)
+                anchors.bottomMargin: guiApp.scale(13)
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 spacing: 0
 
                 Text
                 {
                     id: typeLog
-                    Layout.minimumWidth: 34
-                    Layout.maximumWidth: 34
+                    Layout.minimumWidth: guiApp.scale(34)
+                    Layout.maximumWidth: guiApp.scale(34)
                     Layout.alignment: Qt.AlignLeft
 //                    width: 34
                     verticalAlignment: Qt.AlignVCenter
@@ -464,7 +334,7 @@ Page
                     id: textLog
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignLeft
-                    Layout.leftMargin: 30
+                    Layout.leftMargin: guiApp.scale(30)
                     verticalAlignment: Qt.AlignVCenter
                     wrapMode: Text.WrapAnywhere
                     font:  mainFont.dapFont.regular14
@@ -475,10 +345,10 @@ Page
                 Text
                 {
                     id: fileLog
-                    Layout.minimumWidth: 150
-                    Layout.maximumWidth: 150
+                    Layout.minimumWidth: guiApp.scale(150)
+                    Layout.maximumWidth: guiApp.scale(150)
                     Layout.alignment: Qt.AlignLeft
-                    Layout.leftMargin: 40
+                    Layout.leftMargin: guiApp.scale(40)
                     verticalAlignment: Qt.AlignVCenter
                     wrapMode: Text.WrapAnywhere
                     font:  mainFont.dapFont.regular13
@@ -489,9 +359,9 @@ Page
                 Text
                 {
                     id: timeLog
-                    Layout.minimumWidth: 50
-                    Layout.maximumWidth: 50
-                    Layout.leftMargin: 20
+                    Layout.minimumWidth: guiApp.scale(50)
+                    Layout.maximumWidth: guiApp.scale(50)
+                    Layout.leftMargin: guiApp.scale(20)
                     Layout.alignment: Qt.AlignLeft
                     verticalAlignment: Qt.AlignVCenter
                     font:  mainFont.dapFont.regular14
@@ -507,7 +377,7 @@ Page
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
 //                anchors.topMargin: 13 
-                height: 1 
+                height: guiApp.scale(1)
                 color: currTheme.mainBackground
             }
 
@@ -526,10 +396,10 @@ Page
             Rectangle{
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: 16
+                anchors.margins: guiApp.scale(16)
 
-                width: 32
-                height: 32
+                width: guiApp.scale(32)
+                height: guiApp.scale(32)
 
                 color: copyArea.containsMouse ? currTheme.lime
                                               : currTheme.mainBackground
@@ -550,9 +420,9 @@ Page
                         clipboard.setText(logsModule.getLineText(index))
 
                         dapMainWindow.infoItem.showInfo(
-                                    196,0,
+                                    guiApp.scale(196),0,
                                     dapMainWindow.width*0.5,
-                                    8,
+                                    guiApp.scale(8),
                                     qsTr("Copied to clipboard"),
                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
                     }

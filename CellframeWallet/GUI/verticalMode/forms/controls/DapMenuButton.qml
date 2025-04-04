@@ -9,8 +9,8 @@ Item
 {
     id: buttonDelegate
 
-    width: 180 
-    height: showTab ? 52  : 0
+    width: guiApp.scale(180 )
+    height: showTab ? guiApp.scale(52) : 0
     visible: showTab
 
     property bool isPushed: mainButtonsList.currentIndex === index
@@ -21,7 +21,7 @@ Item
     DapImageRender {
         id: backgroundImage
         anchors.fill: parent
-        anchors.rightMargin: 10
+        anchors.rightMargin: guiApp.scale(10)
         opacity: isPushed? 1: 0
         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
 
@@ -34,7 +34,7 @@ Item
 
     Item {
         anchors.fill: parent
-        anchors.leftMargin: 24
+        anchors.leftMargin: guiApp.scale(24)
 
 //        Item {
 //            id: ico
@@ -49,6 +49,7 @@ Item
 //                innerWidth: parent.width
 //                innerHeight: parent.height
                 source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + bttnIco
+                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
             }
 //        }
 
@@ -56,8 +57,8 @@ Item
             id: buttonText
             anchors.left: ico.right
             anchors.right: parent.right
-            anchors.rightMargin: 16
-            anchors.leftMargin: 16
+            anchors.rightMargin: guiApp.scale(16)
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             text: name
             elide: Text.ElideMiddle

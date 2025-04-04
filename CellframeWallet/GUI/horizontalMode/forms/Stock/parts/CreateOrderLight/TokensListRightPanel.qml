@@ -14,7 +14,7 @@ Page
     Item
     {
         id: headerItem
-        height: 42
+        height: guiApp.scale(42)
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -24,12 +24,12 @@ Page
             id: itemButtonClose
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
 
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            height: guiApp.scale(20)
+            width: guiApp.scale(20)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked:
@@ -44,7 +44,7 @@ Page
             text: qsTr("Select a token")
             horizontalAlignment: Qt.AlignLeft
             anchors.left: itemButtonClose.right
-            anchors.leftMargin: 10
+            anchors.leftMargin: guiApp.scale(10)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -54,19 +54,19 @@ Page
     Item
     {
         id: searchItem
-        height: 24
+        height: guiApp.scale(24)
         anchors.top: headerItem.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 20
-        anchors.rightMargin: 12
-        anchors.topMargin: 10
+        anchors.leftMargin: guiApp.scale(20)
+        anchors.rightMargin: guiApp.scale(12)
+        anchors.topMargin: guiApp.scale(10)
 
         Image
         {
             id: searchIcon
-            width: 20
-            height: 20
+            width: guiApp.scale(20)
+            height: guiApp.scale(20)
             anchors.left: parent.left
             anchors.top: parent.top
             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
@@ -76,9 +76,9 @@ Page
         DapTextField
         {
             id: searchBox
-            height: 20
+            height: guiApp.scale(20)
             anchors.left: parent.left
-            anchors.leftMargin: 26
+            anchors.leftMargin: guiApp.scale(26)
             anchors.top: parent.top
             anchors.right: parent.right
             backgroundColor: "transparent"
@@ -100,7 +100,7 @@ Page
 
         Rectangle
         {
-            height: 1
+            height: guiApp.scale(1)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -115,7 +115,7 @@ Page
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.topMargin: 10
+        anchors.topMargin: guiApp.scale(10)
         clip: true
         ScrollBar.vertical: ScrollBar { active: true }
         model: modelTokensList
@@ -125,7 +125,7 @@ Page
         {
             id: tokenDelegate
             width: tokensListView.width
-            height: 48
+            height: guiApp.scale(48)
 
             Rectangle
             {
@@ -135,10 +135,10 @@ Page
                 Text
                 {
                     id: tokenName
-                    height: 18
-                    width: 60
+                    height: guiApp.scale(18)
+                    width: guiApp.scale(60)
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignLeft
                     font: mainFont.dapFont.medium14
@@ -149,11 +149,11 @@ Page
                 DapBigText
                 {
                     id: rateText
-                    height: 18
+                    height: guiApp.scale(18)
                     anchors.left: tokenName.right
                     anchors.right: tokenText.left
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 4
+                    anchors.leftMargin: guiApp.scale(10)
+                    anchors.rightMargin: guiApp.scale(4)
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlign: Text.AlignRight
                     textElement.elide: Text.ElideRight
@@ -164,9 +164,9 @@ Page
                 Text
                 {
                     id: tokenText
-                    height: 18
+                    height: guiApp.scale(18)
                     anchors.right: parent.right
-                    anchors.rightMargin: 15
+                    anchors.rightMargin: guiApp.scale(15)
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
                     color: currTheme.white
@@ -176,7 +176,7 @@ Page
 
                 Rectangle
                 {
-                    height: 1
+                    height: guiApp.scale(1)
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -207,7 +207,7 @@ Page
 
         Rectangle
         {
-            height: 1
+            height: guiApp.scale(1)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top

@@ -21,7 +21,7 @@ Control {
     property var textFromValue: function(value, locale) { return Number(value).toLocaleString(locale, 'f', control.decimals) }
     property var valueFromText: function(text, locale) { return Number.fromLocaleString(locale, text) }
 
-    padding: 4 
+    padding: guiApp.scale(4)
     font:  mainFont.dapFont.medium16
 
     contentItem: TextInput {
@@ -40,9 +40,9 @@ Control {
     }
 
     background: Rectangle {
-        implicitWidth: 140 
+        implicitWidth: guiApp.scale(140)
         color:"transparent"
-        border.width: pt
+        border.width: guiApp.scale(1)
         border.color: "#B4B1BD"
         radius: 4 
     }

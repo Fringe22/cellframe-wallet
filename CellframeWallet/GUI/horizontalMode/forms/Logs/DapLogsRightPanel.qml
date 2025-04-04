@@ -18,12 +18,12 @@ Page {
         Item
         {
             Layout.fillWidth: true
-            height: 42 
+            height: guiApp.scale(42)
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
                 anchors.verticalCenter: parent.verticalCenter
 
                 font: mainFont.dapFont.bold14
@@ -37,11 +37,11 @@ Page {
         {
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: 30 
+            height: guiApp.scale(30)
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
                 anchors.verticalCenter: parent.verticalCenter
 
                 font: mainFont.dapFont.medium12
@@ -69,9 +69,9 @@ Page {
                     Text
                     {
                         Layout.fillWidth: true
-                        Layout.topMargin: 14
-                        Layout.leftMargin: 16
-                        Layout.rightMargin: 16
+                        Layout.topMargin: guiApp.scale(14)
+                        Layout.leftMargin: guiApp.scale(16)
+                        Layout.rightMargin: guiApp.scale(16)
                         text: infoText
                         color: currTheme.white
                         font: mainFont.dapFont.regular14
@@ -81,9 +81,9 @@ Page {
 
                     RowLayout{
                         Layout.fillWidth: true
-                        Layout.leftMargin: 16
-                        Layout.rightMargin: 16
-                        Layout.topMargin: 8
+                        Layout.leftMargin: guiApp.scale(16)
+                        Layout.rightMargin: guiApp.scale(16)
+                        Layout.topMargin: guiApp.scale(8)
                         spacing: 0
 
                         Text{
@@ -107,9 +107,9 @@ Page {
                     }
                     Rectangle
                     {
-                        Layout.topMargin: 13
+                        Layout.topMargin: guiApp.scale(13)
                         Layout.fillWidth: true
-                        height: 1 
+                        height: guiApp.scale(1)
                         color: currTheme.mainBackground
                     }
                 }

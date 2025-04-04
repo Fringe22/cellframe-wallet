@@ -55,7 +55,7 @@ Page
             {
                 id: tabsView
                 width: parent.width
-                height: 42
+                height: guiApp.scale(42)
                 anchors.top: parent.top
                 anchors.left: parent.left
                 orientation: ListView.Horizontal
@@ -70,11 +70,11 @@ Page
                 Item
                 {
                     property int textWidth: tabName.implicitWidth
-                    property int spacing: 24
-                    property int iconWidth: isMaster ? masterNodeIcon.width + 4 : 0
+                    property int spacing: guiApp.scale(24)
+                    property int iconWidth: isMaster ? masterNodeIcon.width + guiApp.scale(4) : 0
 
                     width: textWidth + iconWidth + spacing * 2
-                    height: 42
+                    height: guiApp.scale(42)
 
                     MouseArea
                     {
@@ -103,8 +103,8 @@ Page
                     Image
                     {
                         id: masterNodeIcon
-                        width: 18
-                        height: 18
+                        width: guiApp.scale(18)
+                        height: guiApp.scale(18)
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
                         anchors.leftMargin: spacing
@@ -118,7 +118,7 @@ Page
                 {
                     id: tabsBottomline
                     width: parent.width
-                    height: 1
+                    height: guiApp.scale(1)
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     color: currTheme.grid
@@ -127,9 +127,9 @@ Page
                 Rectangle
                 {
                     anchors.top: parent.bottom
-                    anchors.topMargin: -3
+                    anchors.topMargin: guiApp.scale(-3)
                     width: networkTabsModel.count > 0 ? tabsView.currentItem.width : 0
-                    height: 2
+                    height: guiApp.scale(2)
 
                     radius: 8
                     x: networkTabsModel.count > 0 ? tabsView.currentItem.x : 0

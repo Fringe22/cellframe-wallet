@@ -47,12 +47,12 @@ Page
             {
                 id: listViewConsoleCommand
                 anchors.fill: parent
-                anchors.bottomMargin: 40 *pt
+                anchors.bottomMargin: guiApp.scale(40)
 
-                anchors.leftMargin: 16 *pt
-                anchors.rightMargin: 16 *pt
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
 
-                anchors.topMargin: 16 *pt
+                anchors.topMargin: guiApp.scale(16)
                 height: (contentHeight < consoleRectangle.height - inputCommand.height) ?
                             contentHeight :
                             (consoleRectangle.height - inputCommand.height)
@@ -83,8 +83,8 @@ Page
                 id: suggestionsBox
                 anchors.bottom: inputCommand.top
 
-                x: 20
-                z: 4
+                x: guiApp.scale(20)
+                z: guiApp.scale(4)
 
                 onWordSelected: {
                 console.log("the text")
@@ -114,7 +114,7 @@ Page
             Item
             {
                 id: closeSuggestionBoxButton
-                width: 15 
+                width: guiApp.scale(15)
                 height: width
 
                 x: suggestionsBox.x + suggestionsBox.width
@@ -126,7 +126,7 @@ Page
                 {
                     anchors.centerIn: parent
                     text: "×"
-                    font.pointSize: 16
+                    font.pointSize: guiApp.scale(16)
                     color: "white"
                     font.bold: true
                 }
@@ -147,7 +147,7 @@ Page
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: contentHeight < 100  ? contentHeight : 100 
+                height: contentHeight < guiApp.scale(100)  ? contentHeight : guiApp.scale(100)
                 contentHeight: consoleCmd.height
 
                 ScrollBar.vertical: ScrollBar {}
@@ -163,8 +163,8 @@ Page
                         id: promt
                         text: ">"
                         color: currTheme.white
-                        x: 20 
-                        y: 1 
+                        x: guiApp.scale(20)
+                        y: guiApp.scale(1)
 
                         font: mainFont.dapFont.regular18
                     }
@@ -172,9 +172,9 @@ Page
                     Item {
                         id: consoleCmd
                         width: parent.width - x
-                        height: 40
+                        height: guiApp.scale(40)
                         anchors.bottom: parent.bottom
-                        x: promt.x + promt.width + 5 
+                        x: promt.x + promt.width + guiApp.scale(5)
 
                         FontMetrics {
                             id: metrics
@@ -186,7 +186,7 @@ Page
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            height: 30
+                            height: guiApp.scale(30)
 
                             Connections{
                                 target: commandHelperController
@@ -224,7 +224,7 @@ Page
                                 }
                                 
                                 function getStrWidth(str) {
-                                    var limit = 500
+                                    var limit = guiApp.scale(500)
                                     var width = metrics.boundingRect(str).width
                                     return limit < width ? limit : width
                                 }

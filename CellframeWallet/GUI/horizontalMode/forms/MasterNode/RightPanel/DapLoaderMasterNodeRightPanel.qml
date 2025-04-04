@@ -83,22 +83,22 @@ DapRectangleLitAndShaded
         {
             id: topPanel
             width: parent.width
-            height: 206
+            height: guiApp.scale(206)
 
             Item
             {
                 id: loadPanel
                 width: parent.width
 
-                implicitHeight: root.state == "PROCESSING" ? processingTopPanel.height : errorTopPanel.height
+                implicitHeight: root.state === "PROCESSING" ? processingTopPanel.height : errorTopPanel.height
                 anchors.top: parent.top
-                anchors.topMargin: root.state == "PROCESSING" ? 50 : 23
+                anchors.topMargin: root.state === "PROCESSING" ? guiApp.scale(50) : guiApp.scale(23)
 
                 Item
                 {
                     id: processingTopPanel
                     width: parent.width
-                    height: 62
+                    height: guiApp.scale(62)
                     anchors.top: parent.top
 
                     Image
@@ -106,7 +106,7 @@ DapRectangleLitAndShaded
                         id: processingIcon
                         anchors.top: parent.top
                         anchors.horizontalCenter: parent.horizontalCenter
-                        sourceSize: Qt.size(36,36)
+                        sourceSize: Qt.size(guiApp.scale(36),guiApp.scale(36))
                         smooth: true
                         antialiasing: true
                         fillMode: Image.PreserveAspectFit
@@ -130,8 +130,8 @@ DapRectangleLitAndShaded
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.rightMargin: guiApp.scale(16)
                         horizontalAlignment: Text.AlignHCenter
                         color: currTheme.white
                         font: mainFont.dapFont.medium14
@@ -143,14 +143,14 @@ DapRectangleLitAndShaded
                 {
                     id: errorTopPanel
                     width: parent.width
-                    height: 108
+                    height: guiApp.scale(108)
                     anchors.top: parent.top
 
                     Image
                     {
                         anchors.top: parent.top
                         anchors.horizontalCenter: parent.horizontalCenter
-                        sourceSize: Qt.size(64,64)
+                        sourceSize: Qt.size(guiApp.scale(64),guiApp.scale(64))
                         smooth: true
                         antialiasing: true
                         fillMode: Image.PreserveAspectFit
@@ -160,12 +160,12 @@ DapRectangleLitAndShaded
                     Text
                     {
                         id: errorText
-                        height: 36
+                        height: guiApp.scale(36)
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
+                        anchors.rightMargin: guiApp.scale(16)
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         color: currTheme.white
@@ -178,10 +178,10 @@ DapRectangleLitAndShaded
             Item
             {
                 width: root.state === "ERROR" ? cancelButton.implicitWidth + retryButton.implicitWidth + 14 : cancelButton.implicitWidth
-                height: 36
+                height: guiApp.scale(36)
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: loadPanel.bottom
-                anchors.topMargin: 16
+                anchors.topMargin: guiApp.scale(16)
 
                 DapButton
                 {
@@ -196,8 +196,8 @@ DapRectangleLitAndShaded
                     }
                     anchors.left: parent.left
                     anchors.top: parent.top
-                    implicitHeight: 36
-                    implicitWidth: 132
+                    implicitHeight: guiApp.scale(36)
+                    implicitWidth: guiApp.scale(132)
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
@@ -214,12 +214,12 @@ DapRectangleLitAndShaded
                     textButton: qsTr("Retry")
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    implicitHeight: 36
-                    implicitWidth: 132
+                    implicitHeight: guiApp.scale(36)
+                    implicitWidth: guiApp.scale(132)
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
-                    visible: root.state == "ERROR"
+                    visible: root.state === "ERROR"
                     onClicked:
                     {
                         nodeMasterModule.continueRegistrationNode()
@@ -230,7 +230,7 @@ DapRectangleLitAndShaded
 
         ListView
         {
-            property int stepItemHeight: 52
+            property int stepItemHeight: guiApp.scale(52)
 
             id: stepsView
             anchors.top: topPanel.bottom
@@ -252,8 +252,8 @@ DapRectangleLitAndShaded
                     id: resultIcon
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
-                    sourceSize: Qt.size(20,20)
+                    anchors.leftMargin: guiApp.scale(16)
+                    sourceSize: Qt.size(guiApp.scale(20),guiApp.scale(20))
                     smooth: true
                     antialiasing: true
                     fillMode: Image.PreserveAspectFit
@@ -267,8 +267,8 @@ DapRectangleLitAndShaded
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.leftMargin: 42
-                    anchors.rightMargin: 16
+                    anchors.leftMargin: guiApp.scale(42)
+                    anchors.rightMargin: guiApp.scale(16)
                     horizontalAlignment: Text.AlignLeft
                     color: result === 2 ? currTheme.orange : currentStage === index ? currTheme.mainBackground : currTheme.white
                     font: mainFont.dapFont.medium14
@@ -278,7 +278,7 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     width: parent.width
-                    height: 1
+                    height: guiApp.scale(1)
                     color: currTheme.mainBackground
                     anchors.bottom: parent.bottom
                 }
@@ -287,7 +287,7 @@ DapRectangleLitAndShaded
             Rectangle
             {
                 width: parent.width
-                height: 1
+                height: guiApp.scale(1)
                 color: currTheme.mainBackground
                 anchors.top: parent.top
             }

@@ -9,7 +9,7 @@ import "qrc:/"
 
 Item
 {
-    property int textMargins: 16
+    property int textMargins: guiApp.scale(16)
     property bool baseInfoShow: true
 
     id: root
@@ -23,7 +23,7 @@ Item
     Rectangle
     {
         id: baseInfoHeader
-        height: 40
+        height: guiApp.scale(40)
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -33,7 +33,7 @@ Item
         {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             font: mainFont.dapFont.medium13
             color: currTheme.white
             verticalAlignment: Text.AlignVCenter
@@ -44,7 +44,7 @@ Item
         {
             anchors.right: copyBtn_all.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.rightMargin: 4
+            anchors.rightMargin: guiApp.scale(4)
             font: mainFont.dapFont.regular12
             color: currTheme.gray
             verticalAlignment: Text.AlignVCenter
@@ -55,10 +55,10 @@ Item
         Item
         {
             id: copyBtn_all
-            width: 16
-            height: 16
+            width: guiApp.scale(16)
+            height: guiApp.scale(16)
             anchors.right: hideBtn.left
-            anchors.rightMargin: 20
+            anchors.rightMargin: guiApp.scale(20)
             anchors.verticalCenter: parent.verticalCenter
 
             DapCopyButton
@@ -73,10 +73,10 @@ Item
         Item
         {
             id: hideBtn
-            width: 24
-            height: 24
+            width: guiApp.scale(24)
+            height: guiApp.scale(24)
             anchors.right: parent.right
-            anchors.rightMargin: 16
+            anchors.rightMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
 
             Image
@@ -85,6 +85,8 @@ Item
                 rotation: root.baseInfoShow ? 180 : 0
                 source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
                 mipmap: true
+
+                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
 
                 Behavior on rotation {NumberAnimation{duration: 200}}
             }
@@ -125,7 +127,7 @@ Item
             Text
             {
                 id: keyText
-                width: 140
+                width: guiApp.scale(140)
                 anchors.left: parent.left
                 anchors.top: parent.top
                 font: mainFont.dapFont.regular14
@@ -141,7 +143,7 @@ Item
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.leftMargin: textMargins
-                anchors.rightMargin: 8  + rightAdditional.width
+                anchors.rightMargin: guiApp.scale(8)  + rightAdditional.width
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
                 wrapMode: Text.Wrap
@@ -159,15 +161,15 @@ Item
             {
                 id: rightAdditional
                 width: copyIcon.visible ? copyIcon.width : unlockItem.visible ? unlockItem.width : 0
-                height: 20
+                height: guiApp.scale(20)
                 anchors.top: parent.top
                 anchors.right: parent.right
 
                 Item
                 {
                     id: copyIcon
-                    width: 20
-                    height: 20
+                    width: guiApp.scale(20)
+                    height: guiApp.scale(20)
                     anchors.top: parent.top
                     anchors.right: parent.right
                     visible: copy
@@ -175,8 +177,8 @@ Item
                     DapCopyButton
                     {
                         anchors.fill: parent
-                        width: 20
-                        height: 20
+                        width: guiApp.scale(20)
+                        height: guiApp.scale(20)
                         popupText: qsTr("Value copied")
                         onCopyClicked: {
                             clipboard.setText(valueText.text)
@@ -189,8 +191,8 @@ Item
                     property string statusProtected: walletModelList.get(walletModule.currentWalletIndex).statusProtected
 
                     id: unlockItem
-                    width: 20 + unlockText.contentWidth + 2
-                    height: 20
+                    width: guiApp.scale(20) + unlockText.contentWidth + guiApp.scale(2)
+                    height: guiApp.scale(20)
                     anchors.top: parent.top
                     anchors.right: parent.right
                     visible: key == "walletName" && unlockItem.statusProtected !== ""
@@ -199,8 +201,8 @@ Item
                     {
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        width: 20
-                        height: 20
+                        width: guiApp.scale(20)
+                        height: guiApp.scale(20)
                         source: unlockItem.statusProtected === "non-Active" ?
                                     (unlockArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/lock_hover_20.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/lock_20.svg")
                                   : (unlockArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/unlock_hover_20.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/unlock_20.svg")
@@ -260,7 +262,7 @@ Item
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: baseInfoBody.bottom
-        anchors.topMargin: 16
+        anchors.topMargin: guiApp.scale(16)
         color: currTheme.mainBackground
 
 
@@ -292,10 +294,10 @@ Item
                 Item
             {
                 property int textWidth: serviceNameTab.implicitWidth
-                property int spacing: 24
+                property int spacing: guiApp.scale(24)
 
                 width: textWidth + spacing * 2
-                height: 42
+                height: guiApp.scale(42)
 
                 MouseArea
                 {
@@ -325,9 +327,9 @@ Item
             Rectangle
             {
                 anchors.top: parent.bottom
-                anchors.topMargin: -3
+                anchors.topMargin: guiApp.scale(-3)
                 width: servicesTabsView.currentItem.width
-                height: 2
+                height: guiApp.scale(2)
 
                 radius: 8
                 x: servicesTabsView.currentItem.x
@@ -364,7 +366,7 @@ Item
             Text
             {
                 id: keyText2
-                width: 140
+                width: guiApp.scale(140)
                 anchors.left: parent.left
                 anchors.top: parent.top
                 font: mainFont.dapFont.regular14

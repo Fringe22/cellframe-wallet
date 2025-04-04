@@ -11,13 +11,13 @@ ProgressBar {
     background: Rectangle {
         radius: 2
         color: "#ffffff"
-        implicitWidth: 80
-        implicitHeight: 10
+        implicitWidth: guiApp.scale(80)
+        implicitHeight: guiApp.scale(10)
     }
 
     contentItem: ProgressBarImpl {
-        implicitHeight: 8
-        implicitWidth: 78
+        implicitHeight: guiApp.scale(8)
+        implicitWidth: guiApp.scale(78)
 
         progress: progressBar.position
         color: progressBar.value < 40 ? currTheme.lightGreen

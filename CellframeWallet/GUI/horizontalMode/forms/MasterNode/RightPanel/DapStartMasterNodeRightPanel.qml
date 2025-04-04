@@ -26,19 +26,19 @@ DapRectangleLitAndShaded
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: 42
+        height: guiApp.scale(42)
 
         HeaderButtonForRightPanels
         {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
 
             id: itemButtonClose
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            height: guiApp.scale(20)
+            width: guiApp.scale(20)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
 
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -53,7 +53,7 @@ DapRectangleLitAndShaded
             verticalAlignment: Qt.AlignLeft
             anchors.left: itemButtonClose.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 10
+            anchors.leftMargin: guiApp.scale(10)
 
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -67,7 +67,7 @@ DapRectangleLitAndShaded
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.topMargin: 42
+        anchors.topMargin: guiApp.scale(42)
 
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AlwaysOn
@@ -85,7 +85,7 @@ DapRectangleLitAndShaded
             {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
-                height: 30
+                height: guiApp.scale(30)
                 Text
                 {
                     color: currTheme.white
@@ -94,7 +94,7 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
             }
 
@@ -123,11 +123,11 @@ DapRectangleLitAndShaded
             {
                 id: newCertificateCombobox
                 Layout.fillWidth: true
-                Layout.leftMargin: 20
-                Layout.rightMargin: 25
-                Layout.topMargin: 8
-                Layout.bottomMargin: 8
-                height: 40
+                Layout.leftMargin: guiApp.scale(20)
+                Layout.rightMargin: guiApp.scale(25)
+                Layout.topMargin: guiApp.scale(8)
+                Layout.bottomMargin: guiApp.scale(8)
+                height: guiApp.scale(40)
                 font: mainFont.dapFont.regular16
                 backgroundColorShow: currTheme.secondaryBackground
                 model: typeCreateCerificateModel
@@ -142,7 +142,7 @@ DapRectangleLitAndShaded
             {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
-                height: 30
+                height: guiApp.scale(30)
                 Text
                 {
                     color: currTheme.white
@@ -151,7 +151,7 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
             }
 
@@ -159,7 +159,7 @@ DapRectangleLitAndShaded
             {
                 id: newCertRect
                 Layout.fillWidth: true
-                height: 113
+                height: guiApp.scale(113)
                 color: currTheme.secondaryBackground
 
                 visible: certificateLogic === "newCertificate"
@@ -170,19 +170,19 @@ DapRectangleLitAndShaded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.leftMargin: 30
-                    anchors.rightMargin: 30
-                    anchors.topMargin: 10
+                    anchors.leftMargin: guiApp.scale(30)
+                    anchors.rightMargin: guiApp.scale(30)
+                    anchors.topMargin: guiApp.scale(10)
                     placeholderText: qsTr("Enter certificate name")
-                    height: 30
+                    height: guiApp.scale(30)
 
                     regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
                     bottomLineVisible: true
-                    bottomLineSpacing: 5
-                    bottomLineLeftRightMargins: 7
+                    bottomLineSpacing: guiApp.scale(5)
+                    bottomLineLeftRightMargins: guiApp.scale(7)
 
                     selectByMouse: true
                     DapContextMenu{}
@@ -194,10 +194,10 @@ DapRectangleLitAndShaded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: 20
-                    anchors.rightMargin: 25
-                    anchors.bottomMargin: 10
-                    height: 40
+                    anchors.leftMargin: guiApp.scale(20)
+                    anchors.rightMargin: guiApp.scale(25)
+                    anchors.bottomMargin: guiApp.scale(10)
+                    height: guiApp.scale(40)
                     font: mainFont.dapFont.regular16
                     backgroundColorShow: currTheme.secondaryBackground
                 }
@@ -212,7 +212,7 @@ DapRectangleLitAndShaded
             {
                 id: uploadCertRect
                 Layout.fillWidth: true
-                height: 146
+                height: guiApp.scale(146)
                 color: currTheme.secondaryBackground
                 visible: certificateLogic === "uploadCertificate"
                 RowLayout
@@ -221,10 +221,10 @@ DapRectangleLitAndShaded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.leftMargin: 36
-                    anchors.rightMargin: 36
-                    anchors.topMargin: 20
-                    height: 15
+                    anchors.leftMargin: guiApp.scale(36)
+                    anchors.rightMargin: guiApp.scale(36)
+                    anchors.topMargin: guiApp.scale(20)
+                    height: guiApp.scale(15)
 
                     Text
                     {
@@ -253,10 +253,10 @@ DapRectangleLitAndShaded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: certLayout.bottom
-                    anchors.leftMargin: 36
-                    anchors.rightMargin: 36
-                    height: 15
-                    anchors.topMargin: 16
+                    anchors.leftMargin: guiApp.scale(36)
+                    anchors.rightMargin: guiApp.scale(36)
+                    height: guiApp.scale(15)
+                    anchors.topMargin: guiApp.scale(16)
 
                     Text
                     {
@@ -284,10 +284,10 @@ DapRectangleLitAndShaded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: 36
-                    anchors.rightMargin: 36
-                    anchors.bottomMargin: 20
-                    height: 40
+                    anchors.leftMargin: guiApp.scale(36)
+                    anchors.rightMargin: guiApp.scale(36)
+                    anchors.bottomMargin: guiApp.scale(20)
+                    height: guiApp.scale(40)
                     pathImage: !isUpload ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/upload_icon.svg" : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/detach_icon.svg"
                     buttonText: !isUpload ? qsTr("Upload certificate") : qsTr("Unpin certificate")
 
@@ -335,15 +335,15 @@ DapRectangleLitAndShaded
             {
                 id: existCertificateCombobox
                 Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: 8
-                Layout.bottomMargin: 8
-                rightMarginIndicator: 20
-                leftMarginDisplayText: 20
-                leftMarginPopupContain: 20
-                rightMarginPopupContain: 20
-                height: 40
+                Layout.leftMargin: guiApp.scale(16)
+                Layout.rightMargin: guiApp.scale(16)
+                Layout.topMargin: guiApp.scale(8)
+                Layout.bottomMargin: guiApp.scale(8)
+                rightMarginIndicator: guiApp.scale(20)
+                leftMarginDisplayText: guiApp.scale(20)
+                leftMarginPopupContain: guiApp.scale(20)
+                rightMarginPopupContain: guiApp.scale(20)
+                height: guiApp.scale(40)
                 font: mainFont.dapFont.regular16
                 backgroundColorShow: currTheme.secondaryBackground
                 defaultText: qsTr("Certificates")
@@ -360,7 +360,7 @@ DapRectangleLitAndShaded
             {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
-                height: 30
+                height: guiApp.scale(30)
                 Text
                 {
                     color: currTheme.white
@@ -369,7 +369,7 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
             }
 
@@ -378,11 +378,11 @@ DapRectangleLitAndShaded
                 id: comboBoxCurrentWallet
 
                 Layout.fillWidth: true
-                Layout.leftMargin: 25
-                Layout.rightMargin: 25
-                Layout.topMargin: 8
-                Layout.bottomMargin: 8
-                height: 40
+                Layout.leftMargin: guiApp.scale(25)
+                Layout.rightMargin: guiApp.scale(25)
+                Layout.topMargin: guiApp.scale(8)
+                Layout.bottomMargin: guiApp.scale(8)
+                height: guiApp.scale(40)
                 displayText: walletModule.currentWalletName
                 font: mainFont.dapFont.regular16
 
@@ -405,7 +405,7 @@ DapRectangleLitAndShaded
             {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
-                height: 30
+                height: guiApp.scale(30)
                 Text
                 {
                     color: currTheme.white
@@ -414,14 +414,14 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
             }
 
             Item
             {
                 Layout.fillWidth: true
-                height: 122
+                height: guiApp.scale(122)
 
                 DapFeeComponent
                 {
@@ -446,32 +446,32 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
             }
 
             Item
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 30
-                Layout.rightMargin: 35
+                Layout.leftMargin: guiApp.scale(30)
+                Layout.rightMargin: guiApp.scale(35)
                 height: 0 //69
                 visible: false
                 DapTextField
                 {
                     id: nodeIpText
                     width: parent.width
-                    height: 29
+                    height: guiApp.scale(29)
                     anchors.top: parent.top
-                    anchors.topMargin: 16
+                    anchors.topMargin: guiApp.scale(16)
 
                     regExpValidator: /^([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])\.([01]?\d\d?|2[0-4]\d|25[0-5])$/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
                     bottomLineVisible: true
-                    bottomLineSpacing: 3
-                    bottomLineLeftRightMargins: 7
+                    bottomLineSpacing: guiApp.scale(3)
+                    bottomLineLeftRightMargins: guiApp.scale(7)
                     text: "127.0.0.1"
                     selectByMouse: true
                     DapContextMenu{}
@@ -493,32 +493,32 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
             }
 
             Item
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 30
-                Layout.rightMargin: 35
+                Layout.leftMargin: guiApp.scale(30)
+                Layout.rightMargin: guiApp.scale(35)
                 height: 0 //69
                 visible: false
                 DapTextField
                 {
                     id: nodePortText
                     width: parent.width
-                    height: 29
+                    height: guiApp.scale(29)
                     anchors.top: parent.top
-                    anchors.topMargin: 16
+                    anchors.topMargin: guiApp.scale(16)
 
                     regExpValidator: /^(\d{1,5})$/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
 
                     bottomLineVisible: true
-                    bottomLineSpacing: 3
-                    bottomLineLeftRightMargins: 7
+                    bottomLineSpacing: guiApp.scale(3)
+                    bottomLineLeftRightMargins: guiApp.scale(7)
                     text: "8079"
                     selectByMouse: true
                     DapContextMenu{}
@@ -530,7 +530,7 @@ DapRectangleLitAndShaded
             {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
-                height: 30
+                height: guiApp.scale(30)
                 Text
                 {
                     id: stakeValueHeaderText
@@ -540,19 +540,19 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                 }
 
                 DapBalanceComponent
                 {
                     id: textBalance
-                    height: 16
+                    height: guiApp.scale(16)
                     anchors.left: stakeValueHeaderText.right
                     anchors.top: parent.top
                     anchors.right: stakeInfoIcon.left
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 4
-                    anchors.rightMargin: 4
+                    anchors.leftMargin: guiApp.scale(4)
+                    anchors.rightMargin: guiApp.scale(4)
                     label: qsTr("Balance:")
                     textColor: currTheme.white
                     textFont: mainFont.dapFont.regular11
@@ -565,8 +565,8 @@ DapRectangleLitAndShaded
                     visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
-                    anchors.rightMargin: 15
-                    height: 16
+                    anchors.rightMargin: guiApp.scale(15)
+                    height: guiApp.scale(16)
                     width: 0 //16
                     mipmap: true
                     source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
@@ -576,10 +576,10 @@ DapRectangleLitAndShaded
             RowLayout
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 36
-                Layout.rightMargin: 36
-                Layout.topMargin: 20
-                spacing: 32
+                Layout.leftMargin: guiApp.scale(36)
+                Layout.rightMargin: guiApp.scale(36)
+                Layout.topMargin: guiApp.scale(20)
+                spacing: guiApp.scale(32)
                 DapTextField
                 {
                     property string realAmount: "0.00"
@@ -587,15 +587,15 @@ DapRectangleLitAndShaded
 
                     id: textInputStakeValue
 
-                    width: 171
-                    Layout.minimumHeight: 40
-                    Layout.maximumHeight: 40
+                    width: guiApp.scale(171)
+                    Layout.minimumHeight: guiApp.scale(40)
+                    Layout.maximumHeight: guiApp.scale(40)
                     text: "10.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
-                    borderWidth: 1
-                    borderRadius: 4
+                    borderWidth: guiApp.scale(1)
+                    borderRadius: guiApp.scale(4)
                     selectByMouse: true
                     DapContextMenu{}
                 }
@@ -616,11 +616,11 @@ DapRectangleLitAndShaded
             Item
             {
                 id: errorMsgRect
-                implicitHeight: textError.implicitHeight + 24
+                implicitHeight: textError.implicitHeight + guiApp.scale(24)
                 Layout.fillWidth: true
-                Layout.leftMargin: 35
-                Layout.rightMargin: 35
-                Layout.topMargin: 20
+                Layout.leftMargin: guiApp.scale(35)
+                Layout.rightMargin: guiApp.scale(35)
+                Layout.topMargin: guiApp.scale(20)
                 visible: false
                 Rectangle
                 {
@@ -628,7 +628,7 @@ DapRectangleLitAndShaded
                     anchors.fill: parent
                     color: "transparent"
                     radius: 4
-                    border.width: 1
+                    border.width: guiApp.scale(1)
                     border.color: messageRectColor
                 }
 
@@ -647,11 +647,11 @@ DapRectangleLitAndShaded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 12
+                    anchors.margins: guiApp.scale(12)
                     font: mainFont.dapFont.regular11
                     color: currTheme.orange
                     wrapMode: Text.WordWrap
-                    lineHeight: 16
+                    lineHeight: guiApp.scale(16)
                     lineHeightMode: Text.FixedHeight
                 }
             }
@@ -661,12 +661,12 @@ DapRectangleLitAndShaded
             {
                 id: buttonStartMasterNode
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 Layout.fillWidth: true
-                Layout.leftMargin: 93
-                Layout.rightMargin: 93
-                Layout.topMargin: 40
-                Layout.bottomMargin: 40
+                Layout.leftMargin: guiApp.scale(93)
+                Layout.rightMargin: guiApp.scale(93)
+                Layout.topMargin: guiApp.scale(40)
+                Layout.bottomMargin: guiApp.scale(40)
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

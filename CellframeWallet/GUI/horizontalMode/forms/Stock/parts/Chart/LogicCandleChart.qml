@@ -3,9 +3,9 @@ import QtQml
 
 QtObject
 {
-    property int fontSize: 11
+    property int fontSize: guiApp.scale(11)
     property string fontFamilies: "Quicksand"
-    property int fontIndent: 3
+    property int fontIndent: guiApp.scale(3)
 
     //TODO: need update colors
     property color gridColor: "#a0a0a0"
@@ -24,10 +24,10 @@ QtObject
     property color sightColor: "#60ffffff"
 
     property real gridWidth: 0.2
-    property real candleLineWidth: 2
+    property real candleLineWidth: guiApp.scale(2)
 
-    property real mouseX: -10
-    property real mouseY: -10
+    property real mouseX: guiApp.scale(-10)
+    property real mouseY: guiApp.scale(-10)
     property bool mouseVisible: false
 
     property real coefficientTime: 0
@@ -51,10 +51,10 @@ QtObject
     property real lastCandleOpen: 0
     property real lastCandleClose: 0
 
-    property real measurementScaleWidth: 65
-    property real chartTextHeight: 20
-    property real chartBorderHeight: 10
-    property real measurementScaleHeight: 20
+    property real measurementScaleWidth: guiApp.scale(65)
+    property real chartTextHeight: guiApp.scale(20)
+    property real chartBorderHeight: guiApp.scale(10)
+    property real measurementScaleHeight: guiApp.scale(20)
     property real chartWidth: width - measurementScaleWidth
     property real chartDrawHeight: height -
         measurementScaleHeight - chartTextHeight - chartBorderHeight*2
@@ -641,7 +641,7 @@ QtObject
         if (x > chartWidth*0.5)
             toRight = false
 
-        ctx.lineWidth = 2
+        ctx.lineWidth = guiApp.scale(2)
         ctx.strokeStyle = labelLineColor
         ctx.beginPath()
 

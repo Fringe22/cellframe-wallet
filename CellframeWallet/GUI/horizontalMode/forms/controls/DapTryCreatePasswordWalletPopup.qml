@@ -37,8 +37,8 @@ Item
 
         Behavior on opacity {NumberAnimation{duration: 200}}
 
-        width: 298
-        height: 218
+        width: guiApp.scale(298)
+        height: guiApp.scale(218)
 
         color: currTheme.popup
         radius: currTheme.popupRadius
@@ -51,15 +51,15 @@ Item
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.topMargin: 32
-            anchors.bottomMargin: 32
+            anchors.topMargin: guiApp.scale(32)
+            anchors.bottomMargin: guiApp.scale(32)
             spacing: 0
 
             Text
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 32
-                Layout.rightMargin: 32
+                Layout.leftMargin: guiApp.scale(32)
+                Layout.rightMargin: guiApp.scale(32)
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Sure to Create Password?")
@@ -73,9 +73,9 @@ Item
                 id: textExpired
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignCenter
-                Layout.topMargin: 16
-                Layout.leftMargin: 32
-                Layout.rightMargin: 32
+                Layout.topMargin: guiApp.scale(16)
+                Layout.leftMargin: guiApp.scale(32)
+                Layout.rightMargin: guiApp.scale(32)
 
                 color: currTheme.white
                 text: qsTr("When restoring a wallet originally created without a password, no password will be requested")
@@ -90,14 +90,14 @@ Item
                 id: layoutPeriod
 
                 Layout.fillWidth: true
-                Layout.topMargin: 24
-                Layout.leftMargin: 32
-                Layout.rightMargin: 32
+                Layout.topMargin: guiApp.scale(24)
+                Layout.leftMargin: guiApp.scale(32)
+                Layout.rightMargin: guiApp.scale(32)
                 DapButton
                 {
                     id: cancelBtn
                     Layout.fillWidth: true
-                    implicitHeight: 40
+                    implicitHeight: guiApp.scale(40)
                     textButton: qsTr("Cancel")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -113,7 +113,7 @@ Item
                 {
                     id: continueBtn
                     Layout.fillWidth: true
-                    implicitHeight: 40
+                    implicitHeight: guiApp.scale(40)
                     textButton: qsTr("Continue")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0

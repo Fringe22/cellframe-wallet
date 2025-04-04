@@ -26,8 +26,8 @@ RowLayout {
         Layout.fillHeight: true
         font: mainFont.dapFont.regular12
         color: currTheme.white
-        Layout.maximumWidth: 138
-        Layout.minimumWidth: 138
+        Layout.maximumWidth: guiApp.scale(138)
+        Layout.minimumWidth: guiApp.scale(138)
     }
 
 
@@ -36,8 +36,8 @@ RowLayout {
 
         Layout.alignment: Qt.AlignRight
         Layout.fillHeight: true
-        Layout.maximumWidth: copyButton.visible ? 158 : 180
-        Layout.minimumWidth: copyButton.visible ? 158 : 180
+        Layout.maximumWidth: copyButton.visible ? guiApp.scale(158) : guiApp.scale(180)
+        Layout.minimumWidth: copyButton.visible ? guiApp.scale(158) : guiApp.scale(180)
         id: content
 
         font: mainFont.dapFont.regular13
@@ -56,15 +56,15 @@ RowLayout {
         ToolTip{
             id: toolTip
             visible: area.containsMouse && content.width < content.implicitWidth
-            width: text.implicitWidth + 16
-            x: -toolTip.width/2 + 8
-            y: -(height + 10)
+            width: text.implicitWidth + guiApp.scale(16)
+            x: -toolTip.width/2 + guiApp.scale(8)
+            y: -(height + guiApp.scale(10))
 
 
             contentItem:
             Item{
                 anchors.fill: parent
-                anchors.margins: 8
+                anchors.margins: guiApp.scale(8)
                 Text
                 {
                     id: text
@@ -114,7 +114,7 @@ RowLayout {
 
     DapCopyButton{
         id: copyButton
-        Layout.leftMargin: 6
+        Layout.leftMargin: guiApp.scale(6)
         visible: false
         popupText: qsTr("Key sign copied")
         onCopyClicked:

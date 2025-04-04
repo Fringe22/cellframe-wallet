@@ -18,7 +18,7 @@ ColumnLayout {
         color: "#B4B1BD"
         width: parent.width
         wrapMode: Text.Wrap
-        height: 15
+        height: guiApp.scale(15)
     }
 
     Text {
@@ -28,6 +28,6 @@ ColumnLayout {
         color: currTheme.white
         width: parent.width
         wrapMode: Text.Wrap
-        height: 18
+        height: guiApp.scale(18)
     }
 }   //

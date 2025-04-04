@@ -226,7 +226,7 @@ Item
 
             color: currTheme.secondaryBackground
 
-            border.width: 1
+            border.width: guiApp.scale(1)
             border.color: currTheme.secondaryBackground
 
             ListView
@@ -283,7 +283,7 @@ Item
                                        currTheme.mainBackground :
                                        currTheme.white
                             font.family: mainItem.font.family
-                            font.pointSize: mainItem.font.pointSize - 3
+                            font.pointSize: mainItem.font.pointSize - guiApp.scale(3)
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }

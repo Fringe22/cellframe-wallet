@@ -25,18 +25,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42 
+            height: guiApp.scale(42)
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 id: itemButtonClose
-                height: 20 
-                width: 20 
-                heightImage: 20 
-                widthImage: 20 
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
@@ -55,7 +55,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -65,7 +65,7 @@ DapRectangleLitAndShaded {
         Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: 30 
+            height: guiApp.scale(30)
 
             Text {
                 color: currTheme.white
@@ -74,20 +74,20 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
             }
         }
 
         Item
         {
-            height: 56 
+            height: guiApp.scale(56)
             Layout.fillWidth: true
 
             DapCustomComboBox {
                 id: certificates
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 model: certificatesModel
 
                 mainTextRole: "completeBaseName"
@@ -98,7 +98,7 @@ DapRectangleLitAndShaded {
         Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: 30 
+            height: guiApp.scale(30)
 
             Text {
                 color: currTheme.white
@@ -107,7 +107,7 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
             }
         }
 
@@ -115,17 +115,17 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            Layout.topMargin: 10
-            height: 60
+            Layout.topMargin: guiApp.scale(10)
+            height: guiApp.scale(60)
 
             Rectangle
             {
                 anchors.fill: parent
-                anchors.leftMargin: 33
-                anchors.rightMargin: 33
-                anchors.topMargin: 10
-                anchors.bottomMargin: 10
-                border.width: 1
+                anchors.leftMargin: guiApp.scale(33)
+                anchors.rightMargin: guiApp.scale(33)
+                anchors.topMargin: guiApp.scale(10)
+                anchors.bottomMargin: guiApp.scale(10)
+                border.width: guiApp.scale(1)
                 radius: 4
                 border.color: "#666E7D"
                 color: "transparent"
@@ -139,8 +139,8 @@ DapRectangleLitAndShaded {
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
 
-                    borderWidth: 1
-                    borderRadius: 4
+                    borderWidth: guiApp.scale(1)
+                    borderRadius: guiApp.scale(4)
                     placeholderColor: currTheme.white
 
                     selectByMouse: true
@@ -152,8 +152,8 @@ DapRectangleLitAndShaded {
         Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            Layout.topMargin: 10
-            height: 30
+            Layout.topMargin: guiApp.scale(10)
+            height: guiApp.scale(30)
 
             Text {
                 color: currTheme.white
@@ -162,7 +162,7 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
             }
         }
 
@@ -172,9 +172,9 @@ DapRectangleLitAndShaded {
         Rectangle
         {
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            height: 53 
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
+            height: guiApp.scale(53)
             color: "transparent"
 
             DapTextField
@@ -186,14 +186,14 @@ DapRectangleLitAndShaded {
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                anchors.topMargin: 10
-                anchors.bottomMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
+                anchors.rightMargin: guiApp.scale(10)
+                anchors.topMargin: guiApp.scale(10)
+                anchors.bottomMargin: guiApp.scale(10)
 
                 bottomLineVisible: true
-                bottomLineSpacing: 5
-                bottomLineLeftRightMargins: 7
+                bottomLineSpacing: guiApp.scale(5)
+                bottomLineLeftRightMargins: guiApp.scale(7)
 
                 selectByMouse: true
                 DapContextMenu{}
@@ -211,11 +211,11 @@ DapRectangleLitAndShaded {
         {
             id: error
 
-            Layout.minimumHeight: 30
-            Layout.maximumHeight: 80
+            Layout.minimumHeight: guiApp.scale(30)
+            Layout.maximumHeight: guiApp.scale(80)
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-            Layout.bottomMargin: 12
-            Layout.maximumWidth: 281
+            Layout.bottomMargin: guiApp.scale(12)
+            Layout.maximumWidth: guiApp.scale(281)
 
             color: "#79FFFA"
             text: ""
@@ -228,10 +228,10 @@ DapRectangleLitAndShaded {
 
         DapButton
         {
-            implicitHeight: 36
-            implicitWidth: 163
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(163)
 
-            Layout.bottomMargin: 40
+            Layout.bottomMargin: guiApp.scale(40)
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             textButton: qsTr("Emission")
             fontButton: mainFont.dapFont.medium14

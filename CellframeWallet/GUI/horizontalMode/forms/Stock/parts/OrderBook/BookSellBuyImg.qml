@@ -12,6 +12,8 @@ Image {
 
     opacity: isActive? 1 : 0.6
 
+    sourceSize: Qt.size(guiApp.scale(16),guiApp.scale(16))
+
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true

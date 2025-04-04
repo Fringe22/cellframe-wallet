@@ -31,7 +31,7 @@ Page
         id:frameApps
         anchors.fill: parent
 
-        spacing: 24 
+        spacing: guiApp.scale(24)
 
         DapRectangleLitAndShaded
         {
@@ -53,11 +53,11 @@ Page
                     {
                         id: tokensShowHeader
                         Layout.fillWidth: true
-                        height: 42
+                        height: guiApp.scale(42)
                         Text
                         {
                             anchors.fill: parent
-                            anchors.leftMargin: 16
+                            anchors.leftMargin: guiApp.scale(16)
                             anchors.verticalCenter: parent.verticalCenter
                             font: mainFont.dapFont.bold14
                             color: currTheme.white
@@ -72,7 +72,7 @@ Page
                         Rectangle {
                             id:controlHighligh
                             property var isHover
-                            width: 180 ; height: 40 
+                            width: 180 ; height: guiApp.scale(40)
                             color: currTheme.gray
                             opacity: 0.12
                         }
@@ -103,7 +103,7 @@ Page
                         {
 //                            id: dAppsHeader
                             width:parent.width
-                            height: 30
+                            height: guiApp.scale(30)
                             color: currTheme.mainBackground
                             z:10
 
@@ -114,13 +114,13 @@ Page
                                 spacing: 0
 
                                 Item {
-                                    Layout.preferredWidth: 438 
+                                    Layout.preferredWidth: guiApp.scale(438)
                                     Layout.fillHeight: true
                                     Layout.fillWidth: true
                                     Text
                                     {
                                         anchors.fill: parent
-                                        anchors.leftMargin: 16
+                                        anchors.leftMargin: guiApp.scale(16)
                                         verticalAlignment: Qt.AlignVCenter
         //                                horizontalAlignment: Qt.AlignLeft
                                         text: qsTr("Name")
@@ -130,13 +130,13 @@ Page
                                 }
 
                                 Item {
-                                    Layout.preferredWidth: 90 
+                                    Layout.preferredWidth: guiApp.scale(90)
                                     Layout.fillHeight: true
                                     Layout.fillWidth: true
                                     Text
                                     {
                                         anchors.fill: parent
-                                        anchors.leftMargin: 18 
+                                        anchors.leftMargin: guiApp.scale(18)
                                         verticalAlignment: Qt.AlignVCenter
         //                                horizontalAlignment: Qt.AlignLeft
                                         text: qsTr("Verified")
@@ -145,13 +145,13 @@ Page
                                     }
                                 }
                                 Item {
-                                    Layout.preferredWidth: 149 
+                                    Layout.preferredWidth: guiApp.scale(149)
                                     Layout.fillHeight: true
                                     Layout.fillWidth: true
                                     Text
                                     {
                                         anchors.fill: parent
-                                        anchors.leftMargin: 15 
+                                        anchors.leftMargin: guiApp.scale(15)
                                         verticalAlignment: Qt.AlignVCenter
         //                                horizontalAlignment: Qt.AlignLeft
                                         text: qsTr("Status")
@@ -171,25 +171,25 @@ Page
                         {
                             width: listViewApps.width
                             color: "transparent"
-                            height: 50 
+                            height: guiApp.scale(50)
 
                             RowLayout
                             {
                                 anchors.fill: parent
-                                anchors.leftMargin: 16
+                                anchors.leftMargin: guiApp.scale(16)
                                 spacing: 0
 
                                 // path plugin
                                     Item {
                                         Layout.fillWidth: true
-                                        Layout.preferredWidth: 438 
+                                        Layout.preferredWidth: guiApp.scale(438)
                                         Layout.fillHeight: true
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
 
                                         Text{
                                             id:namePlugin
                                             anchors{
-                                                topMargin: 10
+                                                topMargin: guiApp.scale(10)
                                                 top: parent.top
                                                 left: parent.left
                                                 right: parent.right
@@ -217,7 +217,7 @@ Page
                                                 left: parent.left
                                                 right: parent.right
                                                 bottom: parent.bottom
-                                                bottomMargin: 8
+                                                bottomMargin: guiApp.scale(8)
                                             }
                                             elide: Text.ElideMiddle
                                             text: urlPath
@@ -241,7 +241,7 @@ Page
                                 // verifed plugin
                                     Item {
                                         Layout.fillWidth: true
-                                        Layout.preferredWidth: 90 
+                                        Layout.preferredWidth: guiApp.scale(90)
                                         Layout.fillHeight: true
                                         Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
 
@@ -251,20 +251,20 @@ Page
 
                                             Item {
 
-                                                Layout.minimumHeight: 20
-                                                Layout.minimumWidth: 20
-                                                Layout.leftMargin: 25 
-                                                Layout.rightMargin: 42 
-                                                Layout.topMargin: 17 
-                                                Layout.bottomMargin: 15 
-                                                width: 20 
-                                                height: 20 
+                                                Layout.minimumHeight: guiApp.scale(2)
+                                                Layout.minimumWidth: guiApp.scale(2)
+                                                Layout.leftMargin: guiApp.scale(25)
+                                                Layout.rightMargin: guiApp.scale(42)
+                                                Layout.topMargin: guiApp.scale(17)
+                                                Layout.bottomMargin: guiApp.scale(15)
+                                                width: guiApp.scale(20)
+                                                height: guiApp.scale(20)
 
                                                 Image{
                                                     id:indicatorRadioButton
                                                     anchors.fill: parent
-                                                    width: 20 
-                                                    height: 20 
+                                                    width: guiApp.scale(20)
+                                                    height: guiApp.scale(20)
                                                     mipmap: true
                                                     source: verifed === "0" ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png" :
                                                                               "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
@@ -277,7 +277,7 @@ Page
                                         Layout.fillWidth: true
 //                                        Layout.minimumWidth: 100 
 //                                        Layout.maximumWidth: 100 
-                                        Layout.preferredWidth: 149 
+                                        Layout.preferredWidth: guiApp.scale(149)
                                         Layout.fillHeight: true
                                         Text{
                                             id: statusPlugin
@@ -285,8 +285,8 @@ Page
                                             anchors.fill: parent
 //                                            anchors.centerIn: parent
                                             verticalAlignment: Text.AlignLeft
-                                            anchors.topMargin: 16 
-                                            anchors.leftMargin: 14 
+                                            anchors.topMargin: guiApp.scale(16)
+                                            anchors.leftMargin: guiApp.scale(14)
 //                                            horizontalAlignment: Text.AlignLeft
 
                                             text: status === "1" ? qsTr("Activated") : qsTr("Unactivated")
@@ -343,7 +343,7 @@ Page
         {
             id:defaultRightPanel
             Layout.fillHeight: true
-            Layout.minimumWidth: 350 
+            Layout.minimumWidth: guiApp.scale(350)
 
             Connections
             {
@@ -364,8 +364,8 @@ Page
         {
             id:downloadRightPanel
             Layout.fillHeight: true
-            Layout.minimumWidth: 350 
-            Layout.maximumWidth: 350 
+            Layout.minimumWidth: guiApp.scale(350)
+            Layout.maximumWidth: guiApp.scale(350)
         }
     }
 }

@@ -7,7 +7,7 @@ ColumnLayout {
     property alias title: title
     property alias content: content
     Layout.fillWidth: true
-    spacing: 8
+    spacing: guiApp.scale(8)
 
 
     Text {

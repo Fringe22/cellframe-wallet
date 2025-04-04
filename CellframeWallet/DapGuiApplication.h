@@ -34,8 +34,9 @@ public:
     void setGuiMode(const QString& mode);
     const QString& getGuiMode();
 
-    Q_PROPERTY(float scaleFactor READ scaleFactor NOTIFY scaleFactorChanged)
+    Q_PROPERTY(float scaleFactor READ scaleFactor WRITE setScaleFactor NOTIFY scaleFactorChanged)
     float scaleFactor(){return m_scaleFactor;}
+    void setScaleFactor(const double &value);
 
 private:
     QString getUrl();

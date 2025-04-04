@@ -36,22 +36,22 @@ Item{
             y = dapMainWindow.height + height
 
 
-        height: 471
+        height: guiApp.scale(471)
         background: Rectangle {
             color: currTheme.mainBackground
             radius: 30
-            border.width: 1
+            border.width: guiApp.scale(1)
             border.color: currTheme.border
             Rectangle {
-                width: 30
-                height: 30
+                width: guiApp.scale(30)
+                height: guiApp.scale(30)
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 color: currTheme.mainBackground
             }
             Rectangle {
-                width: 30
-                height: 30
+                width: guiApp.scale(30)
+                height: guiApp.scale(30)
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 color: currTheme.mainBackground
@@ -61,12 +61,12 @@ Item{
         DapImageRender {
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: 16
+            anchors.margins: guiApp.scale(16)
 
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
                                         "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
 
-            sourceSize: Qt.size(24,24)
+            sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
 
             MouseArea{
                 id: area
@@ -79,17 +79,17 @@ Item{
         Item
         {
             anchors.fill: parent
-            anchors.leftMargin: 34
-            anchors.rightMargin: 34
+            anchors.leftMargin: guiApp.scale(34)
+            anchors.rightMargin: guiApp.scale(34)
 
             DapImageLoader
             {
                 id: imageMessage
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
-                anchors.topMargin: 50
-                innerWidth: 88
-                innerHeight: 88
+                anchors.topMargin: guiApp.scale(50)
+                innerWidth: guiApp.scale(88)
+                innerHeight: guiApp.scale(88)
             }
 
             Text
@@ -97,7 +97,7 @@ Item{
                 id: textHeader
                 width: parent.width
                 anchors.top: parent.top
-                anchors.topMargin: 150
+                anchors.topMargin: guiApp.scale(150)
                 anchors.horizontalCenter: parent.horizontalCenter
                 horizontalAlignment: Text.AlignHCenter
                 color: currTheme.white
@@ -109,7 +109,7 @@ Item{
                 id: textMessage
                 width: parent.width
                 anchors.top: parent.top
-                anchors.topMargin: 226
+                anchors.topMargin: guiApp.scale(226)
                 anchors.horizontalCenter: parent.horizontalCenter
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
@@ -121,10 +121,10 @@ Item{
             {
                 id: buttonDone
                 anchors.top: parent.top
-                anchors.topMargin: 317
+                anchors.topMargin: guiApp.scale(317)
                 anchors.horizontalCenter: parent.horizontalCenter
-                implicitHeight: 36
-                implicitWidth: 132
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(132)
                 textButton: qsTr("Done")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

@@ -10,7 +10,7 @@ import "../../"
 
 Controls.DapTopPanel
 {
-    anchors.leftMargin: 4
+    anchors.leftMargin: guiApp.scale(4)
 //    radius: currTheme.frameRadius
 //    color: currTheme.backgroundPanel
 
@@ -24,15 +24,15 @@ Controls.DapTopPanel
     {
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 24
-        anchors.rightMargin: 24
+        anchors.leftMargin: guiApp.scale(24)
+        anchors.rightMargin: guiApp.scale(24)
         anchors.verticalCenter: parent.verticalCenter
         spacing: 0
 
         Label
         {
             id: backToStock
-            Layout.rightMargin: 40
+            Layout.rightMargin: guiApp.scale(40)
             font: mainFont.dapFont.regular16
             color: currTheme.white
             text: " <  " + qsTr("DEX")
@@ -66,10 +66,10 @@ Controls.DapTopPanel
             id: comboBoxCurrentWallet
 
             Layout.fillHeight: true
-            Layout.topMargin: 9
-            Layout.bottomMargin: 9
-            Layout.leftMargin: 2
-            width: 220
+            Layout.topMargin: guiApp.scale(9)
+            Layout.bottomMargin: guiApp.scale(9)
+            Layout.leftMargin: guiApp.scale(2)
+            width: guiApp.scale(220)
             displayText: walletModule.currentWalletName
             font: mainFont.dapFont.regular14
 
@@ -121,7 +121,7 @@ Controls.DapTopPanel
         Label
         {
             id: headerWalletToken
-            Layout.leftMargin: 32
+            Layout.leftMargin: guiApp.scale(32)
             text: qsTr("Token: ")
             font: mainFont.dapFont.regular14
             color: currTheme.gray
@@ -129,9 +129,9 @@ Controls.DapTopPanel
 
         DapCustomComboBox{
             id: tokenComboBox
-            Layout.minimumWidth: 160
-            Layout.maximumWidth: 160
-            Layout.leftMargin: 4
+            Layout.minimumWidth: guiApp.scale(160)
+            Layout.maximumWidth: guiApp.scale(160)
+            Layout.leftMargin: guiApp.scale(4)
             font: mainFont.dapFont.regular14
             model: dexTokenModel
             
@@ -172,9 +172,9 @@ Controls.DapTopPanel
         }
 
         Item{
-            Layout.minimumWidth: 160
-            Layout.maximumWidth: 160
-            Layout.leftMargin: 4
+            Layout.minimumWidth: guiApp.scale(160)
+            Layout.maximumWidth: guiApp.scale(160)
+            Layout.leftMargin: guiApp.scale(4)
             visible: !tokenComboBox.visible
         }
 
@@ -182,7 +182,7 @@ Controls.DapTopPanel
         Label
         {
             id: headerWalletBalance
-            Layout.leftMargin: 32
+            Layout.leftMargin: guiApp.scale(32)
             text: qsTr("Token balance: ")
             font: mainFont.dapFont.regular14
             color: currTheme.gray
@@ -194,7 +194,7 @@ Controls.DapTopPanel
         Item{
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: 19
+            Layout.leftMargin: guiApp.scale(19)
             Layout.alignment: Qt.AlignLeft
 
             DapBigText

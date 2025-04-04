@@ -29,17 +29,17 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 id: itemButtonClose
-                height: 20
-                width: 20
-                heightImage: 20
-                widthImage: 20
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -55,7 +55,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -66,9 +66,9 @@ DapRectangleLitAndShaded {
         {
             id: balanceInfo
             Layout.fillWidth: true
-            Layout.maximumHeight: 20
-            Layout.leftMargin: 16
-            Layout.topMargin: 10
+            Layout.maximumHeight: guiApp.scale(20)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.topMargin: guiApp.scale(10)
             label: qsTr("Balance:")
             text:
             {

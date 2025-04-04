@@ -63,7 +63,7 @@ DapRectangleLitAndShaded
                 dapMainWindow.infoItem.showInfo(
                             0,0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             qsTr("Words copied"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
@@ -80,18 +80,18 @@ DapRectangleLitAndShaded
         Item
         {
             Layout.fillWidth: true
-            height: 42 
+            height: guiApp.scale(42)
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 id: itemButtonClose
-                height: 20 
-                width: 20 
-                heightImage: 20 
-                widthImage: 20 
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
@@ -105,7 +105,7 @@ DapRectangleLitAndShaded
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -117,7 +117,7 @@ DapRectangleLitAndShaded
             id: frameMethod
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: 30 
+            height: guiApp.scale(30)
             Text
             {
                 id: textMethod
@@ -127,14 +127,14 @@ DapRectangleLitAndShaded
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
             }
         }
 
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 60
-            Layout.margins: 16
+            Layout.preferredHeight: guiApp.scale(60)
+            Layout.margins: guiApp.scale(16)
             Layout.alignment: Qt.AlignHCenter
 
             Text
@@ -153,15 +153,15 @@ DapRectangleLitAndShaded
         Grid {
             id: wordsGrid
 
-            Layout.topMargin: 4
-            Layout.minimumHeight: 120
-            Layout.maximumHeight: 120
+            Layout.topMargin: guiApp.scale(4)
+            Layout.minimumHeight: guiApp.scale(120)
+            Layout.maximumHeight: guiApp.scale(120)
             Layout.alignment: Qt.AlignHCenter
-            Layout.maximumWidth: 318
+            Layout.maximumWidth: guiApp.scale(318)
 
             columns: 3
 
-            columnSpacing: 50
+            columnSpacing: guiApp.scale(50)
 //            rowSpacing: 5
 
             horizontalItemAlignment: Grid.AlignHCenter
@@ -184,8 +184,8 @@ DapRectangleLitAndShaded
         {
             id: backupFileName
             Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            Layout.leftMargin: 16
+            Layout.preferredHeight: guiApp.scale(40)
+            Layout.leftMargin: guiApp.scale(16)
 
             color: "#C7C6CE"
             verticalAlignment: Text.AlignVCenter
@@ -206,35 +206,35 @@ DapRectangleLitAndShaded
             Layout.alignment: Qt.AlignBottom
 //            Layout.topMargin: 20
             Layout.fillWidth: true
-            height: 262
-            spacing: 20
+            height: guiApp.scale(262)
+            spacing: guiApp.scale(20)
 
             ColumnLayout{
                 id: acceptedLayout
                 Layout.fillWidth: true
-                height: 165
-                Layout.rightMargin: 16
+                height: guiApp.scale(165)
+                Layout.rightMargin: guiApp.scale(16)
                 spacing: 0
 
                 Rectangle{
                     Layout.fillWidth: true
-                    height: 1
+                    height: guiApp.scale(1)
                     color: currTheme.mainBackground
                 }
 
                 RowLayout{
-                    Layout.topMargin: 16
+                    Layout.topMargin: guiApp.scale(16)
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 40
+                    Layout.preferredHeight: guiApp.scale(40)
                     spacing: 0
 
                     Image
                     {
                         id: checkBox1
                         Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: -10
-                        sourceSize.width: 50
-                        sourceSize.height: 50
+                        Layout.topMargin: guiApp.scale(-10)
+                        sourceSize.width: guiApp.scale(50)
+                        sourceSize.height: guiApp.scale(50)
                         property bool isChecked: false
                         source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                           : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
@@ -271,18 +271,18 @@ DapRectangleLitAndShaded
                 }
 
                 RowLayout{
-                    Layout.topMargin: 16
+                    Layout.topMargin: guiApp.scale(16)
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 60
+                    Layout.preferredHeight: guiApp.scale(60)
                     spacing: 0
 
                     Image
                     {
                         id: checkBox2
                         Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: -10
-                        sourceSize.width: 50
-                        sourceSize.height: 50
+                        Layout.topMargin: guiApp.scale(-10)
+                        sourceSize.width: guiApp.scale(50)
+                        sourceSize.height: guiApp.scale(50)
                         property bool isChecked: false
                         source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                           : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
@@ -322,21 +322,21 @@ DapRectangleLitAndShaded
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
-                Layout.preferredHeight: 96
-                Layout.leftMargin: 36
-                Layout.rightMargin: 35
-                spacing: 14
+                Layout.preferredHeight: guiApp.scale(96)
+                Layout.leftMargin: guiApp.scale(36)
+                Layout.rightMargin: guiApp.scale(35)
+                spacing: guiApp.scale(14)
 
                 DapButton
                 {
                     id: actionButton
 
-                    Layout.bottomMargin: 40
-                    Layout.topMargin: 20
+                    Layout.bottomMargin: guiApp.scale(40)
+                    Layout.topMargin: guiApp.scale(20)
                     Layout.alignment: Qt.AlignHCenter
 
-                    implicitHeight: 36
-                    implicitWidth: 132
+                    implicitHeight: guiApp.scale(36)
+                    implicitWidth: guiApp.scale(132)
                     checkable: true
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -351,12 +351,12 @@ DapRectangleLitAndShaded
 
                     enabled: false
 
-                    Layout.bottomMargin: 40
-                    Layout.topMargin: 20
+                    Layout.bottomMargin: guiApp.scale(40)
+                    Layout.topMargin: guiApp.scale(20)
                     Layout.alignment: Qt.AlignHCenter
 
-                    implicitHeight: 36
-                    implicitWidth: 132
+                    implicitHeight: guiApp.scale(36)
+                    implicitWidth: guiApp.scale(132)
                     textButton: qsTr("Next")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0

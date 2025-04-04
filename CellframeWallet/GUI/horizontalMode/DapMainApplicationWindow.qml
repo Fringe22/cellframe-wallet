@@ -848,14 +848,14 @@ Rectangle {
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
             messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Close")
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            messagePopupUpdateNode.height = 210
+            messagePopupUpdateNode.height = guiApp.scale(210)
             var header = qsTr("Node latest supported version is installed")
             var text = qsTr("You’re using the most up-to-date version of node.")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 2)
         {
-            messagePopupUpdateNode.height = 235
+            messagePopupUpdateNode.height = guiApp.scale(235)
             messagePopupUpdateNode.dapButtonCancel.visible = false
             messagePopupUpdateNode.dapButtonOk.visible = true
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14
@@ -891,7 +891,7 @@ Rectangle {
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
             messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Cancel")
 
-            messagePopupUpdateNode.height = 220
+            messagePopupUpdateNode.height = guiApp.scale(220)
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
             var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>"
             var curVer = settingsModule.nodeVersion

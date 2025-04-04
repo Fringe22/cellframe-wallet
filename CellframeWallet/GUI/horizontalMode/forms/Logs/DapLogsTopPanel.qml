@@ -16,10 +16,10 @@ Controls.DapTopPanel
         id: exportLogButton
         textButton: qsTr("Export failure logs")
         anchors.right: parent.right
-        anchors.rightMargin: 24
+        anchors.rightMargin: guiApp.scale(24)
         anchors.verticalCenter: parent.verticalCenter
-        implicitHeight: 36
-        implicitWidth: 164
+        implicitHeight: guiApp.scale(36)
+        implicitWidth: guiApp.scale(164)
         fontButton: mainFont.dapFont.medium14
         horizontalAligmentText: Text.AlignHCenter
 
@@ -29,19 +29,6 @@ Controls.DapTopPanel
             contentText: qsTr("Export failure logs to file")
         }
     }
-
-//    ///Handler for clicking the button exportLogButton
-//    Connections
-//    {
-//        target: exportLogButton
-//        function onClicked()
-//        {
-//            grub();
-//            exportLogButton.colorBackgroundNormal = "#D2145D"
-//            saveWindow.sourceComponent = saveFile;
-//        }
-//    }
-
 
     ///@detalis filterFileArray Array with filters for the file saving window.
     property var filterFileArray:["Text files (*.txt)", "Log files (*.log)"]

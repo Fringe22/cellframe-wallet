@@ -33,14 +33,14 @@ Item
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 42
+        height: guiApp.scale(42)
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.topMargin: 10
-            anchors.bottomMargin: 10
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.topMargin: guiApp.scale(10)
+            anchors.bottomMargin: guiApp.scale(10)
 
             verticalAlignment: Qt.AlignVCenter
             text: qsTr("Orders")
@@ -73,15 +73,15 @@ Item
             Rectangle
             {
                 width: list.width
-                height: 30
+                height: guiApp.scale(30)
                 color: currTheme.mainBackground
                 z: 10
 
                 RowLayout{
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
-                    spacing: 10
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
+                    spacing: guiApp.scale(10)
 
     //                Rectangle {
     //                    Layout.preferredWidth: layoutCoeff.get("Price")
@@ -90,11 +90,11 @@ Item
     //                    color: "blue"
     //                }
                 HeaderLabel{
-                    Layout.preferredWidth: 120
+                    Layout.preferredWidth: guiApp.scale(120)
                     label.text: qsTr("Date")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 90
+                    Layout.preferredWidth: guiApp.scale(90)
                     label.text: qsTr("Pair")
                 }
 //                HeaderLabel{
@@ -106,11 +106,11 @@ Item
 //                    label.text: qsTr("Side")
 //                }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: guiApp.scale(150)
                     label.text: qsTr("Amount") + " (" + (!ordersModel.isSellFilter ? dexModule.token2 : dexModule.token1)  + ")"
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: guiApp.scale(150)
                     label.text: qsTr("Price")
                 }
 //                HeaderLabel{
@@ -139,10 +139,10 @@ Item
     //                    color: "red"
     //                }
                     Item {
-                        Layout.preferredWidth: 100
+                        Layout.preferredWidth: guiApp.scale(100)
                         //Layout.preferredWidth: layoutCoeff.get("Button")
                         Layout.fillWidth: true
-                        height: 10
+                        height: guiApp.scale(10)
                     }
                 }
             }
@@ -161,7 +161,7 @@ Item
             id: delegate
             visible: true//side === myOrdersTab.currentSide
             width: list.width
-            height: visible ? 50 : 0
+            height: visible ? guiApp.scale(50) : 0
 
             Component.onCompleted:
             {
@@ -190,17 +190,17 @@ Item
 
             RowLayout
             {
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 anchors.fill: parent
-                spacing: 10
+                spacing: guiApp.scale(10)
                 HeaderLabel{
-                    Layout.minimumWidth: 120
+                    Layout.minimumWidth: guiApp.scale(120)
                     label.text: date
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.minimumWidth: 90
+                    Layout.minimumWidth: guiApp.scale(90)
                     label.text: pair
                     label.font: mainFont.dapFont.regular13
                 }
@@ -216,12 +216,12 @@ Item
 //                    label.color: side === "Sell" ? currTheme.red : currTheme.green
 //                }
                 HeaderLabel{
-                    Layout.minimumWidth: 150
+                    Layout.minimumWidth: guiApp.scale(150)
                     label.text: amount
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.minimumWidth: 150
+                    Layout.minimumWidth: guiApp.scale(150)
                     label.text: price
                     label.font: mainFont.dapFont.regular13
                 }
@@ -291,16 +291,16 @@ Item
                     // Layout.preferredWidth: layoutCoeff.get("Button")
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.minimumWidth: 100
-                    height: 20
+                    Layout.minimumWidth: guiApp.scale(100)
+                    height: guiApp.scale(20)
 //                    color: "green"
 
                     DapButton
                     {
                         id: buysellButton
                         anchors.centerIn: parent
-                        implicitWidth: 100
-                        implicitHeight: 25
+                        implicitWidth: guiApp.scale(100)
+                        implicitHeight: guiApp.scale(25)
                         //TODO: need update colors
                         defaultColorNormal0:
                             side !== "Buy" ?
@@ -373,7 +373,7 @@ Item
                 anchors.right: parent.right
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                height: 1
+                height: guiApp.scale(1)
                 color: currTheme.input
             }
         }

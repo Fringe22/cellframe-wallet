@@ -19,15 +19,15 @@ DapLastActionsRightPanelForm
         id: delegateSection
         Rectangle
         {
-            height: 30
+            height: guiApp.scale(30)
             width: parent.width
             color: currTheme.mainBackground
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
+                anchors.rightMargin: guiApp.scale(16)
                 verticalAlignment: Qt.AlignVCenter
                 horizontalAlignment: Qt.AlignLeft
                 color: currTheme.white

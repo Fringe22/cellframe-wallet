@@ -41,9 +41,9 @@ Item {
         spacing: 0
 
         Text {
-            Layout.minimumHeight: 35
-            Layout.maximumHeight: 35
-            Layout.leftMargin: 16
+            Layout.minimumHeight: guiApp.scale(35)
+            Layout.maximumHeight: guiApp.scale(35)
+            Layout.leftMargin: guiApp.scale(16)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -52,9 +52,9 @@ Item {
 
         ColumnLayout
         {
-            Layout.leftMargin: 3
-            Layout.topMargin: 5
-            spacing: 6
+            Layout.leftMargin: guiApp.scale(3)
+            Layout.topMargin: guiApp.scale(5)
+            spacing: guiApp.scale(6)
 
             Repeater {
                 id: certificateAccessTypeRepeater
@@ -62,11 +62,11 @@ Item {
                 DapRadioButton {
                     id: buttonSelectionNothing
                     nameRadioButton: model.name
-                    Layout.preferredHeight: 46
+                    Layout.preferredHeight: guiApp.scale(46)
                     Layout.fillWidth: true
                     implicitHeight: indicatorInnerSize
-                    indicatorSize: 16
-                    indicatorInnerSize: 46
+                    indicatorSize: guiApp.scale(16)
+                    indicatorInnerSize: guiApp.scale(46)
                     //spaceIndicatorText: 18
                     fontRadioButton: mainFont.dapFont.regular16
                     ButtonGroup.group: buttonGroup
@@ -80,10 +80,10 @@ Item {
         }
         Text {
             id: actionsTitleText
-            Layout.topMargin: 27
-            Layout.leftMargin: 16
-            Layout.minimumHeight: 18
-            Layout.maximumHeight: 18
+            Layout.topMargin: guiApp.scale(27)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.minimumHeight: guiApp.scale(18)
+            Layout.maximumHeight: guiApp.scale(18)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -92,19 +92,19 @@ Item {
 
         ColumnLayout
         {
-            Layout.leftMargin: 16
-            Layout.topMargin: 24
-            spacing: 20
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.topMargin: guiApp.scale(24)
+            spacing: guiApp.scale(20)
 
             DapButton {
                 id: createCertificateButton
                 textButton: qsTr("Create certificate")
 
-                Layout.preferredHeight: 36
+                Layout.preferredHeight: guiApp.scale(36)
 
                 Layout.alignment: Qt.AlignHCenter
-                implicitHeight: 36
-                implicitWidth: 318
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(318)
 
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -119,12 +119,12 @@ Item {
             DapButton {
                 id: importCertificateButton
                 textButton: qsTr("Import certificate")
-                Layout.preferredHeight: 36
+                Layout.preferredHeight: guiApp.scale(36)
                 visible: true   //TODO need clarification of the requirements
 
                 Layout.alignment: Qt.AlignHCenter
-                implicitHeight: 36
-                implicitWidth: 318
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(318)
 
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -157,12 +157,12 @@ Item {
             DapButton {
                 id: exportPublicCertificateToFileButton
                 textButton: qsTr("Export private certificate to public")
-                Layout.preferredHeight: 36
+                Layout.preferredHeight: guiApp.scale(36)
 
                 enabled: root.certificateSelected && bothAccessTypeCertificateSelected && modulesController.isNodeWorking
                 Layout.alignment: Qt.AlignHCenter
-                implicitHeight: 36
-                implicitWidth: 318
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(318)
 
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -197,13 +197,13 @@ Item {
             DapButton {
                 id: addSignatureToCertificateButton //#373A42
                 textButton: qsTr("Add signature to certificate")
-                Layout.preferredHeight: 36
+                Layout.preferredHeight: guiApp.scale(36)
                 visible: false
 
                 enabled: root.certificateSelected && modulesController.isNodeWorking
                 Layout.alignment: Qt.AlignHCenter
-                implicitHeight: 36
-                implicitWidth: 318
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(318)
 
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -217,12 +217,12 @@ Item {
             DapButton {
                 id: deleteCertificateButton
                 textButton: qsTr("Delete certificate")
-                Layout.preferredHeight: 36
+                Layout.preferredHeight: guiApp.scale(36)
 
                 enabled: root.certificateSelected && modulesController.isNodeWorking
                 Layout.alignment: Qt.AlignHCenter
-                implicitHeight: 36
-                implicitWidth: 318
+                implicitHeight: guiApp.scale(36)
+                implicitWidth: guiApp.scale(318)
 
                 horizontalAligmentText: Text.AlignHCenter
 

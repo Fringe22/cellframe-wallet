@@ -18,12 +18,12 @@ ColumnLayout
     Item
     {
         Layout.fillWidth: true
-        height: 42
+        height: guiApp.scale(42)
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -35,13 +35,13 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -54,7 +54,7 @@ ColumnLayout
         id: tgFrame
         property string tgLink: "https://t.me/cellframetechsupport"
         Layout.fillWidth: true
-        height: 50
+        height: guiApp.scale(50)
 
         RowLayout
         {
@@ -63,7 +63,7 @@ ColumnLayout
             Text
             {
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                Layout.leftMargin: 24
+                Layout.leftMargin: guiApp.scale(24)
 
                 font: mainFont.dapFont.regular16
                 color: area.containsMouse ? currTheme.lime
@@ -75,7 +75,7 @@ ColumnLayout
             Image
             {
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                Layout.rightMargin: 24
+                Layout.rightMargin: guiApp.scale(24)
 
                 source: area.containsMouse ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_linkHover.svg"
                                            : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_link.svg"
@@ -98,13 +98,13 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -117,13 +117,13 @@ ColumnLayout
         property string bugreportLink: "https://cellframe.net/feedback-form/"
         id: bugreportBlock
         Layout.fillWidth: true
-        spacing: 12
+        spacing: guiApp.scale(12)
 
         Text
         {
-            Layout.topMargin: 22
+            Layout.topMargin: guiApp.scale(22)
             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-            Layout.leftMargin: 24
+            Layout.leftMargin: guiApp.scale(24)
 
             font: mainFont.dapFont.regular16
             color: currTheme.white
@@ -133,11 +133,11 @@ ColumnLayout
 
         DapButton{
             Layout.fillWidth: true
-            Layout.leftMargin: 24
-            Layout.rightMargin: 24
-            Layout.bottomMargin: 22
-            Layout.minimumHeight: 26
-            Layout.maximumHeight: 26
+            Layout.leftMargin: guiApp.scale(24)
+            Layout.rightMargin: guiApp.scale(24)
+            Layout.bottomMargin: guiApp.scale(22)
+            Layout.minimumHeight: guiApp.scale(26)
+            Layout.maximumHeight: guiApp.scale(26)
 
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter

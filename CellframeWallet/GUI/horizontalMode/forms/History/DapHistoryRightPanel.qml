@@ -27,9 +27,9 @@ Item
         spacing: 0
 
         Text {
-            Layout.minimumHeight: 35
-            Layout.maximumHeight: 35
-            Layout.leftMargin: 16
+            Layout.minimumHeight: guiApp.scale(35)
+            Layout.maximumHeight: guiApp.scale(35)
+            Layout.leftMargin: guiApp.scale(16)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -39,9 +39,9 @@ Item
         ColumnLayout
         {
 //            Layout.margins: 3
-            Layout.leftMargin: 3
-            Layout.topMargin: 5
-            spacing: 6
+            Layout.leftMargin: guiApp.scale(3)
+            Layout.topMargin: guiApp.scale(5)
+            spacing: guiApp.scale(6)
 
             DapRadioButton
             {
@@ -49,8 +49,8 @@ Item
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("All statuses")
                 checked: true
-                indicatorInnerSize: 46
-                spaceIndicatorText: 3
+                indicatorInnerSize: guiApp.scale(46)
+                spaceIndicatorText: guiApp.scale(3)
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -64,8 +64,8 @@ Item
                 id: buttonSelectionPending
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Pending")
-                indicatorInnerSize: 46
-                spaceIndicatorText: 3
+                indicatorInnerSize: guiApp.scale(46)
+                spaceIndicatorText: guiApp.scale(3)
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -79,8 +79,8 @@ Item
                 id: buttonSelectionSent
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Sent")
-                indicatorInnerSize: 46
-                spaceIndicatorText: 3
+                indicatorInnerSize: guiApp.scale(46)
+                spaceIndicatorText: guiApp.scale(3)
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -94,8 +94,8 @@ Item
                 id: buttonSelectionReceived
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Received")
-                indicatorInnerSize: 46
-                spaceIndicatorText: 3
+                indicatorInnerSize: guiApp.scale(46)
+                spaceIndicatorText: guiApp.scale(3)
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -109,8 +109,8 @@ Item
                 id: buttonSelectionError
                 Layout.fillWidth: true
                 nameRadioButton: qsTr("Declined")
-                indicatorInnerSize: 46
-                spaceIndicatorText: 3
+                indicatorInnerSize: guiApp.scale(46)
+                spaceIndicatorText: guiApp.scale(3)
                 fontRadioButton: mainFont.dapFont.regular16
                 implicitHeight: indicatorInnerSize
                 onClicked: {
@@ -121,10 +121,10 @@ Item
         }
 
         Text {
-            Layout.topMargin: 27
-            Layout.leftMargin: 16
-            Layout.minimumHeight: 18
-            Layout.maximumHeight: 18
+            Layout.topMargin: guiApp.scale(27)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.minimumHeight: guiApp.scale(18)
+            Layout.maximumHeight: guiApp.scale(18)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -135,13 +135,13 @@ Item
         {
             id: comboboxRange
             Layout.fillWidth: true
-            Layout.topMargin: 20
-            Layout.leftMargin: 15
-            Layout.rightMargin: 15
-            leftMarginDisplayText: 10
-            rightMarginIndicator: 10
-            leftMarginPopupContain: 10
-            rightMarginPopupContain: 10
+            Layout.topMargin: guiApp.scale(20)
+            Layout.leftMargin: guiApp.scale(15)
+            Layout.rightMargin: guiApp.scale(15)
+            leftMarginDisplayText: guiApp.scale(10)
+            rightMarginIndicator: guiApp.scale(10)
+            leftMarginPopupContain: guiApp.scale(10)
+            rightMarginPopupContain: guiApp.scale(10)
             popupBorderWidth: 0
             changingRound: true
             isSingleColor: true
@@ -149,7 +149,7 @@ Item
             isNecessaryToHideCurrentIndex: true
             displayTextPopupColor: currTheme.white
 
-            height: 40
+            height: guiApp.scale(40)
 
             backgroundColorShow: currTheme.secondaryBackground
             backgroundColorNormal: currTheme.secondaryBackground
@@ -174,10 +174,10 @@ Item
         }
 
         Text {
-            Layout.topMargin: 40
-            Layout.leftMargin: 16
-            Layout.minimumHeight: 18
-            Layout.maximumHeight: 18
+            Layout.topMargin: guiApp.scale(40)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.minimumHeight: guiApp.scale(18)
+            Layout.maximumHeight: guiApp.scale(18)
             verticalAlignment: Text.AlignVCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -188,13 +188,13 @@ Item
         {
             id: comboboxNetwork
             Layout.fillWidth: true
-            Layout.topMargin: 20
-            Layout.leftMargin: 15
-            Layout.rightMargin: 15
-            leftMarginDisplayText: 10
-            rightMarginIndicator: 10
-            leftMarginPopupContain: 10
-            rightMarginPopupContain: 10
+            Layout.topMargin: guiApp.scale(20)
+            Layout.leftMargin: guiApp.scale(15)
+            Layout.rightMargin: guiApp.scale(15)
+            leftMarginDisplayText: guiApp.scale(10)
+            rightMarginIndicator: guiApp.scale(10)
+            leftMarginPopupContain: guiApp.scale(10)
+            rightMarginPopupContain: guiApp.scale(10)
             popupBorderWidth: 0
             changingRound: true
             isSingleColor: true
@@ -202,7 +202,7 @@ Item
             isNecessaryToHideCurrentIndex: true
             displayTextPopupColor: currTheme.white
 
-            height: 40
+            height: guiApp.scale(40)
 
             backgroundColorShow: currTheme.secondaryBackground
             backgroundColorNormal: currTheme.secondaryBackground
@@ -216,7 +216,7 @@ Item
             isHighPopup:
             {
                 var fullHeight = historyRightPanel.height
-                var conteinHeight = delegateHeight * (count - 1)
+                var conteinHeight = delegateHeight * (count - guiApp.scale(1))
                 return fullHeight - y < height + conteinHeight
             }
 

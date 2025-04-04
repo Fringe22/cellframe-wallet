@@ -36,14 +36,14 @@ Popup {
         "validator_fee": "0.00"
     }
 
-    width: 306
-    height: 298
+    width: guiApp.scale(306)
+    height: guiApp.scale(298)
 
     parent: Overlay.overlay
     x: (parent.width - width) * 0.5
     y: (parent.height - height) * 0.5
 
-    scale: mainWindow.scale
+    // scale: guiApp.scaleFactor
 
     modal: true
 
@@ -87,7 +87,7 @@ Popup {
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.margins: 32
+        anchors.margins: guiApp.scale(32)
         spacing: 0
 
         Text {
@@ -103,7 +103,7 @@ Popup {
         Text {
             id: dapContentText
             Layout.fillWidth: true
-            Layout.topMargin: 16
+            Layout.topMargin: guiApp.scale(16)
             font: mainFont.dapFont.medium14
             color: currTheme.white
             verticalAlignment: Text.AlignVCenter
@@ -112,20 +112,20 @@ Popup {
         }
 
         Rectangle{
-            Layout.topMargin: 16
+            Layout.topMargin: guiApp.scale(16)
             Layout.fillWidth: true
             height: 1
             color: currTheme.rowHover
         }
 
         DapLoadIndicator {
-            Layout.topMargin: 16
+            Layout.topMargin: guiApp.scale(16)
             visible: !isLoading
             Layout.alignment: Qt.AlignHCenter
 
-            indicatorSize: 45
+            indicatorSize: guiApp.scale(45)
             countElements: 8
-            elementSize: 7
+            elementSize: guiApp.scale(7)
 
             running: !isLoading
         }
@@ -138,7 +138,7 @@ Popup {
             RowLayout{
                 id: fee1Layout
                 Layout.fillWidth: true
-                Layout.topMargin: 16
+                Layout.topMargin: guiApp.scale(16)
                 spacing: 0
 
                 Text{
@@ -152,8 +152,8 @@ Popup {
                 }
 
                 Item{
-                    Layout.minimumWidth: 150
-                    height: 20
+                    Layout.minimumWidth: guiApp.scale(150)
+                    height: guiApp.scale(20)
 
                     DapBigText
                     {
@@ -170,7 +170,7 @@ Popup {
             RowLayout{
                 id: fee2Layout
                 Layout.fillWidth: true
-                Layout.topMargin: 12
+                Layout.topMargin: guiApp.scale(12)
                 spacing: 0
 
                 Text{
@@ -184,8 +184,8 @@ Popup {
                 }
 
                 Item{
-                    Layout.minimumWidth: 150
-                    height: 20
+                    Layout.minimumWidth: guiApp.scale(150)
+                    height: guiApp.scale(20)
 
                     DapBigText
                     {
@@ -203,7 +203,7 @@ Popup {
                 id: fee3Layout
                 visible: false
                 Layout.fillWidth: true
-                Layout.topMargin: 12
+                Layout.topMargin: guiApp.scale(12)
                 spacing: 0
 
                 Text{
@@ -217,8 +217,8 @@ Popup {
                 }
 
                 Item{
-                    Layout.minimumWidth: 150
-                    height: 20
+                    Layout.minimumWidth: guiApp.scale(150)
+                    height: guiApp.scale(20)
 
                     DapBigText
                     {
@@ -235,17 +235,17 @@ Popup {
 
 
         Rectangle{
-            Layout.topMargin: 16
+            Layout.topMargin: guiApp.scale(16)
             Layout.fillWidth: true
-            height: 1
+            height: guiApp.scale(1)
             color: currTheme.rowHover
         }
 
         RowLayout
         {
-            Layout.topMargin: 24
-            Layout.bottomMargin: 32
-            spacing: 10
+            Layout.topMargin: guiApp.scale(24)
+            Layout.bottomMargin: guiApp.scale(32)
+            spacing: guiApp.scale(10)
 
             DapButton
             {
@@ -255,12 +255,12 @@ Popup {
 
                 enabled: isLoading
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Ok")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -281,12 +281,12 @@ Popup {
                 visible: false
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Cancel")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

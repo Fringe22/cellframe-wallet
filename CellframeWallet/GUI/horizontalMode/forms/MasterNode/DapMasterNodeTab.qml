@@ -107,18 +107,18 @@ DapPage {
             if(numberMessage === 1)
             {
                 dapMainWindow.infoItem.showInfo(
-                            120,0,
+                            guiApp.scale(120),0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             qsTr("Success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
                 dapMainWindow.infoItem.showInfo(
-                            160,0,
+                            guiApp.scale(160),0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             qsTr("Not a success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }
@@ -129,18 +129,18 @@ DapPage {
             if(numberMessage === 1)
             {
                 dapMainWindow.infoItem.showInfo(
-                            120,0,
+                            guiApp.scale(120),0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             qsTr("Success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
                 dapMainWindow.infoItem.showInfo(
-                            160,0,
+                            guiApp.scale(160),0,
                             dapMainWindow.width*0.5,
-                            8,
+                            guiApp.scale(8),
                             qsTr("Not a success"),
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
             }

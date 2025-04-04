@@ -8,10 +8,10 @@ import "logic"
 ComboBox {
     id: control
 
-    implicitHeight: 45
+    implicitHeight: guiApp.scale(45)
     property bool searchVisible: true
-    property int maximumPopupHeight: 230
-    property int widthPopup: 296
+    property int maximumPopupHeight: guiApp.scale(230)
+    property int widthPopup: guiApp.scale(296)
 
     property string defaultText: qsTr("Undefined")
 
@@ -44,7 +44,7 @@ ComboBox {
         {
             id: menuDelegate
             width: widthPopup
-            height: 40
+            height: guiApp.scale(40)
 
             contentItem:
             Item
@@ -53,9 +53,9 @@ ComboBox {
                 Text
                 {
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 122
+                    width: guiApp.scale(122)
                     text: displayText
                     color: menuDelegate.highlighted ?
                                currTheme.mainBackground :
@@ -84,7 +84,7 @@ ComboBox {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: 1
+                    height: guiApp.scale(1)
                     color: currTheme.mainBackground
                 }
 
@@ -116,13 +116,13 @@ ComboBox {
         Image
         {
             id: canvas
-            width: 24
-            height: 24
+            width: guiApp.scale(24)
+            height: guiApp.scale(24)
             anchors.right: control.right
             y: control.topPadding + (control.availableHeight - height) / 2
             fillMode: Image.PreserveAspectFit
             source: "icons/icon_arrow_down.png"
-            sourceSize.width: 24
+            sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
             rotation: control.popup.opened ? 180 : 0
 
             Behavior on rotation { NumberAnimation { duration: 200 } }
@@ -138,19 +138,17 @@ ComboBox {
                 id: coin1
                 mipmap: true
 //                source: logic.getIcon(displayElement.tokenBuy)
-                sourceSize.height: 32
-                sourceSize.width: 32
+                sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
             }
             Image{
                 id: coin2
                 mipmap: true
 //                source: logic.getIcon(displayElement.tokenSell)
-                sourceSize.height: 32
-                sourceSize.width: 32
+                sourceSize: Qt.size(guiApp.scale(24), guiApp.scale(24))
             }
             Text
             {
-                Layout.leftMargin: 4
+                Layout.leftMargin: guiApp.scale(4)
                 leftPadding: 0
                 text: dexModule.displayText
                 font: mainFont.dapFont.medium14
@@ -180,8 +178,8 @@ ComboBox {
 
         topPadding: 0
         bottomPadding: 0
-        leftPadding: 1
-        rightPadding: 1
+        leftPadding: guiApp.scale(1)
+        rightPadding: guiApp.scale(1)
 
         contentItem:
 
@@ -192,14 +190,14 @@ ComboBox {
             Rectangle
             {
                 width: popup.width
-                implicitHeight: searchVisible ? 71 : 35
+                implicitHeight: searchVisible ? guiApp.scale(71) : guiApp.scale(35)
                 z:2
                 color: currTheme.secondaryBackground
 
                 ColumnLayout{
                     anchors.fill: parent
 
-                    spacing: 8
+                    spacing: guiApp.scale(8)
                     SearchElement{
                         id: search
                         visible: searchVisible
@@ -231,8 +229,8 @@ ComboBox {
                         Item
                         {
                             anchors.fill: parent
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 16
+                            anchors.leftMargin: guiApp.scale(16)
+                            anchors.rightMargin: guiApp.scale(16)
 
                             Text{
                                 anchors.left: parent.left

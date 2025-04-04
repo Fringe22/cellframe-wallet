@@ -16,12 +16,12 @@ TextField {
     id: root
 
     property alias filtering: filtering
-    property int spacing: 10 
+    property int spacing: guiApp.scale(10)
     property bool bottomLineVisible: true
 
 
-    implicitHeight: 27 
-    implicitWidth: 230 
+    implicitHeight: guiApp.scale(27)
+    implicitWidth: guiApp.scale(230)
     font:mainFont.dapFont.regular14
     color: currTheme.textColor
     placeholderTextColor: currTheme.textColorGray

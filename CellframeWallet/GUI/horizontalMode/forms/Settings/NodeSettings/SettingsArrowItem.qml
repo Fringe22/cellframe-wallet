@@ -21,7 +21,7 @@ Item
 
     signal clicked()
 
-    height: 80
+    height: guiApp.scale(80)
     Layout.fillWidth: true
 
     Component.onCompleted:
@@ -69,8 +69,8 @@ Item
         anchors.left: parent.left
         anchors.right: arrowItem.left
         anchors.bottom: separator.top
-        anchors.leftMargin: 16
-        anchors.rightMargin: 10
+        anchors.leftMargin: guiApp.scale(16)
+        anchors.rightMargin: guiApp.scale(10)
 
         spacing: 0
 
@@ -83,7 +83,7 @@ Item
         {
             id: mainText
             Layout.fillWidth: true
-            Layout.bottomMargin: 5
+            Layout.bottomMargin: guiApp.scale(5)
 
             text: mainTextMessage
             color: currTheme.white
@@ -95,7 +95,7 @@ Item
         Text
         {
             id: secondText
-            visible: secondTextMessage != ""
+            visible: secondTextMessage !== ""
 
             Layout.fillWidth: true
             Layout.margins: 0
@@ -121,7 +121,7 @@ Item
         visible: editable
 
         anchors.right: parent.right
-        anchors.rightMargin: 15
+        anchors.rightMargin: guiApp.scale(15)
         anchors.verticalCenter: parent.verticalCenter
         source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_rightChevron.svg"
 
@@ -143,7 +143,7 @@ Item
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 1
+        height: guiApp.scale(1)
 
         color: currTheme.mainBackground
     }

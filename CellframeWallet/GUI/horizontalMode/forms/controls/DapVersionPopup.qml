@@ -17,8 +17,8 @@ DapMessagePopup {
 
     id: root
 
-    width: 298
-    height: content.state === "HAS_UPDATE" ? 210 : 200
+    width: guiApp.scale(298)
+    height: content.state === "HAS_UPDATE" ? guiApp.scale(210) : guiApp.scale(200)
 
     contentItem: Item{
         anchors.fill: parent
@@ -60,7 +60,7 @@ DapMessagePopup {
             id: title
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.topMargin: 24
+            anchors.topMargin: guiApp.scale(24)
 
             font: mainFont.dapFont.medium16
             color: currTheme.white
@@ -76,9 +76,9 @@ DapMessagePopup {
             anchors.right: parent.right
             anchors.bottom: buttonLayout.top
 
-            anchors.topMargin: 16
-            anchors.bottomMargin: 24
-            spacing: 8
+            anchors.topMargin: guiApp.scale(16)
+            anchors.bottomMargin: guiApp.scale(24)
+            spacing: guiApp.scale(8)
 
             RowLayout{
                 Layout.alignment: Qt.AlignHCenter
@@ -139,10 +139,10 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: buttonLayout.top
-            anchors.leftMargin: 32
-            anchors.rightMargin: 32
-            anchors.topMargin: 16
-            anchors.bottomMargin: 24
+            anchors.leftMargin: guiApp.scale(32)
+            anchors.rightMargin: guiApp.scale(32)
+            anchors.topMargin: guiApp.scale(16)
+            anchors.bottomMargin: guiApp.scale(24)
 
             font: mainFont.dapFont.medium14
             color: currTheme.white
@@ -158,10 +158,10 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 24
-            anchors.rightMargin: 32
-            anchors.leftMargin: 32
-            spacing: 10
+            anchors.bottomMargin: guiApp.scale(24)
+            anchors.rightMargin: guiApp.scale(32)
+            anchors.leftMargin: guiApp.scale(32)
+            spacing: guiApp.scale(10)
 
             DapButton
             {
@@ -169,12 +169,12 @@ DapMessagePopup {
 
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Ok")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -192,12 +192,12 @@ DapMessagePopup {
                 visible: false
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Cancel")
 
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

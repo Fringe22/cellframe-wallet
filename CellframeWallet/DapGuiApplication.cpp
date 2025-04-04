@@ -143,11 +143,21 @@ const QString &DapGuiApplication::getGuiMode()
     return m_guiMode;
 }
 
+void DapGuiApplication::setScaleFactor(const double &value)
+{
+    if(value != m_scaleFactor && value >= 0.6 && value <= 1.8)
+    {
+        m_scaleFactor = value;
+        emit scaleFactorChanged();
+    }
+}
+
 void DapGuiApplication::calculateScaleFactor()
 {
-    m_scaleFactor = 0.8f;
-    emit scaleFactorChanged();
-    return;
+    // // For test
+    // m_scaleFactor = 1.3f;
+    // emit scaleFactorChanged();
+    // return;
 
     int MIN_WIDTH = m_minWidth;
     int MIN_HEIGHT = m_minHeight;

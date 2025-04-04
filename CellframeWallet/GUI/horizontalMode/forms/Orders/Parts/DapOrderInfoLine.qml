@@ -7,8 +7,8 @@ RowLayout {
 
     property alias name: textName.text
     property alias value: textValue.fullText
-    height: 15
-    Layout.maximumWidth: 296
+    height: guiApp.scale(15)
+    Layout.maximumWidth: guiApp.scale(296)
 
     Text {
         id: textName
@@ -29,7 +29,7 @@ RowLayout {
         id: textValue
         Layout.alignment: Qt.AlignRight
         Layout.fillHeight: true
-        Layout.maximumWidth: 250
+        Layout.maximumWidth: guiApp.scale(250)
         width: textValue.textElement.implicitWidth
         height: parent.height
         textFont: mainFont.dapFont.regular12

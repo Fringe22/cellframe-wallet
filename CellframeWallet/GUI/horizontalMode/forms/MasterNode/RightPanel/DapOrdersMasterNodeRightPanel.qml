@@ -21,18 +21,18 @@ DapRectangleLitAndShaded
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: 42
+        height: guiApp.scale(42)
 
         HeaderButtonForRightPanels{
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
 
             id: itemButtonClose
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            height: guiApp.scale(20)
+            width: guiApp.scale(20)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
 
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -47,7 +47,7 @@ DapRectangleLitAndShaded
             horizontalAlignment: Qt.AlignLeft
             anchors.left: itemButtonClose.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 10
+            anchors.leftMargin: guiApp.scale(10)
 
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -56,13 +56,13 @@ DapRectangleLitAndShaded
         DapCustomComboBox
         {
             id: filterOrders
-            height: 42
-            width: 126 * pt
+            height: guiApp.scale(42)
+            width: guiApp.scale(126)
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.rightMargin: 8
-            rightMarginIndicator: 8
-            leftMarginDisplayText: 20
+            anchors.rightMargin: guiApp.scale(8)
+            rightMarginIndicator: guiApp.scale(8)
+            leftMarginDisplayText: guiApp.scale(20)
             font: mainFont.dapFont.regular14
             mainTextRole: "displayName"
             defaultText: "All"
@@ -103,8 +103,8 @@ DapRectangleLitAndShaded
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.topMargin: 42
-        anchors.bottomMargin: 96
+        anchors.topMargin: guiApp.scale(42)
+        anchors.bottomMargin: guiApp.scale(96)
 
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AlwaysOn
@@ -114,7 +114,7 @@ DapRectangleLitAndShaded
             ColumnLayout
         {
             width: scrollView.width
-            spacing: 20
+            spacing: guiApp.scale(20)
 
             ListView
             {
@@ -130,13 +130,13 @@ DapRectangleLitAndShaded
                     Item
                 {
                     width: listView.width
-                    height: 94
+                    height: guiApp.scale(94)
                     anchors.left: listView.left
 
                     Rectangle
                     {
                         width: parent.width
-                        height: 30
+                        height: guiApp.scale(30)
                         anchors.top: parent.top
                         anchors.left: parent.left
                         color: currTheme.mainBackground
@@ -145,8 +145,8 @@ DapRectangleLitAndShaded
                         {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 16
+                            anchors.leftMargin: guiApp.scale(16)
+                            anchors.rightMargin: guiApp.scale(16)
                             font: mainFont.dapFont.regular12
                             horizontalAlignment: Text.AlignLeft
                             color: currTheme.white
@@ -157,7 +157,7 @@ DapRectangleLitAndShaded
                     Item
                     {
                         width: parent.width
-                        height: 64
+                        height: guiApp.scale(64)
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
 
@@ -166,8 +166,8 @@ DapRectangleLitAndShaded
                             id: priceKeyText
                             anchors.top: parent.top
                             anchors.left: parent.left
-                            anchors.topMargin: 12
-                            anchors.leftMargin: 16
+                            anchors.topMargin: guiApp.scale(12)
+                            anchors.leftMargin: guiApp.scale(16)
                             text: qsTr("Price")
                             font: mainFont.dapFont.regular13
                             color: currTheme.gray
@@ -176,13 +176,13 @@ DapRectangleLitAndShaded
                         DapBigText
                         {
                             id: priceValueText
-                            height: 16
+                            height: guiApp.scale(16)
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            anchors.topMargin: 12
-                            anchors.leftMargin: 79
-                            anchors.rightMargin: 16
+                            anchors.topMargin: guiApp.scale(12)
+                            anchors.leftMargin: guiApp.scale(79)
+                            anchors.rightMargin: guiApp.scale(16)
                             fullText: model.price + " " + model.price_token
                             textFont: mainFont.dapFont.regular13
                             textColor: currTheme.white
@@ -193,8 +193,8 @@ DapRectangleLitAndShaded
                             id: hashKeyText
                             anchors.bottom: parent.bottom
                             anchors.left: parent.left
-                            anchors.bottomMargin: 12
-                            anchors.leftMargin: 16
+                            anchors.bottomMargin: guiApp.scale(12)
+                            anchors.leftMargin: guiApp.scale(16)
                             text: qsTr("Hash")
                             font: mainFont.dapFont.regular13
                             color: currTheme.gray
@@ -203,12 +203,12 @@ DapRectangleLitAndShaded
                         DapBigText
                         {
                             id: hashValueText
-                            width: 80
-                            height: 16
+                            width: guiApp.scale(80)
+                            height: guiApp.scale(16)
                             anchors.bottom: parent.bottom
                             anchors.left: parent.left
-                            anchors.bottomMargin: 12
-                            anchors.leftMargin: 79
+                            anchors.bottomMargin: guiApp.scale(12)
+                            anchors.leftMargin: guiApp.scale(79)
                             fullText: model.hash
                             textFont: mainFont.dapFont.regular13
                             textColor: currTheme.white
@@ -216,13 +216,13 @@ DapRectangleLitAndShaded
 
                         DapCopyButton
                         {
-                            width: 16
-                            height: 16
+                            width: guiApp.scale(16)
+                            height: guiApp.scale(16)
                             onCopyClicked: hashValueText.copyFullText()
                             popupText: qsTr("Address copied")
                             anchors.left: hashValueText.right
                             anchors.verticalCenter: hashValueText.verticalCenter
-                            anchors.leftMargin: 6
+                            anchors.leftMargin: guiApp.scale(6)
                         }
                     }
                 }
@@ -233,7 +233,7 @@ DapRectangleLitAndShaded
     // Buttons
     Item
     {
-        height: 96
+        height: guiApp.scale(96)
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -242,12 +242,12 @@ DapRectangleLitAndShaded
         {
             id: buttonEditOrder
 
-            width: 132
-            implicitHeight: 36
+            width: guiApp.scale(132)
+            implicitHeight: guiApp.scale(36)
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 40
+            anchors.bottomMargin: guiApp.scale(40)
             anchors.left: parent.left
-            anchors.leftMargin: 36
+            anchors.leftMargin: guiApp.scale(36)
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14
@@ -264,12 +264,12 @@ DapRectangleLitAndShaded
         {
             id: buttonCreateOrder
 
-            width: 132
-            implicitHeight: 36
+            width: guiApp.scale(132)
+            implicitHeight: guiApp.scale(36)
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 40
+            anchors.bottomMargin: guiApp.scale(40)
             anchors.left: buttonEditOrder.right
-            anchors.leftMargin: 14
+            anchors.leftMargin: guiApp.scale(14)
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14

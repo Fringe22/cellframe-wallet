@@ -9,15 +9,15 @@ Page {
     property int indexUser
     property string webSite
     property real startY: parent.height
-    property real stopY: parent.height - popup.height - networksPanel.height - 24
+    property real stopY: parent.height - popup.height - networksPanel.height - guiApp.scale(24)
 
     id: popup
 
-    width: 328
-    height: checkButton.visible? 178 : 196
+    width: guiApp.scale(328)
+    height: checkButton.visible? guiApp.scale(178) : guiApp.scale(196)
 
     anchors.right: parent.right
-    anchors.rightMargin: 24
+    anchors.rightMargin: guiApp.scale(24)
 
     y: startY
 
@@ -91,12 +91,12 @@ Page {
 
         HeaderButtonForRightPanels{
             Layout.alignment: Qt.AlignRight | Qt.AlignTop
-            Layout.topMargin: 14.5
-            Layout.rightMargin: 14.5
-            height: 10 
-            width: 10 
-            heightImage: 20 
-            widthImage: 20 
+            Layout.topMargin: guiApp.scale(14.5)
+            Layout.rightMargin: guiApp.scale(14.5)
+            height: guiApp.scale(10)
+            width: guiApp.scale(10)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
 
@@ -116,9 +116,9 @@ Page {
 
         Text{
             id: infoText
-            Layout.topMargin: 16
-            Layout.leftMargin: 31
-            Layout.rightMargin: 31
+            Layout.topMargin: guiApp.scale(16)
+            Layout.leftMargin: guiApp.scale(31)
+            Layout.rightMargin: guiApp.scale(31)
             Layout.fillHeight: true
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
@@ -131,9 +131,9 @@ Page {
             id: checkButton
             visible: false
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 24
-            implicitWidth: 132
-            implicitHeight: 36
+            Layout.bottomMargin: guiApp.scale(24)
+            implicitWidth: guiApp.scale(132)
+            implicitHeight: guiApp.scale(36)
             textButton: qsTr("Check")
             fontButton: mainFont.dapFont.regular14
             horizontalAligmentText: Text.AlignHCenter
@@ -147,17 +147,16 @@ Page {
         RowLayout{
             id: buttonsLayout
             Layout.fillWidth: true
-            Layout.bottomMargin: 24
+            Layout.bottomMargin: guiApp.scale(24)
 
-
-            spacing: 16
+            spacing: guiApp.scale(16)
 
             DapButton{
                 id: leftBut
                 Layout.alignment: Qt.AlignHCenter
-                Layout.leftMargin: 24
-                implicitWidth: 132
-                implicitHeight: 36
+                Layout.leftMargin: guiApp.scale(24)
+                implicitWidth: guiApp.scale(132)
+                implicitHeight: guiApp.scale(36)
 
                 textButton: qsTr("Allow")
                 fontButton: mainFont.dapFont.regular14
@@ -171,9 +170,9 @@ Page {
 
             DapButton{
                 id: righttBut
-                Layout.rightMargin: 24
-                implicitWidth: 132
-                implicitHeight: 36
+                Layout.rightMargin: guiApp.scale(24)
+                implicitWidth: guiApp.scale(132)
+                implicitHeight: guiApp.scale(36)
 
                 textButton: qsTr("Deny")
                 fontButton: mainFont.dapFont.regular14

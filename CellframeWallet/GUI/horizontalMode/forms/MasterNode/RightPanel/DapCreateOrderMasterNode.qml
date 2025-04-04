@@ -24,18 +24,18 @@ DapRectangleLitAndShaded
         Item
         {
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
 
             HeaderButtonForRightPanels
             {
                 id: itemButtonClose
-                height: 20
-                width: 20
-                heightImage: 20
-                widthImage: 20
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
                 onClicked:
@@ -51,7 +51,7 @@ DapRectangleLitAndShaded
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -62,7 +62,7 @@ DapRectangleLitAndShaded
         {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: 30
+            height: guiApp.scale(30)
 
             Text
             {
@@ -72,13 +72,13 @@ DapRectangleLitAndShaded
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
             }
         }
 
         Item
         {
-            height: 122
+            height: guiApp.scale(122)
             Layout.fillWidth: true
 
             DapFeeComponent
@@ -93,7 +93,7 @@ DapRectangleLitAndShaded
         {
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: 30
+            height: guiApp.scale(30)
 
             Text
             {
@@ -103,13 +103,13 @@ DapRectangleLitAndShaded
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
             }
 
             DapToolTipInfo
             {
                 anchors.right: parent.right
-                anchors.rightMargin: 16
+                anchors.rightMargin: guiApp.scale(16)
                 anchors.verticalCenter: parent.verticalCenter
                 contentText: qsTr("You must select the certificate that you created when you launched the master node.")
             }
@@ -119,14 +119,14 @@ DapRectangleLitAndShaded
         {
             id: comboboxCert
             Layout.fillWidth: true
-            Layout.topMargin: 20
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            rightMarginIndicator: 20
-            leftMarginDisplayText: 20
-            leftMarginPopupContain: 20
-            rightMarginPopupContain: 20
-            height: 40
+            Layout.topMargin: guiApp.scale(20)
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
+            rightMarginIndicator: guiApp.scale(20)
+            leftMarginDisplayText: guiApp.scale(20)
+            leftMarginPopupContain: guiApp.scale(20)
+            rightMarginPopupContain: guiApp.scale(20)
+            height: guiApp.scale(40)
             font: mainFont.dapFont.regular16
             backgroundColorShow: currTheme.secondaryBackground
             defaultText: qsTr("Certificates")
@@ -142,11 +142,11 @@ DapRectangleLitAndShaded
         DapButton
         {
             textButton: qsTr("Create order")
-            Layout.preferredHeight: 36
+            Layout.preferredHeight: guiApp.scale(36)
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 40
-            implicitHeight: 36
-            implicitWidth: 132
+            Layout.bottomMargin: guiApp.scale(40)
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(132)
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14
@@ -202,7 +202,7 @@ DapRectangleLitAndShaded
             dapMainWindow.infoItem.showInfo(
                                         0,0,
                                         dapMainWindow.width*0.5,
-                                        8,
+                                        guiApp.scale(8),
                                         msg,
                                         iconPath)
         }

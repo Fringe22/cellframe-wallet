@@ -13,7 +13,7 @@ Page
     ColumnLayout
     {
         anchors.fill: parent
-        spacing: 19
+        spacing: guiApp.scale(19)
 
         DapRectangleLitAndShaded
         {
@@ -22,7 +22,7 @@ Page
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
 
-            Layout.minimumHeight:  105
+            Layout.minimumHeight:  guiApp.scale(105)
             Layout.maximumHeight: (parent.height - parent.spacing) / 2
             Layout.preferredHeight: contentData.implicitHeight
 
@@ -41,12 +41,12 @@ Page
                 Item
                 {
                     Layout.fillWidth: true
-                    height: 42
+                    height: guiApp.scale(42)
 
                     Text
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
                         anchors.verticalCenter: parent.verticalCenter
                         font: mainFont.dapFont.bold14
                         color: currTheme.white
@@ -57,13 +57,13 @@ Page
                 Rectangle
                 {
                     Layout.fillWidth: true
-                    height: 30
+                    height: guiApp.scale(30)
                     color: currTheme.mainBackground
 
                     Text
                     {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
+                        anchors.leftMargin: guiApp.scale(16)
                         anchors.verticalCenter: parent.verticalCenter
                         font: mainFont.dapFont.medium12
                         color: currTheme.white
@@ -110,24 +110,24 @@ Page
                         spacing: 0
 
                         Item {
-                            Layout.preferredHeight: 50
+                            Layout.preferredHeight: guiApp.scale(50)
                             Layout.fillWidth: true
 
                             RowLayout
                             {
                                 anchors.fill: parent
                                 anchors.verticalCenter: parent.verticalCenter
-                                anchors.leftMargin: 16
-                                anchors.rightMargin: 16
+                                anchors.leftMargin: guiApp.scale(16)
+                                anchors.rightMargin: guiApp.scale(16)
                                 spacing: 0
 
                                 DapBigText
                                 {
                                     id: nameText
                                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                                    Layout.maximumWidth: 250
+                                    Layout.maximumWidth: guiApp.scale(250)
                                     width: nameText.textElement.implicitWidth
-                                    height: 40
+                                    height: guiApp.scale(40)
                                     textFont: mainFont.dapFont.regular14
                                     fullText: name
                                 }
@@ -136,9 +136,9 @@ Page
                                 {
                                     id: switchApp
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    Layout.preferredHeight: 26
-                                    Layout.preferredWidth: 46
-                                    indicatorSize: 30
+                                    Layout.preferredHeight: guiApp.scale(26)
+                                    Layout.preferredWidth: guiApp.scale(46)
+                                    indicatorSize: guiApp.scale(30)
 
                                     backgroundColor: currTheme.mainBackground
                                     borderColor: currTheme.reflectionLight
@@ -195,7 +195,7 @@ Page
         {
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
-            Layout.minimumHeight:  105
+            Layout.minimumHeight:  guiApp.scale(105)
             Layout.maximumHeight: !app.getNodeMode() ? (parent.height - parent.spacing) / 2
                                                      : parent.height
 

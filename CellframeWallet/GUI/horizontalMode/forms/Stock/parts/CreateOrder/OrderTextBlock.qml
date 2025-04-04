@@ -84,7 +84,7 @@ Rectangle
         {
             id: textToken
             Layout.fillHeight: true
-            Layout.rightMargin: 10
+            Layout.rightMargin: guiApp.scale(10)
             verticalAlignment: Qt.AlignVCenter
             color: parent.enabled? currTheme.white: currTheme.gray
             font: mainFont.dapFont.regular16

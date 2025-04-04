@@ -31,11 +31,11 @@ Page
             {
                 id: tokensShowHeader
                 Layout.fillWidth: true
-                height: 42
+                height: guiApp.scale(42)
                 Text
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
                     anchors.verticalCenter: parent.verticalCenter
                     font: mainFont.dapFont.bold14
                     color: currTheme.white
@@ -61,13 +61,13 @@ Page
 
                     id: layout
                     width: listViewDiagnostic.width
-                    height: isShow ? 482 : 40
-                    spacing: 20
+                    height: isShow ? guiApp.scale(482) : guiApp.scale(40)
+                    spacing: guiApp.scale(20)
 
                     Rectangle{
                         id: header
                         Layout.fillWidth: true
-                        height: 40
+                        height: guiApp.scale(40)
                         color: currTheme.mainBackground
 
                         RowLayout{
@@ -75,7 +75,7 @@ Page
 
                             Text{
                                 Layout.alignment: Qt.AlignLeft
-                                Layout.leftMargin: 16
+                                Layout.leftMargin: guiApp.scale(16)
                                 font: mainFont.dapFont.medium13
                                 color: currTheme.white
                                 verticalAlignment: Text.AlignVCenter
@@ -89,8 +89,8 @@ Page
 
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                Layout.leftMargin: 16
-                                width: 190
+                                Layout.leftMargin: guiApp.scale(16)
+                                width: guiApp.scale(190)
 
                                 Text{
                                     anchors.fill: parent
@@ -106,9 +106,10 @@ Page
 
                             Image{
                                 Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: 16
+                                Layout.rightMargin: guiApp.scale(16)
                                 rotation: layout.isShow? 180 : 0
                                 source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                                sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
                                 mipmap: true
                                 Behavior on rotation {NumberAnimation{duration: 200}}
                             }
@@ -124,30 +125,30 @@ Page
 
                     Item{
                         visible: layout.isShow
-                        Layout.preferredHeight: 236
+                        Layout.preferredHeight: guiApp.scale(236)
                         Layout.fillWidth: true
 
                         ColumnLayout{
                             anchors.fill: parent
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 16
-                            spacing: 16
+                            anchors.leftMargin: guiApp.scale(16)
+                            anchors.rightMargin: guiApp.scale(16)
+                            spacing: guiApp.scale(16)
 
                             TextInfoElement{
                                 title: qsTr("MAC address: ")
                                 content: system_mac
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
 
                             TextInfoElement{
                                 title: qsTr("System uptime: ")
                                 content: system_uptime
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                             TextInfoElement{
                                 title: qsTr("Wallet uptime: ")
                                 content: system_uptime_wallet
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
 
                             }
                             TextInfoElement{
@@ -155,7 +156,7 @@ Page
                                 content: system_CPU_load + " %"
                                 progress.visible: true
                                 progress.value: system_CPU_load
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
 
                             TextInfoElement{
@@ -163,18 +164,18 @@ Page
                                 content: system_memory_load + " %"
                                 progress.visible: true
                                 progress.value: system_memory_load
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
 
                             TextInfoElement{
                                 title: qsTr("Memory: ")
                                 content: system_memory_total
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                             TextInfoElement{
                                 title: qsTr("Memory free: ")
                                 content: system_memory_free
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                         }
                     }
@@ -189,29 +190,29 @@ Page
 
                     RowLayout{
                         visible: layout.isShow
-                        Layout.preferredHeight: 128
+                        Layout.preferredHeight: guiApp.scale(128)
                         Layout.fillWidth: true
-                        Layout.leftMargin: 16
-                        Layout.rightMargin: 130
+                        Layout.leftMargin: guiApp.scale(16)
+                        Layout.rightMargin: guiApp.scale(130)
                         spacing: 0
 
                         ColumnLayout{
                             Layout.fillHeight: true
                             Layout.fillWidth: true
-                            spacing: 16
+                            spacing: guiApp.scale(16)
 
                             TextInfoElement{
                                 title: qsTr("Node version: ")
                                 content: proc_version
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                             TextInfoElement{
                                 title: qsTr("Node uptime: ")
                                 content: proc_uptime
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                             TextInfoElement{
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                                 title: qsTr("Node status: ")
                                 content: proc_status
                                 contentColor: proc_status === "Online" ? currTheme.lightGreen
@@ -223,7 +224,7 @@ Page
                                 content: proc_memory_use + " %"
                                 progress.visible: true
                                 progress.value: proc_memory_use
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
 
                         }
@@ -233,34 +234,34 @@ Page
                         ColumnLayout{
                             Layout.fillHeight: true
                             Layout.fillWidth: true
-                            spacing: 16
+                            spacing: guiApp.scale(16)
 
                             TextInfoElement{
                                 Layout.fillWidth: true
                                 title: qsTr("Log size: ")
                                 content: proc_log_size
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                             TextInfoElement{
                                 title: qsTr("DB size: ")
                                 content: proc_DB_size
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
                             TextInfoElement{
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                                 title: qsTr("Chain size: ")
                                 content: proc_chain_size
                             }
                             TextInfoElement{
                                 title: qsTr("Node RSS: ")
                                 content: proc_memory_use_value
-                                widthTitle: 156
+                                widthTitle: guiApp.scale(156)
                             }
 
                         }
                     }
 
-                    Item{height: 20}
+                    Item{height: guiApp.scale(20)}
                 }
             }
         }

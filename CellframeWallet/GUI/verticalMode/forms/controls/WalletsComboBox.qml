@@ -193,7 +193,7 @@ Item
             color: currTheme.secondaryBackground
             radius: 4
 
-            border.width: 1
+            border.width: guiApp.scale(1)
             border.color: currTheme.secondaryBackground
 
             ListView

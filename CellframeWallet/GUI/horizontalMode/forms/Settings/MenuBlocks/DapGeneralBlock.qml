@@ -38,12 +38,12 @@ ColumnLayout
     Item
     {
         Layout.fillWidth: true
-        height: 42
+        height: guiApp.scale(42)
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.bold14
             color: currTheme.white
@@ -55,7 +55,7 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
 
         visible: false
@@ -63,7 +63,7 @@ ColumnLayout
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -73,7 +73,7 @@ ColumnLayout
     }
 
     Item {
-        height: 60
+        height: guiApp.scale(60)
         Layout.fillWidth: true
 
         visible: false
@@ -86,10 +86,10 @@ ColumnLayout
 
             anchors.centerIn: parent
             anchors.fill: parent
-            anchors.margins: 10
+            anchors.margins: guiApp.scale(10)
             anchors.bottomMargin: 0
-            anchors.topMargin: 5
-            anchors.leftMargin: 10
+            anchors.topMargin: guiApp.scale(5)
+            anchors.leftMargin: guiApp.scale(10)
             backgroundColorShow: currTheme.secondaryBackground
 
             font: mainFont.dapFont.regular16
@@ -102,9 +102,9 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        Layout.topMargin: 8
+        Layout.topMargin: guiApp.scale(8)
 //        Layout.bottomMargin: 1
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
 
         visible: false
@@ -112,7 +112,7 @@ ColumnLayout
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -139,7 +139,7 @@ ColumnLayout
         delegate:
         Item {
             width: themeView.width
-            height: 50
+            height: guiApp.scale(50)
             onHeightChanged: themeView.contentHeight = height
 
             RowLayout
@@ -149,7 +149,7 @@ ColumnLayout
                 Text
                 {
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                    Layout.leftMargin: 24
+                    Layout.leftMargin: guiApp.scale(24)
 
                     font: mainFont.dapFont.regular16
                     color: currTheme.white
@@ -162,13 +162,13 @@ ColumnLayout
                     id: radioBut
 
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    Layout.preferredHeight: 46
-                    Layout.preferredWidth: 46
-                    Layout.rightMargin: 11
+                    Layout.preferredHeight: guiApp.scale(46)
+                    Layout.preferredWidth: guiApp.scale(46)
+                    Layout.rightMargin: guiApp.scale(11)
 
                     ButtonGroup.group: buttonGroup
 
-                    indicatorInnerSize: 46
+                    indicatorInnerSize: guiApp.scale(46)
                     implicitHeight: indicatorInnerSize
                     nameRadioButton: ""
 
@@ -194,13 +194,13 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -215,11 +215,11 @@ ColumnLayout
 
         id: customModeSwitch
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.bottomMargin: 16
-        Layout.topMargin: 12
-        height: 32
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
+        Layout.bottomMargin: guiApp.scale(16)
+        Layout.topMargin: guiApp.scale(12)
+        height: guiApp.scale(32)
 
         border.color: currTheme.input
         color: currTheme.mainBackground
@@ -228,14 +228,14 @@ ColumnLayout
         Rectangle
         {
             id: firstItem
-            x: 4
+            x: guiApp.scale(4)
             anchors.verticalCenter: parent.verticalCenter
             z: 1
             color: parent.selectedItem ? "transparent"
                                        : currTheme.mainButtonColorNormal1
             radius: height * 0.5
             width: parent.width / 2
-            height: parent.height - 8
+            height: parent.height - guiApp.scale(8)
 
             Text
             {
@@ -261,14 +261,14 @@ ColumnLayout
         Rectangle
         {
             id: secondItem
-            x: 4 + firstItem.width
+            x: guiApp.scale(4) + firstItem.width
             anchors.verticalCenter: parent.verticalCenter
             z: 1
             color: !parent.selectedItem ? "transparent"
                                         : currTheme.mainButtonColorNormal0
             radius: height * 0.5
-            width: parent.width / 2 - 8
-            height: parent.height - 8
+            width: parent.width / 2 - guiApp.scale(8)
+            height: parent.height - guiApp.scale(8)
 
             Text
             {
@@ -312,7 +312,7 @@ ColumnLayout
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -324,20 +324,20 @@ ColumnLayout
     Item
     {
         visible: app.getNodeMode()
-        height: 70
+        height: guiApp.scale(70)
         Layout.fillWidth: true
 
         DapTextField
         {
             id: inputRpcAddress
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: guiApp.scale(16)
             placeholderText: "<ip_address:port> or <domain_name>"
             text: app.getRPCAddress()
             font: mainFont.dapFont.regular14
             horizontalAlignment: Text.AlignLeft
-            borderWidth: 1
-            borderRadius: 4
+            borderWidth: guiApp.scale(1)
+            borderRadius: guiApp.scale(4)
             selectByMouse: true
 
             onTextChanged: {
@@ -351,11 +351,11 @@ ColumnLayout
     RowLayout
     {
         Layout.fillWidth: true
-        Layout.margins: 16
+        Layout.margins: guiApp.scale(16)
         Layout.topMargin: 0
-        height: 40
+        height: guiApp.scale(40)
         visible: app.getNodeMode()
-        spacing: 16
+        spacing: guiApp.scale(16)
 
         DapButton
         {
@@ -365,8 +365,8 @@ ColumnLayout
 
             Layout.fillWidth: true
 
-            Layout.minimumHeight: 26
-            Layout.maximumHeight: 26
+            Layout.minimumHeight: guiApp.scale(26)
+            Layout.maximumHeight: guiApp.scale(26)
 
 //            Layout.leftMargin: 16
 //            Layout.rightMargin: 16
@@ -386,9 +386,9 @@ ColumnLayout
                 enabled = app.getRPCAddress() !== inputRpcAddress.text
 
                 dapMainWindow.infoItem.showInfo(
-                                            235, 0,
+                                            guiApp.scale(235), 0,
                                             dapMainWindow.width * 0.5,
-                                            8,
+                                            guiApp.scale(8),
                                             qsTr("Address setting successful"),
                                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
@@ -404,8 +404,8 @@ ColumnLayout
 
             Layout.fillWidth: true
 
-            Layout.minimumHeight: 26
-            Layout.maximumHeight: 26
+            Layout.minimumHeight: guiApp.scale(26)
+            Layout.maximumHeight: guiApp.scale(26)
 
             enabled: app.getRPCAddress() !== "rpc.cellframe.net"
 
@@ -420,9 +420,9 @@ ColumnLayout
                 resetAddress.enabled = app.getRPCAddress() !== "rpc.cellframe.net"
 
                 dapMainWindow.infoItem.showInfo(
-                                            230, 0,
+                                            guiApp.scale(230), 0,
                                             dapMainWindow.width * 0.5,
-                                            8,
+                                            guiApp.scale(8),
                                             qsTr("Address reset successful"),
                                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
@@ -435,13 +435,13 @@ ColumnLayout
     {
         visible: !app.getNodeMode()
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -453,14 +453,14 @@ ColumnLayout
     Item
     {
         visible: !app.getNodeMode()
-        height: 60
+        height: guiApp.scale(60)
         Layout.fillWidth: true
         RowLayout
         {
             anchors.fill: parent
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
+            anchors.rightMargin: guiApp.scale(16)
 
             Text
             {
@@ -477,10 +477,10 @@ ColumnLayout
             {
                 id: switchTab
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                Layout.preferredHeight: 26
-                Layout.preferredWidth: 46
+                Layout.preferredHeight: guiApp.scale(26)
+                Layout.preferredWidth: guiApp.scale(46)
 
-                indicatorSize: 30
+                indicatorSize: guiApp.scale(30)
 
                 backgroundColor: currTheme.mainBackground
                 borderColor: currTheme.reflectionLight
@@ -504,13 +504,13 @@ ColumnLayout
                         {
                             switchTab.checked = cellframeNodeWrapper.nodeServiceLoaded
 
-                            if (switchTab.state == "on" && !switchTab.checked)
+                            if (switchTab.state === "on" && !switchTab.checked)
                             {
-                                switchTab.state = "off";
+                                switchTab.state = "off"
                             }
-                            else if(switchTab.state == "off" && switchTab.checked)
+                            else if(switchTab.state === "off" && switchTab.checked)
                             {
-                                switchTab.state = "on";
+                                switchTab.state = "on"
                             }
                         }
                     }
@@ -527,13 +527,13 @@ ColumnLayout
 
         Layout.fillWidth: true
 
-        Layout.minimumHeight: 26
-        Layout.maximumHeight: 26
+        Layout.minimumHeight: guiApp.scale(26)
+        Layout.maximumHeight: guiApp.scale(26)
 
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: 10
-        Layout.bottomMargin: 20
+        Layout.leftMargin: guiApp.scale(16)
+        Layout.rightMargin: guiApp.scale(16)
+        Layout.topMargin: guiApp.scale(10)
+        Layout.bottomMargin: guiApp.scale(20)
 
         visible: !app.getNodeMode() ? switchTab.checked && (CURRENT_OS !== "macos") : false
 
@@ -558,14 +558,14 @@ ColumnLayout
     Rectangle
     {
         Layout.fillWidth: true
-        height: 30
+        height: guiApp.scale(30)
         color: currTheme.mainBackground
         visible: false
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: guiApp.scale(16)
             anchors.verticalCenter: parent.verticalCenter
             font: mainFont.dapFont.medium12
             color: currTheme.white
@@ -581,9 +581,9 @@ ColumnLayout
         function onResultNodeRequest(messaage)
         {
             dapMainWindow.infoItem.showInfo(
-                        200,0,
+                        guiApp.scale(200),0,
                         dapMainWindow.width*0.5,
-                        8,
+                        guiApp.scale(8),
                         messaage,
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
         }
@@ -591,13 +591,11 @@ ColumnLayout
         function errorNodeRequest(messaage)
         {
             dapMainWindow.infoItem.showInfo(
-                        200,0,
+                        guiApp.scale(200),0,
                         dapMainWindow.width*0.5,
-                        8,
+                        guiApp.scale(8),
                         messaage,
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
         }
     }
-
-
 }

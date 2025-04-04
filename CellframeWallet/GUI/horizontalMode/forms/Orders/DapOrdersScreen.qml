@@ -42,7 +42,7 @@ Page {
     ColumnLayout
     {
         anchors.fill: parent
-        spacing: 16
+        spacing: guiApp.scale(16)
         visible: !ordersModule.statusInit
         //visible: logicWallet.spiner === true
 
@@ -51,9 +51,9 @@ Page {
         DapLoadIndicator {
             Layout.alignment: Qt.AlignHCenter
 
-            indicatorSize: 64
+            indicatorSize: guiApp.scale(64)
             countElements: 8
-            elementSize: 10
+            elementSize: guiApp.scale(10)
 
             running: !ordersModule.statusInit
         }
@@ -74,13 +74,13 @@ Page {
     {
         id: layout
         anchors.fill: parent
-        spacing: 24
+        spacing: guiApp.scale(24)
         visible: ordersModule.statusInit
 
         DapRectangleLitAndShaded
         {
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
 
             color: currTheme.secondaryBackground
             radius: currTheme.frameRadius
@@ -108,8 +108,8 @@ Page {
                 delegate:
                 Item{
                     property int textWidth: tabName.implicitWidth
-                    property int spacing: 24
-                    height: 42
+                    property int spacing: guiApp.scale(24)
+                    height: guiApp.scale(42)
                     width: textWidth + spacing*2
 
                     MouseArea
@@ -136,9 +136,9 @@ Page {
                 Rectangle
                 {
                     anchors.top: parent.bottom
-                    anchors.topMargin: -3
+                    anchors.topMargin: guiApp.scale(-3)
                     width: tabsView.currentItem.width
-                    height: 2
+                    height: guiApp.scale(2)
 
                     radius: 8
                     x: tabsView.currentItem.x
@@ -155,7 +155,7 @@ Page {
             Layout.fillHeight: true
             Layout.fillWidth: true
 
-            Layout.rightMargin: -24
+            Layout.rightMargin: guiApp.scale(-24)
 
             model: modelOrders
         }

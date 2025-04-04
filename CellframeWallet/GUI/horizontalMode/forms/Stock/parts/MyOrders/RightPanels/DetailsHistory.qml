@@ -23,18 +23,18 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42
+            height: guiApp.scale(42)
 
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: guiApp.scale(16)
 
                 id: itemButtonClose
-                height: 20
-                width: 20
-                heightImage: 20
-                widthImage: 20
+                height: guiApp.scale(20)
+                width: guiApp.scale(20)
+                heightImage: guiApp.scale(20)
+                widthImage: guiApp.scale(20)
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -48,7 +48,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: guiApp.scale(10)
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -56,11 +56,11 @@ DapRectangleLitAndShaded {
         }
 
         ScrollView {
-            Layout.topMargin: 8
+            Layout.topMargin: guiApp.scale(8)
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
+            Layout.leftMargin: guiApp.scale(16)
+            Layout.rightMargin: guiApp.scale(16)
             clip: true
 
 //            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
@@ -69,7 +69,7 @@ DapRectangleLitAndShaded {
             contentData:
             ColumnLayout
             {
-                spacing: 16
+                spacing: guiApp.scale(16)
 
                 DetailsText {
                     title.text: qsTr("Date")
@@ -132,7 +132,7 @@ DapRectangleLitAndShaded {
                 //     title.color: currTheme.gray
                 // }
                 Item{
-                    height: 10
+                    height: guiApp.scale(10)
                 }
             }
         }

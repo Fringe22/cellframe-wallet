@@ -12,8 +12,8 @@ Popup {
     property alias dapButtonOk: buttonOk
     property alias dapButtonCancel: buttonCancel
 
-    width: 300 
-    height: 200 
+    width: guiApp.scale(300)
+    height: guiApp.scale(200)
 
     parent: Overlay.overlay
     x: (parent.width - width) * 0.5
@@ -48,17 +48,17 @@ Popup {
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.margins: 10
-        anchors.leftMargin: 32
-        anchors.rightMargin: 32
+        anchors.margins: guiApp.scale(10)
+        anchors.leftMargin: guiApp.scale(32)
+        anchors.rightMargin: guiApp.scale(32)
 
         Text {
             id: dapContentTitle
             Layout.fillWidth: true
 //            Layout.margins: 10 
-            Layout.leftMargin: 5
-            Layout.rightMargin: 5
-            Layout.topMargin: 5
+            Layout.leftMargin: guiApp.scale(5)
+            Layout.rightMargin: guiApp.scale(5)
+            Layout.topMargin: guiApp.scale(5)
             font: mainFont.dapFont.medium16
             color: currTheme.white
             verticalAlignment: Text.AlignVCenter
@@ -79,9 +79,9 @@ Popup {
 
         RowLayout
         {
-            Layout.margins: 10 
-            Layout.bottomMargin: 20 
-            spacing: 10 
+            Layout.margins: guiApp.scale(10)
+            Layout.bottomMargin: guiApp.scale(20)
+            spacing: guiApp.scale(10)
 
             DapButton
             {
@@ -89,12 +89,12 @@ Popup {
 
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36 
-                Layout.maximumHeight: 36 
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Ok")
 
-                implicitHeight: 36 
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -112,12 +112,12 @@ Popup {
                 visible: false
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36 
-                Layout.maximumHeight: 36 
+                Layout.minimumHeight: guiApp.scale(36)
+                Layout.maximumHeight: guiApp.scale(36)
 
                 textButton: qsTr("Cancel")
 
-                implicitHeight: 36 
+                implicitHeight: guiApp.scale(36)
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

@@ -15,12 +15,12 @@ RowLayout
     signal updateClicked()
 
     Layout.fillWidth: true
-    Layout.leftMargin: 16
-    Layout.rightMargin: 16
-    Layout.topMargin: 20
-    Layout.bottomMargin: 30
+    Layout.leftMargin: guiApp.scale(16)
+    Layout.rightMargin: guiApp.scale(16)
+    Layout.topMargin: guiApp.scale(20)
+    Layout.bottomMargin: guiApp.scale(30)
     Layout.alignment: Qt.AlignCenter
-    spacing: 20
+    spacing: guiApp.scale(20)
 //    Layout.minimumHeight: resetButton.height + 10 + updateButton.height + 10
 //    Layout.minimumHeight: 100
 
@@ -28,7 +28,7 @@ RowLayout
     {
         id: resetButton
 //        enabled: false
-        implicitHeight: 36
+        implicitHeight: guiApp.scale(36)
         Layout.fillWidth: true
         textButton: qsTr("Reset to default")
         horizontalAligmentText: Text.AlignHCenter
@@ -45,7 +45,7 @@ RowLayout
     {
         id: updateButton
 //        enabled: false
-        implicitHeight: 36
+        implicitHeight: guiApp.scale(36)
         Layout.fillWidth: true
         textButton: qsTr("Update config")
         horizontalAligmentText: Text.AlignHCenter

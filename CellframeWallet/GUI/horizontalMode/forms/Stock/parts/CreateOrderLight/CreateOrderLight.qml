@@ -45,7 +45,7 @@ Page
         id: whileLoadingNodePanel
         anchors.fill: parent
         anchors.topMargin: tabsView.height
-        anchors.bottomMargin: createButton.implicitHeight + 40
+        anchors.bottomMargin: createButton.implicitHeight + guiApp.scale(40)
         z: parent.z + 10
 
         DapLoadingPanel
@@ -59,7 +59,7 @@ Page
     {
         id: layout
         anchors.fill: parent
-        spacing: 12
+        spacing: guiApp.scale(12)
 
         ListView
         {
@@ -69,7 +69,7 @@ Page
             orientation: ListView.Horizontal
             model: ordersRateType
             interactive: false
-            height: 42
+            height: guiApp.scale(42)
             currentIndex: 0
             onCurrentIndexChanged:
             {
@@ -84,8 +84,8 @@ Page
             delegate:
                 Item{
                 property int textWidth: tabName.implicitWidth
-                property int spacing: 16
-                height: 42
+                property int spacing: guiApp.scale(16)
+                height: guiApp.scale(42)
                 width: textWidth + spacing * 2
 
                 MouseArea
@@ -112,9 +112,9 @@ Page
             Rectangle
             {
                 anchors.top: parent.bottom
-                anchors.topMargin: -3
+                anchors.topMargin: guiApp.scale(-3)
                 width: tabsView.currentItem.width
-                height: 2
+                height: guiApp.scale(2)
 
                 radius: 8
                 x: tabsView.currentItem.x
@@ -131,37 +131,37 @@ Page
 
         Item
         {
-            property int spaceMargin: 12
+            property int spaceMargin: guiApp.scale(12)
 
             id: rectanglesItem
             Layout.fillWidth: parent
-            Layout.rightMargin: 15
-            Layout.leftMargin: 15
-            Layout.topMargin: 8
+            Layout.rightMargin: guiApp.scale(15)
+            Layout.leftMargin: guiApp.scale(15)
+            Layout.topMargin: guiApp.scale(8)
             height: payRect.height + receiveRect.height + priceRect.height + expiresRect.height + 3 * rectanglesItem.spaceMargin
 
             // "You pay" field
             Rectangle
             {
                 id: payRect
-                height: 76
+                height: guiApp.scale(76)
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
                 color: currTheme.mainBackground
                 radius: 4
                 border.color: currTheme.input
-                border.width: 1
+                border.width: guiApp.scale(1)
 
                 Item
                 {
                     anchors.fill: parent
-                    anchors.margins: 12
+                    anchors.margins: guiApp.scale(12)
 
                     Text
                     {
                         id: youPayText
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.left: parent.left
                         anchors.top: parent.top
                         text: qsTr("You pay")
@@ -172,12 +172,12 @@ Page
                     DapBalanceComponent
                     {
                         id: textBalance
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.left: youPayText.right
                         anchors.top: parent.top
                         anchors.right: maxBtn.left
-                        anchors.leftMargin: 4
-                        anchors.rightMargin: 4
+                        anchors.leftMargin: guiApp.scale(4)
+                        anchors.rightMargin: guiApp.scale(4)
                         label: qsTr("Balance:")
                         textColor: currTheme.white
                         textFont: mainFont.dapFont.regular11
@@ -190,8 +190,8 @@ Page
                         anchors.right: parent.right
                         anchors.top: parent.top
                         color: maxBtnMouseArea.containsMouse ? currTheme.lightGreen2 : currTheme.darkGreen
-                        height: 16
-                        width: 32
+                        height: guiApp.scale(16)
+                        width: guiApp.scale(32)
                         radius: 4
 
                         Text {
@@ -225,7 +225,7 @@ Page
                         anchors.bottom: parent.bottom
                         anchors.left:  parent.left
                         width: textTokenName.width + imageArrow.width
-                        height: 24
+                        height: guiApp.scale(24)
 
                         Text
                         {
@@ -244,8 +244,8 @@ Page
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            width: 24
-                            height: 24
+                            width: guiApp.scale(24)
+                            height: guiApp.scale(24)
                             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
                         }
 
@@ -267,13 +267,13 @@ Page
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.left: tokenPay.right
-                        anchors.leftMargin: 4
-                        anchors.rightMargin: -8
-                        anchors.bottomMargin: -7
+                        anchors.leftMargin: guiApp.scale(4)
+                        anchors.rightMargin: guiApp.scale(-8)
+                        anchors.bottomMargin: guiApp.scale(-7)
                         placeholderText: ""
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
-                        height: 32
+                        height: guiApp.scale(32)
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignBottom
                         selectByMouse: true
@@ -308,10 +308,10 @@ Page
             // arrow between
             Item
             {
-                width: 32
-                height: 32
+                width: guiApp.scale(32)
+                height: guiApp.scale(32)
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: payRect.y + payRect.height + 6 - height/2
+                y: payRect.y + payRect.height + guiApp.scale(6) - height/2
                 z: payRect.z + 1
 
                 Image
@@ -326,8 +326,8 @@ Page
                 MouseArea
                 {
                     id: arrowMouseArea
-                    width: 24
-                    height: 24
+                    width: guiApp.scale(24)
+                    height: guiApp.scale(24)
                     anchors.centerIn: parent
                     hoverEnabled: true
 
@@ -361,7 +361,7 @@ Page
             Rectangle
             {
                 id: receiveRect
-                height: 76
+                height: guiApp.scale(76)
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: payRect.bottom
@@ -369,17 +369,17 @@ Page
                 color: currTheme.mainBackground
                 radius: 4
                 border.color: currTheme.input
-                border.width: 1
+                border.width: guiApp.scale(1)
 
                 Item
                 {
                     anchors.fill: parent
-                    anchors.margins: 12
+                    anchors.margins: guiApp.scale(12)
 
                     Text
                     {
                         id: youReceiveText
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.left: parent.left
                         anchors.top: parent.top
                         text: qsTr("You receive")
@@ -390,11 +390,11 @@ Page
                     DapBalanceComponent
                     {
                         id: textBalance2
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.left: youReceiveText.right
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.leftMargin: 4
+                        anchors.leftMargin: guiApp.scale(4)
                         label: qsTr("Balance:")
                         textColor: currTheme.white
                         textFont: mainFont.dapFont.regular11
@@ -407,7 +407,7 @@ Page
                         anchors.bottom: parent.bottom
                         anchors.left:  parent.left
                         width: textToken2Name.width + imageArrow2.width
-                        height: 24
+                        height: guiApp.scale(24)
 
                         Text
                         {
@@ -426,8 +426,8 @@ Page
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            width: 24
-                            height: 24
+                            width: guiApp.scale(24)
+                            height: guiApp.scale(24)
                             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
                         }
 
@@ -449,13 +449,13 @@ Page
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.left: tokenReceive.right
-                        anchors.leftMargin: 4
-                        anchors.rightMargin: -8
-                        anchors.bottomMargin: -7
+                        anchors.leftMargin: guiApp.scale(4)
+                        anchors.rightMargin: guiApp.scale(-8)
+                        anchors.bottomMargin: guiApp.scale(-7)
                         placeholderText: ""
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
-                        height: 32
+                        height: guiApp.scale(32)
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignBottom
                         selectByMouse: true
@@ -489,7 +489,7 @@ Page
             {
                 id: priceRect
                 visible: !dexModule.isMarketType
-                height: dexModule.isMarketType ? 0 : 76
+                height: dexModule.isMarketType ? 0 : guiApp.scale(76)
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: receiveRect.bottom
@@ -497,17 +497,17 @@ Page
                 color: currTheme.mainBackground
                 radius: 4
                 border.color: currTheme.input
-                border.width: 1
+                border.width: guiApp.scale(1)
 
                 Item
                 {
                     anchors.fill: parent
-                    anchors.margins: 12
+                    anchors.margins: guiApp.scale(12)
 
                     Text
                     {
                         id: rateRectHeader
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.left: parent.left
                         anchors.top: parent.top
                         font: mainFont.dapFont.regular11
@@ -515,7 +515,7 @@ Page
                     }
                     Text
                     {
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.right: parent.right
                         anchors.top: parent.top
                         text: qsTr("Set to market")
@@ -541,14 +541,14 @@ Page
                         backgroundColor: currTheme.mainBackground
                         anchors.bottom: parent.bottom
                         anchors.left:  parent.left
-                        anchors.rightMargin: 4
+                        anchors.rightMargin: guiApp.scale(4)
                         anchors.right: switchButton.left
-                        anchors.leftMargin: -8
-                        anchors.bottomMargin: -7
+                        anchors.leftMargin: guiApp.scale(-8)
+                        anchors.bottomMargin: guiApp.scale(-7)
                         placeholderText: ""
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.medium20
-                        height: 32
+                        height: guiApp.scale(32)
                         horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignBottom
                         selectByMouse: true
@@ -598,8 +598,8 @@ Page
                     Rectangle
                     {
                         id: switchButton
-                        width: tokenSwitch.contentWidth + imageArrows.width + 6
-                        height: 16
+                        width: tokenSwitch.contentWidth + imageArrows.width + guiApp.scale(6)
+                        height: guiApp.scale(16)
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         color:  priceMouseArea.containsMouse ? currTheme.tokenChangeButtonHover : currTheme.tokenChangeButton
@@ -610,7 +610,7 @@ Page
                             height: parent.height
                             text: isInvert ? dexModule.token2 : dexModule.token1
                             anchors.left: parent.left
-                            anchors.leftMargin: 3
+                            anchors.leftMargin: guiApp.scale(3)
                             font: mainFont.dapFont.medium12
                             color: currTheme.inputActive
                             verticalAlignment: Text.AlignVCenter
@@ -618,10 +618,10 @@ Page
                         Image
                         {
                             id: imageArrows
-                            width: 16
-                            height: 16
+                            width: guiApp.scale(16)
+                            height: guiApp.scale(16)
                             anchors.right: parent.right
-                            anchors.rightMargin: 3
+                            anchors.rightMargin: guiApp.scale(3)
                             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_left_right.svg"
                         }
                         MouseArea
@@ -665,17 +665,17 @@ Page
                 color: currTheme.mainBackground
                 radius: 4
                 border.color: currTheme.input
-                border.width: 1
+                border.width: guiApp.scale(1)
                 opacity: 0.4
 
                 Item
                 {
                     anchors.fill: parent
-                    anchors.margins: 12
+                    anchors.margins: guiApp.scale(12)
                     Text
                     {
                         id: expiresLabelText
-                        height: 16
+                        height: guiApp.scale(16)
                         anchors.left: parent.left
                         anchors.top: parent.top
                         text: qsTr("Expires in")
@@ -683,10 +683,10 @@ Page
                         color: currTheme.lightGray
                     }
                     Item {
-                        width: 16
-                        height: 16
+                        width: guiApp.scale(16)
+                        height: guiApp.scale(16)
                         anchors.left: expiresLabelText.right
-                        anchors.leftMargin: 2
+                        anchors.leftMargin: guiApp.scale(2)
                         anchors.top: parent.top
 
                         Image
@@ -713,7 +713,7 @@ Page
 
                     Item
                     {
-                        height: 24
+                        height: guiApp.scale(24)
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
@@ -722,7 +722,7 @@ Page
                             text: qsTr("7 Days")
                             anchors.left: parent.left
                             anchors.right: imageArrow3.left
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: guiApp.scale(4)
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             font: mainFont.dapFont.medium20
@@ -732,11 +732,11 @@ Page
                         Image
                         {
                             id: imageArrow3
-                            width: 24
+                            width: guiApp.scale(24)
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            height: 24
+                            height: guiApp.scale(24)
                             source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
                         }
                         MouseArea
@@ -762,7 +762,7 @@ Page
             Rectangle
             {
                 id: resultPriceRect
-                height: 40
+                height: guiApp.scale(40)
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: expiresRect.bottom
@@ -772,8 +772,8 @@ Page
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.leftMargin: guiApp.scale(16)
+                    anchors.rightMargin: guiApp.scale(16)
                     spacing: 0
 
                     Text
@@ -789,7 +789,7 @@ Page
                         id: miniRateText2
                         textElement.horizontalAlignment: Text.AlignLeft
                         Layout.fillWidth: true
-                        height: 20
+                        height: guiApp.scale(20)
                         horizontalAlign: Qt.AlignLeft
                         textFont: mainFont.dapFont.medium18
                     }
@@ -810,11 +810,11 @@ Page
             Item
             {
                 id: errorMsgRect
-                height: textError.contentHeight + 24
+                height: textError.contentHeight + guiApp.scale(24)
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: resultPriceRect.bottom
-                anchors.topMargin: 12
+                anchors.topMargin: guiApp.scale(12)
                 visible: false
                 Rectangle
                 {
@@ -822,7 +822,7 @@ Page
                     anchors.fill: parent
                     color: "transparent"
                     radius: 4
-                    border.width: 1
+                    border.width: guiApp.scale(1)
                     border.color: messageRectColor
                 }
 
@@ -841,12 +841,12 @@ Page
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: 12
+                    anchors.margins: guiApp.scale(12)
                     font: mainFont.dapFont.regular11
                     color: currTheme.orange
                     // text: qsTr("Limit price is 100% lower than the market. You will be selling your USDT exceedingly cheap.")
                     wrapMode: Text.WordWrap
-                    lineHeight: 16
+                    lineHeight: guiApp.scale(16)
                     lineHeightMode: Text.FixedHeight
                     elide: Text.ElideRight
                 }
@@ -868,9 +868,9 @@ Page
         {
             id: createButton
             Layout.alignment: Qt.AlignCenter
-            Layout.bottomMargin: 40
-            implicitHeight: 36
-            implicitWidth: 318
+            Layout.bottomMargin: guiApp.scale(40)
+            implicitHeight: guiApp.scale(36)
+            implicitWidth: guiApp.scale(318)
             textButton: qsTr("Create order")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0

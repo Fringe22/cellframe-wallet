@@ -9,7 +9,7 @@ DapTopPanel
     property bool doneDelay: false
 
     id: control
-    height: 60
+    height: guiApp.scale(60)
     visible: !isNodeWorking || doneDelay
     anchors.fill: parent
     z: parent.z + 10
@@ -18,7 +18,7 @@ DapTopPanel
     {
         id: backgrndRect
         anchors.fill: parent
-        anchors.leftMargin: 3
+        anchors.leftMargin: guiApp.scale(3)
         radius: 16
         color: currTheme.mainBackground
 
@@ -44,12 +44,12 @@ DapTopPanel
         Image
         {
             id: loader
-            width: 24
-            height: 24
+            width: guiApp.scale(24)
+            height: guiApp.scale(24)
             anchors.left: parent.left
-            anchors.leftMargin: 24
+            anchors.leftMargin: guiApp.scale(24)
             anchors.verticalCenter: parent.verticalCenter
-            sourceSize: Qt.size(24,24)
+            sourceSize: Qt.size(guiApp.scale(24),guiApp.scale(24))
             smooth: true
             antialiasing: true
             fillMode: Image.PreserveAspectFit
@@ -94,7 +94,7 @@ DapTopPanel
             id: nodeLoadingText
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 56
+            anchors.leftMargin: guiApp.scale(56)
             font: mainFont.dapFont.regular14
             color: currTheme.white
             text: {
@@ -120,7 +120,7 @@ DapTopPanel
         {
             id: progressBar
             width: doneDelay ? backgrndRect.width : backgrndRect.width / 100 * percentLoading
-            height: 4
+            height: guiApp.scale(4)
             color: percentLoading < 100 && !doneDelay ? currTheme.orange : currTheme.lime
             anchors.bottom: parent.bottom
             anchors.left: parent.left

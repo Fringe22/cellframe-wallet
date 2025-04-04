@@ -44,10 +44,10 @@ Item{
         width: 328
         height: {
             if(isExpired){
-                return textError.visible ? 425 : 405
+                return textError.visible ? guiApp.scale(425) : guiApp.scale(405)
             }
             else{
-                return textError.visible ? 377 : 357
+                return textError.visible ? guiApp.scale(377) : guiApp.scale(357)
             }
         }
 
@@ -63,13 +63,13 @@ Item{
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.rightMargin: 10
+            anchors.topMargin: guiApp.scale(9)
+            anchors.rightMargin: guiApp.scale(10)
 
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            height: guiApp.scale(20)
+            width: guiApp.scale(20)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
 
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -79,14 +79,14 @@ Item{
 
         ColumnLayout{
             anchors.fill: parent
-            anchors.topMargin: 24
-            anchors.bottomMargin: 24
+            anchors.topMargin: guiApp.scale(24)
+            anchors.bottomMargin: guiApp.scale(24)
             spacing: 0
 
             Text{
                 Layout.fillWidth: true
-                Layout.leftMargin: 50
-                Layout.rightMargin: 50
+                Layout.leftMargin: guiApp.scale(50)
+                Layout.rightMargin: guiApp.scale(50)
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Activate ") + "'" + nameWallet + "'" + qsTr(" wallet")
@@ -100,9 +100,9 @@ Item{
                 visible: isExpired
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignCenter
-                Layout.topMargin: 12
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.topMargin: guiApp.scale(12)
+                Layout.leftMargin: guiApp.scale(24)
+                Layout.rightMargin: guiApp.scale(24)
 
                 color: currTheme.white
                 text: qsTr("Secure session time expired. Please enter your password to continue")
@@ -116,8 +116,8 @@ Item{
             {
                 color: currTheme.mainBackground
                 Layout.fillWidth: true
-                Layout.topMargin: isExpired? 20 : 16
-                height: 30
+                Layout.topMargin: isExpired? guiApp.scale(20) : guiApp.scale(16)
+                height: guiApp.scale(30)
                 Text
                 {
                     color: currTheme.white
@@ -126,16 +126,16 @@ Item{
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 24
+                    anchors.leftMargin: guiApp.scale(24)
                 }
             }
 
             Rectangle
             {
                 Layout.fillWidth: true
-                Layout.leftMargin: 18
-                Layout.rightMargin: 24
-                height: 70
+                Layout.leftMargin: guiApp.scale(18)
+                Layout.rightMargin: guiApp.scale(24)
+                height: guiApp.scale(70)
                 color: "transparent"
 
                 DapTextField
@@ -148,16 +148,16 @@ Item{
                     regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
-                    height: 26
+                    height: guiApp.scale(26)
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.topMargin: 18
+                    anchors.topMargin: guiApp.scale(18)
                     bottomLineVisible: true
-                    bottomLineSpacing: 5
-                    bottomLine.anchors.leftMargin: 8
+                    bottomLineSpacing: guiApp.scale(5)
+                    bottomLine.anchors.leftMargin: guiApp.scale(8)
                     bottomLine.anchors.rightMargin: 0
-                    indicatorTopMargin: 2
+                    indicatorTopMargin: guiApp.scale(2)
                     indicatorVisible: true
                     indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
                     indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
@@ -172,8 +172,8 @@ Item{
                 id: textError
                 visible: false
                 Layout.alignment: Qt.AlignCenter
-                Layout.topMargin: -12
-                Layout.bottomMargin: 16
+                Layout.topMargin: guiApp.scale(-12)
+                Layout.bottomMargin: guiApp.scale(16)
 
                 color: currTheme.red
                 text: qsTr("Invalid password")
@@ -187,7 +187,7 @@ Item{
                 color: currTheme.mainBackground
                 Layout.fillWidth: true
 //                Layout.topMargin: 16
-                height: 30
+                height: guiApp.scale(30)
                 Text
                 {
                     color: currTheme.white
@@ -196,7 +196,7 @@ Item{
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 24
+                    anchors.leftMargin: guiApp.scale(24)
                 }
             }
 
@@ -205,15 +205,15 @@ Item{
                 id: layoutPeriod
 
                 Layout.fillWidth: true
-                Layout.topMargin: 16
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.topMargin: guiApp.scale(16)
+                Layout.leftMargin: guiApp.scale(24)
+                Layout.rightMargin: guiApp.scale(24)
 
                 DapButton
                 {
                     id: button10Min
                     Layout.fillWidth: true
-                    implicitHeight: 26
+                    implicitHeight: guiApp.scale(26)
                     textButton: qsTr("10m")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -234,7 +234,7 @@ Item{
                 {
                     id: button30Min
                     Layout.fillWidth: true
-                    implicitHeight: 26
+                    implicitHeight: guiApp.scale(26)
                     textButton: qsTr("30m")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -255,7 +255,7 @@ Item{
                 {
                     id: button1Hour
                     Layout.fillWidth: true
-                    implicitHeight: 26
+                    implicitHeight: guiApp.scale(26)
                     textButton: qsTr("1h")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -275,7 +275,7 @@ Item{
                 {
                     id: button2Hour
                     Layout.fillWidth: true
-                    implicitHeight: 26
+                    implicitHeight: guiApp.scale(26)
                     textButton: qsTr("2h")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -294,11 +294,11 @@ Item{
 
             RowLayout{
                 Layout.fillWidth: true
-                Layout.topMargin: 16
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                height: 32
-                spacing: 6
+                Layout.topMargin: guiApp.scale(16)
+                Layout.leftMargin: guiApp.scale(24)
+                Layout.rightMargin: guiApp.scale(24)
+                height: guiApp.scale(32)
+                spacing: guiApp.scale(6)
                 Image{
                     Layout.alignment: Qt.AlignTop | Qt.AlignLeft
                     mipmap: true
@@ -319,10 +319,10 @@ Item{
             {
                 id: buttonUnlock
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                Layout.topMargin: 20
-                implicitHeight: 36
+                Layout.leftMargin: guiApp.scale(24)
+                Layout.rightMargin: guiApp.scale(24)
+                Layout.topMargin: guiApp.scale(20)
+                implicitHeight: guiApp.scale(36)
                 textButton: qsTr("Activate")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -348,9 +348,9 @@ Item{
                             activatingSignal(nameWallet, true)
 
                             dapMainWindow.infoItem.showInfo(
-                                        174,0,
+                                        guiApp.scale(174),0,
                                         dapMainWindow.width*0.5,
-                                        8,
+                                        guiApp.scale(8),
                                         qsTr("Wallet activated"),
                                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_walletUnlocked.svg")
                             walletModule.updateWalletInfo()

@@ -43,8 +43,8 @@ Item {
 
         Behavior on opacity {NumberAnimation{duration: 200}}
 
-        width: 328
-        height: 270
+        width: guiApp.scale(328)
+        height: guiApp.scale(270)
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -57,12 +57,12 @@ Item {
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.rightMargin: 10
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            anchors.topMargin: guiApp.scale(9)
+            anchors.rightMargin: guiApp.scale(10)
+            height: guiApp.scale(20)
+            width: guiApp.scale(20)
+            heightImage: guiApp.scale(20)
+            widthImage: guiApp.scale(20)
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked: hide()
@@ -72,11 +72,11 @@ Item {
 
         Item {
             id: titleBlock
-            width: parent.width - 80
-            height: 36
-            anchors.leftMargin: 40
-            anchors.rightMargin: 40
-            anchors.topMargin: 24
+            width: parent.width - guiApp.scale(80)
+            height: guiApp.scale(36)
+            anchors.leftMargin: guiApp.scale(40)
+            anchors.rightMargin: guiApp.scale(40)
+            anchors.topMargin: guiApp.scale(24)
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
 
@@ -88,7 +88,7 @@ Item {
                 text: qsTr("Are you sure you would like to delete this order?")
                 font: mainFont.dapFont.bold14
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 17.5
+                lineHeight: guiApp.scale(17.5)
                 color: currTheme.white
                 wrapMode: Text.WordWrap
             }
@@ -104,8 +104,8 @@ Item {
             RowLayout{
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
-                Layout.topMargin: 12
-                Layout.leftMargin: 54
+                Layout.topMargin: guiApp.scale(12)
+                Layout.leftMargin: guiApp.scale(54)
 //                anchors.margins: 32
 
                 spacing: 0
@@ -120,8 +120,8 @@ Item {
                 }
 
                 Item{
-                    Layout.minimumWidth: 150
-                    height: 20
+                    Layout.minimumWidth: guiApp.scale(150)
+                    height: guiApp.scale(20)
 
                     DapBigText
                     {
@@ -137,9 +137,9 @@ Item {
 
             RowLayout{
                 Layout.fillWidth: true
-                Layout.topMargin: 12
-                Layout.leftMargin: 54
-                height: 20
+                Layout.topMargin: guiApp.scale(12)
+                Layout.leftMargin: guiApp.scale(54)
+                height: guiApp.scale(20)
                 spacing: 0
                 Layout.alignment: Qt.AlignHCenter
                 Text{
@@ -153,8 +153,8 @@ Item {
                 }
 
                 Item{
-                    Layout.minimumWidth: 150
-                    height: 20
+                    Layout.minimumWidth: guiApp.scale(150)
+                    height: guiApp.scale(20)
 
                     DapBigText
                     {
@@ -170,10 +170,10 @@ Item {
 
             Item {
                 Layout.fillWidth: true
-                Layout.topMargin: 12
+                Layout.topMargin: guiApp.scale(12)
                 // Layout.alignment: Qt.AlignHCenter
-                Layout.leftMargin: 12
-                height: 50
+                Layout.leftMargin: guiApp.scale(12)
+                height: guiApp.scale(50)
 //                anchors.topMargin: 3
 //                anchors.horizontalCenter: parent.horizontalCenter
 
@@ -181,8 +181,8 @@ Item {
                 {
                     id: checkBox
                     anchors.left: parent.left
-                    sourceSize.width: 46
-                    sourceSize.height: 46
+                    sourceSize.width: guiApp.scale(46)
+                    sourceSize.height: guiApp.scale(46)
                     property bool isChecked: false
                     source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                       : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
@@ -200,8 +200,8 @@ Item {
                     color: currTheme.white
                     text: qsTr("I am sure that I want to delete this order")
                     wrapMode: Text.WordWrap
-                    x: 55
-                    y: 14
+                    x: guiApp.scale(55)
+                    y: guiApp.scale(14)
 
                     MouseArea{
                         anchors.fill: parent
@@ -213,11 +213,11 @@ Item {
 
         Item {
             id: buttonFrame
-            width: parent.width - 48
-            height: 36
-            anchors.leftMargin: 24
-            anchors.rightMargin: 24
-            anchors.bottomMargin: 24
+            width: parent.width - guiApp.scale(48)
+            height: guiApp.scale(36)
+            anchors.leftMargin: guiApp.scale(24)
+            anchors.rightMargin: guiApp.scale(24)
+            anchors.bottomMargin: guiApp.scale(24)
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
 

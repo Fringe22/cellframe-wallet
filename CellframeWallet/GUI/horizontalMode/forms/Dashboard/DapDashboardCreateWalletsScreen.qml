@@ -23,7 +23,7 @@ ColumnLayout
     {
         id:textTitle
         Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: 24
+        Layout.topMargin: guiApp.scale(24)
 
         font: mainFont.dapFont.medium24
         color: currTheme.white

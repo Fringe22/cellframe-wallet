@@ -3,8 +3,8 @@ import QtQuick.Controls 2.0
 
 BusyIndicator {
 
-    property var indicatorSize: 16
-    property var elementSize: 4
+    property var indicatorSize: guiApp.scale(16)
+    property var elementSize: guiApp.scale(4)
     property var elementRadius: 5
     property var countElements: 5
     property var colorElement: currTheme.lime

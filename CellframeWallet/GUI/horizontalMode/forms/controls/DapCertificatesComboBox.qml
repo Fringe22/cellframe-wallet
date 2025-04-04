@@ -12,6 +12,8 @@ DapCustomComboBox
     property bool isRestoreMode: false
     property alias filteredModel: sigModel
 
+    scaleFactor: guiApp.scaleFactor
+
     ListModel {id: sigModel }
 
     property var certList: [
@@ -20,7 +22,7 @@ DapCustomComboBox
         {name: "Bliss",     sign: "sig_bliss",  secondName: "Deprecated"},
         {name: "Picnic",    sign: "sig_picnic", secondName: "Deprecated"}
     ]
-    height: 42
+    height: guiApp.scale(42)
     model: sigModel
 
     backgroundColorShow: currTheme.secondaryBackground

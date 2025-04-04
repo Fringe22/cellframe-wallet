@@ -9,11 +9,11 @@ Rectangle {
     readonly property int showDelay: 1000
     readonly property int hideDelay: 500
 
-    width: 170 
-    height: 40 
+    width: guiApp.scale(170)
+    height: guiApp.scale(40)
 
     x: (parent.width - width) * 0.5
-    y: 10 
+    y: guiApp.scale(10)
     z: 100
 
     opacity: 1
@@ -34,7 +34,7 @@ Rectangle {
         onTriggered: popup.destroy()
     }
 
-    border.width: 1 
+    border.width: guiApp.scale(1)
     border.color: currTheme.border
     radius: 16 
     color: currTheme.secondaryBackground
@@ -42,10 +42,10 @@ Rectangle {
     RowLayout
     {
         anchors.fill: parent
-        anchors.leftMargin: 15 
-        anchors.rightMargin: 10 
-        anchors.topMargin: 8 
-        anchors.bottomMargin: 10 
+        anchors.leftMargin: guiApp.scale(15)
+        anchors.rightMargin: guiApp.scale(10)
+        anchors.topMargin: guiApp.scale(8)
+        anchors.bottomMargin: guiApp.scale(10)
 
         Text {
             id: dapContentTitle
@@ -59,8 +59,8 @@ Rectangle {
 
         DapImageLoader
         {
-            innerWidth: 20
-            innerHeight: 20
+            innerWidth: guiApp.scale(20)
+            innerHeight: guiApp.scale(20)
             source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg"
         }
 

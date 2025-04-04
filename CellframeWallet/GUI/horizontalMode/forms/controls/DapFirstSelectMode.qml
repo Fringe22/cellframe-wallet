@@ -31,8 +31,8 @@ Item{
 
         Behavior on opacity {NumberAnimation{duration: 200}}
 
-        width: 417
-        height: notWorkTexts.visible ? 306 + notWorkTexts.height : 306
+        width: guiApp.scale(417)
+        height: notWorkTexts.visible ? guiApp.scale(306) + notWorkTexts.height : guiApp.scale(306)
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -43,12 +43,12 @@ Item{
         ColumnLayout {
             id: layout
             anchors.fill: parent
-            anchors.leftMargin: 32
-            anchors.rightMargin: 32
+            anchors.leftMargin: guiApp.scale(32)
+            anchors.rightMargin: guiApp.scale(32)
             spacing: 0
 
             Text{
-                Layout.topMargin: 32
+                Layout.topMargin: guiApp.scale(32)
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
@@ -58,7 +58,7 @@ Item{
             }
 
             RowLayout{
-                Layout.topMargin: 16
+                Layout.topMargin: guiApp.scale(16)
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 0
 
@@ -107,8 +107,8 @@ Item{
 
                 id: customModeSwitch
                 Layout.fillWidth: true
-                Layout.topMargin: 16
-                height: 32
+                Layout.topMargin: guiApp.scale(16)
+                height: guiApp.scale(32)
 
                 border.color: currTheme.input
                 color: currTheme.mainBackground
@@ -117,7 +117,7 @@ Item{
                 Rectangle
                 {
                     id: firstItem
-                    x: 4
+                    x: guiApp.scale(4)
                     anchors.verticalCenter: parent.verticalCenter
                     z: 1
                     color: parent.selectedItem ? "transparent"
@@ -149,14 +149,14 @@ Item{
                 Rectangle
                 {
                     id: secondItem
-                    x: 4 + firstItem.width
+                    x: guiApp.scale(4) + firstItem.width
                     anchors.verticalCenter: parent.verticalCenter
                     z: 1
                     color: !parent.selectedItem ? "transparent"
                                                 : currTheme.mainButtonColorNormal0
                     radius: height * 0.5
-                    width: parent.width / 2 - 8
-                    height: parent.height - 8
+                    width: parent.width / 2 - guiApp.scale(8)
+                    height: parent.height - guiApp.scale(8)
 
                     Text
                     {
@@ -181,7 +181,7 @@ Item{
             //--------------custom switch---------------------//
 
             Text{
-                Layout.topMargin: 8
+                Layout.topMargin: guiApp.scale(8)
                 Layout.alignment: Qt.AlignHCenter
                 text: qsTr("You can change the mode in the settings menu")
                 font: mainFont.dapFont.regular14
@@ -191,24 +191,24 @@ Item{
             DapRectangleLitAndShaded{
                 id: notWorkTexts
                 visible: customModeSwitch.selectedItem
-                Layout.topMargin: 8
+                Layout.topMargin: guiApp.scale(8)
                 Layout.fillWidth: true
                 color: currTheme.secondaryBackground
                 radius: currTheme.frameRadius
                 shadowColor: currTheme.shadowColor
                 lightColor: currTheme.reflectionLight
-                height:  OS_WIN_FLAG ? 290 : 270
+                height:  OS_WIN_FLAG ? guiApp.scale(290) : guiApp.scale(270)
 
                 contentData:
                 Text
                 {
                     anchors.fill: parent
-                    anchors.margins: 16
+                    anchors.margins: guiApp.scale(16)
                     font: mainFont.dapFont.medium11
                     wrapMode: Text.WordWrap
                     color: currTheme.gray
                     layer.enabled: true
-                    anchors.bottomMargin: OS_WIN_FLAG ? 14 : 16
+                    anchors.bottomMargin: OS_WIN_FLAG ? guiApp.scale(14) : guiApp.scale(16)
 
                     text: {
                         qsTr("• Limited functionality of Web 3 API\n") +
@@ -232,7 +232,7 @@ Item{
 
             RowLayout
             {
-                Layout.topMargin: 8
+                Layout.topMargin: guiApp.scale(8)
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 0
 
@@ -244,7 +244,7 @@ Item{
                     source: checked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                     : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
                     mipmap: true
-                    sourceSize: Qt.size(36,36)
+                    sourceSize: Qt.size(guiApp.scale(36),guiApp.scale(36))
 
                     MouseArea{
                         anchors.fill: parent
@@ -255,7 +255,7 @@ Item{
                     }
                 }
                 Text{
-                    Layout.leftMargin: -5
+                    Layout.leftMargin: guiApp.scale(-5)
 //                    verticalAlignment: checkBoxImg.verticalCenter
                     Layout.alignment: Qt.AlignVCenter
                     text:  qsTr("Don't ask again")
@@ -279,10 +279,10 @@ Item{
             {
                 id: buttonAccept
                 Layout.fillWidth: true
-                Layout.topMargin: 8
-                Layout.bottomMargin: 32
+                Layout.topMargin: guiApp.scale(8)
+                Layout.bottomMargin: guiApp.scale(32)
                 Layout.alignment: Qt.AlignBottom
-                implicitHeight: 36
+                implicitHeight: guiApp.scale(36)
                 textButton: qsTr("Accept")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
