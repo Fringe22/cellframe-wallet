@@ -20,6 +20,7 @@ struct ItemTokensBridge::Data
 
 static const QHash<QString, DapTokensWalletModel::DapTokensWalletModel::FieldId> s_fieldIdMap = 
     {
+        {"isLoad",              DapTokensWalletModel::FieldId::isLoad},
         {"tokenName",           DapTokensWalletModel::FieldId::tokenName},
         {"value",               DapTokensWalletModel::FieldId::value},
         {"valueDatoshi",        DapTokensWalletModel::FieldId::valueDatoshi},
@@ -227,6 +228,7 @@ QVariant DapTokensWalletModel::_getValue (const DapTokensWalletModel::Item &a_it
     {
     case DapTokensWalletModel::FieldId::invalid: break;
 
+    case DapTokensWalletModel::FieldId::isLoad:          return a_item.isLoad;
     case DapTokensWalletModel::FieldId::tokenName:          return a_item.tokenName;
     case DapTokensWalletModel::FieldId::value:              return a_item.value;
     case DapTokensWalletModel::FieldId::valueDatoshi:       return a_item.valueDatoshi;
@@ -274,6 +276,7 @@ ItemTokensBridge::ItemTokensBridge (ItemTokensBridge::Data *a_data)
 {
     if (!d || !d->model)
         return;
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::isLoadChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::tokenNameChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::valueChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::valueDatoshiChanged);
@@ -303,6 +306,11 @@ ItemTokensBridge::ItemTokensBridge (ItemTokensBridge &&a_src)
 ItemTokensBridge::~ItemTokensBridge()
 {
     delete d;
+}
+
+bool ItemTokensBridge::isLoad() const
+{
+    return (d && d->item) ? d->item->isLoad : false;
 }
 
 QString ItemTokensBridge::tokenName() const

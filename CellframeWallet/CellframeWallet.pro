@@ -128,17 +128,6 @@ mac {
 }
 
 
-win32 {
-    RC_ICONS = $$PWD/Resources/icon_win32.ico
-}
-
-mac {
-    ICON = Resources/CellframeWallet.icns
-}
-else: !win32 {
-    ICON = qrc:/Resources/icon.ico
-}
-
 !android {
     MOC_DIR = moc
     OBJECTS_DIR = obj
@@ -186,9 +175,26 @@ SOURCES += $$PWD/main.cpp \
 OTHER_FILES += libdap-qt-ui-qml \
                libdap-qt-ui-chain-wallet
 
-RESOURCES += $$PWD/qml.qrc
-RESOURCES += $$PWD/WalletSkin/wallet.qrc
+
+RESOURCES += $$PWD/GUI/horizontalQrc.qrc \
+             $$PWD/GUI/verticalQrc.qrc \
+             GUI/iconsQrc.qrc
 RESOURCES += $$PWD/../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
+
+DISTFILES += \
+    GUI/icon_linux.ico \
+    GUI/icon_macos.icns \
+    GUI/icon_win32.ico
+
+win32 {
+    RC_ICONS = $$PWD/GUI/icon_win32.ico
+}
+mac {
+    ICON = $$PWD/GUI/icon_macos.icns
+}
+else: !win32 {
+    ICON = $$PWD/GUI/icon_linux.ico
+}
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -273,3 +279,5 @@ mac {
     pkginstall.path = /
     INSTALLS += pkginstall
 }
+
+

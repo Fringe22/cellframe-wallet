@@ -113,7 +113,6 @@ private:
 
     bool m_firstDataLoad{false};
     bool m_isNodeWorking = false;
-    bool m_skinWallet = false;
 };
 
 #endif // DAPMODULESCONTROLLER_H
