@@ -240,6 +240,7 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapTxStakeLock,                       QObject*>("DapTxStakeLock",                            "rcvStakeLockHoldCommand",               nullptr);
     addServiceGeneric<DapTxStakeTake,                       QObject*>("DapTxStakeTake",                            "rcvStakeLockTakeCommand",               nullptr);
     addServiceGeneric<DapTxDexOrderCreate,                  QObject*>("DapTxDexOrderCreate",                       "rcvXchangeCreate",                      nullptr);
+    addServiceGeneric<DapTxVoting,                          QObject*>("DapTxVoting",                               "rcvVoitingCreateCommand",               nullptr);
     
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
     {
