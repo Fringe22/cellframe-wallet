@@ -100,6 +100,12 @@
 #include "handlers/DapSrvStakeRemove.h"
 #include "handlers/DapMigrateWalletsCommand.h"
 
+#include "handlers/Transactions/Commands/DapTxCreate.h"
+#include "handlers/Transactions/Commands/DapTxDexOrderCreate.h"
+#include "handlers/Transactions/Commands/DapTxStakeLock.h"
+#include "handlers/Transactions/Commands/DapTxStakeTake.h"
+#include "handlers/Transactions/Commands/DapTxVoting.h"
+
 #include "handlers/DapCreateOrderValidatorCommand.h"
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"
 

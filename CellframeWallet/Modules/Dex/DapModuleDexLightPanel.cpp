@@ -336,6 +336,10 @@ QString DapModuleDexLightPanel::tryCreateOrderRegular(const QString& price, cons
 
         if(suitableOrder == model.end())
         {
+            auto& wallets = getWalletManager()->getWalletsInfo();
+            QString path = wallets.value(walletName).path;
+            QString nodeMode = DapNodeMode::getNodeModeString();
+            QString url = QString::fromStdString(DapNodeMode::getRPCAddress());
             QVariantMap request = {
                 {Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
                 ,{Dap::KeysParam::WALLET_NAME, walletName}
@@ -344,6 +348,9 @@ QString DapModuleDexLightPanel::tryCreateOrderRegular(const QString& price, cons
                 ,{Dap::KeysParam::AMOUNT, amountDatoshi}
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::RATE, priceOrder}
+                ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                // ,{Dap::KeysParam::URL, url}
+                ,{Dap::KeysParam::WALLET_PATH, path}
             };
             requestOrderCreate(request);
         }

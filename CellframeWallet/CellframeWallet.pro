@@ -61,9 +61,13 @@ INCLUDEPATH +=  $$SDK_INSTALL_PATH/include/dap/core/ \
                 $$SDK_INSTALL_PATH/include/dap/net/server/http_server/http_client \
                 $$SDK_INSTALL_PATH/include/dap/global_db/ \
                 $$SDK_INSTALL_PATH/include/json-c/ \
+                $$SDK_INSTALL_PATH/include/modules/channel/chain-net-srv/ \
                 $$SDK_INSTALL_PATH/include/modules/wallet/ \
-                $$SDK_INSTALL_PATH/include/modules/common/ \
                 $$SDK_INSTALL_PATH/include/modules/net/ \
+                $$SDK_INSTALL_PATH/include/modules/net/srv/ \
+                $$SDK_INSTALL_PATH/include/modules/service/xchange/ \
+                $$SDK_INSTALL_PATH/include/modules/common/ \
+                $$SDK_INSTALL_PATH/include/modules/compose/ \
                 $$SDK_INSTALL_PATH/include/modules/chain/ \
                 $$PWD/../cellframe-sdk/dap-sdk/3rdparty/ \
 
@@ -78,6 +82,7 @@ LIBS += $$SDK_INSTALL_PATH/lib/modules/net/libdap_chain_net.a \
     $$SDK_INSTALL_PATH/lib/modules/channel/chain-net-srv/libdap_stream_ch_chain_net_srv.a \
     $$SDK_INSTALL_PATH/lib/modules/channel/chain-net/libdap_stream_ch_chain_net.a \
     $$SDK_INSTALL_PATH/lib/modules/net/srv/libdap_chain_net_srv.a \
+    $$SDK_INSTALL_PATH/lib/modules/compose/libdap_compose.a \
     $$SDK_INSTALL_PATH/lib/modules/mempool/libdap_chain_mempool.a \
     $$SDK_INSTALL_PATH/lib/modules/service/stake/libdap_chain_net_srv_stake.a \
     $$SDK_INSTALL_PATH/lib/modules/service/xchange/libdap_chain_net_srv_xchange.a \
@@ -102,7 +107,8 @@ LIBS += $$SDK_INSTALL_PATH/lib/modules/net/libdap_chain_net.a \
     $$SDK_INSTALL_PATH/lib/dap/crypto/libdap-XKCP*.a \
     $$SDK_INSTALL_PATH/lib/dap/crypto/libdap_crypto_kyber512.a \
     $$SDK_INSTALL_PATH/lib/dap/core/libdap_core.a \
-    $$SDK_INSTALL_PATH/lib/libdap_json-c.a
+    $$SDK_INSTALL_PATH/lib/libdap_json-c.a \
+    $$SDK_INSTALL_PATH/lib/modules/compose/libdap_compose.a
 
 mac {
     HOMEBREW_PREFIX = $$[HOMEBREW_PREFIX]

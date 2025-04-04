@@ -455,7 +455,7 @@ ColumnLayout {
         horizontalAligmentText: Text.AlignHCenter
         indentTextRight: 0
         fontButton: mainFont.dapFont.medium14
-        enabled: false
+        enabled: true
         onClicked: onCreateBtnClicked()
     }
 

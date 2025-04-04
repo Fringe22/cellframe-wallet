@@ -73,6 +73,8 @@ int main(int argc, char *argv[])
 #endif
 
     createDapLogger();
+    dap_events_init(1, 0);
+    dap_events_start();
 
     ConfigDataManger().migrateNativeToFile();
 

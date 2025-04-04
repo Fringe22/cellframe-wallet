@@ -47,6 +47,9 @@ void DapServiceController::run()
     m_web3Controll->rcvFrontendConnectStatus(true);
     m_web3Controll->setCommandList(&m_transceivers);
 
+    m_web3Controll->setNodeModeCallback([]() ->QString { return DapNodeMode::getNodeModeString();});
+    m_web3Controll->setUrlCallback([]() ->QString {return QString::fromStdString(DapNodeMode::getRPCAddress());});
+
     QStringList webPathWallets = {Dap::WalletDefines::WalletStorage::WALLET_PATH, Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH};
     m_web3Controll->setPathWallets(webPathWallets);
 
@@ -232,6 +235,13 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapOrderCreateStakerCommandStack,     QObject*>("DapOrderCreateStakerCommand",               "rcvOrderCreateStaker",                  nullptr);
     addServiceGeneric<DapCreateOrderValidatorCommand,       QObject*>("DapCreateOrderValidatorCommand",            "rcvCreateOrderValidator",               nullptr);
 
+    addServiceGeneric<DapTxCreate,                          QObject*>("DapTxCreate",                               "transactionCreated",                    nullptr);
+    addServiceGeneric<DapTxCond,                            QObject*>("DapTxCond",                                 "rcvTXCondCreateCommand",                nullptr);
+    addServiceGeneric<DapTxStakeLock,                       QObject*>("DapTxStakeLock",                            "rcvStakeLockHoldCommand",               nullptr);
+    addServiceGeneric<DapTxStakeTake,                       QObject*>("DapTxStakeTake",                            "rcvStakeLockTakeCommand",               nullptr);
+    addServiceGeneric<DapTxDexOrderCreate,                  QObject*>("DapTxDexOrderCreate",                       "rcvXchangeCreate",                      nullptr);
+    addServiceGeneric<DapTxVoting,                          QObject*>("DapTxVoting",                               "rcvVoitingCreateCommand",               nullptr);
+    
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
     {
         if(!tokensResult.isValid())
