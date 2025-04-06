@@ -26,7 +26,7 @@ static const QHash<QString, DapListWalletsModel::DapListWalletsModel::FieldId> s
         {"statusProtected", DapListWalletsModel::FieldId::statusProtected},
         {"isLoad",          DapListWalletsModel::FieldId::isLoad},
         {"isMigrate",       DapListWalletsModel::FieldId::isMigrate},
-        {"walletModel",     DapListWalletsModel::FieldId::walletModel},
+        {"isNodeWallet",    DapListWalletsModel::FieldId::isNodeWallet},
     };
 
 DapListWalletsModel::DapListWalletsModel (QObject *a_parent)
@@ -84,6 +84,7 @@ QVariant DapListWalletsModel::data (const QModelIndex &index, int role) const
     case DapListWalletsModel::FieldId::statusProtected: return item.statusProtected;
     case DapListWalletsModel::FieldId::isLoad:          return item.isLoad;
     case DapListWalletsModel::FieldId::isMigrate:       return item.isMigrate;
+    case DapListWalletsModel::FieldId::isNodeWallet:    return item.isNodeWallet;
     }
     return QVariant();
 }
@@ -139,6 +140,7 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
         item.statusProtected = tmpWallet.status;
         item.isLoad = tmpWallet.isLoad;
         item.isMigrate = tmpWallet.isMigrate;
+        item.isNodeWallet = tmpWallet.isNodeWallet;
         m_items.append(std::move(item));
     }
 
@@ -182,6 +184,7 @@ ItemListWalletBridge::ItemListWalletBridge (ItemListWalletBridge::Data *a_data)
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::walletNameChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isLoadChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isMigrateChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isNodeWalletChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::statusProtectedChanged);
 }
 
@@ -227,9 +230,9 @@ bool ItemListWalletBridge::isMigrate() const
     return (d && d->item) ? d->item->isMigrate : false;
 }
 
-DapInfoWalletModel* ItemListWalletBridge::walletModel() const
+bool ItemListWalletBridge::isNodeWallet() const
 {
-//    return (d && d->item) ? d->item.walletModel : new DapInfoWalletModel();
+    return (d && d->item) ? d->item->isNodeWallet : false;
 }
 
 ItemListWalletBridge &ItemListWalletBridge::operator =(const ItemListWalletBridge &a_src)

@@ -149,7 +149,7 @@ Item{
                             {
                                 fullText: walletName
                                 textFont: mainFont.dapFont.regular14
-                                textColor: "white"
+                                textColor: isNodeWallet ? currTheme.gray : currTheme.white
                                 anchors.fill: parent
                                 verticalAlign: Text.AlignVCenter
                                 horizontalAlign: Text.AlignLeft
@@ -181,6 +181,36 @@ Item{
                             MouseArea
                             {
                                 id: migrateArea
+                                hoverEnabled: true
+                                anchors.fill: parent
+                            }
+                        }
+
+                        Item
+                        {
+                            id: nodeWalletIcon
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 24
+                            width: 32
+                            height: 32
+                            visible: isNodeWallet
+
+                            Image
+                            {
+                                anchors.centerIn: parent
+                                source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_info.svg"
+                                mipmap: true
+                            }
+
+                            DapCustomToolTip
+                            {
+                                bottomRect.visible: false
+                                contentText: qsTr("The wallet belongs to the node.");
+                                visible: nodeWalletArea.containsMouse
+                            }
+                            MouseArea
+                            {
+                                id: nodeWalletArea
                                 hoverEnabled: true
                                 anchors.fill: parent
                             }
@@ -242,6 +272,7 @@ Item{
                             height: 32
                             radius: 4
                             color: area.containsMouse || isProtected ? currTheme.rowHover : currTheme.mainBackground
+                            visible: !isNodeWallet
 
                             Image
                             {

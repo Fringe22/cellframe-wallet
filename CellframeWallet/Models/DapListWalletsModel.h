@@ -20,6 +20,7 @@ protected:
     Q_PROPERTY (QString statusProtected    READ statusProtected   NOTIFY statusProtectedChanged)
     Q_PROPERTY (bool isLoad                READ isLoad            NOTIFY isLoadChanged)
     Q_PROPERTY (bool isMigrate             READ isMigrate         NOTIFY isMigrateChanged)
+    Q_PROPERTY (bool isNodeWallet          READ isNodeWallet      NOTIFY isNodeWalletChanged)
 
 protected:
     Data *d;   
@@ -39,14 +40,14 @@ public:
 
     Q_INVOKABLE bool isLoad() const;
     Q_INVOKABLE bool isMigrate() const;
-
-    Q_INVOKABLE DapInfoWalletModel* walletModel() const;
+    Q_INVOKABLE bool isNodeWallet() const;
 
 signals:
     void walletNameChanged();
     void statusProtectedChanged();
     void isLoadChanged();
     void isMigrateChanged();
+    void isNodeWalletChanged();
 
 public:
     ItemListWalletBridge &operator = (const ItemListWalletBridge &a_src);
@@ -67,8 +68,8 @@ public:
         walletName = Qt::DisplayRole,
         isLoad     = Qt::UserRole,
         isMigrate,
-        statusProtected,
-        walletModel
+        isNodeWallet,
+        statusProtected
     };
     Q_ENUM(FieldId)
 
@@ -78,6 +79,7 @@ public:
         QString statusProtected = QString();
         bool isLoad = false;
         bool isMigrate = false;
+        bool isNodeWallet = false;
     };
 
     using itemListType = QList<DapListWalletsModel::Item>;
