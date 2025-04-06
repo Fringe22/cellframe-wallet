@@ -17,7 +17,7 @@
 #include "DataManager/WalletInfo.h"
 #include "CommandKeys.h"
 #include "DataManager/WalletsManager/DapWalletsManagerBase.h"
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 #include "DataManager/TransactionManager/DapTransactionManager.h"
 
 class DapWalletsManagerBase;
@@ -44,7 +44,7 @@ public:
     Q_PROPERTY(QString currentWalletName    READ getCurrentWalletName   NOTIFY currentWalletChanged)
     Q_PROPERTY(bool    dataIsLoad           READ getDataIsLoad          NOTIFY dataIsLoadChanged)
 
-    const bool getDataIsLoad(){return m_dataIsLoad;}
+    const bool getDataIsLoad() const {return m_dataIsLoad;}
     Q_INVOKABLE void createWallet(const QStringList &args);
     Q_INVOKABLE void removeWallet(QStringList args);
     Q_INVOKABLE void createPassword(QStringList args);
@@ -72,6 +72,7 @@ public:
     Q_INVOKABLE bool isConteinListWallets(const QString& walletName);
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
+    void setDataIsLoad(bool isLoad);
 protected:
     virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();
@@ -120,7 +121,7 @@ private:
     const QStringList& getNetworkList() const;
     const QPair<int,QString>& getCurrentWallet() const;
     void setCurrentWallet(const QPair<int,QString>& wallet);
-    DapWalletsManagerBase* getWalletManager() const;
+    DapWalletsManager *getWalletManager() const;
     DapTransactionManager *getTransactionManager() const;
 
 protected:

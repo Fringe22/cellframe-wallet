@@ -2,7 +2,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "../DapTypes/DapCoin.h"
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 #include "CellframeNode.h"
 
 Q_DECLARE_METATYPE(QList<int>)
@@ -31,7 +31,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     setStageCallback(m_updateConfig);
     setStageCallback(m_nodeDelStage);
 
-    connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
+    connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
 
     connect(s_serviceCtrl, &DapServiceController::certificateManagerOperationResult, this, &DapModuleMasterNode::respondCreateCertificate);
     connect(s_serviceCtrl, &DapServiceController::rcvAddNode, this, &DapModuleMasterNode::addedNode);
@@ -972,7 +972,7 @@ void DapModuleMasterNode::networkListUpdateSlot()
         }
     }
 
-    QStringList netlist = s_serviceCtrl->getManagerController()->getNetworkList();
+    QStringList netlist = s_serviceCtrl->getDataManager()->getNetworkList();
     for(const auto &net: netlist)
     {
         if(checkList.contains(net))

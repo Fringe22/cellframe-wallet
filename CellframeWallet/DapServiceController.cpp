@@ -1,7 +1,7 @@
 #include "DapServiceController.h"
 #include "DataManager/DapWalletPathDefines.h"
 
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
@@ -39,7 +39,8 @@ void DapServiceController::run()
 
     initAdditionalParamrtrsService();
     m_dapNotifyController = new DapNotifyController();
-    m_managerController =  new DapDataManagerController();
+    m_managerController =  new DapDataManager();
+    m_managerController->setUrlCallback([this](){return getNodeUrl();});
     configureManagers();
     m_dapNotifyController->init();
 
@@ -137,7 +138,9 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapAddWalletCommand,                  QObject*>("DapAddWalletCommand",                       "walletCreated",                         nullptr);
     addServiceGeneric<DapRemoveWalletCommand,               QObject*>("DapRemoveWalletCommand",                    "walletRemoved",                         nullptr);
     addServiceGeneric<DapGetWalletInfoCommand,              QObject*>("DapGetWalletInfoCommand",                   "walletReceived",                        nullptr);
-    addServiceGeneric<DapGetListWalletsCommand,             QObject*>("DapGetListWalletsCommand",                  "walletsListReceived",                   nullptr);
+    addServiceGeneric<DapGetListWalletsAppCommand,          QObject*>("DapGetListWalletsAppCommand",               "listWalletsAppReceived",                   nullptr);
+    addServiceGeneric<DapGetListWalletsNodeCommand,         QObject*>("DapGetListWalletsNodeCommand",              "listWalletsNodeReceived",                   nullptr);
+    
     addServiceGeneric<DapMoveWalletCommand,                 QObject*>("DapMoveWalletCommand",                      "moveWalletCommandReceived",             nullptr);
     addServiceGeneric<DapCreatePassForWallet,               QObject*>("DapCreatePassForWallet",                    "passwordCreated",                       nullptr);
     addServiceGeneric<DapWalletActivateOrDeactivateCommand, QObject*>("DapWalletActivateOrDeactivateCommand",      "rcvActivateOrDeactivateReply",          nullptr);

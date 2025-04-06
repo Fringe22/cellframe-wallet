@@ -16,9 +16,9 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     auto* walletsManager = getWalletManager();
     auto* transtactionManager = getTransactionManager();
 
-    connect(walletsManager, &DapWalletsManagerBase::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
-    connect(walletsManager, &DapWalletsManagerBase::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
-    connect(walletsManager, &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
+    connect(walletsManager, &DapWalletsManager::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
+    connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
+    connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
 
     connect(transtactionManager, &DapTransactionManager::sigDefatultTxReply, this, &DapModuleWallet::rcvDefatultTxReply);
     connect(s_serviceCtrl, &DapServiceController::walletRemoved, this, &DapModuleWallet::rcvRemoveWallet, Qt::QueuedConnection);
@@ -113,21 +113,25 @@ void DapModuleWallet::walletListChangedSlot()
 
 void DapModuleWallet::walletInfoChangedSlot(const QString& walletName, const QString& networkName)
 {
+    auto& walletsInfo = getWalletsInfo();
+    if(walletsInfo.contains(walletName))
+    {
+        m_walletModel->updateWallet(walletsInfo.value(walletName));
+    }
+
     auto curWall = getCurrentWallet().second;
     if(curWall != walletName)
     {
         return;
     }
 
-    auto& walletsInfo = getWalletsInfo();
     if(walletsInfo.contains(curWall))
     {
         auto walletInfo = walletsInfo[curWall].walletInfo;
         m_infoWallet->updateModel(walletInfo);
         emit walletsModelChanged(walletName);
 
-        m_dataIsLoad = walletInfo[getCurrentNetworkName()].isLoad;
-        emit dataIsLoadChanged();
+        setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
 
         setWalletTokenModel(getCurrentNetworkName());
     }
@@ -137,8 +141,7 @@ void DapModuleWallet::currentWalletChangedSlot()
 {
     auto walletModel = getWalletsInfo();
     auto walletInfo = walletModel[getCurrentWallet().second].walletInfo;
-    m_dataIsLoad = walletInfo[getCurrentNetworkName()].isLoad;
-    emit dataIsLoadChanged();
+    setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
 
     emit currentWalletChanged();
 }
@@ -149,9 +152,15 @@ const QMap<QString, CommonWallet::WalletInfo>& DapModuleWallet::getWalletsInfo()
     return walletsManager->getWalletsInfo();
 }
 
+void DapModuleWallet::setDataIsLoad(bool isLoad)
+{
+    m_dataIsLoad = isLoad;
+    emit dataIsLoadChanged();
+}
+
 void DapModuleWallet::updateWalletList()
 {
-    getWalletManager()->updateWalletList();
+    getWalletManager()->updateListWallets();
 }
 
 void DapModuleWallet::updateWalletInfo()
@@ -256,8 +265,7 @@ void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
             auto walletInfo = walletsInfo[newWalletName].walletInfo;
             m_infoWallet->updateModel(walletInfo);
 
-            m_dataIsLoad = walletInfo[getCurrentNetworkName()].isLoad;
-            emit dataIsLoadChanged();
+            setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
 
             setWalletTokenModel(getCurrentNetworkName());
         }
@@ -472,7 +480,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString sendTicker    = data.value("send_ticker").toString();
     QString userFee       = data.value("validator_fee").toString();
 
-    const auto& feeInfo = s_serviceCtrl->getManagerController()->getFee(net);
+    const auto& feeInfo = s_serviceCtrl->getDataManager()->getFee(net);
     QString feeDatoshi    = feeInfo.validatorFee.value("median_fee_datoshi");
     QString fee           = feeInfo.validatorFee.value("median_fee_coins");
     QString nativeToken   = feeInfo.validatorFee.value("fee_ticker");
@@ -625,8 +633,7 @@ const QPair<int,QString>& DapModuleWallet::getCurrentWallet() const
 
 void DapModuleWallet::setCurrentWallet(const QPair<int,QString>& wallet)
 {
-    m_dataIsLoad = false;
-    emit dataIsLoadChanged();
+    setDataIsLoad(false);
     auto* walletsManager = getWalletManager();
     walletsManager->setCurrentWallet(wallet);
 }
@@ -636,20 +643,20 @@ bool DapModuleWallet::isConteinListWallets(const QString& walletName)
     return getWalletManager()->getWalletsInfo().contains(walletName);
 }
 
-DapWalletsManagerBase* DapModuleWallet::getWalletManager() const
+DapWalletsManager* DapModuleWallet::getWalletManager() const
 {
     Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
-    return s_serviceCtrl->getManagerController()->getWalletManager();
+    Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getDataManager()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
+    return s_serviceCtrl->getDataManager()->getWalletManager();
 }
 
 DapTransactionManager *DapModuleWallet::getTransactionManager() const
 {
     Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getTransactionManager(), "DapModuleWallet", "TransactionManager not found");
-    return s_serviceCtrl->getManagerController()->getTransactionManager();
+    Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getDataManager()->getTransactionManager(), "DapModuleWallet", "TransactionManager not found");
+    return s_serviceCtrl->getDataManager()->getTransactionManager();
 }
 
 void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
@@ -662,5 +669,5 @@ void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
 
 const QStringList &DapModuleWallet::getNetworkList() const
 {
-    return s_serviceCtrl->getManagerController()->getNetworkList();
+    return s_serviceCtrl->getDataManager()->getNetworkList();
 }

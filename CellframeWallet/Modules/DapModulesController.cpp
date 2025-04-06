@@ -17,7 +17,6 @@
 #include "Orders/DapModuleOrders.h"
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
-// #include "DapDataManagerController.h"
 
 #include "Models/DapWalletListModel.h"
 
@@ -26,12 +25,11 @@ static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, int countRestart, QObject *parent)
     : QObject(parent)
     , s_serviceCtrl(serviceController)
-    // , m_managerController(new DapDataManagerController(this))
     , s_appEngine(appEngine)
     , m_configData(new ConfigDataManger())
     , m_countRestart(countRestart)
 {
-    connect(s_serviceCtrl->getManagerController(), &DapDataManagerController::networkListChanged, this, &DapModulesController::readyReceiveData);
+    connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModulesController::readyReceiveData);
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
 
     initWorkers();

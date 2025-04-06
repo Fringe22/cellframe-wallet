@@ -103,6 +103,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     void updateWallets(const QMap<QString, CommonWallet::WalletInfo> &wallets);
+    void updateWallet(const CommonWallet::WalletInfo& wallet);
     void clear();
 private:
 

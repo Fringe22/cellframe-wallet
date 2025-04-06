@@ -5,9 +5,9 @@
 #include <QDebug>
 
 #include "../DapModulesController.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "Models/DapHistoryModel.h"
 #include "Models/DapHistoryProxyModel.h"
-#include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include <QMutableListIterator>
 
 class DapModuleTxExplorer : public DapAbstractModule
@@ -44,11 +44,11 @@ protected:
 private slots:
     void slotUpdateData() override;
     void slotHistoryUpdate();
-    void walletInfoChangedsSlot(const QString& walletName, const QString& networkName);
+    void walletInfoChangedSlot(const QString& walletName, const QString& networkName);
     void deleteNetworksSlot(const QStringList& list);
 private:
     void initConnect();
-    DapWalletsManagerBase* getWalletManager() const;
+    DapWalletsManager *getWalletManager() const;
     QString getNewLastNetwork();
     bool m_dataIsLoad = false;
 protected:

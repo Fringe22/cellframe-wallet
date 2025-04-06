@@ -1,6 +1,6 @@
 #include "DapModuleTxExplorer.h"
 #include <QQmlContext>
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -26,14 +26,14 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         initConnect();
         updateHistory();
     });
-    connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
-    connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentNetworkChanged, this, &DapModuleTxExplorer::dataIsLoadResetSlot);
+    connect(s_serviceCtrl->getDataManager()->getWalletManager(), &DapWalletsManager::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
+    connect(s_serviceCtrl->getDataManager()->getWalletManager(), &DapWalletsManager::currentNetworkChanged, this, &DapModuleTxExplorer::dataIsLoadResetSlot);
 }
 
 void DapModuleTxExplorer::initConnect()
 {
-    auto* networkManager = s_serviceCtrl->getManagerController()->getNetworkManager();
-    connect(networkManager, &DapNetworksManagerLocal::deleteNetworksSignal,    this, &DapModuleTxExplorer::deleteNetworksSlot);
+    auto* networkManager = s_serviceCtrl->getDataManager()->getNetworkManager();
+    connect(networkManager, &DapNetworksManagerBase::deleteNetworksSignal,    this, &DapModuleTxExplorer::deleteNetworksSlot);
     connect(s_serviceCtrl, &DapServiceController::allWalletHistoryReceived, this, &DapModuleTxExplorer::setHistoryModel, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::queueUpdated, this, &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
     connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this, [this]()
@@ -47,7 +47,7 @@ void DapModuleTxExplorer::initConnect()
     connect(m_timerRequest, &QTimer::timeout, this, &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
 
     auto walletManager = getWalletManager();
-    connect(walletManager, &DapWalletsManagerBase::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedsSlot);
+    connect(walletManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedSlot);
 }
 
 void DapModuleTxExplorer::slotUpdateData()
@@ -75,7 +75,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     QString walletName = doc["walletName"].toString();
     QString networkName = doc["networkName"].toString();
 
-    if(s_serviceCtrl->getManagerController()->getCurrentWallet().second != walletName)
+    if(s_serviceCtrl->getDataManager()->getCurrentWallet().second != walletName)
     {
         return;
     }
@@ -132,7 +132,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     emit updateHistoryModel();
     updateHistory();
 
-    if(s_serviceCtrl->getManagerController()->getCurrentNetwork() == networkName)
+    if(s_serviceCtrl->getDataManager()->getCurrentNetwork() == networkName)
     {
         m_dataIsLoad = true;
         emit dataIsLoadChanged();
@@ -230,7 +230,7 @@ bool DapModuleTxExplorer::addHistory(const QString& wallet, const QString& netwo
 
 bool DapModuleTxExplorer::updateModelBySaves()
 {
-    QString wallet = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
+    QString wallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     if(!wallet.isEmpty())
     {
         if(m_listsWallets.value(wallet).history.isEmpty())
@@ -271,7 +271,7 @@ void DapModuleTxExplorer::updateHistory()
     {
         return;
     }
-    QString currantWalletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
+    QString currantWalletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     if(m_lastWalletName != currantWalletName)
     {
         m_lastWalletName = currantWalletName;
@@ -319,7 +319,7 @@ void DapModuleTxExplorer::updateHistory()
     isSendReqeust = true;
 }
 
-void DapModuleTxExplorer::walletInfoChangedsSlot(const QString& walletName, const QString& networkName)
+void DapModuleTxExplorer::walletInfoChangedSlot(const QString& walletName, const QString& networkName)
 {
     auto walletManager = getWalletManager();
     if(walletManager->getCurrentWallet().second == walletName && !isSendReqeust)
@@ -355,10 +355,10 @@ QString DapModuleTxExplorer::getNewLastNetwork()
     return m_lastNetworkName.isEmpty() ? QString() : m_lastNetworkName.last();
 }
 
-DapWalletsManagerBase* DapModuleTxExplorer::getWalletManager() const
+DapWalletsManager* DapModuleTxExplorer::getWalletManager() const
 {
     Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
-    return s_serviceCtrl->getManagerController()->getWalletManager();
+    Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getDataManager()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
+    return s_serviceCtrl->getDataManager()->getWalletManager();
 }

@@ -46,7 +46,8 @@
 #include "handlers/DapGetListOrdersCommand.h"
 #include "handlers/DapGetNetworksStateCommand.h"
 #include "handlers/DapNetworkSingleSyncCommand.h"
-#include "handlers/DapGetListWalletsCommand.h"
+#include "handlers/DapGetListWalletsAppCommand.h"
+#include "handlers/DapGetListWalletsNodeCommand.h"
 #include "handlers/DapNodeConfigController.h"
 #include "handlers/DapVersionController.h"
 #include "handlers/DapGetListTokensCommand.h"
@@ -110,8 +111,7 @@
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"
 
 
-#include "DapService.h"
-//#include "DataManager/DapDataManagerController.h"
+#include "DapServiceControllerBase.h"
 #include "handlers/DapCreateTxCommand.h"
 
 class DapServiceController : public DapServiceControllerBase
@@ -124,18 +124,18 @@ public:
 
     Q_INVOKABLE void disconnectAll();
 
-    Q_INVOKABLE void requestToService(const QString& asServiceName, const QVariant &args = QVariant());
+    void requestToService(const QString& asServiceName, const QVariant &args = QVariant()) override;
 
     Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 
-    DapDataManagerController* getManagerController() const {return m_managerController; }
-    DapNotifyController* getNotifyController() const {return m_dapNotifyController; }
+    DapDataManager* getDataManager() const override {return m_managerController; }
+    DapNotifyController* getNotifyController() const override {return m_dapNotifyController; }
 
     void updateModulesData() {emit sigUpdateData();}
 
     void setNodeParam(const QString& nodeMode, const QString& url = "");
     const QString& getNodeMode() const { return m_nodeMode; }
-    const QString& getNodeUrl() const { return m_nodeUrl; }
+    const QString& getNodeUrl() const override { return m_nodeUrl; }
 private slots:
     void registerCommand();
 
@@ -149,7 +149,7 @@ private:
     void configureManagers();
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
-    DapDataManagerController* m_managerController = nullptr;
+    DapDataManager* m_managerController = nullptr;
     DapWebControllerForService *m_web3Controll = nullptr;
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
@@ -170,13 +170,10 @@ signals:
     void walletCreated(const QVariant& wallet);
     void walletRemoved(const QVariant& wallet);
     void walletInfoReceived(const QVariant& walletInfo);
-    void walletsListReceived(const QVariant& walletsList);
     void walletReceived(const QVariant& wallet);
     void moveWalletCommandReceived(const QVariant& rcvData);
     void passwordCreated(const QVariant& rcvData);
     void rcvActivateOrDeactivateReply(const QVariant& rcvData);
-//    void rcvGetOnceWalletInfoCommand(const QVariant& rcvData);
-//    void walletTokensReceived(const QVariant& walletTokens);
     void walletAddressReceived(const QVariant& walletAddresses);
     void rcvWalletListByPath(const QVariant& rcvData);
 

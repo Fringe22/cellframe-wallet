@@ -57,7 +57,7 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
 {
     QVariantMap mapResult;
 
-    if(s_serviceCtrl->getManagerController()->isFeeEmpty())
+    if(s_serviceCtrl->getDataManager()->isFeeEmpty())
     {
         mapResult.insert("error", (int)DAP_RCV_FEE_ERROR);
         mapResult.insert("availBalance", "0.00");
@@ -71,7 +71,7 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
     QString walletName   = data.value("wallet_name").toString();
     QString sendTicker   = data.value("send_ticker").toString();
 
-    const CommonWallet::FeeInfo& fee = s_serviceCtrl->getManagerController()->getFee(network);
+    const CommonWallet::FeeInfo& fee = s_serviceCtrl->getDataManager()->getFee(network);
     QString feeTicker  = fee.validatorFee.value("fee_ticker");
 
     CommonWallet::WalletInfo currentWalletInfo = getWalletManager()->getWalletInfo(walletName);
@@ -138,9 +138,9 @@ QVariantMap DapModuleWallet::getFee(QString network)
 {
     QVariantMap mapResult;
 
-    const CommonWallet::FeeInfo& fee = s_serviceCtrl->getManagerController()->getFee(network);
+    const CommonWallet::FeeInfo& fee = s_serviceCtrl->getDataManager()->getFee(network);
 
-    if(s_serviceCtrl->getManagerController()->isFeeEmpty() || fee.validatorFee.isEmpty())
+    if(s_serviceCtrl->getDataManager()->isFeeEmpty() || fee.validatorFee.isEmpty())
     {
         mapResult.insert("error", (int)DAP_RCV_FEE_ERROR);
         mapResult.insert("fee_ticker", m_nativeTokens.value(network));

@@ -1,5 +1,5 @@
 #include "DapModuleOrders.h"
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -49,7 +49,7 @@ void DapModuleOrders::setNodeAddrFilterText(const QString &nodeAddr)
 
 void DapModuleOrders::getOrdersList()
 {
-    QStringList netList = s_serviceCtrl->getManagerController()->getNetworkList();
+    QStringList netList = s_serviceCtrl->getDataManager()->getNetworkList();
     QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {
         {Dap::KeysParam::NODE_MODE_KEY, nodeMade}

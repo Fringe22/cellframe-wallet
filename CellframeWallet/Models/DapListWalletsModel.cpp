@@ -147,6 +147,25 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
     emit sizeChanged();
 }
 
+void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
+{
+    for(auto& item: m_items)
+    {
+        if(item.walletName != wallet.walletName)
+        {
+            continue;
+        }
+        if(item.isLoad != wallet.isLoad || item.statusProtected != wallet.status)
+        {
+            beginResetModel();
+            item.isLoad = wallet.isLoad;
+            item.statusProtected = wallet.status;
+            endResetModel();
+        }
+        break;
+    }
+}
+
 void DapListWalletsModel::clear()
 {
     beginResetModel();

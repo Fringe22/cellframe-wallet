@@ -17,8 +17,6 @@
 #include "NotifyController/DapNotifyController.h"
 #include "ConfigData/ConfigDataManger.h"
 
-// class DapDataManagerController;
-
 class DapModulesController : public QObject
 {
     Q_OBJECT
@@ -55,7 +53,6 @@ public:
     void setNotifyCtrl(DapNotifyController * notifyController);
     DapNotifyController* getNotifyCtrl(){return m_notifyCtrl;}
 
-    // DapDataManagerController* getManagerController() const {return m_managerController; }
     
     Q_INVOKABLE QString getCurrentNetwork() const {return m_currentNetworkName;}
     void setCurrentNetwork(const QString& name);
@@ -86,7 +83,6 @@ private:
 
     //Other
     DapNotifyController * m_notifyCtrl;
-    // DapDataManagerController* m_managerController = nullptr;
 
     QQmlApplicationEngine *s_appEngine;
     //Modules

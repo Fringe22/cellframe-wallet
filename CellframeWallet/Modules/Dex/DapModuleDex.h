@@ -10,6 +10,7 @@
 #include "DapServiceController.h"
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "Models/DEXModel/DapTokenPairModel.h"
 #include "Models/DEXModel/DapOrderHistoryModel.h"
 #include "Models/DEXModel/OrdersHistoryProxyModel.h"
@@ -17,7 +18,7 @@
 #include "Models/DEXModel/TokenPairsProxyModel.h"
 #include "Models/DapStringListModel.h"
 #include "StockDataWorker/StockDataWorker.h"
-#include "DataManager/WalletsManager/DapWalletsManagerBase.h"
+
 #include "Models/DapTokensWalletModel.h"
 #include "Models/TokenProxyModel.h"
 
@@ -149,7 +150,7 @@ protected:
     void setCurrentRateFromModel();
 
     const QPair<int,QString>& getCurrentWallet() const;
-    DapWalletsManagerBase* getWalletManager() const;
+    DapWalletsManager *getWalletManager() const;
 
     QStringList getListNetwork() const;
 

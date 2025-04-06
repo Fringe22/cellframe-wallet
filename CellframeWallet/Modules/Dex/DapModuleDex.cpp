@@ -3,7 +3,7 @@
 #include <QQmlContext>
 #include <QRegularExpression>
 #include "../DapTypes/DapCoin.h"
-#include "DataManager/DapDataManagerController.h"
+#include "DataManager/DapDataManager.h"
 
 DapModuleDex::DapModuleDex(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -33,7 +33,7 @@ DapModuleDex::DapModuleDex(DapModulesController *parent)
 
     m_proxyModel->setIsHashCallback([this](const QString& hash) -> bool
     {
-        QString walletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
+        QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
         if(!m_txListsforWallet.contains(walletName))
         {
             return false;
@@ -82,8 +82,8 @@ void DapModuleDex::onInit()
 
     auto* walletsManager = getWalletManager();
 
-    connect(walletsManager, &DapWalletsManagerBase::walletInfoChanged, this, &DapModuleDex::walletInfoChangedSlot);
-    connect(walletsManager, &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleDex::currentWalletChangedSlot);
+    connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleDex::walletInfoChangedSlot);
+    connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleDex::currentWalletChangedSlot);
 
     // connect(m_modulesCtrl, &DapModulesController::initDone, this, &DapModuleDex::startInitData);
     connect(m_allTakenPairsUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestTokenPairs);
@@ -666,7 +666,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
     {
         QString tokenSell = isSell ? m_currentPair.token1 : m_currentPair.token2;
         QString tokenBuy = !isSell ? m_currentPair.token1 : m_currentPair.token2;
-        QString walletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
+        QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
         QString amountOrder = checkValue(amount);
         QString feeOrder = checkValue(fee);
         if(feeOrder == "0.0")
@@ -771,7 +771,7 @@ QString DapModuleDex::tryExecuteOrder(const QString& hash, const QString& amount
         return result;
     };
 
-    QString walletName = s_serviceCtrl->getManagerController()->getCurrentWallet().second;
+    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     QString amountOrder = checkValue(amount);
     QString feeOrder = checkValue(fee);
 
@@ -1028,7 +1028,7 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
         QVariantMap request = {
                              {Dap::KeysParam::NETWORK_NAME, network}
                             ,{Dap::KeysParam::TX_HASH, hash}
-                            ,{Dap::KeysParam::WALLET_NAME, s_serviceCtrl->getManagerController()->getCurrentWallet().second}
+                            ,{Dap::KeysParam::WALLET_NAME, s_serviceCtrl->getDataManager()->getCurrentWallet().second}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::TOKEN_NAME, tokenName}
                             ,{Dap::KeysParam::AMOUNT, amount}
@@ -1080,19 +1080,19 @@ const QPair<int,QString>& DapModuleDex::getCurrentWallet() const
     return walletsManager->getCurrentWallet();
 }
 
-DapWalletsManagerBase* DapModuleDex::getWalletManager() const
+DapWalletsManager* DapModuleDex::getWalletManager() const
 {
     Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
-    return s_serviceCtrl->getManagerController()->getWalletManager();
+    Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet", "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getDataManager()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
+    return s_serviceCtrl->getDataManager()->getWalletManager();
 }
 
 QStringList DapModuleDex::getListNetwork() const
 {
     Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
-    Q_ASSERT_X(s_serviceCtrl->getManagerController(), "DapModuleWallet", "ManagerController not found");
-    return s_serviceCtrl->getManagerController()->getNetworkList();
+    Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet", "ManagerController not found");
+    return s_serviceCtrl->getDataManager()->getNetworkList();
 }
 
 QString DapModuleDex::getBalance(const QString& tokenName) const
@@ -1172,7 +1172,7 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
         return itemIt != infoNetwork.networkInfo.end() ? itemIt->value : QString();
     };
 
-    const auto& feeInfo = s_serviceCtrl->getManagerController()->getFee(network);
+    const auto& feeInfo = s_serviceCtrl->getDataManager()->getFee(network);
 
     QString netFeeTicker;
     QString netFee;
