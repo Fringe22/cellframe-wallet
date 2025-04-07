@@ -140,11 +140,13 @@ DapRecoveryWalletRightPanelForm
         if(walletInfo.password === "")
             argsRequest = [walletInfo.name,
                    walletInfo.signature_type,
-                   walletInfo.recovery_hash]
+                   walletInfo.recovery_hash,
+                   logicWallet.walletStorageLocation]
         else
             argsRequest = [walletInfo.name,
                    walletInfo.signature_type,
                    walletInfo.recovery_hash,
+                   logicWallet.walletStorageLocation,
                    walletInfo.password]
 
         walletModule.createWallet(argsRequest);

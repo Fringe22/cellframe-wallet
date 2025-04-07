@@ -418,6 +418,101 @@ DapRectangleLitAndShaded
 
                 Rectangle
                 {
+                    id: frameStorageLocation
+                    color: currTheme.mainBackground
+                    height: 30
+                    Layout.fillWidth: true
+                    Text
+                    {
+                        color: currTheme.white
+                        text: qsTr("Wallet storage location")
+                        font: mainFont.dapFont.medium12
+                        horizontalAlignment: Text.AlignLeft
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 16
+                    }
+
+                    Item
+                    {
+                        id: locationIcon
+                        anchors.right: parent.right
+                        anchors.rightMargin: 24
+                        width: 30
+                        height: 30
+
+                        Image
+                        {
+                            anchors.centerIn: parent
+                            source: "qrc:/horizontalMode/Resources" + pathTheme + "icons/other/ic_info.svg"
+                            mipmap: true
+                        }
+
+                        DapCustomToolTip
+                        {
+                            bottomRect.visible: false
+                            contentText: qsTr("Wallet - the ownership rights of the created wallet\n"+
+                                              "belong to the Celframe Wallet application.\n\n"+
+                                              "Node - the ownership rights of the created wallet\n"+
+                                              "belong to node");
+                            visible: locationArea.containsMouse
+                        }
+                        MouseArea
+                        {
+                            id: locationArea
+                            hoverEnabled: true
+                            anchors.fill: parent
+                        }
+                    }
+                }
+
+                Rectangle
+                {
+                    id: frameChooseStorageLocation
+                    height: columnChooseRecoveryMethod.implicitHeight
+                    color: "transparent"
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 23
+                    Layout.topMargin: 13
+
+                    ColumnLayout
+                    {
+                        id: columnChooseStorageLocation
+                        spacing: 10
+                        anchors.fill: parent
+
+                        DapRadioButton
+                        {
+                            id: buttonSelectionWallet
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Wallet")
+                            checked: true
+                            indicatorInnerSize: 46
+                            spaceIndicatorText: 3
+                            fontRadioButton: mainFont.dapFont.regular16
+                            implicitHeight: indicatorInnerSize
+                            onClicked: logicWallet.walletStorageLocation = "Wallet"
+                        }
+
+                        DapRadioButton
+                        {
+                            id: buttonSelectionExportNode
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Node")
+                            indicatorInnerSize: 46
+                            spaceIndicatorText: 3
+                            implicitHeight: indicatorInnerSize
+                            fontRadioButton: mainFont.dapFont.regular16
+                            onClicked: logicWallet.walletStorageLocation = "Node"
+                        }
+                        Item {
+                            Layout.fillHeight: true
+                        }
+                    }
+                }
+
+                Rectangle
+                {
                     color: currTheme.mainBackground
                     height: 30
                     Layout.topMargin: 13
@@ -516,6 +611,7 @@ DapRectangleLitAndShaded
 
                 Component.onCompleted:{
                     logicWallet.walletRecoveryType = "Words"
+                    logicWallet.walletStorageLocation = "Wallet"
                     logicWallet.walletType = "Standart"
                     textInputPasswordWallet.text = ""
                     textInputPasswordConfirmWallet.text = ""

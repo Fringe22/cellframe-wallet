@@ -728,7 +728,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::RATE, priceOrder}
                 ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
-                ,{Dap::KeysParam::URL, url}
+                ,{Dap::KeysParam::NODE_URL, url}
                 ,{Dap::KeysParam::WALLET_PATH, path}
             };
             requestOrderCreate(request);

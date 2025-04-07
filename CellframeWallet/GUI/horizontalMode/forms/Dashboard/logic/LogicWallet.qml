@@ -7,5 +7,5 @@ QtObject {
    property string walletType: "Standart"
    property string walletRecoveryType: "Words"
    property string walletStatus: ""
-
+   property string walletStorageLocation: "Wallet"
 }

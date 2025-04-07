@@ -71,7 +71,7 @@ void DapModuleSettings::checkNeedDownload()
         return;
     }
      // && !m_modulesCtrl->getCountRestart()
-    if (!cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local":"remote")->nodeInstalled())
+    if (!cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeInstalled())
     {
         emit signalIsNeedInstallNode(true, getUrlForNodeDownload());
     }

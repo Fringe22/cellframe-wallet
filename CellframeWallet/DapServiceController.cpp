@@ -135,7 +135,8 @@ void DapServiceController::addServiceGeneric(const QString& name, const QString&
 void DapServiceController::registerCommand()
 {
     /*Wallet*/
-    addServiceGeneric<DapAddWalletCommand,                  QObject*>("DapAddWalletCommand",                       "walletCreated",                         nullptr);
+    addServiceGeneric<DapCreateWalletCommand,                  QObject*>("DapCreateWalletCommand",                       "walletCreated",                         nullptr);
+    addServiceGeneric<DapCreateWalletNodeCommand,                  QObject*>("DapCreateWalletNodeCommand",                       "walletCreated",                         nullptr);
     addServiceGeneric<DapRemoveWalletCommand,               QObject*>("DapRemoveWalletCommand",                    "walletRemoved",                         nullptr);
     addServiceGeneric<DapGetWalletInfoCommand,              QObject*>("DapGetWalletInfoCommand",                   "walletReceived",                        nullptr);
     addServiceGeneric<DapGetListWalletsAppCommand,          QObject*>("DapGetListWalletsAppCommand",               "listWalletsAppReceived",                   nullptr);

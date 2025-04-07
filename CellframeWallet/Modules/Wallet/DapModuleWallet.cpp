@@ -296,13 +296,36 @@ void DapModuleWallet::createWallet(const QStringList& args)
                           ,{Dap::KeysParam::WALLET_NAME, args[0]}
                           ,{Dap::KeysParam::SIGN, args[1]}
                           ,{Dap::KeysParam::HASH, args[2]}
-                          ,{Dap::KeysParam::WALLET_PATH, Dap::WalletDefines::WalletStorage::WALLET_PATH}};
-    if(args.size() == 4)
+                          ,{Dap::KeysParam::WALLET_PATH, Dap::WalletDefines::WalletStorage::WALLET_PATH}
+                          ,{Dap::KeysParam::NODE_URL, QString::fromStdString(DapNodeMode::getRPCAddress())}
+                          };
+    bool isNode = false;
+    int size = args.size();
+    if(size >= 4)
     {
-        request.insert(Dap::KeysParam::WALLET_PASSWORD, args[3]);
+        QString location = args[3];
+        if(location != "Wallet")
+        {
+            isNode = true;
+        }
     }
-
-    s_serviceCtrl->requestToService("DapAddWalletCommand", request);
+    if(size == 5)
+    {
+        request.insert(Dap::KeysParam::WALLET_PASSWORD, args[4]);
+    }
+    if(size < 4)
+    {
+        qWarning() << "[DapModuleWallet] There is not enough data to send a request to create a wallet.";
+        return;
+    }
+    if(isNode)
+    {
+        s_serviceCtrl->requestToService("DapCreateWalletNodeCommand", request);
+    }
+    else
+    {
+        s_serviceCtrl->requestToService("DapCreateWalletCommand", request);
+    }
 }
 
 void DapModuleWallet::removeWallet(QStringList args)
@@ -539,7 +562,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
                            ,{Dap::KeysParam::AMOUNT, amount}
                            ,{Dap::KeysParam::FEE, validatorFeeDatoshi}
                            ,{Dap::KeysParam::WALLET_PATH, path}
-                           ,{Dap::KeysParam::URL, url}
+                           ,{Dap::KeysParam::NODE_URL, url}
                            ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
     createTx(request);
     // }
