@@ -3,16 +3,24 @@ variables:
 
 stages:
     - build
+    - package
     - publish
+
 .ci-polygon:
   tags:
      - ci-polygon
   
-.build:  
+.build:
   extends: .ci-polygon
   stage: build
   timeout: 3 hours 30 minutes
   dependencies: []
+
+.package:
+  extends: .ci-polygon
+  stage: package
+  dependencies: []
+  allow_failure: true
 
 .publish:
   tags:
@@ -22,62 +30,109 @@ stages:
   allow_failure: true
   when: manual
 
-.amd64:macos:
+# macOS
+.amd64:macos:build:
     extends: .build
     image: demlabs/macos/amd64:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-osx
     script:
       - ./prod_build/build.sh --target osx release
+    artifacts:
+      paths:
+        - build_*/
+
+.amd64:macos:package:
+    extends: .package
+    image: demlabs/macos/amd64:qt6
+    before_script: /opt/buildtools/prepare_environment.sh amd64-osx
+    dependencies:
+      - .amd64:macos:build
+    script:
       - ./prod_build/pack.sh --target osx release --sign /opt/buildtools/sign/macos/demlabs.sh
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*-signed.pkg
-
-
     artifacts:
       paths:
         - build_*/*.pkg
 
-amd64:debian:
+# Debian AMD64
+amd64:debian:build:
     extends: .build
     image: demlabs/debian/amd64:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
-    script: 
+    script:
       - export OPENSSL_LINKED=/opt/openssl/
       - ./prod_build/build.sh --target linux release
-      #- ./prod_build/pack.sh --target linux release
+    artifacts:
+      paths:
+        - build_*/
+
+amd64:debian:package:
+    extends: .package
+    image: demlabs/debian/amd64:qt6
+    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    dependencies:
+      - amd64:debian:build
+    script:
+      - ./prod_build/pack.sh --target linux release
       #- anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
-      #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
-      #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb
     artifacts:
       paths:
         - build_*/*.deb
 
-.arm64:debian:
+# Debian ARM64
+.arm64:debian:build:
     extends: .build
     image: demlabs/debian/arm64:qt5
     before_script: /opt/buildtools/prepare_environment.sh arm64-linux
-    script: 
+    script:
       - ./prod_build/build.sh --target linux release
+    artifacts:
+      paths:
+        - build_*/
+
+.arm64:debian:package:
+    extends: .package
+    image: demlabs/debian/arm64:qt5
+    before_script: /opt/buildtools/prepare_environment.sh arm64-linux
+    dependencies:
+      - .arm64:debian:build
+    script:
       - ./prod_build/pack.sh --target linux release
       - anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
       - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb
     artifacts:
       paths:
         - build_*/*.deb
 
-amd64:windows:
+# Windows
+amd64:windows:build:
     extends: .build
     image: demlabs/windows/amd64:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     script:
       - ./prod_build/build.sh --target windows release
-      #- ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
-      #- /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe     
+    artifacts:
+      paths:
+        - build_*/
+
+amd64:windows:package:
+    extends: .package
+    image: demlabs/windows/amd64:qt6
+    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    dependencies:
+      - amd64:windows:build
+    script:
+      - ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
+      - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe
     artifacts:
       paths:
         - build_*/*.exe
 
-.any:android:
+# Android
+.any:android:build:
     extends: .build
     image: demlabs/android/any:qt5
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
@@ -85,8 +140,21 @@ amd64:windows:
       ANDROID_SSL: /opt/android/android_openssl/ssl_3/
     script:
       - ./prod_build/build.sh --target android release
+    artifacts:
+      paths:
+        - build_*/
+
+.any:android:package:
+    extends: .package
+    image: demlabs/android/any:qt5
+    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    variables:
+      ANDROID_SSL: /opt/android/android_openssl/ssl_3/
+    dependencies:
+      - .any:android:build
+    script:
       - ./prod_build/pack.sh --target android release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
-      - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.apk    
+      - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.apk
     artifacts:
       paths:
         - build_*/*.apk
@@ -99,7 +167,7 @@ amd64:debian_debug:
      - when: manual
        allow_failure: true
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
-    script: 
+    script:
       - ./prod_build/build.sh --target linux debug
       #- ./prod_build/pack.sh --target linux debug
       #- anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
@@ -107,5 +175,4 @@ amd64:debian_debug:
       #- /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb 
     artifacts:
       paths:
-        - build_*/*.deb    
-  
+        - build_*/*.deb

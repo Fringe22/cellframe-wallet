@@ -1,10 +1,9 @@
 [Desktop Entry]
-Name=CellFrame Dashboard
-Exec=/opt/cellframe-dashboard/bin/Cellframe-Dashboard
-Icon=/opt/cellframe-dashboard/share/CellframeDashboard.png
-Terminal=false
+Name=Cellframe Wallet
+Exec=/usr/local/bin/Cellframe-Wallet
+Icon=CellframeWallet
 Type=Application
-StartupWMClass=Cellframe-Dashboard
-Encoding=UTF-8
-Categories=Network;Application;
-Name[ru_RU]=CellFrameWallet.desktop
+Terminal=false
+Categories=Network;Utility;
+StartupWMClass=Cellframe-Wallet
+Name[ru_RU]=Cellframe wallet
