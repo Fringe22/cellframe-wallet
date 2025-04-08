@@ -31,7 +31,7 @@ stages:
   when: manual
 
 # macOS
-any:macos:build:
+.any:macos:build:
     extends: .build
     tags:
       - macos-native
