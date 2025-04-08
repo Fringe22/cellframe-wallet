@@ -132,7 +132,8 @@ export INSTALL_ROOT=${BUILD_DIR}/dist
 echo "$MHERE"
 echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}"
 "${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}
-"${CMAKE[@]}" --build . --parallel 4
+#"${CMAKE[@]}" --build . --parallel 4
+"${CMAKE[@]}" --build . 
 "${CMAKE[@]}" --install .
 
 #this will copy cellrfame-wallet bin and other files to correct directory for packing
