@@ -133,8 +133,8 @@ echo "$MHERE"
 echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}"
 "${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}
 #"${MAKE[@]}" .
-"${CMAKE[@]}" -- build
-"${CMAKE[@]}" -- install
+"${MAKE[@]}" -- build
+"${MAKE[@]}" -- install
 
 #this will copy cellrfame-wallet bin and other files to correct directory for packing
 if [ "$BUILD_TARGET" = "linux" ]; then
