@@ -83,7 +83,7 @@ Page
             anchors.right: parent.right
             backgroundColor: "transparent"
             regExpValidator:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/
-            placeholderText: qsTr("Search by name")
+            defaultPlaceholderText: qsTr("Search by name")
             placeholderColor: currTheme.input
             font: mainFont.dapFont.regular14
             bottomLineVisible: false

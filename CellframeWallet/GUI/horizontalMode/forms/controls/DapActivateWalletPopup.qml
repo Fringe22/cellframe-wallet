@@ -141,7 +141,7 @@ Item{
                 DapTextField
                 {
                     id: textInputPasswordWallet
-                    placeholderText: qsTr("Password")
+                    defaultPlaceholderText: qsTr("Password")
 
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft

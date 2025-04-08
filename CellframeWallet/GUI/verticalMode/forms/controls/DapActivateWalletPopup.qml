@@ -68,7 +68,7 @@ DapBottomScreen{
             height: 40 * guiApp.scaleFactor
             color: currTheme.secondaryBackground
 
-            DapWalletTextField
+            DapTextField
             {
                 id: textInputPasswordWallet
 
@@ -76,7 +76,7 @@ DapBottomScreen{
 
 
 
-                placeholderText: qsTr("Password")
+                defaultPlaceholderText: qsTr("Password")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent

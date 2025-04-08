@@ -170,7 +170,7 @@ DapRectangleLitAndShaded {
             DapTextField
             {
                 id: titleCertificateTextInput
-                placeholderText: qsTr("Title")
+                defaultPlaceholderText: qsTr("Title")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 height: 28 * guiApp.scaleFactor
@@ -243,7 +243,7 @@ DapRectangleLitAndShaded {
                         Layout.rightMargin: 31 * guiApp.scaleFactor
                         Layout.preferredHeight: 29 * guiApp.scaleFactor
                         Layout.fillWidth: true
-                        placeholderText: model.placeHolderText
+                        defaultPlaceholderText: model.placeHolderText
                         regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
 
                         onFocusChanged:

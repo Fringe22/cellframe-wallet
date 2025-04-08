@@ -4,6 +4,9 @@ import QtQuick.Controls 2.5
 import Qt5Compat.GraphicalEffects
 import QtQuick.Window 2.0
 import Qt.labs.settings 1.0
+import QtQuick.VirtualKeyboard
+import QtQuick.VirtualKeyboard.Settings
+import QtQuick.VirtualKeyboard.Styles
 
 import "Resources/theme"
 import "qrc:/resources/QML"
@@ -58,8 +61,45 @@ ApplicationWindow
         }
     }
 
+    //************ VIRTUAL KEYBOARD ************//
+    // InputPanel {
+    //     id: inputPanel
+    //     z: 99
+    //     x: 0
+    //     y: window.height
+    //     width: window.width
+
+    //     states: State {
+    //         name: "visible"
+    //         when: inputPanel.active
+    //         PropertyChanges {
+    //             target: inputPanel
+    //             y: window.height - inputPanel.height
+    //         }
+    //     }
+
+    //     transitions: Transition {
+    //         from: ""
+    //         to: "visible"
+    //         reversible: true
+    //         ParallelAnimation {
+    //             NumberAnimation {
+    //                 properties: "y"
+    //                 duration: 250
+    //                 easing.type: Easing.InOutQuad
+    //             }
+    //         }
+    //     }
+    // }
+    //************************//
+
     Component.onCompleted:
     {
+        // VirtualKeyboardSettings.locale = "en_US"
+        // VirtualKeyboardSettings.activeLocales = ["en_US"]
+        // VirtualKeyboardSettings.defaultDictionaryDisabled = true
+        // VirtualKeyboardSettings.visibleFunctionKeys = QtVirtualKeyboard.None
+
         if(params.isMobile)
         {
             window.showMaximized()

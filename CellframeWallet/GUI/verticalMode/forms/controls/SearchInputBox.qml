@@ -12,7 +12,7 @@ import "qrc:/widgets"
 
 
 
-DapWalletTextField {
+DapTextField {
     id: root
 
     property alias filtering: filtering

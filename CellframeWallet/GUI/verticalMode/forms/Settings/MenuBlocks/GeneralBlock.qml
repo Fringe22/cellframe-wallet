@@ -118,54 +118,6 @@ ColumnLayout
 
                 Layout.fillWidth: true
                 height: 30 * guiApp.scaleFactor
-                text: qsTr("Choose a orientation")
-            }
-
-            DapSelectorSwitch
-            {
-                visible: CURRENT_OS !== "android"
-
-                id: orientationSwitcher
-                Layout.leftMargin: 16 * guiApp.scaleFactor
-                height: 35 * guiApp.scaleFactor
-                firstName: qsTr("Horizontal")
-                secondName: qsTr("Vertical")
-                firstColor: currTheme.green
-                secondColor: currTheme.red
-                itemHorisontalBorder: 16 * guiApp.scaleFactor
-
-                onToggled:
-                {
-
-                    if (guiApp.guiMode === "horizontal")
-                    {
-                        guiApp.guiMode = "vertical"
-                    }
-                    else
-                    {
-                        guiApp.guiMode = "horizontal"
-                    }
-                }
-
-                Component.onCompleted:
-                {
-                    if(guiApp.guiMode === "horizontal")
-                    {
-                        orientationSwitcher.setSelected("first")
-                    }
-                    else
-                    {
-                        orientationSwitcher.setSelected("second")
-                    }
-                }
-            }
-
-            HeaderSection
-            {
-                visible: CURRENT_OS !== "android"
-
-                Layout.fillWidth: true
-                height: 30 * guiApp.scaleFactor
                 text: qsTr("Node connect mode")
             }
 
@@ -510,10 +462,74 @@ ColumnLayout
                 }
             }
 
+            HeaderSection{
+                Layout.topMargin: 10 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                height: 30 * guiApp.scaleFactor
+                text: qsTr("Orientation")
+                visible: CURRENT_OS !== "android"
+            }
+
+            RowLayout
+            {
+                property bool isVertical: guiApp.guiMode = "vertical"
+                id: orientationLayout
+                Layout.topMargin: 20 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                Layout.bottomMargin: 10 * guiApp.scaleFactor
+                spacing: 15 * guiApp.scaleFactor
+                visible: CURRENT_OS !== "android"
+
+                DapButton
+                {
+                    Layout.fillWidth: true
+                    Layout.minimumHeight: 26 * guiApp.scaleFactor
+                    Layout.maximumHeight: 26 * guiApp.scaleFactor
+
+                    focus: false
+                    selected: !orientationLayout.isVertical
+                    textButton: qsTr("Horizontal")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked:
+                    {
+                        if(!selected)
+                        {
+                            orientationLayout.isVertical = !orientationLayout.isVertical
+                            guiApp.guiMode = "horizontal"
+                        }
+                    }
+                }
+
+                DapButton
+                {
+                    Layout.fillWidth: true
+                    Layout.minimumHeight: 26 * guiApp.scaleFactor
+                    Layout.maximumHeight: 26 * guiApp.scaleFactor
+
+                    focus: false
+                    selected: orientationLayout.isVertical
+                    textButton: qsTr("Vertical")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked:
+                    {
+                        if(!selected)
+                        {
+                            orientationLayout.isVertical = !orientationLayout.isVertical
+                            guiApp.guiMode = "vertical"
+                        }
+                    }
+                }
+            }
+
             ColumnLayout
             {
                 Layout.fillWidth: true
-                Layout.topMargin: -17 * guiApp.scaleFactor
+                Layout.topMargin: 10 * guiApp.scaleFactor
                 visible: !params.isMobile
 
                 HeaderSection{

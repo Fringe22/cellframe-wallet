@@ -126,18 +126,21 @@ QtObject {
 
     function getStatusColor(tx_status, status)
     {
-        if (tx_status !== "ACCEPTED" &&
-            tx_status !== "PROCESSING")
+        if (tx_status !== "ACCEPTED" && tx_status !== "PROCESSING")
             return currTheme.red
-        if (status === "Error" || status === "Declined")
-            return currTheme.red
-        if (status === "Sent")
-            return currTheme.orange
-        if (status === "Pending")
-            return currTheme.neon
-        if (status === "Received")
-            return currTheme.lightGreen
-        return currTheme.white
+
+        var color = status === "Sent"      ? currTheme.orange :
+                    status === "Pending"   ? currTheme.darkYellow :
+                    status === "Error"     ||
+                    status === "Declined"  ? currTheme.red :
+                    status === "Received"  ? currTheme.lightGreen :
+                    status === "Queued"    ? currTheme.textColorLightBlue :
+                    status === "Exchange"  ? currTheme.coral :
+                    status === "Vote"      ? currTheme.сrayola :
+                    status === "Unknown"   ? currTheme.mainButtonColorNormal0 :
+                                             currTheme.white
+
+        return color
     }
 
     function getTxStatusName(tx_status)

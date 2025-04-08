@@ -111,7 +111,7 @@ DapRectangleLitAndShaded
                     {
                         id: textInputNameWallet
                         anchors.verticalCenter: parent.verticalCenter
-                        placeholderText: qsTr("Input name of wallet")
+                        defaultPlaceholderText: qsTr("Input name of wallet")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
@@ -285,7 +285,7 @@ DapRectangleLitAndShaded
                     DapTextField
                     {
                         id: textInputPasswordWallet
-                        placeholderText: qsTr("Password")
+                        defaultPlaceholderText: qsTr("Password")
 
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
@@ -324,7 +324,7 @@ DapRectangleLitAndShaded
                     DapTextField
                     {
                         id: textInputPasswordConfirmWallet
-                        placeholderText: qsTr("Password (Confirmation)")
+                        defaultPlaceholderText: qsTr("Password (Confirmation)")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/

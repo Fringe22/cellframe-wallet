@@ -231,7 +231,7 @@ DapRectangleLitAndShaded {
                         anchors.rightMargin: 10 * guiApp.scaleFactor
                         anchors.topMargin: 20 * guiApp.scaleFactor
                         anchors.bottomMargin: 20 * guiApp.scaleFactor
-                        placeholderText: "0.0"
+                        defaultPlaceholderText: "0.0"
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
@@ -283,7 +283,7 @@ DapRectangleLitAndShaded {
                         width: 171 * guiApp.scaleFactor
                         Layout.minimumHeight: 40 * guiApp.scaleFactor
                         Layout.maximumHeight: 40 * guiApp.scaleFactor
-                        placeholderText: "0.0"
+                        defaultPlaceholderText: "0.0"
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
@@ -360,7 +360,7 @@ DapRectangleLitAndShaded {
                         width: 171 * guiApp.scaleFactor
                         Layout.minimumHeight: 40 * guiApp.scaleFactor
                         Layout.maximumHeight: 40 * guiApp.scaleFactor
-                        placeholderText: "0"
+                        defaultPlaceholderText: "0"
                         regExpValidator: /[0-9]{0,40}/
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
@@ -433,7 +433,7 @@ DapRectangleLitAndShaded {
                     {
                         id: textInputNodeAddr
                         anchors.verticalCenter: parent.verticalCenter
-                        placeholderText: qsTr("0000:0000:0000:0000")
+                        defaultPlaceholderText: "0000:0000:0000:0000"
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
@@ -483,7 +483,7 @@ DapRectangleLitAndShaded {
                     {
                         id: textInputTxCondHash
                         anchors.verticalCenter: parent.verticalCenter
-                        placeholderText: qsTr("0x672B2153BADD98E4B95D5571CB39AC59216E307A4E3412DFBCC552AC7BF0BBA0")
+                        defaultPlaceholderText: "0x672B2153BADD98E4B95D5571CB39AC59216E307A4E3412DFBCC552AC7BF0BBA0"
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
@@ -570,7 +570,7 @@ DapRectangleLitAndShaded {
                     {
                         id: textInputRegion
                         anchors.verticalCenter: parent.verticalCenter
-                        placeholderText: qsTr("None")
+                        defaultPlaceholderText: qsTr("None")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent

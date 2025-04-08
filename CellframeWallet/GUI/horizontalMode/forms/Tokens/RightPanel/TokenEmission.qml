@@ -134,7 +134,7 @@ DapRectangleLitAndShaded {
                 {
                     id: textInputAmount
                     anchors.fill: parent
-                    placeholderText: "0.0"
+                    defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
@@ -181,7 +181,7 @@ DapRectangleLitAndShaded {
             {
                 id: textInputRecipientWalletAddress
                 anchors.verticalCenter: parent.verticalCenter
-                placeholderText: qsTr("Paste here")
+                defaultPlaceholderText: qsTr("Paste here")
                 regExpValidator: /[0-9A-Za-z]+/
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft

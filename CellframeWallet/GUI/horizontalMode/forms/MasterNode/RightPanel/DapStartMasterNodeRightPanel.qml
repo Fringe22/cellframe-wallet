@@ -173,7 +173,7 @@ DapRectangleLitAndShaded
                     anchors.leftMargin: 30 * guiApp.scaleFactor
                     anchors.rightMargin: 30 * guiApp.scaleFactor
                     anchors.topMargin: 10 * guiApp.scaleFactor
-                    placeholderText: qsTr("Enter certificate name")
+                    defaultPlaceholderText: qsTr("Enter certificate name")
                     height: 30 * guiApp.scaleFactor
 
                     regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/

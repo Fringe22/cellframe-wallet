@@ -90,15 +90,15 @@ DapBottomScreen{
             color: currTheme.gray
         }
 
-        DapWalletTextField
+        DapTextField
         {
             id: textInputNameWallet
             Layout.fillWidth: true
             Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.maximumHeight: 40 * guiApp.scaleFactor
-            placeholderText: qsTr("Your wallet name")
-            regExpValidator: /[0-9A-Za-z\_]+/
+            defaultPlaceholderText: qsTr("Your wallet name")
+            regExpValidator: /[0-9A-Za-z\_\-]+/
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignLeft
             placeholderColor: currTheme.gray
@@ -220,12 +220,12 @@ DapBottomScreen{
             color: currTheme.secondaryBackground
             visible: comboBoxTypeWallet.displayText === qsTr("Protected")
 
-            DapWalletTextField
+            DapTextField
             {
                 id: textInputPasswordWallet
                 echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                 anchors.verticalCenter: parent.verticalCenter
-                placeholderText: qsTr("Password")
+                defaultPlaceholderText: qsTr("Password")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent

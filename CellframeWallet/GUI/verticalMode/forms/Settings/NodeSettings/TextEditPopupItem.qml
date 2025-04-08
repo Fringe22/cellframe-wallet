@@ -123,13 +123,13 @@ Item
                 verticalAlignment: Text.AlignVCenter
             }
 
-            DapWalletTextField
+            DapTextField
             {
                 id: textInputNameWallet
                 Layout.fillWidth: true
                 Layout.minimumHeight: 40 * guiApp.scaleFactor
                 Layout.maximumHeight: 40 * guiApp.scaleFactor
-//                placeholderText: qsTr("Your wallet name")
+//                defaultPlaceholderText: qsTr("Your wallet name")
                 regExpValidator: /[0-9\.]+/
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft

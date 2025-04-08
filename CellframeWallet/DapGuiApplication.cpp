@@ -33,6 +33,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode)
     qmlEngine()->addImageProvider("resize", new ResizeImageProvider);
     qmlRegisterType<WindowFrameRect>("windowframerect", 1, 0, "WindowFrameRect");
 
+
     context->setContextProperty("guiApp", this);
     context->setContextProperty("translator", translator);
     context->setContextProperty("RESTART_CODE", QVariant::fromValue(m_restartCode));
@@ -109,7 +110,6 @@ QString DapGuiApplication::getUrl()
     bool isVertical = m_guiMode == "vertical";
 
     if (isVertical) {
-        qputenv("QT_IM_MODULE", QByteArray("qtvirtualkeyboard"));
         m_minWidth = 375;
         m_minHeight = 812;
         m_defaultWidth = 375;
@@ -155,8 +155,8 @@ void DapGuiApplication::setScaleFactor(const double &value)
 
 void DapGuiApplication::calculateScaleFactor()
 {
-    // // For test
-    // m_scaleFactor = 1.3f;
+    // For test
+    // m_scaleFactor = 1.4f;
     // emit scaleFactorChanged();
     // return;
 

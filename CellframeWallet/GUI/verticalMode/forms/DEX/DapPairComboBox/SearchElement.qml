@@ -26,7 +26,7 @@ ColumnLayout
             mipmap: true
         }
 
-        DapWalletTextField {
+        DapTextField {
             id: searchBox
             property int spacing: 10
 
@@ -35,7 +35,7 @@ ColumnLayout
 
             regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\\\/\s*]+/
 
-            placeholderText: qsTr("Search")
+            defaultPlaceholderText: qsTr("Search")
             height: 28
             font: mainFont.dapFont.regular14
             placeholderColor: currTheme.gray

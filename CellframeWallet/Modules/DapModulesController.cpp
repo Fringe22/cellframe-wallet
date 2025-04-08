@@ -78,8 +78,8 @@ void DapModulesController::initModules()
     addModule("networksModule", new DapModuleNetworks(this));
     addModule("dAppsModule", new DApps::DapModuledApps(this));
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    {
+    // if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+    // {
         // addModule("tokensModule", new DapModuleTokens(this)); //todo: empty class
         addModule("certificatesModule", new DapModuleCertificates(this));
         addModule("consoleModule", new DapModuleConsole(this));
@@ -87,7 +87,7 @@ void DapModulesController::initModules()
         addModule("diagnosticsModule", new DapModuleDiagnostics(this));
         addModule("ordersModule", new DapModuleOrders(this));
         addModule("nodeMasterModule", new DapModuleMasterNode(this));
-    }
+    // }
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
 

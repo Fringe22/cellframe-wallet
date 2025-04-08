@@ -80,7 +80,7 @@ Item
                 DapTextField
                 {
                     id: textInputPasswordWallet
-                    placeholderText: qsTr("Password")
+                    defaultPlaceholderText: qsTr("Password")
 
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignLeft
@@ -126,7 +126,7 @@ Item
                 DapTextField
                 {
                     id: textInputPasswordConfirmWallet
-                    placeholderText: qsTr("Password (Confirmation)")
+                    defaultPlaceholderText: qsTr("Password (Confirmation)")
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignLeft
                     regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/

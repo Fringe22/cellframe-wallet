@@ -332,7 +332,7 @@ ColumnLayout
             id: inputRpcAddress
             anchors.fill: parent
             anchors.margins: 16 * guiApp.scaleFactor
-            placeholderText: "<ip_address:port> or <domain_name>"
+            defaultPlaceholderText: "<ip_address:port> or <domain_name>"
             text: app.getRPCAddress()
             font: mainFont.dapFont.regular14
             horizontalAlignment: Text.AlignLeft

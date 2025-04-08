@@ -84,7 +84,7 @@ DapRectangleLitAndShaded {
             {
                 id: textInputNewTokenName
                 anchors.verticalCenter: parent.verticalCenter
-                placeholderText: qsTr("Name of token")
+                defaultPlaceholderText: qsTr("Name of token")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
@@ -211,7 +211,7 @@ DapRectangleLitAndShaded {
                 {
                     id: textInputAmount
                     anchors.fill: parent
-                    placeholderText: "0.0"
+                    defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight

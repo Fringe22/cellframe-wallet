@@ -71,6 +71,7 @@ int main(int argc, char *argv[])
     }
 #else
     QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
+    // qputenv("QT_IM_MODULE", QByteArray("qtvirtualkeyboard"));
 #endif
 
     createDapLogger();

@@ -29,7 +29,7 @@ DapBottomScreen{
         id: walletMessagePopup
         dapButtonCancel.visible: true
 
-        onSignalAccept:
+        onSignalAccept: function(accept)
         {
             console.log("dapWalletMessagePopup.onSignalAccept", accept)
 
@@ -115,13 +115,13 @@ DapBottomScreen{
                 anchors.fill: parent
                 spacing: 0
 
-                DapWalletTextField
+                DapTextField
                 {
                     id: textInputAmountPayment
                     Layout.fillWidth: true
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
-                    placeholderText: qsTr("0.0")
+                    defaultPlaceholderText: qsTr("0.0")
                     regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
                     inputMethodHints: Qt.ImhDigitsOnly
                     font: mainFont.dapFont.regular16
@@ -178,7 +178,7 @@ DapBottomScreen{
             color: currTheme.gray
         }
 
-        DapWalletTextField
+        DapTextField
         {
             id: textInputRecipientWalletAddress
             Layout.fillWidth: true
@@ -186,7 +186,7 @@ DapBottomScreen{
             Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.maximumHeight: 40 * guiApp.scaleFactor
 
-            placeholderText: qsTr("Paste here")
+            defaultPlaceholderText: qsTr("Paste here")
             regExpValidator: /[0-9A-Za-z]+/
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignLeft
@@ -357,18 +357,11 @@ DapBottomScreen{
     
     Connections
     {
-        target: dapServiceController
-        function onTransactionCreated(aResult)
+        target: walletModule
+        function onSigTxCreate(aResult)
         {
-            var jsonDoc = JSON.parse(aResult)
-            if(jsonDoc) {
-                logicMainApp.commandResult = jsonDoc.result
-                dapBottomPopup.push("qrc:/verticalMode/forms/Wallets/Parts/TokenSendDone.qml")
-            }
-            else
-            {
-                console.log("Transaction create error")
-            }
+            logicMainApp.commandResult = aResult
+            dapBottomPopup.push("qrc:/verticalMode/forms/Wallets/Parts/TokenSendDone.qml")
         }
     }
 

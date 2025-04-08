@@ -289,7 +289,7 @@ DapRectangleLitAndShaded
                     width: 171 * guiApp.scaleFactor
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
-                    placeholderText: "0.0"
+                    defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
@@ -546,7 +546,7 @@ DapRectangleLitAndShaded
                 anchors.fill: parent
                 anchors.topMargin: 20 * guiApp.scaleFactor
 
-                placeholderText: "nTSTphWddAcMUpSNXEOTztqLUifmLuhbZMycDbGNVZCdQEelLewojIrlyQtRvwZtIFYuLEKOMoulwTEyotCdUjdZnzBEqkLnaGpQxp"
+                defaultPlaceholderText: "nTSTphWddAcMUpSNXEOTztqLUifmLuhbZMycDbGNVZCdQEelLewojIrlyQtRvwZtIFYuLEKOMoulwTEyotCdUjdZnzBEqkLnaGpQxp"
                 regExpValidator: /[0-9A-Za-z]+/
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft

@@ -97,6 +97,8 @@ Page
 
         ListView
         {
+            property bool initialPositioningDone: false
+
             id: listViewHistory
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -117,6 +119,15 @@ Page
             ScrollBar.vertical: ScrollBar{
                 interactive: true
                 bottomPadding: mainMenu.height
+            }
+
+            onModelChanged: {
+                if (!initialPositioningDone && modelHistory.count > 0) {
+                    Qt.callLater(() => {
+                        positionViewAtBeginning()
+                        initialPositioningDone = true
+                    })
+                }
             }
         }
 
@@ -361,7 +372,6 @@ Page
         function onUpdateHistoryModel()
         {
             isHistoryRequest = true
-            updateSize("history")
         }
     }
 

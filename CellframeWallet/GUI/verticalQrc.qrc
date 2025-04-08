@@ -74,7 +74,6 @@
         <file>verticalMode/forms/controls/DapScreenPage.qml</file>
         <file>verticalMode/forms/controls/DapSearchTopPanel.qml</file>
         <file>verticalMode/forms/controls/DapTopPanel.qml</file>
-        <file>verticalMode/forms/controls/DapWalletTextField.qml</file>
         <file>verticalMode/forms/controls/DapWebMessagePopup.qml</file>
         <file>verticalMode/forms/controls/HeaderButtonForRightPanels.qml</file>
         <file>verticalMode/forms/controls/SearchInputBox.qml</file>
