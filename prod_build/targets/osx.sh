@@ -64,8 +64,8 @@ then
 else
       echo "Host is $MACHINE, use native build toolchain"
 
-      CMAKE=(cmake)
-      MAKE=(make)
+      CMAKE=(cmake -G Ninja)
+      MAKE=(cmake --build )
 
       echo "Native target"
       echo "CMAKE=${CMAKE[@]}"
