@@ -21,10 +21,10 @@ then
 fi
 
 #qmake command
-CMAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake)
+CMAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake -G Ninja)
 export PATH=${MXE_ROOT}/usr/bin:$PATH
 #everything else can be done by default make
-MAKE=(make)
+MAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake --build )
 
 echo "Windows target"
 echo "CMAKE=${CMAKE[@]}"

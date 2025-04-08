@@ -10,8 +10,8 @@ else
 fi
 
 
-CMAKE=(cmake)
-MAKE=(make)
+CMAKE=(cmake -G Ninja)
+MAKE=(cmake --build )
 
 echo "Linux target"
 echo "CMAKE=${CMAKE[@]}"

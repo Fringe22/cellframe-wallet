@@ -31,15 +31,16 @@ stages:
   when: manual
 
 # macOS
-.amd64:macos:build:
+any:macos:build:
     extends: .build
-    image: demlabs/macos/amd64:qt6
-    before_script: /opt/buildtools/prepare_environment.sh amd64-osx
+    tags:
+      - macos-native
     script:
       - ./prod_build/build.sh --target osx release
     artifacts:
       paths:
         - build_*/
+
 
 .amd64:macos:package:
     extends: .package
@@ -81,31 +82,6 @@ amd64:debian:package:
       paths:
         - build_*/*.deb
 
-# Debian ARM64
-.arm64:debian:build:
-    extends: .build
-    image: demlabs/debian/arm64:qt5
-    before_script: /opt/buildtools/prepare_environment.sh arm64-linux
-    script:
-      - ./prod_build/build.sh --target linux release
-    artifacts:
-      paths:
-        - build_*/
-
-.arm64:debian:package:
-    extends: .package
-    image: demlabs/debian/arm64:qt5
-    before_script: /opt/buildtools/prepare_environment.sh arm64-linux
-    dependencies:
-      - .arm64:debian:build
-    script:
-      - ./prod_build/pack.sh --target linux release
-      - anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.deb
-    artifacts:
-      paths:
-        - build_*/*.deb
 
 # Windows
 amd64:windows:build:
@@ -132,12 +108,10 @@ amd64:windows:package:
         - build_*/*.exe
 
 # Android
-.any:android:build:
+any:android:build:
     extends: .build
-    image: demlabs/android/any:qt5
+    image: demlabs/android/any:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
-    variables:
-      ANDROID_SSL: /opt/android/android_openssl/ssl_3/
     script:
       - ./prod_build/build.sh --target android release
     artifacts:
@@ -146,7 +120,7 @@ amd64:windows:package:
 
 .any:android:package:
     extends: .package
-    image: demlabs/android/any:qt5
+    image: demlabs/android/any:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     variables:
       ANDROID_SSL: /opt/android/android_openssl/ssl_3/

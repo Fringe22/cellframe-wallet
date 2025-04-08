@@ -132,8 +132,7 @@ export INSTALL_ROOT=${BUILD_DIR}/dist
 echo "$MHERE"
 echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]}"
 "${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} 
-"${CMAKE[@]}" --build . --parallel 4
-"${CMAKE[@]}" --install .
+"${MAKE[@]}" .
 
 #this will copy cellrfame-wallet bin and other files to correct directory for packing
 if [ "$BUILD_TARGET" = "linux" ]; then

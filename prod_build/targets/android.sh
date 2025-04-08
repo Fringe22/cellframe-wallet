@@ -1,4 +1,3 @@
-
 #!/bin/bash -e
 #ANDROID BUILD 
 #HAVE TO PROVIDE ANDROID - QT ROOT & ANDROID QT VERSION 
@@ -11,6 +10,9 @@ else
 	HERE=`dirname ${CMD}`
 fi
 
+echo "ANDROID_QT_ROOT: $ANDROID_QT_ROOT"
+echo "ANDROID_QT_VERSION: $ANDROID_QT_VERSION"
+
 
 if [ -z "$ANDROID_QT_ROOT" ]
 then
@@ -19,27 +21,22 @@ then
 fi
 
 
-if [ -z "$ANDROID_QT_VERSION" ]
-then
-      echo "Please, export ANDROID_QT_VERSION variable, scpecifying Qt-version in ANDROID_QT_ROOT directory."
-      exit 255
-fi
-
 echo "Using QT ${ANDROID_QT_VERSION} from ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}"
 
 [ ! -d ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION} ] && { echo "No QT ${ANDROID_QT_VERSION} found in ${ANDROID_QT_ROOT}" && exit 255; }
 
 if [ -z "$ANDROID_ABIS" ]
 then
-     ANDROID_ABIS="armeabi-v7a arm64-v8a x86_64"
-     # ANDROID_ABIS="x86_64"
+     ANDROID_ABIS="arm64-v8a armeabi-v7a x86_64"
+     ANDROID_ABI_QTS="android_arm64_v8a android_armv7 android_x86_64"
 fi
 
-#define QMAKE & MAKE commands for build.sh script
-QMAKE=(${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/bin/qmake -r BUILD_VARIANT=Default CONFIG+=qml_release ANDROID_ABIS="${ANDROID_ABIS}" )
+echo "ANDROID_ABIS: $ANDROID_ABIS"
+echo "ANDROID_ABI_QTS: $ANDROID_ABI_QTS"
 
-#everything else can be done by default make
-MAKE=(make)
+#define QMAKE & MAKE commands for build.sh script
+CMAKE=(${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/${ANDROID_ABI_QTS%% *}/bin/qt-cmake -G Ninja)
+MAKE=(cmake --build )
 
 echo "Android target"
 echo "QMAKE=${QMAKE[@]}"
