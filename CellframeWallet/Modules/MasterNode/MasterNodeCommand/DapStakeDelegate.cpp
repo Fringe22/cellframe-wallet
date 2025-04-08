@@ -1,6 +1,7 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
+#include "TransactionAssistent/DapTransactionChooser.h"
 
 DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
@@ -59,8 +60,10 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                           ,{Dap::KeysParam::CERT_NAME, m_masterNodeInfo.value(MasterNode::CERT_NAME_KEY).toString()}
                           ,{Dap::KeysParam::AMOUNT, valueDatoshi}
                           ,{Dap::KeysParam::FEE, feeDatoshi}
-                          ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}};
-    m_serviceController->requestToService("DapSrvStakeDelegateCommand", request);
+                          ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
+                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    DapTransactionChooser(m_serviceController).sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request);
+    // m_serviceController->requestToService("DapSrvStakeDelegateCommand", request);
 }
 
 void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)

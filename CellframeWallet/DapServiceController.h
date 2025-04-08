@@ -96,8 +96,8 @@
 #include "handlers/stackCommand/DapStakeLockHoldCommandStack.h"
 #include "handlers/stackCommand/DapStakeLockTakeCommandStack.h"
 #include "handlers/stackCommand/DapCreateJsonTransactionCommandStack.h"
+#include "handlers/stackCommand/DapSrvStakeInvalidateStack.h"
 #include "handlers/DapTransactionsInfoQueueCommand.h"
-#include "handlers/DapSrvStakeInvalidate.h"
 #include "handlers/DapNodeDel.h"
 #include "handlers/DapSrvStakeRemove.h"
 #include "handlers/DapMigrateWalletsCommand.h"
@@ -107,13 +107,19 @@
 #include "handlers/Transactions/Commands/DapTxStakeLock.h"
 #include "handlers/Transactions/Commands/DapTxStakeTake.h"
 #include "handlers/Transactions/Commands/DapTxVoting.h"
+#include "handlers/Transactions/Commands/DapTxCond.h"
+#include "handlers/Transactions/Commands/DapTxVote.h"
+#include "handlers/Transactions/Commands/DapTxStakeInvalidate.h"
+#include "handlers/Transactions/Commands/DapTxStakeDelegate.h"
+#include "handlers/Transactions/Commands/DapTxJson.h"
+#include "handlers/Transactions/Commands/DapTxDexPurchase.h"
+#include "handlers/Transactions/Commands/DapTxDexOrderRemove.h"
 
 #include "handlers/DapCreateOrderValidatorCommand.h"
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"
 
 
 #include "DapServiceControllerBase.h"
-#include "handlers/DapCreateTxCommand.h"
 
 class DapServiceController : public DapServiceControllerBase
 {

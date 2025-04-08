@@ -18,7 +18,6 @@
 #include "CommandKeys.h"
 #include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include "DataManager/DapDataManager.h"
-#include "DataManager/TransactionManager/DapTransactionManager.h"
 
 class DapWalletsManagerBase;
 
@@ -106,7 +105,7 @@ private slots:
     void rcvRemoveWallet(const QVariant &rcvData);
     void rcvHistory(const QVariant &rcvData);
 
-    void createTx(const QVariant &args);
+    void createTx(const QVariantMap &args);
 
     void requestWalletTokenInfo(QStringList args);
 
@@ -122,7 +121,6 @@ private:
     const QPair<int,QString>& getCurrentWallet() const;
     void setCurrentWallet(const QPair<int,QString>& wallet);
     DapWalletsManager *getWalletManager() const;
-    DapTransactionManager *getTransactionManager() const;
 
 protected:
     DapTokensWalletModel* m_tokenModel = nullptr;

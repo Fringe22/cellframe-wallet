@@ -1,6 +1,7 @@
 #include "DapSrvStakeInvalidateStage.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
+#include "TransactionAssistent/DapTransactionChooser.h"
 
 DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
@@ -54,8 +55,10 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
                             ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}
                             ,{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
-                            ,{Dap::KeysParam::AMOUNT, valueDatoshi}};
-    m_serviceController->requestToService("DapSrvStakeInvalidate", request);
+                            ,{Dap::KeysParam::AMOUNT, valueDatoshi}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    DapTransactionChooser(m_serviceController).sendTx("DapSrvStakeInvalidate", "DapTxStakeInvalidate", request);
+    // m_serviceController->requestToService("DapSrvStakeInvalidate", request);
 }
 
 void DapSrvStakeInvalidateStage::checkStakeInvalidate(const QVariantMap& masterNodeInfo)

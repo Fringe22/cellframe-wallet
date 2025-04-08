@@ -4,6 +4,7 @@
 #include <QRegularExpression>
 #include "../DapTypes/DapCoin.h"
 #include "DataManager/DapDataManager.h"
+#include "TransactionAssistent/DapTransactionChooser.h"
 
 DapModuleDex::DapModuleDex(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -742,6 +743,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 ,{Dap::KeysParam::AMOUNT, amountDatoshi}
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::TOKEN_NAME, tokenSell}
+                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
             };
             requestOrderPurchase(request);
         }
@@ -788,6 +790,7 @@ QString DapModuleDex::tryExecuteOrder(const QString& hash, const QString& amount
         ,{Dap::KeysParam::AMOUNT, amountDatoshi}
         ,{Dap::KeysParam::FEE, feeDatoshi}
         ,{Dap::KeysParam::TOKEN_NAME, tokenName}
+        ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
     requestOrderPurchase(request);
 
@@ -1012,7 +1015,8 @@ void DapModuleDex::requestTXList()
 
 void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
 {
-    m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderPurchase", params);
+    DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderPurchase", "DapTxDexPurchase", params);
+    // m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderPurchase", params);
 }
 
 void DapModuleDex::requestOrderCreate(const QVariantMap& params)
@@ -1032,8 +1036,10 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::TOKEN_NAME, tokenName}
                             ,{Dap::KeysParam::AMOUNT, amount}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
-    s_serviceCtrl->requestToService("DapXchangeOrderRemove", request);
+    DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderRemove", "DapTxDexOrderRemove", request);
+    // s_serviceCtrl->requestToService("DapXchangeOrderRemove", request);
 }
 
 void DapModuleDex::currentRateFirstTimeSlot()
