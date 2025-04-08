@@ -79,24 +79,24 @@ Item{
         background: Rectangle {
             color: currTheme.mainBackground
             radius: 30
-            border.width: 1
+            border.width: 1 * guiApp.scaleFactor
             border.color: currTheme.border
             Rectangle {
-                width: 30
-                height: 30
+                width: 30 * guiApp.scaleFactor
+                height: 30 * guiApp.scaleFactor
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                anchors.leftMargin: 1
-                anchors.bottomMargin: 1
+                anchors.leftMargin: 1 * guiApp.scaleFactor
+                anchors.bottomMargin: 1 * guiApp.scaleFactor
                 color: currTheme.mainBackground
             }
             Rectangle {
-                width: 30
-                height: 30
+                width: 30 * guiApp.scaleFactor
+                height: 30 * guiApp.scaleFactor
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
-                anchors.rightMargin: 1
-                anchors.bottomMargin: 1
+                anchors.rightMargin: 1 * guiApp.scaleFactor
+                anchors.bottomMargin: 1 * guiApp.scaleFactor
                 color: currTheme.mainBackground
             }
         }
@@ -105,10 +105,12 @@ Item{
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: 16
+            anchors.margins: 16 * guiApp.scaleFactor
 
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
                                         "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+
+            sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
 
             MouseArea{
                 id: area
@@ -125,11 +127,13 @@ Item{
             id: backButton
             anchors.top: parent.top
             anchors.left: parent.left
-            anchors.margins: 16
+            anchors.margins: 16 * guiApp.scaleFactor
             visible: false
 
             source: areaBack.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/back_hover.svg" :
                                             "qrc:/verticalMode/Resources/BlackTheme/icons/new/back.svg"
+
+            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
             MouseArea{
                 id: areaBack
@@ -145,8 +149,8 @@ Item{
             anchors.right: closeButton.left
             anchors.top: parent.top
 //            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.topMargin: 16
-            height: 18
+            anchors.topMargin: 16 * guiApp.scaleFactor
+            height: 18 * guiApp.scaleFactor
             font: mainFont.dapFont.bold14
             color: currTheme.white
 
@@ -155,7 +159,7 @@ Item{
 
         Item{
             anchors.fill: parent
-            anchors.topMargin: 34
+            anchors.topMargin: 34 * guiApp.scaleFactor
 
             data: dataItem
         }

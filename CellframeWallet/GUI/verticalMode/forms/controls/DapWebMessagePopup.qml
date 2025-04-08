@@ -15,7 +15,7 @@ Popup {
 
     width: parent.width
 //    height: checkButton.visible? 178+72 : 196+72
-    height: 340
+    height: 340 * guiApp.scaleFactor
 
     modal: false
     closePolicy: Popup.NoAutoClose
@@ -56,20 +56,20 @@ Popup {
     background: Rectangle {
         color: currTheme.mainBackground
         radius: 30
-        border.width: 1
+        border.width: 1 * guiApp.scaleFactor
         border.color: currTheme.border
         Rectangle {
-            width: 30
-            height: 30
+            width: 30 * guiApp.scaleFactor
+            height: 30 * guiApp.scaleFactor
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.leftMargin: 1
-            anchors.bottomMargin: 1
+            anchors.leftMargin: 1 * guiApp.scaleFactor
+            anchors.bottomMargin: 1 * guiApp.scaleFactor
             color: currTheme.mainBackground
         }
         Rectangle {
-            width: 30
-            height: 30
+            width: 30 * guiApp.scaleFactor
+            height: 30 * guiApp.scaleFactor
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             anchors.rightMargin: 1
@@ -83,10 +83,12 @@ Popup {
         spacing: 0
 
         DapImageRender {
-            Layout.margins: 16
+            Layout.margins: 16 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignTop | Qt.AlignRight
-            Layout.preferredHeight: 20
-            Layout.preferredWidth: 20
+            Layout.preferredHeight: 20 * guiApp.scaleFactor
+            Layout.preferredWidth: 20 * guiApp.scaleFactor
+
+            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
                                         "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
@@ -104,7 +106,7 @@ Popup {
 
 
         Text{
-            Layout.topMargin: 28
+            Layout.topMargin: 28 * guiApp.scaleFactor
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             text: qsTr("Request permission to work\nwith your wallet")
@@ -114,10 +116,10 @@ Popup {
 
         Text{
             id: infoText
-            Layout.topMargin: 16
-            Layout.leftMargin: 31
-            Layout.rightMargin: 31
-            Layout.bottomMargin: 100
+            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.leftMargin: 31 * guiApp.scaleFactor
+            Layout.rightMargin: 31 * guiApp.scaleFactor
+            Layout.bottomMargin: 100 * guiApp.scaleFactor
             Layout.fillHeight: true
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
@@ -132,15 +134,15 @@ Popup {
         id: checkButton
         visible: false
         Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
-        Layout.bottomMargin: 45
+        Layout.bottomMargin: 45 * guiApp.scaleFactor
 
 //        anchors.bottom: parent.bottom
 //        anchors.bottomMargin: 45
 //        anchors.horizontalCenter: parent.horizontalCenter
 //        Layout.alignment: Qt.AlignHCenter
 //        Layout.bottomMargin: 24
-        implicitWidth: 132
-        implicitHeight: 36
+        implicitWidth: 132 * guiApp.scaleFactor
+        implicitHeight: 36 * guiApp.scaleFactor
         textButton: qsTr("Check")
         fontButton: mainFont.dapFont.regular14
         horizontalAligmentText: Text.AlignHCenter
@@ -158,14 +160,14 @@ Popup {
 //        anchors.horizontalCenter: parent.horizontalCenter
         Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
 ////            Layout.topMargin: 36
-        Layout.bottomMargin: 45
+        Layout.bottomMargin: 45 * guiApp.scaleFactor
 
-        spacing: 16
+        spacing: 16 * guiApp.scaleFactor
 
         DapButton{
             id: rightBut
-            implicitWidth: 132
-            implicitHeight: 36
+            implicitWidth: 132 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
 
             textButton: qsTr("Deny")
             fontButton: mainFont.dapFont.regular14
@@ -179,8 +181,8 @@ Popup {
         DapButton{
             id: leftBut
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 132
-            implicitHeight: 36
+            implicitWidth: 132 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
 
             textButton: qsTr("Allow")
             fontButton: mainFont.dapFont.regular14

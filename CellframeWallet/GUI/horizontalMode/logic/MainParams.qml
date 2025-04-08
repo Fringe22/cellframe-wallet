@@ -7,7 +7,7 @@ QtObject {
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
 //    readonly property bool isMobile: true
 
-    property real mainWindowScale: settings.window_scale
+    property real mainWindowScale: guiApp.scaleFactor
 
     property var mainWindow
     property var component
@@ -23,12 +23,12 @@ QtObject {
     readonly property int defaultWidth: isMobile? 600 : DEFAULT_WIDTH
     readonly property int defaultHeight: isMobile? 700 : DEFAULT_HEIGHT
 
-    property var minimumHeight: settings.window_scale < 1.0 ?
-                                    defaultMinHeight * settings.window_scale :
+    property var minimumHeight: guiApp.scaleFactor < 1.0 ?
+                                    defaultMinHeight * guiApp.scaleFactor :
                                     defaultMinHeight
 
-    property var minimumWidth: settings.window_scale < 1.0 ?
-                                   defaultMinWidth * settings.window_scale :
+    property var minimumWidth: guiApp.scaleFactor < 1.0 ?
+                                   defaultMinWidth * guiApp.scaleFactor :
                                    defaultMinWidth
 
     property int lastX: 0

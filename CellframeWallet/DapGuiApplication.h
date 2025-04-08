@@ -27,9 +27,26 @@ public:
     Q_INVOKABLE void deinitEngine();
     Q_INVOKABLE void reloadEngine();
 
+    Q_INVOKABLE void calculateScaleFactor();
+    Q_INVOKABLE double scale(double value);
+    Q_INVOKABLE void resetScaleFactor();
+
     Q_PROPERTY(QString guiMode READ getGuiMode WRITE setGuiMode NOTIFY guiModeChanged)
     void setGuiMode(const QString& mode);
     const QString& getGuiMode();
+
+    Q_PROPERTY(float scaleFactor READ scaleFactor WRITE setScaleFactor NOTIFY scaleFactorChanged)
+    float scaleFactor(){return m_scaleFactor;}
+    void setScaleFactor(const double &value);
+
+    Q_PROPERTY(float scaleFactorBase READ scaleFactorBase NOTIFY scaleFactorBaseChanged)
+    float scaleFactorBase(){return m_scaleFactorBase;}
+
+    Q_PROPERTY(float scaleFactorMin READ scaleFactorMin NOTIFY scaleFactorMinChanged)
+    float scaleFactorMin(){return m_scaleFactorMin;}
+
+    Q_PROPERTY(float scaleFactorMax READ scaleFactorMax NOTIFY scaleFactorMaxChanged)
+    float scaleFactorMax(){return m_scaleFactorMax;}
 
 private:
     QString getUrl();
@@ -46,8 +63,18 @@ private:
     int m_minWidth{1280};
     int m_minHeight{720};
 
+    float m_scaleFactor{1.0f};
+    float m_scaleFactorBase{1.0f};
+    float m_scaleFactorMin{0.7f};
+    float m_scaleFactorMax{1.5f};
+    bool m_isFirstStart{true};
+
 signals:
     void guiModeChanged();
+    void scaleFactorChanged();
+    void scaleFactorBaseChanged();
+    void scaleFactorMinChanged();
+    void scaleFactorMaxChanged();
 };
 
 #endif // DAPGUIAPPLICATION_H

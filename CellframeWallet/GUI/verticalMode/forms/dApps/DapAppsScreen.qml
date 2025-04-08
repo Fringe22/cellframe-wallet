@@ -30,13 +30,13 @@ Page
 
         DapDappsTopPanel{
             Layout.fillWidth: true
-            Layout.topMargin: 20
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            height: 32
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
 
             itemWidthEnabled: true
-            itemWidth: 90
+            itemWidth: 90 * guiApp.scaleFactor
 
             onSelected:
             {
@@ -47,12 +47,12 @@ Page
 
         ListView{
             id: listViewDapps
-            Layout.topMargin: 20
+            Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.fillHeight: true
             model: dapAppsModel
             clip: true
-            spacing: 20
+            spacing: 20 * guiApp.scaleFactor
 
             ScrollBar.vertical: ScrollBar{
                 active: true
@@ -66,15 +66,15 @@ Page
         DapButton
         {
             visible: false //todo
-            Layout.margins: 16
+            Layout.margins: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
 
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
+            Layout.minimumHeight: 36 * guiApp.scaleFactor
+            Layout.maximumHeight: 36 * guiApp.scaleFactor
 
             textButton: qsTr("Add dApp")
 
-            implicitHeight: 36
+            implicitHeight: 36 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -103,13 +103,13 @@ Page
 
         Item{
             width: listViewDapps.width
-            height: 64
+            height: 64 * guiApp.scaleFactor
 
             Item
             {
                 anchors.fill: parent
-                anchors.rightMargin: 16
-                anchors.leftMargin: 16
+                anchors.rightMargin: 16 * guiApp.scaleFactor
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 Rectangle
                 {
@@ -148,10 +148,10 @@ Page
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.topMargin: 12
-                    anchors.bottomMargin: 12
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
+                    anchors.topMargin: 12 * guiApp.scaleFactor
+                    anchors.bottomMargin: 12 * guiApp.scaleFactor
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
 
                     Text {
                         Layout.fillWidth: true
@@ -180,12 +180,13 @@ Page
                         RowLayout{
                             Layout.alignment:  Qt.AlignBottom | Qt.AlignRight
 
-                            spacing: 4
+                            spacing: 4 * guiApp.scaleFactor
 
                             DapImageRender{
                                 id:indicatorVerified
                                 source: verifed === "0" ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/ico_noVerified.svg" :
                                                           "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_verified.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                             }
 
                             Text {
@@ -198,9 +199,10 @@ Page
 
                     DapImageRender{
                         Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
-                        Layout.leftMargin: 16
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
                         id: aboutButton
                         source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
+                        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                     }
                 }
 

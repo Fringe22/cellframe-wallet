@@ -10,13 +10,13 @@ Rectangle
     property string headerName: ""
 
     Layout.fillWidth: true
-    height: 30
+    height: 30 * guiApp.scaleFactor
     color: currTheme.mainBackground
 
     Text
     {
         anchors.fill: parent
-        anchors.leftMargin: 16
+        anchors.leftMargin: 16 * guiApp.scaleFactor
         anchors.verticalCenter: parent.verticalCenter
         font: mainFont.dapFont.medium12
         color: currTheme.white

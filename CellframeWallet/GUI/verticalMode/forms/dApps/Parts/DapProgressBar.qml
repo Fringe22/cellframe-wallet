@@ -3,8 +3,8 @@ import QtQuick 2.0
 
 Canvas {
     id: canvas
-    width: 130
-    height: 130
+    width: 130 * guiApp.scaleFactor
+    height: 130 * guiApp.scaleFactor
 //    width: 200
 //    height: 200
     antialiasing: true
@@ -16,7 +16,7 @@ Canvas {
 
     property real centerWidth: width / 2
     property real centerHeight: height / 2
-    property real radius: Math.min(canvas.width-20, canvas.height-20) / 2
+    property real radius: Math.min(canvas.width-20 * guiApp.scaleFactor, canvas.height-20 * guiApp.scaleFactor) / 2
 
     property real minimumValue: 0
     property real maximumValue: 100

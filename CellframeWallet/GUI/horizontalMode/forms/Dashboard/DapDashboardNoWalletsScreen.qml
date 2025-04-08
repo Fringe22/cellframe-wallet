@@ -28,7 +28,7 @@ Page
             ColumnLayout
             {
                 anchors.fill: parent
-                anchors.bottomMargin: 67
+                anchors.bottomMargin: 67 * guiApp.scaleFactor
                 spacing: 0
                 visible: walletModule.currentWalletIndex < 0 ? true : walletModelList.get(walletModule.currentWalletIndex).isLoad
 
@@ -45,14 +45,14 @@ Page
                 DapButton
                 {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 48
+                    Layout.topMargin: 48 * guiApp.scaleFactor
 
                     id: addWalletButton
 
                     enabled: modulesController.isNodeWorking
 
-                    implicitWidth: 184
-                    implicitHeight: 36
+                    implicitWidth: 184 * guiApp.scaleFactor
+                    implicitHeight: 36 * guiApp.scaleFactor
                     textButton: qsTr("Create wallet")
                     fontButton: mainFont.dapFont.medium14
                     horizontalAligmentText:Qt.AlignCenter
@@ -62,8 +62,8 @@ Page
                 RowLayout{
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 24
-                    spacing: 4
+                    Layout.topMargin: 24 * guiApp.scaleFactor
+                    spacing: 4 * guiApp.scaleFactor
 
                     Text
                     {
@@ -93,7 +93,7 @@ Page
 
             ColumnLayout{
                 anchors.fill: parent
-                spacing: 16
+                spacing: 16 * guiApp.scaleFactor
                 visible: walletModule.currentWalletIndex < 0 ? false : !walletModelList.get(walletModule.currentWalletIndex).isLoad
 
                 Item{Layout.fillHeight: true}
@@ -101,9 +101,9 @@ Page
                 DapLoadIndicator {
                     Layout.alignment: Qt.AlignHCenter
 
-                    indicatorSize: 64
+                    indicatorSize: 64 * guiApp.scaleFactor
                     countElements: 8
-                    elementSize: 10
+                    elementSize: 10 * guiApp.scaleFactor
 
                     running: !walletModule.statusInit
                 }

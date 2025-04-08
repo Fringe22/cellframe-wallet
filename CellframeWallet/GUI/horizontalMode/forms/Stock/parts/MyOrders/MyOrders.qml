@@ -16,13 +16,13 @@ Item
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 42
+        height: 42 * guiApp.scaleFactor
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.topMargin: 10
-            anchors.bottomMargin: 10
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.topMargin: 10 * guiApp.scaleFactor
+            anchors.bottomMargin: 10 * guiApp.scaleFactor
 
             verticalAlignment: Qt.AlignVCenter
             text: qsTr("My orders")
@@ -48,7 +48,7 @@ Item
         header: Rectangle{
             
             width:list.width
-            height: 30
+            height: 30 * guiApp.scaleFactor
             color: currTheme.mainBackground
             z:10
 
@@ -65,9 +65,9 @@ Item
                 // }
                 HeaderLabel{
                     id: lblPair
-                    Layout.preferredWidth: 102
+                    Layout.preferredWidth: 102 * guiApp.scaleFactor
                     label.text: qsTr("Pair")
-                    label.anchors.leftMargin: 16
+                    label.anchors.leftMargin: 16 * guiApp.scaleFactor
                 }
 //                HeaderLabel{
 //                    Layout.preferredWidth: 96
@@ -75,26 +75,26 @@ Item
 //                }
                 HeaderLabel{
                     id: lblSide
-                    Layout.preferredWidth: 61
+                    Layout.preferredWidth: 61 * guiApp.scaleFactor
                     label.text: qsTr("Side")
                 }
                 HeaderLabel{
                     id: lblAmount
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: qsTr("Amount")
                 }
                 HeaderLabel{
                     id: lblPrice
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: qsTr("Price")
                 }
                 HeaderLabel{
                     id: lblFilled
-                    Layout.preferredWidth: 49
+                    Layout.preferredWidth: 49 * guiApp.scaleFactor
                     label.text: qsTr("Filled")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 69
+                    Layout.preferredWidth: 69 * guiApp.scaleFactor
                     //label.text: qsTr("Cancel")
                 }
             }
@@ -104,32 +104,32 @@ Item
                 anchors.fill: parent
                 spacing: 0
                 HeaderLabel{
-                    Layout.preferredWidth: 80
+                    Layout.preferredWidth: 80 * guiApp.scaleFactor
                     label.text: qsTr("You pay")
-                    label.anchors.leftMargin: 16
+                    label.anchors.leftMargin: 16 * guiApp.scaleFactor
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 80
+                    Layout.preferredWidth: 80 * guiApp.scaleFactor
                     label.text: qsTr("Your receive")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: qsTr("Amount")
                 }                
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: qsTr("Order rate")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 135
+                    Layout.preferredWidth: 135 * guiApp.scaleFactor
                     label.text: qsTr("Created")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 49
+                    Layout.preferredWidth: 49 * guiApp.scaleFactor
                     label.text: qsTr("Filled")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 69
+                    Layout.preferredWidth: 69 * guiApp.scaleFactor
                     //label.text: qsTr("Cancel")
                 }
             }
@@ -144,7 +144,7 @@ Item
         Item{
             id: delegate
             width: list.width
-            height: 50
+            height: 50 * guiApp.scaleFactor
 
             MouseArea{
                 anchors.fill: parent
@@ -174,10 +174,10 @@ Item
                 //     label.font: mainFont.dapFont.regular13
                 // }
                 HeaderLabel{
-                    Layout.preferredWidth: 102
+                    Layout.preferredWidth: 102 * guiApp.scaleFactor
                     label.text: pair
                     label.font: mainFont.dapFont.regular13
-                    label.anchors.leftMargin: 16
+                    label.anchors.leftMargin: 16 * guiApp.scaleFactor
                 }
 //                HeaderLabel{
 //                    Layout.minimumWidth: 96
@@ -185,29 +185,29 @@ Item
 //                    label.font: mainFont.dapFont.regular13
 //                }
                 HeaderLabel{
-                    Layout.preferredWidth: 61
+                    Layout.preferredWidth: 61 * guiApp.scaleFactor
                     label.text: side
                     label.font: mainFont.dapFont.regular13
                     label.color: side === "Sell" ? currTheme.red : currTheme.green
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: amount
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: price
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 49
+                    Layout.preferredWidth: 49 * guiApp.scaleFactor
                     label.text: filled
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
                     id: cancel
-                    Layout.preferredWidth: 69
+                    Layout.preferredWidth: 69 * guiApp.scaleFactor
                     label.text: qsTr("Cancel")
                     label.font: mainFont.dapFont.regular13
                     label.color: mouseArea.containsMouse ?
@@ -233,38 +233,38 @@ Item
                 spacing: 0
 
                 HeaderLabel{
-                    Layout.preferredWidth: 80
+                    Layout.preferredWidth: 80 * guiApp.scaleFactor
                     label.text: tokenSellOrigin
                     label.font: mainFont.dapFont.regular13
-                    label.anchors.leftMargin: 16
+                    label.anchors.leftMargin: 16 * guiApp.scaleFactor
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 80
+                    Layout.preferredWidth: 80 * guiApp.scaleFactor
                     label.text: tokenBuyOrigin
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderBigLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.fullText: amount
                     label.textFont: mainFont.dapFont.regular13
                 }
                 HeaderBigLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.fullText: price
                     label.textFont: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 135
+                    Layout.preferredWidth: 135 * guiApp.scaleFactor
                     label.text: date
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 49
+                    Layout.preferredWidth: 49 * guiApp.scaleFactor
                     label.text: filled
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 69
+                    Layout.preferredWidth: 69 * guiApp.scaleFactor
                     label.text: qsTr("Cancel")
                     label.font: mainFont.dapFont.regular13
                     label.color: mouseArea.containsMouse ?
@@ -292,7 +292,7 @@ Item
                 anchors.right: parent.right
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                height: 1
+                height: 1 * guiApp.scaleFactor
                 color: currTheme.input
             }
         }

@@ -22,17 +22,17 @@ DapRectangleLitAndShaded {
     ColumnLayout
     {
         anchors.fill: parent
-        anchors.leftMargin: 34
-        anchors.rightMargin: 34
-        spacing: 12
+        anchors.leftMargin: 34 * guiApp.scaleFactor
+        anchors.rightMargin: 34 * guiApp.scaleFactor
+        spacing: 12 * guiApp.scaleFactor
 
         DapImageLoader
         {
             id: imageMessage
             Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
-            Layout.topMargin: 140
-            innerWidth: 53
-            innerHeight: 53
+            Layout.topMargin: 140 * guiApp.scaleFactor
+            innerWidth: 53 * guiApp.scaleFactor
+            innerHeight: 53 * guiApp.scaleFactor
         }
 
         Text
@@ -63,9 +63,9 @@ DapRectangleLitAndShaded {
         {
             id: buttonDone
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-            Layout.bottomMargin: 40
-            implicitHeight: 36
-            implicitWidth: 132
+            Layout.bottomMargin: 40 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 132 * guiApp.scaleFactor
             textButton: qsTr("Done")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0

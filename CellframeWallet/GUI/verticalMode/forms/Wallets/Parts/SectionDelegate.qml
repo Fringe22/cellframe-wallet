@@ -6,18 +6,19 @@ import Qt5Compat.GraphicalEffects
 Component
 {
     id: delegateSection
-    Item{
+    RowLayout{
         property date payDate: new Date(Date.parse(section))
 
-        height: 60
+        height: 60 * guiApp.scaleFactor
         width: transactionListView.width
 
         Item{
-            anchors.fill: parent
-            anchors.topMargin: 20
-            anchors.bottomMargin: 10
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.bottomMargin: 10 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
             //background
             Rectangle
@@ -52,16 +53,22 @@ Component
                 source: itemRect
             }
 
-            Text
+            RowLayout
             {
                 anchors.fill: parent
-                anchors.topMargin: 1
-                anchors.leftMargin: 14
-                verticalAlignment: Qt.AlignVCenter
-                horizontalAlignment: Qt.AlignLeft
-                color: currTheme.white
-                text: logicExplorer.getDateString(payDate)
-                font: mainFont.dapFont.medium12
+
+                Text
+                {
+                    Layout.leftMargin: 14 * guiApp.scaleFactor
+                    Layout.alignment: Qt.AlignLeft
+                    color: currTheme.white
+                    text: logicExplorer.getDateString(payDate)
+                    font: mainFont.dapFont.medium12
+                }
+
+                Item{
+                    Layout.fillWidth: true
+                }
             }
         }
     }

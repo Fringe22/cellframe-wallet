@@ -22,7 +22,7 @@ Page
     RowLayout
     {
         anchors.fill: parent
-        spacing: 24 
+        spacing: 24 * guiApp.scaleFactor
         CertificatesListView {
             id: certificatesListView
             Layout.fillWidth: true
@@ -55,8 +55,8 @@ Page
         {
             id:defaultRightPanel
             Layout.fillHeight: true
-            Layout.minimumWidth: 350 
-            Layout.maximumWidth: 350
+            Layout.minimumWidth: 350 * guiApp.scaleFactor
+            Layout.maximumWidth: 350 * guiApp.scaleFactor
             visible: true
         }
     }

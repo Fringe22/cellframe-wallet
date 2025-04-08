@@ -10,7 +10,7 @@ Rectangle
     property alias textToken: textToken.text
     property alias textElement: textValue
 //    property real realValue: 0.0
-    property string placeholderText: textValue.placeholderText
+    property string placeholderText: textValue.defaultPlaceholderText
 
 //    border.color: currTheme.borderColor
     color: currTheme.secondaryBackground
@@ -37,7 +37,7 @@ Rectangle
         anchors.fill: parent
         spacing: 0
 
-        DapWalletTextField {
+        DapTextField {
             property bool isInputText: true
             id: textValue
             Layout.fillWidth: true
@@ -48,7 +48,7 @@ Rectangle
 
             placeholderColor: currTheme.gray
 
-            placeholderText: qsTr("0.0")
+            defaultPlaceholderText: qsTr("0.0")
             textColor: parent.enabled? currTheme.white: currTheme.gray
             font: mainFont.dapFont.regular16
             text: ""

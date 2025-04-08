@@ -98,17 +98,17 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42 
+            height: 42 * guiApp.scaleFactor
             HeaderButtonForRightPanels{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: 20 
-                width: 20 
-                heightImage: 20 
-                widthImage: 20 
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -122,7 +122,7 @@ DapRectangleLitAndShaded {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10
+                anchors.leftMargin: 10 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -133,7 +133,7 @@ DapRectangleLitAndShaded {
             id: requiredTitle
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: 30 
+            height: 30 * guiApp.scaleFactor
 
             Text {
                 color: currTheme.white
@@ -142,24 +142,24 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 
         ColumnLayout {
             id: requiredBody
             Layout.fillWidth: true
-            height: 139 
+            height: 139 * guiApp.scaleFactor
             spacing: 0
 
             DapCertificatesComboBox
             {
                 id: signatureTypeCertificateComboBox
-                height: 42
-                Layout.topMargin: 10
+                height: 42 * guiApp.scaleFactor
+                Layout.topMargin: 10 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 18
+                Layout.leftMargin: 24 * guiApp.scaleFactor
+                Layout.rightMargin: 18 * guiApp.scaleFactor
 
                 onCurrentIndexChanged:
                 {
@@ -170,14 +170,14 @@ DapRectangleLitAndShaded {
             DapTextField
             {
                 id: titleCertificateTextInput
-                placeholderText: qsTr("Title")
+                defaultPlaceholderText: qsTr("Title")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
-                height: 28
+                height: 28 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                Layout.leftMargin: 31
-                Layout.rightMargin: 18
-                Layout.topMargin: 5
+                Layout.leftMargin: 31 * guiApp.scaleFactor
+                Layout.rightMargin: 18 * guiApp.scaleFactor
+                Layout.topMargin: 5 * guiApp.scaleFactor
 
                 selectByMouse: true
                 DapContextMenu{}
@@ -195,10 +195,10 @@ DapRectangleLitAndShaded {
             {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
-                Layout.topMargin: 5
-                Layout.leftMargin: 39
-                Layout.rightMargin: 39
-                height: 1
+                Layout.topMargin: 5 * guiApp.scaleFactor
+                Layout.leftMargin: 39 * guiApp.scaleFactor
+                Layout.rightMargin: 39 * guiApp.scaleFactor
+                height: 1 * guiApp.scaleFactor
                 color: currTheme.input
             }
         }  //requiredBody
@@ -206,9 +206,9 @@ DapRectangleLitAndShaded {
         Rectangle {
             id: optionalTitle
             color: currTheme.mainBackground
-            height: 30 
+            height: 30 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.topMargin: 20
+            Layout.topMargin: 20 * guiApp.scaleFactor
 
             Text {
                 color: currTheme.white
@@ -217,7 +217,7 @@ DapRectangleLitAndShaded {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }   //optionalTitle
 
@@ -226,11 +226,11 @@ DapRectangleLitAndShaded {
             id: optionalBody
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.topMargin: 20
+            Layout.topMargin: 20 * guiApp.scaleFactor
 
             ColumnLayout {
                 id: optionalBodyLayout
-                spacing: 16
+                spacing: 16 * guiApp.scaleFactor
                 anchors.left: parent.left
                 anchors.right: parent.right
 
@@ -239,18 +239,18 @@ DapRectangleLitAndShaded {
                     model: models.createCertificateOptional
 
                     DapTextField {
-                        Layout.leftMargin: 31
-                        Layout.rightMargin: 31
-                        Layout.preferredHeight: 29
+                        Layout.leftMargin: 31 * guiApp.scaleFactor
+                        Layout.rightMargin: 31 * guiApp.scaleFactor
+                        Layout.preferredHeight: 29 * guiApp.scaleFactor
                         Layout.fillWidth: true
-                        placeholderText: model.placeHolderText
+                        defaultPlaceholderText: model.placeHolderText
                         regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\.\-]+/
 
                         onFocusChanged:
                         {
                             if (focus)
                                 inputMask = model.inputFieldMask;
-                            else if (text == "..")
+                            else if (text === "..")
                                 inputMask = ""
                         }
 
@@ -265,8 +265,8 @@ DapRectangleLitAndShaded {
                         }
 
                         bottomLineVisible: true
-                        bottomLineSpacing: 5
-                        bottomLineLeftRightMargins: 8
+                        bottomLineSpacing: 5 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 8 * guiApp.scaleFactor
 
                         selectByMouse: true
                         DapContextMenu{}
@@ -282,12 +282,12 @@ DapRectangleLitAndShaded {
 
         DapButton {
             id: createButton
-            implicitHeight: 36
-            implicitWidth: 132
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 132 * guiApp.scaleFactor
 
             enabled: root.requiredFieldValid
 
-            Layout.bottomMargin: 20
+            Layout.bottomMargin: 20 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             textButton: qsTr("Create")
             horizontalAligmentText: Text.AlignHCenter

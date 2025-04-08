@@ -56,7 +56,7 @@ Item
         x: 0
         y: dapMainWindow.height + height
         width: dapMainWindow.width
-        height: 460
+        height: 460 * guiApp.scaleFactor
 
         Behavior on y{
             NumberAnimation{
@@ -78,8 +78,8 @@ Item
             border.width: 1
             border.color: currTheme.border
             Rectangle {
-                width: 30
-                height: 30
+                width: 30 * guiApp.scaleFactor
+                height: 30 * guiApp.scaleFactor
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 1
@@ -87,8 +87,8 @@ Item
                 color: currTheme.mainBackground
             }
             Rectangle {
-                width: 30
-                height: 30
+                width: 30 * guiApp.scaleFactor
+                height: 30 * guiApp.scaleFactor
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.rightMargin: 1
@@ -102,7 +102,7 @@ Item
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: 16
+            anchors.margins: 16 * guiApp.scaleFactor
 
             horizontalAlignment: Text.AlignHCenter
 
@@ -115,7 +115,7 @@ Item
         Image {
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: 16
+            anchors.margins: 16 * guiApp.scaleFactor
             z: 1
 
             source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
@@ -136,16 +136,16 @@ Item
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.topMargin: 35
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.topMargin: 35 * guiApp.scaleFactor
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.rightMargin: 16 * guiApp.scaleFactor
 
-            spacing: 10
+            spacing: 10 * guiApp.scaleFactor
 
             Text
             {
                 Layout.fillWidth: true
-                Layout.topMargin: 20
+                Layout.topMargin: 20 * guiApp.scaleFactor
 
                 text: networkFullName + qsTr(" node role")
                 color: currTheme.gray
@@ -158,12 +158,12 @@ Item
             {
                 id: comboBoxNodeRole
                 Layout.fillWidth: true
-                Layout.minimumHeight: 40
-                Layout.maximumHeight: 40
+                Layout.minimumHeight: 40 * guiApp.scaleFactor
+                Layout.maximumHeight: 40 * guiApp.scaleFactor
                 z: 100
 
                 model: nodeRole
-                rightMarginIndicator: 4
+                rightMarginIndicator: 4 * guiApp.scaleFactor
 
                 font: mainFont.dapFont.regular16
 
@@ -193,9 +193,9 @@ Root — special predefined root nodes, usually produces zerochain and acts like
             {
         //        enabled: false
                 Layout.alignment: Qt.AlignCenter
-                Layout.topMargin: 15
-                implicitHeight: 36
-                implicitWidth: 132
+                Layout.topMargin: 15 * guiApp.scaleFactor
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 132 * guiApp.scaleFactor
                 textButton: qsTr("Confirm")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

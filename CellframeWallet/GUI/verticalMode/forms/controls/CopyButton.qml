@@ -8,8 +8,8 @@ import "qrc:/widgets"
 Item
 {
     id: root
-    width: 17
-    height: 18
+    width: 17 * guiApp.scaleFactor
+    height: 18 * guiApp.scaleFactor
 
     property string popupText: ""
 
@@ -22,6 +22,7 @@ Item
         height: parent.height
         source: mouseArea.containsMouse ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/copy_hover.svg":
                                           "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/copy.svg"
+        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 //        source: mouseArea.containsMouse ? "qrc:/verticalMode/resources/icons/other/copy_hover.svg":
 //                                          "qrc:/verticalMode/resources/icons/other/copy.svg"
     }

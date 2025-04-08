@@ -26,7 +26,7 @@ ColumnLayout {
     property string logicPrice: ""
 
     Layout.fillWidth: true
-    Layout.topMargin: 16
+    Layout.topMargin: 16 * guiApp.scaleFactor
     spacing: 0
 
     signal percentButtonClicked(var percent)
@@ -52,7 +52,7 @@ ColumnLayout {
     {
         Layout.fillWidth: true
         color: currTheme.mainBackground
-        height: 30
+        height: 30 * guiApp.scaleFactor
         visible: limitType === "STOP_LIMIT"
 
         Text
@@ -63,9 +63,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.topMargin: 20 * guiApp.scaleFactor
+            anchors.bottomMargin: 5 * guiApp.scaleFactor
         }
     }
 
@@ -73,11 +73,11 @@ ColumnLayout {
     {
         id: stop
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.minimumHeight: 40
-        Layout.maximumHeight: 40
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.minimumHeight: 40 * guiApp.scaleFactor
+        Layout.maximumHeight: 40 * guiApp.scaleFactor
         visible: limitType === "STOP_LIMIT"
     }
 
@@ -86,7 +86,7 @@ ColumnLayout {
     {
         Layout.fillWidth: true
         color: currTheme.mainBackground
-        height: 30
+        height: 30 * guiApp.scaleFactor
 
         Text
         {
@@ -96,9 +96,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.topMargin: 20 * guiApp.scaleFactor
+            anchors.bottomMargin: 5 * guiApp.scaleFactor
         }
 
         Text
@@ -109,9 +109,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            anchors.rightMargin: 57
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.rightMargin: 57 * guiApp.scaleFactor
+            anchors.topMargin: 20 * guiApp.scaleFactor
+            anchors.bottomMargin: 5 * guiApp.scaleFactor
             visible: limitType === "STOP_LIMIT" || limitType === "LIMIT"
         }
     }
@@ -119,19 +119,19 @@ ColumnLayout {
     RowLayout
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        spacing: 8
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        spacing: 8 * guiApp.scaleFactor
 
         OrderTextBlock
         {
             id: price
             enabled: limitType === "MARKET" || parentPage === "BUY_SELL" ? false : true
             Layout.fillWidth: true
-            Layout.minimumWidth: 203
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.minimumWidth: 203 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
 
             onEdited: {
                 var tmpStr = removeZerosAndDots(price.textValue)
@@ -161,9 +161,9 @@ ColumnLayout {
         {
             id: expiresRect
             Layout.fillWidth: true
-            Layout.minimumWidth: 95
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.minimumWidth: 95 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             visible: limitType === "STOP_LIMIT" || limitType === "LIMIT"
 
@@ -184,9 +184,9 @@ ColumnLayout {
     Rectangle
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
+        Layout.topMargin: 12 * guiApp.scaleFactor
         color: currTheme.mainBackground
-        height: 30
+        height: 30 * guiApp.scaleFactor
         Text
         {
             color: currTheme.white
@@ -195,16 +195,16 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.topMargin: 20 * guiApp.scaleFactor
+            anchors.bottomMargin: 5 * guiApp.scaleFactor
         }
 
         DapToolTipInfo
         {
             visible: isMToken(amount.textToken)
             anchors.right: parent.right
-            anchors.rightMargin: 16
+            anchors.rightMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
             contentText: qsTr("Warning! To unstake you need to have the exact amount of cell in the wallet you staked.")
             text.color: currTheme.textColorYellow
@@ -218,11 +218,11 @@ ColumnLayout {
         property bool percentIsSelected: false
         id: amount
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.minimumHeight: 40
-        Layout.maximumHeight: 40
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.minimumHeight: 40 * guiApp.scaleFactor
+        Layout.maximumHeight: 40 * guiApp.scaleFactor
         border.color: isMToken(amount.textToken) ? currTheme.textColorYellow : currTheme.input
         onEdited:
         {
@@ -254,15 +254,15 @@ ColumnLayout {
     RowLayout
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
 
         DapButton
         {
             id: button25
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: 25 * guiApp.scaleFactor
             textButton: qsTr("25%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -286,7 +286,7 @@ ColumnLayout {
         {
             id: button50
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: 25 * guiApp.scaleFactor
             textButton: qsTr("50%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -310,7 +310,7 @@ ColumnLayout {
         {
             id: button75
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: 25 * guiApp.scaleFactor
             textButton: qsTr("75%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -334,7 +334,7 @@ ColumnLayout {
         {
             id: button100
             Layout.fillWidth: true
-            implicitHeight: 25
+            implicitHeight: 25 * guiApp.scaleFactor
             textButton: qsTr("100%")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
@@ -359,9 +359,9 @@ ColumnLayout {
     Rectangle
     {
         Layout.fillWidth: true
-        Layout.topMargin: 12
+        Layout.topMargin: 12 * guiApp.scaleFactor
         color: currTheme.mainBackground
-        height: 30
+        height: 30 * guiApp.scaleFactor
         visible: limitType !== "STOP_LIMIT"
 
         Text
@@ -372,9 +372,9 @@ ColumnLayout {
             horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.topMargin: 20 * guiApp.scaleFactor
+            anchors.bottomMargin: 5 * guiApp.scaleFactor
         }
     }
 
@@ -382,11 +382,11 @@ ColumnLayout {
     {
         id: total
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.minimumHeight: 40
-        Layout.maximumHeight: 40
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.minimumHeight: 40 * guiApp.scaleFactor
+        Layout.maximumHeight: 40 * guiApp.scaleFactor
         visible: limitType !== "STOP_LIMIT"
         onEdited:
         {
@@ -429,9 +429,9 @@ ColumnLayout {
         id: messageText
 
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.bottomMargin: 12
-        Layout.maximumWidth: 281
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.bottomMargin: 12 * guiApp.scaleFactor
+        Layout.maximumWidth: 281 * guiApp.scaleFactor
         Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
 
         color: currTheme.neon
@@ -448,9 +448,9 @@ ColumnLayout {
     {
         id: createButton
         Layout.alignment: Qt.AlignCenter
-        Layout.topMargin: 12
-        implicitHeight: 36
-        implicitWidth: 132
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        implicitHeight: 36 * guiApp.scaleFactor
+        implicitWidth: 132 * guiApp.scaleFactor
         textButton: parentPage === "CREATE_ORDER" ? qsTr("Create") : !sell ? qsTr("Buy") : qsTr("Sell")
         horizontalAligmentText: Text.AlignHCenter
         indentTextRight: 0

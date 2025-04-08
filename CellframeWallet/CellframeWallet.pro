@@ -1,13 +1,12 @@
 QT += qml quick widgets svg network core5compat
 
 android {
-    # ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libssl_3.so
-    # ANDROID_EXTRA_LIBS += /home/denis/android_openssl/ssl_3/arm64-v8a/libcrypto_3.so
     DISTFILES += \
     $$PWD/../os/android/AndroidManifest.xml
 
     gui_data_static.path = /
     gui_data_static.files = $$PWD/../os/android/*
+    ANDROID_PACKAGE_SOURCE_DIR = $$PWD/../os/android/
 
     INSTALLS += gui_data_static
 }
@@ -36,7 +35,6 @@ include (../cellframe-ui-sdk/web3_api/web3_api.pri)
 include (../cellframe-ui-sdk/DapTypes/DapTypes.pri)
 
 include (Models/Models.pri)
-include (DataManager/DataManager.pri)
 include($$PWD/Modules/Modules.pri)
 
 INCLUDEPATH += $$_PRO_FILE_PWD_/../dapRPCProtocol/
@@ -178,7 +176,7 @@ OTHER_FILES += libdap-qt-ui-qml \
 
 RESOURCES += $$PWD/GUI/horizontalQrc.qrc \
              $$PWD/GUI/verticalQrc.qrc \
-             GUI/iconsQrc.qrc
+             $$PWD/GUI/iconsQrc.qrc
 RESOURCES += $$PWD/../cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
 
 DISTFILES += \

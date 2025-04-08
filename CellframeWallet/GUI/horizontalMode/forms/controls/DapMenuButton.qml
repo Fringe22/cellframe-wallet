@@ -11,7 +11,7 @@ Item
     id: buttonDelegate
 
     width: parent.width
-    height: showTab ? 52  : 0
+    height: showTab ? 52 * guiApp.scaleFactor : 0
     visible: showTab
 
     property bool isPushed: mainButtonsList.currentIndex === index
@@ -25,11 +25,10 @@ Item
         mipmap: true
         height: parent.height
         anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.rightMargin: mainRowLayout.canCompactLeftMenu ? parent.width === mainRowLayout.expandWidth ? 10 : 4 : 10
+        anchors.left: parent.left
         opacity: isPushed? 1: 0
         source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
-        sourceSize: Qt.size(170, parent.height + 2)
+        sourceSize: Qt.size(170 * guiApp.scaleFactor, 52 * guiApp.scaleFactor)
 
         layer.enabled: true
         fillMode: Image.PreserveAspectFit
@@ -40,7 +39,7 @@ Item
 
     Item {
         anchors.fill: parent
-        anchors.leftMargin: 24
+        anchors.leftMargin: 24 * guiApp.scaleFactor
 
         Image {
             id: ico
@@ -52,7 +51,7 @@ Item
             layer.enabled: true
             antialiasing: true
             fillMode: Image.PreserveAspectFit
-            sourceSize: Qt.size(24,24)
+            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             smooth: true
         }
 
@@ -60,8 +59,8 @@ Item
             id: buttonText
             anchors.left: ico.right
             anchors.right: parent.right
-            anchors.rightMargin: 16
-            anchors.leftMargin: 16
+            anchors.rightMargin: 16 * guiApp.scaleFactor
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
             text: name
             color: currTheme.white

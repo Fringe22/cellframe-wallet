@@ -136,11 +136,16 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
-
+#ifdef Q_OS_ANDROID
+    setNodeMode(DapNodeMode::REMOTE);
+    m_dontShowNodeModeFlag = true;
+    setRPCAddress("rpc.cellframe.net");
+#else
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
     setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::REMOTE).toInt());
     setRPCAddress(ConfigDataManger().getSettings()->value("rpc_address", "rpc.cellframe.net").toString());
-    
+#endif
+
     m_serviceController = new DapServiceController();
     setNodeParam();
     m_serviceController->run();

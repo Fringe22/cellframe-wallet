@@ -5,7 +5,7 @@ import "qrc:/widgets"
 import "Parts"
 
 ColumnLayout {
-    spacing: 24
+    spacing: 24 * guiApp.scaleFactor
 
     DapRectangleLitAndShaded {
         Layout.fillWidth: true

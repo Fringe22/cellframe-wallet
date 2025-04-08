@@ -23,7 +23,7 @@ FocusScope {
         font: mainFont.dapFont.regular14
 //        wrapMode: TextField.WrapAnywhere
         regExpValidator: /[0-9A-Za-z\-\_\:\.\(\)\?\<\>\@\[\]\{\}\+\'\"\,\s*]+/
-        placeholderText: qsTr("Type here...")
+        defaultPlaceholderText: qsTr("Type here...")
 //        background: Rectangle
 //        {
 //            color: currTheme.backgroundElements

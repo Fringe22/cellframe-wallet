@@ -19,32 +19,23 @@ ApplicationWindow
     property alias mainFont: quicksandFonts
     property alias mainWindow : mainWindow
 
+    property int baseWidth: DEFAULT_WIDTH
+    property int baseHeight: DEFAULT_HEIGHT
+    property bool autoResize: true
 
     id: window
-//    flags: Qt.FramelessWindowHint
 
     WindowFrameRect{ id: framerect }
     MainParams{ id: params}
     Dark {id: darkTheme}
     Light {id: lightTheme}
     Black {id: blackTheme}
-    DapFontQuicksand { id: quicksandFonts }
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor }
 
-    Settings {
-        id: settings
-        property alias x: window.x
-        property alias y: window.y
-        property alias width: window.width
-        property alias height: window.height
-        property real window_scale: 1.0
-    }
-
+    minimumWidth: guiApp.scaleFactor * MIN_WIDTH
+    minimumHeight:  guiApp.scaleFactor * MIN_HEIGHT
 
     visible: true
-    width: params.defaultWidth
-    height: params.defaultHeight
-    minimumWidth: params.minimumWidth
-    minimumHeight: params.minimumHeight
 
     color: darkTheme.backgroundPanel
 
@@ -56,69 +47,30 @@ ApplicationWindow
         smooth: true
         visible: false
     }
-    // Fast bluer application
-    // FastBlur
-    // {
-    //     id: fastBlurMainWindow
-    //     anchors.fill: screenShotMainWindow
-    //     source: screenShotMainWindow
-    //     radius: 50
-    //     visible: false
-    // }
 
     DapMainApplicationWindow{
         id: mainWindow
     }
 
-    onClosing: {
-        close.accepted = false
-        Qt.quit()
+    onWidthChanged: {
+        if (Math.abs(window.width - baseWidth * guiApp.scaleFactor) > 1)
+            autoResize = false
     }
 
-    Component.onCompleted: {
-        params.mainWindow = mainWindow
-//        params.initScreen()
-        params.initSize()
+    onHeightChanged: {
+        if (Math.abs(window.height - baseHeight * guiApp.scaleFactor) > 1)
+            autoResize = false
     }
 
-//    Connections
-//    {
-//        target: dapServiceController
-
-//        function onClientActivated()
-//        {
-//            if(window.visibility === Window.Hidden)
-//                params.restoreWindow()
-//            else
-//                params.hideWindow()
-
-//        }
-//    }
-
-/*    Connections {
-        target: systemTray
-        onSignalShow: {
-            restoreWindow()
-
+    Connections
+    {
+        target: guiApp
+        function onScaleFactorChanged()
+        {
+            if (autoResize) {
+                window.width = baseWidth * guiApp.scaleFactor
+                window.height = baseHeight * guiApp.scaleFactor
+            }
         }
-
-        onSignalQuit: {
-            systemTray.hideIconTray()
-            Qt.quit()
-        }
-
-        onSignalIconActivated: {
-             if(window.visibility === Window.Hidden)
-             {
-                 restoreWindow()
-
-             }
-             else
-             {
-                 hideWindow()
-             }
-        }
-    }*/
-
-
+    }
 }

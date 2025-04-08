@@ -110,19 +110,21 @@ Item {
                 property bool isPushed: pushedPage === index
                 Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
 
-                width: 75
-                height: 50
+                width: 75 * guiApp.scaleFactor
+                height: 50 * guiApp.scaleFactor
 
                 ColumnLayout{
                     id: lay
                     anchors.fill: parent
-                    anchors.topMargin: 7
-                    spacing: 3
+                    anchors.topMargin: 7 * guiApp.scaleFactor
+                    spacing: 3 * guiApp.scaleFactor
 
                     DapImageRender {
                         Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
                         source: delegate.isPushed? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
                                                    "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIco
+
+                        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
                     }
 

@@ -37,20 +37,20 @@ DapRectangleLitAndShaded
         Item
         {
             Layout.fillWidth: true
-            height: 42
+            height: 42 * guiApp.scaleFactor
             visible: txExplorerModule.statusInit
 
             HeaderButtonForRightPanels
             {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
 
                 id: itemButtonClose
-                height: 20
-                width: 20
-                heightImage: 20
-                widthImage: 20
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
+                heightImage: 20 * guiApp.scaleFactor
+                widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
                 hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
@@ -64,7 +64,7 @@ DapRectangleLitAndShaded
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
                 text: qsTr("Last actions")
@@ -77,7 +77,7 @@ DapRectangleLitAndShaded
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignHCenter
-            spacing: 16
+            spacing: 16 * guiApp.scaleFactor
             visible: walletModelList.count > 0 && networkModel.count ? !txExplorerModule.statusInit : false
 
             Item{Layout.fillHeight: true}
@@ -86,9 +86,9 @@ DapRectangleLitAndShaded
             {
                 Layout.alignment: Qt.AlignHCenter
 
-                indicatorSize: 64
+                indicatorSize: 64 * guiApp.scaleFactor
                 countElements: 8
-                elementSize: 10
+                elementSize: 10 * guiApp.scaleFactor
 
                 running: !txExplorerModule.statusInit
             }
@@ -127,14 +127,14 @@ DapRectangleLitAndShaded
             {
                 width: lastActionsView.width
 
-                height: 67
+                height: 67 * guiApp.scaleFactor
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.rightMargin: 16
-                    anchors.leftMargin: 16
-                    spacing: 12
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    spacing: 12 * guiApp.scaleFactor
 
                     Item
                     {
@@ -169,7 +169,7 @@ DapRectangleLitAndShaded
                             font: mainFont.dapFont.regular12
                             anchors.left: parent.left
                             anchors.top: parent.top
-                            anchors.topMargin: 24
+                            anchors.topMargin: 24 * guiApp.scaleFactor
                         }
 
                         Text
@@ -180,7 +180,7 @@ DapRectangleLitAndShaded
                             font: mainFont.dapFont.regular11
                             anchors.left: parent.left
                             anchors.top: parent.top
-                            anchors.topMargin: 42
+                            anchors.topMargin: 42 * guiApp.scaleFactor
                         }
 
                         Text
@@ -190,7 +190,7 @@ DapRectangleLitAndShaded
                             font: mainFont.dapFont.regular11
                             anchors.left: timestamp.right
                             anchors.top: timestamp.top
-                            anchors.leftMargin: 4
+                            anchors.leftMargin: 4 * guiApp.scaleFactor
                         }
 
                         DapBigText
@@ -199,16 +199,16 @@ DapRectangleLitAndShaded
                             visible: x_value !== ""
 
                             property string sign: x_direction === "to"? "- " : "+ "
-                            width: 160
-                            height: 20
+                            width: 160 * guiApp.scaleFactor
+                            height: 20 * guiApp.scaleFactor
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
                             fullText: sign + x_value + " " + x_token
                             textFont: mainFont.dapFont.regular13
                             anchors.right: copyBtn.left
                             anchors.top: val.bottom
-                            anchors.rightMargin: 3
-                            anchors.topMargin: 2
+                            anchors.rightMargin: 3 * guiApp.scaleFactor
+                            anchors.topMargin: 2 * guiApp.scaleFactor
                         }
 
                         DapCopyButton
@@ -217,7 +217,7 @@ DapRectangleLitAndShaded
                             popupText: qsTr("Value copied")
                             anchors.right: parent.right
                             anchors.top: val.bottom
-                            anchors.topMargin: 2
+                            anchors.topMargin: 2 * guiApp.scaleFactor
                             onCopyClicked: {
                                 clipboard.setText(x_value)
                             }
@@ -227,16 +227,16 @@ DapRectangleLitAndShaded
                         {
                             property string sign: direction === "to"? "- " : "+ "
                             id: val
-                            width: 160
-                            height: !x_text.visible ? 20 : 14
+                            width: 160 * guiApp.scaleFactor
+                            height: !x_text.visible ? 20 * guiApp.scaleFactor : 14 * guiApp.scaleFactor
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
                             fullText: sign + value + " " + token
                             textFont: mainFont.dapFont.regular13
                             anchors.right: copyBtn.left
                             anchors.top: parent.top
-                            anchors.rightMargin: 3
-                            anchors.topMargin: !x_text.visible ? 13 : 6
+                            anchors.rightMargin: 3 * guiApp.scaleFactor
+                            anchors.topMargin: !x_text.visible ? 13 * guiApp.scaleFactor : 6 * guiApp.scaleFactor
                         }
 
                         DapCopyButton
@@ -245,7 +245,7 @@ DapRectangleLitAndShaded
                             popupText: qsTr("Value copied")
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            anchors.topMargin: !x_text.visible ? 13 : 5
+                            anchors.topMargin: !x_text.visible ? 13 * guiApp.scaleFactor : 5 * guiApp.scaleFactor
                             onCopyClicked: {
                                 clipboard.setText(value)
                             }
@@ -282,7 +282,7 @@ DapRectangleLitAndShaded
                             }
 
                             alwaysHoverShow: true
-                            height: 15
+                            height: 15 * guiApp.scaleFactor
                             textColor: currTheme.lime
                             textHoverColor: currTheme.orange
                             horizontalAlign: Qt.AlignRight
@@ -290,10 +290,10 @@ DapRectangleLitAndShaded
                             fullText: qsTr("Details")
                             textAndMenuFont: mainFont.dapFont.regular12
                             listView.model: model_tooltip
-                            width: 40
+                            width: 40 * guiApp.scaleFactor
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            anchors.topMargin: 42
+                            anchors.topMargin: 42 * guiApp.scaleFactor
                         }
                     }
 
@@ -308,12 +308,12 @@ DapRectangleLitAndShaded
                         property string disabledIcon: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
 
                         id: explorerIcon
-                        Layout.preferredHeight: statusText.text === "Queued" ? 16 : 18
-                        Layout.preferredWidth: statusText.text === "Queued" ? 16 : 18
+                        Layout.preferredHeight: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor
+                        Layout.preferredWidth: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor
                         contentText: statusText.text === "Queued" ? qsTr("Remove") : qsTr("Explorer")
 
-                        toolTip.width: text.implicitWidth + 16
-                        toolTip.x: -toolTip.width/2 + 8
+                        toolTip.width: text.implicitWidth + 16 * guiApp.scaleFactor
+                        toolTip.x: -toolTip.width/2 + 8 * guiApp.scaleFactor
 
                         enabled: statusText.text === "Queued" ? true : tx_status === "DECLINED" || tx_status === "PROCESSING" ? false :
                                   network !== "private"?
@@ -345,7 +345,7 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     width: parent.width
-                    height: 1
+                    height: 1 * guiApp.scaleFactor
                     color: currTheme.mainBackground
                     anchors.bottom: parent.bottom
                 }
@@ -358,15 +358,15 @@ DapRectangleLitAndShaded
         id: delegateSection
         Rectangle
         {
-            height: 30
+            height: 30 * guiApp.scaleFactor
             width: parent.width
             color: currTheme.mainBackground
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 verticalAlignment: Qt.AlignVCenter
                 horizontalAlignment: Qt.AlignLeft
                 color: currTheme.white

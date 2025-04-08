@@ -122,8 +122,8 @@ ColumnLayout
         ColumnLayout
         {
             id: mainLayout
-            width: parent.width - 32
-            x: 16
+            width: parent.width - 32 * guiApp.scaleFactor
+            x: 16 * guiApp.scaleFactor
 //            anchors.leftMargin: 16
 //            anchors.rightMargin: 16
 
@@ -262,7 +262,7 @@ ColumnLayout
 
             ResetUpdateButtons
             {
-                Layout.topMargin: 10
+                Layout.topMargin: 10 * guiApp.scaleFactor
 
                 resetVisible: edited
                 updateVisible: updateAvailable && edited
@@ -318,25 +318,25 @@ ColumnLayout
     ColumnLayout
     {
         Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: 12
-        Layout.bottomMargin: 12
+        Layout.leftMargin: 16 * guiApp.scaleFactor
+        Layout.rightMargin: 16 * guiApp.scaleFactor
+        Layout.topMargin: 12 * guiApp.scaleFactor
+        Layout.bottomMargin: 12 * guiApp.scaleFactor
 
-        height: 108
+        height: 108 * guiApp.scaleFactor
 
         DapButton
         {
             Layout.fillWidth: true
 
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
+            Layout.minimumHeight: 36 * guiApp.scaleFactor
+            Layout.maximumHeight: 36 * guiApp.scaleFactor
             hoverEnabled: true
 
             textButton: edited ? qsTr("Save node settings") :
                                  qsTr("Edit node settings")
 
-            implicitHeight: 36
+            implicitHeight: 36 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -368,7 +368,7 @@ ColumnLayout
 
             HeaderItem
             {
-                Layout.topMargin: 30
+                Layout.topMargin: 30 * guiApp.scaleFactor
                 headerName: name + qsTr(" network")
             }
 
@@ -411,7 +411,7 @@ ColumnLayout
 
             ResetUpdateButtons
             {
-                Layout.topMargin: 10
+                Layout.topMargin: 10 * guiApp.scaleFactor
 
                 resetVisible: edited
                 updateVisible: updateAvailable && edited

@@ -32,20 +32,20 @@ Page
         RowLayout
         {
             anchors.fill: parent
-            spacing: 24
+            spacing: 24 * guiApp.scaleFactor
 
             ColumnLayout
             {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.minimumWidth: 327
+                Layout.minimumWidth: 327 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignTop
                 spacing: 0
 
                 DapRectangleLitAndShaded
                 {
                     property alias dapContent:content
-                    property int spacing: (72 + 39)
+                    property int spacing: guiApp.scaleFactor * (72 + 39)
 
                     id:generalBlock
                     Layout.fillWidth: true
@@ -56,7 +56,7 @@ Page
                     shadowColor: currTheme.shadowColor
                     lightColor: currTheme.reflectionLight
 
-                    Layout.minimumHeight: 240
+                    Layout.minimumHeight: 240 * guiApp.scaleFactor
 
                     contentData: DapGeneralBlock{id:content}
                 }
@@ -66,17 +66,17 @@ Page
                 {
                     id: newWalletButton
 
-                    Layout.minimumWidth: 297
-                    Layout.maximumWidth: 297
-                    Layout.minimumHeight: 36
-                    Layout.maximumHeight: 36
-                    Layout.topMargin: 23
+                    Layout.minimumWidth: 297 * guiApp.scaleFactor
+                    Layout.maximumWidth: 297 * guiApp.scaleFactor
+                    Layout.minimumHeight:36 * guiApp.scaleFactor
+                    Layout.maximumHeight:36 * guiApp.scaleFactor
+                    Layout.topMargin: 23 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
 
                     textButton: qsTr("Create a new wallet")
 
-                    implicitHeight: 36
-                    implicitWidth: 297
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    implicitWidth: 297 * guiApp.scaleFactor
                     fontButton: mainFont.dapFont.medium14
                     horizontalAligmentText: Text.AlignHCenter
                     onClicked: createWalletSignal(false)
@@ -87,17 +87,17 @@ Page
                 {
                     id: restoreWalletButton
 
-                    Layout.minimumWidth: 297
-                    Layout.maximumWidth: 297
-                    Layout.minimumHeight: 36
-                    Layout.maximumHeight: 36
-                    Layout.topMargin: 16
+                    Layout.minimumWidth: 297 * guiApp.scaleFactor
+                    Layout.maximumWidth: 297 * guiApp.scaleFactor
+                    Layout.minimumHeight:36 * guiApp.scaleFactor
+                    Layout.maximumHeight:36 * guiApp.scaleFactor
+                    Layout.topMargin: 16 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
 
                     textButton: qsTr("Import an existing wallet")
 
-                    implicitHeight: 36
-                    implicitWidth: 297
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    implicitWidth: 297 * guiApp.scaleFactor
                     fontButton: mainFont.dapFont.medium14
                     horizontalAligmentText: Text.AlignHCenter
                     onClicked: createWalletSignal(true)

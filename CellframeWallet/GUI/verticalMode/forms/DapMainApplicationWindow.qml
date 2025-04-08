@@ -14,12 +14,14 @@ Page {
     title: qsTr("Cellframe Wallet")
     background: Rectangle {color: currTheme.mainBackground}
     hoverEnabled: true
+    anchors.fill: parent
 
     readonly property string walletPage:       "qrc:/verticalMode/forms/Wallets/DapWalletsPage.qml"
 //    readonly property string dexPage:          "qrc:/verticalMode/forms/DEX/DEXPage.qml"
     readonly property string dexPage:          "qrc:/verticalMode/forms/UnderConstructions.qml"
     readonly property string txExplorerPage:   "qrc:/verticalMode/forms/History/DapHistoryTab.qml"
-    readonly property string dAppsPage:        "qrc:/verticalMode/forms/dApps/DapAppsTab.qml"
+    // readonly property string dAppsPage:        "qrc:/verticalMode/forms/dApps/DapAppsTab.qml"
+    readonly property string dAppsPage:        "qrc:/verticalMode/forms/UnderConstructions.qml"
     readonly property string settingsPage:     "qrc:/verticalMode/forms/Settings/DapSettingsPage.qml"
 
     property alias infoItem: popupInfo
@@ -78,7 +80,7 @@ Page {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            height: stackView.isDappLoad ? 60 : walletModelList.count ? 81 : 60
+            height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
 
             ToolBar
             {
@@ -97,7 +99,7 @@ Page {
                         id: headerRect
                         Rectangle {
                             width: parent.width
-                            height: 30
+                            height: 30 * guiApp.scaleFactor
                             anchors.top: parent.top
                             color: currTheme.mainBackground
                         }
@@ -120,10 +122,10 @@ Page {
                     {
                         id: contentLayout
                         anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
                         spacing: 0
-                        anchors.topMargin: 16
+                        anchors.topMargin: 16 * guiApp.scaleFactor
 
                         Rectangle{
                             parent: headerWindow
@@ -149,19 +151,25 @@ Page {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
 
-                            HeaderButtonForRightPanels
-                            {
-                                Layout.alignment: Qt.AlignTop
-                                Layout.preferredHeight: 24
-                                Layout.preferredWidth: 24
-                                id: toolButton
-                                normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps.svg"
-                                hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
+            //                 HeaderButtonForRightPanels
+            //                 {
+            //                     Layout.alignment: Qt.AlignTop
+            //                     Layout.preferredHeight: 24
+            //                     Layout.preferredWidth: 24
+            //                     id: toolButton
+            //                     normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps.svg"
+            //                     hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
 
-            //                    enabled: stackView.depth <= 1
-                                onClicked: {
-                                    //dappsDrawer.open()
-                                }
+            // //                    enabled: stackView.depth <= 1
+            //                     onClicked: {
+            //                         //dappsDrawer.open()
+            //                     }
+            //                 }
+
+                            Item{
+                                Layout.alignment: Qt.AlignTop
+                                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                                Layout.preferredWidth: 24 * guiApp.scaleFactor
                             }
 
                             Label {
@@ -177,8 +185,8 @@ Page {
                             HeaderButtonForRightPanels
                             {
                                 Layout.alignment: Qt.AlignTop
-                                Layout.preferredHeight: 24
-                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                                Layout.preferredWidth: 24 * guiApp.scaleFactor
                                 id: toolButton1
                                 normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_network.svg"
                                 hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_networkHover.svg"
@@ -202,7 +210,7 @@ Page {
                             }
                             
                             Layout.bottomMargin: 11
-                            height: 30
+                            height: 30 * guiApp.scaleFactor
                             mainTextRole: "walletName"
                             imageRole: "statusProtected"
                             font: mainFont.dapFont.regular14
@@ -212,6 +220,7 @@ Page {
 
                             enabledIcon: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
                             disabledIcon: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+
 
                             Component.onCompleted:
                             {
@@ -430,7 +439,7 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 84
+        height: 72 * guiApp.scaleFactor
 
         blurBackground: mainMenu.pushedPage === 0 ||
                         mainMenu.pushedPage === 1

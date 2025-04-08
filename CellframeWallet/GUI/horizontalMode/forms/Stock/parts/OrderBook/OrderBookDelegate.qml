@@ -5,7 +5,7 @@ import "qrc:/widgets"
 Rectangle
 {
     id: delegateRectangle
-    height: 32
+    height: 32 * guiApp.scaleFactor
     width: parent.width
 
     property bool isSell: true
@@ -28,13 +28,13 @@ Rectangle
         RowLayout
         {
             Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            Layout.topMargin: 5
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 5 * guiApp.scaleFactor
 
             Item
             {
-                Layout.minimumWidth: 105
+                Layout.minimumWidth: 105 * guiApp.scaleFactor
                 Layout.fillHeight: true
 
                 DapBigText
@@ -49,7 +49,7 @@ Rectangle
 
             Item
             {
-                Layout.minimumWidth: 105
+                Layout.minimumWidth: 105 * guiApp.scaleFactor
                 Layout.fillHeight: true
 
                 DapBigText
@@ -65,7 +65,7 @@ Rectangle
 
             Item
             {
-                Layout.minimumWidth: 105
+                Layout.minimumWidth: 105 * guiApp.scaleFactor
                 Layout.fillHeight: true
 
                 DapBigText
@@ -84,7 +84,7 @@ Rectangle
         Rectangle
         {
             Layout.fillWidth: true
-            height: 1
+            height: 1 * guiApp.scaleFactor
             visible: isSell? index !== 0 : index <
                 delegateRectangle.ListView.view.model.length-1
 

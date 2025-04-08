@@ -8,7 +8,7 @@ DapDoneScreen
     headerText: qsTr("Placed to mempool")
     messageText: qsTr("Pending")
 
-    pageHeight: 401
+    pageHeight: 401 * guiApp.scaleFactor
 
     doneButton.onClicked: dapBottomPopup.hide()
 

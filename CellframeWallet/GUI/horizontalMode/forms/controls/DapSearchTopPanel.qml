@@ -20,11 +20,11 @@ DapTopPanel {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: 36
-        anchors.topMargin: 15
-        anchors.bottomMargin: 15
+        anchors.leftMargin: 36 * guiApp.scaleFactor
+        anchors.topMargin: 15 * guiApp.scaleFactor
+        anchors.bottomMargin: 15 * guiApp.scaleFactor
 
-        width: 224
+        width: 224 * guiApp.scaleFactor
 
 //        color: "transparent"
 //        border.color: "green"
@@ -33,8 +33,8 @@ DapTopPanel {
         RowLayout{
             id: rowLay
             anchors.fill: parent
-            spacing: 10
-            height: 24
+            spacing: 10 * guiApp.scaleFactor
+            height: 24 * guiApp.scaleFactor
 
             // Frame icon search
             Image
@@ -42,8 +42,8 @@ DapTopPanel {
                 visible: isVisibleSearch
                 id: frameIconSearch
 
-                height: 20
-                width: 20
+                height: 20 * guiApp.scaleFactor
+                width: 20 * guiApp.scaleFactor
         //        fillMode: Image.PreserveAspectFit
                 verticalAlignment: Image.AlignVCenter
                 horizontalAlignment: Image.AlignHCenter
@@ -60,7 +60,7 @@ DapTopPanel {
                 regExpValidator:  /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 
                 placeholderText: qsTr("Search")
-                height: 30
+                height: 30 * guiApp.scaleFactor
 
                 placeholderColor: currTheme.gray
                 font: mainFont.dapFont.regular16
@@ -83,11 +83,11 @@ DapTopPanel {
 
         Rectangle {
             visible: isVisibleSearch
-            height: 1
+            height: 1 * guiApp.scaleFactor
             anchors.top: rowLay.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.topMargin: 2
+            anchors.topMargin: 2 * guiApp.scaleFactor
             color: currTheme.input //currTheme.borderColor
         }
     }

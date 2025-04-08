@@ -12,7 +12,7 @@ DapBottomScreen{
     property string words
     property string recovery_hash
 
-    heightForm: 740
+    heightForm: 740 * guiApp.scaleFactor
     header.text: logicMainApp.walletRecoveryType
 
     backButton.visible: true
@@ -20,7 +20,7 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 0
 
@@ -28,9 +28,9 @@ DapBottomScreen{
         {
             id: textTopMessage
             Layout.fillWidth: true
-            Layout.topMargin: 26
-            Layout.leftMargin: 33
-            Layout.rightMargin: 33
+            Layout.topMargin: 26 * guiApp.scaleFactor
+            Layout.leftMargin: 33 * guiApp.scaleFactor
+            Layout.rightMargin: 33 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
             horizontalAlignment: Text.AlignHCenter
             color: currTheme.neon
@@ -41,10 +41,10 @@ DapBottomScreen{
 
         Text{
             id: wordsText
-            Layout.topMargin: 32
+            Layout.topMargin: 32 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.leftMargin: 36
-            Layout.rightMargin: 36
+            Layout.leftMargin: 36 * guiApp.scaleFactor
+            Layout.rightMargin: 36 * guiApp.scaleFactor
             horizontalAlignment: Text.AlignHCenter
             color: currTheme.white
             font: mainFont.dapFont.regular16
@@ -71,11 +71,11 @@ DapBottomScreen{
         {
             id: textBottomMessage
             Layout.fillWidth: true
-            Layout.minimumHeight: 48
-            Layout.leftMargin: 32
-            Layout.rightMargin: 32
+            Layout.minimumHeight: 48 * guiApp.scaleFactor
+            Layout.leftMargin: 32 * guiApp.scaleFactor
+            Layout.rightMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 30
+            Layout.topMargin: 30 * guiApp.scaleFactor
             color: currTheme.lightGreen
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
@@ -88,11 +88,11 @@ DapBottomScreen{
         ColumnLayout
         {
             id: checkBoxBlock
-            Layout.topMargin: 32
+            Layout.topMargin: 32 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.leftMargin: -16
-            Layout.minimumHeight: 150
-            Layout.maximumHeight: 150
+            Layout.leftMargin: -16 * guiApp.scaleFactor
+            Layout.minimumHeight: 150 * guiApp.scaleFactor
+            Layout.maximumHeight: 150 * guiApp.scaleFactor
             spacing: 0
 
             Rectangle{
@@ -103,16 +103,16 @@ DapBottomScreen{
 
             RowLayout
             {
-                Layout.topMargin: 32
+                Layout.topMargin: 32 * guiApp.scaleFactor
                 Layout.fillWidth: true
 
                 DapCheckBox
                 {
                     id: checkBoxWarning1
-                    Layout.minimumWidth: 46
-                    Layout.minimumHeight: 46
-                    width: 46
-                    height: 46
+                    Layout.minimumWidth: 46 * guiApp.scaleFactor
+                    Layout.minimumHeight: 46 * guiApp.scaleFactor
+                    width: 46 * guiApp.scaleFactor
+                    height: 46 * guiApp.scaleFactor
                     indicatorInnerSize: width
                     onCheckedChanged:
                     {
@@ -129,7 +129,7 @@ DapBottomScreen{
                 {
                     id: textWarning1
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 5
+                    Layout.bottomMargin: 5 * guiApp.scaleFactor
                     text: logicMainApp.walletRecoveryType === qsTr("24 words") ?
                               qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation") :
                               qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
@@ -147,15 +147,15 @@ DapBottomScreen{
             RowLayout
             {
                 Layout.fillWidth: true
-                Layout.topMargin: 20
+                Layout.topMargin: 20 * guiApp.scaleFactor
 
                 DapCheckBox
                 {
                     id: checkBoxWarning2
-                    Layout.minimumWidth: 46
-                    Layout.minimumHeight: 46
-                    width: 46
-                    height: 46
+                    Layout.minimumWidth: 46 * guiApp.scaleFactor
+                    Layout.minimumHeight: 46 * guiApp.scaleFactor
+                    width: 46 * guiApp.scaleFactor
+                    height: 46 * guiApp.scaleFactor
                     indicatorInnerSize: width
                     onCheckedChanged:
                     {
@@ -172,7 +172,7 @@ DapBottomScreen{
                 {
                     id: textWarning2
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 5
+                    Layout.bottomMargin: 5 * guiApp.scaleFactor
                     text: logicMainApp.walletRecoveryType === qsTr("24 words") ?
                               qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it") :
                               qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
@@ -191,19 +191,19 @@ DapBottomScreen{
         }
 
         Item{
-            height: 83
+            height: 83 * guiApp.scaleFactor
         }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 14
-            Layout.bottomMargin: 48
+            spacing: 14 * guiApp.scaleFactor
+            Layout.bottomMargin: 48 * guiApp.scaleFactor
 
             DapButton
             {
                 id: actionButton
-                implicitHeight: 36
-                implicitWidth: 132
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 132 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignCenter
                 checkable: true
                 horizontalAligmentText: Text.AlignHCenter
@@ -246,8 +246,8 @@ DapBottomScreen{
             DapButton
             {
                 id: nextButton
-                implicitHeight: 36
-                implicitWidth: 132
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 132 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignCenter
                 textButton: logicMainApp.restoreWalletMode && logicMainApp.walletRecoveryType !== qsTr("24 words") ?
                                 qsTr("Import wallet") : qsTr("Create wallet")
