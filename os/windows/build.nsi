@@ -103,8 +103,9 @@ Section "${APP_NAME}" CORE
 	SectionIn RO
 	SetOutPath "$INSTDIR"
 !insertmacro killAll
-	File "opt/cellframe-wallet/bin/${APP_NAME}.exe"
-
+;	File "opt/cellframe-wallet/bin/${APP_NAME}.exe"
+	File "cellframe-wallet.exe"
+	
 	InitPluginsDir
 	SetOutPath "$PLUGINSDIR"
 	

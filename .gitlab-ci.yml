@@ -101,8 +101,11 @@ amd64:windows:package:
     dependencies:
       - amd64:windows:build
     script:
-      - ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-wallet.sh
-      - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe
+     - ./prod_build/pack.sh --target windows release 
+     # - ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
+     # - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe
+     - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe
+
     artifacts:
       paths:
         - build_*/*.exe
