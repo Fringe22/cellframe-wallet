@@ -18,8 +18,8 @@ DapMessagePopup {
 
     id: root
 
-    width: 298
-    height: 234
+    width: 298 * guiApp.scaleFactor
+    height: 234 * guiApp.scaleFactor
 
     contentItem: Item{
         anchors.fill: parent
@@ -30,12 +30,12 @@ DapMessagePopup {
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.rightMargin: 10
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            anchors.topMargin: 9 * guiApp.scaleFactor
+            anchors.rightMargin: 10 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked:
@@ -51,9 +51,9 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
 //            anchors.verticalCenter: parent.verticalCenter
-            anchors.topMargin: 32
-            anchors.leftMargin: 32
-            anchors.rightMargin: 32
+            anchors.topMargin: 32 * guiApp.scaleFactor
+            anchors.leftMargin: 32 * guiApp.scaleFactor
+            anchors.rightMargin: 32 * guiApp.scaleFactor
             font: mainFont.dapFont.medium16
             color: currTheme.white
             verticalAlignment: Text.AlignVCenter
@@ -68,10 +68,10 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: buttonLayout.top
-            anchors.leftMargin: 32
-            anchors.rightMargin: 32
-            anchors.topMargin: 12
-            anchors.bottomMargin: 24
+            anchors.leftMargin: 32 * guiApp.scaleFactor
+            anchors.rightMargin: 32 * guiApp.scaleFactor
+            anchors.topMargin: 12 * guiApp.scaleFactor
+            anchors.bottomMargin: 24 * guiApp.scaleFactor
 
             font: mainFont.dapFont.medium14
             color: currTheme.white
@@ -87,10 +87,10 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 32
-            anchors.rightMargin: 32
-            anchors.leftMargin: 32
-            spacing: 10
+            anchors.bottomMargin: 32 * guiApp.scaleFactor
+            anchors.rightMargin: 32 * guiApp.scaleFactor
+            anchors.leftMargin: 32 * guiApp.scaleFactor
+            spacing: 10 * guiApp.scaleFactor
             visible: isCheckLayout && !settingsModule.isNodeUrlUpdated
 
             Item {
@@ -101,8 +101,8 @@ DapMessagePopup {
                 id: loadImage
                 mipmap: true
                 source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
-                width: 24
-                height: 24
+                width: 24 * guiApp.scaleFactor
+                height: 24 * guiApp.scaleFactor
 
                 RotationAnimator
                 {
@@ -139,10 +139,10 @@ DapMessagePopup {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 32
-            anchors.rightMargin: 32
-            anchors.leftMargin: 32
-            spacing: 10
+            anchors.bottomMargin: 32 * guiApp.scaleFactor
+            anchors.rightMargin: 32 * guiApp.scaleFactor
+            anchors.leftMargin: 32 * guiApp.scaleFactor
+            spacing: 10 * guiApp.scaleFactor
             visible: isCheckLayout && settingsModule.isNodeUrlUpdated
 
             DapButton
@@ -151,12 +151,12 @@ DapMessagePopup {
 
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: 36 * guiApp.scaleFactor
+                Layout.maximumHeight: 36 * guiApp.scaleFactor
 
                 textButton: qsTr("Ok")
 
-                implicitHeight: 36
+                implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
@@ -174,12 +174,12 @@ DapMessagePopup {
                 visible: false
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36
-                Layout.maximumHeight: 36
+                Layout.minimumHeight: 36 * guiApp.scaleFactor
+                Layout.maximumHeight: 36 * guiApp.scaleFactor
 
                 textButton: qsTr("Cancel")
 
-                implicitHeight: 36
+                implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

@@ -6,7 +6,7 @@ import Qt5Compat.GraphicalEffects
 Page
 {
     id: control
-    height: 60
+    height: 60 * guiApp.scaleFactor
     background: Rectangle {
         color: "transparent"
     }
@@ -14,13 +14,13 @@ Page
     Rectangle {
         id: beckgrndRect
         anchors.fill: parent
-        anchors.leftMargin: 3
+        anchors.leftMargin: 3 * guiApp.scaleFactor
         radius: 16
         color: currTheme.mainBackground
 
         Rectangle {
             height: control.height
-            width: 50
+            width: 50 * guiApp.scaleFactor
             color: parent.color
             anchors {
                 top: parent.top
@@ -30,7 +30,7 @@ Page
 
         Rectangle {
             id: leftRect
-            width: 50
+            width: 50 * guiApp.scaleFactor
             height: parent.height - parent.radius
             color: parent.color
             anchors {

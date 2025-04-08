@@ -10,7 +10,7 @@ RowLayout {
     property alias textColor: textItem.textColor
     property var textFont: mainFont.dapFont.regular13
 
-    spacing: 3
+    spacing: 3 * guiApp.scaleFactor
     Text
     {
         id: labelItem
@@ -24,7 +24,7 @@ RowLayout {
         id: textItem
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.rightMargin: 16
+        Layout.rightMargin: 16 * guiApp.scaleFactor
         textFont: parent.textFont
         textColor: currTheme.gray
 //        outSymbols: 30

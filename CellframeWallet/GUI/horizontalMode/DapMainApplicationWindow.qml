@@ -56,7 +56,7 @@ Rectangle {
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet:settingsWallet
 
-    property var vpnClientTokenModel: new Array()
+    property var vpnClientTokenModel: []
 
     signal showPopupUpdateNode();
 
@@ -433,10 +433,7 @@ Rectangle {
 
     //----------------------//
 
-    anchors.centerIn: parent
-    width: parent.width / scale
-    height: parent.height / scale
-    scale: 1.0
+    anchors.fill: parent
     color:currTheme.mainBackground
 
     Item {
@@ -446,8 +443,8 @@ Rectangle {
         // Current state of LeftMenuButtons
         property bool isCompact: canCompactLeftMenu
 
-        property int compactWidth: 76
-        property int expandWidth: 180
+        property int compactWidth: 76 * guiApp.scaleFactor
+        property int expandWidth: 180 * guiApp.scaleFactor
 
         id: mainRowLayout
         anchors {
@@ -460,11 +457,11 @@ Rectangle {
         Rectangle {
             id: leftMenuBackGrnd
             width: mainRowLayout.isCompact ? mainRowLayout.compactWidth : mainRowLayout.expandWidth
-            height: parent.height - 7
+            height: parent.height - 7 * guiApp.scaleFactor
             radius: 20
             color: currTheme.mainBackground
             anchors.left: parent.left
-            anchors.bottomMargin: 7
+            anchors.bottomMargin: 7 * guiApp.scaleFactor
 
             Behavior on width { NumberAnimation { duration: 150 } }
 
@@ -496,28 +493,28 @@ Rectangle {
                 Item {
                     id: logo
                     Layout.fillWidth: true
-                    height: 60
+                    height: 60 * guiApp.scaleFactor
                     clip: true
 
                     Image {
-                        width: 24
-                        height: 22
+                        width: 24 * guiApp.scaleFactor
+                        height: 22 * guiApp.scaleFactor
                         mipmap: true
                         source: "qrc:/horizontalMode/Resources/" + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        anchors.leftMargin: 24
-                        anchors.topMargin: 20
+                        anchors.leftMargin: 24 * guiApp.scaleFactor
+                        anchors.topMargin: 20 * guiApp.scaleFactor
                     }
 
                     Image {
-                        height: 22
-                        mipmap: true
-                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/cellframe-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        anchors.leftMargin: 24
-                        anchors.topMargin: 20
+                        anchors.leftMargin: 24 * guiApp.scaleFactor
+                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        mipmap: true
+                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/cellframe-logo-dashboard.svg"
+                        sourceSize: Qt.size(109 * guiApp.scaleFactor,22 * guiApp.scaleFactor)
                         opacity: mainRowLayout.isCompact ? 0.0 : 1.0
 
                         Behavior on opacity {
@@ -533,7 +530,7 @@ Rectangle {
                         contentText: "https://cellframe.net"
                         textFont: mainFont.dapFont.regular14
                         onVisibleChanged: updatePos()
-                        y: 45
+                        y: 45 * guiApp.scaleFactor
                     }
 
                     MouseArea
@@ -554,7 +551,7 @@ Rectangle {
                     id: mainButtonsList
                     Layout.fillHeight: true
                     // Layout.fillWidth: true
-                    width: 180
+                    width: 180 * guiApp.scaleFactor
                     spacing: 0
                     clip: true
                     model: modelMenuTab
@@ -632,7 +629,7 @@ Rectangle {
     DapNetworksPanel
     {
         id: networksPanel
-        height: 42
+        height: 42 * guiApp.scaleFactor
     }
 
 
@@ -655,8 +652,8 @@ Rectangle {
         anchors.left: networksPanel.left
         anchors.right: networksPanel.right
         anchors.bottom: networksPanel.top
-        anchors.topMargin: -2
-        height: 2
+        anchors.topMargin: -2 * guiApp.scaleFactor
+        height: 2 * guiApp.scaleFactor
 //        color: currTheme.reflection
 
         gradient: Gradient {
@@ -664,8 +661,6 @@ Rectangle {
             GradientStop { position: 1.0; color: currTheme.reflectionLight }
         }
     }
-
-
 
     Component.onCompleted:
     {
@@ -851,14 +846,14 @@ Rectangle {
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
             messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Close")
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            messagePopupUpdateNode.height = 210
+            messagePopupUpdateNode.height = 210 * guiApp.scaleFactor
             var header = qsTr("Node latest supported version is installed")
             var text = qsTr("You’re using the most up-to-date version of node.")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 2)
         {
-            messagePopupUpdateNode.height = 235
+            messagePopupUpdateNode.height = 235 * guiApp.scaleFactor
             messagePopupUpdateNode.dapButtonCancel.visible = false
             messagePopupUpdateNode.dapButtonOk.visible = true
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14
@@ -894,7 +889,7 @@ Rectangle {
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
             messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Cancel")
 
-            messagePopupUpdateNode.height = 220
+            messagePopupUpdateNode.height = 220 * guiApp.scaleFactor
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
             var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>"
             var curVer = settingsModule.nodeVersion

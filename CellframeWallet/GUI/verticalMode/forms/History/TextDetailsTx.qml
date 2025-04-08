@@ -15,7 +15,7 @@ RowLayout {
     property alias copyButton: copyButton
     Layout.fillWidth: true
     spacing: 0
-    Layout.preferredHeight: 18
+    Layout.preferredHeight: 18 * guiApp.scaleFactor
 
 
     QMLClipboard{
@@ -28,8 +28,8 @@ RowLayout {
         Layout.fillHeight: true
         font: mainFont.dapFont.regular14
         color: currTheme.white
-        Layout.maximumWidth: 138
-        Layout.minimumWidth: 138
+        Layout.maximumWidth: 138 * guiApp.scaleFactor
+        Layout.minimumWidth: 138 * guiApp.scaleFactor
         verticalAlignment: Qt.AlignVCenter
     }
 
@@ -52,7 +52,7 @@ RowLayout {
     CopyButton
     {
         id:copyButton
-        Layout.leftMargin: 6
+        Layout.leftMargin: 6 * guiApp.scaleFactor
         visible: false
         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
         popupText: qsTr("Address copied")

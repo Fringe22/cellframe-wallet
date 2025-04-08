@@ -1,7 +1,6 @@
-import QtQuick 2.9
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
 import "qrc:/widgets"
 import "../../../"
 
@@ -21,14 +20,14 @@ Page
         Item
         {
             Layout.fillWidth: true
-            height: 42 * pt
+            height: 42 * guiApp.scaleFactor
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 14 * pt
-                anchors.topMargin: 10 * pt
-                anchors.bottomMargin: 10 * pt
+                anchors.leftMargin: 14 * guiApp.scaleFactor
+                anchors.topMargin: 10 * guiApp.scaleFactor
+                anchors.bottomMargin: 10 * guiApp.scaleFactor
                 font: mainFont.dapFont.bold14
                 color: currTheme.textColor
                 verticalAlignment: Qt.AlignVCenter
@@ -53,8 +52,8 @@ Page
                 Text
                 {
                     anchors.fill: parent
-                    anchors.leftMargin: 16 * pt
-                    anchors.rightMargin: 16 * pt
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
                     verticalAlignment: Qt.AlignVCenter
                     horizontalAlignment: Qt.AlignLeft
                     color: currTheme.textColor
@@ -65,22 +64,22 @@ Page
             delegate: Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: 5 * pt
-                anchors.rightMargin: 5 * pt
+                anchors.leftMargin: 5 * guiApp.scaleFactor
+                anchors.rightMargin: 5 * guiApp.scaleFactor
                 width: lastActionsView.width
-                height: 50 * pt
+                height: 50 * guiApp.scaleFactor
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    anchors.rightMargin: 20 * pt
-                    anchors.leftMargin: 16 * pt
+                    anchors.rightMargin: 20 * guiApp.scaleFactor
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
 
                     ColumnLayout
                     {
                         Layout.fillHeight: true
                         Layout.fillWidth: true
-                        spacing: 2 * pt
+                        spacing: 2 * guiApp.scaleFactor
 
                         Text
                         {
@@ -115,7 +114,7 @@ Page
                 Rectangle
                 {
                     width: parent.width
-                    height: 1 * pt
+                    height: 1 * guiApp.scaleFactor
                     color: currTheme.lineSeparatorColor
                     anchors.bottom: parent.bottom
                 }

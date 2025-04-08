@@ -32,15 +32,15 @@ Page
         RowLayout
         {
             anchors.fill: parent
-            spacing: 24
+            spacing: 24 * guiApp.scaleFactor
 
             ColumnLayout
             {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.minimumWidth: 327
+                Layout.minimumWidth: 327 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignTop
-                spacing: 24
+                spacing: 24 * guiApp.scaleFactor
 
                 DapRectangleLitAndShaded
                 {
@@ -50,7 +50,7 @@ Page
                     id:generalBlock
                     Layout.fillWidth: true
                     Layout.preferredHeight: content.implicitHeight
-                    Layout.maximumHeight: control.height - supportBlock.height - 24
+                    Layout.maximumHeight: control.height - supportBlock.height - 24 * guiApp.scaleFactor
                     color: currTheme.secondaryBackground
                     radius: currTheme.frameRadius
                     shadowColor: currTheme.shadowColor
@@ -58,8 +58,8 @@ Page
 
                     Layout.minimumHeight: {
                         if(cellframeNodeWrapper.nodeServiceLoaded)
-                            return 182
-                        return 126
+                            return 182 * guiApp.scaleFactor
+                        return 126 * guiApp.scaleFactor
                     }
 
                     contentData: DapGeneralBlock{id:content}
@@ -71,13 +71,13 @@ Page
 
                     id: supportBlock
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 266
+                    Layout.preferredHeight: 266 * guiApp.scaleFactor
                     color: currTheme.secondaryBackground
                     radius: currTheme.frameRadius
                     shadowColor: currTheme.shadowColor
                     lightColor: currTheme.reflectionLight
 
-                    Layout.minimumHeight: 266
+                    Layout.minimumHeight: 266 * guiApp.scaleFactor
 
                     contentData: DapSupportBlock{id:content1}
                 }
@@ -91,7 +91,7 @@ Page
                 Layout.maximumHeight: control.height
 
                 id: appearanceBlock
-                Layout.minimumWidth: 327
+                Layout.minimumWidth: 327 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignTop
                 color: currTheme.secondaryBackground
                 radius: currTheme.frameRadius

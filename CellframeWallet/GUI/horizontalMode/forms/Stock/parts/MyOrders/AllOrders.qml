@@ -33,14 +33,14 @@ Item
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 42
+        height: 42 * guiApp.scaleFactor
 
         Text
         {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.topMargin: 10
-            anchors.bottomMargin: 10
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.topMargin: 10 * guiApp.scaleFactor
+            anchors.bottomMargin: 10 * guiApp.scaleFactor
 
             verticalAlignment: Qt.AlignVCenter
             text: qsTr("Orders")
@@ -73,15 +73,15 @@ Item
             Rectangle
             {
                 width: list.width
-                height: 30
+                height: 30 * guiApp.scaleFactor
                 color: currTheme.mainBackground
                 z: 10
 
                 RowLayout{
                     anchors.fill: parent
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
-                    spacing: 10
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
+                    spacing: 10 * guiApp.scaleFactor
 
     //                Rectangle {
     //                    Layout.preferredWidth: layoutCoeff.get("Price")
@@ -90,11 +90,11 @@ Item
     //                    color: "blue"
     //                }
                 HeaderLabel{
-                    Layout.preferredWidth: 120
+                    Layout.preferredWidth: 120 * guiApp.scaleFactor
                     label.text: qsTr("Date")
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 90
+                    Layout.preferredWidth: 90 * guiApp.scaleFactor
                     label.text: qsTr("Pair")
                 }
 //                HeaderLabel{
@@ -106,11 +106,11 @@ Item
 //                    label.text: qsTr("Side")
 //                }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: qsTr("Amount") + " (" + (!ordersModel.isSellFilter ? dexModule.token2 : dexModule.token1)  + ")"
                 }
                 HeaderLabel{
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 150 * guiApp.scaleFactor
                     label.text: qsTr("Price")
                 }
 //                HeaderLabel{
@@ -139,10 +139,10 @@ Item
     //                    color: "red"
     //                }
                     Item {
-                        Layout.preferredWidth: 100
+                        Layout.preferredWidth: 100 * guiApp.scaleFactor
                         //Layout.preferredWidth: layoutCoeff.get("Button")
                         Layout.fillWidth: true
-                        height: 10
+                        height: 10 * guiApp.scaleFactor
                     }
                 }
             }
@@ -161,7 +161,7 @@ Item
             id: delegate
             visible: true//side === myOrdersTab.currentSide
             width: list.width
-            height: visible ? 50 : 0
+            height: visible ? 50 * guiApp.scaleFactor : 0
 
             Component.onCompleted:
             {
@@ -190,17 +190,17 @@ Item
 
             RowLayout
             {
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.fill: parent
-                spacing: 10
+                spacing: 10 * guiApp.scaleFactor
                 HeaderLabel{
-                    Layout.minimumWidth: 120
+                    Layout.minimumWidth: 120 * guiApp.scaleFactor
                     label.text: date
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.minimumWidth: 90
+                    Layout.minimumWidth: 90 * guiApp.scaleFactor
                     label.text: pair
                     label.font: mainFont.dapFont.regular13
                 }
@@ -216,12 +216,12 @@ Item
 //                    label.color: side === "Sell" ? currTheme.red : currTheme.green
 //                }
                 HeaderLabel{
-                    Layout.minimumWidth: 150
+                    Layout.minimumWidth: 150 * guiApp.scaleFactor
                     label.text: amount
                     label.font: mainFont.dapFont.regular13
                 }
                 HeaderLabel{
-                    Layout.minimumWidth: 150
+                    Layout.minimumWidth: 150 * guiApp.scaleFactor
                     label.text: price
                     label.font: mainFont.dapFont.regular13
                 }
@@ -291,16 +291,16 @@ Item
                     // Layout.preferredWidth: layoutCoeff.get("Button")
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.minimumWidth: 100
-                    height: 20
+                    Layout.minimumWidth: 100 * guiApp.scaleFactor
+                    height: 20 * guiApp.scaleFactor
 //                    color: "green"
 
                     DapButton
                     {
                         id: buysellButton
                         anchors.centerIn: parent
-                        implicitWidth: 100
-                        implicitHeight: 25
+                        implicitWidth: 100 * guiApp.scaleFactor
+                        implicitHeight: 25 * guiApp.scaleFactor
                         //TODO: need update colors
                         defaultColorNormal0:
                             side !== "Buy" ?
@@ -373,7 +373,7 @@ Item
                 anchors.right: parent.right
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                height: 1
+                height: 1 * guiApp.scaleFactor
                 color: currTheme.input
             }
         }

@@ -29,7 +29,7 @@ DapBottomScreen{
         id: walletMessagePopup
         dapButtonCancel.visible: true
 
-        onSignalAccept:
+        onSignalAccept: function(accept)
         {
             console.log("dapWalletMessagePopup.onSignalAccept", accept)
 
@@ -55,14 +55,14 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 0
 
 
         RowLayout{
-            Layout.topMargin: 4
-            width: 15
+            Layout.topMargin: 4 * guiApp.scaleFactor
+            width: 15 * guiApp.scaleFactor
             spacing: 0
 
             Text
@@ -78,7 +78,7 @@ DapBottomScreen{
 
             Item{
                 Layout.fillWidth: true
-                height: 15
+                height: 15 * guiApp.scaleFactor
 
                 Text
                 {
@@ -93,8 +93,8 @@ DapBottomScreen{
                 {
                     id: balanceValue
                     anchors.right: parent.right
-                    width: 120
-                    height: 15
+                    width: 120 * guiApp.scaleFactor
+                    height: 15 * guiApp.scaleFactor
                     textColor: currTheme.white
                     horizontalAlign: Qt.AlignRight
                     fullText: tokenData.value + " " + tokenData.tokenName
@@ -105,8 +105,8 @@ DapBottomScreen{
 
         Rectangle{
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            height: 40
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            height: 40 * guiApp.scaleFactor
             radius: 4
             color: currTheme.secondaryBackground
 
@@ -115,13 +115,13 @@ DapBottomScreen{
                 anchors.fill: parent
                 spacing: 0
 
-                DapWalletTextField
+                DapTextField
                 {
                     id: textInputAmountPayment
                     Layout.fillWidth: true
-                    Layout.minimumHeight: 40
-                    Layout.maximumHeight: 40
-                    placeholderText: qsTr("0.0")
+                    Layout.minimumHeight: 40 * guiApp.scaleFactor
+                    Layout.maximumHeight: 40 * guiApp.scaleFactor
+                    defaultPlaceholderText: qsTr("0.0")
                     regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
                     inputMethodHints: Qt.ImhDigitsOnly
                     font: mainFont.dapFont.regular16
@@ -154,6 +154,7 @@ DapBottomScreen{
                             form.y = root.parent.height - heightForm
                         }
                     }
+                    // inputMethodHints:
                 }
 
                 Text
@@ -161,7 +162,7 @@ DapBottomScreen{
                     id: textToken
                     Layout.fillHeight: true
                     verticalAlignment: Qt.AlignVCenter
-                    Layout.rightMargin: 12
+                    Layout.rightMargin: 12 * guiApp.scaleFactor
                     color: currTheme.white
                     font: mainFont.dapFont.regular16
                     text: tokenData.tokenName
@@ -171,21 +172,21 @@ DapBottomScreen{
 
         Text
         {
-            Layout.topMargin: 20
+            Layout.topMargin: 20 * guiApp.scaleFactor
             text: qsTr("To")
             font: mainFont.dapFont.medium12
             color: currTheme.gray
         }
 
-        DapWalletTextField
+        DapTextField
         {
             id: textInputRecipientWalletAddress
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
 
-            placeholderText: qsTr("Paste here")
+            defaultPlaceholderText: qsTr("Paste here")
             regExpValidator: /[0-9A-Za-z]+/
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignLeft
@@ -221,8 +222,8 @@ DapBottomScreen{
             id: textNotEnoughTokensWarning
 
             Layout.fillWidth: true
-            Layout.bottomMargin: 12
-            Layout.maximumWidth: 281
+            Layout.bottomMargin: 12 * guiApp.scaleFactor
+            Layout.maximumWidth: 281 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
 
             color: currTheme.neon
@@ -241,17 +242,17 @@ DapBottomScreen{
 
         DapButton{
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-            Layout.bottomMargin: 48
+            Layout.bottomMargin: 48 * guiApp.scaleFactor
 
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
-            Layout.maximumWidth: 132
-            Layout.minimumWidth: 132
+            Layout.minimumHeight: 36 * guiApp.scaleFactor
+            Layout.maximumHeight: 36 * guiApp.scaleFactor
+            Layout.maximumWidth: 132 * guiApp.scaleFactor
+            Layout.minimumWidth: 132 * guiApp.scaleFactor
 
             textButton: qsTr("Send")
 
-            implicitHeight: 36
-            implicitWidth: 132
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 132 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -356,18 +357,11 @@ DapBottomScreen{
     
     Connections
     {
-        target: dapServiceController
-        function onTransactionCreated(aResult)
+        target: walletModule
+        function onSigTxCreate(aResult)
         {
-            var jsonDoc = JSON.parse(aResult)
-            if(jsonDoc) {
-                logicMainApp.commandResult = jsonDoc.result
-                dapBottomPopup.push("qrc:/verticalMode/forms/Wallets/Parts/TokenSendDone.qml")
-            }
-            else
-            {
-                console.log("Transaction create error")
-            }
+            logicMainApp.commandResult = aResult
+            dapBottomPopup.push("qrc:/verticalMode/forms/Wallets/Parts/TokenSendDone.qml")
         }
     }
 

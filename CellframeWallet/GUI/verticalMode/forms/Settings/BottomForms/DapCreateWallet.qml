@@ -8,7 +8,7 @@ import "../../controls"
 
 DapBottomScreen{
     id: root
-    shift: 300
+    shift: 300 * guiApp.scaleFactor
     ListModel
     {
         id: signatureTypeWallet
@@ -40,7 +40,8 @@ DapBottomScreen{
 //        { "Export to file" or "Backup file" }
     }
 
-    heightForm: comboBoxTypeWallet.displayText === qsTr("Protected") ? 563 : 482
+    closeButton.sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
+    heightForm: comboBoxTypeWallet.displayText === qsTr("Protected") ? 563 * guiApp.scaleFactor : 482 * guiApp.scaleFactor
     header.text: logicMainApp.restoreWalletMode ? qsTr("Restore a wallet") : qsTr("Create wallet")
 
     Component.onCompleted:
@@ -75,29 +76,29 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 0
 
         Text
         {
-            Layout.topMargin: 4
-            Layout.minimumHeight: 15
-            Layout.maximumHeight: 15
+            Layout.topMargin: 4 * guiApp.scaleFactor
+            Layout.minimumHeight: 15 * guiApp.scaleFactor
+            Layout.maximumHeight: 15 * guiApp.scaleFactor
             text: qsTr("Wallet name")
             font: mainFont.dapFont.regular12
             color: currTheme.gray
         }
 
-        DapWalletTextField
+        DapTextField
         {
             id: textInputNameWallet
             Layout.fillWidth: true
-            Layout.topMargin: 6
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
-            placeholderText: qsTr("Your wallet name")
-            regExpValidator: /[0-9A-Za-z\_]+/
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
+            defaultPlaceholderText: qsTr("Your wallet name")
+            regExpValidator: /[0-9A-Za-z\_\-]+/
             font: mainFont.dapFont.regular16
             horizontalAlignment: Text.AlignLeft
             placeholderColor: currTheme.gray
@@ -138,9 +139,9 @@ DapBottomScreen{
 
         Text
         {
-            Layout.topMargin: 20
-            Layout.minimumHeight: 15
-            Layout.maximumHeight: 15
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.minimumHeight: 15 * guiApp.scaleFactor
+            Layout.maximumHeight: 15 * guiApp.scaleFactor
             text: qsTr("Choose signature type")
             font: mainFont.dapFont.regular12
             color: currTheme.gray
@@ -148,10 +149,10 @@ DapBottomScreen{
 
         Rectangle
         {
-            z: comboBoxSignatureTypeWallet.popupVisible ? 100 : 80
-            Layout.topMargin: 6
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            z: comboBoxSignatureTypeWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             Layout.fillWidth: true
             DefaultComboBox
@@ -159,8 +160,8 @@ DapBottomScreen{
                 z: 100
                 id: comboBoxSignatureTypeWallet
                 model: signatureTypeWallet
-                leftMarginText: 8
-                rightMarginIndicator: 4
+                leftMarginText: 8 * guiApp.scaleFactor
+                rightMarginIndicator: 4 * guiApp.scaleFactor
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
                 defaultText: qsTr("all signature")
@@ -169,9 +170,9 @@ DapBottomScreen{
 
         Text
         {
-            Layout.topMargin: 20
-            Layout.minimumHeight: 15
-            Layout.maximumHeight: 15
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.minimumHeight: 15 * guiApp.scaleFactor
+            Layout.maximumHeight: 15 * guiApp.scaleFactor
             text: qsTr("Type of wallet")
             font: mainFont.dapFont.regular12
             color: currTheme.gray
@@ -179,10 +180,10 @@ DapBottomScreen{
 
         Rectangle
         {
-            z: comboBoxTypeWallet.popupVisible ? 100 : 80
-            Layout.topMargin: 6
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            z: comboBoxTypeWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             Layout.fillWidth: true
             DefaultComboBox
@@ -190,8 +191,8 @@ DapBottomScreen{
                 z: 100
                 id: comboBoxTypeWallet
                 model: typeWallet
-                leftMarginText: 8
-                rightMarginIndicator: 4
+                leftMarginText: 8 * guiApp.scaleFactor
+                rightMarginIndicator: 4 * guiApp.scaleFactor
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
                 defaultText: qsTr("Protected")
@@ -201,9 +202,9 @@ DapBottomScreen{
 
         Text
         {
-            Layout.topMargin: 20
-            Layout.minimumHeight: 15
-            Layout.maximumHeight: 15
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.minimumHeight: 15 * guiApp.scaleFactor
+            Layout.maximumHeight: 15 * guiApp.scaleFactor
             text: qsTr("Wallet password")
             font: mainFont.dapFont.regular12
             color: currTheme.gray
@@ -212,25 +213,26 @@ DapBottomScreen{
 
         Rectangle
         {
-            Layout.topMargin: 6
+            Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: currTheme.secondaryBackground
             visible: comboBoxTypeWallet.displayText === qsTr("Protected")
 
-            DapWalletTextField
+            DapTextField
             {
                 id: textInputPasswordWallet
                 echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                 anchors.verticalCenter: parent.verticalCenter
-                placeholderText: qsTr("Password")
+                defaultPlaceholderText: qsTr("Password")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
-                anchors.rightMargin: 16 + indicator.width + 5
+                anchors.rightMargin: 16 * guiApp.scaleFactor + indicator.width + 5 * guiApp.scaleFactor
                 regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
-                indicator.anchors.rightMargin: -(16 + indicator.width/2 + 2)
+                indicator.sourceSize: Qt.size(24,24)
+                indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
                 indicatorVisible: true
                 indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
                 indicatorSourceEnabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
@@ -238,6 +240,7 @@ DapBottomScreen{
                 indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
+
 
                 onUpdateFeild:
                 {
@@ -259,9 +262,9 @@ DapBottomScreen{
 
         Text
         {
-            Layout.topMargin: 20
-            Layout.minimumHeight: 15
-            Layout.maximumHeight: 15
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.minimumHeight: 15 * guiApp.scaleFactor
+            Layout.maximumHeight: 15 * guiApp.scaleFactor
             text: qsTr("Recovery method")
             font: mainFont.dapFont.regular12
             color: currTheme.gray
@@ -269,19 +272,19 @@ DapBottomScreen{
 
         Rectangle
         {
-            Layout.topMargin: 6
-            Layout.minimumHeight: 40
-            Layout.maximumHeight: 40
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             Layout.fillWidth: true
-            z: recoveryTypeWallet.popupVisible ? 100 : 80
+            z: recoveryTypeWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
             DefaultComboBox
             {
                 z: 100
                 id: recoveryTypeWallet
                 model: recoveryModel
-                leftMarginText: 8
-                rightMarginIndicator: 4
+                leftMarginText: 8 * guiApp.scaleFactor
+                rightMarginIndicator: 4 * guiApp.scaleFactor
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
                 topOrientation: true
@@ -292,11 +295,11 @@ DapBottomScreen{
         Text
         {
             id: textError
-            Layout.topMargin: 10
+            Layout.topMargin: 10 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.leftMargin: 20
-            Layout.rightMargin: 20
-            Layout.bottomMargin: 10
+            Layout.leftMargin: 20 * guiApp.scaleFactor
+            Layout.rightMargin: 20 * guiApp.scaleFactor
+            Layout.bottomMargin: 10 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
             color: "#79FFFA"
             text: qsTr("")
@@ -311,13 +314,13 @@ DapBottomScreen{
 
         DapButton{
             Layout.fillWidth: true
-            Layout.leftMargin: 122
-            Layout.rightMargin: 122
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
-            Layout.bottomMargin: 48
+            Layout.leftMargin: 122 * guiApp.scaleFactor
+            Layout.rightMargin: 122 * guiApp.scaleFactor
+            Layout.minimumHeight: 36 * guiApp.scaleFactor
+            Layout.maximumHeight: 36 * guiApp.scaleFactor
+            Layout.bottomMargin: 48 * guiApp.scaleFactor
             textButton: qsTr("Next")
-            implicitHeight: 36
+            implicitHeight: 36 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 

@@ -16,24 +16,24 @@ Page {
     ColumnLayout
     {
         anchors.centerIn: parent
-        width: 200
-        height: 320
+        width: 200 * guiApp.scaleFactor
+        height: 320 * guiApp.scaleFactor
         spacing: 0
 
         DapImageRender {
             Layout.alignment: Qt.AlignHCenter
-            sourceSize.width: 160
-            sourceSize.height: 231
+            sourceSize.width: 160 * guiApp.scaleFactor
+            sourceSize.height: 231 * guiApp.scaleFactor
             source: "qrc:/verticalMode/Resources/" + pathTheme + "/Illustratons/lock_illustration.svg"
         }
 
         DapButton
         {
             id: unlockBtn
-            Layout.topMargin: 32
+            Layout.topMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 165
-            implicitHeight: 36
+            implicitWidth: 165 * guiApp.scaleFactor
+            implicitHeight: 36 * guiApp.scaleFactor
             radius: currTheme.radiusButton
             textButton: qsTr("Unlock wallet")
             fontButton: mainFont.dapFont.medium14

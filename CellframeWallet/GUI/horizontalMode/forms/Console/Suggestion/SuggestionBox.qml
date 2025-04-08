@@ -32,11 +32,11 @@ Rectangle {
 
     property int selectedIndex: 0
     property int maxLenIndex: 0
-    property int maxWidth: 500
-    property int itemHeight: 24
-    property int itemWidth: 50
+    property int maxWidth: 500 * guiApp.scaleFactor
+    property int itemHeight: 24 * guiApp.scaleFactor
+    property int itemWidth: 50 * guiApp.scaleFactor
 
-    property int tail: 6
+    property int tail: 6 * guiApp.scaleFactor
 
     property font itemFont: mainFont.dapFont.regular14
 
@@ -54,7 +54,7 @@ Rectangle {
     // --- behaviours
     z: parent.z + 100
     visible: model.length > 0
-    height: model.length * itemHeight < 240 * pt ? model.length * itemHeight + tail * 2 : 240 * pt + tail * 2
+    height: model.length * itemHeight < 240 * guiApp.scaleFactor ? model.length * itemHeight + tail * 2 : 240 * guiApp.scaleFactor + tail * 2
     radius: 5
 
     // --- UI
@@ -63,16 +63,16 @@ Rectangle {
     onSelectedIndexChanged:
     {
         if (selectedIndex == model.length - 1)
-            flickContY = model.length * itemHeight * pt - height + tail * 2
+            flickContY = model.length * itemHeight - height + tail * 2
         else
         if (selectedIndex == 0)
             flickContY = 0
         else
-        if (selectedIndex * itemHeight > flickContY + height - itemHeight * pt)
-            flickContY += itemHeight * pt
+        if (selectedIndex * itemHeight > flickContY + height - itemHeight)
+            flickContY += itemHeight
         else
-        if (selectedIndex * itemHeight - itemHeight * pt < flickContY)
-            flickContY -= itemHeight * pt
+        if (selectedIndex * itemHeight - itemHeight < flickContY)
+            flickContY -= itemHeight
     }
 
     Flickable
@@ -121,8 +121,8 @@ Rectangle {
                     id: textComponent
                     color: index === selectedIndex ?  currTheme.boxes : currTheme.white
                     text: modelData
-                    y: parent.height * 0.5 - height * 0.5 - 1
-                    x: 10
+                    y: parent.height * 0.5 - height * 0.5 - 1 * guiApp.scaleFactor
+                    x: 10 * guiApp.scaleFactor
                     font: mainFont.dapFont.regular14
 
                     Component.onCompleted:

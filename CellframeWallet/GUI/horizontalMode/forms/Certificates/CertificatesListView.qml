@@ -32,12 +32,12 @@ DapRectangleLitAndShaded {
         Item
         {
             Layout.fillWidth: true
-            height: 42
+            height: 42 * guiApp.scaleFactor
 
             Text
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
@@ -50,7 +50,7 @@ DapRectangleLitAndShaded {
         {
             Layout.fillWidth: true
 
-            height: 30
+            height: 30 * guiApp.scaleFactor
             color: currTheme.mainBackground
 
             RowLayout
@@ -60,7 +60,7 @@ DapRectangleLitAndShaded {
                 Text
                 {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignLeft
                     font: mainFont.dapFont.medium12
                     color: currTheme.white
@@ -71,7 +71,7 @@ DapRectangleLitAndShaded {
                 Text {
                     id: infoTitleText
                     Layout.alignment: Qt.AlignRight
-                    Layout.rightMargin: 17
+                    Layout.rightMargin: 17 * guiApp.scaleFactor
 
                     verticalAlignment: Text.AlignVCenter
                     font: mainFont.dapFont.medium12
@@ -106,12 +106,12 @@ DapRectangleLitAndShaded {
 
                 Item{
                     width: list.width
-                    height: 50
+                    height: 50 * guiApp.scaleFactor
 
                     Item{
                         anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
 
 
                         MouseArea{
@@ -186,13 +186,13 @@ DapRectangleLitAndShaded {
                             Image{
 
                                 Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: -2
+                                Layout.rightMargin: -2 * guiApp.scaleFactor
 
-                                Layout.preferredHeight: 30
-                                Layout.preferredWidth: 30
+                                Layout.preferredHeight: 30 * guiApp.scaleFactor
+                                Layout.preferredWidth: 30 * guiApp.scaleFactor
 
-                                width: 30
-                                height: 30
+                                width: 30 * guiApp.scaleFactor
+                                height: 30 * guiApp.scaleFactor
                                 mipmap: true
                                 source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.png"
 
@@ -221,7 +221,7 @@ DapRectangleLitAndShaded {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.bottom
-                            height: 1
+                            height: 1 * guiApp.scaleFactor
                             color: currTheme.mainBackground
                         }
                     }  //

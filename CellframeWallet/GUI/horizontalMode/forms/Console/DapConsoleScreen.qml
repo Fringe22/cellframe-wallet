@@ -49,16 +49,16 @@ DapConsoleScreenForm
                 {
                     width: parent.width
                     verticalAlignment: Qt.AlignTop
-                    leftPadding: 4
-                    topPadding: 3
-                    bottomPadding: 3
+                    leftPadding: 4 * guiApp.scaleFactor
+                    topPadding: 3 * guiApp.scaleFactor
+                    bottomPadding: 3 * guiApp.scaleFactor
                     readOnly: true
                     selectByMouse: true
                     id: textQueryArrow
                     text: "➜"
                     wrapMode: TextEdit.NoWrap
                     font.family: "Quicksand"
-                    font.pixelSize: 13
+                    font.pixelSize: 13 * guiApp.scaleFactor
                     color: "#9580FF"
                     selectionColor: "#87DCE7"
                     selectedTextColor: "#2E3138"
@@ -67,16 +67,16 @@ DapConsoleScreenForm
                 TextEdit
                 {
                     width: parent.width
-                    leftPadding: 21
-                    topPadding: 2
-                    bottomPadding: 3
+                    leftPadding: 21 * guiApp.scaleFactor
+                    topPadding: 2 * guiApp.scaleFactor
+                    bottomPadding: 3 * guiApp.scaleFactor
                     readOnly: true
                     selectByMouse: true
                     id: textQuery
                     text: modelData.query
                     wrapMode: TextEdit.Wrap
                     font.family: "Quicksand"
-                    font.pixelSize: 13
+                    font.pixelSize: 13 * guiApp.scaleFactor
                     color: "#87DCE7"
                     selectionColor: "#87DCE7"
                     selectedTextColor: "#2E3138"
@@ -120,16 +120,16 @@ DapConsoleScreenForm
                 TextEdit
                 {
                     width: parent.width
-                    leftPadding: 4
-                    bottomPadding: 3
-                    topPadding: 1
+                    leftPadding: 4 * guiApp.scaleFactor
+                    bottomPadding: 3 * guiApp.scaleFactor
+                    topPadding: 1 * guiApp.scaleFactor
                     readOnly: true
                     selectByMouse: true
                     id: textResponse
                     text: modelData.response
                     wrapMode: TextEdit.Wrap
                     font.family: "Quicksand"
-                    font.pixelSize: 13
+                    font.pixelSize: 13 * guiApp.scaleFactor
                     color: "#AABCDE"
                     selectionColor: "#AABCDE"
                     selectedTextColor: "#2E3138"

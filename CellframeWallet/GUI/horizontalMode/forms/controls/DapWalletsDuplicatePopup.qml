@@ -56,8 +56,8 @@ Item
 
         Behavior on opacity {NumberAnimation{duration: minAnimDuration*2}}
 
-        width: 328
-        height: walletModelList.count > 4 ? 401 : 97 + walletModelList.count * 61
+        width: 328 * guiApp.scaleFactor
+        height: walletModelList.count > 4 ? 401 * guiApp.scaleFactor : 97 * guiApp.scaleFactor + walletModelList.count * 61 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -71,12 +71,12 @@ Item
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.rightMargin: 10
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            anchors.topMargin: 9 * guiApp.scaleFactor
+            anchors.rightMargin: 10 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked: hide()
@@ -85,12 +85,12 @@ Item
         ColumnLayout
         {
             anchors.fill: parent
-            anchors.bottomMargin: 16
+            anchors.bottomMargin: 16 * guiApp.scaleFactor
             spacing: 0
 
             Item {
                 Layout.fillWidth: true
-                height: 66
+                height: 66 * guiApp.scaleFactor
 
                 Text{
                     width: parent.width
@@ -108,7 +108,7 @@ Item
                 id: section
                 color: currTheme.mainBackground
                 Layout.fillWidth: true
-                height: 29
+                height: 29 * guiApp.scaleFactor
 
                 // Text
                 // {
@@ -133,23 +133,23 @@ Item
                 delegate:
                 Item
                 {
-                    height: 60
+                    height: 60 * guiApp.scaleFactor
                     width: walletsListView.width
 
                     Item
                     {
                         width: parent.width
-                        height: 59
+                        height: 59 * guiApp.scaleFactor
 
                         Item
                         {
-                            height: 28
+                            height: 28 * guiApp.scaleFactor
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            anchors.topMargin: 2
-                            anchors.leftMargin: 24
-                            anchors.rightMargin: 24
+                            anchors.topMargin: 2 * guiApp.scaleFactor
+                            anchors.leftMargin: 24 * guiApp.scaleFactor
+                            anchors.rightMargin: 24 * guiApp.scaleFactor
                             Text
                             {
                                 id: walletText
@@ -178,12 +178,12 @@ Item
                         }
                         Item
                         {
-                            height: 28
+                            height: 28 * guiApp.scaleFactor
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
-                            anchors.rightMargin: 24
-                            anchors.leftMargin: 24
+                            anchors.rightMargin: 24 * guiApp.scaleFactor
+                            anchors.leftMargin: 24 * guiApp.scaleFactor
 
                             Text
                             {

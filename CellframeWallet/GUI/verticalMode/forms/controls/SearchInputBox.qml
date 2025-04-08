@@ -12,15 +12,15 @@ import "qrc:/widgets"
 
 
 
-DapWalletTextField {
+DapTextField {
     id: root
 
     property alias filtering: filtering
 
     placeholderColor: currTheme.textColorGray
 
-    implicitHeight: 30
-    implicitWidth: 230 
+    implicitHeight: 30 * guiApp.scaleFactor
+    implicitWidth: 230 * guiApp.scaleFactor
     font:mainFont.dapFont.regular14
     regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 

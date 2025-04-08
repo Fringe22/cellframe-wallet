@@ -36,7 +36,7 @@ Rectangle{
 
         RowLayout{
             anchors.fill: parent
-            anchors.leftMargin: 16
+            anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.rightMargin: 1
             spacing: 0
 
@@ -45,10 +45,10 @@ Rectangle{
             }
 
             Text{
-                Layout.leftMargin: 5
+                Layout.leftMargin: 5 * guiApp.scaleFactor
                 text: qsTr("Cellframe Wallet")
                 font.family: "Nunito"
-                font.pixelSize: 14
+                font.pixelSize: 14 * guiApp.scaleFactor
                 color: currTheme.white
             }
 
@@ -57,9 +57,9 @@ Rectangle{
             }
 
             Rectangle{
-                Layout.topMargin: -5
-                Layout.preferredHeight: 24
-                Layout.preferredWidth: 50
+                Layout.topMargin: -5 * guiApp.scaleFactor
+                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                Layout.preferredWidth: 50 * guiApp.scaleFactor
                 color: areaHide.containsMouse ? currTheme.secondaryBackground : currTheme.mainBackground
 
                 DapImageRender{
@@ -76,9 +76,9 @@ Rectangle{
             }
 
             Rectangle{
-                Layout.topMargin: -5
-                Layout.preferredHeight: 24
-                Layout.preferredWidth: 50
+                Layout.topMargin: -5 * guiApp.scaleFactor
+                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                Layout.preferredWidth: 50 * guiApp.scaleFactor
 
                 color: areaClose.containsMouse ? "#e81123" : currTheme.mainBackground
 

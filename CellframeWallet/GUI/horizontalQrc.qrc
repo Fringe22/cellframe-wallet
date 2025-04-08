@@ -418,5 +418,6 @@
         <file>horizontalMode/logic/MainParams.qml</file>
         <file>horizontalMode/forms/controls/CustomDropShadow.qml</file>
         <file>horizontalMode/forms/controls/CustomInnerShadow.qml</file>
+        <file>../Modules/Wallet/WalletRestore/english_words.txt</file>
     </qresource>
 </RCC>

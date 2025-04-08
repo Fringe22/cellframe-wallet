@@ -9,12 +9,12 @@ Rectangle {
     readonly property int showDelay: 1000
     readonly property int hideDelay: 500
 
-    width: 170 
-    height: 40 
+    width: 170 * guiApp.scaleFactor
+    height: 40 * guiApp.scaleFactor
 
     x: (parent.width - width) * 0.5
-    y: 10 
-    z: 100
+    y: 10 * guiApp.scaleFactor
+    z: 100 * guiApp.scaleFactor
 
     opacity: 1
 
@@ -42,10 +42,10 @@ Rectangle {
     RowLayout
     {
         anchors.fill: parent
-        anchors.leftMargin: 15 
-        anchors.rightMargin: 10 
-        anchors.topMargin: 8 
-        anchors.bottomMargin: 10 
+        anchors.leftMargin: 15 * guiApp.scaleFactor
+        anchors.rightMargin: 10 * guiApp.scaleFactor
+        anchors.topMargin: 8 * guiApp.scaleFactor
+        anchors.bottomMargin: 10 * guiApp.scaleFactor
 
         Text {
             id: dapContentTitle
@@ -59,8 +59,8 @@ Rectangle {
 
         DapImageLoader
         {
-            innerWidth: 20
-            innerHeight: 20
+            innerWidth: 20 * guiApp.scaleFactor
+            innerHeight: 20 * guiApp.scaleFactor
             source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
         }
 

@@ -18,8 +18,8 @@ DapTextField {
 
     placeholderColor: currTheme.gray
 
-    implicitHeight: 30
-    implicitWidth: 230 
+    implicitHeight: 30 * guiApp.scaleFactor
+    implicitWidth: 230 * guiApp.scaleFactor
     font:mainFont.dapFont.regular14
     regExpValidator: /[0-9A-Za-z\-\_\:\.\,\(\)\?\@\s*]+/
 

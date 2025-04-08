@@ -8,7 +8,7 @@ DapDoneScreen
     headerText: qsTr("Wallet created\nsuccessfully")
     messageText: qsTr("Now you can manage your\nwallets in Settings")
 
-    pageHeight: 401
+    pageHeight: 401 * guiApp.scaleFactor
 
     doneButton.onClicked: dapBottomPopup.hide()
 

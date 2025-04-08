@@ -45,7 +45,7 @@ Rectangle
             selectByMouse: true
             regExpValidator: /[0-9]*\.?[0-9]{0,18}/
 
-            placeholderText: "0.0"
+            defaultPlaceholderText: "0.0"
             textColor: parent.enabled? currTheme.white: currTheme.gray
             font: mainFont.dapFont.regular16
             text: ""
@@ -84,7 +84,7 @@ Rectangle
         {
             id: textToken
             Layout.fillHeight: true
-            Layout.rightMargin: 10
+            Layout.rightMargin: 10 * guiApp.scaleFactor
             verticalAlignment: Qt.AlignVCenter
             color: parent.enabled? currTheme.white: currTheme.gray
             font: mainFont.dapFont.regular16

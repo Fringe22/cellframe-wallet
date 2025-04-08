@@ -33,8 +33,8 @@ Item {
 
         Behavior on opacity {NumberAnimation{duration: 200}}
 
-        width: 328
-        height: isMigrate ? 180 + migrateMsg.height + 16 : 180
+        width: 328 * guiApp.scaleFactor
+        height: isMigrate ? 180 * guiApp.scaleFactor + migrateMsg.height + 16 * guiApp.scaleFactor : 180 * guiApp.scaleFactor
         // height: 280
         color: currTheme.popup
         radius: currTheme.popupRadius
@@ -48,12 +48,12 @@ Item {
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: 9
-            anchors.rightMargin: 10
-            height: 20
-            width: 20
-            heightImage: 20
-            widthImage: 20
+            anchors.topMargin: 9 * guiApp.scaleFactor
+            anchors.rightMargin: 10 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
             normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
             hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
             onClicked: hide()
@@ -66,16 +66,16 @@ Item {
 //            spacing: 0
             Text
             {
-                Layout.leftMargin: 40
-                Layout.rightMargin: 40
-                Layout.topMargin: 24
+                Layout.leftMargin: 40 * guiApp.scaleFactor
+                Layout.rightMargin: 40 * guiApp.scaleFactor
+                Layout.topMargin: 24 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                height: 36
+                height: 36 * guiApp.scaleFactor
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Are you sure you would like to delete this wallet?")
                 font: mainFont.dapFont.bold14
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 17.5
+                lineHeight: 17.5 * guiApp.scaleFactor
                 color: currTheme.white
                 wrapMode: Text.WordWrap
             }
@@ -84,34 +84,34 @@ Item {
             {
                 id: migrateMsg
                 visible: isMigrate
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                Layout.topMargin: 16
+                Layout.leftMargin: 24 * guiApp.scaleFactor
+                Layout.rightMargin: 24 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                height: 36
+                height: 36 * guiApp.scaleFactor
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("When the Wallet is restarted, this wallet will be re-ported from the cellframe node.")
                 font: mainFont.dapFont.medium12
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 17.5
+                lineHeight: 17.5 * guiApp.scaleFactor
                 color: currTheme.orange
                 wrapMode: Text.WordWrap
             }
 
             RowLayout {
                 Layout.fillWidth: true
-                height: 60
-                Layout.topMargin: 3
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                spacing: 6
+                height: 60 * guiApp.scaleFactor
+                Layout.topMargin: 3 * guiApp.scaleFactor
+                Layout.leftMargin: 24 * guiApp.scaleFactor
+                Layout.rightMargin: 24 * guiApp.scaleFactor
+                spacing: 6 * guiApp.scaleFactor
 
                 Image
                 {
                     id: checkBox
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                    sourceSize.width: 46
-                    sourceSize.height: 46
+                    sourceSize.width: 46 * guiApp.scaleFactor
+                    sourceSize.height: 46 * guiApp.scaleFactor
                     property bool isChecked: false
                     source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                       : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
@@ -140,12 +140,12 @@ Item {
 
             DapButton
             {
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                Layout.bottomMargin: 24
+                Layout.leftMargin: 24 * guiApp.scaleFactor
+                Layout.rightMargin: 24 * guiApp.scaleFactor
+                Layout.bottomMargin: 24 * guiApp.scaleFactor
 
                 Layout.fillWidth: true
-                implicitHeight: 36
+                implicitHeight: 36 * guiApp.scaleFactor
                 textButton: qsTr("Delete wallet")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0

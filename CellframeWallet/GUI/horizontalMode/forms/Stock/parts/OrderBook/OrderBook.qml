@@ -139,8 +139,8 @@ Page
         {
             id: rowHeader
             Layout.fillWidth: true
-            Layout.leftMargin: 14
-            height: 42
+            Layout.leftMargin: 14 * guiApp.scaleFactor
+            height: 42 * guiApp.scaleFactor
 
             signal setActive(var ind)
 
@@ -156,7 +156,7 @@ Page
             BookSellBuyImg
             {
                 id: sellBuy
-                Layout.leftMargin: 16
+                Layout.leftMargin: 16 * guiApp.scaleFactor
                 index: 0
                 isActive: true
                 source: "../../icons/sellBuy_icon.png"
@@ -170,7 +170,7 @@ Page
             BookSellBuyImg
             {
                 id: buy
-                Layout.leftMargin: 8
+                Layout.leftMargin: 8 * guiApp.scaleFactor
                 index: 1
                 source: "../../icons/buyIcon.png"
                 onClicked: {
@@ -183,7 +183,7 @@ Page
             BookSellBuyImg
             {
                 id: sell
-                Layout.leftMargin: 8
+                Layout.leftMargin: 8 * guiApp.scaleFactor
                 index: 2
                 source: "../../icons/sellIcon.png"
                 onClicked: {
@@ -201,8 +201,8 @@ Page
             DapCustomComboBox
             {
                 id: roundPowerComboBox
-                Layout.minimumWidth: 150
-                height: 35
+                Layout.minimumWidth: 150 * guiApp.scaleFactor
+                height: 35 * guiApp.scaleFactor
                 font: mainFont.dapFont.regular13
                 mainTextRole: "value"
                 enabled: true
@@ -230,17 +230,17 @@ Page
         {
             Layout.fillWidth: true
             color: currTheme.mainBackground
-            height: 30
+            height: 30 * guiApp.scaleFactor
 
             RowLayout
             {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
 
                 Text
                 {
-                    Layout.minimumWidth: 100
+                    Layout.minimumWidth: 100 * guiApp.scaleFactor
                     color: currTheme.white
                     font: mainFont.dapFont.medium12
                     text: qsTr("Price") + "("+dexModule.token2+")"
@@ -295,21 +295,21 @@ Page
         {
             Layout.fillWidth: true
             spacing: 0
-            height: 42
+            height: 42 * guiApp.scaleFactor
 
             Rectangle
             {
                 Layout.fillWidth: true
-                height: 1
+                height: 1 * guiApp.scaleFactor
                 color: currTheme.mainBackground
             }
 
             Text
             {
                 Layout.fillWidth: true
-                Layout.topMargin: 12
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                Layout.topMargin: 12 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
                 color: candleChartWorker.currentTokenPrice < candleChartWorker.previousTokenPrice ? currTheme.red : currTheme.green
                 font: mainFont.dapFont.medium14
                 text: dexModule.currentRate
@@ -318,8 +318,8 @@ Page
             Rectangle
             {
                 Layout.fillWidth: true
-                Layout.topMargin: 12
-                height: 1
+                Layout.topMargin: 12 * guiApp.scaleFactor
+                height: 1 * guiApp.scaleFactor
                 color: currTheme.mainBackground
             }
         }

@@ -31,7 +31,6 @@ const int RESTART_CODE = 12345;
 
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
-QByteArray scaleCalculate(int argc, char *argv[]);
 
 #ifdef Q_OS_LINUX
 void blocksignal(int signal_to_block /* i.e. SIGPIPE */ )
@@ -70,6 +69,9 @@ int main(int argc, char *argv[])
     if (!SingleApplicationTest(DAP_BRAND)) {
         return 1;
     }
+#else
+    QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
+    // qputenv("QT_IM_MODULE", QByteArray("qtvirtualkeyboard"));
 #endif
 
     createDapLogger();
@@ -89,8 +91,8 @@ int main(int argc, char *argv[])
         countRestart++;
 
         qDebug() << "New app start";
-        qputenv("QT_SCALE_FACTOR", scaleCalculate(argc, argv));
-        qDebug()<<argv[argc-1];
+        // qputenv("QT_SCALE_FACTOR", scaleCalculate(argc, argv));
+        // qDebug()<<argv[argc-1];
 
         std::unique_ptr<DapGuiApplication> app = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE);
         mainApp->setCountRestart(countRestart);
@@ -172,64 +174,4 @@ void createDapLogger()
         }
     });
 #endif
-}
-
-QByteArray scaleCalculate(int argc, char *argv[])
-{
-#ifdef Q_OS_ANDROID
-    double scale_ = 1.0;
-    qDebug() << "Final window_scale:" << scale_;
-    return QByteArray::number(scale_, 'f', 1);
-#endif
-
-    QString mode = ConfigDataManger().getSettings()->value("gui_mode", "").toString();
-    int MIN_WIDTH = 1280;
-    int MIN_HEIGHT = 720;
-
-    if (mode == "vertical") {
-        MIN_WIDTH = 375;
-        MIN_HEIGHT = 812;
-    }
-
-    int localArgc = argc;
-    char **localArgv = new char*[argc];
-
-    for (int i = 0; i < argc; ++i) {
-        localArgv[i] = strdup(argv[i]);
-    }
-
-    QGuiApplication app(localArgc, localArgv);
-
-    for (int i = 0; i < argc; ++i) {
-        free(localArgv[i]);
-    }
-    delete[] localArgv;
-
-    QScreen *screen = app.primaryScreen();
-    if (!screen) {
-        qWarning() << "No primary screen found!";
-        return QByteArray("1.0");
-    }
-
-    QRect screenGeometry = screen->availableGeometry();
-    int maxWidth = screenGeometry.width();
-    int maxHeight = screenGeometry.height();
-
-    qDebug() << "maxWidth:" << maxWidth << "maxHeight:" << maxHeight;
-
-    double scale = ConfigDataManger().getSettings()->value("window_scale", 1.0).toDouble();
-    qDebug() << "Initial window_scale:" << scale;
-
-    scale = qMax(scale, 0.6);
-
-    double widthScale = double(maxWidth) / double(MIN_WIDTH);
-    double heightScale = double(maxHeight) / double(MIN_HEIGHT);
-    qDebug() << "max width scale:" << widthScale;
-    qDebug() << "max height scale:" << heightScale;
-
-    scale = qMin(scale, qMin(widthScale, heightScale));
-
-    ConfigDataManger().getSettings()->setValue("window_scale", scale);
-    qDebug() << "Final window_scale:" << scale;
-    return QByteArray::number(scale, 'f', 1);
 }

@@ -47,12 +47,12 @@ Page
             {
                 id: listViewConsoleCommand
                 anchors.fill: parent
-                anchors.bottomMargin: 40 *pt
+                anchors.bottomMargin: 40 * guiApp.scaleFactor
 
-                anchors.leftMargin: 16 *pt
-                anchors.rightMargin: 16 *pt
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+                anchors.rightMargin: 16 * guiApp.scaleFactor
 
-                anchors.topMargin: 16 *pt
+                anchors.topMargin: 16 * guiApp.scaleFactor
                 height: (contentHeight < consoleRectangle.height - inputCommand.height) ?
                             contentHeight :
                             (consoleRectangle.height - inputCommand.height)
@@ -83,8 +83,8 @@ Page
                 id: suggestionsBox
                 anchors.bottom: inputCommand.top
 
-                x: 20
-                z: 4
+                x: 20 * guiApp.scaleFactor
+                z: 4 * guiApp.scaleFactor
 
                 onWordSelected: {
                 console.log("the text")
@@ -114,7 +114,7 @@ Page
             Item
             {
                 id: closeSuggestionBoxButton
-                width: 15 
+                width: 15 * guiApp.scaleFactor
                 height: width
 
                 x: suggestionsBox.x + suggestionsBox.width
@@ -126,7 +126,7 @@ Page
                 {
                     anchors.centerIn: parent
                     text: "×"
-                    font.pointSize: 16
+                    font.pointSize: 16 * guiApp.scaleFactor
                     color: "white"
                     font.bold: true
                 }
@@ -147,7 +147,7 @@ Page
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: contentHeight < 100  ? contentHeight : 100 
+                height: contentHeight < 100 * guiApp.scaleFactor  ? contentHeight : 100 * guiApp.scaleFactor
                 contentHeight: consoleCmd.height
 
                 ScrollBar.vertical: ScrollBar {}
@@ -163,8 +163,8 @@ Page
                         id: promt
                         text: ">"
                         color: currTheme.white
-                        x: 20 
-                        y: 1 
+                        x: 20 * guiApp.scaleFactor
+                        y: 1 * guiApp.scaleFactor
 
                         font: mainFont.dapFont.regular18
                     }
@@ -172,9 +172,9 @@ Page
                     Item {
                         id: consoleCmd
                         width: parent.width - x
-                        height: 40
+                        height: 40 * guiApp.scaleFactor
                         anchors.bottom: parent.bottom
-                        x: promt.x + promt.width + 5 
+                        x: promt.x + promt.width + 5 * guiApp.scaleFactor
 
                         FontMetrics {
                             id: metrics
@@ -186,7 +186,7 @@ Page
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            height: 30
+                            height: 30 * guiApp.scaleFactor
 
                             Connections{
                                 target: commandHelperController
@@ -224,7 +224,7 @@ Page
                                 }
                                 
                                 function getStrWidth(str) {
-                                    var limit = 500
+                                    var limit = 500 * guiApp.scaleFactor
                                     var width = metrics.boundingRect(str).width
                                     return limit < width ? limit : width
                                 }

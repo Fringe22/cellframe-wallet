@@ -11,8 +11,8 @@ Popup {
     property alias dapButtonOk: buttonOk
     property alias dapButtonCancel: buttonCancel
 
-    width: 300 
-    height: 200 
+    width: 300 * guiApp.scaleFactor
+    height: 200 * guiApp.scaleFactor
 
     parent: Overlay.overlay
     x: (parent.width - width) * 0.5
@@ -71,8 +71,8 @@ Popup {
 
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36 
-                Layout.maximumHeight: 36 
+                Layout.minimumHeight: 36 * guiApp.scaleFactor
+                Layout.maximumHeight: 36 * guiApp.scaleFactor
 
                 textButton: qsTr("Ok")
 
@@ -94,12 +94,12 @@ Popup {
                 visible: false
                 Layout.fillWidth: true
 
-                Layout.minimumHeight: 36 
-                Layout.maximumHeight: 36 
+                Layout.minimumHeight: 36 * guiApp.scaleFactor
+                Layout.maximumHeight: 36 * guiApp.scaleFactor
 
                 textButton: qsTr("Cancel")
 
-                implicitHeight: 36 
+                implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 

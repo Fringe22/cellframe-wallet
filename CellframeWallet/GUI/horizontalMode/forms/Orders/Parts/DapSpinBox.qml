@@ -4,7 +4,7 @@ import QtQuick.Controls 2.2
 SpinBox {
     id: control
 
-    padding: 4 
+    padding: 4 * guiApp.scaleFactor
     font:  mainFont.dapFont.medium16
     editable: true
     inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -33,7 +33,7 @@ SpinBox {
     down.indicator: null
 
     background: Rectangle {
-        implicitWidth: 140 
+        implicitWidth: 140 * guiApp.scaleFactor
         color:"transparent"
         border.width: pt
         border.color: "#B4B1BD"

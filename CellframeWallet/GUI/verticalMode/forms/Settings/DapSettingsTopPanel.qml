@@ -13,25 +13,25 @@ Controls.DapTopPanel
     RowLayout
     {
         anchors.fill: parent
-        anchors.leftMargin: 24
-        anchors.rightMargin: 24
+        anchors.leftMargin: 24 * guiApp.scaleFactor
+        anchors.rightMargin: 24 * guiApp.scaleFactor
 
 
         //Requests
         Item{
             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
             width: row.implicitWidth
-            height: 20
+            height: 20 * guiApp.scaleFactor
 
             RowLayout{
                 id: row
-                spacing: 6
+                spacing: 6 * guiApp.scaleFactor
                 anchors.fill: parent
 
                 Text{
                     Layout.fillHeight: true
-                    Layout.topMargin: 1
-                    Layout.bottomMargin: 1
+                    Layout.topMargin: 1 * guiApp.scaleFactor
+                    Layout.bottomMargin: 1 * guiApp.scaleFactor
                     id: requestsBut
                     text: qsTr("Requests")
                     font: mainFont.dapFont.medium14
@@ -43,7 +43,7 @@ Controls.DapTopPanel
                 Rectangle{
                     Layout.fillHeight: true
                     Layout.alignment: Qt.AlignVCenter
-                    width: value.implicitWidth > 8 ? value.implicitWidth + 12  : 20
+                    width: value.implicitWidth > 8 * guiApp.scaleFactor ? value.implicitWidth + 12 * guiApp.scaleFactor  : 20 * guiApp.scaleFactor
                     radius: 20
                     visible: logicMainApp.requestsMessageCounter > 0
                     color: mouseArea.containsMouse ? currTheme.orange : currTheme.lime
@@ -98,23 +98,23 @@ Controls.DapTopPanel
 
             Widgets.DapImageLoader {
                 id: notifyState
-                Layout.preferredHeight: 8
-                Layout.preferredWidth: 8
+                Layout.preferredHeight: 8 * guiApp.scaleFactor
+                Layout.preferredWidth: 8 * guiApp.scaleFactor
 
-                innerWidth: 8
-                innerHeight: 8
+                innerWidth: 8 * guiApp.scaleFactor
+                innerHeight: 8 * guiApp.scaleFactor
 
-                source: dapServiceController.notifyState ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
+                source: dapNotifyController.isConnected ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
                                                   "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
             }
         }
 
         ColumnLayout
         {
-            Layout.leftMargin: 56
+            Layout.leftMargin: 56 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignRight
-            Layout.rightMargin: 40
-            spacing: 2
+            Layout.rightMargin: 40 * guiApp.scaleFactor
+            spacing: 2 * guiApp.scaleFactor
 
             Text {
                 id: vesion
@@ -144,8 +144,8 @@ Controls.DapTopPanel
             textButton: qsTr("Check update")
             Layout.alignment: Qt.AlignRight
 
-            implicitHeight: 36
-            implicitWidth: 164
+            implicitHeight: 36 * guiApp.scaleFactor
+            implicitWidth: 164 * guiApp.scaleFactor
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
@@ -155,11 +155,11 @@ Controls.DapTopPanel
                 anchors.verticalCenter: parent.verticalCenter
 
                 anchors.right: checkUpdate.right
-                anchors.rightMargin: 5
-                indicatorSize: 16
+                anchors.rightMargin: 5 * guiApp.scaleFactor
+                indicatorSize: 16 * guiApp.scaleFactor
 
                 countElements: 5
-                elementSize: 4
+                elementSize: 4 * guiApp.scaleFactor
 
                 running: sendRequest
             }
