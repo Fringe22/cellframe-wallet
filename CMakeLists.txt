@@ -45,11 +45,23 @@ add_definitions(
     -DDAP_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
 )
 
-find_package(OpenSSL REQUIRED)
-if(OpenSSL_FOUND)
-    include_directories(${OPENSSL_INCLUDE_DIR})
-    link_libraries(${OPENSSL_LIBRARIES})
+# setting OpenSSL
+if(ANDROID)
+    # Using env var ANDROID_SSL and architectire ${CMAKE_ANDROID_ARCH_ABI}
+    set(OPENSSL_ROOT_DIR "$ENV{ANDROID_SSL}/ssl_3")
+    set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
+    set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto.so")
+    set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl.so")
+    set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
+else()
+    find_package(OpenSSL REQUIRED)
+    if(NOT OpenSSL_FOUND)
+        message(FATAL_ERROR "OpenSSL not found for non-Android platform")
+    endif()
 endif()
+
+# Adding paths to  OpenSSL globaly
+include_directories(${OPENSSL_INCLUDE_DIR})
 
 # Recursively find all source files
 file(GLOB_RECURSE SOURCES
@@ -77,7 +89,6 @@ add_executable(cellframe-wallet
     ${HEADERS}
 )
 
-
 target_include_directories(cellframe-wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
 )
@@ -96,7 +107,6 @@ add_subdirectory(cellframe-sdk)
 add_subdirectory(cellframe-ui-sdk)
 add_subdirectory(dap-ui-sdk)
 
-
 target_link_libraries(cellframe-wallet PRIVATE
     Qt6::Core
     Qt6::Gui
@@ -111,4 +121,5 @@ target_link_libraries(cellframe-wallet PRIVATE
     dap-ui-zip
     cellframe-ui-sdk
     cellframe-sdk
-    )
+    ${OPENSSL_LIBRARIES}
+)
