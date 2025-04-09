@@ -295,6 +295,7 @@ void DapModuleWallet::createWallet(const QStringList& args)
                           ,{Dap::KeysParam::SIGN, args[1]}
                           ,{Dap::KeysParam::HASH, args[2]}
                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                          ,{Dap::KeysParam::WALLET_PATH, Dap::WalletDefines::WalletStorage::WALLET_PATH}
                           };
     bool isNode = false;
     int size = args.size();
@@ -359,13 +360,16 @@ void DapModuleWallet::createPassword(QStringList args)
         return;
     }
     QVariantMap request;
+    QString walletName = args[0];
     auto walletsInfo = getWalletManager()->getWalletsInfo();
-    request.insert(Dap::KeysParam::WALLET_NAME, args[0]);
+    request.insert(Dap::KeysParam::WALLET_NAME, walletName);
     request.insert(Dap::KeysParam::WALLET_PASSWORD, args[1]);
-    request.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(args[0]).path);
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
-                           ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    request.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
+
+    QString nodeMade = DapNodeMode::getNodeModeString();
     request.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
+    request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
+
     s_serviceCtrl->requestToService("DapCreatePassForWallet", request);
 }
 
@@ -373,25 +377,23 @@ void DapModuleWallet::activateOrDeactivateWallet(const QString& walletName,
                                                  const QString& target, const QString& pass,
                                                  const QString& ttl)
 {
-    QVariantMap req;
-    req.insert(Dap::CommandParamKeys::COMMAND_KEY, target);
-    req.insert(Dap::KeysParam::WALLET_NAME, walletName);
-    req.insert(Dap::JsonKeys::PASSWORD, pass);
-    req.insert(Dap::JsonKeys::TTL, ttl);
+    QVariantMap request;
+    request.insert(Dap::CommandParamKeys::COMMAND_KEY, target);
+    request.insert(Dap::KeysParam::WALLET_NAME, walletName);
+    request.insert(Dap::JsonKeys::PASSWORD, pass);
+    request.insert(Dap::JsonKeys::TTL, ttl);
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
+    request.insert(Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString());
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::REMOTE)
+    bool isNode = getWalletManager()->getWalletsInfo().value(walletName).isNodeWallet;
+    request.insert(Dap::KeysParam::IS_NODE_WALLET, isNode);
+    if(!isNode)
     {
-        QString walletPath = getWalletManager()->getWalletsInfo()[walletName].path;
-
-        req.insert(Dap::KeysParam::WALLET_PATH, walletPath);
-        req.insert(Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::REMOTE_MODE);
-    }
-    else
-    {
-        req.insert(Dap::KeysParam::NODE_MODE_KEY, Dap::NodeMode::LOCAL_MODE);
+        QString walletPath = getWalletManager()->getWalletsInfo().value(walletName).path;
+        request.insert(Dap::KeysParam::WALLET_PATH, walletPath);
     }
 
-    s_serviceCtrl->requestToService("DapWalletActivateOrDeactivateCommand", req);
+    s_serviceCtrl->requestToService("DapWalletActivateOrDeactivateCommand", request);
 }
 
 void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)
@@ -496,7 +498,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
 
     auto& wallets = getWalletsInfo();
     QString nodeMode = DapNodeMode::getNodeModeString();
-    QString url = QString::fromStdString(DapNodeMode::getRPCAddress());
+    QString url = DapNodeMode::getNodeUrl();
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::WALLET_NAME, walletName}
                            ,{Dap::KeysParam::ADDR, addrTo}
