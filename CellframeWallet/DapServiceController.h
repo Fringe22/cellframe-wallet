@@ -115,6 +115,9 @@
 #include "handlers/Transactions/Commands/DapTxDexPurchase.h"
 #include "handlers/Transactions/Commands/DapTxDexOrderRemove.h"
 
+#include "handlers/Web3Commands/DapGetListWalletManager.h"
+#include "handlers/Web3Commands/DapGetListNetworkManager.h"
+
 #include "handlers/DapCreateOrderValidatorCommand.h"
 #include "handlers/stackCommand/DapOrderCreateStakerCommandStack.h"
 

@@ -251,6 +251,9 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapTxDexPurchase,                     QObject*>("DapTxDexPurchase",                          "rcvXchangeOrderPurchase",               nullptr);
     addServiceGeneric<DapTxDexOrderRemove,                  QObject*>("DapTxDexOrderRemove",                       "rcvXchangeRemove",                      nullptr);
 
+    addServiceGeneric<DapGetListWalletManager,              QObject*>("DapGetListWalletManager",                   "",                      nullptr, [this](){return getDataManager();});
+    addServiceGeneric<DapGetListNetworkManager,             QObject*>("DapGetListNetworkManager",                  "",                      nullptr, [this](){return getDataManager();});
+
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
     {
         if(!tokensResult.isValid())
