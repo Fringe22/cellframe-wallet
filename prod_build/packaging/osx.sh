@@ -149,6 +149,13 @@ PACK_OSX()
 
 	BRAND=Cellframe-Wallet
 
+    # Check for signing identity for native macOS builds
+    if [ -z "$SIGNING_IDENTITY" ] && [ "$MACHINE" = "Mac" ]; then
+        echo "ERROR: Building for native macOS requires code signing."
+        echo "Please set SIGNING_IDENTITY environment variable (e.g., Developer ID Application: Demlabs Limited (74FAM6RATH))"
+        exit 1
+    fi
+
     #USED FOR PREPARATION OF UNIFIED BUNDLE
     #all binaries and some structure files are threre
     PACKAGE_DIR=${DIST_DIR}/osxpackaging
@@ -178,20 +185,14 @@ PACK_OSX()
     chmod -R 755 "${DIST_DIR}/Cellframe-Wallet.app"
     
     # Run macdeployqt with codesign
-    if [ -n "$SIGNING_IDENTITY" ]; then
-        echo "Running macdeployqt with code signing using $SIGNING_IDENTITY"
-        # Use direct path to project root
-        QML_DIR="/Users/dpuzyrkov/projects/demlabs/cellframe-wallet-develop/CellframeWallet/GUI"
-        echo "Using QML directory: ${QML_DIR}"
-        macdeployqt ${DIST_DIR}/Cellframe-Wallet.app -always-overwrite -qmldir="${QML_DIR}" -codesign="$SIGNING_IDENTITY"
-    else
-        echo "Running macdeployqt without code signing"
-        # Use direct path to project root
-        QML_DIR="/Users/dpuzyrkov/projects/demlabs/cellframe-wallet-develop/CellframeWallet/GUI"
-        echo "Using QML directory: ${QML_DIR}"
-        macdeployqt ${DIST_DIR}/Cellframe-Wallet.app -always-overwrite -qmldir="${QML_DIR}"
-    fi
-
+    echo "Running macdeployqt with code signing using $SIGNING_IDENTITY"
+    # Run macdeployqt with verbose output
+    QML_DIR="${HERE}/../CellframeWallet/GUI"
+	
+	${QT_ROOT}bin/macdeployqt ${DIST_DIR}/Cellframe-Wallet.app  \
+		-always-overwrite \
+		-qmldir="${QML_DIR}" \
+		-codesign="$SIGNING_IDENTITY"
 }
 
 PACK() 
