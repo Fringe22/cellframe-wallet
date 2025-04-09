@@ -25,6 +25,9 @@ find_package(Qt6 REQUIRED COMPONENTS
     Svg
     Network
     Core5Compat
+    QuickControls2
+    QuickTemplates2
+    LabsSettings
 )
 
 set(BRAND_BASE "Cellframe")
@@ -34,6 +37,7 @@ set(BRAND_LO "cellframe-wallet")
 
 set(CELLFRAME_NO_OPTIMIZATION ON)
 
+# Set Qt style to Fusion
 add_definitions(
     -DQT_DEPRECATED_WARNINGS
     -DDAP_BRAND="${BRAND}"
@@ -43,25 +47,8 @@ add_definitions(
     -DMAX_NODE_VERSION="5.3-358"
     -DCPPHTTPLIB_OPENSSL_SUPPORT
     -DDAP_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
+    -DQT_QUICK_CONTROLS_STYLE="Fusion"
 )
-
-# setting OpenSSL
-if(ANDROID)
-    # Using env var ANDROID_SSL and architectire ${CMAKE_ANDROID_ARCH_ABI}
-    set(OPENSSL_ROOT_DIR "$ENV{ANDROID_SSL}/ssl_3")
-    set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
-    set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto.so")
-    set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl.so")
-    set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
-else()
-    find_package(OpenSSL REQUIRED)
-    if(NOT OpenSSL_FOUND)
-        message(FATAL_ERROR "OpenSSL not found for non-Android platform")
-    else()
-        include_directories(${OPENSSL_INCLUDE_DIR})
-        link_libraries(${OPENSSL_LIBRARIES})
-    endif()
-endif()
 
 # Adding paths to  OpenSSL globaly
 include_directories(${OPENSSL_INCLUDE_DIR})
@@ -86,10 +73,25 @@ qt_add_resources(SOURCES
     dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
 )
 
+# Add QML import paths
+qt_add_qml_module(cellframe-wallet-qml
+    URI CellframeWallet
+    VERSION 1.0
+    QML_FILES
+        CellframeWallet/GUI/horizontalMode/main.qml
+        CellframeWallet/GUI/verticalMode/main.qml
+)
+
 # Define the executable with all sources
-add_executable(cellframe-wallet
+qt_add_executable(cellframe-wallet
     ${SOURCES}
     ${HEADERS}
+)
+
+# Set Qt plugin paths
+set_target_properties(cellframe-wallet PROPERTIES
+    QT_QML_IMPORT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI"
+    QT_PLUGIN_PATH "${CMAKE_CURRENT_BINARY_DIR}/plugins"
 )
 
 target_include_directories(cellframe-wallet PRIVATE
@@ -119,6 +121,9 @@ target_link_libraries(cellframe-wallet PRIVATE
     Qt6::Svg
     Qt6::Network
     Qt6::Core5Compat
+    Qt6::QuickControls2
+    Qt6::QuickTemplates2
+    Qt6::LabsSettings
     dap-ui-fs
     dap-ui-core
     dap-ui-zip
@@ -127,24 +132,3 @@ target_link_libraries(cellframe-wallet PRIVATE
     ${OPENSSL_LIBRARIES}
 )
 
-# Logic for Windows
-if(WIN32)
-    set(APP_NAME "${BRAND}" CACHE STRING "Application name")
-    set(APP_VERSION "${PROJECT_VERSION}.0" CACHE STRING "Application version")
-    set(APP_VER "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}-${PROJECT_VERSION_PATCH}" CACHE STRING "Application short version")
-
-    configure_file(
-        "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/nsis.defines.nsh.in"
-        "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
-        @ONLY
-    )
-
-    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
-            "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
-            "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/icon_win32.ico"
-            DESTINATION "."
-            COMPONENT Runtime)
-    install(TARGETS cellframe-wallet
-            RUNTIME DESTINATION "."
-            COMPONENT Runtime)
-endif()
