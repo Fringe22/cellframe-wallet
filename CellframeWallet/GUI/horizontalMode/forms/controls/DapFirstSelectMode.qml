@@ -23,6 +23,26 @@ Item{
         Behavior on opacity {NumberAnimation{duration: 100}}
     }
 
+    ListModel
+    {
+        id: modeModel
+        ListElement
+        {
+            name: qsTr("Local")
+            description: qsTr(": Operate node remotely")
+        }
+        ListElement
+        {
+            name: qsTr("Remote")
+            description: qsTr(": Operate node locally (may require installation)")
+        }
+        ListElement
+        {
+            name: qsTr("Light")
+            description: qsTr(": Working with public RPC nodes")
+        }
+    }
+
     Rectangle{
         id: farmeActivate
         anchors.centerIn: parent
@@ -32,7 +52,7 @@ Item{
         Behavior on opacity {NumberAnimation{duration: 200}}
 
         width: 417 * guiApp.scaleFactor
-        height: notWorkTexts.visible ? 306 * guiApp.scaleFactor + notWorkTexts.height : 306 * guiApp.scaleFactor
+        height: notWorkTexts.visible ? 322 * guiApp.scaleFactor + notWorkTexts.height : 316 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -57,131 +77,75 @@ Item{
                 color: currTheme.lime
             }
 
-            RowLayout{
+            ListView
+            {
                 Layout.topMargin: 16 * guiApp.scaleFactor
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: 60 * guiApp.scaleFactor
 
-                Text{
+                model: modeModel
 
-                    Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("Local: ")
-                    font: mainFont.dapFont.regular14
-                    color: currTheme.lime
-                }
+                delegate: RowLayout
+                {
+                    width: parent.width
+                    height: 20 * guiApp.scaleFactor
+                    spacing: 0
 
-                Text{
+                    Item{
+                        Layout.fillWidth: true
+                    }
 
-                    Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("Operate node locally (may require installation)")
-                    font: mainFont.dapFont.regular14
-                    color: currTheme.white
-                }
-            }
+                    Text{
+                        // horizontalAlignment: Text.AlignHCenter
+                        Layout.alignment: Qt.AlignHCenter
+                        text: name
+                        font: mainFont.dapFont.medium14
+                        color: currTheme.lime
+                    }
 
-            RowLayout{
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 0
+                    Text{
+                        // horizontalAlignment: Text.AlignHCenter
+                        Layout.alignment: Qt.AlignHCenter
+                        text: description
+                        font: mainFont.dapFont.medium14
+                        color: currTheme.white
+                    }
 
-                Text{
-
-                    Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("Remote: ")
-                    font: mainFont.dapFont.regular14
-                    color: currTheme.lime
-                }
-
-                Text{
-
-                    Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("Operate node remotely")
-                    font: mainFont.dapFont.regular14
-                    color: currTheme.white
+                    Item{
+                        Layout.fillWidth: true
+                    }
                 }
             }
 
-
-            //--------------custom switch---------------------//
-            Rectangle{
-                property int selectedItem: app.getNodeMode()
-
-                id: customModeSwitch
+            DapSelector
+            {
+                id: nodeSwitch
                 Layout.fillWidth: true
                 Layout.topMargin: 16 * guiApp.scaleFactor
                 height: 32 * guiApp.scaleFactor
 
-                border.color: currTheme.input
-                color: currTheme.mainBackground
-                radius: height * 0.5
+                textFont: mainFont.dapFont.medium12
 
-                Rectangle
+                itemHorisontalBorder: 0
+                itemWidthEnabled: true
+                itemWidth: (width / modeModel.count) - viewerBorder / 2
+
+                defaultIndex: app.nodeMode
+
+                selectorModel: modeModel
+
+                onItemSelected:
                 {
-                    id: firstItem
-                    x: 4 * guiApp.scaleFactor
-                    anchors.verticalCenter: parent.verticalCenter
-                    z: 1
-                    color: parent.selectedItem ? "transparent"
-                                               : currTheme.mainButtonColorNormal1
-                    radius: height * 0.5
-                    width: parent.width / 2
-                    height: parent.height - 8
-
-                    Text
+                    if(app.nodeMode !== currentIndex)
                     {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: firstItem.height
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        color: currTheme.white
-                        font: mainFont.dapFont.medium14
-                        text: qsTr("Local")
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            customModeSwitch.selectedItem = 0
-                        }
-                    }
-                }
-
-                Rectangle
-                {
-                    id: secondItem
-                    x: 4 * guiApp.scaleFactor + firstItem.width
-                    anchors.verticalCenter: parent.verticalCenter
-                    z: 1
-                    color: !parent.selectedItem ? "transparent"
-                                                : currTheme.mainButtonColorNormal0
-                    radius: height * 0.5
-                    width: parent.width / 2 - 8 * guiApp.scaleFactor
-                    height: parent.height - 8 * guiApp.scaleFactor
-
-                    Text
-                    {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: secondItem.height
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        color: currTheme.white
-                        font: mainFont.dapFont.medium14
-                        text: qsTr("Remote")
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            customModeSwitch.selectedItem = 1
-                        }
+                        app.nodeMode = currentIndex
                     }
                 }
             }
-            //--------------custom switch---------------------//
 
             Text{
                 Layout.topMargin: 8 * guiApp.scaleFactor
+                Layout.maximumHeight: 18 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 text: qsTr("You can change the mode in the settings menu")
                 font: mainFont.dapFont.regular14
@@ -190,14 +154,14 @@ Item{
 
             DapRectangleLitAndShaded{
                 id: notWorkTexts
-                visible: customModeSwitch.selectedItem
+                visible: nodeSwitch.currentIndex // - !local
                 Layout.topMargin: 8 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.secondaryBackground
                 radius: currTheme.frameRadius
                 shadowColor: currTheme.shadowColor
                 lightColor: currTheme.reflectionLight
-                height:  OS_WIN_FLAG ? 290 * guiApp.scaleFactor : 270 * guiApp.scaleFactor
+                height: OS_WIN_FLAG ? 290 * guiApp.scaleFactor : 270 * guiApp.scaleFactor
 
                 contentData:
                 Text
@@ -232,7 +196,7 @@ Item{
 
             RowLayout
             {
-                Layout.topMargin: 8 * guiApp.scaleFactor
+                Layout.topMargin: 3 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 0
 
@@ -244,7 +208,7 @@ Item{
                     source: checked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
                                     : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
                     mipmap: true
-                    sourceSize: Qt.size(36 * guiApp.scaleFactor,36 * guiApp.scaleFactor)
+                    sourceSize: Qt.size(46 * guiApp.scaleFactor,46 * guiApp.scaleFactor)
 
                     MouseArea{
                         anchors.fill: parent
@@ -279,8 +243,8 @@ Item{
             {
                 id: buttonAccept
                 Layout.fillWidth: true
-                Layout.topMargin: 8 * guiApp.scaleFactor
-                Layout.bottomMargin: 32 * guiApp.scaleFactor
+                Layout.topMargin: 3 * guiApp.scaleFactor
+                Layout.bottomMargin: 16 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignBottom
                 implicitHeight: 36 * guiApp.scaleFactor
                 textButton: qsTr("Accept")
@@ -294,15 +258,7 @@ Item{
                         app.setDontShowNodeModeFlag(true);
                     }
 
-                    if(customModeSwitch.selectedItem === app.getNodeMode())
-                    {
-                        hide()
-                    }
-                    else
-                    {
-                        app.setNodeMode(customModeSwitch.selectedItem)
-                        Qt.exit(RESTART_CODE)
-                    }
+                    hide()
                 }
             }
         }

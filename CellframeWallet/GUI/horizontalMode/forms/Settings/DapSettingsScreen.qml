@@ -50,7 +50,7 @@ Page
                     id:generalBlock
                     Layout.fillWidth: true
                     Layout.preferredHeight: content.implicitHeight
-                    Layout.maximumHeight: control.height - supportBlock.height - 24 * guiApp.scaleFactor
+                    // Layout.maximumHeight: control.height - supportBlock.height - 24 * guiApp.scaleFactor
                     color: currTheme.secondaryBackground
                     radius: currTheme.frameRadius
                     shadowColor: currTheme.shadowColor

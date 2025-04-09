@@ -17,7 +17,7 @@ Page
 
         DapRectangleLitAndShaded
         {
-            visible: app.getNodeMode() === 0
+            visible: app.nodeMode === 0
             id:extensionsBlock
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
@@ -196,7 +196,7 @@ Page
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
             Layout.minimumHeight:  105 * guiApp.scaleFactor
-            Layout.maximumHeight: !app.getNodeMode() ? (parent.height - parent.spacing) / 2
+            Layout.maximumHeight: !app.nodeMode ? (parent.height - parent.spacing) / 2
                                                      : parent.height
 
             Layout.preferredHeight: contentData.implicitHeight

@@ -1,6 +1,6 @@
-import QtQuick 2.12
-import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.12
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import "qrc:/resources/QML"
 import "qrc:/widgets"
@@ -84,76 +84,82 @@ Item {
         color: "#524D64"
     }*/
 
-    RowLayout {
+
+    ListView
+    {
         anchors.fill: parent
+
+        model: mainButtonsModel
+        interactive: false
+        orientation: ListView.Horizontal
         spacing: 0
 
-//        MouseArea
-//        {
-//            id: mainArea
-//            anchors.fill: parent
+        delegate:
+        Item
+        {
+            id: delegate
+            property bool isPushed: pushedPage === index
+            Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
 
-//            onClicked:
-//            {
-////                console.log("mainArea onClicked")
-//            }
+            width: 75 * guiApp.scaleFactor
+            height: 50 * guiApp.scaleFactor
 
-//        }
+            ColumnLayout{
+                id: lay
+                anchors.fill: parent
+                anchors.topMargin: 7 * guiApp.scaleFactor
+                spacing: 3 * guiApp.scaleFactor
 
-        Repeater{
-            model: mainButtonsModel
+                DapImageRender {
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
+                    source: delegate.isPushed? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
+                                               "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIco
 
-            delegate:
-            Item
-            {
-                id: delegate
-                property bool isPushed: pushedPage === index
-                Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
-                width: 75 * guiApp.scaleFactor
-                height: 50 * guiApp.scaleFactor
-
-                ColumnLayout{
-                    id: lay
-                    anchors.fill: parent
-                    anchors.topMargin: 7 * guiApp.scaleFactor
-                    spacing: 3 * guiApp.scaleFactor
-
-                    DapImageRender {
-                        Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
-                        source: delegate.isPushed? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
-                                                   "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIco
-
-                        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
-
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Qt.AlignHCenter
-
-                        text: modelData.name
-                        color: delegate.isPushed ? currTheme.lime:
-                                                   currTheme.white
-
-                        font: mainFont.dapFont.medium10
-                    }
-                    Item{Layout.fillHeight: true}
                 }
 
-                MouseArea
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Qt.AlignHCenter
+
+                    text: modelData.name
+                    color: delegate.isPushed ? currTheme.lime:
+                                               currTheme.white
+
+                    font: mainFont.dapFont.medium10
+                }
+                Item{Layout.fillHeight: true}
+            }
+
+            MouseArea
+            {
+                id: area
+                anchors.fill: parent
+                hoverEnabled: true
+                onEntered: {
+
+                }
+                onExited: {
+
+                }
+
+                onClicked:
                 {
-                    id: area
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onEntered: {
-
+                    if(pushedPage !== index)
+                    {
+                        pushedPage = index;
+                        stackView.setInitialItem(modelData.url)
+                        stackView.isDappLoad = false
                     }
-                    onExited: {
+                }
+            }
 
-                    }
-
-                    onClicked:
+            Connections
+            {
+                target: dapMainWindow
+                function onCheckWebRequest() {
+                    if(modelData.url === settingsPage)
                     {
                         if(pushedPage !== index)
                         {
@@ -161,32 +167,16 @@ Item {
                             stackView.setInitialItem(modelData.url)
                             stackView.isDappLoad = false
                         }
+
+                        delay(400,function() {
+                            openRequests()
+                        })
                     }
                 }
-
-                Connections
-                {
-                    target: dapMainWindow
-                    function onCheckWebRequest() {
-                        if(modelData.url === settingsPage)
-                        {
-                            if(pushedPage !== index)
-                            {
-                                pushedPage = index;
-                                stackView.setInitialItem(modelData.url)
-                                stackView.isDappLoad = false
-                            }
-
-                            delay(400,function() {
-                                openRequests()
-                            })
-                        }
-                    }
-                }
-
             }
         }
     }
+
 
     Timer{id: timer}
 

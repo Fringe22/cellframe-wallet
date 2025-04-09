@@ -26,9 +26,14 @@ ApplicationWindow
     property var framerect: app
     property alias frameMainWindow: systemFrameContent
 
-    property int defaultMaxValue: undefined
+    property int baseWidth: DEFAULT_WIDTH
+    property int baseHeight: DEFAULT_HEIGHT
+    property bool autoResize: true
 
-    property bool newScaleRestart: false
+    minimumWidth:  guiApp.scaleFactor * baseWidth
+    minimumHeight: guiApp.scaleFactor * baseHeight
+    maximumWidth:  guiApp.scaleFactor * baseWidth
+    maximumHeight: guiApp.scaleFactor * baseHeight
 
     flags: params.isMobile ? Qt.Window : OS_WIN_FLAG ? Qt.FramelessWindowHint | Qt.Window
                        : Qt.Window
@@ -93,6 +98,28 @@ ApplicationWindow
     // }
     //************************//
 
+    onWidthChanged: {
+        if (Math.abs(window.width - baseWidth * guiApp.scaleFactor) > 1)
+            autoResize = false
+    }
+
+    onHeightChanged: {
+        if (Math.abs(window.height - baseHeight * guiApp.scaleFactor) > 1)
+            autoResize = false
+    }
+
+    Connections
+    {
+        target: guiApp
+        function onScaleFactorChanged()
+        {
+            if (autoResize) {
+                window.width = baseWidth * guiApp.scaleFactor
+                window.height = baseHeight * guiApp.scaleFactor
+            }
+        }
+    }
+
     Component.onCompleted:
     {
         // VirtualKeyboardSettings.locale = "en_US"
@@ -103,13 +130,6 @@ ApplicationWindow
         if(params.isMobile)
         {
             window.showMaximized()
-        }
-        else
-        {
-            minimumWidth = guiApp.scale(DEFAULT_WIDTH)
-            maximumWidth = guiApp.scale(DEFAULT_WIDTH)
-            minimumHeight = guiApp.scale(DEFAULT_HEIGHT)
-            maximumHeight = guiApp.scale(DEFAULT_HEIGHT)
         }
     }
 }

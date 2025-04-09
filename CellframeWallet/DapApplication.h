@@ -35,11 +35,14 @@ public:
     Q_INVOKABLE void setClipboardText(const QString &text);
     Q_INVOKABLE void requestToService(const QVariant &sName, const QVariantList &sArgs);
 
+
+    Q_PROPERTY(int nodeMode READ nodeMode WRITE setNodeMode NOTIFY nodeModeChanged)
+    int nodeMode(){return (int)DapNodeMode::getNodeMode();}
+    void setNodeMode(const int &value);
+
     Q_INVOKABLE void setRPCAddress(const QString &address);
     Q_INVOKABLE QString getRPCAddress(){return QString::fromStdString(DapNodeMode::getRPCAddress());}
     Q_INVOKABLE void resetRPCAddress();
-    Q_INVOKABLE void setNodeMode(int mode);
-    Q_INVOKABLE int getNodeMode(){return (int)DapNodeMode::getNodeMode();}
     Q_INVOKABLE void setDontShowNodeModeFlag(bool isDontShow);
     Q_INVOKABLE bool getDontShowNodeModeFlag(){return m_dontShowNodeModeFlag;}
 
