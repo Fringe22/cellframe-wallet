@@ -56,7 +56,7 @@ Page {
     }
 
     Connections{
-        target: pluginsController
+        target: dAppsModule
         function onRcvProgressDownload(completed, error, progress, name, download, total, time, speed)
         {
 //            dAppsLogic.rcvProgressDownload(completed, error, progress, name, download, total, time, speed)
@@ -68,7 +68,7 @@ Page {
     }
 
     Component.onCompleted:{
-        pluginsController.updatePluginsRepository()
+        dAppsModule.updateListdApps()
         dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr)
     }
 }

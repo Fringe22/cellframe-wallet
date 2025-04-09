@@ -117,45 +117,62 @@ ColumnLayout
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Window mode")
+            text: qsTr("Orientation")
         }
     }
 
-    DapSelectorSwitch
+    RowLayout
     {
-        id: orientationSwitcher
+        property bool isVertical: guiApp.guiMode == "vertical"
+
+        id: orientationLayout
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.rightMargin: 16 * guiApp.scaleFactor
-        Layout.topMargin: 10 * guiApp.scaleFactor
+        Layout.topMargin: 20 * guiApp.scaleFactor
         Layout.bottomMargin: 20 * guiApp.scaleFactor
-        height: 35 * guiApp.scaleFactor
-        firstName: qsTr("Horizontal")
-        secondName: qsTr("Vertical")
-        firstColor: currTheme.green
-        secondColor: currTheme.red
-        itemHorisontalBorder: 16 * guiApp.scaleFactor
+        spacing: 10 * guiApp.scaleFactor
 
-        onToggled:
+        DapButton
         {
-            if (guiApp.guiMode === "horizontal")
+            Layout.fillWidth: true
+            Layout.minimumHeight: 26 * guiApp.scaleFactor
+            Layout.maximumHeight: 26 * guiApp.scaleFactor
+
+            focus: false
+            selected: !orientationLayout.isVertical
+            textButton: qsTr("Horizontal")
+            fontButton: mainFont.dapFont.medium14
+            horizontalAligmentText: Text.AlignHCenter
+
+            onClicked:
             {
-                guiApp.guiMode = "vertical"
-            }
-            else
-            {
-                guiApp.guiMode = "horizontal"
+                if(!selected)
+                {
+                    orientationLayout.isVertical = !orientationLayout.isVertical
+                    guiApp.guiMode = "horizontal"
+                }
             }
         }
 
-        Component.onCompleted:
+        DapButton
         {
-            if(guiApp.guiMode === "horizontal")
+            Layout.fillWidth: true
+            Layout.minimumHeight: 26 * guiApp.scaleFactor
+            Layout.maximumHeight: 26 * guiApp.scaleFactor
+
+            focus: false
+            selected: orientationLayout.isVertical
+            textButton: qsTr("Vertical")
+            fontButton: mainFont.dapFont.medium14
+            horizontalAligmentText: Text.AlignHCenter
+
+            onClicked:
             {
-                orientationSwitcher.setSelected("first")
-            }
-            else
-            {
-                orientationSwitcher.setSelected("second")
+                if(!selected)
+                {
+                    orientationLayout.isVertical = !orientationLayout.isVertical
+                    guiApp.guiMode = "vertical"
+                }
             }
         }
     }
@@ -304,7 +321,7 @@ ColumnLayout
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
-        visible: app.getNodeMode() === 0
+        visible: app.nodeMode === 0
 
         Text
         {
@@ -329,7 +346,7 @@ ColumnLayout
         model: modelMenuTabStates
         clip: true
         delegate: delegateList
-        visible: app.getNodeMode() === 0
+        visible: app.nodeMode === 0
     }
 
     Item {

@@ -111,14 +111,16 @@ DapPage
                 {
                     messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), settingsModule.walletVersion, jsonDocument.lastVersion, "")
                 }
+                else if(jsonDocument.message !== "")
+                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", jsonDocument.message)
             }
         }
         function onSigNodeDataRemoved()
         {
             dapMainWindow.infoItem.showInfo(
-                        200,0,
+                        guiApp.scaleFactor * 200,0,
                         dapMainWindow.width*0.5,
-                        8,
+                        guiApp.scaleFactor * 8,
                         qsTr("Node data cleared"),
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
         }

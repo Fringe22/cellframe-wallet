@@ -108,7 +108,7 @@ Item {
 
         //Buttons
         RowLayout {
-            visible: app.getNodeMode() === 0 //local
+            visible: app.nodeMode === 0 //local
             id:buttonsLayout
             Layout.fillWidth: true
             Layout.leftMargin: 2 * guiApp.scaleFactor
@@ -149,7 +149,7 @@ Item {
 
                 function setText()
                 {
-                    if(!app.getNodeMode())
+                    if(!app.nodeMode)
                     {
                         logicNet.delay(300, function(){
                             if(buttonNetwork) buttonNetwork.updateFakeButton(false)

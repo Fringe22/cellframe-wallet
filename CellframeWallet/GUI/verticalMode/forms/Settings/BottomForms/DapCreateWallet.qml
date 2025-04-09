@@ -105,36 +105,36 @@ DapBottomScreen{
             backgroundColor: currTheme.secondaryBackground
             selectByMouse: !params.isMobile
 
-            onUpdateFeild:
-            {
-                if(textInputNameWallet.activeFocus)
-                {
-                    var delta = textInputNameWallet.getDelta()
-                    if(delta)
-                    {
-                        form.y = root.parent.height - (heightForm + delta)
-                    }
-                }
-                else
-                {
-                    form.y = root.parent.height - heightForm
-                }
-            }
-            Connections
-            {
-                target:root
-                function onAnimationStopped()
-                {
-                    if(textInputNameWallet.activeFocus)
-                    {
-                        var delta = textInputNameWallet.getDelta()
-                        if(delta)
-                        {
-                            form.y = root.parent.height - (heightForm + delta)
-                        }
-                    }
-                }
-            }
+            // onUpdateFeild:
+            // {
+            //     if(textInputNameWallet.activeFocus)
+            //     {
+            //         var delta = textInputNameWallet.getDelta()
+            //         if(delta)
+            //         {
+            //             form.y = root.parent.height - (heightForm + delta)
+            //         }
+            //     }
+            //     else
+            //     {
+            //         form.y = root.parent.height - heightForm
+            //     }
+            // }
+            // Connections
+            // {
+            //     target:root
+            //     function onAnimationStopped()
+            //     {
+            //         if(textInputNameWallet.activeFocus)
+            //         {
+            //             var delta = textInputNameWallet.getDelta()
+            //             if(delta)
+            //             {
+            //                 form.y = root.parent.height - (heightForm + delta)
+            //             }
+            //         }
+            //     }
+            // }
         }
 
         Text
@@ -242,21 +242,21 @@ DapBottomScreen{
                 isActiveCopy: false
 
 
-                onUpdateFeild:
-                {
-                    if(textInputPasswordWallet.activeFocus)
-                    {
-                        var delta = textInputPasswordWallet.getDelta()
-                        if(delta)
-                        {
-                            form.y = root.parent.height - (heightForm + delta)
-                        }
-                    }
-                    else
-                    {
-                        form.y = root.parent.height - heightForm
-                    }
-                }
+                // onUpdateFeild:
+                // {
+                //     if(textInputPasswordWallet.activeFocus)
+                //     {
+                //         var delta = textInputPasswordWallet.getDelta()
+                //         if(delta)
+                //         {
+                //             form.y = root.parent.height - (heightForm + delta)
+                //         }
+                //     }
+                //     else
+                //     {
+                //         form.y = root.parent.height - heightForm
+                //     }
+                // }
             }
         }
 

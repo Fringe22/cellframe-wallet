@@ -209,102 +209,58 @@ ColumnLayout
         }
     }
 
-    //--------------custom switch---------------------//
-    Rectangle{
-        property int selectedItem: app.getNodeMode()
+    ListModel
+    {
+        id: modeModel
+        ListElement
+        {
+            name: qsTr("Local")
+            description: qsTr(" - working with a local node")
+        }
+        ListElement
+        {
+            name: qsTr("Remote")
+            description: qsTr(" - working with a remote node")
+        }
+        ListElement
+        {
+            name: qsTr("Light")
+            description: qsTr(" – working with public RPC nodes")
+        }
+    }
 
-        id: customModeSwitch
+    DapSelector
+    {
+        id: nodeSwitch
         Layout.fillWidth: true
+        Layout.topMargin: 12 * guiApp.scaleFactor
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.rightMargin: 16 * guiApp.scaleFactor
         Layout.bottomMargin: 16 * guiApp.scaleFactor
-        Layout.topMargin: 12 * guiApp.scaleFactor
         height: 32 * guiApp.scaleFactor
 
-        border.color: currTheme.input
-        color: currTheme.mainBackground
-        radius: height * 0.5
+        textFont: mainFont.dapFont.medium12
 
-        Rectangle
+        itemHorisontalBorder: 0
+        itemWidthEnabled: true
+        itemWidth: (width / modeModel.count) - viewerBorder / 2
+
+        defaultIndex: app.nodeMode
+
+        selectorModel: modeModel
+
+        onItemSelected:
         {
-            id: firstItem
-            x: 4 * guiApp.scaleFactor
-            anchors.verticalCenter: parent.verticalCenter
-            z: 1
-            color: parent.selectedItem ? "transparent"
-                                       : currTheme.mainButtonColorNormal1
-            radius: height * 0.5
-            width: parent.width / 2
-            height: parent.height - 8 * guiApp.scaleFactor
-
-            Text
+            if(app.nodeMode !== currentIndex)
             {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                height: firstItem.height
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                color: currTheme.white
-                font: mainFont.dapFont.medium14
-                text: qsTr("Local")
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: {
-                    customModeSwitch.selectedItem = 0
-                    customModeSwitch.clickSwitchMode()
-                }
-            }
-        }
-
-        Rectangle
-        {
-            id: secondItem
-            x: 4 * guiApp.scaleFactor + firstItem.width
-            anchors.verticalCenter: parent.verticalCenter
-            z: 1
-            color: !parent.selectedItem ? "transparent"
-                                        : currTheme.mainButtonColorNormal0
-            radius: height * 0.5
-            width: parent.width / 2 - 8 * guiApp.scaleFactor
-            height: parent.height - 8 * guiApp.scaleFactor
-
-            Text
-            {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                height: secondItem.height
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                color: currTheme.white
-                font: mainFont.dapFont.medium14
-                text: qsTr("Remote")
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: {
-                    customModeSwitch.selectedItem = 1
-                    customModeSwitch.clickSwitchMode()
-                }
-            }
-        }
-
-        function clickSwitchMode()
-        {
-            if(app.getNodeMode() !== customModeSwitch.selectedItem)
-            {
-                app.setNodeMode(customModeSwitch.selectedItem)
-                // Qt.exit(RESTART_CODE)
+                app.nodeMode = currentIndex
             }
         }
     }
-    //--------------custom switch---------------------//
 
     Rectangle
     {
-        visible: app.getNodeMode()
+        visible: app.nodeMode
         Layout.fillWidth: true
         height: 30
         color: currTheme.mainBackground
@@ -323,7 +279,7 @@ ColumnLayout
 
     Item
     {
-        visible: app.getNodeMode()
+        visible: app.nodeMode
         height: 70 * guiApp.scaleFactor
         Layout.fillWidth: true
 
@@ -354,7 +310,7 @@ ColumnLayout
         Layout.margins: 16 * guiApp.scaleFactor
         Layout.topMargin: 0
         height: 40 * guiApp.scaleFactor
-        visible: app.getNodeMode()
+        visible: app.nodeMode
         spacing: 16 * guiApp.scaleFactor
 
         DapButton
@@ -433,7 +389,7 @@ ColumnLayout
 
     Rectangle
     {
-        visible: !app.getNodeMode()
+        visible: !app.nodeMode
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
@@ -452,7 +408,7 @@ ColumnLayout
 
     Item
     {
-        visible: !app.getNodeMode()
+        visible: !app.nodeMode
         height: 60 * guiApp.scaleFactor
         Layout.fillWidth: true
         RowLayout
@@ -535,11 +491,11 @@ ColumnLayout
         Layout.topMargin: 10 * guiApp.scaleFactor
         Layout.bottomMargin: 20 * guiApp.scaleFactor
 
-        visible: !app.getNodeMode() ? switchTab.checked && (CURRENT_OS !== "macos") : false
+        visible: !app.nodeMode ? switchTab.checked && (CURRENT_OS !== "macos") : false
 
         textButton:
         {
-            if(app.getNodeMode() === 0)
+            if(app.nodeMode === 0)
                 return cellframeNodeWrapper.nodeRunning ? qsTr("Stop Node") : qsTr("Start Node")
             return ""
         }
