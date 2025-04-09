@@ -252,5 +252,11 @@
         <file>verticalMode/main.qml</file>
         <file>verticalMode/MainLogic.qml</file>
         <file>../Modules/Wallet/WalletRestore/english_words.txt</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/NodeConnectionMode.qml</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ChooseWallet.qml</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Networks.qml</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Orientation.qml</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/WindowScale.qml</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
     </qresource>
 </RCC>

@@ -57,6 +57,8 @@ DapBottomScreen {
             spacing: 17 * guiApp.scaleFactor
 
             DapButton{
+                id: deletePlug
+
                 Layout.fillWidth: true
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
@@ -75,7 +77,7 @@ DapBottomScreen {
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked:{
-                    pluginsController.deletePlugin(model.urlPath)
+                    dAppsModule.deactivatePlugin(model.name)
 
                     dapMainWindow.infoItem.showInfo(
                                 0,0,
@@ -87,6 +89,7 @@ DapBottomScreen {
             }
 
             DapButton{
+                id: activateOrDeactivatePlugin
                 Layout.fillWidth: true
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
@@ -100,7 +103,7 @@ DapBottomScreen {
                 onClicked:{
                     if(model.status === "1")
                     {
-                        pluginsController.installPlugin(model.name, 0, model.verifed)
+                        dAppsModule.deactivatePlugin(model.name)
 
                         dapMainWindow.infoItem.showInfo(
                                     185 * guiApp.scaleFactor,0,
@@ -114,7 +117,7 @@ DapBottomScreen {
 
                         dapBottomPopup.push("qrc:/verticalMode/forms/dApps/Parts/InstallDapp.qml")
 
-                        pluginsController.installPlugin(model.name, 1, model.verifed)
+                        dAppsModule.activatePlugin(model.name)
 
 //                        dapMainWindow.infoItem.showInfo(
 //                                    185,0,
@@ -122,8 +125,6 @@ DapBottomScreen {
 //                                    "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
 //                        dapBottomPopup.hide()
-
-
                     }
                 }
             }

@@ -466,7 +466,7 @@ Page
 
                         onTextChanged:
                         {
-                            createButton.enabled = isFieldOK() && modulesController.isNodeWorking && !app.getNodeMode()
+                            createButton.enabled = isFieldOK() && modulesController.isNodeWorking && !app.nodeMode
                         }
 
                         onEdited:
@@ -558,7 +558,7 @@ Page
                         onTextChanged:
                         {
                             updateErrorField(false, getWarning())
-                            createButton.enabled = isFieldOK() && modulesController.isNodeWorking && !app.getNodeMode()
+                            createButton.enabled = isFieldOK() && modulesController.isNodeWorking && !app.nodeMode
                         }
 
                         onEdited:
@@ -875,7 +875,7 @@ Page
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14
-            enabled: !app.getNodeMode() && modulesController.isNodeWorking
+            enabled: !app.nodeMode && modulesController.isNodeWorking
             onClicked:
             {
                 var resultAmount = sellText.text

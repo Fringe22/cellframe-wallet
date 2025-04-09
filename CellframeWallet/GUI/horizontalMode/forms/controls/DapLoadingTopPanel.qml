@@ -54,7 +54,7 @@ DapTopPanel
             antialiasing: true
             fillMode: Image.PreserveAspectFit
             source: {
-                if(app.getNodeMode() === 0)
+                if(app.nodeMode === 0)
                 {
                     if(!cellframeNodeWrapper.nodeServiceLoaded)
                         return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/disabled-node_icon.svg"
@@ -78,7 +78,7 @@ DapTopPanel
                 loops: Animation.Infinite
                 running:
                 {
-                    if(app.getNodeMode() === 0)
+                    if(app.nodeMode === 0)
                         return percentLoading < 100 && !doneDelay && cellframeNodeWrapper.nodeServiceLoaded
                     return false
                 }
@@ -98,7 +98,7 @@ DapTopPanel
             font: mainFont.dapFont.regular14
             color: currTheme.white
             text: {
-                if(app.getNodeMode() === 0)
+                if(app.nodeMode === 0)
                 {
                     if(!cellframeNodeWrapper.nodeServiceLoaded)
                         return qsTr("The node services are disabled. They can be enabled in the Settings tab.")

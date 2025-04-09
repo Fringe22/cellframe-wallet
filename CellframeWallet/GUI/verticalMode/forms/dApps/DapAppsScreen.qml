@@ -87,8 +87,8 @@ Page
                 defaultSuffix: "qml"
                 onAccepted:
                 {
-                    var test = decodeURIComponent(dialogSelectPlug.files[0])
-                    pluginsController.addPlugin(dialogSelectPlug.files[0], 0, 0);
+                    // var test = decodeURIComponent(dialogSelectPlug.files[0])
+                    dAppsModule.addLocalPlugin(dialogSelectPlug.files[0]);
                 }
             }
             onClicked:

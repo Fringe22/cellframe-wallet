@@ -140,21 +140,21 @@ Item
                 backgroundColor: currTheme.secondaryBackground
                 selectByMouse: true
 
-                onUpdateFeild:
-                {
-                    if(textInputNameWallet.activeFocus)
-                    {
-                        var delta = textInputNameWallet.getDelta()
-                        if(delta)
-                        {
-                            page.y = dapMainWindow.height - (page.height + delta)
-                        }
-                    }
-                    else
-                    {
-                        page.y = dapMainWindow.height - page.height
-                    }
-                }
+                // onUpdateFeild:
+                // {
+                //     if(textInputNameWallet.activeFocus)
+                //     {
+                //         var delta = textInputNameWallet.getDelta()
+                //         if(delta)
+                //         {
+                //             page.y = dapMainWindow.height - (page.height + delta)
+                //         }
+                //     }
+                //     else
+                //     {
+                //         page.y = dapMainWindow.height - page.height
+                //     }
+                // }
             }
 
             DapButton

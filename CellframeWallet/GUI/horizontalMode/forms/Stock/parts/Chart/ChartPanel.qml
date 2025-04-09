@@ -517,7 +517,7 @@ Item
             DapLoadingPanel
             {
                 visible: !dexModule.isReadyDataPair
-                spinerEnabled:  app.getNodeMode() === 0 ? cellframeNodeWrapper.nodeRunning : false
+                spinerEnabled:  app.nodeMode === 0 ? cellframeNodeWrapper.nodeRunning : false
             }
         }
     }

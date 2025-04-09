@@ -7,7 +7,7 @@ QtObject {
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
 //    readonly property bool isMobile: true
 
-    property real settingsScale: settings.window_scale
+    // property real settingsScale: settings.window_scale
     readonly property real minScale: 0.6
     readonly property real maxScale: 4.0
     readonly property real maxCorrectScale: 1
@@ -116,26 +116,26 @@ QtObject {
 
     function setNewScale(newScale)
     {
-        var oldScale = settings.window_scale
+//         var oldScale = settings.window_scale
 
-        console.log("setNewScale", newScale)
+//         console.log("setNewScale", newScale)
 
-        console.log(newScale, settings.window_scale)
+//         console.log(newScale, settings.window_scale)
 
-        window.minimumWidth = 0
-        window.minimumHeight = 0
+//         window.minimumWidth = 0
+//         window.minimumHeight = 0
 
-        settings.window_scale = newScale
-        settings.setValue("window_scale", newScale)
+//         settings.window_scale = newScale
+//         settings.setValue("window_scale", newScale)
 
-        getNewPosition(oldScale, newScale, defaultWidth, defaultHeight)
+//         getNewPosition(oldScale, newScale, defaultWidth, defaultHeight)
 
-//        systemTray.hideIconTray()
-        console.log("Qt.exit(RESTART_CODE)")
+// //        systemTray.hideIconTray()
+//         console.log("Qt.exit(RESTART_CODE)")
 
-        newScaleRestart = true
+//         newScaleRestart = true
 
-        Qt.exit(RESTART_CODE)
+//         Qt.exit(RESTART_CODE)
     }
 
     function resetSize()

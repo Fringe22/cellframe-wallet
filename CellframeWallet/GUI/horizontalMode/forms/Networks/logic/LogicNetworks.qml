@@ -18,7 +18,7 @@ QtObject {
 
     function percentToRatio(text)
     {
-        if(app.getNodeMode() === 0) //local
+        if(app.nodeMode === 0) //local
         {
             var percent = parseFloat(text)
             if(isNaN(percent) || percent < 0 || percent > 150)

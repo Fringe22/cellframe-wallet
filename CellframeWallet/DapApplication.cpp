@@ -118,7 +118,7 @@ void DapApplication::resetRPCAddress()
     if(m_serviceController) m_serviceController->updateModulesData();
 }
 
-void DapApplication::setNodeMode(int mode)
+void DapApplication::setNodeMode(const int &mode)
 {
     ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
@@ -201,9 +201,6 @@ void DapApplication::setContextProperties()
 
     m_engine->rootContext()->setContextProperty("OS_WIN_FLAG", QVariant::fromValue(OS_WIN_FLAG));
 
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    {
-        m_engine->rootContext()->setContextProperty("commandHelperController", m_commandHelper);
-        m_engine->rootContext()->setContextProperty("dapNotifyController", m_serviceController->getNotifyController());
-    }
+    m_engine->rootContext()->setContextProperty("commandHelperController", m_commandHelper);
+    m_engine->rootContext()->setContextProperty("dapNotifyController", m_serviceController->getNotifyController());
 }

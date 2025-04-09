@@ -121,7 +121,7 @@ Controls.DapTopPanel
             Layout.alignment: Qt.AlignRight
             Layout.leftMargin: 45 * guiApp.scaleFactor
             spacing: 2 * guiApp.scaleFactor
-            visible: app.getNodeMode() === 0
+            visible: app.nodeMode === 0
 
             RowLayout{
                 spacing: 8 * guiApp.scaleFactor
@@ -147,7 +147,7 @@ Controls.DapTopPanel
 
                     source:
                     {
-                        if(app.getNodeMode() === 0)
+                        if(app.nodeMode === 0)
                         {
                             return dapNotifyController.isConnected ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
                                                                      "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
@@ -226,7 +226,7 @@ Controls.DapTopPanel
             RowLayout
             {
                 Layout.alignment: Qt.AlignLeft
-//                visible: app.getNodeMode() === 0
+//                visible: app.nodeMode === 0
                 Text {
                     horizontalAlignment: Text.AlignLeft
 
@@ -238,14 +238,14 @@ Controls.DapTopPanel
                     id: vesionNode
                     text: settingsModule.nodeVersion
                     font: mainFont.dapFont.regular13
-                    color: app.getNodeMode() === 1 ? currTheme.gray
+                    color: app.nodeMode === 1 ? currTheme.gray
                                                    : vesionNodeArea.containsMouse ? currTheme.orange
                                                                                   : currTheme.lime
 
                     MouseArea{
                         id: vesionNodeArea
                         anchors.fill: parent
-                        hoverEnabled: app.getNodeMode() === 0
+                        hoverEnabled: app.nodeMode === 0
                         onClicked:
                         {
                             dapMainWindow.showPopupUpdateNode()

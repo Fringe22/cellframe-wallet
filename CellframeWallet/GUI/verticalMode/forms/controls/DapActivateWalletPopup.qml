@@ -96,21 +96,21 @@ DapBottomScreen{
                 selectByMouse: true
                 isActiveCopy: false
 
-                onUpdateFeild:
-                    {
-                        if(textInputPasswordWallet.activeFocus)
-                        {
-                            var delta = textInputPasswordWallet.getDelta()
-                            if(delta)
-                            {
-                                form.y = popup.parent.height - (heightForm + delta)
-                            }
-                        }
-                        else
-                        {
-                            form.y = popup.parent.height - heightForm
-                        }
-                    }
+                // onUpdateFeild:
+                //     {
+                //         if(textInputPasswordWallet.activeFocus)
+                //         {
+                //             var delta = textInputPasswordWallet.getDelta()
+                //             if(delta)
+                //             {
+                //                 form.y = popup.parent.height - (heightForm + delta)
+                //             }
+                //         }
+                //         else
+                //         {
+                //             form.y = popup.parent.height - heightForm
+                //         }
+                //     }
             }
         }
 

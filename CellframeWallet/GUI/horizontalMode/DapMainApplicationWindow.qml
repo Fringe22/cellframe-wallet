@@ -134,6 +134,7 @@ Rectangle {
     DapPopupInfo
     {
         id: popupInfo
+        scaleFactor: guiApp.scaleFactor
     }
 
     DapTryCreatePasswordWalletPopup{
@@ -559,7 +560,7 @@ Rectangle {
                     delegate: DapMenuButton {
                         id: menuButton
                         pathScreen: page
-                        onPushPage: {
+                        onPushPage: function(pageUrl){
                             if(pageUrl !== mainScreenStack.currPage)
                                 mainScreenStack.setInitialItem(pageUrl)
                         }
@@ -667,7 +668,7 @@ Rectangle {
         if(!app.getDontShowNodeModeFlag())
             firstSelectNodeModePopup.show()
 
-//        if(app.getNodeMode() === 0) //local
+//        if(app.nodeMode === 0) //local
 //            dAppsModule.getListPlugins();
 
         if (logicMainApp.menuTabStates)
@@ -749,7 +750,7 @@ Rectangle {
             "Master Node", "dApps", "Diagnostics"
         ];
 
-        var enabled = !app.getNodeMode();
+        var enabled = !app.nodeMode;
 
         for (var i = 0; i < tabList.length; ++i)
         {

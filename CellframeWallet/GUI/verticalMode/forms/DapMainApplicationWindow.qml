@@ -391,27 +391,26 @@ Page {
 
     Connections
     {
-        target: dapServiceController
+        target: settingsModule
        
-        function onVersionControllerResult(versionResult)
+        function onSigVersionInfo(versionResult)
         {
-            if(versionResult.hasUpdate && versionResult.message === "Reply version")
-                logicMainApp.rcvNewVersion(app.Version, versionResult.lastVersion, versionResult.hasUpdate, versionResult.url, versionResult.message)
-            else if(versionResult.message === qsTr("Reply node version"))
+            var jsonDocument = JSON.parse(versionResult)
+
+            if(jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
+                logicMainApp.rcvNewVersion(settingsModule.walletVersion, versionResult.lastVersion, versionResult.hasUpdate, versionResult.url, versionResult.message)
+            else if(versionResult.message === "Reply node version")
             {
                 if(logicMainApp.nodeVersion === "" || logicMainApp.nodeVersion !== versionResult.lastVersion)
                 logicMainApp.nodeVersion = versionResult.lastVersion
             }
-        }
-
-        function onNotifyStateChanged(is_connected)
-        {
-            logicMainApp.rcvStateNotify(is_connected)
+            else
+                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message)
         }
     }
 
     Connections{
-        target: app
+        target: dapServiceController
         function onRcvWebConenctRequest(site, index)
         {
             var rcvData = [site, index]
@@ -420,8 +419,8 @@ Page {
     }
 
     Connections{
-        target: pluginsController
-        function onRcvListPlugins(m_pluginsList)
+        target: dAppsModule
+        function onPluginsUpdated(m_pluginsList)
         {
             console.log("onRcvListPlugins")
             console.log("Plugins count:", m_pluginsList.length)
