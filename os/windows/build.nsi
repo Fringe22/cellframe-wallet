@@ -14,8 +14,8 @@
 Unicode true
 !include "nsis.defines.nsh"		   
 
-!define MUI_ICON		"icon_win32.ico"
-!define MUI_UNICON		"icon_win32.ico"
+!define MUI_ICON "icon_win32.ico"
+!define MUI_UNICON "icon_win32.ico"
 
 !define NODE_NAME		"cellframe-node"
 !define EXE_NAME		"${APP_NAME}.exe"
@@ -57,13 +57,25 @@ Function .onInit
 FunctionEnd
 
 Function UninstPrev
-	ReadRegStr $R0 HKLM "${UNINSTALL_PATH}" "UninstallString"
-	${If} $R0 == ""
-	Goto Fin
-	${EndIf}
-	DetailPrint "Uninstall older version" 
-	ExecWait '"$R0" /S'
-	Fin:
+    # Checking for previus installation
+    ReadRegStr $R0 HKLM "${UNINSTALL_PATH}" "UninstallString"
+    ${If} $R0 == ""
+        Goto Fin
+    ${EndIf}
+    
+    # Try to stop proce
+    nsExec::ExecToStack 'taskkill /f /im ${EXE_NAME}'
+    
+    # giving time for proc to stop
+    Sleep 2000
+    
+    # del version
+    ExecWait '"$R0" /S _?=$INSTDIR'
+    
+    # waiting uninstall proc
+    Sleep 2000
+    
+    Fin:
 FunctionEnd
 
 !insertmacro MUI_PAGE_WELCOME
@@ -78,12 +90,7 @@ FunctionEnd
 !insertmacro MUI_LANGUAGE 	"Russian"
 
 !macro killAll
-	nsExec::ExecToLog /OEM  'taskkill /f /im ${EXE_NAME}'
-	nsExec::ExecToLog /OEM  'taskkill /f /im ${APP_NAME}Service.exe' ;Legacy
-	${DisableX64FSRedirection}
-	nsExec::ExecToLog /OEM  'schtasks /Delete /TN "${APP_NAME}Service" /F' ;Legacy
-    ${EnableX64FSRedirection}
-	nsExec::ExecToLog /OEM 'sc stop ${APP_NAME}Service'
+    nsExec::ExecToLog /OEM 'taskkill /f /im ${EXE_NAME}'
 !macroend
 
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
@@ -102,35 +109,33 @@ SectionEnd
 Section "${APP_NAME}" CORE
 	SectionIn RO
 	SetOutPath "$INSTDIR"
-!insertmacro killAll
-;	File "opt/cellframe-wallet/bin/${APP_NAME}.exe"
-	File "cellframe-wallet.exe"
 	
-	InitPluginsDir
-	SetOutPath "$PLUGINSDIR"
+	# stopping proc
+	nsExec::ExecToStack 'taskkill /f /im ${EXE_NAME}'
+	Sleep 1000
 	
+	# Copy main files
+	File "${APP_NAME}.exe"
+	File "icon_win32.ico"
+	#File "*.dll"
+		
+	# Standart installation proce
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayName" "${APP_NAME} ${APP_VER}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "UninstallString" "$INSTDIR\Uninstall.exe"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayVersion" "${APP_VERSION}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "Publisher" "${PUBLISHER}"
-	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayIcon" "$INSTDIR\${EXE_NAME}"	
+	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayIcon" "$INSTDIR\icon_win32.ico"
 	WriteUninstaller "$INSTDIR\Uninstall.exe"
-	CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${EXE_NAME}"
+	CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${EXE_NAME}" "" "$INSTDIR\icon_win32.ico"
 SectionEnd
-
-;Section -startNode
-;	nsExec::ExecToLog /OEM '"$INSTDIR\${APP_NAME}Service.exe" install'
-;	nsExec::ExecToLog /OEM 'sc start ${APP_NAME}Service'
-;SectionEnd
 
 Section "Uninstall"
 	SetRegView 64
 	!insertmacro killAll
-;	nsExec::ExecToLog /OEM 'sc delete ${APP_NAME}Service'
+	
 	Delete "$INSTDIR\${APP_NAME}.exe"
-;	Delete "$INSTDIR\${APP_NAME}Service.exe"
-	DeleteRegKey HKLM "${UNINSTALL_PATH}"
-;	DeleteRegKey HKCU "Software\Microsofhttps://github.com/google/cpu_features/tree/main/srct\Windows NT\CurrentVersion\AppCompatFlags\Layers\$INSTDIR\${APP_NAME}Service.exe"
 	Delete "$INSTDIR\Uninstall.exe"
 	Delete "$DESKTOP\${APP_NAME}.lnk"
+	DeleteRegKey HKLM "${UNINSTALL_PATH}"
+	RMDir "$INSTDIR"
 SectionEnd
