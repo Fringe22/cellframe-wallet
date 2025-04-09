@@ -27,6 +27,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     Core5Compat
 )
 
+
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
 set(BRAND "Cellframe-Wallet")
@@ -61,23 +62,6 @@ file(GLOB_RECURSE HEADERS
     CellframeWallet/*.hpp
 )
 
-# Add QML resources
-qt_add_resources(SOURCES
-    CellframeWallet/GUI/horizontalQrc.qrc
-    CellframeWallet/GUI/verticalQrc.qrc
-    CellframeWallet/GUI/iconsQrc.qrc
-    cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
-    dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
-)
-
-# Add QML import paths
-qt_add_qml_module(cellframe-wallet-qml
-    URI CellframeWallet
-    VERSION 1.0
-    QML_FILES
-        CellframeWallet/GUI/horizontalMode/main.qml
-        CellframeWallet/GUI/verticalMode/main.qml
-)
 
 # Define the executable with all sources
 qt_add_executable(cellframe-wallet
@@ -85,11 +69,6 @@ qt_add_executable(cellframe-wallet
     ${HEADERS}
 )
 
-# Set Qt plugin paths
-set_target_properties(cellframe-wallet PROPERTIES
-    QT_QML_IMPORT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI"
-    QT_PLUGIN_PATH "${CMAKE_CURRENT_BINARY_DIR}/plugins"
-)
 
 target_include_directories(cellframe-wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
@@ -125,4 +104,3 @@ target_link_libraries(cellframe-wallet PRIVATE
     cellframe-sdk
     ${OPENSSL_LIBRARIES}
 )
-
