@@ -84,3 +84,28 @@ else()
     target_link_libraries(cellframe-wallet PUBLIC OpenSSL::SSL OpenSSL::Crypto)
     target_include_directories(cellframe-wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
 endif()
+
+
+# Add QML resources
+qt_add_resources(SOURCES
+    CellframeWallet/GUI/horizontalQrc.qrc
+    CellframeWallet/GUI/verticalQrc.qrc
+    CellframeWallet/GUI/iconsQrc.qrc
+    cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
+    dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
+)
+
+# Add QML import paths
+qt_add_qml_module(cellframe-wallet-qml
+    URI CellframeWallet
+    VERSION 1.0
+    QML_FILES
+        CellframeWallet/GUI/horizontalMode/main.qml
+        CellframeWallet/GUI/verticalMode/main.qml
+)
+
+# Set Qt plugin paths
+set_target_properties(cellframe-wallet PROPERTIES
+    QT_QML_IMPORT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI"
+    QT_PLUGIN_PATH "${CMAKE_CURRENT_BINARY_DIR}/plugins"
+)

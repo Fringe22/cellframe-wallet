@@ -27,7 +27,6 @@ find_package(Qt6 REQUIRED COMPONENTS
     Core5Compat
 )
 
-
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
 set(BRAND "Cellframe-Wallet")
@@ -35,7 +34,6 @@ set(BRAND_LO "cellframe-wallet")
 
 set(CELLFRAME_NO_OPTIMIZATION ON)
 
-# Set Qt style to Fusion
 add_definitions(
     -DQT_DEPRECATED_WARNINGS
     -DDAP_BRAND="${BRAND}"
@@ -45,8 +43,25 @@ add_definitions(
     -DMAX_NODE_VERSION="5.3-358"
     -DCPPHTTPLIB_OPENSSL_SUPPORT
     -DDAP_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
-    -DQT_QUICK_CONTROLS_STYLE="Fusion"
 )
+
+# setting OpenSSL
+if(ANDROID)
+    # Using env var ANDROID_SSL and architectire ${CMAKE_ANDROID_ARCH_ABI}
+    set(OPENSSL_ROOT_DIR "$ENV{ANDROID_SSL}/ssl_3")
+    set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
+    set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto.so")
+    set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl.so")
+    set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
+else()
+    find_package(OpenSSL REQUIRED)
+    if(NOT OpenSSL_FOUND)
+        message(FATAL_ERROR "OpenSSL not found for non-Android platform")
+    else()
+        include_directories(${OPENSSL_INCLUDE_DIR})
+        link_libraries(${OPENSSL_LIBRARIES})
+    endif()
+endif()
 
 # Adding paths to  OpenSSL globaly
 include_directories(${OPENSSL_INCLUDE_DIR})
@@ -62,13 +77,20 @@ file(GLOB_RECURSE HEADERS
     CellframeWallet/*.hpp
 )
 
+# Add QML resources
+qt_add_resources(SOURCES
+    CellframeWallet/GUI/horizontalQrc.qrc
+    CellframeWallet/GUI/verticalQrc.qrc
+    CellframeWallet/GUI/iconsQrc.qrc
+    cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
+    dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
+)
 
 # Define the executable with all sources
-qt_add_executable(cellframe-wallet
+add_executable(cellframe-wallet
     ${SOURCES}
     ${HEADERS}
 )
-
 
 target_include_directories(cellframe-wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
