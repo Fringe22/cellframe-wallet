@@ -41,10 +41,10 @@ stages:
       paths:
         - build_*/
 
-
 .amd64:macos:package:
     extends: .package
     image: demlabs/macos/amd64:qt6
+    needs: [.any:macos:build]
     before_script: /opt/buildtools/prepare_environment.sh amd64-osx
     dependencies:
       - .amd64:macos:build
@@ -70,6 +70,7 @@ amd64:debian:build:
 amd64:debian:package:
     extends: .package
     image: demlabs/debian/amd64:qt6
+    needs: [amd64:debian:build]
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     dependencies:
       - amd64:debian:build
@@ -81,7 +82,6 @@ amd64:debian:package:
     artifacts:
       paths:
         - build_*/*.deb
-
 
 # Windows
 amd64:windows:build:
@@ -97,6 +97,7 @@ amd64:windows:build:
 amd64:windows:package:
     extends: .package
     image: demlabs/windows/amd64:qt6
+    needs: [amd64:windows:build]
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     dependencies:
       - amd64:windows:build
@@ -105,7 +106,6 @@ amd64:windows:package:
      # - ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
      # - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe
      - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe
-
     artifacts:
       paths:
         - build_*/*.exe
@@ -124,6 +124,7 @@ any:android:build:
 .any:android:package:
     extends: .package
     image: demlabs/android/any:qt6
+    needs: [any:android:build]
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     variables:
       ANDROID_SSL: /opt/android/android_openssl/ssl_3/
@@ -136,7 +137,7 @@ any:android:build:
       paths:
         - build_*/*.apk
 
- #==================DEBUG BUILDS=====================
+#==================DEBUG BUILDS=====================
 amd64:debian_debug:
     extends: .build
     image: demlabs/debian/amd64:qt6
