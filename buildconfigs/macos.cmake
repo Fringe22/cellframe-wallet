@@ -37,9 +37,9 @@ set_target_properties(cellframe-wallet PROPERTIES
 
 # Set up installation
 set(INSTALL_BUNDLE_DIR "/Applications")
-install(TARGETS cellframe-wallet
-    BUNDLE DESTINATION ${INSTALL_BUNDLE_DIR}
-)
+#install(TARGETS cellframe-wallet
+#    BUNDLE DESTINATION ${INSTALL_BUNDLE_DIR}
+#)
 
 # Ensure QML modules are properly included
 if(Qt6_FOUND)

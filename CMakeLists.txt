@@ -25,9 +25,6 @@ find_package(Qt6 REQUIRED COMPONENTS
     Svg
     Network
     Core5Compat
-    QuickControls2
-    QuickTemplates2
-    LabsSettings
 )
 
 set(BRAND_BASE "Cellframe")
@@ -121,9 +118,6 @@ target_link_libraries(cellframe-wallet PRIVATE
     Qt6::Svg
     Qt6::Network
     Qt6::Core5Compat
-    Qt6::QuickControls2
-    Qt6::QuickTemplates2
-    Qt6::LabsSettings
     dap-ui-fs
     dap-ui-core
     dap-ui-zip
