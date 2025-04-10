@@ -31,12 +31,14 @@ stages:
   when: manual
 
 # macOS
-.any:macos:build:
+any:macos:build:
     extends: .build
     tags:
       - macos-native
     script:
-      - ./prod_build/build.sh --target osx release
+      - export QT_ROOT=/usr/local/Qt-6.8.2/
+      - export MAC_SSL=/usr/local/openssl-mac/
+      - ./prod_build/build.sh --target osx release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
     artifacts:
       paths:
         - build_*/

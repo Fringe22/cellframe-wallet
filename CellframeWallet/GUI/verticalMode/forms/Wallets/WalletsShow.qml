@@ -353,32 +353,4 @@ Page {
             // isHasDataWallet = true
         }        
     }
-
-    Connections
-    {
-        target: txExplorerModule
-        function onUpdateHistoryModel()
-        {
-
-        }
-    }
-
-    Connections
-    {
-        target: modelHistory
-        function onCountChanged()
-        {
-
-        }
-    }
-
-
-    Connections
-    {
-        target: walletTokensModel
-        function onSizeChanged()
-        {
-
-        }
-    }
 }

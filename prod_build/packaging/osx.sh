@@ -149,6 +149,13 @@ PACK_OSX()
 
 	BRAND=Cellframe-Wallet
 
+    # Check for signing identity for native macOS builds
+    if [ -z "$SIGNING_IDENTITY" ] && [ "$MACHINE" = "Mac" ]; then
+        echo "ERROR: Building for native macOS requires code signing."
+        echo "Please set SIGNING_IDENTITY environment variable (e.g., Developer ID Application: Demlabs Limited (74FAM6RATH))"
+        exit 1
+    fi
+
     #USED FOR PREPARATION OF UNIFIED BUNDLE
     #all binaries and some structure files are threre
     PACKAGE_DIR=${DIST_DIR}/osxpackaging
@@ -162,43 +169,30 @@ PACK_OSX()
     mkdir -p ${PACKAGE_DIR}
     mkdir -p ${OSX_PKG_DIR}
 
-    echo "Creating unified package structure in [$BRAND_OSX_BUNDLE_DIR]"
-
-    #copy base application bundle
-    #path to it in BRAND_OSX_BUNDLE_DIR
-    #cp -r ${DIST_DIR}/Applications/CellframeNode.app ${PACKAGE_DIR}/CellframeNode.app
-
-    #copy pkginstall
-	cp  ${HERE}/../os/macos/PKGINSTALL/* ${PACKAGE_DIR}
-
-	echo "Do packaging magic in [$PACKAGE_DIR]"
+    # Copy the app from build directory to dist directory
+    echo "Copying app from build directory to dist directory"
+    # First remove any existing app bundle to avoid permission conflicts
+    if [ -d "${DIST_DIR}/Cellframe-Wallet.app" ]; then
+        echo "Removing existing app bundle"
+        rm -rf "${DIST_DIR}/Cellframe-Wallet.app"
+    fi
+    
+    # Copy with proper permissions
+    echo "Copying app with proper permissions"
+    cp -Rf "${BUILD_DIR}/cellframe-wallet.app" "${DIST_DIR}/Cellframe-Wallet.app"
+    
+    # Ensure correct permissions
+    chmod -R 755 "${DIST_DIR}/Cellframe-Wallet.app"
+    
+    # Run macdeployqt with codesign
+    echo "Running macdeployqt with code signing using $SIGNING_IDENTITY"
+    # Run macdeployqt with verbose output
+    QML_DIR="${HERE}/../CellframeWallet/GUI"
 	
-	#get version info
-	source "${HERE}/../version.mk"
-    PACKAGE_NAME="cellframe-wallet-${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}-amd64.pkg"
-	PACKAGE_NAME_SIGNED="cellframe-wallet-${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}-amd64-signed.pkg"
-    echo "Building package [$PACKAGE_NAME]"
-
-	#prepare
-	PAYLOAD_BUILD=${PACKAGE_DIR}/payload_build
-	SCRIPTS_BUILD=${PACKAGE_DIR}/scripts_build
-
-	mkdir -p ${PAYLOAD_BUILD}
-	mkdir -p ${SCRIPTS_BUILD}
-
-	cp -r ${BRAND_OSX_BUNDLE_DIR} ${PAYLOAD_BUILD}
-
-	cp ${PACKAGE_DIR}/preinstall ${SCRIPTS_BUILD}
-	cp ${PACKAGE_DIR}/postinstall ${SCRIPTS_BUILD}
-
-	
-	pkgbuild --root ${PAYLOAD_BUILD} \
-			 --component-plist ${PAYLOAD_BUILD}/../Cellframe-Wallet.plist \
-			 --identifier "com.demlabs.CellframeWallet" \
-			 --version "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}" \
-			 --install-location /Applications \
-			 --scripts ${SCRIPTS_BUILD} \
-			 ./${PACKAGE_NAME} 
+	${QT_ROOT}bin/macdeployqt ${DIST_DIR}/Cellframe-Wallet.app  \
+		-always-overwrite \
+		-qmldir="${QML_DIR}" \
+		-codesign="$SIGNING_IDENTITY"
 }
 
 PACK() 

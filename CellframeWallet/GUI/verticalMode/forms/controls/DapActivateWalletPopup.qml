@@ -95,6 +95,7 @@ DapBottomScreen{
                 indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
+                contextMenuEnabled: true
 
                 // onUpdateFeild:
                 //     {

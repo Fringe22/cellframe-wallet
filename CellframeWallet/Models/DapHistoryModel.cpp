@@ -129,6 +129,15 @@ bool DapHistoryModel::updateModel(const QList<Item>& historyList)
     return true;
 }
 
+bool DapHistoryModel::constainsNetwork(const QString &network)
+{
+    for (auto i = m_items->cbegin(), e = m_items->cend(); i != e; i++)
+        if (i->network == network)
+            return true;
+
+    return false;
+}
+
 int DapHistoryModel::add (const DapHistoryModel::Item &a_item)
 {
     int index = m_items->size();

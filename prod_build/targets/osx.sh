@@ -64,11 +64,22 @@ then
 else
       echo "Host is $MACHINE, use native build toolchain"
 
-      CMAKE=(cmake -G Ninja)
+      if [ -n "$QT_ROOT" ]; then
+            if [ -f "$QT_ROOT/bin/qt-cmake" ]; then
+                  echo "Found qt-cmake in QT_ROOT: $QT_ROOT"
+                  CMAKE=("$QT_ROOT/bin/qt-cmake" -G Ninja)
+            else
+                  echo "qt-cmake not found in $QT_ROOT/bin, using default cmake"
+                  CMAKE=(cmake -G Ninja)
+            fi
+      else
+            CMAKE=(cmake -G Ninja)
+      fi
+      
       MAKE=(cmake --build )
 
       echo "Native target"
       echo "CMAKE=${CMAKE[@]}"
-      echo "MAKE=${CAKE[@]}"  
+      echo "MAKE=${MAKE[@]}"  
 fi
 

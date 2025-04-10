@@ -37,7 +37,8 @@ signals:
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
-    void dataIsLoadResetSlot(){m_dataIsLoad = false; emit dataIsLoadChanged();}
+    void slotDataIsLoadReset(){m_dataIsLoad = false; emit dataIsLoadChanged();}
+    void slotFiltrNetworkAccept();
 protected:
     bool addHistory(const QString& wallet, const QString &networkName, const HistoryList &list);
     bool updateModelBySaves();

@@ -7,6 +7,25 @@ ReadVariables(version.mk)
 
 project(cellframe-wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
 
+# Add RPATH settings for macOS
+if(APPLE)
+    # Use RPATH instead of install_name on macOS
+    set(CMAKE_MACOSX_RPATH ON)
+    
+    # Add the Qt library paths to the RPATH
+    execute_process(
+        COMMAND qmake -query QT_INSTALL_LIBS
+        OUTPUT_VARIABLE QT_INSTALL_LIBS
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    
+    set(CMAKE_INSTALL_RPATH "${QT_INSTALL_LIBS}")
+    
+    # Make sure the RPATH is used both when building and after installation
+    set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
@@ -25,6 +44,8 @@ find_package(Qt6 REQUIRED COMPONENTS
     Svg
     Network
     Core5Compat
+    LabsSettings
+    QuickControls2
 )
 
 set(BRAND_BASE "Cellframe")
@@ -119,6 +140,8 @@ target_link_libraries(cellframe-wallet PRIVATE
     Qt6::Svg
     Qt6::Network
     Qt6::Core5Compat
+    Qt6::LabsSettings
+    Qt6::QuickControls2
     dap-ui-fs
     dap-ui-core
     dap-ui-zip
@@ -126,25 +149,3 @@ target_link_libraries(cellframe-wallet PRIVATE
     cellframe-sdk
     ${OPENSSL_LIBRARIES}
 )
-
-# Logic for Windows
-if(WIN32)
-    set(APP_NAME "${BRAND}" CACHE STRING "Application name")
-    set(APP_VERSION "${PROJECT_VERSION}.0" CACHE STRING "Application version")
-    set(APP_VER "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}-${PROJECT_VERSION_PATCH}" CACHE STRING "Application short version")
-
-    configure_file(
-        "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/nsis.defines.nsh.in"
-        "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
-        @ONLY
-    )
-
-    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
-            "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
-            "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/icon_win32.ico"
-            DESTINATION "."
-            COMPONENT Runtime)
-    install(TARGETS cellframe-wallet
-            RUNTIME DESTINATION "."
-            COMPONENT Runtime)
-endif()

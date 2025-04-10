@@ -19,3 +19,28 @@ target_link_libraries(cellframe-wallet PRIVATE
     ws2_32
     ole32
 )
+
+
+find_package(OpenSSL REQUIRED)
+if(NOT OpenSSL_FOUND)
+    message(FATAL_ERROR "OpenSSL not found for non-Android platform")
+endif()
+
+set(APP_NAME "${BRAND}" CACHE STRING "Application name")
+set(APP_VERSION "${PROJECT_VERSION}.0" CACHE STRING "Application version")
+set(APP_VER "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}-${PROJECT_VERSION_PATCH}" CACHE STRING "Application short version")
+
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/nsis.defines.nsh.in"
+    "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
+    @ONLY
+)
+
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
+        "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
+        "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/icon_win32.ico"
+        DESTINATION "."
+        COMPONENT Runtime)
+install(TARGETS cellframe-wallet
+        RUNTIME DESTINATION "."
+        COMPONENT Runtime)
