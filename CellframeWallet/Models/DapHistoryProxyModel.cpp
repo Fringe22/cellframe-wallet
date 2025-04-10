@@ -53,6 +53,9 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     bool isStatus = false;
     bool isFilter = false;
 
+    if(m_networkFilter != "All" && item.network != m_networkFilter)
+        return false;
+
     if(m_networkFilter == "All" || item.network == m_networkFilter)
     {
         isNetwork = true;
@@ -73,7 +76,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
         }
     }
 
-    if(m_isLastActions && source_row < MAX_TRANSACTIONS_LAST_ACTIONS)
+    if(m_isLastActions && m_count < MAX_TRANSACTIONS_LAST_ACTIONS)
     {
         if(m_tmpDataLastActions != item.date)
         {
@@ -131,8 +134,12 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
 
 void DapHistoryProxyModel::setNetworkFilter(const QString& value)
 {
-    m_networkFilter = value;
-    invalidateFilter();
+    if(m_networkFilter != value)
+    {
+        m_networkFilter = value;
+        invalidateFilter();
+        emit sigUpdatedFiltrNetwork();
+    }
 }
 
 void DapHistoryProxyModel::setCurrentPeriod(const QVariant& str)

@@ -17,7 +17,7 @@ public:
     Q_INVOKABLE void setCurrentStatus(const QString& str);
     Q_INVOKABLE void setFilterString(const QString &str = "");
 
-    Q_PROPERTY(int count READ getCount WRITE countChanged)
+    Q_PROPERTY(int count READ getCount NOTIFY countChanged)
     Q_INVOKABLE int getCount(){return m_count;}
     void resetCount();
 
@@ -25,6 +25,7 @@ public:
 
 signals:
     void countChanged(int& count);
+    void sigUpdatedFiltrNetwork();
 
 protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;

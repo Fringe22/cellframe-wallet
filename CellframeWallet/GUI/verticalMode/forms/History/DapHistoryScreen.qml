@@ -11,8 +11,6 @@ Page
     id: historyScreen
     property alias dapHistoryTopPanel: historyTopPanel
     property alias dapListViewHistory: listViewHistory
-    property bool isHistoryRequest: false
-    property int countTransaction: modelHistory.getCount()
 
     background: Rectangle{color: currTheme.mainBackground}
     hoverEnabled: true
@@ -35,7 +33,7 @@ Page
 
     Text{
         id: noTransactionsText
-        visible: !countTransaction && isHistoryRequest
+        visible: !modelHistory.count && txExplorerModule.dataIsLoad
 
         anchors.fill: parent
         verticalAlignment: Qt.AlignVCenter
@@ -105,7 +103,7 @@ Page
             model: modelHistory
             clip: true
 
-            visible: isHistoryRequest
+            visible: txExplorerModule.dataIsLoad
 
             delegate: delegateToken
 
@@ -132,13 +130,13 @@ Page
         }
 
         AnimatedImage{
-            visible: !isHistoryRequest
+            visible: !txExplorerModule.dataIsLoad
             source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
 
             // sourceSize: Qt.size(86, 86)
 
-            Layout.preferredHeight: 86 * guiApp.scaleFactor
-            Layout.preferredWidth: 86 * guiApp.scaleFactor
+            Layout.preferredHeight: 100 * guiApp.scaleFactor
+            Layout.preferredWidth: 100 * guiApp.scaleFactor
 
             mipmap: true
 
@@ -160,7 +158,7 @@ Page
             }
         }
 
-        Item{Layout.fillHeight: true; visible: !isHistoryRequest}
+        Item{Layout.fillHeight: true; visible: !txExplorerModule.dataIsLoad}
     }
 
     Component
@@ -347,40 +345,9 @@ Page
     Component.onCompleted:
     {
         modelHistory.setLastActions(false)
+        modelHistory.setNetworkFilter("All")
 
         today = new Date()
         yesterday = new Date(new Date().setDate(new Date().getDate()-1))
-
-        isHistoryRequest = modelHistory.getCount() > 0
-        countTransaction = modelHistory.getCount()
-    }
-
-    Connections
-    {
-        target: modelHistory
-        function onCountChanged()
-        {
-            isHistoryRequest = true
-            countTransaction = modelHistory.getCount()
-            noTransactionsText.visible = !countTransaction
-        }
-    }
-
-    Connections
-    {
-        target: txExplorerModule
-        function onUpdateHistoryModel()
-        {
-            isHistoryRequest = true
-        }
-    }
-
-    Connections
-    {
-        target: walletModule
-        function onCurrentWalletChanged()
-        {
-            isHistoryRequest = false
-        }
     }
 }

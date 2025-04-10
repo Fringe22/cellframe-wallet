@@ -40,6 +40,7 @@ ColumnLayout
             font: mainFont.dapFont.regular14
             placeholderColor: currTheme.gray
             selectByMouse: true
+            contextMenuEnabled: true
 
             Connections{
                 target: logic
