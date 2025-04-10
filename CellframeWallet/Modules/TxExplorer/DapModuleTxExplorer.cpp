@@ -27,7 +27,9 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         updateHistory();
     });
     connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
-    connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentNetworkChanged, this, &DapModuleTxExplorer::dataIsLoadResetSlot);
+    connect(s_serviceCtrl->getManagerController()->getWalletManager(), &DapWalletsManagerBase::currentNetworkChanged, this, &DapModuleTxExplorer::slotDataIsLoadReset);
+    connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork, this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
+
 }
 
 void DapModuleTxExplorer::initConnect()
@@ -246,7 +248,7 @@ bool DapModuleTxExplorer::updateModelBySaves()
 
 void DapModuleTxExplorer::cleareData()
 {
-    dataIsLoadResetSlot();
+    slotDataIsLoadReset();
     m_lastWalletName.clear();
     m_lastNetworkName.clear();
     m_timerHistoryUpdate->stop();
@@ -257,6 +259,17 @@ void DapModuleTxExplorer::cleareData()
     {
         m_historyModel->clear();
         setStatusInit(false);
+    }
+}
+
+void DapModuleTxExplorer::slotFiltrNetworkAccept()
+{
+    const QString currentNet = s_serviceCtrl->getManagerController()->getCurrentNetwork();
+
+    if(!currentNet.isEmpty() && currentNet != "" && m_historyModel->constainsNetwork(currentNet))
+    {
+        m_dataIsLoad = true;
+        emit dataIsLoadChanged();
     }
 }
 

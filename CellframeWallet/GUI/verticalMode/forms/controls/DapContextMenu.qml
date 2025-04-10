@@ -184,8 +184,18 @@ MouseArea {
         selectStart = parent.selectionStart;
         selectEnd = parent.selectionEnd;
         curPos = parent.cursorPosition;
-        menu.x = mouse.x;
-        menu.y = mouse.y;
+
+        if(!mouse)
+        {
+            menu.x = parent.x;
+            menu.y = parent.y;
+        }
+        else
+        {
+            menu.x = mouse.x;
+            menu.y = mouse.y;
+        }
+
         menu.open();
         parent.cursorPosition = curPos;
         parent.select(selectStart,selectEnd);

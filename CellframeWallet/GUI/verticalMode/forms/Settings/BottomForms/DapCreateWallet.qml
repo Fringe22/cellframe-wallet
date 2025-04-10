@@ -104,6 +104,13 @@ DapBottomScreen{
             placeholderColor: currTheme.gray
             backgroundColor: currTheme.secondaryBackground
             selectByMouse: !params.isMobile
+            contextMenuEnabled: true
+
+            // DapContextMenu{id: contextMenu;}
+            // onPressed: {
+            //     console.log("PRESSED-----------")
+            //     contextMenu.openMenu()
+            // }
 
             // onUpdateFeild:
             // {
@@ -240,6 +247,7 @@ DapBottomScreen{
                 indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
+                contextMenuEnabled: true
 
 
                 // onUpdateFeild:

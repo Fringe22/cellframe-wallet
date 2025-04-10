@@ -139,6 +139,7 @@ Item
                 placeholderColor: currTheme.gray
                 backgroundColor: currTheme.secondaryBackground
                 selectByMouse: true
+                contextMenuEnabled: true
 
                 // onUpdateFeild:
                 // {

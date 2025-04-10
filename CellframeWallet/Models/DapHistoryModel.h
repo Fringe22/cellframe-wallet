@@ -254,6 +254,7 @@ public:
     Q_INVOKABLE static DapHistoryModel *global();
 
     bool updateModel(const QList<Item>& historyList);
+    bool constainsNetwork(const QString& network);
     /// add new item to the end
     Q_INVOKABLE int add (const DapHistoryModel::Item &a_item);
     /// add new item in the middle of the list

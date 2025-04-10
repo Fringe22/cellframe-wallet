@@ -133,6 +133,7 @@ DapBottomScreen{
                     backgroundColor: currTheme.secondaryBackground
 
                     selectByMouse: true
+                    contextMenuEnabled: true
 
                     onTextChanged: {
                         if (text.charAt(text.length - 1) === ',') {
@@ -195,22 +196,7 @@ DapBottomScreen{
             placeholderColor: currTheme.gray
             backgroundColor: currTheme.secondaryBackground
             selectByMouse: true
-
-            // onUpdateFeild:
-            // {
-            //     if(activeFocus)
-            //     {
-            //         var delta = textInputRecipientWalletAddress.getDelta()
-            //         if(delta)
-            //         {
-            //             form.y = root.parent.height - (heightForm + delta)
-            //         }
-            //     }
-            //     else
-            //     {
-            //         form.y = root.parent.height - heightForm
-            //     }
-            // }
+            contextMenuEnabled: true
         }
 
         Item{

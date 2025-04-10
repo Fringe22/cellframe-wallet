@@ -68,12 +68,16 @@ Page
 
     Component.onCompleted:
     {
+        txExplorerModule.statusProcessing = true
         checkProtected()
+    }
+    Component.onDestruction:
+    {
+        txExplorerModule.statusProcessing = false
     }
 
     function checkProtected()
     {
         historyScreen.visible = walletModule.getWalletStatus(walletModule.currentWalletName) !== "non-Active" ? true : false
     }
-
 }

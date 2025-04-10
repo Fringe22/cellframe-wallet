@@ -52,6 +52,7 @@ Rectangle
             textColor: parent.enabled? currTheme.white: currTheme.gray
             font: mainFont.dapFont.regular16
             text: ""
+            contextMenuEnabled: true
 
             backgroundColor: "transparent"
             DapContextMenu{}
