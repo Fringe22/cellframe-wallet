@@ -135,24 +135,12 @@ echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_RO
 "${MAKE[@]}" .
 "${MAKE[@]}" . --target install
 
-#this will copy cellrfame-wallet bin and other files to correct directory for packing
+# Prepare linux package directory
 if [ "$BUILD_TARGET" = "linux" ]; then
-    echo "Preparing files for Linux packaging in ${BUILD_DIR}/dist/opt/cellframe-wallet/"
-    mkdir -p ${BUILD_DIR}/dist/opt/cellframe-wallet/bin
-    mkdir -p ${BUILD_DIR}/dist/opt/cellframe-wallet/share
-    cp ${BUILD_DIR}/build/cellframe-wallet ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/Cellframe-Wallet
-    if [ $? -eq 0 ]; then
-        echo "Successfully copied cellframe-wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
-    else
-        echo "Error: Failed to copy cellframe-wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
-        exit 1
-    fi
-    cp ${SOURCES}/os/debian/share/CellFrameWallet.desktop ${BUILD_DIR}/dist/opt/cellframe-wallet/share/
-    cp ${SOURCES}/os/debian/share/CellframeWallet.png ${BUILD_DIR}/dist/opt/cellframe-wallet/share/
-    if [ $? -eq 0 ]; then
-        echo "Successfully copied .desktop and .png to ${BUILD_DIR}/dist/opt/cellframe-wallet/share/"
-    else
-        echo "Error: Failed to copy .desktop and .png files"
+    . ${MHERE}/packaging/linux.sh
+    prepare_linux_package "${BUILD_DIR}" "${SOURCES}"
+    if [ $? -ne 0 ]; then
+        echo "Error: Failed to prepare Linux package"
         exit 1
     fi
 fi

@@ -62,3 +62,36 @@ PACK()
 
     dpkg-deb --build ${DIST_DIR} ${OUT_DIR}/$PACKAGE_NAME
 }
+
+# function to prepare Linux package
+prepare_linux_package() {
+    local BUILD_DIR=$1
+    local SOURCES=$2
+
+    echo "Preparing files for Linux packaging in ${BUILD_DIR}/dist/opt/cellframe-wallet/"
+    
+    # create necessary directories
+    mkdir -p ${BUILD_DIR}/dist/opt/cellframe-wallet/bin
+    mkdir -p ${BUILD_DIR}/dist/opt/cellframe-wallet/share
+
+    # Copy bin directory
+    cp ${BUILD_DIR}/build/cellframe-wallet ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/Cellframe-Wallet
+    if [ $? -eq 0 ]; then
+        echo "Successfully copied cellframe-wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
+    else
+        echo "Error: Failed to copy cellframe-wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
+        return 1
+    fi
+
+    # Copy .desktop file and icon
+    cp ${SOURCES}/os/debian/share/CellFrameWallet.desktop ${BUILD_DIR}/dist/opt/cellframe-wallet/share/
+    cp ${SOURCES}/os/debian/share/CellframeWallet.png ${BUILD_DIR}/dist/opt/cellframe-wallet/share/
+    if [ $? -eq 0 ]; then
+        echo "Successfully copied .desktop and .png to ${BUILD_DIR}/dist/opt/cellframe-wallet/share/"
+    else
+        echo "Error: Failed to copy .desktop and .png files"
+        return 1
+    fi
+
+    return 0
+}
