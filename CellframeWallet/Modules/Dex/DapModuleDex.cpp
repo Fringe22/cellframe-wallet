@@ -1021,7 +1021,8 @@ void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
 
 void DapModuleDex::requestOrderCreate(const QVariantMap& params)
 {
-    m_modulesCtrl->getServiceController()->requestToService("DapTxDexOrderCreate", params);
+    DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderCreate", "DapTxDexOrderCreate", params);
+    // m_modulesCtrl->getServiceController()->requestToService("DapTxDexOrderCreate", params);
     // m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderCreate", params);
 }
 

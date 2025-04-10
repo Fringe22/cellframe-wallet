@@ -224,35 +224,47 @@ void DapServiceController::registerCommand()
 
     addServiceGeneric<DapCreateOrderValidatorCommand,       QObject*>("DapCreateOrderValidatorCommand",            "rcvCreateOrderValidator",               nullptr);
 
-    //Transactions
-    addServiceGeneric<DapOrderCreateStakerCommandStack,     QObject*>("DapOrderCreateStakerCommand",               "rcvOrderCreateStaker",                  nullptr);
-    addServiceGeneric<DapCreateTransactionCommandStack,     QObject*>("DapCreateTransactionCommand",               "transactionCreated",                    nullptr);
-    addServiceGeneric<DapTXCondCreateCommandStack,          QObject*>("DapTXCondCreateCommand",                    "rcvTXCondCreateCommand",                nullptr);
-    addServiceGeneric<DapCreateJsonTransactionCommandStack, QObject*>("DapCreateJsonTransactionCommand",           "rcvCreateJsonTransactionCommand",       nullptr);
-    addServiceGeneric<DapSrvStakeDelegateCommandStack,      QObject*>("DapSrvStakeDelegateCommand",                "srvStakeDelegateCreated",               nullptr);
-    addServiceGeneric<DapStakeLockHoldCommandStack,         QObject*>("DapStakeLockHoldCommand",                   "rcvStakeLockHoldCommand",               nullptr);
-    addServiceGeneric<DapStakeLockTakeCommandStack,         QObject*>("DapStakeLockTakeCommand",                   "rcvStakeLockTakeCommand",               nullptr);
-    addServiceGeneric<DapSrvStakeInvalidateStack,           QObject*>("DapSrvStakeInvalidate",                     "rcvSrvStakeInvalidate",                 nullptr);
-    addServiceGeneric<DapVoitingCreateCommandStack,         QObject*>("DapVoitingCreateCommand",                   "rcvVoitingCreateCommand",               nullptr);
-    addServiceGeneric<DapVoitingVoteCommandStack,           QObject*>("DapVoitingVoteCommand",                     "rcvVoitingVoteCommand",                 nullptr);
-    addServiceGeneric<DapXchangeOrderCreateStack,           QObject*>("DapXchangeOrderCreate",                     "rcvXchangeCreate",                      nullptr);
-    addServiceGeneric<DapXchangeOrderRemoveStack,           QObject*>("DapXchangeOrderRemove",                     "rcvXchangeRemove",                      nullptr);
-    addServiceGeneric<DapXchangeOrderPurchaseStack,         QObject*>("DapXchangeOrderPurchase",                   "rcvXchangeOrderPurchase",               nullptr);
-    addServiceGeneric<DapTxCreate,                          QObject*>("DapTxCreate",                               "transactionCreated",                    nullptr);
-    addServiceGeneric<DapTxCond,                            QObject*>("DapTxCond",                                 "rcvTXCondCreateCommand",                nullptr);
-    addServiceGeneric<DapTxStakeLock,                       QObject*>("DapTxStakeLock",                            "rcvStakeLockHoldCommand",               nullptr);
-    addServiceGeneric<DapTxStakeTake,                       QObject*>("DapTxStakeTake",                            "rcvStakeLockTakeCommand",               nullptr);
-    addServiceGeneric<DapTxDexOrderCreate,                  QObject*>("DapTxDexOrderCreate",                       "rcvXchangeCreate",                      nullptr);
-    addServiceGeneric<DapTxVoting,                          QObject*>("DapTxVoting",                               "rcvVoitingCreateCommand",               nullptr);
-    addServiceGeneric<DapTxVote,                            QObject*>("DapTxVote",                                 "rcvVoitingVoteCommand",                 nullptr);
-    addServiceGeneric<DapTxStakeInvalidate,                 QObject*>("DapTxStakeInvalidate",                      "rcvSrvStakeInvalidate",                 nullptr);
-    addServiceGeneric<DapTxStakeDelegate,                   QObject*>("DapTxStakeDelegate",                        "srvStakeDelegateCreated",               nullptr);
-    addServiceGeneric<DapTxJson,                            QObject*>("DapTxJson",                                 "rcvCreateJsonTransactionCommand",       nullptr);
-    addServiceGeneric<DapTxDexPurchase,                     QObject*>("DapTxDexPurchase",                          "rcvXchangeOrderPurchase",               nullptr);
-    addServiceGeneric<DapTxDexOrderRemove,                  QObject*>("DapTxDexOrderRemove",                       "rcvXchangeRemove",                      nullptr);
-
     addServiceGeneric<DapGetListWalletManager,              QObject*>("DapGetListWalletManager",                   "",                      nullptr, [this](){return getDataManager();});
     addServiceGeneric<DapGetListNetworkManager,             QObject*>("DapGetListNetworkManager",                  "",                      nullptr, [this](){return getDataManager();});
+
+    //Transactions
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapCreateTransactionCommand",                  "transactionCreated",                    nullptr, new DapCreateTransactionCommand("DapCreateTransactionCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxCreate",                                  "transactionCreated",                    nullptr, new DapTxCreate("DapTxCreate"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapOrderCreateStakerCommand",                  "rcvOrderCreateStaker",                  nullptr, new DapOrderCreateStakerCommand("DapOrderCreateStakerCommand"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTXCondCreateCommand",                       "rcvTXCondCreateCommand",                nullptr, new DapTXCondCreateCommand("DapTXCondCreateCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxCond",                                    "rcvTXCondCreateCommand",                nullptr, new DapTxCond("DapTxCond"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapCreateJsonTransactionCommand",              "rcvCreateJsonTransactionCommand",       nullptr, new DapCreateJsonTransactionCommand("DapCreateJsonTransactionCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxJson",                                    "rcvCreateJsonTransactionCommand",       nullptr, new DapTxJson("DapTxJson"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapSrvStakeDelegateCommand",                   "srvStakeDelegateCreated",               nullptr, new DapSrvStakeDelegateCommand("DapSrvStakeDelegateCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxStakeDelegate",                           "srvStakeDelegateCreated",               nullptr, new DapTxStakeDelegate("DapTxStakeDelegate"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapStakeLockHoldCommand",                      "rcvStakeLockHoldCommand",               nullptr, new DapStakeLockHoldCommand("DapStakeLockHoldCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxStakeLock",                               "rcvStakeLockHoldCommand",               nullptr, new DapTxStakeLock("DapTxStakeLock"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapStakeLockTakeCommand",                      "rcvStakeLockTakeCommand",               nullptr, new DapStakeLockTakeCommand("DapStakeLockTakeCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxStakeTake",                               "rcvStakeLockTakeCommand",               nullptr, new DapTxStakeTake("DapTxStakeTake"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapSrvStakeInvalidate",                        "rcvSrvStakeInvalidate",                 nullptr, new DapSrvStakeInvalidate("DapSrvStakeInvalidate"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxStakeInvalidate",                         "rcvSrvStakeInvalidate",                 nullptr, new DapTxStakeInvalidate("DapTxStakeInvalidate"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapVoitingCreateCommand",                      "rcvVoitingCreateCommand",               nullptr, new DapVoitingCreateCommand("DapVoitingCreateCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxVoting",                                  "rcvVoitingCreateCommand",               nullptr, new DapTxVoting("DapTxVoting"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapVoitingVoteCommand",                        "rcvVoitingVoteCommand",                 nullptr, new DapVoitingVoteCommand("DapVoitingVoteCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxVote",                                    "rcvVoitingVoteCommand",                 nullptr, new DapTxVote("DapTxVote"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapXchangeOrderCreate",                        "rcvXchangeCreate",                      nullptr, new DapXchangeOrderCreate("DapXchangeOrderCreate"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxDexOrderCreate",                          "rcvXchangeCreate",                      nullptr, new DapTxDexOrderCreate("DapTxDexOrderCreate"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapXchangeOrderRemove",                        "rcvXchangeRemove",                      nullptr, new DapXchangeOrderRemove("DapXchangeOrderRemove"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxDexOrderRemove",                          "rcvXchangeRemove",                      nullptr, new DapTxDexOrderRemove("DapTxDexOrderRemove"));
+
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapXchangeOrderPurchase",                      "rcvXchangeOrderPurchase",               nullptr, new DapXchangeOrderPurchase("DapXchangeOrderPurchase"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxDexPurchase",                             "rcvXchangeOrderPurchase",               nullptr, new DapTxDexPurchase("DapTxDexPurchase"));
 
     connect(this, &DapServiceController::tokensListReceived, [this] (const QVariant& tokensResult)
     {
