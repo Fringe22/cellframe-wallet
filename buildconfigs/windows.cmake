@@ -44,3 +44,8 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
 install(TARGETS cellframe-wallet
         RUNTIME DESTINATION "."
         COMPONENT Runtime)
+
+
+set_target_properties(cellframe-wallet PROPERTIES
+        WIN32_EXECUTABLE ON
+)
