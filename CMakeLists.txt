@@ -28,6 +28,8 @@ find_package(Qt6 REQUIRED COMPONENTS
     Core5Compat
     LabsSettings
     QuickControls2
+    Core5Compat
+    
 )
 
 set(BRAND_BASE "Cellframe")
