@@ -116,6 +116,7 @@
 #include "handlers/Transactions/Commands/DapTxJson.h"
 #include "handlers/Transactions/Commands/DapTxDexPurchase.h"
 #include "handlers/Transactions/Commands/DapTxDexOrderRemove.h"
+#include "handlers/Transactions/Commands/DapTxOrderStaker.h"
 
 #include "handlers/Web3Commands/DapGetListWalletManager.h"
 #include "handlers/Web3Commands/DapGetListNetworkManager.h"

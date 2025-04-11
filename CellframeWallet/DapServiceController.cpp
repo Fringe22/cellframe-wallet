@@ -232,6 +232,7 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxCreate",                                  "transactionCreated",                    nullptr, new DapTxCreate("DapTxCreate"));
 
     addServiceGeneric<DapCommandStackManager,               QObject*>("DapOrderCreateStakerCommand",                  "rcvOrderCreateStaker",                  nullptr, new DapOrderCreateStakerCommand("DapOrderCreateStakerCommand"));
+    addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxOrderStaker",                             "rcvOrderCreateStaker",                  nullptr, new DapTxOrderStaker("DapTxOrderStaker"));
 
     addServiceGeneric<DapCommandStackManager,               QObject*>("DapTXCondCreateCommand",                       "rcvTXCondCreateCommand",                nullptr, new DapTXCondCreateCommand("DapTXCondCreateCommand"));
     addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxCond",                                    "rcvTXCondCreateCommand",                nullptr, new DapTxCond("DapTxCond"));
