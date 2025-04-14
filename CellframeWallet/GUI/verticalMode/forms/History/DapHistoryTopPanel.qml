@@ -31,7 +31,7 @@ DapSelector {
         }
         ListElement {
             name: qsTr("Error")
-            tag: "Error"
+            tag: "Declined"
         }
     }
 

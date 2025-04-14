@@ -155,7 +155,7 @@ void DapGuiApplication::setScaleFactor(const double &value)
 
 void DapGuiApplication::calculateScaleFactor()
 {
-    // For test
+    // //For test
     // m_scaleFactor = 1.4f;
     // emit scaleFactorChanged();
     // return;

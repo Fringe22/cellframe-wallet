@@ -35,26 +35,29 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
             }
         }
     }
+    if(m_count > source_row)
+        m_count = 0;
 
-    if(m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT
-        && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
-    {
-        return true;
-    }
     const DapHistoryModel* model = static_cast<DapHistoryModel*>(sourceModel());
     if(!model)
     {
         return true;
     }
+    else if(m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT
+        && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
+    {
+        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
+        m_lastCount = m_count = model->size() - 1;
+        return true;
+    }
+
+
     DapHistoryModel::Item item = model->getItem(source_row);
     bool isNetwork = false;
     bool isPeriod = false;
     bool isLast = false;
     bool isStatus = false;
     bool isFilter = false;
-
-    if(m_networkFilter != "All" && item.network != m_networkFilter)
-        return false;
 
     if(m_networkFilter == "All" || item.network == m_networkFilter)
     {
@@ -76,7 +79,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
         }
     }
 
-    if(m_isLastActions && m_count < MAX_TRANSACTIONS_LAST_ACTIONS)
+    if(m_isLastActions && m_count < MAX_TRANSACTIONS_LAST_ACTIONS && isNetwork)
     {
         if(m_tmpDataLastActions != item.date)
         {
@@ -122,6 +125,8 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     if(isNetwork && isPeriod && isLast && isStatus && isFilter)
     {
         m_count++;
+        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
+        m_lastCount = m_count;
     }
     if(source_row ==  model->size() - 1)
     {
@@ -231,5 +236,5 @@ void DapHistoryProxyModel::tryCountChanged()
 void DapHistoryProxyModel::resetCount()
 {
     m_lastCount = m_count = 0;
-    emit countChanged(m_count);
+    tryCountChanged();
 }

@@ -28,6 +28,7 @@ public:
     Q_INVOKABLE void reloadEngine();
 
     Q_INVOKABLE void calculateScaleFactor();
+
     Q_INVOKABLE double scale(double value);
     Q_INVOKABLE void resetScaleFactor();
 

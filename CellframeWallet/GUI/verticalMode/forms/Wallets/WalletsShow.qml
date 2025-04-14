@@ -25,7 +25,6 @@ Page {
 
         modelHistory.setFilterString()
         modelHistory.setCurrentStatus("All statuses")
-        modelHistory.setLastActions(true)
 
         logicWallet.updateWalletModel()
         isRcvWallets = tokenModel.count

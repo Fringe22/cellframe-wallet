@@ -67,15 +67,15 @@ DapBottomScreen{
 
         TextDetailsTx {
             title.text: qsTr("From")
-            content.text: model.direction === "to" ? model.wallet_name : model.address
+            content.text: model.status === "Sent" ? model.wallet_name : model.address
             title.color: currTheme.gray
             copyButton.visible: model.direction === "to" ? false : model.address.length === 104 ? true : false
         }
         TextDetailsTx {
             title.text: qsTr("To")
-            content.text: model.direction === "to" ? model.address : model.wallet_name
+            content.text: model.status === "Sent" ? model.address : model.wallet_name
             title.color: currTheme.gray
-            copyButton.visible: model.direction === "to" ? true : false
+            copyButton.visible: model.direction === "to" && model.address !== "null" ? true : false
         }
         TextDetailsTx {
             title.text: qsTr("Date")
