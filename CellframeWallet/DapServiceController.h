@@ -120,6 +120,7 @@
 
 #include "handlers/Web3Commands/DapGetListWalletManager.h"
 #include "handlers/Web3Commands/DapGetListNetworkManager.h"
+#include "handlers/Web3Commands/DapGetWalletOutputsCommand.h"
 #include "handlers/stackCommand/DapCommandStackManager.h"
 
 #include "handlers/DapCreateOrderValidatorCommand.h"

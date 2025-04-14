@@ -226,7 +226,8 @@ void DapServiceController::registerCommand()
 
     addServiceGeneric<DapGetListWalletManager,              QObject*>("DapGetListWalletManager",                   "",                      nullptr, [this](){return getDataManager();});
     addServiceGeneric<DapGetListNetworkManager,             QObject*>("DapGetListNetworkManager",                  "",                      nullptr, [this](){return getDataManager();});
-
+    addServiceGeneric<DapGetWalletOutputsCommand,           QObject*>("DapGetWalletOutputsCommand",                "",                                      nullptr);
+    
     //Transactions
     addServiceGeneric<DapCommandStackManager,               QObject*>("DapCreateTransactionCommand",                  "transactionCreated",                    nullptr, new DapCreateTransactionCommand("DapCreateTransactionCommand"));
     addServiceGeneric<DapCommandStackManager,               QObject*>("DapTxCreate",                                  "transactionCreated",                    nullptr, new DapTxCreate("DapTxCreate"));
