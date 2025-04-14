@@ -46,8 +46,8 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     else if(m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT
         && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
     {
-        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
         m_lastCount = m_count = model->size() - 1;
+        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
         return true;
     }
 
