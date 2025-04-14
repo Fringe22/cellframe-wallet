@@ -122,7 +122,8 @@ void WalletHashManager::saveFile(const QString &fileName)
     tempName.remove("file://");
     #endif
 
-//    qDebug() << "WalletHashManager::saveFile" << tempName;
+   // qDebug() << "WalletHashManager::saveFile" << tempName;
+   // qDebug() << "WalletHashManager::saveFile" << currentData;
 
     if (!randomFile.saveDataToFile(tempName, currentData))
         emit fileError();

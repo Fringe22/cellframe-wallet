@@ -7,24 +7,6 @@ ReadVariables(version.mk)
 
 project(cellframe-wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
 
-# Add RPATH settings for macOS
-if(APPLE)
-    # Use RPATH instead of install_name on macOS
-    set(CMAKE_MACOSX_RPATH ON)
-    
-    # Add the Qt library paths to the RPATH
-    execute_process(
-        COMMAND qmake -query QT_INSTALL_LIBS
-        OUTPUT_VARIABLE QT_INSTALL_LIBS
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    
-    set(CMAKE_INSTALL_RPATH "${QT_INSTALL_LIBS}")
-    
-    # Make sure the RPATH is used both when building and after installation
-    set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
-    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -46,6 +28,8 @@ find_package(Qt6 REQUIRED COMPONENTS
     Core5Compat
     LabsSettings
     QuickControls2
+    Core5Compat
+    
 )
 
 set(BRAND_BASE "Cellframe")
@@ -66,26 +50,6 @@ add_definitions(
     -DDAP_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
 )
 
-# setting OpenSSL
-if(ANDROID)
-    # Using env var ANDROID_SSL and architectire ${CMAKE_ANDROID_ARCH_ABI}
-    set(OPENSSL_ROOT_DIR "$ENV{ANDROID_SSL}/ssl_3")
-    set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
-    set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto.so")
-    set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl.so")
-    set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
-else()
-    find_package(OpenSSL REQUIRED)
-    if(NOT OpenSSL_FOUND)
-        message(FATAL_ERROR "OpenSSL not found for non-Android platform")
-    else()
-        include_directories(${OPENSSL_INCLUDE_DIR})
-        link_libraries(${OPENSSL_LIBRARIES})
-    endif()
-endif()
-
-# Adding paths to  OpenSSL globaly
-include_directories(${OPENSSL_INCLUDE_DIR})
 
 # Recursively find all source files
 file(GLOB_RECURSE SOURCES
@@ -108,10 +72,11 @@ qt_add_resources(SOURCES
 )
 
 # Define the executable with all sources
-add_executable(cellframe-wallet
+qt_add_executable(cellframe-wallet
     ${SOURCES}
     ${HEADERS}
 )
+qt_import_qml_plugins(cellframe-wallet)
 
 target_include_directories(cellframe-wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
@@ -123,6 +88,8 @@ elseif(ANDROID)
     include(buildconfigs/android.cmake)
 elseif(UNIX)
     include(buildconfigs/linux.cmake)
+    include_directories(${OPENSSL_INCLUDE_DIR})
+    link_libraries(${OPENSSL_LIBRARIES})
 elseif(WIN32)
     include(buildconfigs/windows.cmake)
 endif()
@@ -140,7 +107,6 @@ target_link_libraries(cellframe-wallet PRIVATE
     Qt6::Svg
     Qt6::Network
     Qt6::Core5Compat
-    Qt6::LabsSettings
     Qt6::QuickControls2
     dap-ui-fs
     dap-ui-core

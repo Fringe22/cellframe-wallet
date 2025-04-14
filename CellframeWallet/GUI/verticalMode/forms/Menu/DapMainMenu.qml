@@ -87,6 +87,7 @@ Item {
 
     ListView
     {
+        id: listView
         anchors.fill: parent
 
         model: mainButtonsModel
@@ -101,7 +102,7 @@ Item {
             property bool isPushed: pushedPage === index
             Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
 
-            width: 75 * guiApp.scaleFactor
+            width: listView.width / mainButtonsModel.length
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{

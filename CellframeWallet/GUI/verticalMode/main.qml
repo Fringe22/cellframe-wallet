@@ -30,10 +30,10 @@ ApplicationWindow
     property int baseHeight: DEFAULT_HEIGHT
     property bool autoResize: true
 
-    minimumWidth:  guiApp.scaleFactor * baseWidth
-    minimumHeight: guiApp.scaleFactor * baseHeight
-    maximumWidth:  guiApp.scaleFactor * baseWidth
-    maximumHeight: guiApp.scaleFactor * baseHeight
+    minimumWidth:  CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
+    minimumHeight: CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
+    maximumWidth:  CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
+    maximumHeight: CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
 
     flags: params.isMobile ? Qt.Window : OS_WIN_FLAG ? Qt.FramelessWindowHint | Qt.Window
                        : Qt.Window
@@ -57,7 +57,7 @@ ApplicationWindow
         id: systemFrameContent
         anchors.fill: parent
 
-        header.enabled: OS_WIN_FLAG && !fullScreen.FULLSCREEN
+        header.enabled: OS_WIN_FLAG /*&& !fullScreen.FULLSCREEN*/
 
         dataItem: DapMainApplicationWindow
         {
@@ -113,7 +113,7 @@ ApplicationWindow
         target: guiApp
         function onScaleFactorChanged()
         {
-            if (autoResize) {
+            if (autoResize && CURRENT_OS !== "android") {
                 window.width = baseWidth * guiApp.scaleFactor
                 window.height = baseHeight * guiApp.scaleFactor
             }
@@ -127,7 +127,7 @@ ApplicationWindow
         // VirtualKeyboardSettings.defaultDictionaryDisabled = true
         // VirtualKeyboardSettings.visibleFunctionKeys = QtVirtualKeyboard.None
 
-        if(params.isMobile)
+        if(CURRENT_OS === "android")
         {
             window.showMaximized()
         }

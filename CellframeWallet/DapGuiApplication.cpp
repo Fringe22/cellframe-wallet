@@ -1,6 +1,5 @@
 #include "DapGuiApplication.h"
 #include "ConfigData/ConfigDataManger.h"
-#include <QQuickStyle>
 
 const int USING_NOTIFY = 0;
 
@@ -21,8 +20,6 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode)
     , translator(new QMLTranslator(&m_engine, this))
     , m_restartCode(restartCode)
 {
-    QQuickStyle::setStyle("Basic");
-    
     this->setOrganizationName("Cellframe Network");
     this->setOrganizationDomain(DAP_BRAND_BASE_LO ".net");
     this->setApplicationName(DAP_BRAND);
@@ -158,7 +155,7 @@ void DapGuiApplication::setScaleFactor(const double &value)
 
 void DapGuiApplication::calculateScaleFactor()
 {
-    // For test
+    // //For test
     // m_scaleFactor = 1.4f;
     // emit scaleFactorChanged();
     // return;
