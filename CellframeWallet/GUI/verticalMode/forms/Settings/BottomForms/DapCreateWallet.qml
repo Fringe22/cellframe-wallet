@@ -29,8 +29,8 @@ DapBottomScreen{
     ListModel
     {
         id: typeWallet
-        ListElement{ name: qsTr("Protected")}
         ListElement{ name: qsTr("Standard")}
+        ListElement{ name: qsTr("Protected")}
     }
 
     ListModel
@@ -202,7 +202,7 @@ DapBottomScreen{
                 rightMarginIndicator: 4 * guiApp.scaleFactor
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
-                defaultText: qsTr("Protected")
+                defaultText: qsTr("Standard")
                 onCurrentIndexChanged: /* no call*/ form.updateY()
             }
         }
@@ -369,10 +369,15 @@ DapBottomScreen{
 
     Connections
     {
-        target: dapServiceController
-        function onWalletCreated(wallet)
+        target: walletModule
+        function onSigWalletCreate(rcvData)
         {
-            logicMainApp.commandResult = wallet.result
+            var jsonDocument = JSON.parse(rcvData)
+            var wallet = jsonDocument.result
+
+            logicMainApp.commandResult = wallet;
+
+            console.log("wallet created request, ", wallet.message)
             dapBottomPopup.push("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWalletDone.qml")
         }
     }

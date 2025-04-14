@@ -99,10 +99,10 @@ ColumnLayout
                         {
                             id: nameText
                             Layout.alignment: Qt.AlignLeft
+                            Layout.maximumWidth: 150 * guiApp.scaleFactor
                             font: mainFont.dapFont.regular13
                             fullText: walletName
                             elide: Text.ElideRight
-
                         }
 
                         Text {

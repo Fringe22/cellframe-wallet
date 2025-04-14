@@ -39,6 +39,8 @@ bool RandomFile::saveDataToFile(const QString &fileName, const QByteArray & data
 
     qint64 result = 0;
 
+    qDebug() << test_string;
+    qDebug() << data;
     if (file.open(QIODevice::WriteOnly | QIODevice::Text))
     {
         result = file.write(test_string);
@@ -58,9 +60,14 @@ bool RandomFile::saveDataToFile(const QString &fileName, const QByteArray & data
         file.close();
 
         if(!file.exists())
+        {
             return false;
+        }
     }
-    else return false;
+    else
+    {
+        return false;
+    }
 
     return true;
 }
