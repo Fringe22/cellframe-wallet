@@ -15,7 +15,6 @@
 #include "Autocomplete/CommandHelperController.h"
 
 #include "CellframeNodeQmlWrapper.h"
-
 #include "node_globals/NodeGlobals.h"
 
 #ifdef Q_OS_ANDROID
@@ -56,7 +55,6 @@ private:
     void registerQmlTypes();
 
     void createPaths();
-    void setNodeParam();
 private:
     bool m_dontShowNodeModeFlag{false};
 

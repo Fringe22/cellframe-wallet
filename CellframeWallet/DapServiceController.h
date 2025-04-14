@@ -147,9 +147,7 @@ public:
 
     void updateModulesData() {emit sigUpdateData();}
 
-    void setNodeParam(const QString& nodeMode, const QString& url = "");
-    const QString& getNodeMode() const { return m_nodeMode; }
-    const QString& getNodeUrl() const override { return m_nodeUrl; }
+    void configureService();
 private slots:
     void registerCommand();
 
@@ -160,7 +158,7 @@ private:
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
 
     void initAdditionalParamrtrsService();
-    void configureManagers();
+
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManager* m_managerController = nullptr;
@@ -168,8 +166,6 @@ private:
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
-    QString m_nodeMode = "";
-    QString m_nodeUrl = "";
 signals:
     void webConnectRespond(bool accept, int index);
     void rcvWebConenctRequest(QString site, int index);

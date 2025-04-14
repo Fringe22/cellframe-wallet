@@ -40,8 +40,8 @@ void DapServiceController::run()
     initAdditionalParamrtrsService();
     m_dapNotifyController = new DapNotifyController();
     m_managerController =  new DapDataManager();
-    m_managerController->setUrlCallback([this](){return getNodeUrl();});
-    configureManagers();
+    m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
+    configureService();
     m_dapNotifyController->init();
 
     m_web3Controll = new DapWebControllerForService(this);
@@ -309,6 +309,14 @@ void DapServiceController::tryRemoveTransactions(const QVariant& transactions)
     this->requestToService("DapRemoveTransactionsQueueCommand", finalVariant);
 }
 
+void DapServiceController::configureService()
+{
+    if(m_managerController)
+    {
+        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this);
+    }
+}
+
 void DapServiceController::initAdditionalParamrtrsService()
 {
     if(m_transceivers.isEmpty())
@@ -351,21 +359,3 @@ void DapServiceController::initAdditionalParamrtrsService()
     }
 }
 
-void DapServiceController::configureManagers()
-{
-    if(m_managerController)
-    {
-            m_managerController->configureManagers(m_nodeMode, this);
-    }
-}
-
-void DapServiceController::setNodeParam(const QString& nodeMode, const QString& url)
-{
-    if(nodeMode != m_nodeMode || url != m_nodeUrl)
-    {
-        m_nodeMode = nodeMode;
-        m_nodeUrl = url;
-        configureManagers();
-        emit nodeParamChanged();
-    }
-}

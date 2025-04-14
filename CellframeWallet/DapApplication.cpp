@@ -87,13 +87,6 @@ void DapApplication::createPaths()
     qDebug()<<"WalletNode - " << dirDataWalletNode.path();
 }
 
-void DapApplication::setNodeParam()
-{
-    if(m_serviceController)
-    {
-        m_serviceController->setNodeParam(DapNodeMode::getNodeModeString(), QString::fromStdString(DapNodeMode::getRPCAddress()));
-    }
-}
 
 void DapApplication::requestToService(const QVariant& sName, const QVariantList& sArgs)
 {
@@ -104,7 +97,7 @@ void DapApplication::setRPCAddress(const QString& address)
 {
     ConfigDataManger().getSettings()->setValue("rpc_address", address);
     DapNodeMode::setRPCAddress(address.toStdString());
-    setNodeParam();
+
     if(m_modulesController) m_modulesController->updateModulesData();
     if(m_serviceController) m_serviceController->updateModulesData();
 }
@@ -113,7 +106,7 @@ void DapApplication::resetRPCAddress()
 {
     ConfigDataManger().getSettings()->setValue("rpc_address", "rpc.cellframe.net");
     DapNodeMode::resetRPCAddress();
-    setNodeParam();
+
     if(m_modulesController) m_modulesController->updateModulesData();
     if(m_serviceController) m_serviceController->updateModulesData();
 }
@@ -122,7 +115,10 @@ void DapApplication::setNodeMode(const int &mode)
 {
     ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
-
+    if(m_serviceController)
+    {
+        m_serviceController->configureService();
+    }
     emit nodeModeChanged();
 }
 
@@ -147,7 +143,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 #endif
 
     m_serviceController = new DapServiceController();
-    setNodeParam();
+
     m_serviceController->run();
     initMigrateWallets();
     dateWorker = new DateWorker(this);
