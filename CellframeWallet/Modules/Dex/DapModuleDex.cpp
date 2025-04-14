@@ -1035,8 +1035,6 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
                             ,{Dap::KeysParam::TX_HASH, hash}
                             ,{Dap::KeysParam::WALLET_NAME, s_serviceCtrl->getDataManager()->getCurrentWallet().second}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
-                            ,{Dap::KeysParam::TOKEN_NAME, tokenName}
-                            ,{Dap::KeysParam::AMOUNT, amount}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
     DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderRemove", "DapTxDexOrderRemove", request);
