@@ -30,8 +30,9 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
                 updateWalletInfo();
             });
 
-    connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
+    connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
+        qDebug() << "[DapModuleWallet] initDone";
         QString currentNet = getSavedNetwork();
         QStringList netList = getNetworkList();
         if(currentNet.isEmpty() || (netList.count() && !netList.contains(currentNet)))
@@ -577,6 +578,7 @@ QString DapModuleWallet::getCurrentNetworkName() const
 
 void DapModuleWallet::setCurrentNetworkName(const QString &name)
 {
+    qDebug() << QString("[DapModuleWallet] set current network %1").arg(name);
     auto* walletsManager = getWalletManager();
     walletsManager->setCurrentNetwork(name);
     ConfigDataManger().getSettings()->setValue("networkName", name);

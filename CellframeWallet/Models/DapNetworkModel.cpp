@@ -196,13 +196,17 @@ void DapNetworkModel::updateModel(const NetworkInfo &a_item)
 
 void DapNetworkModel::updateListModel(const QStringList& netList)
 {
-    for(int i = 0; i < m_items->size(); i++)
-    {
-        if(!netList.contains((*m_items)[i].networkName))
+    auto iterator = m_items->begin();
+    while (iterator != m_items->end()) {
+        if (!netList.contains(iterator->networkName))
         {
             beginResetModel();
-            m_items->removeAt(i);
+            iterator = m_items->erase(iterator);
             endResetModel();
+        }
+        else
+        {
+            ++iterator;
         }
     }
     emit dataChanged(index(0, 0), index(m_items->size(), 0));

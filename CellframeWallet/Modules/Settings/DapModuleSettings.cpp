@@ -27,6 +27,7 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
 
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
     {
+        qDebug() << "[DapModuleSettings] initDone";
         initConnect();
         QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 

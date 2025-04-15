@@ -70,6 +70,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     }
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
         {
+            qDebug() << "[DapModuleMasterNode] initDone";
             updateStakeNode();
         });
 }

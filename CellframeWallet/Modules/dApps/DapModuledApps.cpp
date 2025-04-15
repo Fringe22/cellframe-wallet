@@ -461,6 +461,7 @@ DapModuledApps::DapModuledApps(DapModulesController *parent)
 
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
+        qDebug() << "[DapModuledApps] initDone";
         m_pDapNetworkManager->fetchPluginsList();
     });
 }

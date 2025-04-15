@@ -14,6 +14,7 @@ DapModuleOrders::DapModuleOrders(DapModulesController *parent)
 
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
     {
+        qDebug() << "[DapModuleOrders] initDone";
         initConnect();
     });
 }

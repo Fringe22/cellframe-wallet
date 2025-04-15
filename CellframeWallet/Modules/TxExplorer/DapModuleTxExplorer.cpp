@@ -23,6 +23,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
 
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
+        qDebug() << "[DapModuleTxExplorer] initDone";
         initConnect();
         updateHistory();
     });

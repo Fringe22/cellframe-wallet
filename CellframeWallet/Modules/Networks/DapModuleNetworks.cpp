@@ -22,13 +22,12 @@ DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
     {
         m_modulesCtrl->setIsNodeWorking(true);
     }
-
-    auto* networkManager = s_serviceCtrl->getDataManager()->getNetworkManager();
-    connect(networkManager, &DapNetworksManagerLocal::deleteNetworksSignal,    this, &DapModuleNetworks::deleteNetworksSlot);
-    connect(networkManager, &DapNetworksManagerBase::updateNetworkInfoSignal,  this, &DapModuleNetworks::updateModelInfo);
-    connect(networkManager, &DapNetworksManagerLocal::isConnectedChanged,      this, &DapModuleNetworks::slotNotifyIsConnected);
-    connect(networkManager, &DapNetworksManagerLocal::sigUpdateItemNetLoad,    this, &DapModuleNetworks::slotUpdateItemNetLoad);
-    connect(networkManager, &DapNetworksManagerLocal::networkListChanged,      this, &DapModuleNetworks::networkListChangedSlot);
+    auto* dataManager = s_serviceCtrl->getDataManager();
+    connect(dataManager, &DapDataManager::deleteNetworksSignal,    this, &DapModuleNetworks::deleteNetworksSlot);
+    connect(dataManager, &DapDataManager::updateNetworkInfoSignal,  this, &DapModuleNetworks::updateModelInfo);
+    connect(dataManager, &DapDataManager::isConnectedChanged,      this, &DapModuleNetworks::slotNotifyIsConnected);
+    connect(dataManager, &DapDataManager::sigUpdateItemNetLoad,    this, &DapModuleNetworks::slotUpdateItemNetLoad);
+    connect(dataManager, &DapDataManager::networkListChanged,      this, &DapModuleNetworks::networkListChangedSlot);
 }
 
 DapModuleNetworks::~DapModuleNetworks()
