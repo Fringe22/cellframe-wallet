@@ -91,7 +91,7 @@ public:
 
     Q_INVOKABLE bool isValidValue(const QString& value);
 
-    Q_PROPERTY(QString balance        READ getBalance   NOTIFY currantBalanceChanged)
+    Q_PROPERTY(QString balance        READ getBalance   NOTIFY currentBalanceChanged)
     Q_INVOKABLE QString getBalance(const QString& tokenName = "") const;
     Q_INVOKABLE void updateBalance();
     Q_INVOKABLE void setCurrentToken(const QString& token);
@@ -115,7 +115,7 @@ signals:
     void stepChartChanged(const int& index);
 
     void currentRateFirstTime();
-    void currantBalanceChanged();
+    void currentBalanceChanged();
 protected slots:
     void startInitData();
 

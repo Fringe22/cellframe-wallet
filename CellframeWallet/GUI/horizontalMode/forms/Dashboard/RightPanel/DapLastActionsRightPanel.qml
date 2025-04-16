@@ -53,15 +53,8 @@ DapLastActionsRightPanelForm
     Component.onCompleted:
     {
 //        console.log(walletModule.currentWalletName, txExplorerModule.walletName)
-
-        modelHistory.setLastActions(true)
         lastHistoryLength = 0
         // txExplorerModule.updateHistory(true)
-    }
-
-    Component.onDestruction:
-    {
-        modelHistory.setLastActions(false)
     }
 }
 

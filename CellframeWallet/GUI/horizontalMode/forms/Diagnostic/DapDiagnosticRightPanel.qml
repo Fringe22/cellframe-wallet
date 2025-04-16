@@ -1,6 +1,8 @@
 import QtQuick
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.12
+import QtQuick.Layouts
+import QtQuick.Controls
+
+import "../controls"
 import "qrc:/widgets"
 import "Parts"
 
@@ -10,6 +12,7 @@ ColumnLayout {
     DapRectangleLitAndShaded {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        visible: diagnosticsModule.dataIsLoad
 
         color: currTheme.secondaryBackground
         radius: 12
@@ -22,6 +25,7 @@ ColumnLayout {
     DapRectangleLitAndShaded {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        visible: diagnosticsModule.dataIsLoad
 
         color: currTheme.secondaryBackground
         radius: 12

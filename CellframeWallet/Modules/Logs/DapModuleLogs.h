@@ -4,8 +4,7 @@
 #include <QObject>
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
-#include "logreader.h"
-#include "logmodel.h"
+#include "../../Models/DapLogsModel.h"
 
 #include "DapLogsReader.h"
 
@@ -33,21 +32,13 @@ public:
 //    Q_INVOKABLE quint64 posList(){return currentPos;};
 //    Q_INVOKABLE quint64 setPosList(quint64 pos){currentPos = pos;};
 
-    Q_INVOKABLE void fullUpdate();
 
     Q_INVOKABLE void selectLog(const QString &name);
 
-    Q_INVOKABLE void setPosition(double pos);
 
-    Q_INVOKABLE void changePosition(double step);
-
-    Q_INVOKABLE double getPosition();
-
-    Q_INVOKABLE double getScrollSize();
 
     Q_INVOKABLE QString getLineText(qint64 index);
 
-    Q_INVOKABLE void updateLog();
 
     static QString getNodeLogPath();
 
@@ -63,6 +54,7 @@ signals:
 private slots:
     void checkLogFiles();
 private:
+    void setStatusProcessing(bool status) override;
     void updateModel();
     void readLog();
 
@@ -74,15 +66,9 @@ private:
 
     bool m_flagLogUpdate{true};
 
-    LogModel::Item parseLine(const QString &line);
+    DapLogsModel::Item parseLine(const QString &line);
 
-    LogModel model;
-
-//    LogReader nodeLog;
-//    LogReader guiLog;
-//    LogReader serviceLog;
-
-//    LogReader *currentLog;
+    DapLogsModel model;
 
     qint64 bufferSize {1000};
 

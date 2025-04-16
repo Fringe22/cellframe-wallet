@@ -80,7 +80,7 @@ Controls.DapTopPanel
 
             Component.onCompleted:
             {
-                console.log("DapDashboardTopPanel onCompleted",
+                console.log("DapDexTopPanel onCompleted",
                             "logicMainApp.currentWalletIndex", walletModule.currentWalletIndex)
                 setCurrentIndex(walletModule.currentWalletIndex)
             }

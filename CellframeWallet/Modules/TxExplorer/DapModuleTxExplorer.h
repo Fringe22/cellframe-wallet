@@ -27,12 +27,9 @@ public:
     explicit DapModuleTxExplorer(DapModulesController * modulesCtrl);
 
     Q_INVOKABLE void updateHistory();
-    Q_PROPERTY(bool    dataIsLoad           READ getDataIsLoad          NOTIFY dataIsLoadChanged)
-    const bool getDataIsLoad(){return m_dataIsLoad;}
 
 signals:
     void updateHistoryModel();
-    void dataIsLoadChanged();
 
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
@@ -51,7 +48,6 @@ private:
     void initConnect();
     DapWalletsManagerBase* getWalletManager() const;
     QString getNewLastNetwork();
-    bool m_dataIsLoad = false;
 protected:
     QTimer *m_timerHistoryUpdate = nullptr;
     QTimer *m_timerRequest = nullptr;

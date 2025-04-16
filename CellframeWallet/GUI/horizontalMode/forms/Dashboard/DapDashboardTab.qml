@@ -227,6 +227,7 @@ DapPage
 
         walletModule.statusProcessing = true
         txExplorerModule.statusProcessing = true
+        modelHistory.setLastActions(true)
 
 //        var dataTx = {
 //        "network"           : "Backbone",
@@ -244,5 +245,6 @@ DapPage
     {
         walletModule.statusProcessing = false
         txExplorerModule.statusProcessing = false
+        modelHistory.setLastActions(false)
     }
 }

@@ -215,6 +215,8 @@ void AbstractDiagnostic::update_full_data()
         send_http_request(GET_KEYS);
         send_http_request(GET_VIEW);
         s_wait_http_req = false;
+
+
     });
 }
 

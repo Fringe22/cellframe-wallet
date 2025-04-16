@@ -51,8 +51,6 @@ public:
     QJsonDocument s_all_nodes_list;
     QJsonDocument s_full_info;
 
-
-
 private slots:
     void rcv_diag_data(QJsonDocument diagData);
     void on_telemetry_data_rcv(QString method, QByteArray result);

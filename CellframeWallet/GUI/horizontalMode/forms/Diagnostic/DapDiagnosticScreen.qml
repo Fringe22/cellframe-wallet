@@ -27,11 +27,44 @@ Page
             anchors.fill: parent
             spacing: 0
 
+            ColumnLayout
+            {
+                Layout.alignment: Qt.AlignCenter
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 16 * guiApp.scaleFactor
+                visible: !diagnosticsModule.dataIsLoad
+                //visible: logicWallet.spiner === true
+
+                Item{Layout.fillHeight: true}
+
+                DapLoadIndicator {
+                    Layout.alignment: Qt.AlignHCenter
+
+                    indicatorSize: 64 * guiApp.scaleFactor
+                    countElements: 8
+                    elementSize: 10 * guiApp.scaleFactor
+
+                    running: !diagnosticsModule.dataIsLoad
+                }
+
+                Text
+                {
+                    Layout.alignment: Qt.AlignHCenter
+
+                    font: mainFont.dapFont.medium16
+                    color: currTheme.white
+                    text: qsTr("Diagnostic data is loading...")
+                }
+                Item{Layout.fillHeight: true}
+            }
+
             Item
             {
                 id: tokensShowHeader
                 Layout.fillWidth: true
                 height: 42 * guiApp.scaleFactor
+                visible: diagnosticsModule.dataIsLoad
                 Text
                 {
                     anchors.fill: parent
@@ -52,6 +85,8 @@ Page
                 clip: true
                 model: diagnosticNodeModel
                 cacheBuffer: 30000
+                visible: diagnosticsModule.dataIsLoad
+
 
                 ScrollBar.vertical: ScrollBar{}
 

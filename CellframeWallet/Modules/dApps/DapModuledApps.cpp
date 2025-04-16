@@ -447,27 +447,47 @@ DapModuledApps::DapModuledApps(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_modulesCtrl(parent)
 {
-    setStatusInit(true);
     initPlatformPaths();
-
-    m_pDapNetworkManager = QSharedPointer<DapDappsNetworkManager>::create(m_repoPlugins, m_dappsDownloadFolder);
-    m_pPluginManager = PluginManagerPtr::create(m_pDapNetworkManager);
-    m_pDownloadManager = DownloadManagerPtr::create(m_pDapNetworkManager);
-
-    connect(m_pPluginManager.data(), SIGNAL(isFetched()), this, SLOT(onPluginManagerInit()));
-    connect(m_pDownloadManager.data(), SIGNAL(downloadCompleted(QString)), this, SLOT(onDownloadCompleted(QString)));
-    connect(m_pDownloadManager.data(), SIGNAL(downloadProgress(bool, QString, QString, QString, QString, QString, QString, QString)), this, SLOT(onDownloadProgress(bool, QString, QString, QString, QString, QString, QString, QString)));
-    connect(m_pDownloadManager.data(), SIGNAL(isAborted()), this, SLOT(onAborted()));
 
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
-        m_pDapNetworkManager->fetchPluginsList();
+        setStatusInit(true);
     });
 }
 
 DapModuledApps::~DapModuledApps()
 {
 
+}
+
+void DapModuledApps::setStatusProcessing(bool status)
+{
+    if(status)
+    {
+        m_pDapNetworkManager = QSharedPointer<DapDappsNetworkManager>::create(m_repoPlugins, m_dappsDownloadFolder);
+        m_pPluginManager     = PluginManagerPtr::create(m_pDapNetworkManager);
+        m_pDownloadManager   = DownloadManagerPtr::create(m_pDapNetworkManager);
+
+        connect(m_pPluginManager.data(),   &PluginManager::isFetched, this, &DapModuledApps::onPluginManagerInit);
+        connect(m_pDownloadManager.data(), &DownloadManager::downloadCompleted, this, &DapModuledApps::onDownloadCompleted);
+        connect(m_pDownloadManager.data(), &DownloadManager::downloadProgress, this, &DapModuledApps::onDownloadProgress);
+        connect(m_pDownloadManager.data(), &DownloadManager::isAborted, this, &DapModuledApps::onAborted);
+
+        if(m_statusInit)
+            updateListdApps();
+    }
+    else
+    {
+        m_dataIsLoad = false;
+        emit dataIsLoadChanged();
+
+        if(m_pPluginManager)   disconnect(m_pPluginManager.data(), nullptr, this, nullptr);
+        if(m_pDownloadManager) disconnect(m_pDownloadManager.data(), nullptr, this, nullptr);
+
+        m_pPluginManager.reset();
+        m_pDownloadManager.reset();
+        m_pDapNetworkManager.reset();
+    }
 }
 
 void DapModuledApps::updateListdApps()
@@ -587,6 +607,12 @@ void DapModuledApps::initPlatformPaths()
 
 void DapModuledApps::onPluginManagerInit()
 {
+    if(!m_dataIsLoad)
+    {
+        m_dataIsLoad = true;
+        emit dataIsLoadChanged();
+    }
+
     emit pluginsUpdated(m_pPluginManager->getPluginsList());
 }
 
