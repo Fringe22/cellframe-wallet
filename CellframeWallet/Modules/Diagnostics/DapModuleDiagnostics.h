@@ -64,10 +64,10 @@ private slots:
     void slot_connect_status_changed(bool status);
 
 private:
-    AbstractDiagnostic* m_diagnostic;
+    AbstractDiagnostic* m_diagnostic = nullptr;
     QJsonDocument s_node_list, s_node_list_selected, s_data_selected_nodes;
-    QTimer  *s_node_list_timer;
-    QThread *s_thread;
+    QTimer  *s_node_list_timer = nullptr;
+    QThread *s_thread = nullptr;
 
     QString m_node_version{""};
 
