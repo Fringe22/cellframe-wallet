@@ -14,23 +14,18 @@
 #include "registry.h"
 #endif
 
-static LogModel *s_logModel = LogModel::global();
+static DapLogsModel *s_logModel = DapLogsModel::global();
 
 DapModuleLog::DapModuleLog(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_logReader(new DapLogsReader(this))
     , m_timerCheckLogFile(new QTimer())
-//    , nodeLog(getNodeLogPath(), "cellframe-node", false)
-//    , guiLog(getBrandLogPath(), "Cellframe-DashboardGUI", true)
-//    , serviceLog(getBrandLogPath(), "Cellframe-DashboardService", true)
-//    , currentLog(&nodeLog)
 {
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("logModel", s_logModel);
 
     connect(m_logReader, &DapLogsReader::sigLogUpdated, [this] {
         updateModel();
     });
-
 
     connect(s_serviceCtrl, &DapServiceController::exportLogs, [this] (const QVariant& rcvData)
     {
@@ -39,23 +34,31 @@ DapModuleLog::DapModuleLog(DapModulesController *parent)
 
     connect(m_timerCheckLogFile, &QTimer::timeout, this, &DapModuleLog::checkLogFiles);
 
-    selectLog("GUI");
-    setStatusInit(true);
-    m_timerCheckLogFile->start(TIMEOUT_CHECK_FILE);
-
-//    parseLine("[04/19/23-11:07:42] [DAP] [main] *** CellFrame Node version: 5-1.381 ***");
-//    parseLine("[04/24/23-13:48:22] [ERR] [dap_client_pvt] [cl:00000000329070f0] ENC: Can't init ecnryption session, err code 138\n");
-
-//    qDebug() << "DapModuleLog::DapModuleLog"
-//             << DAP_BRAND
-//             << DAP_BRAND_BASE_LO
-    //             << DAP_BRAND_LO;
+    m_configLog.first = LogType::GuiLog;
+    m_configLog.second = getLogPath(m_configLog.first);
 }
 
 DapModuleLog::~DapModuleLog()
 {
     delete m_logReader;
     delete m_timerCheckLogFile;
+}
+
+void DapModuleLog::setStatusProcessing(bool status)
+{
+    if(status)
+    {
+        m_logReader->setLogType(m_configLog.second);
+        m_timerCheckLogFile->start(TIMEOUT_CHECK_FILE);
+        m_logReader->setStatusUpdate(true);
+    }
+    else
+    {
+        m_timerCheckLogFile->stop();
+        m_logReader->setStatusUpdate(false);
+        m_dataIsLoad = false;
+        emit dataIsLoadChanged();
+    }
 }
 
 bool DapModuleLog::flagLogUpdate()
@@ -87,15 +90,11 @@ void DapModuleLog::exportLog(QString newPath, int type, QString period)
                                     <<QString(period));
 }
 
-void DapModuleLog::fullUpdate()
-{
-//    nodeLog.updateAll();
-//    guiLog.updateAll();
-//    serviceLog.updateAll();
-}
-
 void DapModuleLog::selectLog(const QString &name)
 {
+    m_dataIsLoad = false;
+    emit dataIsLoadChanged();
+
     s_logModel->clear();
 
     if (name == "Node")
@@ -104,18 +103,10 @@ void DapModuleLog::selectLog(const QString &name)
         m_configLog.first = LogType::GuiLog;
 
     m_configLog.second = getLogPath(m_configLog.first);
-
+    m_lastPath = m_configLog.second;
     m_logReader->setLogType(m_configLog.second);
 
-    m_lastPath = m_configLog.second;
-
     emit currentTypeChanged();
-
-//    currentIndex = 0;
-
-//    currentLog->updateLines(currentIndex, bufferSize);
-
-//    updateModel();
 }
 
 QString DapModuleLog::getLogPath(LogType type)
@@ -150,7 +141,7 @@ QString DapModuleLog::getLogFileName(QString folder, LogType type)
     QDateTime maxData;
     QString resuiltFileName = "";
 
-    for(QFileInfo file: folderitems)
+    for(QFileInfo file: std::as_const(folderitems))
     {
         if(file.fileName().contains(prefixFileName))
         {
@@ -165,56 +156,6 @@ QString DapModuleLog::getLogFileName(QString folder, LogType type)
     return resuiltFileName;
 }
 
-void DapModuleLog::setPosition(double pos)
-{
-//    currentIndex = currentLog->getLength() * pos;
-
-//    if (currentIndex < 0)
-//        currentIndex = 0;
-//    if (currentIndex >= currentLog->getLength())
-//        currentIndex = currentLog->getLength()-1;
-
-////    qDebug() << "DapModuleLog::setPosition" << pos
-////             << "currentIndex" << currentIndex
-////             << "currentLog->getLength()" << currentLog->getLength();
-
-//    currentLog->updateLines(currentIndex, bufferSize);
-
-//    updateModel();
-}
-
-void DapModuleLog::changePosition(double step)
-{
-//    currentIndex += step * bufferSize;
-
-//    if (currentIndex < 0)
-//        currentIndex = 0;
-//    if (currentIndex >= currentLog->getLength())
-//        currentIndex = currentLog->getLength()-1;
-
-////    qDebug() << "DapModuleLog::changePosition" << step
-////             << "currentIndex" << currentIndex
-////             << "currentLog->getLength()" << currentLog->getLength();
-
-//    currentLog->updateLines(currentIndex, bufferSize);
-
-//    updateModel();
-}
-
-double DapModuleLog::getPosition()
-{
-//    double pos = static_cast<double>(currentIndex)/currentLog->getLength();
-//    return pos;
-    return 0.0f;
-}
-
-double DapModuleLog::getScrollSize()
-{
-//    double pos = static_cast<double>(bufferSize)/currentLog->getLength();
-//    return pos;
-    return 0.0f;
-}
-
 QString DapModuleLog::getLineText(qint64 index)
 {
 
@@ -224,17 +165,12 @@ QString DapModuleLog::getLineText(qint64 index)
         return QString();
     else
     {
-        LogModel::Item itm = s_logModel->at(index);
+        DapLogsModel::Item itm = s_logModel->at(index);
         QString res = QString(itm.date + " " + itm.time + " " +
                               itm.type + " " + itm.file + " " + itm.info);
         return res;
     }
     return QString();
-}
-
-void DapModuleLog::updateLog()
-{
-//    currentLog->updateLog();
 }
 
 QString DapModuleLog::getNodeLogPath()
@@ -247,47 +183,54 @@ QString DapModuleLog::getBrandLogPath()
     return Dap::WalletDefines::WalletStorage::LOG_PATH;
 }
 
-LogModel::Item DapModuleLog::parseLine(const QString &line)
+DapLogsModel::Item DapModuleLog::parseLine(const QString &line)
 {
-    bool apTimeFormat = false;
     QRegularExpression regex(
-        R"(\[(\S+)-(\S+)\] \[\s*(\S+)\s*\] \[(\S*)\] (.*)\n?)");
+        R"(^\[(\d{2}[\/\.]\d{2}[\/\.](?:\d{2}|\d{4}))-(\d{2}:\d{2}:\d{2})\]\s+\[\s*(\*|[A-Z]{3})\s*\]\s+\[([^\]]*)\](.*))");
     QRegularExpressionMatch match = regex.match(line);
 
     if(!match.hasMatch())
     {
-        QRegularExpression regex2(
-            R"(\[(\S+)-(\S+)\ (.+)] \[\s*(\S+)\s*\] \[(\S*)\] (.*)\n?)");
-        match = regex2.match(line);
-
-        apTimeFormat = match.hasMatch();
+        return DapLogsModel::Item();
     }
 
-    int idx = apTimeFormat ? 1 : 0;
-
-    LogModel::Item item;
-    item.type = match.captured(idx+3);
-    item.info = match.captured(idx+5);
-    item.file = match.captured(idx+4);
+    DapLogsModel::Item item;
+    item.type = match.captured(3);
+    item.info = match.captured(5);
+    item.file = match.captured(4);
     item.time = match.captured(2);
-//    item.date = match.captured(1);
-
-//    qDebug() << "DapModuleLog::parseLine"
-//             << line
-//             << "\nOUT"
-//             << match.captured(1)
-//             << match.captured(2)
-//             << match.captured(3)
-//             << match.captured(4)
-//             << match.captured(5);
-
+    item.isFilled = true;
     QString date = match.captured(1);
 
-    QRegularExpression regexDate(R"((\S+)/(\S+)/(\S+))");
+    QRegularExpression regexDate(R"(^(\d{2})[\/\.](\d{2})[\/\.](\d{2}|\d{4})$)");
     match = regexDate.match(date);
-    item.date = "20"+match.captured(3)+
-            "-"+match.captured(1)+
-            "-"+match.captured(2);
+
+    if (match.hasMatch()) {
+        QString sep = date.contains('/') ? "/" : ".";
+        QString part1 = match.captured(1);
+        QString part2 = match.captured(2);
+        QString part3 = match.captured(3);
+
+        QString year = part3.length() == 2 ? "20" + part3 : part3;
+        QString month;
+        QString day;
+
+        if (sep == "/") {
+            // MM/DD/YY
+            month = part1;
+            day = part2;
+        } else {
+            // DD.MM.YYYY
+            day = part1;
+            month = part2;
+        }
+
+        item.date = year + "-" + month + "-" + day;
+    }
+    else
+    {
+        item.date = date;
+    }
 
     return item;
 }
@@ -300,27 +243,32 @@ void DapModuleLog::updateModel()
     if(s_logModel->size() > lines.count())
         s_logModel->clear();
 
-    if(s_logModel->isEmpty())
+
+    for (int i = 0; i < lines.count(); i++)
     {
-        for (int i = 0; i < lines.count(); i++)
-            s_logModel->add(parseLine(lines[i]));
+        DapLogsModel::Item itm = parseLine(lines[i]);
+
+        if(!itm.isFilled)
+            continue;
+
+        if(s_logModel->isEmpty() || (lines.count() > s_logModel->size() && i >= s_logModel->size()))
+            s_logModel->add(itm);
+        else
+            s_logModel->set(i,itm);
     }
-    else
-    {
-        for (int i = 0; i < lines.count(); i++)
-        {
-            if(lines.count() > s_logModel->size() && i >= s_logModel->size())
-                s_logModel->add(parseLine(lines[i]));
-            else
-                s_logModel->set(i,parseLine(lines[i]));
-        }
-    }
+
 
     if(m_logReader->getPath().isEmpty())
     {
         QString path = getLogPath(m_configLog.first);
         m_lastPath = path;
         m_logReader->setPath(std::move(path));
+    }
+
+    if(!m_dataIsLoad)
+    {
+        m_dataIsLoad = true;
+        emit dataIsLoadChanged();
     }
 }
 

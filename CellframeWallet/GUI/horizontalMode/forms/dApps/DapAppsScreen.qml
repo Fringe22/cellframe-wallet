@@ -4,6 +4,7 @@ import Qt5Compat.GraphicalEffects
 import Qt.labs.platform 1.0
 import QtQuick.Controls 2.2
 import "qrc:/widgets"
+import "../controls"
 import "../../"
 import "RightPanel"
 
@@ -49,11 +50,44 @@ Page
                     anchors.fill: parent
                     spacing: 0
 
+                    ColumnLayout
+                    {
+                        Layout.alignment: Qt.AlignCenter
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 16 * guiApp.scaleFactor
+                        visible: !dAppsModule.dataIsLoad
+                        //visible: logicWallet.spiner === true
+
+                        Item{Layout.fillHeight: true}
+
+                        DapLoadIndicator {
+                            Layout.alignment: Qt.AlignHCenter
+
+                            indicatorSize: 64 * guiApp.scaleFactor
+                            countElements: 8
+                            elementSize: 10 * guiApp.scaleFactor
+
+                            running: !dAppsModule.dataIsLoad
+                        }
+
+                        Text
+                        {
+                            Layout.alignment: Qt.AlignHCenter
+
+                            font: mainFont.dapFont.medium16
+                            color: currTheme.white
+                            text: qsTr("dApps data is loading...")
+                        }
+                        Item{Layout.fillHeight: true}
+                    }
+
                     Item
                     {
                         id: tokensShowHeader
                         Layout.fillWidth: true
                         height: 42 * guiApp.scaleFactor
+                        visible: dAppsModule.dataIsLoad
                         Text
                         {
                             anchors.fill: parent
@@ -83,6 +117,7 @@ Page
                         id: listViewApps
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        visible: dAppsModule.dataIsLoad
                         clip: true
                         model: dapAppsModel
 
@@ -353,7 +388,7 @@ Page
                     defaultRightPanel.setEnableButtons()
                 }
             }
-            onCurrentStatusSelected:
+            onCurrentStatusSelected: function(status)
             {
                 currentFiltr = status
                 updateFiltr(status)

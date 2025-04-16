@@ -111,46 +111,31 @@ void DapModuleOrders::initConnect()
     connect(m_timerUpdateOrders, &QTimer::timeout,
             this, &DapModuleOrders::slotUpdateOrders,
             Qt::QueuedConnection);
-
-    // connect(this, &DapAbstractModule::statusProcessingChanged, [this]
-    // {
-    //     qDebug()<<"m_statusProcessing" << m_statusProcessing;
-    //     if(m_statusProcessing)
-    //     {
-    //         if(s_statusModel.first && s_statusModel.second && s_ordersModel->size())
-    //         {
-    //             setStatusInit(true);
-    //             slotUpdateOrders();
-    //         }
-    //         else
-    //             slotUpdateOrders();
-    //     }
-    //     else
-    //     {
-    //         m_timerUpdateOrders->stop();
-    //         setStatusInit(false);
-    //     }
-    // });
 }
 
 void DapModuleOrders::setStatusProcessing(bool status)
 {
     DapAbstractModule::setStatusProcessing(status);
     qDebug()<<"m_statusProcessing" << m_statusProcessing;
-    if(m_statusProcessing)
+    if(status)
     {
         if(s_statusModel.first && s_statusModel.second && s_ordersModel->size())
         {
-            setStatusInit(true);
+            m_dataIsLoad = true;
+            emit dataIsLoadChanged();
+
             slotUpdateOrders();
         }
         else
             slotUpdateOrders();
+
     }
     else
     {
+        m_dataIsLoad = false;
+        emit dataIsLoadChanged();
+
         m_timerUpdateOrders->stop();
-        setStatusInit(false);
     }
 }
 
@@ -278,8 +263,12 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
 
     if(s_statusModel.first && s_statusModel.second)
     {
+        if(!m_dataIsLoad)
+        {
+            m_dataIsLoad = true;
+            emit dataIsLoadChanged();
+        }
         updateOrdersModel();
-        setStatusInit(true);
     }
 }
 

@@ -118,6 +118,12 @@ void DapApplication::setNodeMode(const int &mode)
     if(m_serviceController)
     {
         m_serviceController->configureService();
+
+        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+        {
+            m_commandHelper = new CommandHelperController(m_serviceController);
+            m_modulesController->setNotifyCtrl(m_serviceController->getNotifyController());
+        }
     }
     emit nodeModeChanged();
 }
@@ -150,13 +156,6 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
-
-    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    {
-        m_commandHelper = new CommandHelperController(m_serviceController);
-
-        m_modulesController->setNotifyCtrl(m_serviceController->getNotifyController());
-    }
 
     this->registerQmlTypes();
     this->setContextProperties();

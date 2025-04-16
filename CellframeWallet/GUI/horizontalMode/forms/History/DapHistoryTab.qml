@@ -66,13 +66,15 @@ DapPage
     dapScreen.initialItem: DapHistoryScreen
     {
         id:historyScreen
-        dapHistoryRightPanel.onCurrentStatusSelected: {
+        dapHistoryRightPanel.onCurrentStatusSelected: function(status)
+        {
 
                 currentStatus = status
                 modelHistory.setCurrentStatus(status)
         }
 
-        dapHistoryRightPanel.onCurrentPeriodSelected: {
+        dapHistoryRightPanel.onCurrentPeriodSelected: function(period, isRange)
+        {
 
                 currentPeriod = period
                 isCurrentRange = isRange
@@ -80,7 +82,7 @@ DapPage
                 var data = [period, isRange]
 
                 modelHistory.setCurrentPeriod(data)
-            }
+        }
     }
 
     dapRightPanelFrame.visible: false

@@ -16,6 +16,7 @@ Controls.DapTopPanel {
         anchors.right: rightPlace.left
         anchors.leftMargin: 40 * guiApp.scaleFactor
         anchors.rightMargin: 24 * guiApp.scaleFactor
+        visible: diagnosticsModule.dataIsLoad
 
 
         Text{
@@ -152,6 +153,7 @@ Controls.DapTopPanel {
 //        anchors.rightMargin: 24
         width: 274 * guiApp.scaleFactor
         spacing: 24 * guiApp.scaleFactor
+        visible: diagnosticsModule.dataIsLoad
 
         Rectangle{
             width: 1 * guiApp.scaleFactor

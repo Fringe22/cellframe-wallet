@@ -128,6 +128,7 @@ signals:
     void rcvAbort();
 
 private:
+    void setStatusProcessing(bool status) override;
     void initPlatformPaths();
 
     QString m_dappsFolder;

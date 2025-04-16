@@ -238,9 +238,9 @@ Controls.DapTopPanel
                     id: vesionNode
                     text: settingsModule.nodeVersion
                     font: mainFont.dapFont.regular13
-                    color: app.nodeMode === 1 ? currTheme.gray
-                                                   : vesionNodeArea.containsMouse ? currTheme.orange
-                                                                                  : currTheme.lime
+                    color: app.nodeMode ? currTheme.gray
+                                        : vesionNodeArea.containsMouse ? currTheme.orange
+                                                                       : currTheme.lime
 
                     MouseArea{
                         id: vesionNodeArea

@@ -25,9 +25,9 @@ public:
     int Mode();
     void setMode(int mode);
 
-    Q_PROPERTY(QString currentInputCommand      READ getCurrentInputCommand     WRITE setCurrentInputCommand);
-    QString getCurrentInputCommand() { return m_currentInputCommand; };
-    void setCurrentInputCommand(QString& command) { m_currentInputCommand = command; };
+    Q_PROPERTY(QString currentInputCommand      READ getCurrentInputCommand     WRITE setCurrentInputCommand)
+    QString getCurrentInputCommand() { return m_currentInputCommand; }
+    void setCurrentInputCommand(QString& command) { m_currentInputCommand = command; }
 
 private slots:
     void getAnswer(const QVariant &answer);

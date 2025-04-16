@@ -31,7 +31,7 @@ DapRectangleLitAndShaded
         {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
-            visible: txExplorerModule.statusInit
+            visible: txExplorerModule.dataIsLoad
 
             Text
             {
@@ -62,7 +62,7 @@ DapRectangleLitAndShaded
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignHCenter
             spacing: 16 * guiApp.scaleFactor
-            visible: walletModelList.count > 0  && networkModel.count ? !txExplorerModule.statusInit : false
+            visible: !txExplorerModule.dataIsLoad
 
             Item{Layout.fillHeight: true}
 
@@ -73,7 +73,7 @@ DapRectangleLitAndShaded
                 countElements: 8
                 elementSize: 10 * guiApp.scaleFactor
 
-                running: !txExplorerModule.statusInit
+                running: !txExplorerModule.dataIsLoad
             }
 
 
@@ -98,7 +98,7 @@ DapRectangleLitAndShaded
             ScrollBar.vertical: ScrollBar {
                 active: true
             }
-            visible: txExplorerModule.statusInit
+            visible: txExplorerModule.dataIsLoad
 
             section.property: "date"
             section.criteria: ViewSection.FullString

@@ -10,35 +10,71 @@ DapModuleDiagnostics::DapModuleDiagnostics(DapModulesController *parent)
     connect(s_node_list_timer, &QTimer::timeout,
             this, &DapModuleDiagnostics::slot_update_node_list,
             Qt::QueuedConnection);
-    s_node_list_timer->start(10000);
+}
 
-    s_thread = new QThread(this);
-    m_diagnostic = new AbstractDiagnostic();
-    m_diagnostic->moveToThread(s_thread);
-    s_thread->start();
+void DapModuleDiagnostics::setStatusProcessing(bool status)
+{
+    if(status)
+    {
+        s_node_list_timer->start(10000);
 
-    connect(m_diagnostic, &AbstractDiagnostic::diagtool_socket_change_status,
-            this, &DapModuleDiagnostics::slot_connect_status_changed,
-            Qt::QueuedConnection);
+        s_thread = new QThread();
+        m_diagnostic = new AbstractDiagnostic();
+        m_diagnostic->moveToThread(s_thread);
+        s_thread->start();
 
-    connect(m_diagnostic, &AbstractDiagnostic::data_updated,
-            this, &DapModuleDiagnostics::slot_diagnostic_data,
-            Qt::QueuedConnection);
+        connect(m_diagnostic, &AbstractDiagnostic::diagtool_socket_change_status,
+                this, &DapModuleDiagnostics::slot_connect_status_changed,
+                Qt::QueuedConnection);
 
-    m_diagnostic->set_node_list(s_node_list_selected);
-    slot_update_node_list();
+        connect(m_diagnostic, &AbstractDiagnostic::data_updated,
+                this, &DapModuleDiagnostics::slot_diagnostic_data,
+                Qt::QueuedConnection);
 
-    m_diagnostic->changeDataSending(s_flagSendData);
-    s_socketConnectStatus = m_diagnostic->getConnectDiagStatus();
-    emit socketConnectStatusChanged();
+        m_diagnostic->set_node_list(s_node_list_selected);
+        slot_update_node_list();
+
+        m_diagnostic->changeDataSending(s_flagSendData);
+        s_socketConnectStatus = m_diagnostic->getConnectDiagStatus();
+        emit socketConnectStatusChanged();
+    }
+    else
+    {
+        s_node_list_timer->stop();
+
+        if (s_thread) {
+            s_thread->quit();
+            s_thread->wait();
+            s_thread->deleteLater();
+            s_thread = nullptr;
+        }
+        if (m_diagnostic) {
+            disconnect(m_diagnostic, nullptr, this, nullptr);
+            m_diagnostic->deleteLater();
+            m_diagnostic = nullptr;
+        }
+
+        s_socketConnectStatus = false;
+        emit socketConnectStatusChanged();
+
+        m_dataIsLoad = false;
+        emit dataIsLoadChanged();
+    }
 }
 
 DapModuleDiagnostics::~DapModuleDiagnostics()
 {
-    s_thread->quit();
-    s_thread->wait();
-    delete m_diagnostic;
-    delete s_thread;
+    if (s_thread) {
+        s_thread->quit();
+        s_thread->wait();
+        s_thread->deleteLater();
+        s_thread = nullptr;
+    }
+    if (m_diagnostic) {
+        disconnect(m_diagnostic, nullptr, this, nullptr);
+        m_diagnostic->deleteLater();
+        m_diagnostic = nullptr;
+    }
 }
 
 void DapModuleDiagnostics::slot_connect_status_changed(bool status)
@@ -52,6 +88,11 @@ void DapModuleDiagnostics::slot_connect_status_changed(bool status)
 
 void DapModuleDiagnostics::slot_diagnostic_data(QJsonDocument data)
 {
+    if(!m_dataIsLoad)
+    {
+        m_dataIsLoad = true;
+        emit dataIsLoadChanged();
+    }
     emit signalDiagnosticData(data.toJson()); // sig update gui local data
 }
 

@@ -1,4 +1,4 @@
-import QtQuick 2.4
+import QtQuick
 import QtQuick.Controls 2.0
 import Qt5Compat.GraphicalEffects
 
@@ -22,15 +22,6 @@ Rectangle
     color: mainColor
     visible: !isNodeWorking
     z: parent.z + 10
-
-    Rectangle
-    {
-        id: secondRect
-        anchors.fill: parent
-        radius: radiusPower
-        color: secondColor
-        visible: radiusEnabled
-    }
 
     Image
     {
@@ -58,34 +49,72 @@ Rectangle
 
     ListView
     {
+        id: view
         anchors.fill: parent
-        spacing: 0
         clip: true
-        model: parent.height / emptyItemHeight - 1
-        visible: fillEmptyItems
+        model: fillEmptyItems ? (parent.height / emptyItemHeight - 1) : 1
+        spacing: 6
+        visible: fillEmptyItems || radiusEnabled
 
-        delegate:
-            Item
+        delegate:Item
         {
-            width: mainRect.width
-            height: emptyItemHeight
+            width: view.width
+            height: fillEmptyItems ? emptyItemHeight : mainRect.height
 
             Rectangle
             {
+                id: secondRect
                 anchors.fill: parent
-                anchors.leftMargin: 16 * guiApp.scaleFactor
-                anchors.rightMargin: 16 * guiApp.scaleFactor
-                anchors.topMargin: 6 * guiApp.scaleFactor
-                anchors.bottomMargin: 6 * guiApp.scaleFactor
-                color: secondColor
+                anchors.leftMargin: radiusEnabled ? 0 : 16
+                anchors.rightMargin: radiusEnabled ? 0 : 16
+                anchors.topMargin: radiusEnabled ? 0 : 6
+                anchors.bottomMargin: radiusEnabled ? 0 : 6
                 radius: radiusPower
+                color: secondColor
+
+                layer.enabled: true
+                layer.effect: OpacityMask
+                {
+                    maskSource: Rectangle
+                    {
+                        width: secondRect.width
+                        height: secondRect.height
+                        radius: secondRect.radius
+                    }
+                }
+
+                data: Rectangle
+                {
+                    id: shimmer
+                    width: parent.width / 4
+                    height: parent.height
+                    y: 0
+                    x: -width
+                    opacity: 0.4
+
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: secondColor }
+                        GradientStop { position: 0.3; color: "#454A54" }
+                        GradientStop { position: 0.6; color: "#4F5561" }
+                        GradientStop { position: 1.0; color: secondColor }
+                    }
+
+                    NumberAnimation on x {
+                        from: -shimmer.width
+                        to: secondRect.width
+                        duration: 1300
+                        loops: Animation.Infinite
+                        running: secondRect.visible
+                    }
+                }
             }
         }
     }
 
     MouseArea
     {
-        enabled: !isNodeWorking
+        enabled: parent.visible
         anchors.fill: parent
         hoverEnabled: true
         onClicked:

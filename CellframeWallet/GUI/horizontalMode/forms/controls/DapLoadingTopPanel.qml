@@ -10,7 +10,7 @@ DapTopPanel
 
     id: control
     height: 60 * guiApp.scaleFactor
-    visible: !isNodeWorking || doneDelay
+    visible: (!isNodeWorking || doneDelay) && !app.nodeMode
     anchors.fill: parent
     z: parent.z + 10
 

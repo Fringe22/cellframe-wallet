@@ -52,7 +52,7 @@ Page
             {
                 anchors.fill: parent
                 spacing: 0
-                visible: logsModule.statusInit
+                visible: logsModule.dataIsLoad
 
                 RowLayout
                 {
@@ -210,7 +210,7 @@ Page
         ColumnLayout{
             anchors.fill: parent
             spacing: 16 * guiApp.scaleFactor
-            visible: !logsModule.statusInit
+            visible: !logsModule.dataIsLoad
 
             Item{Layout.fillHeight: true}
 
@@ -221,7 +221,7 @@ Page
                 countElements: 8
                 elementSize: 10 * guiApp.scaleFactor
 
-                running: !logsModule.statusInit
+                running: !logsModule.dataIsLoad
             }
 
 

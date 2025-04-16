@@ -1,7 +1,8 @@
-import QtQuick 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
-import qmlclipboard 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import qmlclipboard
+
 import "Parts"
 import "../controls"
 import "qrc:/widgets"
@@ -151,12 +152,38 @@ Page {
             }
         }
 
+
+
         Flickable {
             id: flickableContainer
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentHeight: mainLayout.height + 84 * guiApp.scaleFactor //84 - height menu navigation
             clip: true
+
+            property bool refresh: false
+            property int coordRefresh: -60
+
+
+            // //for test pull to refresh
+            // Rectangle{
+            //     width: 40
+            //     height: 40
+
+            //     y: -50
+
+            // }
+
+            // onContentYChanged:
+            // {
+            //     if(contentY <= -100)
+            //     {
+            //         refresh = true
+            //     }
+
+            //     if(refresh)
+            //         contentY = coordRefresh
+            // }
 
             ColumnLayout {
                 id: mainLayout

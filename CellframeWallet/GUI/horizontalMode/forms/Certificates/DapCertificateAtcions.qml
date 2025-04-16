@@ -15,7 +15,7 @@ CertificatesActionsButtonList
     bothAccessTypeCertificateSelected: models.accessKeyType.bothTypeCertificateSelected
     certificateAccessTypeRepeater.model: models.accessKeyType
 
-    onSelectedAccessKeyType:
+    onSelectedAccessKeyType: function(index)
     {
         //index
         models.accessKeyType.setSelectedIndex(index)

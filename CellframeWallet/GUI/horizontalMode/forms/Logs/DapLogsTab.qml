@@ -29,13 +29,13 @@ DapPage
     Component.onCompleted:
     {
         console.log("Log tab open")
-//        logicMainApp.requestToService("DapUpdateLogsCommand", "100");
-//        updLogTimer.start()
+        logsModule.statusProcessing = true
+
     }
 
-//    Component.onDestruction:
-//    {
-////        console.log("Log tab close")
-////        updLogTimer.stop()
-//    }
+   Component.onDestruction:
+   {
+       console.log("Log tab closed")
+        logsModule.statusProcessing = false
+   }
 }

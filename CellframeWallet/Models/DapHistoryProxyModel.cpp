@@ -79,7 +79,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
         }
     }
 
-    if(m_isLastActions && m_count < MAX_TRANSACTIONS_LAST_ACTIONS && isNetwork)
+    if((m_isLastActions && m_count < MAX_TRANSACTIONS_LAST_ACTIONS) && isNetwork)
     {
         if(m_tmpDataLastActions != item.date)
         {

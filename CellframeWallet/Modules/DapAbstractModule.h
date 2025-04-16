@@ -20,8 +20,11 @@ public:
     void setStatusInit(bool status);
 
     Q_PROPERTY (bool statusProcessing READ statusProcessing WRITE setStatusProcessing NOTIFY statusProcessingChanged)
+    Q_PROPERTY (bool dataIsLoad       READ getDataIsLoad    NOTIFY dataIsLoadChanged)
+
     bool statusProcessing();
     virtual void setStatusProcessing(bool status);
+    const bool getDataIsLoad(){return m_dataIsLoad;}
 
     //QML
     void setName(QString name);
@@ -36,6 +39,7 @@ signals:
     void initDone(const QString &name, bool status);
     void statusInitChanged();
     void statusProcessingChanged();
+    void dataIsLoadChanged();
 
 private slots:
     virtual void slotUpdateData(){}
@@ -43,6 +47,7 @@ private slots:
 public:
     bool m_statusProcessing{false};
     bool m_statusInit{false};
+    bool m_dataIsLoad{false};
     QString m_name;
 };
 
