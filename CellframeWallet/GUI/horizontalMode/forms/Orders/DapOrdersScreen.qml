@@ -43,7 +43,7 @@ Page {
     {
         anchors.fill: parent
         spacing: 16 * guiApp.scaleFactor
-        visible: !ordersModule.statusInit
+        visible: !ordersModule.dataIsLoad
         //visible: logicWallet.spiner === true
 
         Item{Layout.fillHeight: true}
@@ -55,7 +55,7 @@ Page {
             countElements: 8
             elementSize: 10 * guiApp.scaleFactor
 
-            running: !ordersModule.statusInit
+            running: !ordersModule.dataIsLoad
         }
 
         Text
@@ -75,7 +75,7 @@ Page {
         id: layout
         anchors.fill: parent
         spacing: 24 * guiApp.scaleFactor
-        visible: ordersModule.statusInit
+        visible: ordersModule.dataIsLoad
 
         DapRectangleLitAndShaded
         {
@@ -159,15 +159,5 @@ Page {
 
             model: modelOrders
         }
-    }
-
-    Component.onCompleted:
-    {
-        ordersModule.statusProcessing = true
-    }
-
-    Component.onDestruction:
-    {
-        ordersModule.statusProcessing = false
     }
 }

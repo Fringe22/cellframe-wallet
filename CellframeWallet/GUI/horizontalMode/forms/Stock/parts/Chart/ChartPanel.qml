@@ -16,10 +16,6 @@ Item
 
     property real volume24h: 0.0
 
-    Component.onCompleted:
-    {
-    }
-
     ListModel {
         id: selectorModel
         ListElement {
@@ -194,6 +190,7 @@ Item
 
                 DapLoadingPanel
                 {
+                    visible: !dexModule.dataIsLoad
                     radiusEnabled: true
                 }
             }
@@ -228,6 +225,14 @@ Item
                     }
                     else
                     {
+                        if((token1  === dexModule.token1 || token1 === dexModule.token2) &&
+                           (token2  === dexModule.token1 || token2 === dexModule.token2) &&
+                            network === dexModule.networkPair)
+                        {
+                            pairBox.popup.close()
+                            return
+                        }
+
                         dexModule.setCurrentTokenPair(displayText, network)
                         dexTokenModel.setNewPairFilter(token1, token2, network)
                         dexModule.updateBalance()
@@ -238,6 +243,7 @@ Item
 
                 DapLoadingPanel
                 {
+                    visible: !dexModule.dataIsLoad
                     radiusEnabled: true
                 }
             }
@@ -434,6 +440,7 @@ Item
 
             DapLoadingPanel
             {
+                visible: !dexModule.dataIsLoad
                 radiusEnabled: true
             }
         }
@@ -516,8 +523,8 @@ Item
 
             DapLoadingPanel
             {
-                visible: !dexModule.isReadyDataPair
-                spinerEnabled:  app.nodeMode === 0 ? cellframeNodeWrapper.nodeRunning : false
+                visible: !dexModule.dataIsLoad
+                spinerEnabled:  !dexModule.dataIsLoad
             }
         }
     }

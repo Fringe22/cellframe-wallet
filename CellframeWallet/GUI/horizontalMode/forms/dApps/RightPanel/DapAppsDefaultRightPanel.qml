@@ -45,6 +45,7 @@ Item
             Layout.leftMargin: 2 * guiApp.scaleFactor
             Layout.topMargin: 3 * guiApp.scaleFactor
             spacing: 0
+            enabled: dAppsModule.dataIsLoad
 
             DapRadioButton
             {
@@ -123,6 +124,7 @@ Item
 
                 fontButton: mainFont.dapFont.regular16
                 horizontalAligmentText: Text.AlignHCenter
+                enabled: dAppsModule.dataIsLoad
 
 
                 FileDialog {
@@ -163,6 +165,7 @@ Item
 
                 fontButton: mainFont.dapFont.regular16
                 horizontalAligmentText: Text.AlignHCenter
+                enabled: dAppsModule.dataIsLoad
 
                 onClicked:
                 {
@@ -190,6 +193,7 @@ Item
 
                 fontButton: mainFont.dapFont.regular16
                 horizontalAligmentText: Text.AlignHCenter
+                enabled: dAppsModule.dataIsLoad
 
                 onClicked:
                 {
@@ -221,6 +225,7 @@ Item
 
                 fontButton: mainFont.dapFont.regular16
                 horizontalAligmentText: Text.AlignHCenter
+                enabled: dAppsModule.dataIsLoad
 
                 onClicked:
                 {

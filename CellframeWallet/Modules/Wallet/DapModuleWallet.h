@@ -41,9 +41,7 @@ public:
     Q_PROPERTY(QString currentNetworkName   READ getCurrentNetworkName  WRITE setCurrentNetworkName     NOTIFY currentNetworkChanged)
     Q_PROPERTY(int     currentWalletIndex   READ getCurrentIndex        NOTIFY currentWalletChanged)
     Q_PROPERTY(QString currentWalletName    READ getCurrentWalletName   NOTIFY currentWalletChanged)
-    Q_PROPERTY(bool    dataIsLoad           READ getDataIsLoad          NOTIFY dataIsLoadChanged)
 
-    const bool getDataIsLoad() const {return m_dataIsLoad;}
     Q_INVOKABLE void createWallet(const QStringList &args);
     Q_INVOKABLE void removeWallet(QStringList args);
     Q_INVOKABLE void createPassword(QStringList args);
@@ -91,7 +89,6 @@ signals:
     void listWalletFirstChenged();
     void currentWalletChanged();
     void currentNetworkChanged();
-    void dataIsLoadChanged();
 
     void tokenModelChanged();
 
@@ -135,7 +132,6 @@ private:
     WalletHashManager *m_walletHashManager;
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
-    bool m_dataIsLoad = false;
     QString m_currentNetworkName = "";
 
     const QMap<QString, QString> m_nativeTokens = {{"Backbone", QString("CELL")}

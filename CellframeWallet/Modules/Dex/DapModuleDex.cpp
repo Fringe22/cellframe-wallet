@@ -92,21 +92,6 @@ void DapModuleDex::onInit()
     connect(m_curentTokenPairUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestCurrentTokenPairs);
     connect(m_ordersHistoryUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestHistoryOrders);
     connect(this, &DapModuleDex::txListChanged, m_proxyModel, &OrdersHistoryProxyModel::tryUpdateFilter);
-    connect(this, &DapAbstractModule::statusProcessingChanged, [this]
-    {
-        if(m_statusProcessing)
-        {
-            m_allTakenPairsUpdateTimer->start(ALL_TOKEN_UPDATE_TIMEOUT);
-            m_ordersHistoryUpdateTimer->start(ORDERS_HISTORY_UPDATE_TIMEOUT);
-            m_curentTokenPairUpdateTimer->start(CURRENT_TOKEN_UPDATE_TIMEOUT);
-        }
-        else
-        {
-            m_allTakenPairsUpdateTimer->stop();
-            m_ordersHistoryUpdateTimer->stop();
-            m_curentTokenPairUpdateTimer->stop();
-        }
-    });
 }
 
 void DapModuleDex::currentWalletChangedSlot()
@@ -277,6 +262,12 @@ void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
         return;
     }
     m_stockDataWorker->getCandleChartWorker()->respondTokenPairsHistory(tokenHistoryObject["history"].toArray());
+
+    if(!m_dataIsLoad)
+    {
+        m_dataIsLoad = true;
+        emit dataIsLoadChanged();
+    }
 }
 
 void DapModuleDex::respondTxList(const QVariant &rcvData)
@@ -814,7 +805,9 @@ void DapModuleDex::setStepChart(const int &index)
 }
 
 void DapModuleDex::setCurrentTokenPair(const QString& namePair, const QString& network)
-{
+{       
+    m_dataIsLoad = false;
+    emit dataIsLoadChanged();
     m_currentPair.reset();
     emit isReadyDataPairChanged();
     emit currentTokenPairInfoChanged();
@@ -878,6 +871,9 @@ void DapModuleDex::setStatusProcessing(bool status)
         m_allTakenPairsUpdateTimer->stop();
         m_curentTokenPairUpdateTimer->stop();
         m_ordersHistoryUpdateTimer->stop();
+
+        m_dataIsLoad = false;
+        emit dataIsLoadChanged();
     }
 
     DapAbstractModule::setStatusProcessing(status);
@@ -1076,7 +1072,7 @@ void DapModuleDex::setCurrentRateFromModel()
 
 void DapModuleDex::updateBalance()
 {
-    emit currantBalanceChanged();
+    emit currentBalanceChanged();
 }
 
 const QPair<int,QString>& DapModuleDex::getCurrentWallet() const

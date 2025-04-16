@@ -15,18 +15,18 @@ DapLogsReader::DapLogsReader(QObject *parent)
 void DapLogsReader::setStatusUpdate(bool status)
 {
     if(status && !m_timerLogUpdate->isActive())
+    {
         m_timerLogUpdate->start(5000);
+    }
     else if(!status)
         m_timerLogUpdate->stop();
 }
 
 void DapLogsReader::setLogType(QString path)
 {
-    m_timerLogUpdate->stop();
     m_logList.clear();
     m_path = path;
     updateLogList();
-    m_timerLogUpdate->start(5000);
 }
 
 void DapLogsReader::updateLogList()

@@ -53,16 +53,9 @@ public:
 
 
 private:
-    QThread *s_thread;
-
-    QString m_node_version{""};
-
-    bool m_flag_stop_send_data{false};
-
-    AbstractDiagnostic* m_diagnostic;
-
-    bool s_flagSendData{false};
-    bool s_socketConnectStatus{false};
+    void try_update_data(const QJsonDocument list, const QJsonDocument data);
+    void updateNode(const QJsonArray& array);
+    void setStatusProcessing(bool status) override;
 
 private slots:
     void slot_diagnostic_data(QJsonDocument);
@@ -71,13 +64,16 @@ private slots:
     void slot_connect_status_changed(bool status);
 
 private:
-    void try_update_data(const QJsonDocument list, const QJsonDocument data);
-    void updateNode(const QJsonArray& array);
-
+    AbstractDiagnostic* m_diagnostic;
     QJsonDocument s_node_list, s_node_list_selected, s_data_selected_nodes;
-
     QTimer  *s_node_list_timer;
+    QThread *s_thread;
 
+    QString m_node_version{""};
+
+    bool m_flag_stop_send_data{false};
+    bool s_flagSendData{false};
+    bool s_socketConnectStatus{false};
 
 signals:
     void signalDiagnosticData(QByteArray);

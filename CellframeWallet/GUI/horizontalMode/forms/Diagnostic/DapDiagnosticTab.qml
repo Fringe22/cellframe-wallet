@@ -20,14 +20,13 @@ DapPage
     Component.onCompleted:
     {
         console.log("Diagnostic tab open")
-        var jsonDocument = JSON.parse(diagnosticsModule.getDiagData())
-        diagnosticDataModel.clear();
-        diagnosticDataModel.append(jsonDocument);
+        diagnosticsModule.statusProcessing = true
     }
 
     Component.onDestruction:
     {
         console.log("Diagnostic tab close")
+        diagnosticsModule.statusProcessing = false
     }
 
     PopupInfoPanel{

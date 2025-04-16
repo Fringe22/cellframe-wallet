@@ -20,12 +20,15 @@ DapPage {
     ListModel{id: temporaryModel}
 
     dapHeader.initialItem: DapSearchTopPanel{
+        isVisibleSearch: dAppsModule.dataIsLoad
         onFindHandler: dAppsLogic.searchElement(text)
     }
 
     dapScreen.initialItem: DapAppsScreen{
         id: dAppsScreen
-        onUpdateFiltr: dAppsLogic.updateFiltrApps(status);
+        onUpdateFiltr: function(status){
+            dAppsLogic.updateFiltrApps(status)
+        }
 
         dapDownloadPanel.reloadButton.onClicked:
         {
@@ -67,10 +70,12 @@ DapPage {
     }
 
     Component.onCompleted:{
-        //dAppsModule.updatePluginsRepository()
-        //dAppsModule.getListPlugins()
+        dAppsModule.statusProcessing = true
         dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr)
+    }
 
-        dAppsModule.updateListdApps()
+    Component.onDestruction:
+    {
+        dAppsModule.statusProcessing = false
     }
 }

@@ -121,8 +121,8 @@ any:android:build:
       - ./prod_build/build.sh --target android release
     artifacts:
       paths:
-        - build_*/
-
+#        - build_*/
+        - build_*/build/android-build/*.apk
 .any:android:package:
     extends: .package
     image: demlabs/android/any:qt6
@@ -137,8 +137,8 @@ any:android:build:
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.apk
     artifacts:
       paths:
-        - build_*/*.apk
-
+#        - build_*/*.apk
+        - build_*/build/android-build/*.apk
 #==================DEBUG BUILDS=====================
 amd64:debian_debug:
     extends: .build

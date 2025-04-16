@@ -1,6 +1,7 @@
 import QtQuick 2.4
 import QtQml
 import QtQuick.Controls
+import DapCertificateManager.Commands
 import "qrc:/"
 import "../../"
 import "../controls"

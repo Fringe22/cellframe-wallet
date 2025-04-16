@@ -42,7 +42,6 @@ void DapServiceController::run()
     m_managerController =  new DapDataManager();
     m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
     configureService();
-    m_dapNotifyController->init();
 
     m_web3Controll = new DapWebControllerForService(this);
     m_web3Controll->rcvFrontendConnectStatus(true);
@@ -315,6 +314,10 @@ void DapServiceController::configureService()
     if(m_managerController)
     {
         m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this);
+    }
+    if(m_dapNotifyController)
+    {
+        m_dapNotifyController->init();
     }
 }
 

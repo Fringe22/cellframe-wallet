@@ -10,8 +10,6 @@ HEADERS += $$PWD/TxExplorer/DapModuleTxExplorer.h \
     $$PWD/Diagnostics/DiagtoolConnectCotroller.h \
     $$PWD/Logs/DapModuleLogs.h \
     $$PWD/Logs/DapLogsReader.h \
-    $$PWD/Logs/logmodel.h \
-    $$PWD/Logs/logreader.h \
     $$PWD/Logs/loginfo.h \
     $$PWD/Console/DapModuleConsole.h \
     $$PWD/Console/consoleitem.h \
@@ -54,9 +52,7 @@ HEADERS += $$PWD/TxExplorer/DapModuleTxExplorer.h \
     $$PWD/Dex/StockDataWorker/MainInfoChart.cpp \
     $$PWD/Dex/StockDataWorker/CreatingSheduleController.cpp \
     $$PWD/Diagnostics/DiagtoolConnectCotroller.cpp \
-    $$PWD/Logs/logreader.cpp \
     $$PWD/Logs/DapModuleLogs.cpp \
-    $$PWD/Logs/logmodel.cpp \
     $$PWD/Logs/DapLogsReader.cpp \
     $$PWD/Console/DapModuleConsole.cpp \
     $$PWD/Certificates/DapModuleCertificates.cpp \
