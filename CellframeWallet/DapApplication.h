@@ -39,6 +39,8 @@ public:
     int nodeMode(){return (int)DapNodeMode::getNodeMode();}
     void setNodeMode(const int &value);
 
+    Q_PROPERTY(QString nodeURL READ getRPCAddress NOTIFY nodeModeChanged)
+
     Q_INVOKABLE void setRPCAddress(const QString &address);
     Q_INVOKABLE QString getRPCAddress(){return QString::fromStdString(DapNodeMode::getRPCAddress());}
     Q_INVOKABLE void resetRPCAddress();

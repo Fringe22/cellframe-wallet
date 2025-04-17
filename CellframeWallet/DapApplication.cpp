@@ -95,7 +95,19 @@ void DapApplication::requestToService(const QVariant& sName, const QVariantList&
 
 void DapApplication::setRPCAddress(const QString& address)
 {
-    ConfigDataManger().getSettings()->setValue("rpc_address", address);
+    if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LIGHT)
+    {
+        ConfigDataManger().getSettings()->setValue("rpc_address_light", address);
+    }
+    else if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
+    {
+        if(address.contains("cellframe"))
+        {
+            qWarning() << "WARNING: An attempt to set a public address for trusted mode.";
+            return;
+        }
+        ConfigDataManger().getSettings()->setValue("rpc_address_remote", address);
+    }
     DapNodeMode::setRPCAddress(address.toStdString());
 
     if(m_modulesController) m_modulesController->updateModulesData();
@@ -104,7 +116,7 @@ void DapApplication::setRPCAddress(const QString& address)
 
 void DapApplication::resetRPCAddress()
 {
-    ConfigDataManger().getSettings()->setValue("rpc_address", "rpc.cellframe.net");
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "rpc.cellframe.net");
     DapNodeMode::resetRPCAddress();
 
     if(m_modulesController) m_modulesController->updateModulesData();
@@ -144,8 +156,10 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     setRPCAddress("rpc.cellframe.net");
 #else
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
-    setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::REMOTE).toInt());
-    setRPCAddress(ConfigDataManger().getSettings()->value("rpc_address", "rpc.cellframe.net").toString());
+    setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt());
+    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
+    DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
+    setRPCAddress(DapNodeMode::getNodeUrl());
 #endif
 
     m_serviceController = new DapServiceController();

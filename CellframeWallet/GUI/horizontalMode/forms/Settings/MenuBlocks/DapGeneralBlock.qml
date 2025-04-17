@@ -260,7 +260,7 @@ ColumnLayout
 
     Rectangle
     {
-        visible: app.nodeMode
+        visible: app.nodeMode === 1
         Layout.fillWidth: true
         height: 30
         color: currTheme.mainBackground
@@ -279,7 +279,7 @@ ColumnLayout
 
     Item
     {
-        visible: app.nodeMode
+        visible: app.nodeMode === 1
         height: 70 * guiApp.scaleFactor
         Layout.fillWidth: true
 
@@ -289,7 +289,7 @@ ColumnLayout
             anchors.fill: parent
             anchors.margins: 16 * guiApp.scaleFactor
             defaultPlaceholderText: "<ip_address:port> or <domain_name>"
-            text: app.getRPCAddress()
+            text: app.nodeURL
             font: mainFont.dapFont.regular14
             horizontalAlignment: Text.AlignLeft
             borderWidth: 1 * guiApp.scaleFactor
@@ -310,7 +310,7 @@ ColumnLayout
         Layout.margins: 16 * guiApp.scaleFactor
         Layout.topMargin: 0
         height: 40 * guiApp.scaleFactor
-        visible: app.nodeMode
+        visible: app.nodeMode === 1
         spacing: 16 * guiApp.scaleFactor
 
         DapButton
