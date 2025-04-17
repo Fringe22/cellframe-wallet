@@ -262,7 +262,7 @@ ColumnLayout
     {
         visible: app.nodeMode === 1
         Layout.fillWidth: true
-        height: 30
+        height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
         Text
@@ -279,7 +279,7 @@ ColumnLayout
 
     Item
     {
-        visible: app.nodeMode === 1
+        visible: app.nodeMode === 1 //remote
         height: 70 * guiApp.scaleFactor
         Layout.fillWidth: true
 
@@ -296,8 +296,11 @@ ColumnLayout
             borderRadius: 4 * guiApp.scaleFactor
             selectByMouse: true
 
+            regExpValidator: /^\S*$/
+
             onTextChanged: {
-                setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text
+                setAddress.enabled = app.getRPCAddress()  !== inputRpcAddress.text &&
+                                     inputRpcAddress.text !== "rpc.cellframe.net"
             }
 
             DapContextMenu{}
@@ -338,7 +341,7 @@ ColumnLayout
             onClicked:
             {
                 app.setRPCAddress(inputRpcAddress.text)
-                resetAddress.enabled = app.getRPCAddress() !== "rpc.cellframe.net"
+                resetAddress.enabled = inputRpcAddress.text !== ""
                 enabled = app.getRPCAddress() !== inputRpcAddress.text
 
                 dapMainWindow.infoItem.showInfo(
@@ -363,7 +366,7 @@ ColumnLayout
             Layout.minimumHeight: 26 * guiApp.scaleFactor
             Layout.maximumHeight: 26 * guiApp.scaleFactor
 
-            enabled: app.getRPCAddress() !== "rpc.cellframe.net"
+            enabled: app.getRPCAddress() !== ""
 
             textButton: qsTr("Reset")
 
@@ -373,7 +376,7 @@ ColumnLayout
             onClicked: {
                 app.resetRPCAddress()
                 inputRpcAddress.text = app.getRPCAddress()
-                resetAddress.enabled = app.getRPCAddress() !== "rpc.cellframe.net"
+                resetAddress.enabled = inputRpcAddress.text !== ""
 
                 dapMainWindow.infoItem.showInfo(
                                             230 * guiApp.scaleFactor, 0,

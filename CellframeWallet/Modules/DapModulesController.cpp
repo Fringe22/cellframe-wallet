@@ -152,12 +152,3 @@ void DapModulesController::setCurrentNetwork(const QString& name)
     ConfigDataManger().getSettings()->setValue("networkName", name);
     emit currentNetworkChanged(name);
 }
-
-///----NOTIFY DATA----///
-
-void DapModulesController::setNotifyCtrl(DapNotifyController *notifyController)
-{
-    m_notifyCtrl = notifyController;
-
-    emit sigNotifyControllerIsInit();
-}

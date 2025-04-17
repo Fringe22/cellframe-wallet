@@ -52,7 +52,9 @@ Item{
         Behavior on opacity {NumberAnimation{duration: 200}}
 
         width: 417 * guiApp.scaleFactor
-        height: notWorkTexts.visible ? 322 * guiApp.scaleFactor + notWorkTexts.height : 316 * guiApp.scaleFactor
+        height: notWorkTexts.visible ?  app.nodeMode === 1 ? 410 * guiApp.scaleFactor + notWorkTexts.height
+                                                           : 322 * guiApp.scaleFactor + notWorkTexts.height
+                                     : 316 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -150,6 +152,44 @@ Item{
                 text: qsTr("You can change the mode in the settings menu")
                 font: mainFont.dapFont.regular14
                 color: currTheme.gray
+            }
+
+            Text
+            {
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                height: 16 * guiApp.scaleFactor
+                visible: app.nodeMode === 1
+
+                font: mainFont.dapFont.medium14
+                color: currTheme.white
+                verticalAlignment: Qt.AlignVCenter
+                text: qsTr("RPC node address")
+            }
+
+            Item
+            {
+                height: 70 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                visible: app.nodeMode === 1
+
+                DapTextField
+                {
+                    id: inputRpcAddress
+                    anchors.fill: parent
+                    anchors.margins: 16 * guiApp.scaleFactor
+                    defaultPlaceholderText: "<ip_address:port> or <domain_name>"
+                    text: app.nodeURL
+                    font: mainFont.dapFont.regular14
+                    horizontalAlignment: Text.AlignLeft
+                    borderWidth: 1 * guiApp.scaleFactor
+                    borderRadius: 4 * guiApp.scaleFactor
+                    selectByMouse: true
+
+                    regExpValidator: /^\S*$/
+
+                    DapContextMenu{}
+                }
             }
 
             DapRectangleLitAndShaded{

@@ -20,6 +20,9 @@ target_link_libraries(cellframe-wallet PRIVATE
     ole32
 )
 
+set_target_properties(cellframe-wallet PROPERTIES
+        WIN32_EXECUTABLE ON
+)
 
 find_package(OpenSSL REQUIRED)
 if(NOT OpenSSL_FOUND)
@@ -45,7 +48,3 @@ install(TARGETS cellframe-wallet
         RUNTIME DESTINATION "."
         COMPONENT Runtime)
 
-
-set_target_properties(cellframe-wallet PROPERTIES
-        WIN32_EXECUTABLE ON
-)
