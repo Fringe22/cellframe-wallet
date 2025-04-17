@@ -14,7 +14,6 @@
 #include "Models/DapStringListModel.h"
 #include "../ConfigWorker/configworker.h"
 
-#include "NotifyController/DapNotifyController.h"
 #include "ConfigData/ConfigDataManger.h"
 
 class DapModulesController : public QObject
@@ -49,10 +48,6 @@ public:
     int nodeLoadProgress(){return m_nodeLoadProgress;}
 
     Q_INVOKABLE bool isFirstLaunch() { return m_lastProgress == 0; }
-
-    void setNotifyCtrl(DapNotifyController * notifyController);
-    DapNotifyController* getNotifyCtrl(){return m_notifyCtrl;}
-
     
     Q_INVOKABLE QString getCurrentNetwork() const {return m_currentNetworkName;}
     void setCurrentNetwork(const QString& name);
@@ -73,7 +68,6 @@ signals:
     void nodeWorkingChanged();
     void nodeLoadProgressChanged();
 
-    void sigNotifyControllerIsInit();
 private slots:
     void readyReceiveData();
     void notifyTimeOutSlot();
@@ -82,7 +76,6 @@ private:
 private:
 
     //Other
-    DapNotifyController * m_notifyCtrl;
 
     QQmlApplicationEngine *s_appEngine;
     //Modules

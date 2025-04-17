@@ -95,28 +95,26 @@ void DapApplication::requestToService(const QVariant& sName, const QVariantList&
 
 void DapApplication::setRPCAddress(const QString& address)
 {
-    if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LIGHT)
+    if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
     {
-        ConfigDataManger().getSettings()->setValue("rpc_address_light", address);
-    }
-    else if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
-    {
-        if(address.contains("cellframe"))
+        if(address.contains("rpc.cellframe.net"))
         {
             qWarning() << "WARNING: An attempt to set a public address for trusted mode.";
             return;
         }
-        ConfigDataManger().getSettings()->setValue("rpc_address_remote", address);
-    }
-    DapNodeMode::setRPCAddress(address.toStdString());
 
-    if(m_modulesController) m_modulesController->updateModulesData();
-    if(m_serviceController) m_serviceController->updateModulesData();
+        ConfigDataManger().getSettings()->setValue("rpc_address_remote", address);
+        DapNodeMode::setRPCAddressRemote(address.toStdString());
+
+        if(m_modulesController) m_modulesController->updateModulesData();
+        if(m_serviceController) m_serviceController->updateModulesData();
+    }
 }
 
 void DapApplication::resetRPCAddress()
 {
     ConfigDataManger().getSettings()->setValue("rpc_address_light", "rpc.cellframe.net");
+    ConfigDataManger().getSettings()->setValue("rpc_address_remote", "");
     DapNodeMode::resetRPCAddress();
 
     if(m_modulesController) m_modulesController->updateModulesData();
@@ -131,10 +129,9 @@ void DapApplication::setNodeMode(const int &mode)
     {
         m_serviceController->configureService();
 
-        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && !m_commandHelper)
         {
             m_commandHelper = new CommandHelperController(m_serviceController);
-            m_modulesController->setNotifyCtrl(m_serviceController->getNotifyController());
         }
     }
     emit nodeModeChanged();
@@ -151,7 +148,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
 #ifdef Q_OS_ANDROID
-    setNodeMode(DapNodeMode::REMOTE);
+    setNodeMode(DapNodeMode::LIGHT);
     m_dontShowNodeModeFlag = true;
     setRPCAddress("rpc.cellframe.net");
 #else

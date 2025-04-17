@@ -173,7 +173,7 @@ Page
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                height: 1
+                                height: 1 * guiApp.scaleFactor
                                 color: currTheme.mainBackground
 
                             }
