@@ -6,7 +6,8 @@ add_definitions(
 )
 
 # Path to OpenSSL
-set(OPENSSL_ROOT_DIR "$ENV{ANDROID_SSL}/ssl_3")
+set(ENV_ANDROID_SSL $ENV{ANDROID_SSL})
+set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")
 set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
 include_directories(${OPENSSL_INCLUDE_DIR})
 
@@ -46,6 +47,8 @@ foreach(ABI ${ANDROID_ABIS})
         message(WARNING "OpenSSL 3 libraries for ${ABI} not found.")
     endif()
 endforeach()
+
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/os/android")
 
 # Link only the required .so files for the current ABI
 set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto_3.so")
