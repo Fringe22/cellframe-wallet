@@ -10,7 +10,7 @@ set(OPENSSL_ROOT_DIR "$ENV{ANDROID_SSL}/ssl_3")
 set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
 include_directories(${OPENSSL_INCLUDE_DIR})
 
-# ABI list (extend as needed)
+# ABI list
 set(ANDROID_ABIS arm64-v8a armeabi-v7a x86_64)
 
 # Directory where Qt places .so files
@@ -21,8 +21,8 @@ foreach(ABI ${ANDROID_ABIS})
     set(ABI_LIB_DIR "${OPENSSL_ROOT_DIR}/${ABI}")
     set(ABI_TARGET_DIR "${ANDROID_LIBS_BASE_DIR}/${ABI}")
 
-    set(LIBSSL "${ABI_LIB_DIR}/libssl.so")
-    set(LIBCRYPTO "${ABI_LIB_DIR}/libcrypto.so")
+    set(LIBSSL "${ABI_LIB_DIR}/libssl_3.so")
+    set(LIBCRYPTO "${ABI_LIB_DIR}/libcrypto_3.so")
 
     # Create directory
     file(MAKE_DIRECTORY "${ABI_TARGET_DIR}")
@@ -31,25 +31,25 @@ foreach(ABI ${ANDROID_ABIS})
     if(EXISTS "${LIBSSL}" AND EXISTS "${LIBCRYPTO}")
         # Copy libraries to the correct directory
         add_custom_command(
-            OUTPUT "${ABI_TARGET_DIR}/libssl.so" "${ABI_TARGET_DIR}/libcrypto.so"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIBSSL}" "${ABI_TARGET_DIR}/libssl.so"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIBCRYPTO}" "${ABI_TARGET_DIR}/libcrypto.so"
-            COMMENT "Copying OpenSSL libraries to ${ABI_TARGET_DIR}"
+            OUTPUT "${ABI_TARGET_DIR}/libssl_3.so" "${ABI_TARGET_DIR}/libcrypto_3.so"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIBSSL}" "${ABI_TARGET_DIR}/libssl_3.so"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LIBCRYPTO}" "${ABI_TARGET_DIR}/libcrypto_3.so"
+            COMMENT "Copying OpenSSL 3 libraries to ${ABI_TARGET_DIR}"
             VERBATIM
         )
 
         # Create target for copying
         add_custom_target(copy_openssl_libs_${ABI} ALL
-            DEPENDS "${ABI_TARGET_DIR}/libssl.so" "${ABI_TARGET_DIR}/libcrypto.so"
+            DEPENDS "${ABI_TARGET_DIR}/libssl_3.so" "${ABI_TARGET_DIR}/libcrypto_3.so"
         )
     else()
-        message(WARNING "OpenSSL libraries for ${ABI} not found.")
+        message(WARNING "OpenSSL 3 libraries for ${ABI} not found.")
     endif()
 endforeach()
 
 # Link only the required .so files for the current ABI
-set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto.so")
-set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl.so")
+set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto_3.so")
+set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl_3.so")
 set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
 link_libraries(${OPENSSL_LIBRARIES})
 
