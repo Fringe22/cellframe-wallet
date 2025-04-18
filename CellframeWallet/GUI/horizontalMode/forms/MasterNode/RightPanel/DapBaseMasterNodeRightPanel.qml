@@ -174,7 +174,7 @@ Rectangle
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14
-            visible: true
+            visible: false
             defaultColorNormal0: "red"
             defaultColorNormal1: "red"
             defaultColorHovered0: "gray"
