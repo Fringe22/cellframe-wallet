@@ -17,36 +17,36 @@ DapPage {
 
         function openRefoundItem() {
             dapRightPanel.clear()
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/VPNClient/RightPanel/Refund.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/VPNClient/RightPanel/Refund.qml")
             isReceiptsOpen = false
         }
 
         function openTopUpItem() {
             dapRightPanel.clear()
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/VPNClient/RightPanel/TopUp.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/VPNClient/RightPanel/TopUp.qml")
             isReceiptsOpen = false
         }
 
         function openVpnOrders() {
             dapRightPanel.clear()
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/VPNClient/RightPanel/VPNOrders.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/VPNClient/RightPanel/VPNOrders.qml")
             isReceiptsOpen = false
         }
 
         function openVpnReceipts() {
             dapRightPanel.clear()
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/VPNClient/RightPanel/Receipts.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/VPNClient/RightPanel/Receipts.qml")
             isReceiptsOpen = true
         }
 
         function openVpnReceiptsDetails(headerText) {
             dapRightPanel.clear()
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/VPNClient/RightPanel/ReceiptsDetails.qml", {"headerText" : headerText})
+            dapRightPanel.push("qrc:/horizontalMode/forms/VPNClient/RightPanel/ReceiptsDetails.qml", {"headerText" : headerText})
         }
 
         function closeVpnReceiptsDetails() {
             dapRightPanel.clear()
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/VPNClient/RightPanel/Receipts.qml", StackView.PopTransition)
+            dapRightPanel.push("qrc:/horizontalMode/forms/VPNClient/RightPanel/Receipts.qml", StackView.PopTransition)
         }
     }
 

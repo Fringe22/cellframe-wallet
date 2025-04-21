@@ -39,13 +39,13 @@ Page
                 model = models.certificatesFind  //original
             }
 
-            onSelectedIndex: {
+            onSelectedIndex: function (index) {
                   models.certificates.setSelectedIndex(index)
             }
 
-            onInfoClicked: {     //index
+            onInfoClicked: function (index){     //index
                 logics.dumpCertificate(index)
-                if (!(openedRightPanelPage == "Info" && infoIndex == index))
+                if (!(openedRightPanelPage == "Info" && infoIndex === index))
                     certificateNavigator.openInfoItem(index)
             }
 

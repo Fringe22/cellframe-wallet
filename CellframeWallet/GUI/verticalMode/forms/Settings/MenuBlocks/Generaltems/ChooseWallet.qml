@@ -111,7 +111,7 @@ ColumnLayout
                             verticalAlignment: Text.AlignVCenter
                             font: mainFont.dapFont.regular13
                             color: currTheme.gray
-                            text: statusProtected === "" ? qsTr(" (Standart)")
+                            text: statusProtected === "" ? qsTr(" (Standard)")
                                                          : qsTr(" (Protected)")
                         }
                     }

@@ -186,7 +186,7 @@ DapPage
         function onCurrentWalletChanged()
         {
             console.log("onCurrentWalletChanged")
-            if(walletModelList.count !== 1)
+            if(walletModelList.count !== 1 && dashboardTopPanel.comboBoxCurrentWallet.displayText !== walletModule.getCurrentWalletName())
             {
                 navigator.popPage()
             }

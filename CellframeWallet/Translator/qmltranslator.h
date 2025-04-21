@@ -12,11 +12,13 @@ public:
     explicit QMLTranslator(QQmlEngine *engine, QObject *parent = 0);
 
     Q_INVOKABLE void setLanguage(QString language);
+    Q_INVOKABLE QString getLanguage(){return m_currLang;}
 
 signals:
     void languageChanged();
 
 private:
+    QString m_currLang{""};
     QTranslator _translator;
     QQmlEngine *_engine;
 };

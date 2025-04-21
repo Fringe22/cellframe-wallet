@@ -26,13 +26,11 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode)
     this->setWindowIcon(QIcon(":/icon_linux.ico"));
 
     QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
-    qDebug() << "DapApplication" << "currentLanguageName" << lang;
     translator->setLanguage(lang);
 
     QQmlContext *context = qmlEngine()->rootContext();
     qmlEngine()->addImageProvider("resize", new ResizeImageProvider);
     qmlRegisterType<WindowFrameRect>("windowframerect", 1, 0, "WindowFrameRect");
-
 
     context->setContextProperty("guiApp", this);
     context->setContextProperty("translator", translator);
@@ -59,20 +57,46 @@ void DapGuiApplication::reloadEngine()
 
 void DapGuiApplication::deinitEngine()
 {
+    if (!qmlEngine()) {
+        qWarning() << "[DapGuiApplication] deinitEngine() called with null engine.";
+        return;
+    }
+
+    // Avoid multiple deinit calls
+    static bool alreadyDeinitialized = false;
+    if (alreadyDeinitialized) {
+        qDebug() << "[DapGuiApplication] deinitEngine() called more than once, skipping.";
+        return;
+    }
+    alreadyDeinitialized = true;
+
     QObject::disconnect(qmlEngine(), &QQmlApplicationEngine::objectCreated, this, nullptr);
 
-    for (QObject *obj : qmlEngine()->rootObjects()) {
+    const auto rootObjects = qmlEngine()->rootObjects();
+    for (QObject *obj : rootObjects) {
         if (QWindow *window = qobject_cast<QWindow *>(obj)) {
-            window->deleteLater();
+            if (window->isVisible()) {
+                window->hide(); // smoother shutdown
+            }
+            window->close();
+            window->deleteLater(); // deferred deletion
+        } else {
+            obj->deleteLater();
         }
     }
 
-    qmlEngine()->clearComponentCache();
-    qmlEngine()->rootObjects().clear();
+    // Schedule engine cleanup AFTER events are done
+    QTimer::singleShot(0, qmlEngine(), [this]() {
+        qDebug() << "[DapGuiApplication] Cleaning up engine.";
+        qmlEngine()->clearComponentCache();
+        alreadyDeinitialized = false;
+    });
 }
 
 void DapGuiApplication::initEngine()
 {
+    qDebug() << "DapApplication" << "currentLanguageName" << translator->getLanguage();
+
     m_url.setUrl(getUrl());
     calculateScaleFactor();
 

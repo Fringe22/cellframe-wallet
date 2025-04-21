@@ -257,10 +257,25 @@ DapBottomScreen{
                 enabled: false
 
                 onClicked: {
-                    var argsRequest = [logicMainApp.walletName,
-                                       logicMainApp.walletSign,
-                                       recovery_hash,
-                                       logicMainApp.walletPass]
+
+                    var argsRequest;
+                    if(walletInfo.password === "")
+                    {
+                        argsRequest = [logicMainApp.walletName,
+                                           logicMainApp.walletSign,
+                                           recovery_hash,
+                                           logicMainApp.walletStorageLocation]
+                    }
+                    else
+                    {
+                        argsRequest = [logicMainApp.walletName,
+                                           logicMainApp.walletSign,
+                                           recovery_hash,
+                                           logicMainApp.walletStorageLocation,
+                                           logicMainApp.walletPass]
+                    }
+
+
                     walletModule.createWallet(argsRequest);
                 }
             }
@@ -312,18 +327,16 @@ DapBottomScreen{
 
     Connections
     {
-        target: dapServiceController
-        function onWalletCreated(aResult)
+        target: walletModule
+        function onSigWalletCreate(rcvData)
         {
-            var jsonDoc = JSON.parse(aResult)
-            if(jsonDoc)
-            {
-                logicMainApp.commandResult = jsonDoc.result
-                dapBottomPopup.push("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWalletDone.qml")
-            }
-            else {
-                console.log("Create wallet error")
-            }
+            var jsonDocument = JSON.parse(rcvData)
+            var wallet = jsonDocument.result
+
+            logicMainApp.commandResult = wallet;
+
+            console.log("wallet created request, ", wallet.message)
+            dapBottomPopup.push("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWalletDone.qml")
         }
     }
 
