@@ -36,6 +36,7 @@ any:macos:build:
     tags:
       - macos-native
     script:
+      - export PATH=/opt/homebrew/bin:$PATH
       - export QT_ROOT=/usr/local/Qt-6.8.2/
       - export MAC_SSL=/usr/local/openssl-mac/
       - ./prod_build/build.sh --target osx release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
