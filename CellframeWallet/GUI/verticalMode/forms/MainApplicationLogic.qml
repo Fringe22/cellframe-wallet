@@ -25,6 +25,7 @@ QtObject {
     property string walletPass: ""
     property string walletRecoveryHash: ""
     property string walletSign: ""
+    property string walletStorageLocation: "Wallet"
     property string walletName: ""
 
     //

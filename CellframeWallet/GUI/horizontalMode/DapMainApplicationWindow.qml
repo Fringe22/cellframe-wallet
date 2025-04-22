@@ -205,7 +205,7 @@ Rectangle {
     signal menuTabChanged()
     onMenuTabChanged: logicMainApp.updateMenuTabStatus()
     signal pluginsTabChanged(var auto, var removed, var name)
-    onPluginsTabChanged: logicMainApp.updateAppsTabStatus(auto, removed, name)
+    onPluginsTabChanged: function(auto, removed, name) {logicMainApp.updateAppsTabStatus(auto, removed, name)}
 
     signal changeHeight()
     onHeightChanged: changeHeight()

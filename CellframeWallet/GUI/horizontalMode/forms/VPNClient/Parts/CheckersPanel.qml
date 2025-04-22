@@ -19,7 +19,7 @@ Item
             height: 10 * pt
             fillMode: Image.PreserveAspectFit
 
-            source: "qrc:/horizontalMode/forms/desktop/VPNClient/Images/check.png"
+            source: "qrc:/horizontalMode/forms/VPNClient/Images/check.png"
         }
 
         Text
@@ -37,7 +37,7 @@ Item
             height: 10 * pt
             fillMode: Image.PreserveAspectFit
 
-            source: "qrc:/horizontalMode/forms/desktop/VPNClient/Images/check.png"
+            source: "qrc:/horizontalMode/forms/VPNClient/Images/check.png"
         }
 
         Text
@@ -54,7 +54,7 @@ Item
             height: 10 * pt
             fillMode: Image.PreserveAspectFit
 
-            source: "qrc:/horizontalMode/forms/desktop/VPNClient/Images/check.png"
+            source: "qrc:/horizontalMode/forms/VPNClient/Images/check.png"
         }
 
         Text {

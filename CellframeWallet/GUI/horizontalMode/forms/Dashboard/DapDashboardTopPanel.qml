@@ -13,6 +13,7 @@ Controls.DapTopPanel
 
     property bool isModel: false
     property string statusProtected: ""
+    property alias comboBoxCurrentWallet: comboBoxCurrentWallet
 
     Controls.DapLoadingTopPanel
     {

@@ -524,13 +524,14 @@ void CandleChartWorker::tryStartRequestFromQueued()
 
 bool CandleChartWorker::isQueued()
 {
-    for(const auto& item: m_queuedRequest)
+    for(const auto& item: std::as_const(m_queuedRequest))
     {
         if(!item.isEmpty())
         {
             return true;
         }
     }
+    return false;
 }
 
 void CandleChartWorker::threadFinished(TypeProcessing type, const MainInfoChart &info)
