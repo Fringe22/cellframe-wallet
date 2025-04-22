@@ -77,10 +77,11 @@ void DapSrvStakeInvalidateStage::checkStake()
 {
     if(m_masterNodeInfo.contains(MasterNode::QUEUE_INVALIDATE_HASH_KEY))
     {
-        m_serviceController->requestToService("DapCheckQueueTransactionCommand", QStringList()
-                                              << m_masterNodeInfo.value(MasterNode::QUEUE_INVALIDATE_HASH_KEY).toString()
-                                              << m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()
-                                              << m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString());
+        QVariantMap request = {
+                                {Dap::KeysParam::HASH_QUEUE_KEY, m_masterNodeInfo.value(MasterNode::QUEUE_INVALIDATE_HASH_KEY).toString()}
+                               ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
+                                };
+        m_serviceController->requestToService("DapCheckQueueTransactionCommand", request);
     }
     else
     {
@@ -154,6 +155,7 @@ void DapSrvStakeInvalidateStage::mempoolCheck()
     {
         QString nodeMade = Dap::NodeMode::LOCAL_MODE;
         QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                                ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString()}};
 

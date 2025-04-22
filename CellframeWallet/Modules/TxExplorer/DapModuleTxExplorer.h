@@ -27,7 +27,7 @@ public:
     explicit DapModuleTxExplorer(DapModulesController * modulesCtrl);
 
     Q_INVOKABLE void updateHistory();
-
+    Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 signals:
     void updateHistoryModel();
 

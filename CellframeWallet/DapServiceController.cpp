@@ -174,7 +174,6 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapTransactionsInfoQueueCommand,      QObject*>("DapTransactionsInfoQueueCommand",           "rcvTransactionsInfoQueueCommand",       nullptr);
     addServiceGeneric<DapCheckQueueTransactionCommand,      QObject*>("DapCheckQueueTransactionCommand",           "rcvCheckQueueTransaction",              nullptr);
     addServiceGeneric<DapRemoveTransactionsQueueCommand,    QObject*>("DapRemoveTransactionsQueueCommand",         "transactionRemoved",                    nullptr);
-    addServiceGeneric<DapCheckTransactionsQueueCommand,     QObject*>("DapCheckTransactionsQueueCommand",          "transactionInfoReceived",               nullptr);
     addServiceGeneric<DapGetFeeCommand,                     QObject*>("DapGetFeeCommand",                          "rcvFee",                                nullptr);
 
     /*Node*/
@@ -289,24 +288,6 @@ void DapServiceController::registerCommand()
             emit signalTokensListReceived("isEqual");
         }
     });
-}
-
-void DapServiceController::tryRemoveTransactions(const QVariant& transactions)
-{
-    QList<QStringList> list;
-    QVariantList lists = transactions.toList();
-    for (const QVariant& listVariant : lists) {
-        QStringList strList = listVariant.toStringList();
-        list.append(strList);
-    }
-    QVariantList variantList;
-    for (const QStringList& strList : list) {
-        QVariant variant = QVariant::fromValue(strList);
-        variantList.append(variant);
-    }
-
-    QVariant finalVariant = QVariant::fromValue(variantList);
-    this->requestToService("DapRemoveTransactionsQueueCommand", finalVariant);
 }
 
 void DapServiceController::configureService()
