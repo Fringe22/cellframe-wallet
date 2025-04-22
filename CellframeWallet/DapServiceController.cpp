@@ -294,7 +294,8 @@ void DapServiceController::configureService()
 {
     if(m_managerController)
     {
-        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this);
+        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this, Dap::WalletDefines::WalletStorage::WALLET_PATH,
+                                                                                    Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
     }
     if(m_dapNotifyController)
     {
