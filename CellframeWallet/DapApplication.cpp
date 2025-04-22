@@ -11,7 +11,7 @@ const int OS_WIN_FLAG = 1;
 const int OS_WIN_FLAG = 0;
 #endif
 
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)

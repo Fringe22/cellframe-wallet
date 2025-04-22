@@ -114,6 +114,8 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
         itemHistory.fee_token     = historyArray.at(i)["fee_token"].toString();
         itemHistory.fee_net       = historyArray.at(i)["fee_net"].toString();
         itemHistory.fee_validator = historyArray.at(i)["fee"].toString();
+        itemHistory.wallet_addr   = historyArray.at(i)[Dap::JsonKeys::WALLET_ADDRESS].toString();
+
 
         Dap::Coin validatorFee(itemHistory.fee_validator);
         Dap::Coin networkFee(itemHistory.fee_net);
@@ -196,7 +198,7 @@ bool DapModuleTxExplorer::addHistory(const QString& wallet, const QString& netwo
 
             if(iter != walletData.history.end())
             {
-                iter->status = item.status;
+                (*iter) = item;
             }
             walletData.hashes[item.tx_hash] = item.status;
             isUpdated = true;
@@ -323,15 +325,21 @@ void DapModuleTxExplorer::updateHistory()
     }
 
     QVariantMap request = {
-                            {Dap::CommandParamKeys::NETWORK_KEY, network},
-                            {Dap::CommandParamKeys::WALLET_ADDRESS_KEY, walletAddr},
-                            {Dap::CommandParamKeys::WALLET_NAME_KEY, m_lastWalletName},
+                            {Dap::KeysParam::NETWORK_NAME, network},
+                            {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
+                            {Dap::KeysParam::WALLET_NAME, m_lastWalletName},
                             {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                             };
 
     s_serviceCtrl->requestToService("DapGetWalletHistoryCommand", request);
     m_timerRequest->start(TIME_OUT_HISTORY_REQUEST);
     isSendReqeust = true;
+}
+
+void DapModuleTxExplorer::tryRemoveTransactions(const QVariant &transaction)
+{
+    QVariantMap request = transaction.toMap();
+    s_serviceCtrl->requestToService("DapRemoveTransactionsQueueCommand", request);
 }
 
 void DapModuleTxExplorer::walletInfoChangedSlot(const QString& walletName, const QString& networkName)

@@ -3,7 +3,7 @@ add_definitions(
     -DHAVE_STRNDUP
 )
 
-target_link_libraries(cellframe-wallet PRIVATE
+target_link_libraries(Cellframe-Wallet PRIVATE
     ntdll
     psapi
     mqrt
@@ -20,7 +20,7 @@ target_link_libraries(cellframe-wallet PRIVATE
     ole32
 )
 
-set_target_properties(cellframe-wallet PROPERTIES
+    set_target_properties(Cellframe-Wallet PROPERTIES
         WIN32_EXECUTABLE ON
 )
 
@@ -44,7 +44,7 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
         "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/icon_win32.ico"
         DESTINATION "."
         COMPONENT Runtime)
-install(TARGETS cellframe-wallet
+install(TARGETS Cellframe-Wallet
         RUNTIME DESTINATION "."
         COMPONENT Runtime)
 

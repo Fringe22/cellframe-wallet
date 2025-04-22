@@ -1,6 +1,6 @@
 #include "DapModuledApps.h"
 #include <sys/stat.h>
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 using namespace Dap;
 
 namespace DApps {

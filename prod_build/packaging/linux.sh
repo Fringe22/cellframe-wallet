@@ -75,11 +75,11 @@ prepare_linux_package() {
     mkdir -p ${BUILD_DIR}/dist/opt/cellframe-wallet/share
 
     # Copy bin directory
-    cp ${BUILD_DIR}/build/cellframe-wallet ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/Cellframe-Wallet
+    cp ${BUILD_DIR}/build/Cellframe-Wallet ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/Cellframe-Wallet
     if [ $? -eq 0 ]; then
-        echo "Successfully copied cellframe-wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
+        echo "Successfully copied Cellframe-Wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
     else
-        echo "Error: Failed to copy cellframe-wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
+        echo "Error: Failed to copy Cellframe-Wallet to ${BUILD_DIR}/dist/opt/cellframe-wallet/bin/"
         return 1
     fi
 

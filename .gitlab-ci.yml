@@ -43,19 +43,19 @@ any:macos:build:
       paths:
         - build_*/
 
-.amd64:macos:package:
+amd64:macos:package:
     extends: .package
     image: demlabs/macos/amd64:qt6
-    needs: [.any:macos:build]
+    needs: [any:macos:build]
     before_script: /opt/buildtools/prepare_environment.sh amd64-osx
     dependencies:
-      - .amd64:macos:build
+      - any:macos:build
     script:
       - ./prod_build/pack.sh --target osx release --sign /opt/buildtools/sign/macos/demlabs.sh
-      - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*-signed.pkg
+      - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
     artifacts:
       paths:
-        - build_*/*.pkg
+        - build_*/*.dmg
 
 # Debian AMD64
 amd64:debian:build:

@@ -1,5 +1,5 @@
 #include "DapServiceController.h"
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 
 #include "DataManager/DapDataManager.h"
 
@@ -174,7 +174,6 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapTransactionsInfoQueueCommand,      QObject*>("DapTransactionsInfoQueueCommand",           "rcvTransactionsInfoQueueCommand",       nullptr);
     addServiceGeneric<DapCheckQueueTransactionCommand,      QObject*>("DapCheckQueueTransactionCommand",           "rcvCheckQueueTransaction",              nullptr);
     addServiceGeneric<DapRemoveTransactionsQueueCommand,    QObject*>("DapRemoveTransactionsQueueCommand",         "transactionRemoved",                    nullptr);
-    addServiceGeneric<DapCheckTransactionsQueueCommand,     QObject*>("DapCheckTransactionsQueueCommand",          "transactionInfoReceived",               nullptr);
     addServiceGeneric<DapGetFeeCommand,                     QObject*>("DapGetFeeCommand",                          "rcvFee",                                nullptr);
 
     /*Node*/
@@ -291,29 +290,12 @@ void DapServiceController::registerCommand()
     });
 }
 
-void DapServiceController::tryRemoveTransactions(const QVariant& transactions)
-{
-    QList<QStringList> list;
-    QVariantList lists = transactions.toList();
-    for (const QVariant& listVariant : lists) {
-        QStringList strList = listVariant.toStringList();
-        list.append(strList);
-    }
-    QVariantList variantList;
-    for (const QStringList& strList : list) {
-        QVariant variant = QVariant::fromValue(strList);
-        variantList.append(variant);
-    }
-
-    QVariant finalVariant = QVariant::fromValue(variantList);
-    this->requestToService("DapRemoveTransactionsQueueCommand", finalVariant);
-}
-
 void DapServiceController::configureService()
 {
     if(m_managerController)
     {
-        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this);
+        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this, Dap::WalletDefines::WalletStorage::WALLET_PATH,
+                                                                                    Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
     }
     if(m_dapNotifyController)
     {
