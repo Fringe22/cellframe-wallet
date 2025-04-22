@@ -67,7 +67,6 @@
 #include "handlers/DapCreatePassForWallet.h"
 #include "handlers/DapCreateVPNOrder.h"
 #include "handlers/DapRemoveTransactionsQueueCommand.h"
-#include "handlers/DapCheckTransactionsQueueCommand.h"
 #include "handlers/DapAddNodeCommand.h"
 #include "handlers/DapCheckQueueTransactionCommand.h"
 #include "handlers/DapNodeListCommand.h"
@@ -140,8 +139,6 @@ public:
     Q_INVOKABLE void disconnectAll();
 
     void requestToService(const QString& asServiceName, const QVariant &args = QVariant()) override;
-
-    Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 
     DapDataManager* getDataManager() const override {return m_managerController; }
     DapNotifyController* getNotifyController() const override {return m_dapNotifyController; }
