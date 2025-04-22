@@ -49,7 +49,6 @@ any:macos:package:
     tags:
       - macos-native
     needs: [any:macos:build]
-    before_script: /opt/buildtools/prepare_environment.sh amd64-osx
     dependencies:
       - any:macos:build
     script:
