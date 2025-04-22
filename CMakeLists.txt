@@ -5,7 +5,7 @@ include(cellframe-sdk/cmake/ReadMKFile.cmake)
 
 ReadVariables(version.mk)
 
-project(cellframe-wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
+project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
 
 
 set(CMAKE_CXX_STANDARD 17)
@@ -72,13 +72,13 @@ qt_add_resources(SOURCES
 )
 
 # Define the executable with all sources
-qt_add_executable(cellframe-wallet
+qt_add_executable(Cellframe-Wallet
     ${SOURCES}
     ${HEADERS}
 )
-qt_import_qml_plugins(cellframe-wallet)
+qt_import_qml_plugins(Cellframe-Wallet)
 
-target_include_directories(cellframe-wallet PRIVATE
+target_include_directories(Cellframe-Wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
 )
 
@@ -98,7 +98,7 @@ add_subdirectory(cellframe-sdk)
 add_subdirectory(cellframe-ui-sdk)
 add_subdirectory(dap-ui-sdk)
 
-target_link_libraries(cellframe-wallet PRIVATE
+target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
