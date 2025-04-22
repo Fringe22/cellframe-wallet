@@ -55,7 +55,7 @@ any:macos:package:
       - export PATH=/opt/homebrew/bin:$PATH
       - export QT_ROOT=/usr/local/Qt-6.8.2/
       - export MAC_SSL=/usr/local/openssl-mac/
-      - export OSX_SIGNING_IDENTITY="Developer ID Application: Demlabs Limited (74FAM6RATH)"
+      - export OSX_SIGNING_IDENTITY=73E25BEA182342CCAF3A9E7FA1E2D82D8143C93F
       - ./prod_build/pack.sh --target osx release
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
     artifacts:
