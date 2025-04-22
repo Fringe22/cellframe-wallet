@@ -44,9 +44,10 @@ any:macos:build:
       paths:
         - build_*/
 
-amd64:macos:package:
+any:macos:package:
     extends: .package
-    image: demlabs/macos/amd64:qt6
+    tags:
+      - macos-native
     needs: [any:macos:build]
     before_script: /opt/buildtools/prepare_environment.sh amd64-osx
     dependencies:
