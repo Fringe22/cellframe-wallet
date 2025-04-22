@@ -38,13 +38,16 @@ private slots:
     void slotNotifyIsConnected(bool isConnected);
 
     void slotUpdateData() override;
+    void slotReinit() override;
 
 private:
+    void init();
     QString convertProgress(QJsonObject obj);
     int getIndexItemModel(QString netName);
     void clearAll();
 
 private:
+    QList<QMetaObject::Connection> m_connections;
     DapNetworkModel *m_networkModel = nullptr;
     DapStringListModel* m_netListModel = nullptr;
     DapStringListModel* m_netListModelLight = nullptr;

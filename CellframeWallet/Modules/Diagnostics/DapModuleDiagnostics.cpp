@@ -156,7 +156,7 @@ void DapModuleDiagnostics::removeNodeFromList(QString mac)
         QJsonObject obj = item.toObject();
         if(obj["mac"].toString() == mac)
         {
-            break;
+            continue;
         }
         newArr.append(obj);
     }

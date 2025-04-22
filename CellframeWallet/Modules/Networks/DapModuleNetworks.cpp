@@ -13,27 +13,48 @@ DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("netListModel", m_netListModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("netListModelLight", m_netListModelLight); // does't contains All element
 
-    if(DapNodeMode::g_node_mode == DapNodeMode::LOCAL)
-    {
-        connect(this, &DapModuleNetworks::sigNetLoadProgress, m_modulesCtrl, &DapModulesController::setNodeLoadProgress);
-        connect(this, &DapModuleNetworks::sigNetsLoading, m_modulesCtrl, &DapModulesController::setIsNodeWorking);
-    }
-    else
-    {
-        m_modulesCtrl->setIsNodeWorking(true);
-    }
     auto* dataManager = s_serviceCtrl->getDataManager();
     connect(dataManager, &DapDataManager::deleteNetworksSignal,    this, &DapModuleNetworks::deleteNetworksSlot);
-    connect(dataManager, &DapDataManager::updateNetworkInfoSignal,  this, &DapModuleNetworks::updateModelInfo);
+    connect(dataManager, &DapDataManager::updateNetworkInfoSignal, this, &DapModuleNetworks::updateModelInfo);
     connect(dataManager, &DapDataManager::isConnectedChanged,      this, &DapModuleNetworks::slotNotifyIsConnected);
     connect(dataManager, &DapDataManager::sigUpdateItemNetLoad,    this, &DapModuleNetworks::slotUpdateItemNetLoad);
     connect(dataManager, &DapDataManager::networkListChanged,      this, &DapModuleNetworks::networkListChangedSlot);
+
+    init();
 }
 
 DapModuleNetworks::~DapModuleNetworks()
 {
     disconnect();
     delete m_networkModel;
+}
+
+void DapModuleNetworks::init()
+{
+    for (const auto &connect : std::as_const(m_connections))
+        disconnect(connect);
+    m_connections.clear();
+
+    m_connections << connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned,
+                             this, &DapModuleNetworks::slotReinit);
+
+    if (DapNodeMode::g_node_mode == DapNodeMode::LOCAL)
+    {
+        m_connections << connect(this, &DapModuleNetworks::sigNetLoadProgress,
+                                 m_modulesCtrl, &DapModulesController::setNodeLoadProgress);
+        m_connections << connect(this, &DapModuleNetworks::sigNetsLoading,
+                                 m_modulesCtrl, &DapModulesController::setIsNodeWorking);
+    }
+    else
+    {
+        m_modulesCtrl->setIsNodeWorking(true);
+    }
+}
+
+void DapModuleNetworks::slotReinit()
+{
+    m_networkModel->clear();
+    init();
 }
 
 void DapModuleNetworks::slotUpdateData()

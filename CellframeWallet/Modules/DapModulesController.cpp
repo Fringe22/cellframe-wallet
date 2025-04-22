@@ -53,6 +53,11 @@ void DapModulesController::notifyTimeOutSlot()
     setIsNodeWorking(true);
 }
 
+void DapModulesController::slotNodeModeChange()
+{
+    emit sigNodeModeChagned();
+}
+
 void DapModulesController::readyReceiveData()
 {
     if(!m_firstDataLoad)
@@ -70,20 +75,15 @@ void DapModulesController::initModules()
     addModule("settingsModule", new DapModuleSettings(this));
     addModule("networksModule", new DapModuleNetworks(this));
     addModule("dAppsModule", new DApps::DapModuledApps(this));
-
-    // if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    // {
-        // addModule("tokensModule", new DapModuleTokens(this)); //todo: empty class
-        addModule("certificatesModule", new DapModuleCertificates(this));
-        addModule("consoleModule", new DapModuleConsole(this));
-        addModule("logsModule", new DapModuleLog(this));
-        addModule("diagnosticsModule", new DapModuleDiagnostics(this));
-        addModule("ordersModule", new DapModuleOrders(this));
-        addModule("nodeMasterModule", new DapModuleMasterNode(this));
-    // }
+    // addModule("tokensModule", new DapModuleTokens(this)); //todo: empty class
+    addModule("certificatesModule", new DapModuleCertificates(this));
+    addModule("consoleModule", new DapModuleConsole(this));
+    addModule("logsModule", new DapModuleLog(this));
+    addModule("diagnosticsModule", new DapModuleDiagnostics(this));
+    addModule("ordersModule", new DapModuleOrders(this));
+    addModule("nodeMasterModule", new DapModuleMasterNode(this));
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
-
     s_appEngine->rootContext()->setContextProperty("modulesController", this);
 }
 

@@ -338,6 +338,13 @@ ColumnLayout
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
+
+            onVisibleChanged:
+            {
+                if(visible)
+                    enabled = app.getRPCAddress() !== inputRpcAddress.text
+            }
+
             onClicked:
             {
                 app.setRPCAddress(inputRpcAddress.text)
@@ -372,6 +379,12 @@ ColumnLayout
 
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
+
+            onVisibleChanged:
+            {
+                if(visible)
+                    enabled = app.getRPCAddress() !== ""
+            }
 
             onClicked: {
                 app.resetRPCAddress()
