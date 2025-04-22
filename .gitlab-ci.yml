@@ -52,7 +52,11 @@ any:macos:package:
     dependencies:
       - any:macos:build
     script:
-      - ./prod_build/pack.sh --target osx release --sign /opt/buildtools/sign/macos/demlabs.sh
+      - export PATH=/opt/homebrew/bin:$PATH
+      - export QT_ROOT=/usr/local/Qt-6.8.2/
+      - export MAC_SSL=/usr/local/openssl-mac/
+      - export OSX_SIGNING_IDENTITY="Developer ID Application: Demlabs Limited (74FAM6RATH)"
+      - ./prod_build/pack.sh --target osx release
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
     artifacts:
       paths:
