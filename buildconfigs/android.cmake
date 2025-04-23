@@ -5,6 +5,23 @@ add_definitions(
     -DDAP_OS_LINUX
 )
 
+# Read version using ReadMKFile.cmake
+include(cellframe-sdk/cmake/ReadMKFile.cmake)
+ReadVariables(version.mk)
+
+# Calculate version code (MMMmmpp format)
+math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+
+# Set Android version information
+set(ANDROID_VERSION_CODE ${VERSION_CODE})
+set(ANDROID_VERSION_NAME "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
+
+configure_file(
+    "${CMAKE_SOURCE_DIR}/os/android/AndroidManifest.xml"
+    "${CMAKE_BINARY_DIR}/android-build/AndroidManifest.xml"
+    @ONLY
+)
+
 # Path to OpenSSL
 set(ENV_ANDROID_SSL $ENV{ANDROID_SSL})
 set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")
@@ -66,3 +83,5 @@ add_custom_target(copy_openssl_libs ALL
 
 # Add dependency to the main project
 add_dependencies(${PROJECT_NAME} copy_openssl_libs)
+# Set output APK name with version
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_APK_NAME "Cellframe-Wallet-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
