@@ -5,6 +5,19 @@ add_definitions(
     -DDAP_OS_LINUX
 )
 
+# Read version using ReadMKFile.cmake
+include(cellframe-sdk/cmake/ReadMKFile.cmake)
+ReadVariables(version.mk)
+
+# Calculate version code (MMMmmpp format)
+math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+
+configure_file(
+    "${CMAKE_SOURCE_DIR}/os/android/AndroidManifest.xml"
+    "${CMAKE_BINARY_DIR}/android-build/AndroidManifest.xml"
+    @ONLY
+)
+
 # Path to OpenSSL
 set(ENV_ANDROID_SSL $ENV{ANDROID_SSL})
 set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")
