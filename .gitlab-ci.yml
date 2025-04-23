@@ -28,7 +28,7 @@ any:macos:build:
       - export OSX_SIGNING_IDENTITY=73E25BEA182342CCAF3A9E7FA1E2D82D8143C93F
       - ./prod_build/build.sh --target osx release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
       - ./prod_build/pack.sh --target osx release
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
+      - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg --redirect-with-link macos/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal --just-redirect
 
 
