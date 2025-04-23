@@ -58,7 +58,10 @@ PACK_OSX()
         -always-overwrite \
         -qmldir="${QML_DIR}" \
         -codesign="${OSX_SIGNING_IDENTITY}" \
-		-verbose=3
+        -sign-for-notarization="${OSX_SIGNING_IDENTITY}" \
+        -hardened-runtime \
+        -timestamp \
+        -verbose=3
 
     # Create DMG
     echo "Creating DMG..."
