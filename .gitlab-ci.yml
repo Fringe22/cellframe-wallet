@@ -81,7 +81,7 @@ amd64:debian:package:
       #- anybadge -l "master version" -v "$(source version.mk; echo "$VERSION_MAJOR.$VERSION_MINOR.$VERSION_PATCH")" -f version-badge.svg -c blue
       - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ ./version-badge.svg || true
       - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb
-      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb --redirect-with-link linux/cellframe-wallet/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb --redirect-with-link linux/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
 
  
     artifacts:
@@ -111,7 +111,7 @@ amd64:windows:package:
      # - ./prod_build/pack.sh --target windows release --sign /opt/buildtools/sign/windows/cellframe-dashboard.sh
      # - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-dashboard/$CI_COMMIT_REF_NAME/ build_*/*.exe
      - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe
-     - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe --redirect-with-link windows/cellframe-wallet/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect
+     - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe --redirect-with-link windows/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
 
     artifacts:
       paths:
