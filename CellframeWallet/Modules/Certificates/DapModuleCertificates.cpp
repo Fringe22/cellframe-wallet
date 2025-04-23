@@ -17,8 +17,8 @@ void DapModuleCertificates::import(QString path)
 {
     QString name = path.split("/").last();
     path.remove(m_filePrefix);
-    QVariant status = QFile::copy(path,m_pathCert+name);
-    emit signalImportFinished(status);
+    bool status = QFile::copy(path,m_pathCert+name);
+    emit signalImportFinished(status ? "OK" : "FAIL");
 }
 
 void DapModuleCertificates::requestCommand(const QVariantMap& request)

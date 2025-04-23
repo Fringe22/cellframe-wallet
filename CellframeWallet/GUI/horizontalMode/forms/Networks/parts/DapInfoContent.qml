@@ -108,7 +108,7 @@ Item {
 
         //Buttons
         RowLayout {
-            visible: app.nodeMode === 0 //local
+            visible: app.nodeMode !== 2 //light
             id:buttonsLayout
             Layout.fillWidth: true
             Layout.leftMargin: 2 * guiApp.scaleFactor

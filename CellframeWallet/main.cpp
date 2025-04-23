@@ -20,7 +20,7 @@
 
 #include "DapLogger.h"
 #include "DapLogHandler.h"
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 
 #ifdef Q_OS_WIN
@@ -60,19 +60,22 @@ int main(int argc, char *argv[])
     QApplication::setAttribute(Qt::AA_ForceRasterWidgets);
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 
+#ifdef Q_OS_ANDROID
+    QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
+#endif
+
     QCoreApplication::setOrganizationName("Cellframe Network");
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
+
+    std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE);
 
 #ifndef Q_OS_ANDROID
     if (!SingleApplicationTest(DAP_BRAND)) {
         return 1;
     }
-#else
-    QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
 #endif
 
-    std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE);
     createDapLogger();
     dap_events_init(1, 0);
     dap_events_start();

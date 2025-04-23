@@ -199,7 +199,12 @@ void DapGuiApplication::calculateScaleFactor()
 
     const QRect screenGeometry = screen->availableGeometry();
     const int maxWidth = screenGeometry.width();
-    const int maxHeight = screenGeometry.height();
+#ifdef Q_OS_MAC
+    const int dockPadding = 40;
+    const int maxHeight = screen->availableGeometry().height() - dockPadding;
+#else
+    const int maxHeight = screen->availableGeometry().height();
+#endif
     const qreal dpi = screen->logicalDotsPerInch();
 
     qDebug() << "DPI:" << dpi;

@@ -273,7 +273,7 @@ ColumnLayout
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("RPC node address")
+            text: qsTr("Remote node address")
         }
     }
 
@@ -338,6 +338,13 @@ ColumnLayout
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
+
+            onVisibleChanged:
+            {
+                if(visible)
+                    enabled = app.getRPCAddress() !== inputRpcAddress.text
+            }
+
             onClicked:
             {
                 app.setRPCAddress(inputRpcAddress.text)
@@ -373,6 +380,12 @@ ColumnLayout
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
+            onVisibleChanged:
+            {
+                if(visible)
+                    enabled = app.getRPCAddress() !== ""
+            }
+
             onClicked: {
                 app.resetRPCAddress()
                 inputRpcAddress.text = app.getRPCAddress()
@@ -385,7 +398,6 @@ ColumnLayout
                                             qsTr("Address reset successful"),
                                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
-//                Qt.exit(RESTART_CODE)
             }
         }
     }

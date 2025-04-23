@@ -122,6 +122,9 @@ ColumnLayout {
         Layout.fillWidth: true
         clip: true
         model: nodeListModel
+        ScrollBar.vertical: ScrollBar {
+            active: true
+        }
 
         delegate:Item{
             width: view.width

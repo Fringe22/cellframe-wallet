@@ -259,7 +259,7 @@ DapBottomScreen{
                 onClicked: {
 
                     var argsRequest;
-                    if(walletInfo.password === "")
+                    if(logicMainApp.password === "")
                     {
                         argsRequest = [logicMainApp.walletName,
                                            logicMainApp.walletSign,

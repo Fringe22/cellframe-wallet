@@ -61,6 +61,7 @@ Item {
                         models.certificates.prependFromObject(result.data)
                         models.certificates.clearSelected()
                         certificateNavigator.openCreateFinishedItem()
+                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
                     }
                     break;
                 case DapCertificateCommands.DumpCertifiacate:
@@ -87,7 +88,16 @@ Item {
                     }
                     break;
                 case DapCertificateCommands.ImportCertificate:
-                    //TODO
+                    if (result.status === DapCertificateCommands.statusOK) {
+                        models.certificates.clearSelected()
+                        models.certificates.prependFromObject(result.data)
+                        showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
+                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
+                    }
+                    else
+                    {
+                        showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
+                    }
                     break;
                 case DapCertificateCommands.ExportPublicCertificateToFile:
                     if (!(typeof result.data === "object")) {
@@ -97,11 +107,12 @@ Item {
                     if (result.status === DapCertificateCommands.statusOK) {
                         models.certificates.clearSelected()
                         models.certificates.prependFromObject(result.data)
-                        showResultPopup(true, qsTr("Certificate exported"), 210)
+                        showResultPopup(true, qsTr("Certificate exported"), 210 * guiApp.scaleFactor)
+                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
                     }
                     else
                     {
-                        showResultPopup(false, qsTr("Error export certificate"), 210)
+                        showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
                     }
 
 
@@ -115,6 +126,7 @@ Item {
                     }
 
                     if (result.status === DapCertificateCommands.statusOK) {
+                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
 //                        messagePopup.smartOpen("Certificate", "Success export to mempool\ncertificate: %1\nnetwork: %2"
 //                                               .arg(result.data.certName).arg(result.data.network))
                     }
@@ -128,13 +140,14 @@ Item {
 //                        messagePopup.smartOpen("Certificate", qsTr("Certificate deleted\n%1").arg(result.data.deletedFilePath))
                         models.certificates.removeByProperty("filePath", result.data.deletedFilePath)
                         models.certificates.clearSelected()
-                        showResultPopup(true, qsTr("Certificate deleted"), 210)
+                        showResultPopup(true, qsTr("Certificate deleted"), 210 * guiApp.scaleFactor)
 
+                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
                         return
                     }
                     else
                     {
-                        showResultPopup(false, qsTr("Error delete certificate"), 210)
+                        showResultPopup(false, qsTr("Error delete certificate"), 210 * guiApp.scaleFactor)
                     }
 
                     break;
@@ -169,8 +182,6 @@ Item {
             createCertRequest[key] = metaData[key]
         }
         certificatesModule.requestCommand(createCertRequest)
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-
     }
 
 
@@ -199,7 +210,6 @@ Item {
             certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.ExportPublicCertificateToFile,
                                               "certName": certName,
                                               "newCertName": certName + "_public"})
-            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
         } else
             console.error("not valid index", index)
     }
@@ -230,10 +240,8 @@ Item {
 
         if (cert)
         {
-            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.ExportPublicCertificateToFile,
+            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.DeleteCertificate,
                                               "pathCert": cert.filePath})
-            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-
         }
 
         else
@@ -247,7 +255,7 @@ Item {
             dapMainWindow.infoItem.showInfo(
                         width,0,
                         dapMainWindow.width*0.5,
-                        8,
+                        8 * guiApp.scaleFactor,
                         text,
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
         }
@@ -256,7 +264,7 @@ Item {
             dapMainWindow.infoItem.showInfo(
                         width,0,
                         dapMainWindow.width*0.5,
-                        8,
+                        8 * guiApp.scaleFactor,
                         text,
                         "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
         }

@@ -1,5 +1,5 @@
 #include "DapModuleWallet.h"
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "TransactionAssistent/DapTransactionChooser.h"
 

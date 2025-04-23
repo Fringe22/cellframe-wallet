@@ -7,7 +7,7 @@
 
 #include <dapconfigreader.h>
 
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"

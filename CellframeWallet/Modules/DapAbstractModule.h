@@ -43,6 +43,7 @@ signals:
 
 private slots:
     virtual void slotUpdateData(){}
+    virtual void slotReinit(){}
 
 public:
     bool m_statusProcessing{false};

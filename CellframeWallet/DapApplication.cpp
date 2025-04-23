@@ -11,7 +11,7 @@ const int OS_WIN_FLAG = 1;
 const int OS_WIN_FLAG = 0;
 #endif
 
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)
@@ -166,6 +166,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     dateWorker = new DateWorker(this);
 
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
+    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
 
     this->registerQmlTypes();
@@ -185,10 +186,10 @@ void DapApplication::initMigrateWallets()
 
 void DapApplication::clearData()
 {
-    if(dateWorker)            delete dateWorker;
-    if(m_nodeWrapper)         delete m_nodeWrapper;
-    if(m_modulesController)   delete m_modulesController;
-    if(m_serviceController)   delete m_serviceController;
+    if(dateWorker)          {dateWorker->disconnect();          delete dateWorker         ;}
+    if(m_nodeWrapper)       {m_nodeWrapper->disconnect();       delete m_nodeWrapper      ;}
+    if(m_modulesController) {m_modulesController->disconnect(); delete m_modulesController;}
+    if(m_serviceController) {m_serviceController->disconnect(); delete m_serviceController;}
 
     dateWorker            = nullptr;
     m_nodeWrapper         = nullptr;

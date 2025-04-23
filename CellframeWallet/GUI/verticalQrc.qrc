@@ -258,5 +258,6 @@
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Orientation.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/WindowScale.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ConfigRemoteAddress.qml</file>
     </qresource>
 </RCC>
