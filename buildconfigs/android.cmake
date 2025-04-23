@@ -84,5 +84,4 @@ add_custom_target(copy_openssl_libs ALL
 # Add dependency to the main project
 add_dependencies(${PROJECT_NAME} copy_openssl_libs)
 # Set output APK name with version
-set(ANDROID_APK_NAME "Cellframe-Wallet-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
-set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_APK_NAME ${ANDROID_APK_NAME})
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_APK_NAME "Cellframe-Wallet-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
