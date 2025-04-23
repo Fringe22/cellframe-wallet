@@ -29,9 +29,13 @@ PACK_OSX()
     BUILD_DIR=$2
     OUT_DIR=$3
 
+    # Read version from version.mk
+    source "${HERE}/../version.mk"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
+
     BRAND=Cellframe-Wallet
     APP_NAME="${BRAND}.app"
-    DMG_NAME="${BRAND}.dmg"
+    DMG_NAME="${BRAND}-${VERSION}.dmg"
     VOLUME_NAME="${BRAND}"
 
     # Create distribution directory structure
@@ -80,18 +84,18 @@ PACK_OSX()
     hdiutil create -volname "${VOLUME_NAME}" \
         -srcfolder "${DMG_TEMP_DIR}" \
         -ov -format UDZO \
-        "${DIST_DIR}/${DMG_NAME}"
+        "${OUT_DIR}/${DMG_NAME}"
     
     # Sign DMG if signing identity is provided
     if [ ! -z "$OSX_SIGNING_IDENTITY" ]; then
         echo "Signing DMG..."
-        codesign --force --sign "${OSX_SIGNING_IDENTITY}" "${DIST_DIR}/${DMG_NAME}"
+        codesign --force --sign "${OSX_SIGNING_IDENTITY}" "${OUT_DIR}/${DMG_NAME}"
     fi
     
     # Clean up
     rm -rf "${DMG_TEMP_DIR}"
     
-    echo "DMG created successfully: ${DIST_DIR}/${DMG_NAME}"
+    echo "DMG created successfully: ${OUT_DIR}/${DMG_NAME}"
 }
 
 PACK() 
