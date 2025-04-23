@@ -29,12 +29,12 @@ Item{
         ListElement
         {
             name: qsTr("Local")
-            description: qsTr(": Operate node remotely")
+            description: qsTr(": Operate node locally (may require installation)")
         }
         ListElement
         {
             name: qsTr("Remote")
-            description: qsTr(": Operate node locally (may require installation)")
+            description: qsTr(": Operate node remotely")
         }
         ListElement
         {

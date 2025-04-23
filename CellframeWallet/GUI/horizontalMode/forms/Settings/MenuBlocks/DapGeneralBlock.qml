@@ -273,7 +273,7 @@ ColumnLayout
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("RPC node address")
+            text: qsTr("Remote node address")
         }
     }
 
@@ -398,7 +398,6 @@ ColumnLayout
                                             qsTr("Address reset successful"),
                                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
-//                Qt.exit(RESTART_CODE)
             }
         }
     }

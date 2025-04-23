@@ -20,6 +20,7 @@ ColumnLayout
     ListModel
     {
         id: modeModel
+
         ListElement
         {
             name: qsTr("Local")
@@ -34,6 +35,12 @@ ColumnLayout
         {
             name: qsTr("Light")
             description: qsTr(" – working with public RPC nodes")
+        }
+
+        Component.onCompleted:
+        {
+            if(CURRENT_OS === "android")
+                modeModel.remove(0, 1)
         }
     }
 
