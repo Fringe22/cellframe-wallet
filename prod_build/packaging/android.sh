@@ -18,9 +18,9 @@ then
 fi
 
 
-if [ -z "$ANDROID_QT_VERSION" ]
+if [ -z "$QT_VERSION" ]
 then
-      echo "Please, export ANDROID_QT_VERSION variable, scpecifying Qt-version in ANDROID_QT_ROOT directory."
+      echo "Please, export QT_VERSION variable, scpecifying Qt-version in ANDROID_QT_ROOT directory."
       exit 255
 fi
 
@@ -44,10 +44,6 @@ then
       APK_SIGN_POSSIBLE=0
 fi
 
-echo "Using QT ${ANDROID_QT_VERSION} from ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}"
-
-[ ! -d ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION} ] && { echo "No QT ${ANDROID_QT_VERSION} found in ${ANDROID_QT_ROOT}" && exit 255; }
-
 PACK() 
 {
     BRAND="CellframeWallet"
@@ -57,18 +53,12 @@ PACK()
     
     source "${HERE}/../version.mk"
 
-    echo "Building APK..."
+    echo "Processing APK..."
 
-    # Build unsigned APK
-    ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/bin/androiddeployqt --output ${DIST_DIR} \
-                                                                  --verbose \
-                                                                  --release \
-                                                                  --input ${BUILD_DIR}/CellframeWallet/*.json
-
-    # Find the generated APK
-    GENERATED_APK=$(find ${DIST_DIR} -name "*.apk" | grep -v "unsigned" | head -n 1)
-    if [ -z "$GENERATED_APK" ]; then
-        echo "Error: No APK found in ${DIST_DIR}"
+    # Find the generated APK in the build directory
+    GENERATED_APK="${BUILD_DIR}/android-build/Cellframe-Wallet.apk"
+    if [ ! -f "$GENERATED_APK" ]; then
+        echo "Error: No APK found at ${GENERATED_APK}"
         exit 1
     fi
 

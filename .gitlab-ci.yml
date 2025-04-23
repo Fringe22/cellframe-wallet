@@ -62,7 +62,7 @@ any:android:build:
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     script:
       - ./prod_build/build.sh --target android release
-      - ./prod_build/pack.sh --target android release --sign /opt/buildtools/sign/windows/cellframe-wallet.sh
+      - ./prod_build/pack.sh --target android release --sign /opt/buildtools/sign/android/default.sh
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.apk
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.apk --redirect-with-link android/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal --just-redirect
   
