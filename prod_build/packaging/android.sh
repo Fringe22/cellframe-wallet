@@ -1,4 +1,3 @@
-
 #!/bin/bash -e
 
 set -e
@@ -60,28 +59,38 @@ PACK()
 
     echo "Building APK..."
 
+    # Build unsigned APK
+    ${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/bin/androiddeployqt --output ${DIST_DIR} \
+                                                                  --verbose \
+                                                                  --release \
+                                                                  --input ${BUILD_DIR}/CellframeWallet/*.json
+
+    # Find the generated APK
+    GENERATED_APK=$(find ${DIST_DIR} -name "*.apk" | grep -v "unsigned" | head -n 1)
+    if [ -z "$GENERATED_APK" ]; then
+        echo "Error: No APK found in ${DIST_DIR}"
+        exit 1
+    fi
+
+    # Create versioned APK name
+    VERSIONED_APK_NAME="${BRAND}-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
+    
     if [ "$APK_SIGN_POSSIBLE" -eq "1" ]; then
-		QT_DEPLOY_SIGN_PARAMS="--sign ${ANDROID_KEYSTORE_PATH} ${ANDROID_KEYSTORE_ALIAS} --storepass  ${ANDROID_KEYSTORE_PASS}"
-            QT_DEPLOY_APKNAME_PARAMS="--apk ${OUT_DIR}/${BRAND}-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.apk"
+        echo "Signing APK..."
+        # Sign the APK
+        ${ANDROID_SDK_ROOT}/build-tools/${ANDROID_BUILDTOOLS_VERSION}/apksigner sign \
+            --ks ${ANDROID_KEYSTORE_PATH} \
+            --ks-key-alias ${ANDROID_KEYSTORE_ALIAS} \
+            --ks-pass pass:${ANDROID_KEYSTORE_PASS} \
+            --out ${OUT_DIR}/${VERSIONED_APK_NAME}.apk \
+            ${GENERATED_APK}
     else
-            QT_DEPLOY_SIGN_PARAMS=""
-            QT_DEPLOY_APKNAME_PARAMS="--apk ${OUT_DIR}/${BRAND}-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}-unsigned.apk "
-	fi
+        echo "Copying unsigned APK..."
+        # Just copy the unsigned APK with versioned name
+        cp ${GENERATED_APK} ${OUT_DIR}/${VERSIONED_APK_NAME}-unsigned.apk
+    fi
 
-
-	echo "${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/bin/androiddeployqt --output ${DIST_DIR} \
-                                                                  --verbose \
-                                                                  --release \
-                                                                  --input ${BUILD_DIR}/CellframeWallet/*.json SIGN_PARAMS_HIDDEN ${QT_DEPLOY_APKNAME_PARAMS}"
-																
-	
-	${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/bin/androiddeployqt --output ${DIST_DIR} \
-                                                                  --verbose \
-                                                                  --release \
-                                                                  --input ${BUILD_DIR}/CellframeWallet/*.json  \
-																  ${QT_DEPLOY_SIGN_PARAMS} \
-                                                                                                  ${QT_DEPLOY_APKNAME_PARAMS}
-                                                     
+    echo "APK created: ${OUT_DIR}/${VERSIONED_APK_NAME}*.apk"
 }
 
 
