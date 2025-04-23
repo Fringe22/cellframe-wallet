@@ -18,7 +18,7 @@ class DapGuiApplication : public QApplication
 {
     Q_OBJECT
 public:
-    DapGuiApplication(int &argc, char **argv, int restartCode);
+    DapGuiApplication(int &argc, char **argv);
     ~DapGuiApplication();
 
     QQmlApplicationEngine *qmlEngine();
@@ -58,7 +58,6 @@ private:
 
     QString m_guiMode{"horizontal"};
 
-    int m_restartCode{12345};
     int m_defaultWidth{1280};
     int m_defaultHeight{720};
     int m_minWidth{1280};

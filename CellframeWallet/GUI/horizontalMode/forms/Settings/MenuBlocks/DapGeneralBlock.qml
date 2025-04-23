@@ -357,8 +357,6 @@ ColumnLayout
                                             8 * guiApp.scaleFactor,
                                             qsTr("Address setting successful"),
                                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
-
-//                Qt.exit(RESTART_CODE)
             }
         }
 

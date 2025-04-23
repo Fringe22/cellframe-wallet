@@ -84,8 +84,6 @@ ColumnLayout
                                         8 * guiApp.scaleFactor,
                                         qsTr("Address setting successful"),
                                         "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg")
-
-//                Qt.exit(RESTART_CODE)
         }
 
         DapCustomToolTip{

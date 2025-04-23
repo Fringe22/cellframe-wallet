@@ -27,8 +27,6 @@
 #include "registry.h"
 #endif
 
-const int RESTART_CODE = 12345;
-
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
 
@@ -68,7 +66,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
 
-    std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE);
+    std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
 
 #ifndef Q_OS_ANDROID
     if (!SingleApplicationTest(DAP_BRAND)) {
