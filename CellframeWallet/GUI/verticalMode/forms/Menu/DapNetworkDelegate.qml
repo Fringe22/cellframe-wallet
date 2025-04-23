@@ -62,7 +62,7 @@ Item {
                     sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                 }
 
-                onClicked: logicMainApp.requestToService("DapNetworkSingleSyncCommand", networkName)
+                onClicked: networksModule.goSync(networkName)
 
                 DapCustomToolTip{
                     contentText: qsTr("Click to synchronize the network")
@@ -97,10 +97,10 @@ Item {
                 }
 
                 onClicked: {
-                    if (targetState !== "NET_STATE_ONLINE" && networkState !== "NET_STATE_ONLINE" && targetState === "NET_STATE_OFFLINE" )
-                        logicMainApp.requestToService("DapNetworkGoToCommand", networkName, true)
+                    if (targetState !== "NET_STATE_ONLINE" && networkState !== "NET_STATE_ONLINE" )
+                        networksModule.goOnline(networkName)
                     else
-                        logicMainApp.requestToService("DapNetworkGoToCommand", networkName, false)
+                        networksModule.goOffline(networkName)
                 }
 
                 DapCustomToolTip{
