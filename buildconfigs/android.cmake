@@ -12,6 +12,10 @@ ReadVariables(version.mk)
 # Calculate version code (MMMmmpp format)
 math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
 
+# Set Android version information
+set(ANDROID_VERSION_CODE ${VERSION_CODE})
+set(ANDROID_VERSION_NAME "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
+
 configure_file(
     "${CMAKE_SOURCE_DIR}/os/android/AndroidManifest.xml"
     "${CMAKE_BINARY_DIR}/android-build/AndroidManifest.xml"
