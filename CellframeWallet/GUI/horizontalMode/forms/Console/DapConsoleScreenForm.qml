@@ -230,7 +230,7 @@ Page
                                 }
                             }
 
-                            onSugTextChanged:
+                            onSugTextChanged: function(text)
                             {
                                 commandHelperController.tryListGetting(text, inputField.textInput.cursorPosition)
                             }
