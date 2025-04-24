@@ -7,6 +7,7 @@
 /// @param apParent Parent.
 DapServiceController::DapServiceController(QObject *apParent) : DapServiceControllerBase(apParent)
 {
+
 }
 
 DapServiceController::~DapServiceController()

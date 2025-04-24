@@ -1,27 +1,29 @@
 #include "DapGuiApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 
-const int USING_NOTIFY = 0;
-
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 const QString CURRENT_OS = "linux";
+const int OS_WIN_FLAG = 0;
 #elif defined(Q_OS_ANDROID)
 const QString CURRENT_OS = "android";
+const int OS_WIN_FLAG = 0;
 #elif defined(Q_OS_WIN)
 const QString CURRENT_OS = "win";
+const int OS_WIN_FLAG = 1;
 #elif defined(Q_OS_MAC)
 const QString CURRENT_OS = "macos";
+const int OS_WIN_FLAG = 0;
 #else
 const QString CURRENT_OS = "unknown";
+const int OS_WIN_FLAG = 0;
 #endif
 
-DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode)
+DapGuiApplication::DapGuiApplication(int &argc, char **argv)
     :QApplication(argc, argv)
     , translator(new QMLTranslator(&m_engine, this))
-    , m_restartCode(restartCode)
 {
     this->setOrganizationName("Cellframe Network");
-    this->setOrganizationDomain(DAP_BRAND_BASE_LO ".net");
+    this->setOrganizationDomain("cellframe.net");
     this->setApplicationName(DAP_BRAND);
     this->setWindowIcon(QIcon(":/icon_linux.ico"));
 
@@ -32,11 +34,10 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode)
     qmlEngine()->addImageProvider("resize", new ResizeImageProvider);
     qmlRegisterType<WindowFrameRect>("windowframerect", 1, 0, "WindowFrameRect");
 
-    context->setContextProperty("guiApp", this);
-    context->setContextProperty("translator", translator);
-    context->setContextProperty("RESTART_CODE", QVariant::fromValue(m_restartCode));
-    context->setContextProperty("USING_NOTIFY", QVariant::fromValue(USING_NOTIFY));
-    context->setContextProperty("CURRENT_OS", QVariant::fromValue(CURRENT_OS));
+    context->setContextProperty("guiApp",       this);
+    context->setContextProperty("translator",   translator);
+    context->setContextProperty("CURRENT_OS",   QVariant::fromValue(CURRENT_OS));
+    context->setContextProperty("OS_WIN_FLAG",  QVariant::fromValue(OS_WIN_FLAG));
 }
 
 DapGuiApplication::~DapGuiApplication()

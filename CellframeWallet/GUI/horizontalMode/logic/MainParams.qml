@@ -175,7 +175,7 @@ QtObject {
         getNewPosition(oldWidth, oldHeight, window.width, window.height)
 
 //        systemTray.hideIconTray()
-        Qt.exit(RESTART_CODE)
+        // Qt.exit(RESTART_CODE)
     }
 
     function resetSize()
