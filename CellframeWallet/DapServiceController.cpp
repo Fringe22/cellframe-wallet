@@ -52,6 +52,11 @@ void DapServiceController::run()
     m_web3Controll->setUrlCallback([]() -> QString {return DapNodeMode::getNodeUrl();});
     m_web3Controll->setWalletInfoCallback([this]() -> const QMap<QString, CommonWallet::WalletInfo>&
                                           {return m_managerController->getWalletManager()->getWalletsInfo();});
+    m_web3Controll->setFeeInfoCallback([this](const QString& network) -> const CommonWallet::FeeInfo&
+                                        {
+                                            return m_managerController->getFee(network);
+                                        });
+    m_web3Controll->setDataPathCallback([]{return Dap::WalletDefines::WalletStorage::DATA_PATH;});
 
     // Channel req\rep for web 3 API
     connect(this, &DapServiceController::webConnectRespond, m_web3Controll, &DapWebControll::rcvAccept);
