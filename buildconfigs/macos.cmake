@@ -20,9 +20,12 @@ target_link_libraries(Cellframe-Wallet PRIVATE
 )
 
 # Set bundle properties
-set(MACOSX_BUNDLE_ICON_FILE icon.icns)
-set(app_icon_macos "${CMAKE_SOURCE_DIR}/os/macos/icon.icns")
+set(MACOSX_BUNDLE_ICON_FILE icon_macos.icns)
+set(app_icon_macos "${CMAKE_SOURCE_DIR}/CellframeWallet/GUI/icon_macos.icns")
 set_source_files_properties(${app_icon_macos} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+
+# Add icon to target sources
+target_sources(Cellframe-Wallet PRIVATE ${app_icon_macos})
 
 # Create plugins directory
 set_target_properties(Cellframe-Wallet PROPERTIES
