@@ -138,7 +138,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     emit updateHistoryModel();
     updateHistory();
 
-    if(s_serviceCtrl->getDataManager()->getCurrentNetwork() == networkName)
+    if(s_serviceCtrl->getDataManager()->getCurrentNetwork() == networkName || m_historyProxyModel->getNetworkFiltr() == "All")
     {
         m_dataIsLoad = true;
         emit dataIsLoadChanged();

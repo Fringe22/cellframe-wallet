@@ -99,10 +99,18 @@ ColumnLayout
 
         onItemSelected:
         {
-            if(app.nodeMode !== currentIndex)
-            {
-                app.nodeMode = currentIndex
-            }
+            var nameNode = modeModel.get(currentIndex).name
+            // console.log("MODE NAME", nameNode)
+
+            if(nameNode === "Local")
+                app.nodeMode = 0
+            else if(nameNode === "Remote")
+                app.nodeMode = 1
+            else if(nameNode === "Light")
+                app.nodeMode = 2
+            else
+                app.nodeMode = 2
+
         }
     }
 }

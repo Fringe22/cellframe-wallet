@@ -238,3 +238,8 @@ void DapHistoryProxyModel::resetCount()
     m_lastCount = m_count = 0;
     tryCountChanged();
 }
+
+QString DapHistoryProxyModel::getNetworkFiltr()
+{
+    return m_networkFilter;
+}
