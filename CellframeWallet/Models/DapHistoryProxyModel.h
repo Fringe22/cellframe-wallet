@@ -23,6 +23,9 @@ public:
 
     Q_INVOKABLE int getLastDays(){return m_countLastDays;}
 
+
+    QString getNetworkFiltr();
+
 signals:
     void countChanged(int& count);
     void sigUpdatedFiltrNetwork();

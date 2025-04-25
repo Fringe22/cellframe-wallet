@@ -123,17 +123,17 @@ RowLayout
         // }
     }
 
-    onSetFilterPair: {
+    onSetFilterPair: function(pair){
         currentPair = pair
         logic.filtrResults()
     }
 
-    onSetFilterSide: {
+    onSetFilterSide: function(side){
         currentSide = side
         logic.filtrResults()
     }
 
-    onSetFilterPeriod: {
+    onSetFilterPeriod: function(period){
         currentPeriod = period
         logic.filtrResults()
     }
