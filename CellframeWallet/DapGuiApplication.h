@@ -36,6 +36,9 @@ public:
     void setGuiMode(const QString& mode);
     const QString& getGuiMode();
 
+    Q_PROPERTY(bool flagChangeMode READ getFlagChangeMode NOTIFY flagChangeModeChanged)
+    const bool& getFlagChangeMode() {return m_flagChangeMode;}
+
     Q_PROPERTY(float scaleFactor READ scaleFactor WRITE setScaleFactor NOTIFY scaleFactorChanged)
     float scaleFactor(){return m_scaleFactor;}
     void setScaleFactor(const double &value);
@@ -57,6 +60,7 @@ private:
     QUrl m_url;
 
     QString m_guiMode{"horizontal"};
+    bool m_flagChangeMode{false};
 
     int m_defaultWidth{1280};
     int m_defaultHeight{720};
@@ -71,6 +75,7 @@ private:
 
 signals:
     void guiModeChanged();
+    void flagChangeModeChanged();
     void scaleFactorChanged();
     void scaleFactorBaseChanged();
     void scaleFactorMinChanged();

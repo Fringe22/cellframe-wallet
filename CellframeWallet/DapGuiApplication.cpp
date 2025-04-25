@@ -118,6 +118,8 @@ void DapGuiApplication::initEngine()
 
     qmlEngine()->load(m_url);
     m_isFirstStart = false;
+    m_flagChangeMode = false;
+    emit flagChangeModeChanged();
 }
 
 QString DapGuiApplication::getUrl()
@@ -157,6 +159,8 @@ void DapGuiApplication::setGuiMode(const QString &mode)
 {
     if(!mode.isEmpty() && (mode == "horizontal" || mode == "vertical") && mode != m_guiMode)
     {
+        m_flagChangeMode = true;
+        flagChangeModeChanged();
         m_guiMode = mode;
         emit guiModeChanged();
         ConfigDataManger().getSettings()->setValue("gui_mode", m_guiMode);

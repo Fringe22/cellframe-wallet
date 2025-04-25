@@ -123,7 +123,10 @@ ApplicationWindow
     }
 
     onClosing: {
-        console.log("App is closing")
-        Qt.quit()
+        if(!guiApp.flagChangeMode)
+        {
+            console.log("App is closing")
+            Qt.quit()
+        }
     }
 }
