@@ -15,8 +15,6 @@ Popup {
     height: 200 * guiApp.scaleFactor
 
     parent: Overlay.overlay
-//    parent: frameMainWindow
-//    parent: mainWindow
     x: (parent.width - width) * 0.5
     y: (parent.height - height) * 0.5
 

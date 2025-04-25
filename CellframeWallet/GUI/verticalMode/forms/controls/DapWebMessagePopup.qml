@@ -24,7 +24,7 @@ Popup {
     parent: Overlay.overlay
     x: 0
 //    y: parent.height - height
-    y: dapMainWindow.height + systemFrameContent.header.height
+    y: dapMainWindow.height
 
     visible: isOpen
 
@@ -241,6 +241,6 @@ Popup {
     {
         isOpen = true
         open()
-        popup.y = dapMainWindow.height - popup.height  + systemFrameContent.header.height
+        popup.y = dapMainWindow.height - popup.height
     }
 }

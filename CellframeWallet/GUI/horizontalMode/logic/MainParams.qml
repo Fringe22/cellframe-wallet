@@ -7,8 +7,6 @@ QtObject {
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
 //    readonly property bool isMobile: true
 
-    property real mainWindowScale: guiApp.scaleFactor
-
     property var mainWindow
     property var component
 
