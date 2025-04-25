@@ -26,6 +26,9 @@ if(NOT OpenSSL_FOUND)
     message(FATAL_ERROR "OpenSSL not found for non-Android platform")
 endif()
 
+link_libraries(${OPENSSL_SSL_LIBRARIES})
+link_libraries(${OPENSSL_CRYPTO_LIBRARIES})
+
 set(APP_NAME "${BRAND}" CACHE STRING "Application name")
 set(APP_VERSION "${PROJECT_VERSION}.0" CACHE STRING "Application version")
 set(APP_VER "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}-${PROJECT_VERSION_PATCH}" CACHE STRING "Application short version")
