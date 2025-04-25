@@ -43,7 +43,7 @@ ApplicationWindow
     MainLogic{ id: params}
     Black {id: darkTheme}
     Light {id: lightTheme}
-    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor ; isMediumBold: !OS_WIN_FLAG}
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: !OS_WIN_FLAG}
 
     visible: true
 
@@ -119,6 +119,14 @@ ApplicationWindow
         if(CURRENT_OS === "android")
         {
             window.showMaximized()
+        }
+    }
+
+    onClosing: {
+        if(!guiApp.flagChangeMode)
+        {
+            console.log("App is closing")
+            Qt.quit()
         }
     }
 }

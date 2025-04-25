@@ -17,11 +17,10 @@ class DapModuleTxExplorer : public DapAbstractModule
     using HistoryList = QList<DapHistoryModel::Item>;
     struct HistorySaves
     {
-        ///    hash    status
-        QHash<QString, QString> hashes;
-        ///   network      hash
-        QMap<QString, QSet<QString>> queue;
-        HistoryList history;
+        ///  network
+        QMap<QString, QByteArray> testCash;
+        ///  network  history
+        QMap<QString, HistoryList> history;
     };
 public:
     explicit DapModuleTxExplorer(DapModulesController * modulesCtrl);
@@ -37,7 +36,6 @@ protected slots:
     void slotDataIsLoadReset(){m_dataIsLoad = false; emit dataIsLoadChanged();}
     void slotFiltrNetworkAccept();
 protected:
-    bool addHistory(const QString& wallet, const QString &networkName, const HistoryList &list);
     bool updateModelBySaves();
 private slots:
     void slotUpdateData() override;
@@ -48,6 +46,8 @@ private:
     void initConnect();
     DapWalletsManager *getWalletManager() const;
     QString getNewLastNetwork();
+
+    HistoryList getFullList(const QString& walletName);
 protected:
     QTimer *m_timerHistoryUpdate = nullptr;
     QTimer *m_timerRequest = nullptr;
