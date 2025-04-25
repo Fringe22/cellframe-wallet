@@ -22,9 +22,7 @@ ApplicationWindow
     property var currTheme: currThemeVal ? darkTheme : lightTheme
     property alias mainFont: quicksandFonts
     property alias mainWindow : mainWindow
-    property real mainWindowScale: systemFrameContent.scale
     property var framerect: app
-    property alias frameMainWindow: systemFrameContent
 
     property int baseWidth: DEFAULT_WIDTH
     property int baseHeight: DEFAULT_HEIGHT
@@ -35,8 +33,7 @@ ApplicationWindow
     maximumWidth:  CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
     maximumHeight: CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
 
-    flags: params.isMobile ? Qt.Window : OS_WIN_FLAG ? Qt.FramelessWindowHint | Qt.Window
-                       : Qt.Window
+    flags: params.isMobile ? Qt.Window : Qt.Window
                        | Qt.CustomizeWindowHint
                        | Qt.WindowTitleHint
                        | Qt.WindowSystemMenuHint
@@ -46,24 +43,16 @@ ApplicationWindow
     MainLogic{ id: params}
     Black {id: darkTheme}
     Light {id: lightTheme}
-    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor}
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: !OS_WIN_FLAG}
 
     visible: true
 
     color: darkTheme.mainBackground
 
-    SystemFrameComponent
+    DapMainApplicationWindow
     {
-        id: systemFrameContent
+        id: mainWindow
         anchors.fill: parent
-
-        header.enabled: OS_WIN_FLAG /*&& !fullScreen.FULLSCREEN*/
-
-        dataItem: DapMainApplicationWindow
-        {
-            id: mainWindow
-            anchors.fill: parent
-        }
     }
 
     //************ VIRTUAL KEYBOARD ************//
@@ -130,6 +119,14 @@ ApplicationWindow
         if(CURRENT_OS === "android")
         {
             window.showMaximized()
+        }
+    }
+
+    onClosing: {
+        if(!guiApp.flagChangeMode)
+        {
+            console.log("App is closing")
+            Qt.quit()
         }
     }
 }

@@ -1,6 +1,6 @@
 #include <QApplication>
 #include <QGuiApplication>
-
+#include <QQuickStyle>
 #include <QSharedMemory>
 #include <QScreen>
 #include <memory>
@@ -60,11 +60,14 @@ int main(int argc, char *argv[])
 
 #ifdef Q_OS_ANDROID
     QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
+#else
+    QQuickStyle::setStyle("Fusion");
 #endif
 
     QCoreApplication::setOrganizationName("Cellframe Network");
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
+
 
     std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
 

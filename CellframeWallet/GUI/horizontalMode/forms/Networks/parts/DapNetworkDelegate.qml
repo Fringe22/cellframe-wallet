@@ -40,7 +40,7 @@ Item
     {
         id: info
         width: item_width
-        height: app.nodeMode === 0 ? 190 * guiApp.scaleFactor : 190 * guiApp.scaleFactor - 32 * guiApp.scaleFactor //32 - height buttons and spacing
+        height: app.nodeMode !== 2 ? 190 * guiApp.scaleFactor : 190 * guiApp.scaleFactor - 32 * guiApp.scaleFactor //32 - height buttons and spacing
         x: 0
         y: 0
         scale: mainWindow.scale

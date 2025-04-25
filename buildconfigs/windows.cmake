@@ -8,9 +8,6 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     psapi
     mqrt
     shlwapi
-    regex
-    tre
-    intl
     iconv
     bcrypt
     crypt32
