@@ -13,18 +13,32 @@ else
 fi
 
 
-if [ -z "$MXE_ROOT" ]
+if [ "$MACHINE" != "MinGw" ]
 then
-      echo "Please, export MXE_ROOT variable, pointing to MXE environment root (we will use qt, make shure it was built)"
-      echo "To build mxe, go to https://github.com/mxe/mxe, clone it, and do \"make qt5\" within it. Install dependencies if it says so." 
-      exit 255
+      if [ -z "$MXE_ROOT" ]
+      then
+            echo "Please, export MXE_ROOT variable, pointing to MXE environment root (we will use qt, make shure it was built)"
+            echo "To build mxe, go to https://github.com/mxe/mxe, clone it, and do \"make qt5\" within it. Install dependencies if it says so." 
+            exit 255
+      fi
+
+      #qmake command
+      CMAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake -G Ninja)
+      export PATH=${MXE_ROOT}/usr/bin:$PATH
+      #everything else can be done by default make
+      MAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake --build )
+
+      echo "Windows target"
+      echo "CMAKE=${CMAKE[@]}"
+      echo "MAKE=${MAKE[@]}"
+
+else
+      CMAKE=(cmake -G Ninja)
+      export PATH=${MXE_ROOT}/usr/bin:$PATH
+      #everything else can be done by default make
+      MAKE=(cmake --build )
 fi
 
-#qmake command
-CMAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake -G Ninja)
-export PATH=${MXE_ROOT}/usr/bin:$PATH
-#everything else can be done by default make
-MAKE=(${MXE_ROOT}/usr/bin/x86_64-w64-mingw32.static-cmake --build )
 
 echo "Windows target"
 echo "CMAKE=${CMAKE[@]}"
