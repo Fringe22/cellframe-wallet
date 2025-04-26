@@ -80,6 +80,7 @@ void DapSrvStakeInvalidateStage::checkStake()
         QVariantMap request = {
                                 {Dap::KeysParam::HASH_QUEUE_KEY, m_masterNodeInfo.value(MasterNode::QUEUE_INVALIDATE_HASH_KEY).toString()}
                                ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
+                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
         m_serviceController->requestToService("DapCheckQueueTransactionCommand", request);
     }

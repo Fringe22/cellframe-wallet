@@ -32,7 +32,8 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 
         QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::GUI_VERSION}
-                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
         s_serviceCtrl->requestToService("DapVersionController", request);
 //        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
         checkVersion();
@@ -294,7 +295,8 @@ void DapModuleSettings::checkVersion()
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 
     QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::NODE_VERSION}
-                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapVersionController", request);
     m_timerVersionCheck->start(30000);
 }
@@ -309,7 +311,8 @@ void DapModuleSettings::guiVersionRequest()
         QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 
         QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::GUI_VERSION}
-                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
         s_serviceCtrl->requestToService("DapVersionController", request);
         m_timerTimeoutService->start(10000);
     }

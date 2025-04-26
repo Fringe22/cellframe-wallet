@@ -17,7 +17,8 @@ void DapModuleConsole::runCommand(const QString &command)
 {
     QVariantMap request = {{Dap::KeysParam::COMMAND_KEY, command}
                            ,{Dap::KeysParam::IS_CONSOLE_KEY, true}
-                           ,{Dap::KeysParam::CONSOLE_MODE_KEY, static_cast<int>(m_currentMode)}};
+                           ,{Dap::KeysParam::CONSOLE_MODE_KEY, static_cast<int>(m_currentMode)}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     s_serviceCtrl->requestToService("DapRunCmdCommand", request);
 

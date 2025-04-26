@@ -351,6 +351,7 @@ QString DapModuleDexLightPanel::tryCreateOrderRegular(const QString& price, cons
                 ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                 // ,{Dap::KeysParam::NODE_URL, url}
                 ,{Dap::KeysParam::WALLET_PATH, path}
+                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
             };
             requestOrderCreate(request);
         }
@@ -363,6 +364,7 @@ QString DapModuleDexLightPanel::tryCreateOrderRegular(const QString& price, cons
                 ,{Dap::KeysParam::AMOUNT, amountDatoshi}
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::TOKEN_NAME, tokenSell}
+                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
             };
             requestOrderPurchase(request);
         }

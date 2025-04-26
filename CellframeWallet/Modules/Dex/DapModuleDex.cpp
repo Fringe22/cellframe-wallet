@@ -710,7 +710,6 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
             auto& wallets = getWalletManager()->getWalletsInfo();
             QString path = wallets.value(walletName).path;
             QString nodeMode = DapNodeMode::getNodeModeString();
-            QString url = QString::fromStdString(DapNodeMode::getRPCAddress());
             QVariantMap request = {
                 {Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
                 ,{Dap::KeysParam::WALLET_NAME, walletName}
@@ -720,7 +719,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::RATE, priceOrder}
                 ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
-                ,{Dap::KeysParam::NODE_URL, url}
+                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                 ,{Dap::KeysParam::WALLET_PATH, path}
             };
             requestOrderCreate(request);
@@ -889,6 +888,7 @@ void DapModuleDex::requestTokenPairs()
         QVariantMap request = {
              {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
             ,{Dap::KeysParam::NETWORK_LIST, netList}
+            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
         };
 
         m_isSandDapGetXchangeTokenPair = true;
@@ -908,6 +908,7 @@ void DapModuleDex::requestCurrentTokenPairs()
                 ,{Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
                 ,{Dap::KeysParam::TOKEN_1, m_currentPair.token1}
                 ,{Dap::KeysParam::TOKEN_2, m_currentPair.token2}
+                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
             };
 
             m_isSandXchangeTokenPriceAverage = true;
@@ -957,6 +958,7 @@ void DapModuleDex::requestHistoryTokenPairs()
             ,{Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
             ,{Dap::KeysParam::TOKEN_1, m_currentPair.token1}
             ,{Dap::KeysParam::TOKEN_2, m_currentPair.token2}
+            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
         };
         m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeTokenPriceHistory", request);
     }
@@ -978,6 +980,7 @@ void DapModuleDex::requestHistoryOrders()
     QVariantMap request = {
         {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
         ,{Dap::KeysParam::NETWORK_LIST, netList}
+        ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
     m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeOrdersList", request);
 }
@@ -1005,6 +1008,7 @@ void DapModuleDex::requestTXList()
                              {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                             ,{Dap::KeysParam::WALLET_ADDRESSES, networkAddresses}
                             ,{Dap::KeysParam::WALLET_NAME, getWalletManager()->getCurrentWallet().second}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
     m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeTxList", request);
 }

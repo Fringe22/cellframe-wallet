@@ -279,6 +279,7 @@ void DapModuleTxExplorer::updateHistory()
                             {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
                             {Dap::KeysParam::WALLET_NAME, m_lastWalletName},
                             {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
 
     s_serviceCtrl->requestToService("DapGetWalletHistoryCommand", request);
@@ -289,6 +290,7 @@ void DapModuleTxExplorer::updateHistory()
 void DapModuleTxExplorer::tryRemoveTransactions(const QVariant &transaction)
 {
     QVariantMap request = transaction.toMap();
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     s_serviceCtrl->requestToService("DapRemoveTransactionsQueueCommand", request);
 }
 

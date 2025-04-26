@@ -55,6 +55,7 @@ void DapModuleOrders::getOrdersList()
     QVariantMap request = {
         {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
         ,{Dap::KeysParam::NETWORK_LIST, netList}
+        ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
     s_serviceCtrl->requestToService("DapGetListOrdersCommand", request);
 
@@ -143,7 +144,9 @@ void DapModuleOrders::createStakeOrder(const QString& net, const QString& fee, c
 {
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}
                             ,{Dap::KeysParam::FEE, fee}
-                            ,{Dap::KeysParam::CERT_NAME, certName}};
+                            ,{Dap::KeysParam::CERT_NAME, certName}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                        };
     s_serviceCtrl->requestToService("DapCreateStakeOrder", request);
 }
 
