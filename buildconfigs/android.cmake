@@ -54,11 +54,12 @@ math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VE
 set(ANDROID_VERSION_CODE ${VERSION_CODE})
 set(ANDROID_VERSION_NAME "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
 
+option(QT_USE_TARGET_ANDROID_BUILD_DIR "Use target Android build directory" ON)
 # Determine Android build directory
-if(QT_USE_TARGET_ANDROID_BUILD_DIR)
+if(NOT QT_USE_TARGET_ANDROID_BUILD_DIR)
     set(ANDROID_BUILD_DIR "${CMAKE_BINARY_DIR}/android-build")
 else()
-    set(ANDROID_BUILD_DIR "${CMAKE_BINARY_DIR}/android-build-Cellframe-Wallet")
+    set(ANDROID_BUILD_DIR "${CMAKE_BINARY_DIR}/android-build-${PROJECT_NAME}")
 endif()
 
 message(STATUS "Final ANDROID_BUILD_DIR: ${ANDROID_BUILD_DIR}")
