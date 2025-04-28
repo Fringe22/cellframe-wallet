@@ -35,7 +35,7 @@ echo "ANDROID_ABIS: $ANDROID_ABIS"
 echo "ANDROID_ABI_QTS: $ANDROID_ABI_QTS"
 
 #define QMAKE & MAKE commands for build.sh script
-CMAKE=(${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/${ANDROID_ABI_QTS%% *}/bin/qt-cmake -G Ninja)
+CMAKE=(${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/${ANDROID_ABI_QTS%% *}/bin/qt-cmake -G Ninja -DQT_USE_TARGET_ANDROID_BUILD_DIR=ON)
 MAKE=(cmake --build )
 
 echo "Android target"
