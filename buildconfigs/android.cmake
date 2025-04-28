@@ -32,7 +32,7 @@ include_directories(${OPENSSL_INCLUDE_DIR})
 set(ANDROID_ABIS arm64-v8a armeabi-v7a x86_64)
 
 # Directory where Qt places .so files
-set(ANDROID_LIBS_BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}/android-build-Cellframe-Wallet/libs")
+set(ANDROID_LIBS_BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}/android-build/libs")
 
 # Loop through all ABIs
 foreach(ABI ${ANDROID_ABIS})
