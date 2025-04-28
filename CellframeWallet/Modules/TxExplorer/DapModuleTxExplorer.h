@@ -33,7 +33,7 @@ signals:
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
-    void slotDataIsLoadReset(){m_dataIsLoad = false; emit dataIsLoadChanged();}
+    void slotDataIsLoadReset(){setDataIsLoad(false);}
     void slotFiltrNetworkAccept();
 protected:
     bool updateModelBySaves();
@@ -43,6 +43,7 @@ private slots:
     void walletInfoChangedSlot(const QString& walletName, const QString& networkName);
     void deleteNetworksSlot(const QStringList& list);
 private:
+    void updateModel(const QString walletName);
     void initConnect();
     DapWalletsManager *getWalletManager() const;
     QString getNewLastNetwork();

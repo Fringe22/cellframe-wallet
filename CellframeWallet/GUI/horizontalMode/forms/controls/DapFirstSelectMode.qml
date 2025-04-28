@@ -225,8 +225,6 @@ Item{
                         qsTr("    - Create and purchase orders does not work\n") +
                         qsTr("• Master Node tab is not supported\n") +
                         qsTr("• Certificates tab is not supported\n") +
-                        qsTr("• Console tab is not supported\n") +
-                        qsTr("• Logs tab is not supported\n") +
                         qsTr("• dApps tab is not supported\n") +
                         qsTr("• Orders tab is not supported\n") +
                         qsTr("• Diagnostics tab is not supported")

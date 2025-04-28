@@ -97,7 +97,7 @@ Rectangle {
         id: messagePopupVersion
 
         signal click()
-        onSignalAccept:
+        onSignalAccept:function(accept)
         {
             if(dapButtonOk.textButton === "Update" && accept)
                 logicMainApp.updateWallet()
@@ -108,7 +108,7 @@ Rectangle {
     {
         id: messagePopupUpdateNode
 
-        onSignalAccept:
+        onSignalAccept: function(accept)
         {
             if(accept)
             {
@@ -745,25 +745,26 @@ Rectangle {
 
     function updateTabsForNodeMode()
     {
-        var tabList = [
-            "Certificates", "Orders", "Console", "Logs",
-            "Master Node", "dApps", "Diagnostics"
-        ];
+        var tabsHiddenInNodeMode = ["Certificates", "Orders", "Master Node", "dApps", "Diagnostics"];
 
-        var enabled = !app.nodeMode;
-
-        for (var i = 0; i < tabList.length; ++i)
+        for (var j = 0; j < modelMenuTab.count; ++j)
         {
-            var tab = tabList[i];
-            for (var j = 0; j < modelMenuTab.count; ++j)
+            var tabTag = modelMenuTab.get(j).tag;
+
+            if (tabsHiddenInNodeMode.indexOf(tabTag) !== -1)
             {
-                if (modelMenuTab.get(j).tag === tab)
-                {
-                    modelMenuTab.setProperty(j, "showTab", enabled);
-                }
+                modelMenuTab.setProperty(j, "showTab", !app.nodeMode);
+            }
+            else if (tabTag === "Console")
+            {
+                modelMenuTab.setProperty(j, "showTab", app.nodeMode !== 2);
+            }
+            else
+            {
+                modelMenuTab.setProperty(j, "showTab", true);
             }
         }
-        menuTabChanged()
+        menuTabChanged();
     }
 
     Connections

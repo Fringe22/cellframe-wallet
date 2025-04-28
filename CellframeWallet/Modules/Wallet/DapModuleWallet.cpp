@@ -152,12 +152,6 @@ const QMap<QString, CommonWallet::WalletInfo>& DapModuleWallet::getWalletsInfo()
     return walletsManager->getWalletsInfo();
 }
 
-void DapModuleWallet::setDataIsLoad(bool isLoad)
-{
-    m_dataIsLoad = isLoad;
-    emit dataIsLoadChanged();
-}
-
 void DapModuleWallet::updateWalletList()
 {
     getWalletManager()->updateListWallets();
