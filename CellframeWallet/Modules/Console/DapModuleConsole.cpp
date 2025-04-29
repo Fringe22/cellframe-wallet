@@ -15,9 +15,12 @@ DapModuleConsole::DapModuleConsole(DapModulesController *parent)
 
 void DapModuleConsole::runCommand(const QString &command)
 {
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+
     QVariantMap request = {{Dap::KeysParam::COMMAND_KEY, command}
                            ,{Dap::KeysParam::IS_CONSOLE_KEY, true}
                            ,{Dap::KeysParam::CONSOLE_MODE_KEY, static_cast<int>(m_currentMode)}
+                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     s_serviceCtrl->requestToService("DapRunCmdCommand", request);
