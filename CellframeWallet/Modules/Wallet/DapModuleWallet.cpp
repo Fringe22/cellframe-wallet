@@ -284,8 +284,8 @@ void DapModuleWallet::requestWalletTokenInfo(QStringList args)
 
 void DapModuleWallet::createWallet(const QStringList& args)
 {
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                           ,{Dap::KeysParam::WALLET_NAME, args[0]}
                           ,{Dap::KeysParam::SIGN, args[1]}
                           ,{Dap::KeysParam::HASH, args[2]}

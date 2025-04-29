@@ -25,6 +25,12 @@ DapMessagePopup {
         id: logsModel
         ListElement{name: qsTr("Cellframe node logs")}
         ListElement{name: qsTr("Wallet logs")}
+
+        Component.onCompleted:
+        {
+            if(app.nodeMode)
+                logsModel.remove(0, 1)
+        }
     }
 
     contentItem: Item{
