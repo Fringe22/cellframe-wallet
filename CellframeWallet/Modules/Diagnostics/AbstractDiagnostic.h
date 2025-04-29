@@ -45,6 +45,7 @@ private:
 
     DiagtoolConnectCotroller *m_diagConnectCtrl;
     QMutex m_mtxTelemetryReq;
+    QFuture<void> m_future;
 
 public:
     QJsonArray s_selected_nodes_list;
