@@ -215,7 +215,7 @@ DapRecoveryWalletRightPanelForm
         fileMode: FileDialog.OpenFile
         folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
-        defaultSuffix: "walletbackup"
+        // defaultSuffix: "walletbackup"
         onAccepted:
         {
             var path = openFileDialog.file.toString();
