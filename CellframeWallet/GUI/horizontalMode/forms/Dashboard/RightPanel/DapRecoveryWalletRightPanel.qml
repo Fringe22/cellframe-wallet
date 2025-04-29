@@ -197,7 +197,7 @@ DapRecoveryWalletRightPanelForm
         title: qsTr("Save wallet recovery file...")
         fileMode: FileDialog.SaveFile
         folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*.*)")]
+        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
         defaultSuffix: "walletbackup"
         onAccepted:
         {
@@ -214,7 +214,7 @@ DapRecoveryWalletRightPanelForm
         title: qsTr("Open wallet recovery file...")
         fileMode: FileDialog.OpenFile
         folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*.*)")]
+        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
         defaultSuffix: "walletbackup"
         onAccepted:
         {

@@ -73,12 +73,19 @@ Page
                             if (!current)
                                 selectLog("GUI")
                         }
+
+                        Component.onCompleted:
+                        {
+                            if(app.nodeMode)
+                                selectorGUI.itemClicked()
+                        }
                     }
 
                     SelectorItem
                     {
                         id: selectorNode
                         text: qsTr("Cellframe node logs")
+                        visible: !app.nodeMode
                         current: true
                         onItemClicked:
                         {

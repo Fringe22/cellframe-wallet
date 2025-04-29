@@ -122,9 +122,7 @@ void DapModuleOrders::setStatusProcessing(bool status)
     {
         if(s_statusModel.first && s_statusModel.second && s_ordersModel->size())
         {
-            m_dataIsLoad = true;
-            emit dataIsLoadChanged();
-
+            setDataIsLoad(true);
             slotUpdateOrders();
         }
         else
@@ -133,8 +131,7 @@ void DapModuleOrders::setStatusProcessing(bool status)
     }
     else
     {
-        m_dataIsLoad = false;
-        emit dataIsLoadChanged();
+        setDataIsLoad(false);
 
         m_timerUpdateOrders->stop();
     }
@@ -266,11 +263,7 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
 
     if(s_statusModel.first && s_statusModel.second)
     {
-        if(!m_dataIsLoad)
-        {
-            m_dataIsLoad = true;
-            emit dataIsLoadChanged();
-        }
+        setDataIsLoad(true);
         updateOrdersModel();
     }
 }

@@ -54,7 +54,13 @@ Page
 
                     font: mainFont.dapFont.medium16
                     color: currTheme.white
-                    text: qsTr("Diagnostic data is loading...")
+                    text: {
+
+                        if(!diagnosticsModule.dataIsLoad && !diagnosticsModule.socketConnectStatus)
+                            return qsTr("Cannot connect to diagtool. Reconnecting...")
+                        else
+                            return qsTr("Diagnostic data is loading...")
+                    }
                 }
                 Item{Layout.fillHeight: true}
             }

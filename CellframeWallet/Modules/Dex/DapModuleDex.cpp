@@ -263,11 +263,7 @@ void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
     }
     m_stockDataWorker->getCandleChartWorker()->respondTokenPairsHistory(tokenHistoryObject["history"].toArray());
 
-    if(!m_dataIsLoad)
-    {
-        m_dataIsLoad = true;
-        emit dataIsLoadChanged();
-    }
+    setDataIsLoad(true);
 }
 
 void DapModuleDex::respondTxList(const QVariant &rcvData)
@@ -805,8 +801,7 @@ void DapModuleDex::setStepChart(const int &index)
 
 void DapModuleDex::setCurrentTokenPair(const QString& namePair, const QString& network)
 {       
-    m_dataIsLoad = false;
-    emit dataIsLoadChanged();
+    setDataIsLoad(false);
     m_currentPair.reset();
     emit isReadyDataPairChanged();
     emit currentTokenPairInfoChanged();
@@ -871,8 +866,7 @@ void DapModuleDex::setStatusProcessing(bool status)
         m_curentTokenPairUpdateTimer->stop();
         m_ordersHistoryUpdateTimer->stop();
 
-        m_dataIsLoad = false;
-        emit dataIsLoadChanged();
+        setDataIsLoad(false);
     }
 
     DapAbstractModule::setStatusProcessing(status);
