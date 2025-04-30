@@ -259,5 +259,8 @@
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/WindowScale.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ConfigRemoteAddress.qml</file>
+        <file>verticalMode/forms/controls/PullToRefreshFlickable.qml</file>
+        <file>verticalMode/Resources/BlackTheme/icons/new/PullLoader.svg</file>
+        <file>verticalMode/forms/controls/PullToRefreshLoader.qml</file>
     </qresource>
 </RCC>
