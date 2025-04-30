@@ -157,12 +157,15 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
         {
             continue;
         }
-        if(item.isLoad != wallet.isLoad || item.statusProtected != wallet.status)
+        if(item.statusProtected != wallet.status)
         {
             beginResetModel();
-            item.isLoad = wallet.isLoad;
             item.statusProtected = wallet.status;
             endResetModel();
+        }
+        if(item.isLoad != wallet.isLoad)
+        {
+            item.isLoad = wallet.isLoad;
         }
         break;
     }
