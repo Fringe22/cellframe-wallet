@@ -69,7 +69,6 @@ public:
     Q_INVOKABLE bool isConteinListWallets(const QString& walletName);
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
-    void setDataIsLoad(bool isLoad);
 protected:
     virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();

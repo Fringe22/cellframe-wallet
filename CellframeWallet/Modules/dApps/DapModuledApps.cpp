@@ -483,8 +483,7 @@ void DapModuledApps::setStatusProcessing(bool status)
     }
     else
     {
-        m_dataIsLoad = false;
-        emit dataIsLoadChanged();
+        setDataIsLoad(false);
 
         if(m_pPluginManager)   disconnect(m_pPluginManager.data(), nullptr, this, nullptr);
         if(m_pDownloadManager) disconnect(m_pDownloadManager.data(), nullptr, this, nullptr);
@@ -612,11 +611,7 @@ void DapModuledApps::initPlatformPaths()
 
 void DapModuledApps::onPluginManagerInit()
 {
-    if(!m_dataIsLoad)
-    {
-        m_dataIsLoad = true;
-        emit dataIsLoadChanged();
-    }
+    setDataIsLoad(true);
 
     emit pluginsUpdated(m_pPluginManager->getPluginsList());
 }

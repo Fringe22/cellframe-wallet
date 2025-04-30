@@ -137,18 +137,12 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     }
 
     walletData.history[networkName] = resultList;
-    m_historyModel->updateModel(getFullList(walletName));
+    updateModel(walletName);
 
     setStatusInit(true);
 
     emit updateHistoryModel();
     updateHistory();
-
-    if(s_serviceCtrl->getDataManager()->getCurrentNetwork() == networkName || m_historyProxyModel->getNetworkFiltr() == "All")
-    {
-        m_dataIsLoad = true;
-        emit dataIsLoadChanged();
-    }
 }
 
 void DapModuleTxExplorer::deleteNetworksSlot(const QStringList& list)
@@ -164,6 +158,19 @@ void DapModuleTxExplorer::deleteNetworksSlot(const QStringList& list)
     updateModelBySaves();
 }
 
+void DapModuleTxExplorer::updateModel(const QString walletName)
+{
+    DapModuleTxExplorer::HistoryList txList = getFullList(walletName);
+    m_historyModel->updateModel(txList);
+
+    QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
+
+    if( m_historyModel->constainsNetwork(currentNet) || m_historyProxyModel->getNetworkFiltr() == "All")
+    {
+        setDataIsLoad(true);
+    }
+}
+
 bool DapModuleTxExplorer::updateModelBySaves()
 {
     QString wallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
@@ -174,7 +181,8 @@ bool DapModuleTxExplorer::updateModelBySaves()
             return false;
         }
 
-        m_historyModel->updateModel(getFullList(wallet));
+        updateModel(wallet);
+
         return true;
     }
     return false;
@@ -222,8 +230,7 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
 
     if(!currentNet.isEmpty() && currentNet != "" && m_historyModel->constainsNetwork(currentNet))
     {
-        m_dataIsLoad = true;
-        emit dataIsLoadChanged();
+        setDataIsLoad(true);
     }
 }
 

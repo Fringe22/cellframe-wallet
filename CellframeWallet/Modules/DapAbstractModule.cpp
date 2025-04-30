@@ -56,6 +56,15 @@ void DapAbstractModule::setStatusProcessing(bool status)
     emit statusProcessingChanged();
 }
 
+void DapAbstractModule::setDataIsLoad(const bool &isLoad)
+{
+    if(m_dataIsLoad != isLoad)
+    {
+        m_dataIsLoad = isLoad;
+        emit dataIsLoadChanged();
+    }
+}
+
 void DapAbstractModule::setName(QString name)
 {
     m_name = name;

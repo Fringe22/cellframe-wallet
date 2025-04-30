@@ -56,8 +56,7 @@ void DapModuleLog::setStatusProcessing(bool status)
     {
         m_timerCheckLogFile->stop();
         m_logReader->setStatusUpdate(false);
-        m_dataIsLoad = false;
-        emit dataIsLoadChanged();
+        setDataIsLoad(false);
     }
 }
 
@@ -92,8 +91,7 @@ void DapModuleLog::exportLog(QString newPath, int type, QString period)
 
 void DapModuleLog::selectLog(const QString &name)
 {
-    m_dataIsLoad = false;
-    emit dataIsLoadChanged();
+    setDataIsLoad(false);
 
     s_logModel->clear();
 
@@ -265,11 +263,8 @@ void DapModuleLog::updateModel()
         m_logReader->setPath(std::move(path));
     }
 
-    if(!m_dataIsLoad)
-    {
-        m_dataIsLoad = true;
-        emit dataIsLoadChanged();
-    }
+
+    setDataIsLoad(true);
 }
 
 void DapModuleLog::checkLogFiles()

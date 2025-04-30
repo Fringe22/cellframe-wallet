@@ -17,10 +17,25 @@ AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     {
         emit diagtool_socket_change_status(status);
     });
+
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this]()
+    {
+        if (m_future.isRunning())
+        {
+            qDebug() << "Waiting for background task to finish...";
+            m_future.waitForFinished();
+        }
+    });
 }
 
 AbstractDiagnostic::~AbstractDiagnostic()
 {
+    if (m_future.isRunning())
+    {
+        qDebug() << "Destructor: waiting for background task to finish...";
+        m_future.waitForFinished();
+    }
+
     disconnect();
     m_diagConnectCtrl->deleteLater();
     if(m_jsonListNode) delete m_jsonListNode;
@@ -211,12 +226,12 @@ void AbstractDiagnostic::update_full_data()
     if (s_wait_http_req.exchange(true))
         return;
 
-    (void)QtConcurrent::run([this] {
+    m_future = QtConcurrent::run([this] {
+        qDebug() << "HTTP update started in background";
         send_http_request(GET_KEYS);
         send_http_request(GET_VIEW);
         s_wait_http_req = false;
-
-
+        qDebug() << "HTTP update finished";
     });
 }
 

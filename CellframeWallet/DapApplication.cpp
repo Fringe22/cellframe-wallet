@@ -118,7 +118,7 @@ void DapApplication::setNodeMode(const int &mode)
     {
         m_serviceController->configureService();
 
-        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && !m_commandHelper)
+        if((DapNodeMode::getNodeMode() == DapNodeMode::LOCAL || DapNodeMode::getNodeMode() == DapNodeMode::REMOTE) && !m_commandHelper)
         {
             m_commandHelper = new CommandHelperController(m_serviceController);
         }
