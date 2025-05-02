@@ -362,9 +362,8 @@ void DapModuleWallet::createPassword(QStringList args)
     request.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
 
     QString nodeMade = DapNodeMode::getNodeModeString();
-    request.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
     request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
-
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     s_serviceCtrl->requestToService("DapCreatePassForWallet", request);
 }
 

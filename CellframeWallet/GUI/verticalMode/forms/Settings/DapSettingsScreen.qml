@@ -123,9 +123,4 @@ Page
             }*/
         }
     }
-
-/*    Component.onCompleted: {
-//        if(!dapNetworkModel.count)
-//            dapServiceController.requestToService("DapGetListNetworksCommand")
-    }*/
 }
