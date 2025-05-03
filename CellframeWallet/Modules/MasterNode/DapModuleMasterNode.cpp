@@ -689,7 +689,8 @@ void DapModuleMasterNode::clearCertificate()
 
 void DapModuleMasterNode::tryRestartNode()
 {
-    s_serviceCtrl->requestToService("DapNodeRestart", QStringList());
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNodeRestart", request);
 }
 
 void DapModuleMasterNode::respondCreatedStakeOrder(const QVariant &rcvData)

@@ -331,7 +331,6 @@ void DapModuleSettings::timeoutVersionInfo()
 void DapModuleSettings::clearNodeData()
 {
     s_serviceCtrl->requestToService("DapRemoveChainsOrGdbCommand", QStringList()<<"");
-//    s_serviceCtrl->requestToService("DapNodeRestart", QStringList()<<"");
     m_clearDataProcessing = true;
     clearDataProcessingChanged();
 
