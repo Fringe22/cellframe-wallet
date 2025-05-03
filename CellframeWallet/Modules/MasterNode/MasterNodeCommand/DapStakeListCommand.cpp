@@ -12,9 +12,11 @@ DapStakeListCommand::~DapStakeListCommand()
 
 void DapStakeListCommand::getListKeys(const QString &network, const QString &nodeAddr)
 {
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network}
+                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     m_requiredNode = nodeAddr;
     m_networkName = network;
-    m_serviceController->requestToService("DapGetListKeysCommand", QStringList() << network);
+    m_serviceController->requestToService("DapGetListKeysCommand", request);
 }
 
 void DapStakeListCommand::respondListKeys(const QVariant &rcvData)
