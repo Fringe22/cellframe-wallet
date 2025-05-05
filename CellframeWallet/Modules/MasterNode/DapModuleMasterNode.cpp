@@ -456,7 +456,8 @@ void DapModuleMasterNode::clearCurrentRegistration()
 
 void DapModuleMasterNode::saveMasterNodeBase()
 {
-    auto* settings = ConfigDataManger().getSettings();
+    auto configManager = ConfigDataManger();
+    auto* settings = configManager.getSettings();
     settings->beginGroup("masterNodes");
 
     for (auto it = m_masterNodes.constBegin(); it != m_masterNodes.constEnd(); ++it) {
