@@ -69,6 +69,7 @@ public:
     Q_INVOKABLE bool isConteinListWallets(const QString& walletName);
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
+
 protected:
     virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();
@@ -112,6 +113,8 @@ private slots:
     //new slot
     void rcvDefatultTxReply(const QVariant &rcvData);
     void rcvPasswordCreated(const QVariant &rcvData);
+
+    void checkCurrentNetwork();
 private:
     const QStringList& getNetworkList() const;
     const QPair<int,QString>& getCurrentWallet() const;
