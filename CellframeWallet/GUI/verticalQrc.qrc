@@ -262,5 +262,7 @@
         <file>verticalMode/forms/controls/PullToRefreshFlickable.qml</file>
         <file>verticalMode/Resources/BlackTheme/icons/new/PullLoader.svg</file>
         <file>verticalMode/forms/controls/PullToRefreshLoader.qml</file>
+        <file>verticalMode/Resources/icon.ico</file>
+        <file>verticalMode/Resources/icon_win32.ico</file>
     </qresource>
 </RCC>
