@@ -49,8 +49,6 @@
 #include "handlers/DapGetListWalletsNodeCommand.h"
 #include "handlers/DapVersionController.h"
 #include "handlers/DapGetListTokensCommand.h"
-#include "handlers/DapTokenEmissionCommand.h"
-#include "handlers/DapTokenDeclCommand.h"
 #include "handlers/DapGetXchangeTxList.h"
 #include "handlers/DapGetXchangeOrdersList.h"
 #include "handlers/DapGetXchangeTokenPair.h"
