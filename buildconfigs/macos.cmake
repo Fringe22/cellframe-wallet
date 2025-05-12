@@ -69,6 +69,11 @@ if (DEFINED ENV{MAC_SSL})
 else()
     message(WARNING "MAC_SSL is not defined, using system OpenSSL")
 
+    set(OPENSSL_ROOT_DIR "/opt/homebrew/opt/openssl@3")
+    set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
+    set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/lib/libcrypto.dylib")
+    set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/lib/libssl.dylib")
+
     find_package(OpenSSL REQUIRED)
     if(NOT OpenSSL_FOUND)
         message(FATAL_ERROR "OpenSSL not found for non-Android platform")

@@ -82,7 +82,9 @@ target_include_directories(cellframe-wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
 )
 
-if(APPLE)
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    include(buildconfigs/ios.cmake)
+elseif(APPLE)
     include(buildconfigs/macos.cmake)
 elseif(ANDROID)
     include(buildconfigs/android.cmake)
