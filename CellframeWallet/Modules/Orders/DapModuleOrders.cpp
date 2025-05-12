@@ -149,20 +149,21 @@ void DapModuleOrders::createStakeOrder(const QString& net, const QString& fee, c
 
 void DapModuleOrders::createVPNOrder(QStringList args)
 {
-    QStringList resultParams = {"network", args[0],
-                                "direction", args[1],
-                                "srv_uid", args[2],
-                                "price", args[3],
-                                "price_unit", args[4],
-                                "price_token", args[5],
-                                "units", args[6],
-                                "node_addr", args[7],
-                                "cert", args[8],
-                                "region", args[9],
-                                "continent", args[10]};
-
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, args[0]},
+                           {Dap::KeysParam::DIRECTION, args[1]},
+                           {Dap::KeysParam::SRV_UID, args[2]},
+                           {Dap::KeysParam::AMOUNT, args[3]}, // price
+                           {Dap::KeysParam::UNIT, args[4]}, // price unit
+                           {Dap::KeysParam::TOKEN_NAME, args[5]}, // price token
+                           {Dap::KeysParam::UNITS, args[6]},
+                           {Dap::KeysParam::ADDR, args[7]}, //node addr
+                           {Dap::KeysParam::CERT_NAME, args[8]},
+                           {Dap::KeysParam::REGION, args[9]},
+                           {Dap::KeysParam::CONTINENT, args[10]},
+                           {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                           };
     
-    s_serviceCtrl->requestToService("DapCreateVPNOrder", resultParams);
+    s_serviceCtrl->requestToService("DapCreateVPNOrder", request);
 }
 
 void DapModuleOrders::slotUpdateOrders()
