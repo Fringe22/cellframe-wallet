@@ -24,7 +24,6 @@ ColumnLayout
 
     Component.onCompleted:
     {
-//        logicMainApp.requestToService("DapNodeRestart");
         console.log("NodeBlock.onCompleted")
 
         configWorker.resetAllChanges()

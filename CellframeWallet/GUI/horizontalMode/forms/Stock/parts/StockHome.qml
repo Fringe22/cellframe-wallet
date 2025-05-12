@@ -130,7 +130,7 @@ Item
 
                 DapButton
                 {
-                    enabled: !app.nodeMode
+                    enabled: app.nodeMode < 2
                     // enabled: !modulesController.isNodeWorking ? false : dexModule.balance ? true : false
                     id: createOrderButton
                     Layout.fillWidth: visible

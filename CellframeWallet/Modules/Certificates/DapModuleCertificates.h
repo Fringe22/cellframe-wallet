@@ -32,7 +32,7 @@ public:
     explicit DapModuleCertificates(DapModulesController *parent);
     Q_INVOKABLE void import(QString);
 
-    Q_INVOKABLE void requestCommand(const QVariantMap& request);
+    Q_INVOKABLE void requestCommand(const QVariantMap& args);
 private:
     QString m_pathCert;
     QString m_filePrefix;

@@ -14,6 +14,10 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelInfo", m_infoWallet);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletTokensModel", m_tokenModel);
 
+    auto* dataManager = s_serviceCtrl->getDataManager();
+
+    connect(dataManager, &DapDataManager::networkListChanged,      this, &DapModuleWallet::checkCurrentNetwork);
+
     auto* walletsManager = getWalletManager();
 
     connect(walletsManager, &DapWalletsManager::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
@@ -33,14 +37,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
         qDebug() << "[DapModuleWallet] initDone";
-        QString currentNet = getSavedNetwork();
-        QStringList netList = getNetworkList();
-        if(currentNet.isEmpty() || (netList.count() && !netList.contains(currentNet)))
-        {
-            currentNet = netList.first();
-        }
-
-        if(!currentNet.isEmpty()) setCurrentNetworkName(currentNet);
+        checkCurrentNetwork();
     });
 
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
@@ -362,9 +359,8 @@ void DapModuleWallet::createPassword(QStringList args)
     request.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
 
     QString nodeMade = DapNodeMode::getNodeModeString();
-    request.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
     request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
-
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     s_serviceCtrl->requestToService("DapCreatePassForWallet", request);
 }
 
@@ -618,6 +614,35 @@ void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
 
     QString result = byteArrayData.constData();
     emit passwordCreated(result);
+}
+
+void DapModuleWallet::checkCurrentNetwork()
+{
+    QString currentNetwork = getCurrentNetworkName();
+    QString newNetwork;
+    QStringList netList = getNetworkList();
+    if(netList.isEmpty())
+    {
+        return;
+    }
+    if(currentNetwork.isEmpty())
+    {
+        newNetwork = getSavedNetwork();
+    }
+    else if(!netList.contains(currentNetwork))
+    {
+        newNetwork = netList.first();
+    }
+
+    if(newNetwork.isEmpty())
+    {
+        newNetwork = netList.first();
+    }
+
+    if(currentNetwork != newNetwork)
+    {
+        setCurrentNetworkName(newNetwork);
+    }
 }
 
 const QStringList &DapModuleWallet::getNetworkList() const

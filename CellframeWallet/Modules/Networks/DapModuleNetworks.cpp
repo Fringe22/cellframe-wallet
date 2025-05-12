@@ -64,17 +64,26 @@ void DapModuleNetworks::slotUpdateData()
 
 void DapModuleNetworks::goSync(QString net)
 {
-    s_serviceCtrl->requestToService("DapNetworkSingleSyncCommand",QStringList()<<net);
+    QVariantMap request = {{Dap::KeysParam::NETWORK_ACTIVE_TYPE, "sync"}
+                           ,{Dap::KeysParam::NETWORK_NAME, net}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::goOnline(QString net)
 {
-    s_serviceCtrl->requestToService("DapNetworkGoToCommand",QStringList()<<net<<"online");
+    QVariantMap request = {{Dap::KeysParam::NETWORK_ACTIVE_TYPE, "online"}
+                           ,{Dap::KeysParam::NETWORK_NAME, net}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::goOffline(QString net)
 {
-    s_serviceCtrl->requestToService("DapNetworkGoToCommand",QStringList()<<net<<"offline");
+    QVariantMap request = {{Dap::KeysParam::NETWORK_ACTIVE_TYPE, "offline"}
+                           ,{Dap::KeysParam::NETWORK_NAME, net}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::networkListChangedSlot()

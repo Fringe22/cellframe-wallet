@@ -456,7 +456,8 @@ void DapModuleMasterNode::clearCurrentRegistration()
 
 void DapModuleMasterNode::saveMasterNodeBase()
 {
-    auto* settings = ConfigDataManger().getSettings();
+    auto configManager = ConfigDataManger();
+    auto* settings = configManager.getSettings();
     settings->beginGroup("masterNodes");
 
     for (auto it = m_masterNodes.constBegin(); it != m_masterNodes.constEnd(); ++it) {
@@ -580,7 +581,9 @@ void DapModuleMasterNode::getInfoNode()
     if(!m_isNetworkStatusRequest)
     {
         m_isNetworkStatusRequest = true;
-        s_serviceCtrl->requestToService("DapGetNetworkStatusCommand", QStringList() << m_currentStartMaster[MasterNode::NETWORK_KEY].toString());
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+        s_serviceCtrl->requestToService("DapGetNetworkStatusCommand", request);
     }
 }
 
@@ -687,7 +690,8 @@ void DapModuleMasterNode::clearCertificate()
 
 void DapModuleMasterNode::tryRestartNode()
 {
-    s_serviceCtrl->requestToService("DapNodeRestart", QStringList());
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNodeRestart", request);
 }
 
 void DapModuleMasterNode::respondCreatedStakeOrder(const QVariant &rcvData)

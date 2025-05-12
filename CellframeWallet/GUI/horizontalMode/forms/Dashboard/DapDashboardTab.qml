@@ -254,5 +254,6 @@ DapPage
         walletModule.statusProcessing = false
         txExplorerModule.statusProcessing = false
         modelHistory.setLastActions(false)
+        dapRightPanel.clear()
     }
 }

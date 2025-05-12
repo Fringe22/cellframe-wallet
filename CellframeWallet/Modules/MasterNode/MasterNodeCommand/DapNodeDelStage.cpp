@@ -10,8 +10,10 @@ DapNodeDelStage::DapNodeDelStage(DapServiceController *serviceController)
 void DapNodeDelStage::tryDeleteNode(const QVariantMap& masterNodeInfo)
 {
     setMasterNodeInfo(masterNodeInfo);
-    m_serviceController->requestToService("DapNodeDel", QStringList() << m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()
-                                                                      << m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString());
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                           ,{Dap::KeysParam::ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}};
+    m_serviceController->requestToService("DapNodeDel", request);
 }
 
 void DapNodeDelStage::deletedNode(const QVariant &rcvData)

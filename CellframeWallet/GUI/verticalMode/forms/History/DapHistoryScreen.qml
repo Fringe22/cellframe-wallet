@@ -70,7 +70,7 @@ Page
             Layout.alignment:  Qt.AlignTop
             z: 10
             Layout.topMargin: 4 * guiApp.scaleFactor
-            Layout.bottomMargin: 4 * guiApp.scaleFactor
+            // Layout.bottomMargin: 4 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
@@ -91,6 +91,12 @@ Page
                 var data = [periodComboBox.currentText, false]
                 modelHistory.setCurrentPeriod(data)
             }
+        }
+
+        PullToRefreshLoader
+        {
+            id: loader
+            Layout.alignment: Qt.AlignHCenter
         }
 
         ListView
@@ -126,6 +132,20 @@ Page
                         initialPositioningDone = true
                     })
                 }
+            }
+
+            onFlickStarted: {
+                if(verticalVelocity < 0 && contentY < 0)
+                {
+                    loader.start()
+                    txExplorerModule.updateHistory()
+                    console.log("Update history")
+                }
+            }
+
+            footer: Item {
+                height: 84 * guiApp.scaleFactor
+                width: 1
             }
         }
 
@@ -174,7 +194,7 @@ Page
                 anchors.fill: parent
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-                anchors.topMargin: 20 * guiApp.scaleFactor
+                anchors.topMargin:  20 * guiApp.scaleFactor
                 anchors.bottomMargin: 10 * guiApp.scaleFactor
 
                 //background
@@ -230,20 +250,14 @@ Page
         id: delegateToken
 
         Item{
-            property string date: date
-
-            property bool lastItem: index === modelHistory.getCount() - 1
-
             width: listViewHistory.width
-            x: 0
-            height: guiApp.scaleFactor * (lastItem ? 150 : 50)
+            height: 50 * guiApp.scaleFactor
 
             Rectangle
             {
                 anchors.fill: parent
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-                anchors.bottomMargin: guiApp.scaleFactor * (lastItem ? 100 : 0)
 
                 color: logicExplorer.selectTxIndex === index? currTheme.grayDark : "transparent"
 

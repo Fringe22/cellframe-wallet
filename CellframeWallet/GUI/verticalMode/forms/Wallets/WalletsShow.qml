@@ -152,37 +152,89 @@ Page {
             }
         }
 
-
-
-        Flickable {
+        PullToRefreshFlickable {
             id: flickableContainer
+
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentHeight: mainLayout.height + 84 * guiApp.scaleFactor //84 - height menu navigation
-            clip: true
+            _contentHeight: mainLayout.height
 
-            property bool refresh: false
-            property int coordRefresh: -60
+            onDataUpdateSignal:
+            {
+                walletModule.updateWalletInfo()
+                txExplorerModule.updateHistory()
+                console.log("Update history")
+                console.log("Update wallet")
+            }
 
+            // property bool refresh: false
+            // property bool refreshStarted: false
+            // property bool shouldStartRefresh: false
+            // property int coordRefresh: -100
 
-            // //for test pull to refresh
-            // Rectangle{
-            //     width: 40
-            //     height: 40
+            // interactive: !refresh
 
-            //     y: -50
-
+            // Timer {
+            //     id: refreshTimer
+            //     interval: 2000
+            //     onTriggered: {
+            //         flickableContainer.refresh = false
+            //         returnAnim.from = contentY
+            //         returnAnim.to = 0
+            //         returnAnim.start()
+            //     }
             // }
 
-            // onContentYChanged:
-            // {
-            //     if(contentY <= -100)
-            //     {
-            //         refresh = true
+            // NumberAnimation on contentY {
+            //     id: returnAnim
+            //     duration: 300
+            //     easing.type: Easing.OutQuad
+            // }
+
+            // Rectangle {
+            //     anchors.horizontalCenter: parent.horizontalCenter
+            //     width: 40
+            //     height: 40
+            //     radius: 20
+            //     color: "steelblue"
+            //     y: flickableContainer.contentY / 2 - height / 2
+            //     visible: flickableContainer.refresh || flickableContainer.contentY < 0
+
+            //     RotationAnimator on rotation {
+            //         running: flickableContainer.refresh
+            //         from: 0
+            //         to: 360
+            //         loops: Animation.Infinite
+            //         duration: 800
+            //     }
+            // }
+
+            // onContentYChanged: {
+            //     // Пока тянет вниз
+            //     if (!refresh && contentY <= coordRefresh && moving) {
+            //         shouldStartRefresh = true
+            //         return
             //     }
 
-            //     if(refresh)
+            //     // Когда отпустил (движение прекратилось), но мы знаем, что нужно запустить refresh
+            //     if (!refresh && shouldStartRefresh && !moving) {
+            //         refresh = true
             //         contentY = coordRefresh
+            //         refreshTimer.start()
+            //         shouldStartRefresh = false
+            //         return
+            //     }
+
+            //     // Удерживаем зафиксированное положение
+            //     if (refresh && contentY !== coordRefresh) {
+            //         contentY = coordRefresh
+            //         return
+            //     }
+            // }
+
+            // onRefreshChanged: {
+            //     if (!refresh)
+            //         refreshStarted = false
             // }
 
             ColumnLayout {
