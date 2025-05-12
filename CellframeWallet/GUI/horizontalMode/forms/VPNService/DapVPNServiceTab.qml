@@ -10,10 +10,10 @@ import "RightPanel"
 DapPage {
 
     ///@detalis Path to the right panel of input name wallet.
-    readonly property string createOrder: "qrc:/horizontalMode/forms/desktop/VPNService/RightPanel/CreateOrder.qml"
-    readonly property string earnedFundsOrder: "qrc:/horizontalMode/forms/desktop/VPNService/RightPanel/DapEarnedFunds.qml"
-    readonly property string doneOrder: "qrc:/horizontalMode/forms/desktop/Dashboard/RightPanel/DapDoneWalletRightPanel.qml"
-    readonly property string orderDetails: "qrc:/horizontalMode/forms/desktop/VPNService/RightPanel/DapOrderDetails.qml"
+    readonly property string createOrder: "qrc:/horizontalMode/forms/VPNService/RightPanel/CreateOrder.qml"
+    readonly property string earnedFundsOrder: "qrc:/horizontalMode/forms/VPNService/RightPanel/DapEarnedFunds.qml"
+    readonly property string doneOrder: "qrc:/horizontalMode/forms/Dashboard/RightPanel/DapDoneWalletRightPanel.qml"
+    readonly property string orderDetails: "qrc:/horizontalMode/forms/VPNService/RightPanel/DapOrderDetails.qml"
 
     id: vpnServiceTab
 
@@ -184,7 +184,6 @@ DapPage {
         onTriggered:
         {
             console.log("ORDER TIMER TICK")
-            // logicMainApp.requestToService("DapGetListOrdersCommand");
         }
     }
 

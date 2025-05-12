@@ -11,7 +11,7 @@ find_package(Qt6 COMPONENTS Quick QuickControls2 REQUIRED)
 find_library(SECURITY_FRAMEWORK Security)
 find_library(CARBON_FRAMEWORK Carbon)
 
-target_link_libraries(cellframe-wallet PRIVATE
+target_link_libraries(Cellframe-Wallet PRIVATE
     "-framework Security"
     "-framework Carbon"
     objc
@@ -20,12 +20,15 @@ target_link_libraries(cellframe-wallet PRIVATE
 )
 
 # Set bundle properties
-set(MACOSX_BUNDLE_ICON_FILE icon.icns)
-set(app_icon_macos "${CMAKE_SOURCE_DIR}/os/macos/icon.icns")
+set(MACOSX_BUNDLE_ICON_FILE icon_macos.icns)
+set(app_icon_macos "${CMAKE_SOURCE_DIR}/CellframeWallet/GUI/icon_macos.icns")
 set_source_files_properties(${app_icon_macos} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
 
+# Add icon to target sources
+target_sources(Cellframe-Wallet PRIVATE ${app_icon_macos})
+
 # Create plugins directory
-set_target_properties(cellframe-wallet PROPERTIES
+set_target_properties(Cellframe-Wallet PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_ICON_FILE ${MACOSX_BUNDLE_ICON_FILE}
     MACOSX_BUNDLE_GUI_IDENTIFIER com.cellframe.wallet
@@ -37,14 +40,14 @@ set_target_properties(cellframe-wallet PROPERTIES
 
 # Set up installation
 set(INSTALL_BUNDLE_DIR "/Applications")
-#install(TARGETS cellframe-wallet
+#install(TARGETS Cellframe-Wallet
 #    BUNDLE DESTINATION ${INSTALL_BUNDLE_DIR}
 #)
 
 # Ensure QML modules are properly included
 if(Qt6_FOUND)
-    qt6_import_qml_plugins(cellframe-wallet)
-    set_target_properties(cellframe-wallet PROPERTIES
+    qt6_import_qml_plugins(Cellframe-Wallet)
+    set_target_properties(Cellframe-Wallet PROPERTIES
         QT_QMLIMPORTER_PATH "${CMAKE_SOURCE_DIR}"
     )
 endif()
@@ -63,8 +66,8 @@ if (DEFINED ENV{MAC_SSL})
     # Add include directories globally
     include_directories(${OPENSSL_INCLUDE_DIR})
     
-    target_link_libraries(cellframe-wallet PUBLIC ${OPENSSL_LIBRARIES})
-    target_include_directories(cellframe-wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
+    target_link_libraries(Cellframe-Wallet PUBLIC ${OPENSSL_LIBRARIES})
+    target_include_directories(Cellframe-Wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
     message(STATUS "Using custom OpenSSL from ${OPENSSL_ROOT_DIR}")
 else()
     message(WARNING "MAC_SSL is not defined, using system OpenSSL")
@@ -86,8 +89,8 @@ else()
     # Add include directories globally
     include_directories(${OPENSSL_INCLUDE_DIR})
     
-    target_link_libraries(cellframe-wallet PUBLIC OpenSSL::SSL OpenSSL::Crypto)
-    target_include_directories(cellframe-wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
+    target_link_libraries(Cellframe-Wallet PUBLIC OpenSSL::SSL OpenSSL::Crypto)
+    target_include_directories(Cellframe-Wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
 endif()
 
 
@@ -101,7 +104,7 @@ qt_add_resources(SOURCES
 )
 
 # Add QML import paths
-qt_add_qml_module(cellframe-wallet-qml
+qt_add_qml_module(Cellframe-Wallet-qml
     URI CellframeWallet
     VERSION 1.0
     QML_FILES
@@ -110,7 +113,7 @@ qt_add_qml_module(cellframe-wallet-qml
 )
 
 # Set Qt plugin paths
-set_target_properties(cellframe-wallet PROPERTIES
+set_target_properties(Cellframe-Wallet PROPERTIES
     QT_QML_IMPORT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI"
     QT_PLUGIN_PATH "${CMAKE_CURRENT_BINARY_DIR}/plugins"
 )

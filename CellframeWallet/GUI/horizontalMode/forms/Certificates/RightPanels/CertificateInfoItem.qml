@@ -68,8 +68,7 @@ DapRectangleLitAndShaded {
             model: models.certificateInfo
 
             delegate: TitleTextView {
-                anchors.left: parent.left
-                anchors.right: parent.right
+                width: certificateDataListView.width
 
                 title.text: model.keyView
                 content.text:

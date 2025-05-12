@@ -422,6 +422,7 @@ DapRectangleLitAndShaded
                     color: currTheme.mainBackground
                     height: 30
                     Layout.fillWidth: true
+                    visible: app.nodeMode !== 2
                     Text
                     {
                         color: currTheme.white
@@ -474,7 +475,7 @@ DapRectangleLitAndShaded
                     Layout.fillWidth: true
                     Layout.leftMargin: 23
                     Layout.topMargin: 13
-
+                    visible: app.nodeMode !== 2
                     ColumnLayout
                     {
                         id: columnChooseStorageLocation

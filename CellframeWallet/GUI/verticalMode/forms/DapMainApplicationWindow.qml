@@ -270,8 +270,7 @@ Page {
     {
         id: dappsDrawer
         width: parent.width * 0.73
-        height: parent.height - frameMainWindow.header.height
-        y: frameMainWindow.header.height
+        height: parent.height
 
         onOpened:
             blurBackground = true
@@ -283,8 +282,7 @@ Page {
     {
         id: networkDrawer
         width: parent.width * 0.73
-        height: parent.height - frameMainWindow.header.height
-        y: frameMainWindow.header.height
+        height: parent.height
 
         onOpened:
             blurBackground = true

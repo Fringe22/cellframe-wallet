@@ -57,8 +57,7 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
         s_socketConnectStatus = false;
         emit socketConnectStatusChanged();
 
-        m_dataIsLoad = false;
-        emit dataIsLoadChanged();
+        setDataIsLoad(false);
     }
 }
 
@@ -88,11 +87,7 @@ void DapModuleDiagnostics::slot_connect_status_changed(bool status)
 
 void DapModuleDiagnostics::slot_diagnostic_data(QJsonDocument data)
 {
-    if(!m_dataIsLoad)
-    {
-        m_dataIsLoad = true;
-        emit dataIsLoadChanged();
-    }
+    setDataIsLoad(true);
     emit signalDiagnosticData(data.toJson()); // sig update gui local data
 }
 
@@ -156,7 +151,7 @@ void DapModuleDiagnostics::removeNodeFromList(QString mac)
         QJsonObject obj = item.toObject();
         if(obj["mac"].toString() == mac)
         {
-            break;
+            continue;
         }
         newArr.append(obj);
     }

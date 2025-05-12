@@ -1,17 +1,6 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
-
-#ifdef Q_OS_WIN
-#include "registry.h"
-const int OS_WIN_FLAG = 1;
-#endif
-
-#ifndef Q_OS_WIN
-#include <sys/stat.h>
-const int OS_WIN_FLAG = 0;
-#endif
-
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)
@@ -129,11 +118,13 @@ void DapApplication::setNodeMode(const int &mode)
     {
         m_serviceController->configureService();
 
-        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && !m_commandHelper)
+        if((DapNodeMode::getNodeMode() == DapNodeMode::LOCAL || DapNodeMode::getNodeMode() == DapNodeMode::REMOTE) && !m_commandHelper)
         {
             m_commandHelper = new CommandHelperController(m_serviceController);
         }
     }
+
+    setContextProperties();
     emit nodeModeChanged();
 }
 
@@ -147,6 +138,10 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
+
+    m_serviceController = new DapServiceController();
+    m_serviceController->run();
+
 #ifdef Q_OS_ANDROID
     setNodeMode(DapNodeMode::LIGHT);
     m_dontShowNodeModeFlag = true;
@@ -159,17 +154,14 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     setRPCAddress(DapNodeMode::getNodeUrl());
 #endif
 
-    m_serviceController = new DapServiceController();
-
-    m_serviceController->run();
     initMigrateWallets();
     dateWorker = new DateWorker(this);
 
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
+    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
 
-    this->registerQmlTypes();
-    this->setContextProperties();
+    registerQmlTypes();
 }
 
 void DapApplication::initMigrateWallets()
@@ -185,10 +177,10 @@ void DapApplication::initMigrateWallets()
 
 void DapApplication::clearData()
 {
-    if(dateWorker)            delete dateWorker;
-    if(m_nodeWrapper)         delete m_nodeWrapper;
-    if(m_modulesController)   delete m_modulesController;
-    if(m_serviceController)   delete m_serviceController;
+    if(dateWorker)          {dateWorker->disconnect();          delete dateWorker         ;}
+    if(m_nodeWrapper)       {m_nodeWrapper->disconnect();       delete m_nodeWrapper      ;}
+    if(m_modulesController) {m_modulesController->disconnect(); delete m_modulesController;}
+    if(m_serviceController) {m_serviceController->disconnect(); delete m_serviceController;}
 
     dateWorker            = nullptr;
     m_nodeWrapper         = nullptr;
@@ -202,11 +194,15 @@ void DapApplication::clearData()
 void DapApplication::setContextProperties()
 {
     m_engine->rootContext()->setContextProperty("app", this);
-    m_engine->rootContext()->setContextProperty("dapServiceController", m_serviceController);
     m_engine->rootContext()->setContextProperty("pt", 1);
 
-    m_engine->rootContext()->setContextProperty("OS_WIN_FLAG", QVariant::fromValue(OS_WIN_FLAG));
-
-    m_engine->rootContext()->setContextProperty("commandHelperController", m_commandHelper);
-    m_engine->rootContext()->setContextProperty("dapNotifyController", m_serviceController->getNotifyController());
+    if(m_commandHelper)
+    {
+        m_engine->rootContext()->setContextProperty("commandHelperController", m_commandHelper);
+    }
+    if(m_serviceController)
+    {
+        m_engine->rootContext()->setContextProperty("dapServiceController", m_serviceController);
+        m_engine->rootContext()->setContextProperty("dapNotifyController", m_serviceController->getNotifyController());
+    }
 }

@@ -1,6 +1,6 @@
 #include <QApplication>
 #include <QGuiApplication>
-
+#include <QQuickStyle>
 #include <QSharedMemory>
 #include <QScreen>
 #include <memory>
@@ -20,14 +20,12 @@
 
 #include "DapLogger.h"
 #include "DapLogHandler.h"
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 
 #ifdef Q_OS_WIN
 #include "registry.h"
 #endif
-
-const int RESTART_CODE = 12345;
 
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
@@ -57,21 +55,26 @@ int main(int argc, char *argv[])
     blocksignal(SIGPIPE);
 #endif
 
-    QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
     QApplication::setAttribute(Qt::AA_ForceRasterWidgets);
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+
+#ifdef Q_OS_ANDROID
+    QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
+#else
+    QQuickStyle::setStyle("Fusion");
+#endif
 
     QCoreApplication::setOrganizationName("Cellframe Network");
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
 
+
+    std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
+
 #ifndef Q_OS_ANDROID
     if (!SingleApplicationTest(DAP_BRAND)) {
         return 1;
     }
-#else
-    QApplication::setAttribute(Qt::AA_UseSoftwareOpenGL);
-    // qputenv("QT_IM_MODULE", QByteArray("qtvirtualkeyboard"));
 #endif
 
     createDapLogger();
@@ -79,35 +82,15 @@ int main(int argc, char *argv[])
     dap_events_start();
 
     ConfigDataManger().migrateNativeToFile();
-
     std::unique_ptr<DapApplication> mainApp = std::make_unique<DapApplication>();
 
-    int countRestart = -1;
-    int result = RESTART_CODE;
+    mainApp->setCountRestart(0);
+    mainApp->setGuiApp(guiApp.get());
+    guiApp->initEngine();
 
-    while (result == RESTART_CODE){
-        mainApp->clearData();
-
-        countRestart++;
-
-        qDebug() << "New app start";
-        // qputenv("QT_SCALE_FACTOR", scaleCalculate(argc, argv));
-        // qDebug()<<argv[argc-1];
-
-        std::unique_ptr<DapGuiApplication> app = std::make_unique<DapGuiApplication>(argc, argv, RESTART_CODE);
-        mainApp->setCountRestart(countRestart);
-        mainApp->setGuiApp(app.get());
-
-        app->initEngine();
-        result = app->exec();
-        app->deinitEngine();
-        app->qmlEngine()->deleteLater();
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
-        app.reset();
-    }
-
+    int result = guiApp->exec();
+    guiApp.reset();
     mainApp.reset();
-    DapLogger::deleteLogger();
     return result;
 }
 

@@ -7,8 +7,6 @@ QtObject {
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
 //    readonly property bool isMobile: true
 
-    property real mainWindowScale: guiApp.scaleFactor
-
     property var mainWindow
     property var component
 
@@ -175,7 +173,7 @@ QtObject {
         getNewPosition(oldWidth, oldHeight, window.width, window.height)
 
 //        systemTray.hideIconTray()
-        Qt.exit(RESTART_CODE)
+        // Qt.exit(RESTART_CODE)
     }
 
     function resetSize()

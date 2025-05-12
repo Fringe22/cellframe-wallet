@@ -166,7 +166,7 @@ Item
             candleSelectedTimer.start()
         }
 
-        onWheel:
+        onWheel: function(wheel)
         {
 //            print("CandleChart", "onWheel", "BEGIN")
 
@@ -176,7 +176,7 @@ Item
 //            print("CandleChart", "onWheel", "END")
         }
 
-        onPressed:
+        onPressed: function(mouse)
         {
             if(mouse.button === Qt.LeftButton)
             {
@@ -189,7 +189,7 @@ Item
             }
         }
 
-        onPositionChanged:
+        onPositionChanged: function(mouse)
         {
 //            print("onPositionChanged", mouse.x, mouse.y)
             logic.mouseX = mouse.x

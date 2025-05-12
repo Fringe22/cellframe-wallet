@@ -26,6 +26,9 @@ DapPage
     ///@detalis Path to the right panel of new payment done.
     readonly property string newPaymentAddToQueue:     path + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
 
+
+    property string currentRightPanel: "lastActionsWallet"
+
     id: dashboardTab
 
     property alias dapDashboardScreen: dashboardScreen
@@ -60,6 +63,7 @@ DapPage
 
             logicWallet.restoreWalletMode = false
             dapRightPanel.push(createNewWallet)
+            currentRightPanel = "createNewWallet"
         }
 
         function doneWalletFunc()
@@ -69,6 +73,7 @@ DapPage
             state = "WALLETSHOW"
 
             dapRightPanel.push(doneWallet)
+            currentRightPanel = "doneWallet"
         }
 
         function restoreWalletFunc()
@@ -79,42 +84,45 @@ DapPage
 
             logicWallet.restoreWalletMode = true
             dapRightPanel.push(createNewWallet)
+            currentRightPanel = "createNewWallet"
         }
 
         function recoveryWalletFunc()
         {
             txExplorerModule.statusProcessing = false
-
             dapRightPanel.push(recoveryWallet)
+            currentRightPanel = "recoveryWallet"
         }
 
         function newPayment()
         {
             txExplorerModule.statusProcessing = false
-
             dapRightPanel.push(newPaymentMain)
+            currentRightPanel = "newPaymentMain"
         }
 
         function doneNewPayment()
         {
             txExplorerModule.statusProcessing = true
-
-           dapRightPanel.push(newPaymentDone)
+            dapRightPanel.push(newPaymentDone)
+            currentRightPanel = "newPaymentDone"
         }
 
         function toQueueNewPayment()
         {
             txExplorerModule.statusProcessing = true
             modulesController.feeUpdate = false
-
-           dapRightPanel.push(newPaymentAddToQueue)
+            dapRightPanel.push(newPaymentAddToQueue)
+            currentRightPanel = "newPaymentAddToQueue"
         }
 
         function popPage() {
             txExplorerModule.statusProcessing = true
+            modelHistory.setLastActions(true)
 
             dapRightPanel.clear()
             dapRightPanel.push(lastActionsWallet)
+            currentRightPanel = "lastActionsWallet"
 
             if(!walletModelList.count)
                 state = "WALLETDEFAULT"
@@ -186,7 +194,7 @@ DapPage
         function onCurrentWalletChanged()
         {
             console.log("onCurrentWalletChanged")
-            if(walletModelList.count !== 1)
+            if((walletModelList.count !== 1 && dashboardTopPanel.comboBoxCurrentWallet.displayText !== walletModule.getCurrentWalletName()) || currentRightPanel ===  "newPaymentMain")
             {
                 navigator.popPage()
             }
@@ -246,5 +254,6 @@ DapPage
         walletModule.statusProcessing = false
         txExplorerModule.statusProcessing = false
         modelHistory.setLastActions(false)
+        dapRightPanel.clear()
     }
 }

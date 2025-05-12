@@ -1,5 +1,5 @@
 #include "DapModuleWallet.h"
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "TransactionAssistent/DapTransactionChooser.h"
 
@@ -13,6 +13,10 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelList", m_walletModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelInfo", m_infoWallet);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletTokensModel", m_tokenModel);
+
+    auto* dataManager = s_serviceCtrl->getDataManager();
+
+    connect(dataManager, &DapDataManager::networkListChanged,      this, &DapModuleWallet::checkCurrentNetwork);
 
     auto* walletsManager = getWalletManager();
 
@@ -33,14 +37,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
         qDebug() << "[DapModuleWallet] initDone";
-        QString currentNet = getSavedNetwork();
-        QStringList netList = getNetworkList();
-        if(currentNet.isEmpty() || (netList.count() && !netList.contains(currentNet)))
-        {
-            currentNet = netList.first();
-        }
-
-        if(!currentNet.isEmpty()) setCurrentNetworkName(currentNet);
+        checkCurrentNetwork();
     });
 
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
@@ -150,12 +147,6 @@ const QMap<QString, CommonWallet::WalletInfo>& DapModuleWallet::getWalletsInfo()
 {
     auto* walletsManager = getWalletManager();
     return walletsManager->getWalletsInfo();
-}
-
-void DapModuleWallet::setDataIsLoad(bool isLoad)
-{
-    m_dataIsLoad = isLoad;
-    emit dataIsLoadChanged();
 }
 
 void DapModuleWallet::updateWalletList()
@@ -290,8 +281,8 @@ void DapModuleWallet::requestWalletTokenInfo(QStringList args)
 
 void DapModuleWallet::createWallet(const QStringList& args)
 {
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                           ,{Dap::KeysParam::WALLET_NAME, args[0]}
                           ,{Dap::KeysParam::SIGN, args[1]}
                           ,{Dap::KeysParam::HASH, args[2]}
@@ -368,9 +359,8 @@ void DapModuleWallet::createPassword(QStringList args)
     request.insert(Dap::KeysParam::WALLET_PATH, walletsInfo.value(walletName).path);
 
     QString nodeMade = DapNodeMode::getNodeModeString();
-    request.insert(Dap::KeysParam::NODE_MODE_KEY, nodeMade);
     request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
-
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     s_serviceCtrl->requestToService("DapCreatePassForWallet", request);
 }
 
@@ -624,6 +614,35 @@ void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)
 
     QString result = byteArrayData.constData();
     emit passwordCreated(result);
+}
+
+void DapModuleWallet::checkCurrentNetwork()
+{
+    QString currentNetwork = getCurrentNetworkName();
+    QString newNetwork;
+    QStringList netList = getNetworkList();
+    if(netList.isEmpty())
+    {
+        return;
+    }
+    if(currentNetwork.isEmpty())
+    {
+        newNetwork = getSavedNetwork();
+    }
+    else if(!netList.contains(currentNetwork))
+    {
+        newNetwork = netList.first();
+    }
+
+    if(newNetwork.isEmpty())
+    {
+        newNetwork = netList.first();
+    }
+
+    if(currentNetwork != newNetwork)
+    {
+        setCurrentNetworkName(newNetwork);
+    }
 }
 
 const QStringList &DapModuleWallet::getNetworkList() const

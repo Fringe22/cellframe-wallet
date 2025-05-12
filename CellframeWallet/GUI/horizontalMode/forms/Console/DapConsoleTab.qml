@@ -26,7 +26,7 @@ DapPage
             //Assign historyCommand of dapScreen with dapRightPanel.historyQuery for ability to use right history panel to send command to the console
             historyCommand: consoleRigthPanel.historyQuery
 
-            onRunCommand:
+            onRunCommand: function(command)
             {
                 isConsoleRequest = true
 

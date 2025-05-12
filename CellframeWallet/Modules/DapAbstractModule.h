@@ -25,6 +25,7 @@ public:
     bool statusProcessing();
     virtual void setStatusProcessing(bool status);
     const bool getDataIsLoad(){return m_dataIsLoad;}
+    void setDataIsLoad(const bool &isLoad);
 
     //QML
     void setName(QString name);
@@ -43,6 +44,7 @@ signals:
 
 private slots:
     virtual void slotUpdateData(){}
+    virtual void slotReinit(){}
 
 public:
     bool m_statusProcessing{false};

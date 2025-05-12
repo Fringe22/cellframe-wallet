@@ -39,21 +39,16 @@
 #include "handlers/DapGetListNetworksCommand.h"
 #include "handlers/DapExportLogCommand.h"
 #include "handlers/DapGetWalletAddressCommand.h"
-#include "handlers/DapMempoolProcessCommand.h"
 #include "handlers/DapGetWalletHistoryCommand.h"
 #include "handlers/DapRunCmdCommand.h"
 #include "handlers/DapGetHistoryExecutedCmdCommand.h"
 #include "handlers/DapSaveHistoryExecutedCmdCommand.h"
 #include "handlers/DapGetListOrdersCommand.h"
 #include "handlers/DapGetNetworksStateCommand.h"
-#include "handlers/DapNetworkSingleSyncCommand.h"
 #include "handlers/DapGetListWalletsAppCommand.h"
 #include "handlers/DapGetListWalletsNodeCommand.h"
-#include "handlers/DapNodeConfigController.h"
 #include "handlers/DapVersionController.h"
 #include "handlers/DapGetListTokensCommand.h"
-#include "handlers/DapTokenEmissionCommand.h"
-#include "handlers/DapTokenDeclCommand.h"
 #include "handlers/DapGetXchangeTxList.h"
 #include "handlers/DapGetXchangeOrdersList.h"
 #include "handlers/DapGetXchangeTokenPair.h"
@@ -67,7 +62,6 @@
 #include "handlers/DapCreatePassForWallet.h"
 #include "handlers/DapCreateVPNOrder.h"
 #include "handlers/DapRemoveTransactionsQueueCommand.h"
-#include "handlers/DapCheckTransactionsQueueCommand.h"
 #include "handlers/DapAddNodeCommand.h"
 #include "handlers/DapCheckQueueTransactionCommand.h"
 #include "handlers/DapNodeListCommand.h"
@@ -140,8 +134,6 @@ public:
     Q_INVOKABLE void disconnectAll();
 
     void requestToService(const QString& asServiceName, const QVariant &args = QVariant()) override;
-
-    Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 
     DapDataManager* getDataManager() const override {return m_managerController; }
     DapNotifyController* getNotifyController() const override {return m_dapNotifyController; }

@@ -18,7 +18,7 @@ class DapGuiApplication : public QApplication
 {
     Q_OBJECT
 public:
-    DapGuiApplication(int &argc, char **argv, int restartCode);
+    DapGuiApplication(int &argc, char **argv);
     ~DapGuiApplication();
 
     QQmlApplicationEngine *qmlEngine();
@@ -35,6 +35,9 @@ public:
     Q_PROPERTY(QString guiMode READ getGuiMode WRITE setGuiMode NOTIFY guiModeChanged)
     void setGuiMode(const QString& mode);
     const QString& getGuiMode();
+
+    Q_PROPERTY(bool flagChangeMode READ getFlagChangeMode NOTIFY flagChangeModeChanged)
+    const bool& getFlagChangeMode() {return m_flagChangeMode;}
 
     Q_PROPERTY(float scaleFactor READ scaleFactor WRITE setScaleFactor NOTIFY scaleFactorChanged)
     float scaleFactor(){return m_scaleFactor;}
@@ -57,8 +60,8 @@ private:
     QUrl m_url;
 
     QString m_guiMode{"horizontal"};
+    bool m_flagChangeMode{false};
 
-    int m_restartCode{12345};
     int m_defaultWidth{1280};
     int m_defaultHeight{720};
     int m_minWidth{1280};
@@ -72,6 +75,7 @@ private:
 
 signals:
     void guiModeChanged();
+    void flagChangeModeChanged();
     void scaleFactorChanged();
     void scaleFactorBaseChanged();
     void scaleFactorMinChanged();

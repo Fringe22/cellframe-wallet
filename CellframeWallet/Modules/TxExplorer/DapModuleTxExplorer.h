@@ -17,27 +17,25 @@ class DapModuleTxExplorer : public DapAbstractModule
     using HistoryList = QList<DapHistoryModel::Item>;
     struct HistorySaves
     {
-        ///    hash    status
-        QHash<QString, QString> hashes;
-        ///   network      hash
-        QMap<QString, QSet<QString>> queue;
-        HistoryList history;
+        ///  network
+        QMap<QString, QByteArray> testCash;
+        ///  network  history
+        QMap<QString, HistoryList> history;
     };
 public:
     explicit DapModuleTxExplorer(DapModulesController * modulesCtrl);
 
     Q_INVOKABLE void updateHistory();
-
+    Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 signals:
     void updateHistoryModel();
 
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
-    void slotDataIsLoadReset(){m_dataIsLoad = false; emit dataIsLoadChanged();}
+    void slotDataIsLoadReset(){setDataIsLoad(false);}
     void slotFiltrNetworkAccept();
 protected:
-    bool addHistory(const QString& wallet, const QString &networkName, const HistoryList &list);
     bool updateModelBySaves();
 private slots:
     void slotUpdateData() override;
@@ -45,9 +43,12 @@ private slots:
     void walletInfoChangedSlot(const QString& walletName, const QString& networkName);
     void deleteNetworksSlot(const QStringList& list);
 private:
+    void updateModel(const QString walletName);
     void initConnect();
     DapWalletsManager *getWalletManager() const;
     QString getNewLastNetwork();
+
+    HistoryList getFullList(const QString& walletName);
 protected:
     QTimer *m_timerHistoryUpdate = nullptr;
     QTimer *m_timerRequest = nullptr;

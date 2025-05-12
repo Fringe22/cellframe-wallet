@@ -55,10 +55,10 @@ public:
     void updateModulesData() {emit sigUpdateData();}
 
     int getCountRestart() const { return m_countRestart; }
-
 public slots:
     void setNodeLoadProgress(int progress);
     void setIsNodeWorking(bool);
+    void slotNodeModeChange();
 
 signals:
     void initDone();
@@ -67,6 +67,8 @@ signals:
 
     void nodeWorkingChanged();
     void nodeLoadProgressChanged();
+
+    void sigNodeModeChagned();
 
 private slots:
     void readyReceiveData();

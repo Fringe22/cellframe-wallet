@@ -118,7 +118,12 @@ ColumnLayout
             {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 156 * guiApp.scaleFactor
-                visible: CURRENT_OS !== "android"
+            }
+
+            ConfigRemoteAddress
+            {
+                Layout.fillWidth: true
+                visible: app.nodeMode === 1 //Remote
             }
 
             ChooseWallet

@@ -3,14 +3,11 @@ add_definitions(
     -DHAVE_STRNDUP
 )
 
-target_link_libraries(cellframe-wallet PRIVATE
+target_link_libraries(Cellframe-Wallet PRIVATE
     ntdll
     psapi
     mqrt
     shlwapi
-    regex
-    tre
-    intl
     iconv
     bcrypt
     crypt32
@@ -20,7 +17,7 @@ target_link_libraries(cellframe-wallet PRIVATE
     ole32
 )
 
-set_target_properties(cellframe-wallet PROPERTIES
+    set_target_properties(Cellframe-Wallet PROPERTIES
         WIN32_EXECUTABLE ON
 )
 
@@ -28,6 +25,9 @@ find_package(OpenSSL REQUIRED)
 if(NOT OpenSSL_FOUND)
     message(FATAL_ERROR "OpenSSL not found for non-Android platform")
 endif()
+
+link_libraries(${OPENSSL_SSL_LIBRARIES})
+link_libraries(${OPENSSL_CRYPTO_LIBRARIES})
 
 set(APP_NAME "${BRAND}" CACHE STRING "Application name")
 set(APP_VERSION "${PROJECT_VERSION}.0" CACHE STRING "Application version")
@@ -44,7 +44,7 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
         "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/icon_win32.ico"
         DESTINATION "."
         COMPONENT Runtime)
-install(TARGETS cellframe-wallet
+install(TARGETS Cellframe-Wallet
         RUNTIME DESTINATION "."
         COMPONENT Runtime)
 

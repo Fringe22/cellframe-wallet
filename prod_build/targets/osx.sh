@@ -67,7 +67,7 @@ else
       if [ -n "$QT_ROOT" ]; then
             if [ -f "$QT_ROOT/bin/qt-cmake" ]; then
                   echo "Found qt-cmake in QT_ROOT: $QT_ROOT"
-                  CMAKE=("$QT_ROOT/bin/qt-cmake" -G Ninja)
+                  CMAKE=("$QT_ROOT/bin/qt-cmake" -DCMAKE_PREFIX_PATH=${QT_ROOT} -G Ninja)
             else
                   echo "qt-cmake not found in $QT_ROOT/bin, using default cmake"
                   CMAKE=(cmake -G Ninja)

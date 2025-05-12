@@ -10,6 +10,7 @@
 constexpr int data_size {256};
 
 const QByteArray test_string("CellFrame-Wallet wallet recovery file\n");
+const QByteArray test_string_old("CellFrame-Dashboard wallet recovery file\n");
 
 RandomFile::RandomFile()
 {
@@ -81,7 +82,7 @@ QByteArray RandomFile::loadDataFromFile(const QString &fileName)
     if (file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         QByteArray test = file.readLine();
-        if (test != test_string)
+        if (test != test_string && test != test_string_old)
         {
             file.close();
             return QByteArray();

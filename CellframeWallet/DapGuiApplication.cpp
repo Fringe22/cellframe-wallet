@@ -1,44 +1,43 @@
 #include "DapGuiApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 
-const int USING_NOTIFY = 0;
-
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 const QString CURRENT_OS = "linux";
+const int OS_WIN_FLAG = 0;
 #elif defined(Q_OS_ANDROID)
 const QString CURRENT_OS = "android";
+const int OS_WIN_FLAG = 0;
 #elif defined(Q_OS_WIN)
 const QString CURRENT_OS = "win";
+const int OS_WIN_FLAG = 1;
 #elif defined(Q_OS_MAC)
 const QString CURRENT_OS = "macos";
+const int OS_WIN_FLAG = 0;
 #else
 const QString CURRENT_OS = "unknown";
+const int OS_WIN_FLAG = 0;
 #endif
 
-DapGuiApplication::DapGuiApplication(int &argc, char **argv, int restartCode)
+DapGuiApplication::DapGuiApplication(int &argc, char **argv)
     :QApplication(argc, argv)
     , translator(new QMLTranslator(&m_engine, this))
-    , m_restartCode(restartCode)
 {
     this->setOrganizationName("Cellframe Network");
-    this->setOrganizationDomain(DAP_BRAND_BASE_LO ".net");
+    this->setOrganizationDomain("cellframe.net");
     this->setApplicationName(DAP_BRAND);
     this->setWindowIcon(QIcon(":/icon_linux.ico"));
 
     QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
-    qDebug() << "DapApplication" << "currentLanguageName" << lang;
     translator->setLanguage(lang);
 
     QQmlContext *context = qmlEngine()->rootContext();
     qmlEngine()->addImageProvider("resize", new ResizeImageProvider);
     qmlRegisterType<WindowFrameRect>("windowframerect", 1, 0, "WindowFrameRect");
 
-
-    context->setContextProperty("guiApp", this);
-    context->setContextProperty("translator", translator);
-    context->setContextProperty("RESTART_CODE", QVariant::fromValue(m_restartCode));
-    context->setContextProperty("USING_NOTIFY", QVariant::fromValue(USING_NOTIFY));
-    context->setContextProperty("CURRENT_OS", QVariant::fromValue(CURRENT_OS));
+    context->setContextProperty("guiApp",       this);
+    context->setContextProperty("translator",   translator);
+    context->setContextProperty("CURRENT_OS",   QVariant::fromValue(CURRENT_OS));
+    context->setContextProperty("OS_WIN_FLAG",  QVariant::fromValue(OS_WIN_FLAG));
 }
 
 DapGuiApplication::~DapGuiApplication()
@@ -59,20 +58,46 @@ void DapGuiApplication::reloadEngine()
 
 void DapGuiApplication::deinitEngine()
 {
+    if (!qmlEngine()) {
+        qWarning() << "[DapGuiApplication] deinitEngine() called with null engine.";
+        return;
+    }
+
+    // Avoid multiple deinit calls
+    static bool alreadyDeinitialized = false;
+    if (alreadyDeinitialized) {
+        qDebug() << "[DapGuiApplication] deinitEngine() called more than once, skipping.";
+        return;
+    }
+    alreadyDeinitialized = true;
+
     QObject::disconnect(qmlEngine(), &QQmlApplicationEngine::objectCreated, this, nullptr);
 
-    for (QObject *obj : qmlEngine()->rootObjects()) {
+    const auto rootObjects = qmlEngine()->rootObjects();
+    for (QObject *obj : rootObjects) {
         if (QWindow *window = qobject_cast<QWindow *>(obj)) {
-            window->deleteLater();
+            if (window->isVisible()) {
+                window->hide(); // smoother shutdown
+            }
+            window->close();
+            window->deleteLater(); // deferred deletion
+        } else {
+            obj->deleteLater();
         }
     }
 
-    qmlEngine()->clearComponentCache();
-    qmlEngine()->rootObjects().clear();
+    // Schedule engine cleanup AFTER events are done
+    QTimer::singleShot(0, qmlEngine(), [this]() {
+        qDebug() << "[DapGuiApplication] Cleaning up engine.";
+        qmlEngine()->clearComponentCache();
+        alreadyDeinitialized = false;
+    });
 }
 
 void DapGuiApplication::initEngine()
 {
+    qDebug() << "DapApplication" << "currentLanguageName" << translator->getLanguage();
+
     m_url.setUrl(getUrl());
     calculateScaleFactor();
 
@@ -93,6 +118,8 @@ void DapGuiApplication::initEngine()
 
     qmlEngine()->load(m_url);
     m_isFirstStart = false;
+    m_flagChangeMode = false;
+    emit flagChangeModeChanged();
 }
 
 QString DapGuiApplication::getUrl()
@@ -132,6 +159,8 @@ void DapGuiApplication::setGuiMode(const QString &mode)
 {
     if(!mode.isEmpty() && (mode == "horizontal" || mode == "vertical") && mode != m_guiMode)
     {
+        m_flagChangeMode = true;
+        flagChangeModeChanged();
         m_guiMode = mode;
         emit guiModeChanged();
         ConfigDataManger().getSettings()->setValue("gui_mode", m_guiMode);
@@ -175,7 +204,12 @@ void DapGuiApplication::calculateScaleFactor()
 
     const QRect screenGeometry = screen->availableGeometry();
     const int maxWidth = screenGeometry.width();
-    const int maxHeight = screenGeometry.height();
+#ifdef Q_OS_MAC
+    const int dockPadding = 40;
+    const int maxHeight = screen->availableGeometry().height() - dockPadding;
+#else
+    const int maxHeight = screen->availableGeometry().height();
+#endif
     const qreal dpi = screen->logicalDotsPerInch();
 
     qDebug() << "DPI:" << dpi;

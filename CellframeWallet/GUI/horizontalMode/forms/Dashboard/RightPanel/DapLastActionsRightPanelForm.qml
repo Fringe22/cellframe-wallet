@@ -46,7 +46,6 @@ DapRectangleLitAndShaded
 
             DapUpdateButton
             {
-                visible: app.nodeMode
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.rightMargin: 8 * guiApp.scaleFactor
@@ -314,8 +313,11 @@ DapRectangleLitAndShaded
                         {
                             if(statusText.text === "Queued")
                             {
-                                var stringLists = [[network, wallet_name, date_to_secs]]
-                                    dapServiceController.tryRemoveTransactions(stringLists)
+                                var transaction = {"network": network,
+                                                   "wallet_address": wallet_addr,
+                                                   "queueHash": queue_hash}
+
+                                    txExplorerModule.tryRemoveTransactions(transaction)
                             }
                             else
                             {

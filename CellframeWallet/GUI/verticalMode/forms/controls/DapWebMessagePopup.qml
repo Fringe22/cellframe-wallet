@@ -24,7 +24,7 @@ Popup {
     parent: Overlay.overlay
     x: 0
 //    y: parent.height - height
-    y: dapMainWindow.height + systemFrameContent.header.height
+    y: dapMainWindow.height
 
     visible: isOpen
 
@@ -173,7 +173,7 @@ Popup {
             fontButton: mainFont.dapFont.regular14
             horizontalAligmentText: Text.AlignHCenter
             onClicked: {
-                app.webConnectRespond(false, indexUser)
+                dapServiceControlle.webConnectRespond(false, indexUser)
                 eventMessage("Denied")
             }
         }
@@ -188,7 +188,7 @@ Popup {
             fontButton: mainFont.dapFont.regular14
             horizontalAligmentText: Text.AlignHCenter
             onClicked: {
-                app.webConnectRespond(true, indexUser)
+                dapServiceController.webConnectRespond(true, indexUser)
                 eventMessage("Allowed")
             }
         }
@@ -241,6 +241,6 @@ Popup {
     {
         isOpen = true
         open()
-        popup.y = dapMainWindow.height - popup.height  + systemFrameContent.header.height
+        popup.y = dapMainWindow.height - popup.height
     }
 }

@@ -1,5 +1,5 @@
 #include "DapServiceController.h"
-#include "DataManager/DapWalletPathDefines.h"
+#include "DapWalletPathDefines.h"
 
 #include "DataManager/DapDataManager.h"
 
@@ -7,6 +7,7 @@
 /// @param apParent Parent.
 DapServiceController::DapServiceController(QObject *apParent) : DapServiceControllerBase(apParent)
 {
+
 }
 
 DapServiceController::~DapServiceController()
@@ -51,6 +52,11 @@ void DapServiceController::run()
     m_web3Controll->setUrlCallback([]() -> QString {return DapNodeMode::getNodeUrl();});
     m_web3Controll->setWalletInfoCallback([this]() -> const QMap<QString, CommonWallet::WalletInfo>&
                                           {return m_managerController->getWalletManager()->getWalletsInfo();});
+    m_web3Controll->setFeeInfoCallback([this](const QString& network) -> const CommonWallet::FeeInfo&
+                                        {
+                                            return m_managerController->getFee(network);
+                                        });
+    m_web3Controll->setDataPathCallback([]{return Dap::WalletDefines::WalletStorage::DATA_PATH;});
 
     // Channel req\rep for web 3 API
     connect(this, &DapServiceController::webConnectRespond, m_web3Controll, &DapWebControll::rcvAccept);
@@ -166,7 +172,6 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapGetNetworkStatusCommand,           QObject*>("DapGetNetworkStatusCommand",                "networkStatusReceived",                 nullptr);
     addServiceGeneric<DapNetworkGoToCommand,                QObject*>("DapNetworkGoToCommand",                     "newTargetNetworkStateReceived",         nullptr);
     addServiceGeneric<DapNetIdCommand,                      QObject*>("DapNetIdCommand",                           "rcvNetIdCommand",                       nullptr);
-    addServiceGeneric<DapNetworkSingleSyncCommand,          QObject*>("DapNetworkSingleSyncCommand",               "",                                      nullptr);
     addServiceGeneric<DapGetNetworksStateCommand,           QObject*>("DapGetNetworksStateCommand",                "networkStatesListReceived",             nullptr);
 
     /*Transaction*/
@@ -174,7 +179,6 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapTransactionsInfoQueueCommand,      QObject*>("DapTransactionsInfoQueueCommand",           "rcvTransactionsInfoQueueCommand",       nullptr);
     addServiceGeneric<DapCheckQueueTransactionCommand,      QObject*>("DapCheckQueueTransactionCommand",           "rcvCheckQueueTransaction",              nullptr);
     addServiceGeneric<DapRemoveTransactionsQueueCommand,    QObject*>("DapRemoveTransactionsQueueCommand",         "transactionRemoved",                    nullptr);
-    addServiceGeneric<DapCheckTransactionsQueueCommand,     QObject*>("DapCheckTransactionsQueueCommand",          "transactionInfoReceived",               nullptr);
     addServiceGeneric<DapGetFeeCommand,                     QObject*>("DapGetFeeCommand",                          "rcvFee",                                nullptr);
 
     /*Node*/
@@ -184,17 +188,13 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapNodeDumpCommand,                   QObject*>("DapNodeDumpCommand",                        "rcvNodeDumpCommand",                    nullptr);
     addServiceGeneric<DapGetNodeIPCommand,                  QObject*>("DapGetNodeIPCommand",                       "rcvGetNodeIPCommand",                   nullptr);
     addServiceGeneric<DapNodeDel,                           QObject*>("DapNodeDel",                                "rcvNodeDel",                            nullptr);
-    addServiceGeneric<DapNodeConfigController,              QObject*>("DapNodeConfigController",                   "dapNodeConfigController",               nullptr);
 
     /*Mempool*/
     addServiceGeneric<MempoolCheckCommand,                  QObject*>("MempoolCheckCommand",                       "rcvMempoolCheckCommand",                nullptr);
     addServiceGeneric<DapMempoolListCommand,                QObject*>("DapMempoolListCommand",                     "rcvMempoolListCommand",                 nullptr);
-    //    addServiceGeneric<DapMempoolProcessCommand,             QObject*>("DapMempoolProcessCommand",                  "mempoolProcessed",                      nullptr);
 
     /*Token*/
     addServiceGeneric<DapGetListTokensCommand,              QObject*>("DapGetListTokensCommand",                   "tokensListReceived",                    nullptr);
-    addServiceGeneric<DapTokenEmissionCommand,              QObject*>("DapTokenEmissionCommand",                   "responseEmissionToken",                 nullptr);
-    addServiceGeneric<DapTokenDeclCommand,                  QObject*>("DapTokenDeclCommand",                       "responseDeclToken",                     nullptr);
 
     /*Order*/
     addServiceGeneric<DapGetListOrdersCommand,              QObject*>("DapGetListOrdersCommand",                   "ordersListReceived",                    nullptr);
@@ -291,29 +291,12 @@ void DapServiceController::registerCommand()
     });
 }
 
-void DapServiceController::tryRemoveTransactions(const QVariant& transactions)
-{
-    QList<QStringList> list;
-    QVariantList lists = transactions.toList();
-    for (const QVariant& listVariant : lists) {
-        QStringList strList = listVariant.toStringList();
-        list.append(strList);
-    }
-    QVariantList variantList;
-    for (const QStringList& strList : list) {
-        QVariant variant = QVariant::fromValue(strList);
-        variantList.append(variant);
-    }
-
-    QVariant finalVariant = QVariant::fromValue(variantList);
-    this->requestToService("DapRemoveTransactionsQueueCommand", finalVariant);
-}
-
 void DapServiceController::configureService()
 {
     if(m_managerController)
     {
-        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this);
+        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this, Dap::WalletDefines::WalletStorage::WALLET_PATH,
+                                                                                    Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
     }
     if(m_dapNotifyController)
     {

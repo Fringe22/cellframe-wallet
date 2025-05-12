@@ -9,198 +9,96 @@ else
 	HERE=`dirname ${CMD}`
 fi
 
-PKG_SIGN_POSSIBLE=1
-
-if [ -z "$OSX_PKEY_INSTALLER" ]
-then
-	echo "No OSX_PKEY_INSTALLER provided. PKG will NOT be signed"
-	PKG_SIGN_POSSIBLE=0
+# Check for signing identity
+if [ -z "$OSX_SIGNING_IDENTITY" ]; then
+    echo "ERROR: Building for native macOS requires code signing."
+    echo "Please set OSX_SIGNING_IDENTITY environment variable (e.g., Developer ID Application: Your Name (Team ID))"
+    exit 1
 fi
 
-if [ -z "$OSX_PKEY_APPLICATION" ]
-then
-	echo "No OSX_PKEY_APPLICATION provided. PKG will NOT be signed"
-	PKG_SIGN_POSSIBLE=0
+# Check for required environment variables
+if [ -z "$QT_ROOT" ]; then
+    echo "ERROR: QT_ROOT environment variable is not set"
+    echo "Please set QT_ROOT to your Qt installation path"
+    exit 1
 fi
 
-if [ -z "$OSX_PKEY_INSTALLER_PASS" ]
-then
-	echo "No OSX_PKEY_INSTALLER_PASS provided. PKG will NOT be signed"
-	PKG_SIGN_POSSIBLE=0
-fi
-
-if [ -z "$OSX_PKEY_APPLICATION_PASS" ]
-then
-	echo "No OSX_PKEY_APPLICATION_PASS provided. PKG will NOT be signed"
-	PKG_SIGN_POSSIBLE=0
-fi
-
-if [ -z "$OSX_APPSTORE_CONNECT_KEY" ]
-then
-	echo "No OSX_APPSTORE_CONNECT_KEY provided. PKG will NOT be signed"
-	PKG_SIGN_POSSIBLE=0
-fi
-
-PACK_LINUX() 
+PACK_OSX() 
 {
     DIST_DIR=$1
     BUILD_DIR=$2
     OUT_DIR=$3
 
-	BRAND=Cellframe-Wallet
+    # Read version from version.mk
+    source "${HERE}/../version.mk"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
 
-    #USED FOR PREPARATION OF UNIFIED BUNDLE
-    #all binaries and some structure files are threre
-    PACKAGE_DIR=${DIST_DIR}/osxpackaging
+    BRAND=Cellframe-Wallet
+    APP_NAME="${BRAND}.app"
+    DMG_NAME="${BRAND}-${VERSION}.dmg"
+    VOLUME_NAME="${BRAND}"
 
-    #USED FOR PROCESSING OF PREPARED BUNDLE: BOM CREATION, ETC
-    OSX_PKG_DIR=${DIST_DIR}/pkg
-
-	BRAND_OSX_BUNDLE_DIR=${PACKAGE_DIR}/${BRAND}.app
-
-    #prepare correct packaging structure
-    mkdir -p ${PACKAGE_DIR}
-    mkdir -p ${OSX_PKG_DIR}
-
-    echo "Creating unified package structure in [$BRAND_OSX_BUNDLE_DIR]"
-
-    #copy base application bundle
-    #path to it in BRAND_OSX_BUNDLE_DIR
-    cp -r ${DIST_DIR}/${BRAND}.app ${PACKAGE_DIR}
-
-    #copy service binarys and resources
-    # cp -r ${DIST_DIR}/${BRAND}Service.app/Contents/MacOS/* ${BRAND_OSX_BUNDLE_DIR}/Contents/MacOS/
-	# cp -r ${DIST_DIR}/${BRAND}Service.app/Contents/Resources/* ${BRAND_OSX_BUNDLE_DIR}/Contents/Resources/
-
-    #copy pkginstall
-	cp  ${DIST_DIR}/PKGINSTALL/* ${PACKAGE_DIR}
-
-	echo "Do packaging magic in [$PACKAGE_DIR]"
-	cd $wd
-	
-	#get version info
-	source "${HERE}/../version.mk"
-    PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64.pkg"
-	PACKAGE_NAME_SIGNED="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-signed.pkg"
-    echo "Building package [$PACKAGE_NAME]"
-
-	#prepare
-	PAYLOAD_BUILD=${PACKAGE_DIR}/payload_build
-	SCRIPTS_BUILD=${PACKAGE_DIR}/scripts_build
-
-	mkdir -p ${PAYLOAD_BUILD}
-	mkdir -p ${SCRIPTS_BUILD}
-
-	cp -r ${BRAND_OSX_BUNDLE_DIR} ${PAYLOAD_BUILD}
-
-	
-	cp ${PACKAGE_DIR}/preinstall ${SCRIPTS_BUILD}
-	cp ${PACKAGE_DIR}/postinstall ${SCRIPTS_BUILD}
-
-	#create .pkg struture to further xar coommand
-
-	#code-sign binaries
-	if [ "$PKG_SIGN_POSSIBLE" -eq "1" ]; then
-		echo "Code-signig binaries"
-		#add runtime flag to bypass notarization warnings about hardened runtime.
-		rcodesign sign --code-signature-flags runtime --p12-file ${OSX_PKEY_APPLICATION} --p12-password ${OSX_PKEY_APPLICATION_PASS} ${PAYLOAD_BUILD}/${BRAND}.app
-	fi
-
-	# create bom file
-	mkbom -u 0 -g 80 ${PAYLOAD_BUILD} ${OSX_PKG_DIR}/Bom
-
-	# create Payload
-	(cd ${PAYLOAD_BUILD} && find . | cpio -o --format odc --owner 0:80 | gzip -c) > ${OSX_PKG_DIR}/Payload
-	# create Scripts
-	(cd ${SCRIPTS_BUILD} && find . | cpio -o --format odc --owner 0:80 | gzip -c) > ${OSX_PKG_DIR}/Scripts
-
-	#update PkgInfo
-	cp ${PACKAGE_DIR}/PackageInfo ${OSX_PKG_DIR}
-
-	numberOfFiles=$(find ${PAYLOAD_BUILD} | wc -l)
-	installKBytes=$(du -k -s ${PAYLOAD_BUILD} | cut -d"$(echo -e '\t')" -f1)
-	sed -i "s/numberOfFiles=\"[0-9]\+\"/numberOfFiles=\"$numberOfFiles\"/g" ${OSX_PKG_DIR}/PackageInfo
-	sed -i "s/installKBytes=\"[0-9]\+\"/installKBytes=\"$installKBytes\"/" ${OSX_PKG_DIR}/PackageInfo
-
-	(cd $OSX_PKG_DIR && xar --compression none -cf ../../${PACKAGE_NAME} *)
-	
-	#check if we can sign pkg
-	#for certificate preparation see this guide: https://users.wfu.edu/cottrell/productsign/productsign_linux.html
-	#for other things see rcodesing help
-
-	if [ "$PKG_SIGN_POSSIBLE" -eq "1" ]; then
-		echo "Signig $PACKAGE_NAME to $PACKAGE_NAME_SIGNED"
-
-		cd ${OUT_DIR}
-		
-		rcodesign sign --p12-file ${OSX_PKEY_INSTALLER} --p12-password ${OSX_PKEY_INSTALLER_PASS} ${PACKAGE_NAME} ${PACKAGE_NAME_SIGNED}
-		
-		echo "Notarizing package"
-		rcodesign notary-submit --api-key-path ${OSX_APPSTORE_CONNECT_KEY} ${PACKAGE_NAME_SIGNED} --staple
-		rm ${PACKAGE_NAME}
-	fi
-}
-
-PACK_OSX() 
-{
-	DIST_DIR=$1
-    BUILD_DIR=$2
-    OUT_DIR=$3
-
-	BRAND=Cellframe-Wallet
-
-    # Check for signing identity for native macOS builds
-    if [ -z "$SIGNING_IDENTITY" ] && [ "$MACHINE" = "Mac" ]; then
-        echo "ERROR: Building for native macOS requires code signing."
-        echo "Please set SIGNING_IDENTITY environment variable (e.g., Developer ID Application: Demlabs Limited (74FAM6RATH))"
-        exit 1
-    fi
-
-    #USED FOR PREPARATION OF UNIFIED BUNDLE
-    #all binaries and some structure files are threre
-    PACKAGE_DIR=${DIST_DIR}/osxpackaging
-
-    #USED FOR PROCESSING OF PREPARED BUNDLE: BOM CREATION, ETC
-    OSX_PKG_DIR=${DIST_DIR}/pkg
-
-	BRAND_OSX_BUNDLE_DIR=${DIST_DIR}/Cellframe-Wallet.app
-
-    #prepare correct packaging structure
-    mkdir -p ${PACKAGE_DIR}
-    mkdir -p ${OSX_PKG_DIR}
-
+    # Create distribution directory structure
+    echo "Creating distribution directory structure"
+    mkdir -p "${DIST_DIR}"
+    
     # Copy the app from build directory to dist directory
     echo "Copying app from build directory to dist directory"
-    # First remove any existing app bundle to avoid permission conflicts
-    if [ -d "${DIST_DIR}/Cellframe-Wallet.app" ]; then
+    if [ -d "${DIST_DIR}/${APP_NAME}" ]; then
         echo "Removing existing app bundle"
-        rm -rf "${DIST_DIR}/Cellframe-Wallet.app"
+        rm -rf "${DIST_DIR}/${APP_NAME}"
     fi
     
     # Copy with proper permissions
     echo "Copying app with proper permissions"
-    cp -Rf "${BUILD_DIR}/cellframe-wallet.app" "${DIST_DIR}/Cellframe-Wallet.app"
-    
-    # Ensure correct permissions
-    chmod -R 755 "${DIST_DIR}/Cellframe-Wallet.app"
+    cp -Rf "${BUILD_DIR}/cellframe-wallet.app" "${DIST_DIR}/${APP_NAME}"
+    chmod -R 755 "${DIST_DIR}/${APP_NAME}"
     
     # Run macdeployqt with codesign
-    echo "Running macdeployqt with code signing using $SIGNING_IDENTITY"
-    # Run macdeployqt with verbose output
+    echo "Running macdeployqt with code signing using $OSX_SIGNING_IDENTITY"
     QML_DIR="${HERE}/../CellframeWallet/GUI"
-	
-	${QT_ROOT}bin/macdeployqt ${DIST_DIR}/Cellframe-Wallet.app  \
-		-always-overwrite \
-		-qmldir="${QML_DIR}" \
-		-codesign="$SIGNING_IDENTITY"
+    
+    ${QT_ROOT}/bin/macdeployqt "${DIST_DIR}/${APP_NAME}" \
+        -always-overwrite \
+        -qmldir="${QML_DIR}" \
+        -codesign="${OSX_SIGNING_IDENTITY}" \
+        -sign-for-notarization="${OSX_SIGNING_IDENTITY}" \
+        -hardened-runtime \
+        -timestamp \
+        -verbose=3
+
+    # Create DMG
+    echo "Creating DMG..."
+    
+    # Create temporary directory for DMG contents
+    DMG_TEMP_DIR="${DIST_DIR}/temp_dmg"
+    mkdir -p "${DMG_TEMP_DIR}"
+    
+    # Copy application to temp directory
+    cp -R "${DIST_DIR}/${APP_NAME}" "${DMG_TEMP_DIR}/"
+    
+    # Create Applications symlink
+    ln -s /Applications "${DMG_TEMP_DIR}/Applications"
+    
+    # Create DMG
+    hdiutil create -volname "${VOLUME_NAME}" \
+        -srcfolder "${DMG_TEMP_DIR}" \
+        -ov -format UDZO \
+        "${OUT_DIR}/${DMG_NAME}"
+    
+    # Sign DMG if signing identity is provided
+    if [ ! -z "$OSX_SIGNING_IDENTITY" ]; then
+        echo "Signing DMG..."
+        codesign --force --sign "${OSX_SIGNING_IDENTITY}" "${OUT_DIR}/${DMG_NAME}"
+    fi
+    
+    # Clean up
+    rm -rf "${DMG_TEMP_DIR}"
+    
+    echo "DMG created successfully: ${OUT_DIR}/${DMG_NAME}"
 }
 
 PACK() 
 {
-	if [ "$MACHINE" != "Mac" ]
-	then
-		PACK_LINUX $@
-	else
-		PACK_OSX $@
-	fi
+    PACK_OSX $@
 }

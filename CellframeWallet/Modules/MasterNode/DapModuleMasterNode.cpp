@@ -456,7 +456,8 @@ void DapModuleMasterNode::clearCurrentRegistration()
 
 void DapModuleMasterNode::saveMasterNodeBase()
 {
-    auto* settings = ConfigDataManger().getSettings();
+    auto configManager = ConfigDataManger();
+    auto* settings = configManager.getSettings();
     settings->beginGroup("masterNodes");
 
     for (auto it = m_masterNodes.constBegin(); it != m_masterNodes.constEnd(); ++it) {
@@ -522,7 +523,8 @@ void DapModuleMasterNode::createCertificate()
                            ,{Dap::KeysParam::SIGN_CERT, m_currentStartMaster[MasterNode::CERT_SIGN_KEY].toString()}
                            ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
                            ,{Dap::KeysParam::CATEGORY_CERT, Dap::CategoryCert::PUBLIC}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 2}};
+                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 2}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }
 
@@ -531,7 +533,8 @@ void DapModuleMasterNode::getHashCertificate(const QString& certName)
     QString nodeMade = Dap::NodeMode::LOCAL_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                            ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 10}};
+                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 10}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }
 
@@ -539,7 +542,8 @@ void DapModuleMasterNode::addNode()
 {
     QString nodeMade = Dap::NodeMode::LOCAL_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                           ,{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}};
+                           ,{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     s_serviceCtrl->requestToService("DapAddNodeCommand", request);
 }
@@ -555,7 +559,8 @@ void DapModuleMasterNode::createStakeOrder()
     QString feeDatoshi = feeCoin.toDatoshiString();
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
-                            ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}};
+                            ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapCreateStakeOrder", request);
 }
 
@@ -566,7 +571,8 @@ void DapModuleMasterNode::createStakeOrderForMasterNode(const QString& fee, cons
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_currentNetwork}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::CERT_NAME, certName}
-                            ,{Dap::KeysParam::FROM, MasterNode::MASTER_NODE_KEY}};
+                            ,{Dap::KeysParam::FROM, MasterNode::MASTER_NODE_KEY}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapCreateStakeOrder", request); // master_node - For identification FROM
 }
 
@@ -575,7 +581,9 @@ void DapModuleMasterNode::getInfoNode()
     if(!m_isNetworkStatusRequest)
     {
         m_isNetworkStatusRequest = true;
-        s_serviceCtrl->requestToService("DapGetNetworkStatusCommand", QStringList() << m_currentStartMaster[MasterNode::NETWORK_KEY].toString());
+        QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+        s_serviceCtrl->requestToService("DapGetNetworkStatusCommand", request);
     }
 }
 
@@ -586,7 +594,8 @@ void DapModuleMasterNode::getNodeLIst()
         m_isNodeListRequest = true;
         QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
         QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
-                           ,{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}};
+                           ,{Dap::KeysParam::NETWORK_NAME, m_currentStartMaster[MasterNode::NETWORK_KEY].toString()}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
         s_serviceCtrl->requestToService("DapNodeListCommand", request );
     }
 }
@@ -595,7 +604,8 @@ void DapModuleMasterNode::getInfoCertificate()
 {
     QString nodeMade = Dap::NodeMode::LOCAL_MODE;
     QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 1}};
+                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 1}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }
 
@@ -607,7 +617,8 @@ void DapModuleMasterNode::moveCertificate(const QString& path)
         QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                                ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
                                ,{Dap::KeysParam::PATH_CERT, m_currentStartMaster[MasterNode::CERT_PATH_KEY].toString()}
-                               ,{Dap::KeysParam::CERT_COMAND_NAMBER, 11}};
+                               ,{Dap::KeysParam::CERT_COMAND_NAMBER, 11}
+                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
         s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
     }
     else
@@ -621,7 +632,8 @@ void DapModuleMasterNode::moveCertificate(const QString& path)
             QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                                    ,{Dap::KeysParam::CERT_NAME, cert.first}
                                    ,{Dap::KeysParam::PATH_CERT, cert.second}
-                                   ,{Dap::KeysParam::CERT_COMAND_NAMBER, 11}};
+                                   ,{Dap::KeysParam::CERT_COMAND_NAMBER, 11}
+                                   ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
             s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
         }
         else
@@ -656,7 +668,8 @@ void DapModuleMasterNode::dumpCertificate(const QString& type)
                            ,{Dap::KeysParam::CERT_NAME, m_certName}
                            ,{Dap::KeysParam::PATH_CERT, m_certPath}
                            ,{Dap::KeysParam::CATEGORY_CERT, type}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 3}};
+                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 3}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }
 
@@ -677,7 +690,8 @@ void DapModuleMasterNode::clearCertificate()
 
 void DapModuleMasterNode::tryRestartNode()
 {
-    s_serviceCtrl->requestToService("DapNodeRestart", QStringList());
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNodeRestart", request);
 }
 
 void DapModuleMasterNode::respondCreatedStakeOrder(const QVariant &rcvData)

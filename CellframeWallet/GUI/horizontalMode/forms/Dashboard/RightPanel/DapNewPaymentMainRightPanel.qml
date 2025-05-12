@@ -129,7 +129,7 @@ DapNewPaymentMainRightPanelForm
         }
     }
 
-    dapWalletMessagePopup.onSignalAccept:
+    dapWalletMessagePopup.onSignalAccept: function(accept)
     {
         console.log("dapWalletMessagePopup.onSignalAccept", accept)
 

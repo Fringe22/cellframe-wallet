@@ -17,11 +17,13 @@ void DapModuleCertificates::import(QString path)
 {
     QString name = path.split("/").last();
     path.remove(m_filePrefix);
-    QVariant status = QFile::copy(path,m_pathCert+name);
-    emit signalImportFinished(status);
+    bool status = QFile::copy(path,m_pathCert+name);
+    emit signalImportFinished(status ? "OK" : "FAIL");
 }
 
-void DapModuleCertificates::requestCommand(const QVariantMap& request)
+void DapModuleCertificates::requestCommand(const QVariantMap& args)
 {
+    QVariantMap request = args;
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }

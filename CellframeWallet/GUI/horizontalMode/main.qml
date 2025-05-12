@@ -30,7 +30,7 @@ ApplicationWindow
     Dark {id: darkTheme}
     Light {id: lightTheme}
     Black {id: blackTheme}
-    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor }
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor;}
 
     minimumWidth: guiApp.scaleFactor * MIN_WIDTH
     minimumHeight:  guiApp.scaleFactor * MIN_HEIGHT
@@ -71,6 +71,14 @@ ApplicationWindow
                 window.width = baseWidth * guiApp.scaleFactor
                 window.height = baseHeight * guiApp.scaleFactor
             }
+        }
+    }
+
+    onClosing: {
+        if(!guiApp.flagChangeMode)
+        {
+            console.log("App is closing")
+            Qt.quit()
         }
     }
 }

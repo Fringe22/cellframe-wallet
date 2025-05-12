@@ -36,7 +36,7 @@ DapPage
         function openCreateCertificateItem() {
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanelFrame.visible = true
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateCertificateItem.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/Certificates/RightPanels/CreateCertificateItem.qml")
             openedRightPanelPage = "createCertificate"
         }
 
@@ -44,7 +44,7 @@ DapPage
             certScreen.dapDefaultRightPanel.visible = false
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             dapRightPanelFrame.visible = true
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CreateFinishedItem.qml", {"accept": "true", "titleText": "Certificate created\nsuccessfully"})
+            dapRightPanel.push("qrc:/horizontalMode/forms/Certificates/RightPanels/CreateFinishedItem.qml", {"accept": "true", "titleText": "Certificate created\nsuccessfully"})
             openedRightPanelPage = "createFinished"
         }
 
@@ -59,7 +59,7 @@ DapPage
 
             dapRightPanelFrame.visible = true
             certScreen.dapDefaultRightPanel.visible = false
-            dapRightPanel.push("qrc:/horizontalMode/forms/desktop/Certificates/RightPanels/CertificateInfoItem.qml")
+            dapRightPanel.push("qrc:/horizontalMode/forms/Certificates/RightPanels/CertificateInfoItem.qml")
             openedRightPanelPage = "Info"
             infoIndex = index
         }

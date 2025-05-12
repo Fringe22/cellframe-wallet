@@ -157,9 +157,6 @@ Page {
         console.log("DEXPage onCompleted",
                     "dapPairModel.length", dapPairModel.length)
 
-//        logicMainApp.requestToService("DapGetXchangeTokenPair",
-//            "full_info")
-
         if (dapPairModel.length > 0)
             logicMainApp.requestToService(
                 "DapGetXchangeTokenPriceAverage",
@@ -244,9 +241,7 @@ Page {
         repeat: true
         onTriggered:
         {
-//            console.log("PAIR TIMER TICK")
-            // logicMainApp.requestToService("DapGetXchangeTokenPair",
-            //     "full_info", "update")
+
         }
     }
 
