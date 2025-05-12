@@ -21,7 +21,9 @@ void DapModuleCertificates::import(QString path)
     emit signalImportFinished(status ? "OK" : "FAIL");
 }
 
-void DapModuleCertificates::requestCommand(const QVariantMap& request)
+void DapModuleCertificates::requestCommand(const QVariantMap& args)
 {
+    QVariantMap request = args;
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }
