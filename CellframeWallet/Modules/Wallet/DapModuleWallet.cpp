@@ -311,12 +311,10 @@ void DapModuleWallet::createWallet(const QStringList& args)
     if(isNode)
     {
         DapTaskRunner::run("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvWalletCreated);
-        // s_serviceCtrl->requestToService("DapCreateWalletNodeCommand", request);
     }
     else
     {
-        DapTaskRunner::run("ß", request, this, &DapModuleWallet::rcvWalletCreated);
-        // s_serviceCtrl->requestToService("DapCreateWalletCommand", request);
+        DapTaskRunner::run("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvWalletCreated);
     }
 }
 

@@ -3,12 +3,13 @@
 #include <QDebug>
 #include "consoleitem.h"
 #include "qqmlcontext.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleConsole::DapModuleConsole(DapModulesController *parent)
     : DapAbstractModule(parent)
 {
     m_currentMode = (ConsoleMode)ConfigDataManger().getSettings()->value("ConsoleMode", 0).toInt();
-    connect(s_serviceCtrl, &DapServiceController::cmdRunned, this, &DapModuleConsole::getAnswer);
+    // connect(s_serviceCtrl, &DapServiceController::cmdRunned, this, &DapModuleConsole::getAnswer);
     connect(s_serviceCtrl, &DapServiceController::historyExecutedCmdReceived, this, &DapModuleConsole::slotHistoryExecutedCmdReceived);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelConsoleCommand", model);
 }
@@ -23,10 +24,10 @@ void DapModuleConsole::runCommand(const QString &command)
                            ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    s_serviceCtrl->requestToService("DapRunCmdCommand", request);
+    DapTaskRunner::run("DapRunCmdCommand", request, this, &DapModuleConsole::getAnswer);
 
     if(!command.contains("-password"))
-        s_serviceCtrl->requestToService("DapSaveHistoryExecutedCmdCommand", command);
+        DapTaskRunner::run("DapSaveHistoryExecutedCmdCommand", request, nullptr);
 }
 
 void DapModuleConsole::getAnswer(const QVariant &answer)
@@ -72,8 +73,7 @@ void DapModuleConsole::getHistoryCommand(int historySize)
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
         ,{Dap::KeysParam::AMOUNT, historySize}
     };
-
-    s_serviceCtrl->requestToService("DapGetHistoryExecutedCmdCommand", request);
+    DapTaskRunner::run("DapGetHistoryExecutedCmdCommand", request, this, &DapModuleConsole::slotHistoryExecutedCmdReceived);
 }
 
 void DapModuleConsole::slotHistoryExecutedCmdReceived(const QVariant &commandData)
