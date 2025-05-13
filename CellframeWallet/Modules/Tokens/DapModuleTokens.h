@@ -15,6 +15,8 @@ class DapModuleTokens : public DapAbstractModule
 public:
     explicit DapModuleTokens(DapModulesController *parent = nullptr);
 
+    Q_INVOKABLE void updateListTokens();
+
 private:
 };
 

@@ -114,7 +114,7 @@ Page
 
     Component.onCompleted:
     {
-        logicMainApp.requestToService("DapGetHistoryExecutedCmdCommand", historySize);
+        consoleModule.getHistoryCommand(historySize);
     }
 
     // Parsing query and time from history

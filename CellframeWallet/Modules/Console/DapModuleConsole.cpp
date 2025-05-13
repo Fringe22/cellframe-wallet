@@ -9,7 +9,7 @@ DapModuleConsole::DapModuleConsole(DapModulesController *parent)
 {
     m_currentMode = (ConsoleMode)ConfigDataManger().getSettings()->value("ConsoleMode", 0).toInt();
     connect(s_serviceCtrl, &DapServiceController::cmdRunned, this, &DapModuleConsole::getAnswer);
-
+    connect(s_serviceCtrl, &DapServiceController::historyExecutedCmdReceived, this, &DapModuleConsole::slotHistoryExecutedCmdReceived);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelConsoleCommand", model);
 }
 
@@ -61,4 +61,22 @@ void DapModuleConsole::setMode(int mode)
     ConfigDataManger().getSettings()->setValue("ConsoleMode", mode);
 
     emit ModeChanged();
+}
+
+void DapModuleConsole::getHistoryCommand(int historySize)
+{
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+
+    QVariantMap request = {
+         {Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+        ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+        ,{Dap::KeysParam::AMOUNT, historySize}
+    };
+
+    s_serviceCtrl->requestToService("DapGetHistoryExecutedCmdCommand", request);
+}
+
+void DapModuleConsole::slotHistoryExecutedCmdReceived(const QVariant &commandData)
+{
+    emit sigHistoryExecutedCmdReceived(commandData);
 }

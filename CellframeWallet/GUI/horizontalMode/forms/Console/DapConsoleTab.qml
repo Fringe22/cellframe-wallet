@@ -45,8 +45,8 @@ DapPage
 
     Connections
     {
-        target: dapServiceController
-        function onHistoryExecutedCmdReceived(rcvData)
+        target: consoleModule
+        function onSigHistoryExecutedCmdReceived(rcvData)
         {
             var jsonDocument = JSON.parse(rcvData)
             var aHistory = jsonDocument.result

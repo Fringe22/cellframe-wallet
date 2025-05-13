@@ -85,7 +85,7 @@ DapRectangleLitAndShaded
             edited = false
 
             //configWorker.saveAllChanges()
-            logicMainApp.requestToService("DapNodeRestart");
+            settingsModule.restartNode()
 
             navigator.popPage()
         }

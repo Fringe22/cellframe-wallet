@@ -57,6 +57,7 @@ public:
     Q_INVOKABLE void setNeedDownloadNode();
     Q_INVOKABLE QString getMaxNodeVersion() {return QString(MAX_NODE_VERSION);}
     Q_INVOKABLE QString getUrlUpload();
+    Q_INVOKABLE void restartNode();
 public:
     QString m_nodeVersion{""};
     QString m_walletVersion{DAP_VERSION};

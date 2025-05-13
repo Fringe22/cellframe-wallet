@@ -105,8 +105,6 @@ DapPage
                             "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
 
                 certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-                // logicMainApp.requestToService(DapCertificateCommands.serviceName
-                //                             , DapCertificateCommands.GetSertificateList);
             }
             else
             {

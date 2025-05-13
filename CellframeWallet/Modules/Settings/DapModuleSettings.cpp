@@ -289,6 +289,15 @@ QString DapModuleSettings::getUrlUpload()
     return m_urlUpdateNode;
 }
 
+void DapModuleSettings::restartNode()
+{
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+
+    QVariantMap request = { {Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNodeRestart", request);
+}
+
 void DapModuleSettings::checkVersion()
 {
     m_timerVersionCheck->stop();

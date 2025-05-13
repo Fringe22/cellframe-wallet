@@ -90,7 +90,7 @@ ColumnLayout
             edited = false
 
             configWorker.saveAllChanges()
-            logicMainApp.requestToService("DapNodeRestart");
+            settingsModule.restartNode()
         }
         onReset:
         {
