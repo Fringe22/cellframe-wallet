@@ -7,8 +7,7 @@
 #include <QDateTime>
 
 #include <QDebug>
-
-// static DapHistoryModel *m_historyModel = DapHistoryModel::global();
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -38,7 +37,6 @@ void DapModuleTxExplorer::initConnect()
 {
     auto* networkManager = s_serviceCtrl->getDataManager()->getNetworkManager();
     connect(networkManager, &DapNetworksManagerBase::deleteNetworksSignal,    this, &DapModuleTxExplorer::deleteNetworksSlot);
-    connect(s_serviceCtrl, &DapServiceController::allWalletHistoryReceived, this, &DapModuleTxExplorer::setHistoryModel, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::queueUpdated, this, &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
     connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this, [this]()
     {
@@ -52,6 +50,13 @@ void DapModuleTxExplorer::initConnect()
 
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedSlot);
+
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    connect(controller, &DapTransactionQueueController::queueUpdated, this, [this]
+            {
+        isSendReqeust = false;
+        updateHistory();
+    });
 }
 
 void DapModuleTxExplorer::slotUpdateData()
@@ -289,7 +294,8 @@ void DapModuleTxExplorer::updateHistory()
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
 
-    s_serviceCtrl->requestToService("DapGetWalletHistoryCommand", request);
+    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+    DapTaskRunner::run("DapGetWalletHistoryCommand", request, this, &DapModuleTxExplorer::setHistoryModel, controller);
     m_timerRequest->start(TIME_OUT_HISTORY_REQUEST);
     isSendReqeust = true;
 }
@@ -298,7 +304,9 @@ void DapModuleTxExplorer::tryRemoveTransactions(const QVariant &transaction)
 {
     QVariantMap request = transaction.toMap();
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    s_serviceCtrl->requestToService("DapRemoveTransactionsQueueCommand", request);
+    DapTaskRunner::run("DapRemoveTransactionsQueueCommand", request, [this](const QVariant& rcvData){
+        emit transactionRemoved(rcvData);
+    });
 }
 
 void DapModuleTxExplorer::walletInfoChangedSlot(const QString& walletName, const QString& networkName)
