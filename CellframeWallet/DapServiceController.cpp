@@ -41,6 +41,7 @@ void DapServiceController::run()
     initAdditionalParamrtrsService();
     m_dapNotifyController = new DapNotifyController();
     m_managerController =  new DapDataManager();
+    m_managerController->setNotifyController(m_dapNotifyController);
     m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
     configureService();
 
