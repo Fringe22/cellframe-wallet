@@ -265,7 +265,7 @@ DapRectangleLitAndShaded {
                 else
                 {
                     error.visible = false
-                    // logicMainApp.requestToService("DapTokenEmissionCommand", stringWorker.toDatoshi(textInputAmount.text),
+                    // requestToService("DapTokenEmissionCommand", stringWorker.toDatoshi(textInputAmount.text),
                     //                                       textInputRecipientWalletAddress.text,
                     //                                       dapModelTokens.get(logicTokens.selectNetworkIndex).network,
                     //                                       dapModelTokens.get(logicTokens.selectNetworkIndex).tokens.get(logicTokens.selectTokenIndex).name,

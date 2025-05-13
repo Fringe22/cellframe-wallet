@@ -102,13 +102,13 @@ DapPage
         onTriggered:
         {
             console.log("TOKENS TIMER TICK")
-            logicMainApp.requestToService("DapGetListTokensCommand", "update")
+            tokensModule.updateListTokens()
         }
     }
     Component.onCompleted:
     {
         // certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-        logicMainApp.requestToService("DapGetListTokensCommand","")
+        tokensModule.updateListTokens()
         if (!updateTokensTimer.running)
             updateTokensTimer.start()
     }

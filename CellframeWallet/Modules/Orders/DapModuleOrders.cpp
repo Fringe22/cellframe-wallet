@@ -51,9 +51,9 @@ void DapModuleOrders::setNodeAddrFilterText(const QString &nodeAddr)
 void DapModuleOrders::getOrdersList()
 {
     QStringList netList = s_serviceCtrl->getDataManager()->getNetworkList();
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {
-        {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+        {Dap::KeysParam::NODE_MODE_KEY, nodeMode}
         ,{Dap::KeysParam::NETWORK_LIST, netList}
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };

@@ -154,123 +154,12 @@ Page {
 
     Component.onCompleted:
     {
-        console.log("DEXPage onCompleted",
-                    "dapPairModel.length", dapPairModel.length)
-
-        if (dapPairModel.length > 0)
-            logicMainApp.requestToService(
-                "DapGetXchangeTokenPriceAverage",
-                tokenPairsWorker.tokenNetwork,
-                tokenPairsWorker.tokenBuy,
-                tokenPairsWorker.tokenSell)
-
-        updatePriceTimer.start()
 
     }
 
     Component.onDestruction:
     {
-//        console.log("DEXPage onDestruction")
 
-        updatePriceTimer.start()
     }
-
-
-    Connections{
-        target: tokenPairsWorker
-        onPairModelUpdated:
-        {
-            console.log("DapStockTab", "onPairModelUpdated")
-
-            console.log(tokenPairsWorker.tokenNetwork,
-                        tokenPairsWorker.tokenBuy,
-                        tokenPairsWorker.tokenSell)
-
-            console.log("dapPairModel.length",
-                        dapPairModel.length,
-                        dapPairModel[0].tokenBuy,
-                        dapPairModel[0].tokenSell)
-
-            logicMainApp.requestToService(
-                "DapGetXchangeTokenPriceAverage",
-                tokenPairsWorker.tokenNetwork,
-                tokenPairsWorker.tokenBuy,
-                tokenPairsWorker.tokenSell)
-        }
-    }
-
-/*    Connections
-    {
-        target: dapServiceController
-
-        onRcvXchangeTokenPriceAverage:
-        {
-//            console.log("DapStockTab TokenPriceAverage", rcvData.rate)
-
-//            console.log(rcvData.token1,
-//                  rcvData.token2,
-//                  rcvData.network)
-
-//            console.log(tokenPairsWorker.tokenBuy,
-//                  tokenPairsWorker.tokenSell,
-//                  tokenPairsWorker.tokenNetwork)
-
-            if (!logicMainApp.simulationStock)
-            {
-                if (rcvData.rate !== "0" &&
-                    rcvData.token1 === tokenPairsWorker.tokenBuy &&
-                    rcvData.token2 === tokenPairsWorker.tokenSell &&
-                    rcvData.network === tokenPairsWorker.tokenNetwork)
-                {
-                    candleChartWorker.setNewPrice(rcvData.rate)
-
-                    logicMainApp.tokenPrice = candleChartWorker.currentTokenPrice
-                    logicMainApp.tokenPriceText = candleChartWorker.currentTokenPriceText
-
-                    tokenPriceChanged()
-                }
-            }
-        }
-    }*/
-
-
-    Timer {
-        id: updatePairTimer
-        interval: 10000 //10 sec
-        running: false
-        repeat: true
-        onTriggered:
-        {
-
-        }
-    }
-
-    Timer
-    {
-        id: updatePriceTimer
-        repeat: true
-        interval: 1000
-        onTriggered:
-        {
-//            console.log("updatePriceTimer",
-//                  "dapPairToken1", tokenPairsWorker.tokenBuy,
-//                  "dapPairToken2", tokenPairsWorker.tokenSell,
-//                  "dapPairNetwork", tokenPairsWorker.tokenNetwork)
-
-            logicMainApp.requestToService(
-                "DapGetXchangeTokenPriceAverage",
-                tokenPairsWorker.tokenNetwork,
-                tokenPairsWorker.tokenBuy,
-                tokenPairsWorker.tokenSell)
-
-//            dapServiceController.requestToService(
-//                "DapGetXchangeTokenPriceAverage",
-//                tokenPairsWorker.tokenNetwork,
-//                tokenPairsWorker.tokenBuy,
-//                tokenPairsWorker.tokenSell,
-//                "simulation")
-        }
-    }
-
 
 }

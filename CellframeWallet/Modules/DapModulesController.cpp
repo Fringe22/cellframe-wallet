@@ -75,7 +75,7 @@ void DapModulesController::initModules()
     addModule("settingsModule", new DapModuleSettings(this));
     addModule("networksModule", new DapModuleNetworks(this));
     addModule("dAppsModule", new DApps::DapModuledApps(this));
-    // addModule("tokensModule", new DapModuleTokens(this)); //todo: empty class
+    addModule("tokensModule", new DapModuleTokens(this));
     addModule("certificatesModule", new DapModuleCertificates(this));
     addModule("consoleModule", new DapModuleConsole(this));
     addModule("logsModule", new DapModuleLog(this));
