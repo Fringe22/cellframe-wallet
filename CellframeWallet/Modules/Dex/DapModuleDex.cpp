@@ -1253,8 +1253,11 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
 void DapModuleDex::updateDexTokenModel()
 {
     QList<CommonWallet::WalletTokensInfo> tokenInfoConteiner;
-    auto& walletsInfo = getWalletManager()->getWalletsInfo();
-    if(walletsInfo.contains(getCurrentWallet().second))
+    auto walletManager = getWalletManager();
+
+    auto& walletsInfo = walletManager->getWalletsInfo();
+    QString currentWallet = getCurrentWallet().second;
+    if(walletsInfo.contains(currentWallet))
     {
         for(const auto& networkItem: walletsInfo[getCurrentWallet().second].walletInfo)
         {
@@ -1267,6 +1270,5 @@ void DapModuleDex::updateDexTokenModel()
 
     updateBalance();
 
-    if(tokenInfoConteiner.length())
-        setWalletInfoIsLoad(true);
+    setWalletInfoIsLoad(walletManager->walletIsLoad(currentWallet));
 }
