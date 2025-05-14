@@ -25,10 +25,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
 
-    connect(s_serviceCtrl, &DapServiceController::walletRemoved, this, &DapModuleWallet::rcvRemoveWallet, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::transactionCreated, this, &DapModuleWallet::rcvCreateTx, Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::walletCreated, this, &DapModuleWallet::rcvCreateWallet, Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::passwordCreated, this, &DapModuleWallet::rcvPasswordCreated, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::queueUpdated, this, [this]
             {
                 updateWalletInfo();
@@ -310,11 +307,11 @@ void DapModuleWallet::createWallet(const QStringList& args)
     }
     if(isNode)
     {
-        DapTaskRunner::run("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvWalletCreated);
+        DapTaskRunner::run("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
     else
     {
-        DapTaskRunner::run("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvWalletCreated);
+        DapTaskRunner::run("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
 }
 
@@ -342,7 +339,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         // getWalletManager()->removeWallet(wallet);
     }
     request.insert("walletList", walletsList);
-    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvWalletRemoved);
+    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
 }
 
 void DapModuleWallet::createPassword(QStringList args)
@@ -644,16 +641,6 @@ void DapModuleWallet::checkCurrentNetwork()
 void DapModuleWallet::rcvActivateOrDeActivateNode(const QVariant &rcvData)
 {
     emit rcvActivateOrDeactivateReply(rcvData);
-}
-
-void DapModuleWallet::rcvWalletRemoved(const QVariant &rcvData)
-{
-    emit walletRemoved(rcvData);
-}
-
-void DapModuleWallet::rcvWalletCreated(const QVariant &rcvData)
-{
-    emit walletCreated(rcvData);
 }
 
 const QStringList &DapModuleWallet::getNetworkList() const
