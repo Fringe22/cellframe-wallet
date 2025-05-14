@@ -189,6 +189,7 @@ DapRectangleLitAndShaded
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
                         contentText: qsTr("A protected wallet differs from a standard wallet by having a password to access the wallet.")
+                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
 
@@ -269,6 +270,7 @@ DapRectangleLitAndShaded
                         anchors.verticalCenter: parent.verticalCenter
                         contentText: !logicWallet.restoreWalletMode? qsTr("Remember the password for further activation of the wallet"):
                                     qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
+                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
 
                     }
                 }

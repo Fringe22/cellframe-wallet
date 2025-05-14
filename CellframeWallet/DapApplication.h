@@ -32,7 +32,6 @@ public:
     QQmlApplicationEngine *qmlEngine();
 
     Q_INVOKABLE void setClipboardText(const QString &text);
-    // Q_INVOKABLE void requestToService(const QVariant &sName, const QVariantList &sArgs);
 
     Q_PROPERTY(int nodeMode READ nodeMode WRITE setNodeMode NOTIFY nodeModeChanged)
     int nodeMode(){return (int)DapNodeMode::getNodeMode();}

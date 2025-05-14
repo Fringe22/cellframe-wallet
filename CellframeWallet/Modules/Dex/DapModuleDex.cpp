@@ -96,6 +96,7 @@ void DapModuleDex::onInit()
 
 void DapModuleDex::currentWalletChangedSlot()
 {
+    setWalletInfoIsLoad(false);
     updateBalance();
     updateDexTokenModel();
 }
@@ -103,6 +104,10 @@ void DapModuleDex::currentWalletChangedSlot()
 void DapModuleDex::walletInfoChangedSlot(const QString &walletName, const QString &networkName)
 {
     Q_UNUSED(walletName)
+
+    if(walletName != getCurrentWallet().second)
+        return;
+
     if(networkName == m_currentNetwork)
     {
         updateBalance();
@@ -967,6 +972,12 @@ bool DapModuleDex::isValidValue(const QString& value)
     return value.contains(REGULAR_VALID_VALUE);
 }
 
+void DapModuleDex::setWalletInfoIsLoad(bool isLoad)
+{
+    m_walletInfoIsLoad = isLoad;
+    emit walletInfoIsLoadChanged();
+}
+
 void DapModuleDex::requestHistoryOrders()
 {
     QStringList netList = getListNetwork();
@@ -1262,4 +1273,9 @@ void DapModuleDex::updateDexTokenModel()
 
     m_DEXTokenModel->updateAllToken(tokenInfoConteiner);
     m_tokenFilterModelDEX->updateCount();
+
+    updateBalance();
+
+    if(tokenInfoConteiner.length())
+        setWalletInfoIsLoad(true);
 }

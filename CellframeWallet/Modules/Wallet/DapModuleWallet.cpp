@@ -425,6 +425,7 @@ void DapModuleWallet::rcvDefatultTxReply(const QVariant &rcvData)
 
 void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
 {
+    qDebug()<<"Wallet created. Send signal to QML. RcvData: " << rcvData.toByteArray();
     updateWalletList();
     emit sigWalletCreate(rcvData);
 }

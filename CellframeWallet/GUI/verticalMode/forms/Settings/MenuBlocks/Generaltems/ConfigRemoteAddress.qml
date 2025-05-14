@@ -80,8 +80,6 @@ ColumnLayout
 
             dapMainWindow.infoItem.showInfo(
                                         235 * guiApp.scaleFactor, 0,
-                                        dapMainWindow.width * 0.5,
-                                        8 * guiApp.scaleFactor,
                                         qsTr("Address setting successful"),
                                         "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg")
         }
@@ -126,8 +124,6 @@ ColumnLayout
 
             dapMainWindow.infoItem.showInfo(
                                         230 * guiApp.scaleFactor, 0,
-                                        dapMainWindow.width * 0.5,
-                                        8 * guiApp.scaleFactor,
                                         qsTr("Address reset successful"),
                                         "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg")
 

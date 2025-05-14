@@ -117,6 +117,17 @@ void DapGuiApplication::initEngine()
                      }, Qt::QueuedConnection);
 
     qmlEngine()->load(m_url);
+
+    if (!qmlEngine()->rootObjects().isEmpty()) {
+        QObject* rootObject = qmlEngine()->rootObjects().first();
+        if (QWindow* rootWindow = qobject_cast<QWindow*>(rootObject)) {
+            rootWindow->setIcon(QIcon(":/icon_linux.ico"));
+            qDebug() << "[DapGuiApplication] Window icon set.";
+        } else {
+            qWarning() << "[DapGuiApplication] Root object is not a QWindow.";
+        }
+    }
+
     m_isFirstStart = false;
     m_flagChangeMode = false;
     emit flagChangeModeChanged();
