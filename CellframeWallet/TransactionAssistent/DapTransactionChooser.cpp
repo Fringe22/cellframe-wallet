@@ -44,7 +44,7 @@ void DapTransactionChooser::sendTx(const QString &nodeTx, const QString &appTx, 
         WARNING << "The wallet address for the network was not found.";
         return;
     }
-    requestMod.insert(Dap::KeysParam::ADDR_FROM, address);
+    requestMod.insert(Dap::KeysParam::WALLET_ADDRESS, address);
     bool isNodeWallet = wallet.isNodeWallet;
     if(isNodeWallet)
     {
