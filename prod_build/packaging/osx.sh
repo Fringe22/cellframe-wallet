@@ -16,45 +16,29 @@ if [ -z "$OSX_SIGNING_IDENTITY" ]; then
     exit 1
 fi
 
-# Check for required environment variables
 if [ -z "$QT_ROOT" ]; then
     echo "ERROR: QT_ROOT environment variable is not set"
     echo "Please set QT_ROOT to your Qt installation path"
     exit 1
 fi
 
-PACK_OSX() 
-{
+build_bundle() {
     DIST_DIR=$1
     BUILD_DIR=$2
-    OUT_DIR=$3
 
-    # Read version from version.mk
-    source "${HERE}/../version.mk"
-    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
-
-    BRAND=Cellframe-Wallet
-    APP_NAME="${BRAND}.app"
-    DMG_NAME="${BRAND}-${VERSION}.dmg"
-    VOLUME_NAME="${BRAND}"
-
-    # Create distribution directory structure
     echo "Creating distribution directory structure"
     mkdir -p "${DIST_DIR}"
     
-    # Copy the app from build directory to dist directory
     echo "Copying app from build directory to dist directory"
     if [ -d "${DIST_DIR}/${APP_NAME}" ]; then
         echo "Removing existing app bundle"
         rm -rf "${DIST_DIR}/${APP_NAME}"
     fi
     
-    # Copy with proper permissions
     echo "Copying app with proper permissions"
     cp -Rf "${BUILD_DIR}/cellframe-wallet.app" "${DIST_DIR}/${APP_NAME}"
     chmod -R 755 "${DIST_DIR}/${APP_NAME}"
     
-    # Run macdeployqt with codesign
     echo "Running macdeployqt with code signing using $OSX_SIGNING_IDENTITY"
     QML_DIR="${HERE}/../CellframeWallet/GUI"
     
@@ -66,34 +50,69 @@ PACK_OSX()
         -hardened-runtime \
         -timestamp \
         -verbose=3
+}
 
-    # Create DMG
+build_dmg() {
+    DIST_DIR=$1
+    OUT_DIR=$2
+
     echo "Creating DMG..."
     
-    # Create temporary directory for DMG contents
     DMG_TEMP_DIR="${DIST_DIR}/temp_dmg"
     mkdir -p "${DMG_TEMP_DIR}"
     
-    # Copy application to temp directory
     cp -R "${DIST_DIR}/${APP_NAME}" "${DMG_TEMP_DIR}/"
     
-    # Create Applications symlink
+    if [ -L "${DMG_TEMP_DIR}/Applications" ]; then
+        echo "Removing existing Applications symlink"
+        rm "${DMG_TEMP_DIR}/Applications"
+    fi
     ln -s /Applications "${DMG_TEMP_DIR}/Applications"
     
-    # Create DMG
     hdiutil create -volname "${VOLUME_NAME}" \
         -srcfolder "${DMG_TEMP_DIR}" \
         -ov -format UDZO \
         "${OUT_DIR}/${DMG_NAME}"
     
-    # Sign DMG if signing identity is provided
     if [ ! -z "$OSX_SIGNING_IDENTITY" ]; then
         echo "Signing DMG..."
         codesign --force --sign "${OSX_SIGNING_IDENTITY}" "${OUT_DIR}/${DMG_NAME}"
     fi
-    
-    # Clean up
-    rm -rf "${DMG_TEMP_DIR}"
+}
+
+notarize() {
+    OUT_DIR=$1
+
+    echo "Uploading DMG for notarization using notarytool..."
+    xcrun notarytool submit "${OUT_DIR}/${DMG_NAME}" \
+        --key "${OSX_APPSTORE_PRIVATE_KEY}" \
+        --key-id "$(jq -r '.key_id' ${OSX_APPSTORE_CONNECT_KEY})" \
+        --issuer "$(jq -r '.issuer_id' ${OSX_APPSTORE_CONNECT_KEY})" \
+        --team-id "74FAM6RATH" \
+        --wait
+
+    echo "Stapling the notarization ticket to the DMG..."
+    xcrun stapler staple "${OUT_DIR}/${DMG_NAME}"
+}
+
+PACK_OSX() {
+    DIST_DIR=$1
+    BUILD_DIR=$2
+    OUT_DIR=$3
+
+    source "${HERE}/../version.mk"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
+
+    BRAND=Cellframe-Wallet
+    APP_NAME="${BRAND}.app"
+    DMG_NAME="${BRAND}-${VERSION}.dmg"
+    VOLUME_NAME="${BRAND}"
+
+    build_bundle "$DIST_DIR" "$BUILD_DIR"
+    build_dmg "$DIST_DIR" "$OUT_DIR"
+    notarize "$OUT_DIR"
+
+    rm -rf "${DIST_DIR}/temp_dmg"
     
     echo "DMG created successfully: ${OUT_DIR}/${DMG_NAME}"
 }
