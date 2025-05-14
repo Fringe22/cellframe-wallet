@@ -72,16 +72,6 @@ void DapModuleDex::slotUpdateData()
 
 void DapModuleDex::onInit()
 {
-    const auto* service = m_modulesCtrl->getServiceController();
-    if(service)
-    {
-        // connect(service, &DapServiceController::rcvXchangeTokenPair, this, &DapModuleDex::respondTokenPairs, Qt::QueuedConnection);
-        // connect(service, &DapServiceController::rcvXchangeTokenPriceAverage, this, &DapModuleDex::respondCurrentTokenPairs, Qt::QueuedConnection);
-        // connect(service, &DapServiceController::rcvXchangeTokenPriceHistory, this, &DapModuleDex::respondTokenPairsHistory, Qt::QueuedConnection);
-        connect(service, &DapServiceController::rcvXchangeOrderList, this, &DapModuleDex::respondOrdersHistory, Qt::QueuedConnection);
-        connect(service, &DapServiceController::rcvXchangeTxList, this, &DapModuleDex::respondTxList, Qt::QueuedConnection);
-    }
-
     auto* walletsManager = getWalletManager();
 
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleDex::walletInfoChangedSlot);
