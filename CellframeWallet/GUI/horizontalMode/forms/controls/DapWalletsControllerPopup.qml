@@ -319,7 +319,7 @@ Item{
 
             Connections
             {
-                target: dapServiceController
+                target: walletModule
                 function onWalletRemoved(rcvData)
                 {
                     var jsonDocument = JSON.parse(rcvData)

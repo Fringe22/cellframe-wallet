@@ -232,7 +232,7 @@ ColumnLayout
 
     Connections
     {
-        target: dapServiceController
+        target: walletModule
         function onWalletCreated()
         {
 //            dapIndexCurrentWallet = settingsScreen.dapGeneralBlock.dapContent.dapCurrentWallet

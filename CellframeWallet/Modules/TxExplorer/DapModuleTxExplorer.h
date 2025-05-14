@@ -29,7 +29,7 @@ public:
     Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
 signals:
     void updateHistoryModel();
-
+    void transactionRemoved(const QVariant& rcvData);
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
