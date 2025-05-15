@@ -16,8 +16,10 @@ public:
     explicit DapModuleTokens(DapModulesController *parent = nullptr);
 
     Q_INVOKABLE void updateListTokens();
-
-private:
+signals:
+    void signalTokensListReceived(const QVariant& tokensResult);
+private slots:
+    void rcvTokenListSlot(const QVariant& rcvData);
 };
 
 #endif // DAPMODULETOKENS_H

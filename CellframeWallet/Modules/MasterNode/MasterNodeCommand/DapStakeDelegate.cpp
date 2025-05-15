@@ -2,14 +2,13 @@
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
 #include "TransactionAssistent/DapTransactionChooser.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
     connect(m_serviceController, &DapServiceController::srvStakeDelegateCreated, this, &DapStakeDelegate::respondStakeDelegate);
-    connect(m_serviceController, &DapServiceController::rcvCheckQueueTransaction, this, &DapStakeDelegate::respondCheckStakeDelegate);
-    connect(m_serviceController, &DapServiceController::rcvMempoolCheckCommand, this, &DapStakeDelegate::respondMempoolCheck);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapStakeDelegate::checkStake);
 }
 
@@ -87,7 +86,8 @@ void DapStakeDelegate::checkStake()
                                ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
-        m_serviceController->requestToService("DapCheckQueueTransactionCommand", request);
+
+        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapStakeDelegate::respondCheckStakeDelegate);
     }
     else
     {
@@ -163,7 +163,8 @@ void DapStakeDelegate::mempoolCheck()
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                                ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}};
-        m_serviceController->requestToService("MempoolCheckCommand", request);
+
+        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapStakeDelegate::respondMempoolCheck);
     }
     else
     {

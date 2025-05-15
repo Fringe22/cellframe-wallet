@@ -1,5 +1,6 @@
 #include "DapModuleOrders.h"
 #include "DataManager/DapDataManager.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -21,11 +22,6 @@ DapModuleOrders::DapModuleOrders(DapModulesController *parent)
 
 DapModuleOrders::~DapModuleOrders()
 {
-    disconnect(s_serviceCtrl, &DapServiceController::ordersListReceived, this, &DapModuleOrders::rcvOrdersList);
-    disconnect(s_serviceCtrl, &DapServiceController::rcvXchangeOrderList,this, &DapModuleOrders::rcvXchangeOrderList);
-    disconnect(s_serviceCtrl, &DapServiceController::createdVPNOrder,this, &DapModuleOrders::rcvCreateVPNOrder);
-    disconnect(s_serviceCtrl, &DapServiceController::createdStakeOrder,this, &DapModuleOrders::rcvCreateStakeOrder);
-
     disconnect(m_timerUpdateOrders, &QTimer::timeout, this, &DapModuleOrders::slotUpdateOrders);
 
     delete m_timerUpdateOrders;
@@ -57,9 +53,9 @@ void DapModuleOrders::getOrdersList()
         ,{Dap::KeysParam::NETWORK_LIST, netList}
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
-    s_serviceCtrl->requestToService("DapGetListOrdersCommand", request);
+    DapTaskRunner::run("DapGetListOrdersCommand", request, this, &DapModuleOrders::rcvOrdersList);
 
-    s_serviceCtrl->requestToService("DapGetXchangeOrdersList", request);
+    DapTaskRunner::run("DapGetXchangeOrdersList", request, this, &DapModuleOrders::rcvXchangeOrderList);
 }
 
 void DapModuleOrders::rcvXchangeOrderList(const QVariant &rcvData)
@@ -144,7 +140,8 @@ void DapModuleOrders::createStakeOrder(const QString& net, const QString& fee, c
                             ,{Dap::KeysParam::CERT_NAME, certName}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                         };
-    s_serviceCtrl->requestToService("DapCreateStakeOrder", request);
+
+    DapTaskRunner::run("DapCreateStakeOrder", request, this, &DapModuleOrders::rcvCreateStakeOrder);
 }
 
 void DapModuleOrders::createVPNOrder(QStringList args)
@@ -163,7 +160,7 @@ void DapModuleOrders::createVPNOrder(QStringList args)
                            {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                            };
     
-    s_serviceCtrl->requestToService("DapCreateVPNOrder", request);
+    DapTaskRunner::run("DapCreateVPNOrder", request, this, &DapModuleOrders::rcvCreateVPNOrder);
 }
 
 void DapModuleOrders::slotUpdateOrders()

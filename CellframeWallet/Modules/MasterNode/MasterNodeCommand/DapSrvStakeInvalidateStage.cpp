@@ -2,14 +2,13 @@
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
 #include "TransactionAssistent/DapTransactionChooser.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
     connect(m_serviceController, &DapServiceController::rcvSrvStakeInvalidate, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
-    connect(m_serviceController, &DapServiceController::rcvCheckQueueTransaction, this, &DapSrvStakeInvalidateStage::respondCheckStakeDelegate);
-    connect(m_serviceController, &DapServiceController::rcvMempoolCheckCommand, this, &DapSrvStakeInvalidateStage::respondMempoolCheck);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapSrvStakeInvalidateStage::checkStake);
 }
 
@@ -82,7 +81,8 @@ void DapSrvStakeInvalidateStage::checkStake()
                                ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
-        m_serviceController->requestToService("DapCheckQueueTransactionCommand", request);
+
+        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapSrvStakeInvalidateStage::respondCheckStakeDelegate);
     }
     else
     {
@@ -160,7 +160,7 @@ void DapSrvStakeInvalidateStage::mempoolCheck()
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                                ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString()}};
 
-        m_serviceController->requestToService("MempoolCheckCommand", request);
+        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapSrvStakeInvalidateStage::respondMempoolCheck);
     }
     else
     {

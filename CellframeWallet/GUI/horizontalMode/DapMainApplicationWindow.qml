@@ -778,7 +778,7 @@ Rectangle {
 
     Connections
     {
-        target: dapServiceController
+        target: txExplorerModule
 
         function onTransactionRemoved(rcvData)
         {
@@ -798,18 +798,28 @@ Rectangle {
                 result,
                 "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/" + icon)
         }
+    }
 
-        function onSignalTokensListReceived(tokensResult)
-        {
-            console.log("TokensListReceived")
-            logicMainApp.rcvTokens(tokensResult)
-        }
-
+    Connections
+    {
+        target: dapServiceController
         function onRcvWebConenctRequest(site, index)
         {
             logicMainApp.rcvWebConnectRequest(site, index)
         }
     }
+
+    Connections
+    {
+        target: tokensModule
+    
+        function onSignalTokensListReceived(tokensResult)
+        {
+            console.log("TokensListReceived")
+            logicMainApp.rcvTokens(tokensResult)
+        }
+    }
+
 
     Connections{
         target: dAppsModule
