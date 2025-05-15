@@ -98,11 +98,6 @@ void DapGuiApplication::initEngine()
 {
     qDebug() << "DapApplication" << "currentLanguageName" << translator->getLanguage();
 
-    setOrganizationName("Cellframe Network");
-    setOrganizationDomain("cellframe.net");
-    setApplicationName(DAP_BRAND);
-    setWindowIcon(QIcon(":/icon_linux.ico"));
-
     m_url.setUrl(getUrl());
     calculateScaleFactor();
 

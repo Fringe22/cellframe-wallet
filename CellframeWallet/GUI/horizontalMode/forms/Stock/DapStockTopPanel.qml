@@ -139,25 +139,30 @@ Controls.DapTopPanel
             defaultText: qsTr("None")
             onModelChanged:
             {
-                if (tokenComboBox.currentIndex < 0 || !dexTokenModel.length())
+                updateDisplayText(getModelData(popupListView.currentIndex, mainTextRole))
+            }
+
+            onCurrentDisplayTextChanged: function(text)
+            {
+                updateDisplayText(text)
+            }
+
+            onCurrentIndexChanged: 
+            {
+                updateDisplayText(displayText)
+                updateBalance()
+            }
+
+            function updateDisplayText(text)
+            {
+                if (!dexTokenModel.count)
                 {
                     dexModule.setCurrentToken(defaultText)
                 }
                 else
                 {
-                    dexModule.setCurrentToken(getModelData(popupListView.currentIndex, mainTextRole))
+                    dexModule.setCurrentToken(text)
                 }
-            }
-
-            onCurrentDisplayTextChanged:
-            {
-                dexModule.setCurrentToken(text)
-            }
-
-            onCurrentIndexChanged: 
-            {
-                dexModule.setCurrentToken(displayText)
-                updateBalance()
             }
 
             Connections

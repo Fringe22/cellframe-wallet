@@ -12,7 +12,6 @@ DapDoneScreen
 
     doneButton.onClicked: dapBottomPopup.hide()
 
-
     Component.onCompleted:
     {
         if(logicMainApp.commandResult.success)
