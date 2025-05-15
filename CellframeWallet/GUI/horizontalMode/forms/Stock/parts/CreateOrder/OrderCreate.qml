@@ -91,7 +91,7 @@ Page
                 {
                     visible: !dexModule.walletInfoIsLoad
                     radiusEnabled: true
-                    anchors.rightMargin: 16 * guiApp.scaleFactor
+                    anchors.rightMargin: 20 * guiApp.scaleFactor
                 }
             }
 
