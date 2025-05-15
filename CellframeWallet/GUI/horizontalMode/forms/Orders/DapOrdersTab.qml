@@ -81,7 +81,7 @@ DapPage {
     Component.onCompleted:
     {
         certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-        logicMainApp.requestToService("DapGetListTokensCommand","")
+        tokensModule.updateListTokens()
         ordersModule.statusProcessing = true
     }
 
@@ -95,13 +95,16 @@ DapPage {
         function onCertificateManagerOperationResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
-            var certList = result.data
+            if(result.command === DapCertificateCommands.GetSertificateList)
+            {
+                var certList = result.data
 
-            for (var i = 0; i < certList.length; ++i) {
-                if(certList[i].accessKeyType === 1)
-                {
-                    certList[i].selected = false
-                    certificatesModel.append(certList[i])
+                for (var i = 0; i < certList.length; ++i) {
+                    if(certList[i].accessKeyType === 1)
+                    {
+                        certList[i].selected = false
+                        certificatesModel.append(certList[i])
+                    }
                 }
             }
         }

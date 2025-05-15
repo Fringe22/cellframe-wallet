@@ -29,8 +29,11 @@ public:
     QString getCurrentInputCommand() { return m_currentInputCommand; }
     void setCurrentInputCommand(QString& command) { m_currentInputCommand = command; }
 
+    Q_INVOKABLE void getHistoryCommand(int historySize);
+
 private slots:
     void getAnswer(const QVariant &answer);
+    void slotHistoryExecutedCmdReceived(const QVariant &commandData);
     
 private:
     QString m_currentInputCommand;
@@ -38,6 +41,7 @@ private:
 
 signals:
     void ModeChanged();
+    void sigHistoryExecutedCmdReceived(const QVariant &commandData);
 };
 
 #endif // DAPMODULECONSOLE_H

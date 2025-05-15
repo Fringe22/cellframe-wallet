@@ -82,7 +82,6 @@ signals:
     void sigTxCreate(const QVariant& result);
     void sigWalletCreate(const QVariant& result);
     void sigWalletRemove(const QVariant& result);
-    void sigHistory(const QVariant& result);
 
     void walletsModelChanged(QString walletName);
     void listWalletChanged();
@@ -94,13 +93,12 @@ signals:
 
     void passwordCreated(const QString& message);
     void duplicateWalletsAppeared(const QVariantList& wallets);
+
+    void rcvActivateOrDeactivateReply(const QVariant& rcvData);
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
-    void rcvCreateWallet(const QVariant &rcvData);
-    void rcvRemoveWallet(const QVariant &rcvData);
-    void rcvHistory(const QVariant &rcvData);
 
     void createTx(const QVariantMap &args);
 
@@ -115,6 +113,10 @@ private slots:
     void rcvPasswordCreated(const QVariant &rcvData);
 
     void checkCurrentNetwork();
+
+    void rcvActivateOrDeActivateNode(const QVariant &rcvData);
+    void rcvCreateWallet(const QVariant &rcvData);
+    void rcvRemoveWallet(const QVariant &rcvData);
 private:
     const QStringList& getNetworkList() const;
     const QPair<int,QString>& getCurrentWallet() const;

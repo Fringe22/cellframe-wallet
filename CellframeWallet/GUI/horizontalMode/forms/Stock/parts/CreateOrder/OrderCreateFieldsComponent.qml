@@ -210,6 +210,8 @@ ColumnLayout {
             text.color: currTheme.textColorYellow
             indicatorSrcNormal: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
             indicatorSrcHover: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
+
+            sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
         }
     }
 

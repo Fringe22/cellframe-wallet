@@ -220,14 +220,7 @@ Item {
         console.info("FLOWPOINT exportPublicCertificateToMempool, index", index)
 
         if (cert && dapServiceController.CurrentNetwork !== "") {
-//            requestRunning = true           //долгий запрос, требует индикации
 
-            // logicMainApp.requestToService(DapCertificateCommands.serviceName
-            //                                       , DapCertificateCommands.ExportPublicCertificateToMempool
-            //                                       , dapServiceController.CurrentNetwork, cert.completeBaseName);
-            // logicMainApp.requestToService(DapCertificateCommands.serviceName
-            //                                       , DapCertificateCommands.GetSertificateList
-            //                                       );
         } else
             console.error("not valid index or network", index, dapServiceController.CurrentNetwork)
     }

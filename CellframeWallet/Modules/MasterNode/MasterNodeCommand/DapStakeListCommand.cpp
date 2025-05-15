@@ -1,9 +1,9 @@
 #include "DapStakeListCommand.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapStakeListCommand::DapStakeListCommand(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
 {
-    connect(m_serviceController, &DapServiceController::rcvGetListKeysCommand, this, &DapStakeListCommand::respondListKeys);
 }
 
 DapStakeListCommand::~DapStakeListCommand()
@@ -16,7 +16,7 @@ void DapStakeListCommand::getListKeys(const QString &network, const QString &nod
                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     m_requiredNode = nodeAddr;
     m_networkName = network;
-    m_serviceController->requestToService("DapGetListKeysCommand", request);
+    DapTaskRunner::run("DapGetListKeysCommand", request, this, &DapStakeListCommand::respondListKeys);
 }
 
 void DapStakeListCommand::respondListKeys(const QVariant &rcvData)

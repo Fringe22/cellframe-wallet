@@ -112,6 +112,7 @@ DapRectangleLitAndShaded
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
                 contentText: qsTr("You must select the certificate that you created when you launched the master node.")
+                sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
             }
         }
 

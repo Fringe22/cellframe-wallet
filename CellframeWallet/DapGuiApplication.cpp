@@ -22,10 +22,10 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
     :QApplication(argc, argv)
     , translator(new QMLTranslator(&m_engine, this))
 {
-    this->setOrganizationName("Cellframe Network");
-    this->setOrganizationDomain("cellframe.net");
-    this->setApplicationName(DAP_BRAND);
-    this->setWindowIcon(QIcon(":/icon_linux.ico"));
+    setOrganizationName("Cellframe Network");
+    setOrganizationDomain("cellframe.net");
+    setApplicationName(DAP_BRAND);
+    setWindowIcon(QIcon(":/icon_linux.ico"));
 
     QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
     translator->setLanguage(lang);
@@ -98,6 +98,11 @@ void DapGuiApplication::initEngine()
 {
     qDebug() << "DapApplication" << "currentLanguageName" << translator->getLanguage();
 
+    setOrganizationName("Cellframe Network");
+    setOrganizationDomain("cellframe.net");
+    setApplicationName(DAP_BRAND);
+    setWindowIcon(QIcon(":/icon_linux.ico"));
+
     m_url.setUrl(getUrl());
     calculateScaleFactor();
 
@@ -117,6 +122,17 @@ void DapGuiApplication::initEngine()
                      }, Qt::QueuedConnection);
 
     qmlEngine()->load(m_url);
+
+    if (!qmlEngine()->rootObjects().isEmpty()) {
+        QObject* rootObject = qmlEngine()->rootObjects().first();
+        if (QWindow* rootWindow = qobject_cast<QWindow*>(rootObject)) {
+            rootWindow->setIcon(QIcon(":/icon_linux.ico"));
+            qDebug() << "[DapGuiApplication] Window icon set.";
+        } else {
+            qWarning() << "[DapGuiApplication] Root object is not a QWindow.";
+        }
+    }
+
     m_isFirstStart = false;
     m_flagChangeMode = false;
     emit flagChangeModeChanged();

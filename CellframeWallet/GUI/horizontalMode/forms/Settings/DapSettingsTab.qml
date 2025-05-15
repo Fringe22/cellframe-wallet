@@ -1,4 +1,4 @@
-import QtQuick 2.4
+import QtQuick
 import QtQml
 import QtQuick.Controls
 
@@ -88,7 +88,11 @@ DapPage
     {
         id: clearMessagePopup
         dapButtonCancel.visible: true
-        onSignalAccept: if(accept)settingsModule.clearNodeData()
+        onSignalAccept: function(accept)
+        {
+            if(accept)
+                settingsModule.clearNodeData()
+        }
     }
 
     Connections

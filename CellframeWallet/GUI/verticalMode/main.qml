@@ -43,7 +43,7 @@ ApplicationWindow
     MainLogic{ id: params}
     Black {id: darkTheme}
     Light {id: lightTheme}
-    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: !OS_WIN_FLAG}
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: true}
 
     visible: true
 

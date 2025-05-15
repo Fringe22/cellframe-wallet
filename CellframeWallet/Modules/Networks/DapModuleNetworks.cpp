@@ -1,6 +1,7 @@
 #include "DapModuleNetworks.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/NetworkManager/DapNetworksManagerLocal.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
     :DapAbstractModule(parent)
@@ -67,7 +68,8 @@ void DapModuleNetworks::goSync(QString net)
     QVariantMap request = {{Dap::KeysParam::NETWORK_ACTIVE_TYPE, "sync"}
                            ,{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    s_serviceCtrl->requestToService("DapNetworkGoToCommand", request);
+
+    DapTaskRunner::run("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::goOnline(QString net)
@@ -75,7 +77,8 @@ void DapModuleNetworks::goOnline(QString net)
     QVariantMap request = {{Dap::KeysParam::NETWORK_ACTIVE_TYPE, "online"}
                            ,{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    s_serviceCtrl->requestToService("DapNetworkGoToCommand", request);
+
+    DapTaskRunner::run("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::goOffline(QString net)
@@ -83,7 +86,8 @@ void DapModuleNetworks::goOffline(QString net)
     QVariantMap request = {{Dap::KeysParam::NETWORK_ACTIVE_TYPE, "offline"}
                            ,{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    s_serviceCtrl->requestToService("DapNetworkGoToCommand", request);
+
+    DapTaskRunner::run("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::networkListChangedSlot()

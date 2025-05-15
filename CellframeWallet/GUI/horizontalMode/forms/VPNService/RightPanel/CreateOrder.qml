@@ -346,7 +346,6 @@ Page {
                     console.log("Unit "+dapUnitOrder);
                     console.log("Price "+dapPriceOrder);
                     console.log("Network "+dapServiceController.CurrentNetwork)
-                    logicMainApp.requestToService();
                 }
             }
         }

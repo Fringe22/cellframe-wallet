@@ -170,42 +170,42 @@ Rectangle {
                 getWalletHistory(i, true)
             }
         }
-        onAllWalletHistoryReceived:
-        {
-            if(walletHistory !== "isEqual")
-            {
-                var jsonDocument = JSON.parse(walletHistory)
+        // onAllWalletHistoryReceived:
+        // {
+        //     if(walletHistory !== "isEqual")
+        //     {
+        //         var jsonDocument = JSON.parse(walletHistory)
 
-                if (jsonDocument.length !== temporaryModel.count)
-                {
+        //         if (jsonDocument.length !== temporaryModel.count)
+        //         {
 
-                    temporaryModel.clear()
+        //             temporaryModel.clear()
 
-                    for (var q = 0; q < jsonDocument.length; ++q)
-                    {
-                        if (temporaryModel.count === 0)
-                            temporaryModel.append(jsonDocument[q])
-                        else
-                        {
+        //             for (var q = 0; q < jsonDocument.length; ++q)
+        //             {
+        //                 if (temporaryModel.count === 0)
+        //                     temporaryModel.append(jsonDocument[q])
+        //                 else
+        //                 {
 
-                            var j = 0;
-                            while (temporaryModel.get(j).date_to_secs > jsonDocument[q].date_to_secs)
-                            {
-                                ++j;
-                                if (j >= temporaryModel.count)
-                                    break;
-                            }
-                            temporaryModel.insert(j, jsonDocument[q])
-                        }
-                    }
+        //                     var j = 0;
+        //                     while (temporaryModel.get(j).date_to_secs > jsonDocument[q].date_to_secs)
+        //                     {
+        //                         ++j;
+        //                         if (j >= temporaryModel.count)
+        //                             break;
+        //                     }
+        //                     temporaryModel.insert(j, jsonDocument[q])
+        //                 }
+        //             }
 
-                    for (var q = 0; q < temporaryModel.count; ++q)
-                    {
-                        modelLastActions.append(temporaryModel.get(q))
-                    }
-                }
-            }
-        }
+        //             for (var q = 0; q < temporaryModel.count; ++q)
+        //             {
+        //                 modelLastActions.append(temporaryModel.get(q))
+        //             }
+        //         }
+        //     }
+        // }
     }
 
     function getWalletHistory(index, update)
@@ -225,6 +225,5 @@ Rectangle {
             network_array += model.get(i).name + ":"
             network_array += name + "/"
         }
-        // logicMainApp.requestToService("DapGetWalletHistoryCommand", network_array, update ? "true": "false", "false");
     }
 }

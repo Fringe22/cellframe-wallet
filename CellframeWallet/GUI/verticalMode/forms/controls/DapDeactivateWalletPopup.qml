@@ -84,7 +84,7 @@ DapBottomScreen{
         show(nameWall)
 
     Connections{
-        target: dapServiceController
+        target: walletModule
         function onRcvActivateOrDeactivateReply(rcvData){
             var jsonDoc = JSON.parse(rcvData)
             if(jsonDoc && jsonDoc.result.cmd === "deactivate" && jsonDoc.result.success)

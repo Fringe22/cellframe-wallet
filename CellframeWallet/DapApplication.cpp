@@ -76,12 +76,6 @@ void DapApplication::createPaths()
     qDebug()<<"WalletNode - " << dirDataWalletNode.path();
 }
 
-
-void DapApplication::requestToService(const QVariant& sName, const QVariantList& sArgs)
-{
-    m_serviceController->requestToService(sName.toString(), sArgs);
-}
-
 void DapApplication::setRPCAddress(const QString& address)
 {
     if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)

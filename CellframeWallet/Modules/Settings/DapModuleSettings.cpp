@@ -1,6 +1,7 @@
 #include "DapModuleSettings.h"
 #include "ConfigData/ConfigDataManger.h"
 #include <QQmlApplicationEngine>
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -34,8 +35,10 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::GUI_VERSION}
                                ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-        s_serviceCtrl->requestToService("DapVersionController", request);
-//        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+
+        s_serviceCtrl->requestToService("DapVersionController", request);                       
+        // DapTaskRunner::run("DapVersionController", request, this, &DapModuleSettings::rcvVersionInfo);
+
         checkVersion();
         setStatusInit(true);
     });
@@ -289,6 +292,16 @@ QString DapModuleSettings::getUrlUpload()
     return m_urlUpdateNode;
 }
 
+void DapModuleSettings::restartNode()
+{
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+
+    QVariantMap request = { {Dap::KeysParam::NODE_MODE_KEY, nodeMode}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    s_serviceCtrl->requestToService("DapNodeRestart", request);
+    // DapTaskRunner::run("DapNodeRestart", request);
+}
+
 void DapModuleSettings::checkVersion()
 {
     m_timerVersionCheck->stop();
@@ -298,6 +311,7 @@ void DapModuleSettings::checkVersion()
                            ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapVersionController", request);
+    // DapTaskRunner::run("DapVersionController", request, this, &DapModuleSettings::rcvVersionInfo);
     m_timerVersionCheck->start(30000);
 }
 
@@ -314,6 +328,7 @@ void DapModuleSettings::guiVersionRequest()
                                ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
         s_serviceCtrl->requestToService("DapVersionController", request);
+        // DapTaskRunner::run("DapVersionController", request, this, &DapModuleSettings::rcvVersionInfo);
         m_timerTimeoutService->start(10000);
     }
 }
@@ -332,6 +347,8 @@ void DapModuleSettings::clearNodeData()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     s_serviceCtrl->requestToService("DapRemoveChainsOrGdbCommand", request);
+    // DapTaskRunner::run("DapRemoveChainsOrGdbCommand", request);
+
     m_clearDataProcessing = true;
     clearDataProcessingChanged();
 
