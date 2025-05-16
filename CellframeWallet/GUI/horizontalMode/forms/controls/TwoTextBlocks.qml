@@ -10,6 +10,9 @@ RowLayout {
     property alias textColor: textItem.textColor
     property var textFont: mainFont.dapFont.regular13
 
+    property bool sceletonAnimEnabled: false
+    property bool sceletonAnimTrigger: false
+
     spacing: 3 * guiApp.scaleFactor
     Text
     {
@@ -27,6 +30,14 @@ RowLayout {
         Layout.rightMargin: 16 * guiApp.scaleFactor
         textFont: parent.textFont
         textColor: currTheme.gray
+
+        DapLoadingPanel
+        {
+            enabled: sceletonAnimEnabled
+            visible: sceletonAnimEnabled && sceletonAnimTrigger
+            radiusEnabled: true
+            // anchors.rightMargin: 20 * guiApp.scaleFactor
+        }
 //        outSymbols: 30
 
 //        fullNumber: "0"
