@@ -37,7 +37,7 @@ set(BRAND_BASE_LO "cellframe")
 set(BRAND "Cellframe-Wallet")
 set(BRAND_LO "cellframe-wallet")
 
-set(CELLFRAME_NO_OPTIMIZATION ON)
+set(CELLFRAME_NO_OPTIMIZATION OFF)
 
 if (NOT DEFINED DAP_VERSION)
     message(WARNING "DAP_VERSION is not defined")
@@ -91,6 +91,8 @@ target_include_directories(Cellframe-Wallet PRIVATE
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     include(buildconfigs/ios.cmake)
+    include_directories(${OPENSSL_INCLUDE_DIR})
+    link_libraries(${OPENSSL_LIBRARIES})
 elseif(APPLE)
     include(buildconfigs/macos.cmake)
 elseif(ANDROID)
