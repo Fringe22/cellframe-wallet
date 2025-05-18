@@ -2,6 +2,8 @@
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
 #include "handlers/Factory/DapCommandRegistrar.h"
+#include "handlers/DapCertificateManagerCommands.h"
+
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)

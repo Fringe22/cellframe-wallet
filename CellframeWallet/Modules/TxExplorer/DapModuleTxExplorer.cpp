@@ -1,5 +1,6 @@
 #include "DapModuleTxExplorer.h"
 #include <QQmlContext>
+#include "DapCoin.h"
 #include "DataManager/DapDataManager.h"
 #include <QJsonDocument>
 #include <QJsonArray>

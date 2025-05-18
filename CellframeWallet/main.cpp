@@ -1,3 +1,4 @@
+#include "dap_events.h"
 #include <QApplication>
 #include <QGuiApplication>
 #include <QQuickStyle>
