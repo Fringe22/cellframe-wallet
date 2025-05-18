@@ -82,17 +82,20 @@ Page
                 textColor: currTheme.white
                 textFont: mainFont.dapFont.regular14
 
+                sceletonAnimEnabled: true
+                sceletonAnimTrigger: !dexModule.walletInfoIsLoad
+
                 Component.onCompleted:
                 {
                     setBalanceText(dexModule.token2)
                 }
 
-                DapLoadingPanel
-                {
-                    visible: !dexModule.walletInfoIsLoad
-                    radiusEnabled: true
-                    anchors.rightMargin: 16 * guiApp.scaleFactor
-                }
+                // DapLoadingPanel
+                // {
+                //     visible: !dexModule.walletInfoIsLoad
+                //     radiusEnabled: true
+                //     anchors.rightMargin: 20 * guiApp.scaleFactor
+                // }
             }
 
             RowLayout

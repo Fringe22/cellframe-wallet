@@ -22,10 +22,10 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
     :QApplication(argc, argv)
     , translator(new QMLTranslator(&m_engine, this))
 {
-    this->setOrganizationName("Cellframe Network");
-    this->setOrganizationDomain("cellframe.net");
-    this->setApplicationName(DAP_BRAND);
-    this->setWindowIcon(QIcon(":/icon_linux.ico"));
+    setOrganizationName("Cellframe Network");
+    setOrganizationDomain("cellframe.net");
+    setApplicationName(DAP_BRAND);
+    setWindowIcon(QIcon(":/icon_linux.ico"));
 
     QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
     translator->setLanguage(lang);
