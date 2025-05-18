@@ -49,7 +49,7 @@ Item
 
     Connections
     {
-        target: dapServiceController
+        target: dexModule
 
         function onRcvXchangeCreate(rcvData)
         {

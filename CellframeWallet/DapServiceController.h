@@ -47,7 +47,6 @@
 #include "handlers/DapGetNetworksStateCommand.h"
 #include "handlers/DapGetListWalletsAppCommand.h"
 #include "handlers/DapGetListWalletsNodeCommand.h"
-#include "handlers/DapVersionController.h"
 #include "handlers/DapGetListTokensCommand.h"
 #include "handlers/DapGetXchangeTxList.h"
 #include "handlers/DapGetXchangeOrdersList.h"
@@ -70,7 +69,6 @@
 #include "handlers/DapGetListKeysCommand.h"
 #include "handlers/DapMoveWalletCommand.h"
 #include "handlers/DapNetIdCommand.h"
-#include "handlers/DapGetOnceWalletInfoCommand.h"
 #include "handlers/DapMempoolListCommand.h"
 #include "handlers/DapTransactionListCommand.h"
 #include "handlers/DapLedgerTxHashCommand.h"
@@ -149,8 +147,6 @@ private:
 
     template <typename ServiceType, typename... TArgs>
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
-
-    void initAdditionalParamrtrsService();
 
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;

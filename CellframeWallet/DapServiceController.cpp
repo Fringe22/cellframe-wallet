@@ -38,7 +38,6 @@ void DapServiceController::run()
         registerCommand();
     }
 
-    initAdditionalParamrtrsService();
     m_dapNotifyController = new DapNotifyController();
     m_managerController =  new DapDataManager();
     m_managerController->setNotifyController(m_dapNotifyController);
@@ -49,6 +48,10 @@ void DapServiceController::run()
     m_web3Controll->rcvFrontendConnectStatus(true);
     m_web3Controll->setCommandList(&m_transceivers);
 
+    m_web3Controll->setAddTransactionParamsCallBack([](QVariantMap& paramsMap)
+                                                       {
+        paramsMap.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
+    });
     m_web3Controll->setNodeModeCallback([]() -> QString { return DapNodeMode::getNodeModeString();});
     m_web3Controll->setUrlCallback([]() -> QString {return DapNodeMode::getNodeUrl();});
     m_web3Controll->setWalletInfoCallback([this]() -> const QMap<QString, CommonWallet::WalletInfo>&
@@ -151,7 +154,6 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapCreatePassForWallet,               QObject*>("DapCreatePassForWallet",                    "passwordCreated",                       nullptr);
     addServiceGeneric<DapWalletActivateOrDeactivateCommand, QObject*>("DapWalletActivateOrDeactivateCommand",      "rcvActivateOrDeactivateReply",          nullptr);
     addServiceGeneric<DapGetWalletAddressCommand,           QObject*>("DapGetWalletAddressCommand",                "walletAddressReceived",                 nullptr);
-    addServiceGeneric<DapGetOnceWalletInfoCommand,          QObject*>("DapGetOnceWalletInfoCommand",               "rcvGetOnceWalletInfoCommand",           nullptr);
 
     /*Xchange*/
     addServiceGeneric<DapGetXchangeTxList,                  QObject*>("DapGetXchangeTxList",                       "rcvXchangeTxList",                      nullptr);
@@ -216,7 +218,6 @@ void DapServiceController::registerCommand()
     addServiceGeneric<DapLedgerTxHashCommand,               QObject*>("DapLedgerTxHashCommand",                    "rcvLedgerTxHashCommand",                nullptr);
     addServiceGeneric<DapGetServiceLimitsCommand,           QObject*>("DapGetServiceLimitsCommand",                "rcvGetServiceLimitsCommand",            nullptr);
 
-    addServiceGeneric<DapVersionController,                 QObject*>("DapVersionController",                      "versionControllerResult",               nullptr);
     addServiceGeneric<DapMigrateWalletsCommand,             QObject*>("DapMigrateWalletsCommand",                  "rcvMigrateWallets",                     nullptr);
     addServiceGeneric<DapUpdateLogsCommand,                 QObject *, QString> ("DapUpdateLogsCommand",                    "logUpdated",                   nullptr, Dap::UiSdkDefines::CellframeNode::LOG_FILE);
     addServiceGeneric<DapGetHistoryExecutedCmdCommand,      QObject *, QString> ("DapGetHistoryExecutedCmdCommand",         "historyExecutedCmdReceived",   nullptr, Dap::UiSdkDefines::DEFAULT_DATA_PATH); //TODO
@@ -302,35 +303,6 @@ void DapServiceController::configureService()
     if(m_dapNotifyController)
     {
         m_dapNotifyController->init();
-    }
-}
-
-void DapServiceController::initAdditionalParamrtrsService()
-{
-    if(m_transceivers.isEmpty())
-    {
-        qWarning() << "An error occurred while initializing the service";
-    }
-    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-    if(!controller)
-    {
-        qWarning() << "DapTransactionQueueController have a problem";
-        return;
-    }
-
-    // connect(this, &DapServiceController::onServiceStarted, controller, &DapTransactionQueueController::onInit);
-
-    if(m_transceivers.contains("MempoolCheckCommand"))
-    {
-        MempoolCheckCommand* command = dynamic_cast<MempoolCheckCommand*>(m_transceivers["MempoolCheckCommand"]);
-        connect(controller, &DapTransactionQueueController::toGetTransactionData, command, &DapAbstractCommand::toDataSignal);
-        connect(command, &DapAbstractCommand::dataGetedSignal, controller, &DapTransactionQueueController::transactionDataReceived);
-    }
-    if(m_transceivers.contains("DapGetOnceWalletInfoCommand"))
-    {
-        DapGetOnceWalletInfoCommand* command = dynamic_cast<DapGetOnceWalletInfoCommand*>(m_transceivers["DapGetOnceWalletInfoCommand"]);
-        connect(controller, &DapTransactionQueueController::toGetWalletInfo, command, &DapAbstractCommand::toDataSignal);
-        connect(command, &DapAbstractCommand::dataGetedSignal, controller, &DapTransactionQueueController::walletInfoReceived);
     }
 }
 
