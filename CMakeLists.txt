@@ -105,6 +105,39 @@ elseif(WIN32)
     include(buildconfigs/windows.cmake)
 endif()
 
+
+# todo: enable only required modules
+
+# set(CELLFRAME_MODULES
+#    "dap/core
+#     dap/core/win32
+#     dap/crypto
+#     dap/crypto/XKCP
+#     dap/net/client
+#     dap/io
+#     dap/net/server/enc_server
+#     dap/net/server/http_server
+#     dap/net/server/json_rpc
+#     dap/net/server/notify_server
+#     dap/crypto/XKCP/lib/high/Keccak/FIPS202
+#     dap/crypto/XKCP/lib/high/common
+#     dap/crypto/rand
+#     dap/net/stream/ch
+#     dap/net/stream/stream
+#     dap/net/stream/session
+#     dap/net/server/http_server/http_client
+#     dap/global_db
+#     json-c
+#     modules/common
+#     modules/net
+#     modules/chain
+#     compose"
+# )
+
+# set(CELLFRAME_MODULES "core chains mining network cs-dag-poa cs-esbocs cs-none srv-stake srv-voting srv-bridge srv-xchange compose")
+
+#--------------------------------
+
 add_subdirectory(cellframe-sdk)
 add_subdirectory(cellframe-ui-sdk)
 add_subdirectory(dap-ui-sdk)
