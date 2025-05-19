@@ -79,7 +79,7 @@ RowLayout
 
     Connections
     {
-        target: dapServiceController
+        target: dexModule
 
         function onRcvXchangeOrderPurchase(rcvData)
         {
