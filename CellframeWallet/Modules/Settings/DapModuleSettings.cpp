@@ -36,7 +36,12 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         setStatusInit(true);
     });
     connect(m_guiVersionController, &DapVersionController::sigVersionInfo, this, &DapModuleSettings::guiVersionRespond);
-
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this]
+    {
+        m_timerVersionCheck->stop();
+        setNodeVersion(QString());
+        checkVersion();
+    });
     m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
 }
 
@@ -123,16 +128,14 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        m_nodeVersion = ver;
-
-        if(m_nodeVersion.isEmpty())
+        if(ver.isEmpty())
         {
             if(nodeUpdateType::DOWNLOAD != m_nodeUpdateType)
             {
                 setNodeUpdateType(nodeUpdateType::NONE);
             }
         }
-        emit nodeVersionChanged();
+        setNodeVersion(ver);
 
         if(m_nodeVersion == QString(MAX_NODE_VERSION))
         {
@@ -244,8 +247,7 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
             ver = dirtVersion.remove("cellframe-node version").simplified();
         }
 
-        m_nodeVersion = ver;
-        emit nodeVersionChanged();
+        setNodeVersion(ver);
     }
 
 }
@@ -374,4 +376,13 @@ void DapModuleSettings::guiVersionRespond(const QVariant &rcvData)
     emit sigVersionInfo(rcvData);
     m_guiVersionRequest = false;
     emit guiRequestChanged();
+}
+
+void DapModuleSettings::setNodeVersion(const QString &ver)
+{
+    if(m_nodeVersion != ver)
+    {
+        m_nodeVersion = ver;
+        emit nodeVersionChanged();
+    }
 }
