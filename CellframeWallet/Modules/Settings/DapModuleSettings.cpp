@@ -39,6 +39,7 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this]
     {
         m_timerVersionCheck->stop();
+        setNodeUpdateType(nodeUpdateType::NONE);
         setNodeVersion(QString());
         checkVersion();
     });
