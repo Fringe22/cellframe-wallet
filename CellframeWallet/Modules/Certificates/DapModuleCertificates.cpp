@@ -26,6 +26,9 @@ void DapModuleCertificates::requestCommand(const QVariantMap& args)
 {
     QVariantMap request = args;
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    DapTaskRunner::run("DapCertificateManagerCommands", request);
+    DapTaskRunner::run("DapCertificateManagerCommands", request, [this](const QVariant& rcvData)
+                       {
+        emit certificateManagerOperationResult(rcvData);
+    });
     // s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }

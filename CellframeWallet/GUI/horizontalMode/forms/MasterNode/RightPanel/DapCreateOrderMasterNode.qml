@@ -170,7 +170,7 @@ DapRectangleLitAndShaded
 
     Connections
     {
-        target: dapServiceController
+        target: certificatesModule
         onCertificateManagerOperationResult:
         {
             var masterNodeCertName = nodeMasterModule.getMasterNodeCertName()
