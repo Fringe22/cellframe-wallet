@@ -52,7 +52,7 @@ Drawer {
 
                 Image {
                     anchors.fill: parent
-                    source: "qrc:/horizontalMode/Resources/icons/burger_menu_icon.png"
+                    source: pathResources + pathTheme + "/icons/burger_menu_icon.png"
                 }
             }
             Text {

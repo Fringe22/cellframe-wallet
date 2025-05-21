@@ -9,13 +9,13 @@ import "RightPanel"
 
 DapPage {
 
-    readonly property string startMasterNodePanel:  path + "/MasterNode/RightPanel/DapStartMasterNodeRightPanel.qml"
-    readonly property string loaderMasterNodePanel:  path + "/MasterNode/RightPanel/DapLoaderMasterNodeRightPanel.qml"
-    readonly property string ordersMasterNodePanel:  path + "/MasterNode/RightPanel/DapOrdersMasterNodeRightPanel.qml"
-    readonly property string createMasterNodeDone: path + "/MasterNode/RightPanel/DapCreateMasterNodeDone.qml"
-    readonly property string lastActionsMasterNode: path + "/MasterNode/RightPanel/DapLastActionsMasterNode.qml"
-    readonly property string baseMasterNodePanel: path + "/MasterNode/RightPanel/DapBaseMasterNodeRightPanel.qml"
-    readonly property string orderCreateMasterNodePanel: path + "/MasterNode/RightPanel/DapCreateOrderMasterNode.qml"
+    readonly property string startMasterNodePanel:  pathForms + "/MasterNode/RightPanel/DapStartMasterNodeRightPanel.qml"
+    readonly property string loaderMasterNodePanel:  pathForms + "/MasterNode/RightPanel/DapLoaderMasterNodeRightPanel.qml"
+    readonly property string ordersMasterNodePanel:  pathForms + "/MasterNode/RightPanel/DapOrdersMasterNodeRightPanel.qml"
+    readonly property string createMasterNodeDone: pathForms + "/MasterNode/RightPanel/DapCreateMasterNodeDone.qml"
+    readonly property string lastActionsMasterNode: pathForms + "/MasterNode/RightPanel/DapLastActionsMasterNode.qml"
+    readonly property string baseMasterNodePanel: pathForms + "/MasterNode/RightPanel/DapBaseMasterNodeRightPanel.qml"
+    readonly property string orderCreateMasterNodePanel: pathForms + "/MasterNode/RightPanel/DapCreateOrderMasterNode.qml"
 
     Component{id: emptyRightPanel; Item{}}
 
@@ -106,21 +106,21 @@ DapPage {
         {
             if(numberMessage === 1)
             {
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             120 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Success"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            pathResources + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             160 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Not a success"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            pathResources + pathTheme + "/icons/other/no_icon.png")
             }
         }
 
@@ -128,21 +128,21 @@ DapPage {
         {
             if(numberMessage === 1)
             {
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             120 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Success"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            pathResources + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             160 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Not a success"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            pathResources + pathTheme + "/icons/other/no_icon.png")
             }
         }
     }

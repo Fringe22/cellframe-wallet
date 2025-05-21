@@ -32,12 +32,11 @@ public:
     Q_INVOKABLE double scale(double value);
     Q_INVOKABLE void resetScaleFactor();
 
+    Q_INVOKABLE void updateSizeAfterChangeMode();
+
     Q_PROPERTY(QString guiMode READ getGuiMode WRITE setGuiMode NOTIFY guiModeChanged)
     void setGuiMode(const QString& mode);
     const QString& getGuiMode();
-
-    Q_PROPERTY(bool flagChangeMode READ getFlagChangeMode NOTIFY flagChangeModeChanged)
-    const bool& getFlagChangeMode() {return m_flagChangeMode;}
 
     Q_PROPERTY(float scaleFactor READ scaleFactor WRITE setScaleFactor NOTIFY scaleFactorChanged)
     float scaleFactor(){return m_scaleFactor;}
@@ -53,14 +52,11 @@ public:
     float scaleFactorMax(){return m_scaleFactorMax;}
 
 private:
-    QString getUrl();
-
     QQmlApplicationEngine m_engine;
     QMLTranslator * translator;
     QUrl m_url;
 
     QString m_guiMode{"horizontal"};
-    bool m_flagChangeMode{false};
 
     int m_defaultWidth{1280};
     int m_defaultHeight{720};
@@ -75,7 +71,6 @@ private:
 
 signals:
     void guiModeChanged();
-    void flagChangeModeChanged();
     void scaleFactorChanged();
     void scaleFactorBaseChanged();
     void scaleFactorMinChanged();

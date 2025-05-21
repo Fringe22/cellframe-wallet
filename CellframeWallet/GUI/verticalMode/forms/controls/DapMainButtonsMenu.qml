@@ -53,7 +53,7 @@ Drawer {
 
                 DapImageRender {
                     anchors.fill: parent
-                    source: "qrc:/verticalMode/resources/icons/burger_menu_icon.png"
+                    source: pathResources + pathTheme + "/burger_menu_icon.png"
                     sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                 }
             }

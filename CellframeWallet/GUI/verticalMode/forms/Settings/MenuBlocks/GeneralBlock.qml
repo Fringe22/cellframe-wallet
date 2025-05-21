@@ -201,7 +201,7 @@ ColumnLayout
                     comboBoxCurrentNetwork.popupVisible = false
                     comboBoxCurrentNetwork.popup.visible = false
                     logicMainApp.restoreWalletMode = false
-                    dapBottomPopup.show("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml")
+                    dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
                 }
             }
 
@@ -224,21 +224,11 @@ ColumnLayout
                     comboBoxCurrentNetwork.popupVisible = false
                     comboBoxCurrentNetwork.popup.visible = false
                     logicMainApp.restoreWalletMode = true
-                    dapBottomPopup.show("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml")
+                    dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
                 }
             }
         }
     }
-
-    Connections
-    {
-        target: walletModule
-        function onWalletCreated()
-        {
-//            dapIndexCurrentWallet = settingsScreen.dapGeneralBlock.dapContent.dapCurrentWallet
-        } 
-
-    }    
 
     Connections
     {

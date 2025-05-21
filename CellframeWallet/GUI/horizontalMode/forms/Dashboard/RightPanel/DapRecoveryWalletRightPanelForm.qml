@@ -7,8 +7,8 @@ import "../../controls"
 
 DapRectangleLitAndShaded
 {
-//    dapButtonClose.normalImageButton: "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/back_icon.png"
-//    dapButtonClose.hoverImageButton: "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/back_icon_hover.png"
+//    dapButtonClose.normalImageButton: pathResources + pathTheme + "/back_icon.png"
+//    dapButtonClose.hoverImageButton:  pathResources + pathTheme + "/back_icon_hover.png"
 
 //    dapButtonClose.heightImageButton: 14 
 //    dapButtonClose.widthImageButton: 13 
@@ -60,12 +60,12 @@ DapRectangleLitAndShaded
                 dapButtonNext.enabled = true
                 walletHashManager.copyWordsToClipboard()
 
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             0,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Words copied"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            pathResources + pathTheme + "/icons/other/check_icon.png")
             }
        }
     }
@@ -93,8 +93,8 @@ DapRectangleLitAndShaded
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/back.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/back_hover.svg"
             }
 
             Text
@@ -236,8 +236,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 50 * guiApp.scaleFactor
                         sourceSize.height: 50 * guiApp.scaleFactor
                         property bool isChecked: false
-                        source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea{
                             anchors.fill: parent
@@ -284,8 +284,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 50 * guiApp.scaleFactor
                         sourceSize.height: 50 * guiApp.scaleFactor
                         property bool isChecked: false
-                        source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea{
                             anchors.fill: parent

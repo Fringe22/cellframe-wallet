@@ -25,9 +25,9 @@ Item {
             spacing: 0
 
             DapImageRender {
-                source: networkState === "NET_STATE_ONLINE"  ?  "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/indicator_online.png" :
-                        networkState === "NET_STATE_OFFLINE" ?  "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/indicator_error.png":
-                                                      "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/indicator_offline.png"
+                source: networkState === "NET_STATE_ONLINE"  ?  pathResources + pathTheme + "/icons/new/indicator_online.png" :
+                        networkState === "NET_STATE_OFFLINE" ?  pathResources + pathTheme + "/icons/new/indicator_error.png":
+                                                                pathResources + pathTheme + "/icons/new/indicator_offline.png"
                 Layout.preferredWidth: 10 * guiApp.scaleFactor
                 Layout.preferredHeight: 10 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
@@ -58,7 +58,7 @@ Item {
 
                 DapImageRender{
                     anchors.centerIn: parent
-                    source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/sync.svg"
+                    source: pathResources + pathTheme + "/icons/new/sync.svg"
                     sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                 }
 
@@ -90,8 +90,8 @@ Item {
                 opacityInnerShadow: 0.3
                 DapImageRender{
                     anchors.centerIn: parent
-                    source: networkState === "NET_STATE_OFFLINE" ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_on.svg"
-                                                       : "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_off.svg"
+                    source: networkState === "NET_STATE_OFFLINE" ? pathResources + pathTheme + "/icons/new/icon_on.svg"
+                                                                 : pathResources + pathTheme + "/icons/new/icon_off.svg"
 
                     sourceSize: Qt.size(12 * guiApp.scaleFactor, 12 * guiApp.scaleFactor)
                 }

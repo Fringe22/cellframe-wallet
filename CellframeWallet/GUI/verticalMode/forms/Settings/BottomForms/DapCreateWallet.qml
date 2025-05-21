@@ -124,7 +124,7 @@ DapBottomScreen{
             horizontalAlignment: Text.AlignLeft
             placeholderColor: currTheme.gray
             backgroundColor: currTheme.secondaryBackground
-            selectByMouse: !params.isMobile
+            selectByMouse: !rootWindow.isMobile
             contextMenuEnabled: true
 
             // DapContextMenu{id: contextMenu;}
@@ -262,10 +262,10 @@ DapBottomScreen{
                 indicator.sourceSize: Qt.size(24,24)
                 indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
                 indicatorVisible: true
-                indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                indicatorSourceEnabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                indicatorSourceDisabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
                 contextMenuEnabled: true
@@ -417,7 +417,7 @@ DapBottomScreen{
 
                     console.log("walletRecoveryType", logicMainApp.walletRecoveryType)
                     console.log("walletSign", logicMainApp.walletSign);
-                    dapBottomPopup.push("qrc:/verticalMode/forms/Settings/BottomForms/DapRecoveryWallet.qml")
+                    dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapRecoveryWallet.qml")
                 }
             }
         }

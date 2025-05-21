@@ -10,21 +10,21 @@ import "logic"
 DapPage
 {
     ///@detalis Path to the right panel of transaction history.
-    readonly property string transactionHistoryWallet: path + "/Dashboard/RightPanel/DapTransactionHistoryRightPanel.qml"
+    readonly property string transactionHistoryWallet: pathForms + "/Dashboard/RightPanel/DapTransactionHistoryRightPanel.qml"
     ///@detalis Path to the right panel of input name wallet.
-    readonly property string createNewWallet:          path + "/Dashboard/RightPanel/DapCreateWallet.qml"
+    readonly property string createNewWallet:          pathForms + "/Dashboard/RightPanel/DapCreateWallet.qml"
     ///@detalis Path to the right panel of recovery.
-    readonly property string recoveryWallet:           path + "/Dashboard/RightPanel/DapRecoveryWalletRightPanel.qml"
+    readonly property string recoveryWallet:           pathForms + "/Dashboard/RightPanel/DapRecoveryWalletRightPanel.qml"
     ///@detalis Path to the right panel of done.
-    readonly property string doneWallet:               path + "/Dashboard/RightPanel/DapDoneCreateWallet.qml"
+    readonly property string doneWallet:               pathForms + "/Dashboard/RightPanel/DapDoneCreateWallet.qml"
     ///@detalis Path to the right panel of last actions.
-    readonly property string lastActionsWallet:        path + "/Dashboard/RightPanel/DapLastActionsRightPanel.qml"
+    readonly property string lastActionsWallet:        pathForms + "/Dashboard/RightPanel/DapLastActionsRightPanel.qml"
     ///@detalis Path to the right panel of new payment.
-    readonly property string newPaymentMain:           path + "/Dashboard/RightPanel/DapNewPaymentMainRightPanel.qml"
+    readonly property string newPaymentMain:           pathForms + "/Dashboard/RightPanel/DapNewPaymentMainRightPanel.qml"
     ///@detalis Path to the right panel of new payment done.
-    readonly property string newPaymentDone:           path + "/Dashboard/RightPanel/DapNewPaymentDoneRightPanel.qml"
+    readonly property string newPaymentDone:           pathForms + "/Dashboard/RightPanel/DapNewPaymentDoneRightPanel.qml"
     ///@detalis Path to the right panel of new payment done.
-    readonly property string newPaymentAddToQueue:     path + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
+    readonly property string newPaymentAddToQueue:     pathForms + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
 
 
     property string currentRightPanel: "lastActionsWallet"

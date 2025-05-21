@@ -44,8 +44,8 @@ DapRectangleLitAndShaded
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
             }
 
             Text
@@ -305,10 +305,10 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                        indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
                         DapContextMenu{isActiveCopy: false}
                     }
@@ -343,10 +343,10 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                        indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
                         DapContextMenu{isActiveCopy: false}
                     }
@@ -447,7 +447,7 @@ DapRectangleLitAndShaded
                         Image
                         {
                             anchors.centerIn: parent
-                            source: "qrc:/horizontalMode/Resources" + pathTheme + "icons/other/ic_info.svg"
+                            source: pathResources + pathTheme + "icons/other/ic_info.svg"
                             mipmap: true
                         }
 
@@ -547,8 +547,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 46 * guiApp.scaleFactor
                         sourceSize.height: 46 * guiApp.scaleFactor
                         property bool isChecked: false
-                        source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea{
                             anchors.fill: parent

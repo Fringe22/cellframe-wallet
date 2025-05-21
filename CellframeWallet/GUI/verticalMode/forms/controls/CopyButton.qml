@@ -20,11 +20,11 @@ Item
         id:networkAddressCopyButtonImage
         width: parent.width
         height: parent.height
-        source: mouseArea.containsMouse ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/copy_hover.svg":
-                                          "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/copy.svg"
+        source: mouseArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover.svg":
+                                          pathResources + pathTheme + "/icons/other/copy.svg"
         sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
-//        source: mouseArea.containsMouse ? "qrc:/verticalMode/resources/icons/other/copy_hover.svg":
-//                                          "qrc:/verticalMode/resources/icons/other/copy.svg"
+//        source: mouseArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover.svg":
+//                                          pathResources + pathTheme + "/icons/other/copy.svg"
     }
 
     MouseArea
@@ -35,10 +35,10 @@ Item
         onClicked:
         {
 //            print("CopyButton onClicked")
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         0,0,
                         popupText,
-                        "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg")
+                        pathResources + pathTheme + "/icons/other/Verified.svg")
 
             copyClicked()
         }

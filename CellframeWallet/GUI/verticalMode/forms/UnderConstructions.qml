@@ -22,7 +22,7 @@ Page{
             Layout.alignment: Qt.AlignCenter
 
 
-            source: "qrc:/verticalMode/Resources/" + pathTheme + "/Illustratons/comingsoon_illustration.svg"
+            source: pathResources + pathTheme + "/Illustratons/comingsoon_illustration.svg"
             fillMode: Image.PreserveAspectFit
             sourceSize.width: 200 * guiApp.scaleFactor
             sourceSize.height: 100 * guiApp.scaleFactor

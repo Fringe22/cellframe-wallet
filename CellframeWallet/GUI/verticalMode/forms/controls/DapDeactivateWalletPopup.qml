@@ -35,7 +35,7 @@ DapBottomScreen{
             Layout.fillHeight: true
             innerWidth: 120 * guiApp.scaleFactor
             innerHeight: 120 * guiApp.scaleFactor
-            source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_deactivate.svg"
+            source: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
         }
 
         Text{
@@ -92,10 +92,10 @@ DapBottomScreen{
                 textError.visible = false
                 deactivatingSignal(nameWallet, true)
 
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             191 * guiApp.scaleFactor,0,
                             qsTr("Wallet deactivated"),
-                            "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_walletLocked.svg")
+                            pathResources + pathTheme + "/icons/other/icon_walletLocked.svg")
 
                 hide()
             }else{

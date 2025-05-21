@@ -6,7 +6,7 @@ import Qt.labs.settings 1.0
 import "../../controls"
 import "qrc:/widgets"
 
-import "qrc:/horizontalMode/forms"
+import "qrc:/mode/horizontal/horizontalMode/forms"
 
 ColumnLayout
 {
@@ -351,12 +351,12 @@ ColumnLayout
                 resetAddress.enabled = inputRpcAddress.text !== ""
                 enabled = app.getRPCAddress() !== inputRpcAddress.text
 
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                                             235 * guiApp.scaleFactor, 0,
-                                            dapMainWindow.width * 0.5,
+                                            mainWindow.width * 0.5,
                                             8 * guiApp.scaleFactor,
                                             qsTr("Address setting successful"),
-                                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                            pathResources + pathTheme + "/icons/other/check_icon.png")
             }
         }
 
@@ -389,12 +389,12 @@ ColumnLayout
                 inputRpcAddress.text = app.getRPCAddress()
                 resetAddress.enabled = inputRpcAddress.text !== ""
 
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                                             230 * guiApp.scaleFactor, 0,
-                                            dapMainWindow.width * 0.5,
+                                            mainWindow.width * 0.5,
                                             8 * guiApp.scaleFactor,
                                             qsTr("Address reset successful"),
-                                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                            pathResources + pathTheme + "/icons/other/check_icon.png")
 
             }
         }
@@ -549,22 +549,22 @@ ColumnLayout
 
         function onResultNodeRequest(messaage)
         {
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         200 * guiApp.scaleFactor,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         messaage,
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                        pathResources + pathTheme + "/icons/other/check_icon.png")
         }
 
         function errorNodeRequest(messaage)
         {
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         200 * guiApp.scaleFactor,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         messaage,
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        pathResources + pathTheme + "/icons/other/no_icon.png")
         }
     }
 }

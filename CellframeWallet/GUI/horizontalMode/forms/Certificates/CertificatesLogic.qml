@@ -245,21 +245,21 @@ Item {
     {
         if(status)
         {
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         width,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         text,
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                        pathResources + pathTheme + "/icons/other/check_icon.png")
         }
         else
         {
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         width,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         text,
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        pathResources + pathTheme + "/icons/other/no_icon.png")
         }
     }
 

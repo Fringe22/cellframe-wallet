@@ -18,12 +18,12 @@ DapRecoveryWalletRightPanelForm
         {
             dapButtonNext.enabled = false
 
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         220 * guiApp.scaleFactor,60 * guiApp.scaleFactor,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         qsTr("The clipboard does not\ncontain 24 words"),
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        pathResources + pathTheme + "/icons/other/no_icon.png")
 
         }
 
@@ -37,12 +37,12 @@ DapRecoveryWalletRightPanelForm
             else
                 result = qsTr("File loading error.")
 
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         185 * guiApp.scaleFactor,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         result,
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                        pathResources + pathTheme + "/icons/other/no_icon.png")
         }
 
         function onSetFileName(fileName)
@@ -162,12 +162,12 @@ DapRecoveryWalletRightPanelForm
 
                 walletHashManager.copyWordsToClipboard()
 
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             0,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Words copied"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            pathResources + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {

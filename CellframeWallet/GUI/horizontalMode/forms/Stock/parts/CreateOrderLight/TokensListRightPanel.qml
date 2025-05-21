@@ -30,8 +30,8 @@ Page
             width: 20 * guiApp.scaleFactor
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked:
             {
                 goToRightHome()
@@ -69,7 +69,7 @@ Page
             height: 20 * guiApp.scaleFactor
             anchors.left: parent.left
             anchors.top: parent.top
-            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
+            source: pathResources + pathTheme + "/icons/other/search.svg"
             mipmap: true
         }
 

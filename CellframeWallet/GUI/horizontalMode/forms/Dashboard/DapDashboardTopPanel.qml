@@ -3,6 +3,7 @@ import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.3
 import Demlabs 1.0
 import "../../"
+import "../"
 import "../controls" as Controls
 import "qrc:/widgets" as Widgets
 
@@ -48,8 +49,8 @@ Controls.DapTopPanel
 
             model: walletModelList
 
-            enabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
-            disabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+            enabledIcon:  pathResources + pathTheme + "/icons/other/icon_activate.svg"
+            disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
 
             Component.onCompleted:
             {
@@ -76,10 +77,10 @@ Controls.DapTopPanel
                 {
                     if(statusProtected === "")
                     {
-                        return "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate_pass.svg"
+                        return pathResources + pathTheme + "/icons/other/icon_activate_pass.svg"
                     }
-                    return statusProtected === "non-Active" ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
-                                                                                         : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
+                    return statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+                                                                                         : pathResources + pathTheme + "/icons/other/icon_activate.svg"
                 }
                 mipmap: true
             }

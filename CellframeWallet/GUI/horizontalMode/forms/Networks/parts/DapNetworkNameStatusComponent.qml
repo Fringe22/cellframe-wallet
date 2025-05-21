@@ -28,7 +28,7 @@ Item
             antialiasing: true
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(15 * guiApp.scaleFactor,15 * guiApp.scaleFactor)
-            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/sync_15x15.svg"
+            source: pathResources + pathTheme + "/icons/other/sync_15x15.svg"
 
             NumberAnimation on rotation
             {
@@ -74,9 +74,9 @@ Item
             sourceSize: Qt.size(8 * guiApp.scaleFactor,8 * guiApp.scaleFactor)
             antialiasing: true
             fillMode: Image.PreserveAspectFit
-            source: stateOfNetwork === "NET_STATE_OFFLINE" ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_offline.svg" :
-                                        stateOfNetwork === "ERROR" ?  "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.svg":
-                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.svg"
+            source: stateOfNetwork === "NET_STATE_OFFLINE" ? pathResources + pathTheme + "/icons/other/indicator_offline.svg" :
+                    stateOfNetwork === "ERROR"             ? pathResources + pathTheme + "/icons/other/indicator_error.svg":
+                                                             pathResources + pathTheme + "/icons/other/indicator_online.svg"
         }
     }
 

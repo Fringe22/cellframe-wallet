@@ -23,7 +23,7 @@ ItemDelegate
         width: buttonDelegate.width
         height: buttonDelegate.height
         visible: false
-        source: "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/bg-menuitem_active.png"
+        source: pathResources + pathTheme + "/bg-menuitem_active.png"
     }
 
     RowLayout {
@@ -36,7 +36,7 @@ ItemDelegate
             Layout.alignment: Qt.AlignLeft
             Image {
                 anchors.fill: parent
-                source: "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/" + modelData.bttnIco
+                source: pathResources + pathTheme + "/" + modelData.bttnIco
             }
         }
 
@@ -61,7 +61,7 @@ ItemDelegate
             if(!buttonDelegate.isPushed)
             {
                 backgroundImage.visible = true
-                backgroundImage.source = "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/bg-menuitem_hover.png"
+                backgroundImage.source = pathResources + pathTheme + "/bg-menuitem_hover.png"
             }
         }
 
@@ -70,7 +70,7 @@ ItemDelegate
             if(!buttonDelegate.isPushed)
             {
                 backgroundImage.visible = false
-                backgroundImage.source = "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/bg-menuitem_active.png"
+                backgroundImage.source = pathResources + pathTheme + "/bg-menuitem_active.png"
             }
         }
 
@@ -78,7 +78,7 @@ ItemDelegate
         {
             mainButtonsList.currentIndex = index;
             backgroundImage.visible = true
-            backgroundImage.source = "qrc:/horizontalMode/Resources/icons/" + pathTheme + "/bg-menuitem_active.png"
+            backgroundImage.source = pathResources + pathTheme + "/bg-menuitem_active.png"
         }
     }
     onIsPushedChanged:

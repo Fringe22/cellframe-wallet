@@ -124,7 +124,7 @@ Item
         anchors.right: parent.right
         anchors.rightMargin: 5
         anchors.verticalCenter: parent.verticalCenter
-        source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
+        source: pathResources + pathTheme + "/icons/new/icon_rightChevron.svg"
         sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
     }
 

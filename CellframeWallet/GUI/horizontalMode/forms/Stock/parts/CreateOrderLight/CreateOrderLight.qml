@@ -246,7 +246,7 @@ Page
                             anchors.bottom: parent.bottom
                             width: 24 * guiApp.scaleFactor
                             height: 24 * guiApp.scaleFactor
-                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
+                            source: pathResources + pathTheme + "/icons/other/arrow_down_rect.svg"
                         }
 
                         MouseArea
@@ -318,7 +318,7 @@ Page
                 {
                     id: animArrowIcon
                     anchors.fill: parent
-                    source: arrowMouseArea.containsMouse ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_button_hover.svg" : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_button.svg"
+                    source: arrowMouseArea.containsMouse ? pathResources + pathTheme + "/icons/other/arrow_button_hover.svg" : pathResources + pathTheme + "/icons/other/arrow_button.svg"
 
                     Behavior on rotation {NumberAnimation{duration: 100}}
                 }
@@ -428,7 +428,7 @@ Page
                             anchors.bottom: parent.bottom
                             width: 24 * guiApp.scaleFactor
                             height: 24 * guiApp.scaleFactor
-                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
+                            source: pathResources + pathTheme + "/icons/other/arrow_down_rect.svg"
                         }
 
                         MouseArea
@@ -622,7 +622,7 @@ Page
                             height: 16 * guiApp.scaleFactor
                             anchors.right: parent.right
                             anchors.rightMargin: 3 * guiApp.scaleFactor
-                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_left_right.svg"
+                            source: pathResources + pathTheme + "/icons/other/arrow_left_right.svg"
                         }
                         MouseArea
                         {
@@ -694,7 +694,7 @@ Page
                             id: orderIcon
                             anchors.fill: parent
                             mipmap: true
-                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_small.svg"
+                            source: pathResources + pathTheme + "/icons/other/ic_info_small.svg"
                         }
 
                         DapCustomToolTip
@@ -737,7 +737,7 @@ Page
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             height: 24 * guiApp.scaleFactor
-                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/arrow_down_rect.svg"
+                            source: pathResources + pathTheme + "/icons/other/arrow_down_rect.svg"
                         }
                         MouseArea
                         {

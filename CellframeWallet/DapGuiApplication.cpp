@@ -25,7 +25,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
     setOrganizationName("Cellframe Network");
     setOrganizationDomain("cellframe.net");
     setApplicationName(DAP_BRAND);
-    setWindowIcon(QIcon(":/icon_linux.ico"));
+    setWindowIcon(QIcon(":/icons/appIcons/icon_linux.ico"));
 
     QString lang = ConfigDataManger().getSettings()->value("currentLanguageName", "en").toString();
     translator->setLanguage(lang);
@@ -98,16 +98,8 @@ void DapGuiApplication::initEngine()
 {
     qDebug() << "DapApplication" << "currentLanguageName" << translator->getLanguage();
 
-    m_url.setUrl(getUrl());
+    m_url.setUrl("qrc:/main.qml");
     calculateScaleFactor();
-
-    QQmlContext *context = qmlEngine()->rootContext();
-    context->setContextProperty("MIN_WIDTH", QVariant::fromValue(m_minWidth));
-    context->setContextProperty("MIN_HEIGHT", QVariant::fromValue(m_minHeight));
-    context->setContextProperty("MAX_WIDTH", QVariant::fromValue(m_minWidth));
-    context->setContextProperty("MAX_HEIGHT", QVariant::fromValue(m_minHeight));
-    context->setContextProperty("DEFAULT_WIDTH", QVariant::fromValue(m_defaultWidth));
-    context->setContextProperty("DEFAULT_HEIGHT", QVariant::fromValue(m_defaultHeight));
 
     QObject::connect(qmlEngine(), &QQmlApplicationEngine::objectCreated,
                      this, [this](QObject *obj, const QUrl &objUrl) {
@@ -118,33 +110,17 @@ void DapGuiApplication::initEngine()
 
     qmlEngine()->load(m_url);
 
-    if (!qmlEngine()->rootObjects().isEmpty()) {
-        QObject* rootObject = qmlEngine()->rootObjects().first();
-        if (QWindow* rootWindow = qobject_cast<QWindow*>(rootObject)) {
-            rootWindow->setIcon(QIcon(":/icon_linux.ico"));
-            qDebug() << "[DapGuiApplication] Window icon set.";
-        } else {
-            qWarning() << "[DapGuiApplication] Root object is not a QWindow.";
-        }
-    }
-
-    m_isFirstStart = false;
-    m_flagChangeMode = false;
-    emit flagChangeModeChanged();
-}
-
-QString DapGuiApplication::getUrl()
-{
 #ifdef Q_OS_ANDROID
-    m_guiMode = "vertical";
+    setGuiMode("vertical");
 #else
-    m_guiMode = ConfigDataManger().getSettings()->value("gui_mode", "").toString();
+    setGuiMode(ConfigDataManger().getSettings()->value("gui_mode", "").toString());
 #endif
 
-    if (m_guiMode.isEmpty()) {
-        ConfigDataManger().getSettings()->setValue("gui_mode", "horizontal");
-    }
+    m_isFirstStart = false;
+}
 
+void DapGuiApplication::updateSizeAfterChangeMode()
+{
     bool isVertical = m_guiMode == "vertical";
 
     if (isVertical) {
@@ -152,8 +128,6 @@ QString DapGuiApplication::getUrl()
         m_minHeight = 812;
         m_defaultWidth = 375;
         m_defaultHeight = 812;
-
-        return "qrc:/verticalMode/main.qml";
     }
     else
     {
@@ -161,22 +135,32 @@ QString DapGuiApplication::getUrl()
         m_minHeight = 720;
         m_defaultWidth = 1280;
         m_defaultHeight = 720;
-        return "qrc:/horizontalMode/main.qml";
     }
 
+    QQmlContext *context = qmlEngine()->rootContext();
+    context->setContextProperty("MIN_WIDTH",      QVariant::fromValue(m_minWidth));
+    context->setContextProperty("MIN_HEIGHT",     QVariant::fromValue(m_minHeight));
+    context->setContextProperty("MAX_WIDTH",      QVariant::fromValue(m_minWidth));
+    context->setContextProperty("MAX_HEIGHT",     QVariant::fromValue(m_minHeight));
+    context->setContextProperty("DEFAULT_WIDTH",  QVariant::fromValue(m_defaultWidth));
+    context->setContextProperty("DEFAULT_HEIGHT", QVariant::fromValue(m_defaultHeight));
 }
 
 void DapGuiApplication::setGuiMode(const QString &mode)
 {
     if(!mode.isEmpty() && (mode == "horizontal" || mode == "vertical") && mode != m_guiMode)
     {
-        m_flagChangeMode = true;
-        flagChangeModeChanged();
         m_guiMode = mode;
-        emit guiModeChanged();
         ConfigDataManger().getSettings()->setValue("gui_mode", m_guiMode);
-        reloadEngine();
     }
+    else if(mode.isEmpty())
+    {
+        m_guiMode = "horizontal";
+        ConfigDataManger().getSettings()->setValue("gui_mode", "horizontal");
+    }
+
+    updateSizeAfterChangeMode();
+    emit guiModeChanged();
 }
 
 const QString &DapGuiApplication::getGuiMode()
@@ -199,7 +183,6 @@ void DapGuiApplication::calculateScaleFactor()
     // m_scaleFactor = 1.4f;
     // emit scaleFactorChanged();
     // return;
-
 
     QScreen *screen = this->primaryScreen();
     if (!screen) {

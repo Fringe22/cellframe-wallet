@@ -52,7 +52,7 @@ Drawer {
                 anchors.leftMargin: 16
 
                 DapImageRender {
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
+                    source: pathResources + pathTheme + "/icons/navigation/daps_hover.svg"
                     sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor);
                 }
 

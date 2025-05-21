@@ -49,7 +49,7 @@ DapTopPanel {
                 horizontalAlignment: Image.AlignHCenter
                 mipmap: true
 
-                source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
+                source: pathResources + pathTheme + "/icons/other/search.svg"
             }
 
             SearchInputBox {

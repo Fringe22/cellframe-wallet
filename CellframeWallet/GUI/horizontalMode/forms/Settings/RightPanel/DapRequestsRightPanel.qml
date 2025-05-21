@@ -37,8 +37,8 @@ DapRectangleLitAndShaded {
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
                 onClicked:
                     navigator.popPage()

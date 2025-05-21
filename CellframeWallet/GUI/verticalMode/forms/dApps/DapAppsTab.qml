@@ -3,7 +3,7 @@ import QtQml 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
 
-import "qrc:/verticalMode/"
+import "qrc:/mode/vertical/verticalMode/"
 import "../../"
 import "../controls"
 import "logic"
@@ -48,7 +48,7 @@ Page {
     }
 
     Connections{
-        target: dapMainWindow
+        target: mainWindow
         function onModelPluginsUpdated()
         {
             dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr)

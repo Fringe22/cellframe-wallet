@@ -18,7 +18,7 @@ Item {
         id: indicatorImage
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
-        source: "qrc:/verticalMode/Resources/BlackTheme/icons/new/PullLoader.svg"
+        source: pathResources + pathTheme + "/icons/new/PullLoader.svg"
         sourceSize: Qt.size(32 * guiApp.scaleFactor, 32 * guiApp.scaleFactor)
         fillMode: Image.PreserveAspectFit
 

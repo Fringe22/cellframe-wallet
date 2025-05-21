@@ -41,7 +41,7 @@ Rectangle{
             spacing: 0
 
             DapImageRender{
-                source: "qrc:/verticalMode/Resources/BlackTheme/icons/WalletLogo.svg"
+                source: pathResources + pathTheme + "/icons/WalletLogo.svg"
             }
 
             Text{
@@ -64,7 +64,7 @@ Rectangle{
 
                 DapImageRender{
                     anchors.centerIn: parent
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg"
+                    source: pathResources + pathTheme + "/icons/icon_hideWindow.svg"
                 }
 
                 MouseArea{
@@ -84,7 +84,7 @@ Rectangle{
 
                 DapImageRender{
                     anchors.centerIn: parent
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg"
+                    source: pathResources + pathTheme + "/icons/icon_closeWindow.svg"
                 }
                 MouseArea{
                     id: areaClose

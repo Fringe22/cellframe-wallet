@@ -194,7 +194,7 @@ DapRectangleLitAndShaded {
                                 width: 30 * guiApp.scaleFactor
                                 height: 30 * guiApp.scaleFactor
                                 mipmap: true
-                                source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.png"
+                                source: pathResources + pathTheme + "/icons/other/ic_info.png"
 
                                 opacity: model.selected || delegateClicked._entered ? 1 : 0
 
