@@ -7,7 +7,7 @@ import "../../../"
 import "../../"
 import "../../controls"
 import "../../Settings/NodeSettings"
-
+import DapCertificateManager.Commands 1.0
 
 DapRectangleLitAndShaded
 {
@@ -774,19 +774,25 @@ DapRectangleLitAndShaded
         target: certificatesModule
         function onCertificateManagerOperationResult(rcvData)
         {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
             var foundIndex = 0
             var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode
             certificatesModel.clear()
-            for (var i = 0; i < rcvData.data.length; ++i)
+            if(result.command === DapCertificateCommands.GetSertificateList)
             {
-                var item = rcvData.data[i]
-                if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
+                var certList = result.data
+                for (var i = 0; i < certList.length; ++i)
+                {
+                    var item = certList[i]
+                    if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
 
-                certificatesModel.append(item)
-            }
-            if(rcvData.data.length > 0)
-            {
-                existCertificateCombobox.setCurrentIndex(foundIndex)
+                    certificatesModel.append(item)
+                }
+                if(certList.length > 0)
+                {
+                    existCertificateCombobox.setCurrentIndex(foundIndex)
+                }
             }
         }
     }
