@@ -103,8 +103,7 @@ qt_add_qml_module(Cellframe-Wallet-qml
     URI CellframeWallet
     VERSION 1.0
     QML_FILES
-        CellframeWallet/GUI/horizontalMode/main.qml
-        CellframeWallet/GUI/verticalMode/main.qml
+        CellframeWallet/GUI/main.qml
 )
 
 # Set Qt plugin paths
