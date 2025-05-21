@@ -117,6 +117,7 @@ void DapGuiApplication::initEngine()
 #endif
 
     m_isFirstStart = false;
+    emit isFirstStartChanged();
 }
 
 void DapGuiApplication::updateSizeAfterChangeMode()
