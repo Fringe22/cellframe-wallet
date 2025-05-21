@@ -102,8 +102,8 @@ ApplicationWindow
             baseWidth  = DEFAULT_WIDTH
             baseHeight = DEFAULT_HEIGHT
 
-            width      = baseWidth
-            height     = baseHeight
+            width      = guiApp.scaleFactor * baseWidth
+            height     = guiApp.scaleFactor * baseHeight
 
             minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
             minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
