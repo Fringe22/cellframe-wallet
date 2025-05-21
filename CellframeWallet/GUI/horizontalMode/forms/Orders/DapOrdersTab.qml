@@ -91,7 +91,7 @@ DapPage {
     }
 
     Connections{
-        target: dapServiceController
+        target: certificatesModule
         function onCertificateManagerOperationResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result

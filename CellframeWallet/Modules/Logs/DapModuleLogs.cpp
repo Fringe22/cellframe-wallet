@@ -5,7 +5,7 @@
 #include "loginfo.h"
 #include "qqmlcontext.h"
 #include "DapWalletPathDefines.h"
-
+#include "handlers/Factory/DapTaskRunner.h"
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
 #endif
@@ -27,10 +27,10 @@ DapModuleLog::DapModuleLog(DapModulesController *parent)
         updateModel();
     });
 
-    connect(s_serviceCtrl, &DapServiceController::exportLogs, [this] (const QVariant& rcvData)
-    {
-        emit logsExported(rcvData.toBool());
-    });
+    // connect(s_serviceCtrl, &DapServiceController::exportLogs, [this] (const QVariant& rcvData)
+    // {
+    //     emit logsExported(rcvData.toBool());
+    // });
 
     connect(m_timerCheckLogFile, &QTimer::timeout, this, &DapModuleLog::checkLogFiles);
 
@@ -83,6 +83,11 @@ void DapModuleLog::exportLog(QString newPath, int type, QString period)
 #endif
 //    qDebug()<< newPath << type << period;
     QString originPath = getLogPath(LogType(type));
+    DapTaskRunner::run("DapExportLogCommand", QStringList()
+                                                  <<QString(originPath)
+                                                  <<QString(newPath)
+                                                  <<QString(period)
+                       , [this](const QVariant& rcvData) {emit logsExported(rcvData.toBool());});
     s_serviceCtrl->requestToService("DapExportLogCommand",QStringList()
                                     <<QString(originPath)
                                     <<QString(newPath)

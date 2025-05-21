@@ -17,6 +17,7 @@ ConfigDataManger::~ConfigDataManger()
 void ConfigDataManger::migrateNativeToFile()
 {
     DEBUG << "file " << m_settings->fileName();
+    m_settings->setFallbacksEnabled(false);
     DEBUG << "current keys " << m_settings->allKeys();
     m_settings->sync();
     if(!m_settings->contains(DASHBOARD_BRAND + ADDITIONAL_KEY))
@@ -31,8 +32,13 @@ void ConfigDataManger::migrateNativeToFile()
 
 void ConfigDataManger::migrateBrand(const QString& brand)
 {
-    QSettings* brandSettings = new QSettings("Cellframe Network", brand);
 
+#ifdef Q_OS_MACOS
+    QSettings* brandSettings = new QSettings("cellframe.net", brand);
+#else
+    QSettings* brandSettings = new QSettings("Cellframe Network", brand);
+#endif
+    brandSettings->setFallbacksEnabled(false);
     DEBUG << "file " << brandSettings->fileName();
     QStringList keysBrand = brandSettings->allKeys();
 

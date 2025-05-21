@@ -1,7 +1,7 @@
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
-#include "TransactionAssistent/DapTransactionChooser.h"
+#include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
@@ -268,7 +268,12 @@ void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
 
 void DapModuleWallet::createTx(const QVariantMap& args)
 {
-    DapTransactionChooser(s_serviceCtrl).sendTx("DapCreateTransactionCommand", "DapTxCreate", args);
+    QVariantMap request = args;
+    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
+    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+    request.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    DapQueueTransactionChooser::sendTx("DapCreateTransactionCommand", "DapTxCreate", request, walletInfo, this, &DapModuleWallet::rcvCreateTx);
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)

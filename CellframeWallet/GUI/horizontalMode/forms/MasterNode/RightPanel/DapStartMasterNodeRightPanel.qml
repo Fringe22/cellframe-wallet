@@ -771,7 +771,7 @@ DapRectangleLitAndShaded
 
     Connections
     {
-        target: dapServiceController
+        target: certificatesModule
         function onCertificateManagerOperationResult(rcvData)
         {
             var foundIndex = 0

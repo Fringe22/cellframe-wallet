@@ -44,7 +44,7 @@ Item {
 
             DapButton
             {
-                visible: CURRENT_OS !== "android" && app.nodeMode !== 2 //light
+                visible: app.nodeMode !== 2 //light
                 Layout.preferredWidth: 30 * guiApp.scaleFactor
                 Layout.preferredHeight: 30 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
@@ -76,7 +76,7 @@ Item {
 
             DapButton
             {
-                visible: CURRENT_OS !== "android" && app.nodeMode !== 2 //light
+                visible: app.nodeMode !== 2 //light
                 Layout.leftMargin: 16 * guiApp.scaleFactor
                 Layout.preferredWidth: 30 * guiApp.scaleFactor
                 Layout.preferredHeight: 30 * guiApp.scaleFactor
