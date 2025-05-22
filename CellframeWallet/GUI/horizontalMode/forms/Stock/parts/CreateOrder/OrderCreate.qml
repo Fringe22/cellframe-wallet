@@ -82,11 +82,20 @@ Page
                 textColor: currTheme.white
                 textFont: mainFont.dapFont.regular14
 
+                sceletonAnimEnabled: true
+                sceletonAnimTrigger: !dexModule.walletInfoIsLoad
+
                 Component.onCompleted:
                 {
                     setBalanceText(dexModule.token2)
                 }
 
+                // DapLoadingPanel
+                // {
+                //     visible: !dexModule.walletInfoIsLoad
+                //     radiusEnabled: true
+                //     anchors.rightMargin: 20 * guiApp.scaleFactor
+                // }
             }
 
             RowLayout
@@ -303,6 +312,22 @@ Page
         logicStock.currantToken = value
         var tokenFee = walletModule.getFee(dexModule.networkPair).fee_ticker
         isToken = tokenFee === token
+    }
+
+    Connections
+    {
+        target: dexModule
+        function onCurrentBalanceChanged()
+        {
+            if (isSell)
+            {
+                setBalanceText(dexModule.token1)
+            }
+            else
+            {
+                setBalanceText(dexModule.token2)
+            }
+        }
     }
 }
 

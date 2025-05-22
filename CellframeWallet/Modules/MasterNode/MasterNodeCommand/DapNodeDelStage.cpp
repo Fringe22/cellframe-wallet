@@ -1,10 +1,10 @@
 #include "DapNodeDelStage.h"
 #include "../DapMasterNodeKeys.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapNodeDelStage::DapNodeDelStage(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
 {
-    connect(m_serviceController, &DapServiceController::rcvNodeDel, this, &DapNodeDelStage::deletedNode);
 }
 
 void DapNodeDelStage::tryDeleteNode(const QVariantMap& masterNodeInfo)
@@ -13,7 +13,8 @@ void DapNodeDelStage::tryDeleteNode(const QVariantMap& masterNodeInfo)
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                            ,{Dap::KeysParam::ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}};
-    m_serviceController->requestToService("DapNodeDel", request);
+
+    DapTaskRunner::run("DapNodeDel", request, this, &DapNodeDelStage::deletedNode);
 }
 
 void DapNodeDelStage::deletedNode(const QVariant &rcvData)

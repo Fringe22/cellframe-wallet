@@ -39,6 +39,14 @@ set(BRAND_LO "cellframe-wallet")
 
 set(CELLFRAME_NO_OPTIMIZATION ON)
 
+if (NOT DEFINED DAP_VERSION)
+    message(WARNING "DAP_VERSION is not defined")
+    set(DAP_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}")
+    add_definitions("-DDAP_VERSION=\"${DAP_VERSION}\"")
+else()
+    set(DAP_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}")
+endif()
+
 add_definitions(
     -DQT_DEPRECATED_WARNINGS
     -DDAP_BRAND="${BRAND}"
@@ -47,7 +55,6 @@ add_definitions(
     -DMIN_NODE_VERSION="5.3-361"
     -DMAX_NODE_VERSION="5.3-361"
     -DCPPHTTPLIB_OPENSSL_SUPPORT
-    -DDAP_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
 )
 
 

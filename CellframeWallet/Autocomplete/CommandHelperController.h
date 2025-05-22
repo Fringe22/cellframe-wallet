@@ -25,6 +25,8 @@ signals:
 public slots:
     void tryListGetting(const QString& text, int cursorPosition);
     // void tryDataUpdate();
+private slots:
+    void rcvDictionarySlot(const QVariant& rcvData);
 private:
     DapServiceController  *s_serviceCtrl;
     HelpDictionaryController* m_helpController = nullptr;

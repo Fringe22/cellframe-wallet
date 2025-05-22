@@ -1,7 +1,8 @@
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
-#include "TransactionAssistent/DapTransactionChooser.h"
+#include "TransactionQueue/DapQueueTransactionChooser.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -24,11 +25,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
 
-    connect(s_serviceCtrl, &DapServiceController::walletRemoved, this, &DapModuleWallet::rcvRemoveWallet, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::transactionCreated, this, &DapModuleWallet::rcvCreateTx, Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::walletCreated, this, &DapModuleWallet::rcvCreateWallet, Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::allWalletHistoryReceived, this, &DapModuleWallet::rcvHistory, Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::passwordCreated, this, &DapModuleWallet::rcvPasswordCreated, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::queueUpdated, this, [this]
             {
                 updateWalletInfo();
@@ -271,7 +268,12 @@ void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
 
 void DapModuleWallet::createTx(const QVariantMap& args)
 {
-    DapTransactionChooser(s_serviceCtrl).sendTx("DapCreateTransactionCommand", "DapTxCreate", args);
+    QVariantMap request = args;
+    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
+    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+    request.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    DapQueueTransactionChooser::sendTx("DapCreateTransactionCommand", "DapTxCreate", request, walletInfo, this, &DapModuleWallet::rcvCreateTx);
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)
@@ -310,11 +312,11 @@ void DapModuleWallet::createWallet(const QStringList& args)
     }
     if(isNode)
     {
-        s_serviceCtrl->requestToService("DapCreateWalletNodeCommand", request);
+        DapTaskRunner::run("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
     else
     {
-        s_serviceCtrl->requestToService("DapCreateWalletCommand", request);
+        DapTaskRunner::run("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
 }
 
@@ -342,7 +344,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         // getWalletManager()->removeWallet(wallet);
     }
     request.insert("walletList", walletsList);
-    s_serviceCtrl->requestToService("DapRemoveWalletCommand", request);
+    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
 }
 
 void DapModuleWallet::createPassword(QStringList args)
@@ -361,7 +363,7 @@ void DapModuleWallet::createPassword(QStringList args)
     QString nodeMade = DapNodeMode::getNodeModeString();
     request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    s_serviceCtrl->requestToService("DapCreatePassForWallet", request);
+    DapTaskRunner::run("DapCreatePassForWallet", request, this, &DapModuleWallet::rcvPasswordCreated);
 }
 
 void DapModuleWallet::activateOrDeactivateWallet(const QString& walletName,
@@ -384,7 +386,7 @@ void DapModuleWallet::activateOrDeactivateWallet(const QString& walletName,
         request.insert(Dap::KeysParam::WALLET_PATH, walletPath);
     }
 
-    s_serviceCtrl->requestToService("DapWalletActivateOrDeactivateCommand", request);
+    DapTaskRunner::run("DapWalletActivateOrDeactivateCommand", request, this, &DapModuleWallet::rcvActivateOrDeActivateNode);
 }
 
 void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)
@@ -425,6 +427,7 @@ void DapModuleWallet::rcvDefatultTxReply(const QVariant &rcvData)
 
 void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
 {
+    qDebug()<<"Wallet created. Send signal to QML. RcvData: " << rcvData.toByteArray();
     updateWalletList();
     emit sigWalletCreate(rcvData);
 }
@@ -432,11 +435,6 @@ void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
 void DapModuleWallet::rcvRemoveWallet(const QVariant &rcvData)
 {
     emit sigWalletRemove(rcvData);
-}
-
-void DapModuleWallet::rcvHistory(const QVariant &rcvData)
-{
-    emit sigHistory(rcvData);
 }
 
 QVariantMap DapModuleWallet::approveTx(QVariantMap data)
@@ -643,6 +641,11 @@ void DapModuleWallet::checkCurrentNetwork()
     {
         setCurrentNetworkName(newNetwork);
     }
+}
+
+void DapModuleWallet::rcvActivateOrDeActivateNode(const QVariant &rcvData)
+{
+    emit rcvActivateOrDeactivateReply(rcvData);
 }
 
 const QStringList &DapModuleWallet::getNetworkList() const

@@ -281,7 +281,7 @@ DapRectangleLitAndShaded {
                 else
                 {
                     error.visible = false
-                    // logicMainApp.requestToService("DapTokenDeclCommand", stringWorker.toDatoshi(supply),
+                    // requestToService("DapTokenDeclCommand", stringWorker.toDatoshi(supply),
                     //                                       networks.displayText,
                     //                                       textInputNewTokenName.text,
                     //                                       certificates.displayText)

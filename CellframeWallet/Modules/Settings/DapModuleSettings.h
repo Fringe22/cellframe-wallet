@@ -6,6 +6,7 @@
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
 #include "DapConfigManager/DapNodeInstallManager.h"
+#include "DapVersionController.h"
 
 class DapModuleSettings : public DapAbstractModule
 {
@@ -57,6 +58,7 @@ public:
     Q_INVOKABLE void setNeedDownloadNode();
     Q_INVOKABLE QString getMaxNodeVersion() {return QString(MAX_NODE_VERSION);}
     Q_INVOKABLE QString getUrlUpload();
+    Q_INVOKABLE void restartNode();
 public:
     QString m_nodeVersion{""};
     QString m_walletVersion{DAP_VERSION};
@@ -91,7 +93,9 @@ private slots:
     void resultCrearData(const QVariant& result);
 
     void nodeInfoRcv(const QVariant& rcvData);
+    void guiVersionRespond(const QVariant& rcvData);
 private:
+
     void initConnect();
 
     void setNodeStatus(bool isStart);
@@ -104,11 +108,14 @@ private:
     void tryCheckUrl(const QString& url);
 
     void checkNeedDownload();
+
+    void checkGuiUpdate();
 private:
     QTimer *m_timerVersionCheck;
     QTimer *m_timerTimeoutService;
 
-    DapNodeInstallManager *m_instMngr;
+    DapNodeInstallManager *m_instMngr = nullptr;
+    DapVersionController *m_guiVersionController = nullptr;
 
     bool m_isNodeStarted = true;
     bool m_isNodeAutoRun = true;

@@ -1,12 +1,14 @@
 #include "DapModuleSettings.h"
 #include "ConfigData/ConfigDataManger.h"
 #include <QQmlApplicationEngine>
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_timerVersionCheck(new QTimer())
     , m_timerTimeoutService(new QTimer())
     , m_instMngr(new DapNodeInstallManager())
+    , m_guiVersionController(new DapVersionController())
 {
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
@@ -29,16 +31,11 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     {
         qDebug() << "[DapModuleSettings] initDone";
         initConnect();
-        QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-
-        QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::GUI_VERSION}
-                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
-                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-        s_serviceCtrl->requestToService("DapVersionController", request);
-//        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+        guiVersionRequest();
         checkVersion();
         setStatusInit(true);
     });
+    connect(m_guiVersionController, &DapVersionController::sigVersionInfo, this, &DapModuleSettings::guiVersionRespond);
 
     m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
 }
@@ -117,156 +114,140 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
     QByteArray result = convertJsonResult(resultJson.toByteArray());
     auto resultObject = QJsonDocument::fromJson(result).object();
 
-//    QJsonObject objRes = resultObject["result"].toObject();
-//    qDebug()<<objRes["message"].toString();
 
-    if(resultObject["message"].toString().contains("error"))
+    QString ver = resultObject["lastVersion"].toString();
+    if(ver.isEmpty() || m_nodeVersion == ver)
     {
-        qWarning()<<resultObject["message"].toString();
+        return;
     }
-    else if(resultObject["message"].toString().contains("node"))
+
+    if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        QString ver = resultObject["lastVersion"].toString();
-        if(ver.isEmpty() || m_nodeVersion == ver)
+        m_nodeVersion = ver;
+
+        if(m_nodeVersion.isEmpty())
         {
+            if(nodeUpdateType::DOWNLOAD != m_nodeUpdateType)
+            {
+                setNodeUpdateType(nodeUpdateType::NONE);
+            }
+        }
+        emit nodeVersionChanged();
+
+        if(m_nodeVersion == QString(MAX_NODE_VERSION))
+        {
+            setNodeUpdateType(nodeUpdateType::EQUAL);
             return;
         }
 
-        if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+        int minMinor, maxMinor, minMaj, maxMaj, minPat, maxPat, min, maj, pat;
+        QRegularExpression regular(R"([0-9]{0,6}.[0-9]{0,6}-[0-9]{0,6})");
+        auto separateData = [regular](const QString& ver, int& pat, int& min, int& maj) -> bool
         {
-            m_nodeVersion = ver;
-
-            if(m_nodeVersion.isEmpty())
+            if(!ver.contains(regular))
             {
-                if(nodeUpdateType::DOWNLOAD != m_nodeUpdateType)
+                return false;
+            }
+            auto tmpMain = ver.split('.');
+            if(tmpMain.size() != 2) return false;
+
+            auto tmpPat = tmpMain[1].split('-');
+            if(tmpPat.size() != 2) return false;
+
+            pat = tmpPat[1].toInt();
+            min = tmpPat[0].toInt();
+            maj = tmpMain[0].toInt();
+            return true;
+        };
+
+        if(!separateData(QString(MIN_NODE_VERSION), minPat, minMinor, minMaj))
+        {
+            qDebug() << "[DapModuleSettings] Problems parsing the minimum allowed version of a node";
+            return;
+        }
+        if(!separateData(QString(MAX_NODE_VERSION), maxPat, maxMinor, maxMaj))
+        {
+            qDebug() << "[DapModuleSettings] Problems parsing the maximum allowed version of a node";
+            return;
+        }
+        if(!separateData(m_nodeVersion, pat, min, maj))
+        {
+            qDebug() << "[DapModuleSettings] Problems parsing the current allowed version of a node";
+            return;
+        }
+
+        auto comaperVer = [](const int cur, const int min, const int max) -> nodeUpdateType
+        {
+            if(cur == max && cur == min)
+            {
+                return nodeUpdateType::EQUAL;
+            }
+            else if(cur <= max && cur >= min)
+            {
+                if(cur < max)
                 {
-                    setNodeUpdateType(nodeUpdateType::NONE);
+                    return nodeUpdateType::UPDATE;
                 }
-            }
-            emit nodeVersionChanged();
-
-            if(m_nodeVersion == QString(MAX_NODE_VERSION))
-            {
-                setNodeUpdateType(nodeUpdateType::EQUAL);
-                return;
-            }
-
-            int minMinor, maxMinor, minMaj, maxMaj, minPat, maxPat, min, maj, pat;
-            QRegularExpression regular(R"([0-9]{0,6}.[0-9]{0,6}-[0-9]{0,6})");
-            auto separateData = [regular](const QString& ver, int& pat, int& min, int& maj) -> bool
-            {
-                if(!ver.contains(regular))
-                {
-                    return false;
-                }
-                auto tmpMain = ver.split('.');
-                if(tmpMain.size() != 2) return false;
-
-                auto tmpPat = tmpMain[1].split('-');
-                if(tmpPat.size() != 2) return false;
-
-                pat = tmpPat[1].toInt();
-                min = tmpPat[0].toInt();
-                maj = tmpMain[0].toInt();
-                return true;
-            };
-
-            if(!separateData(QString(MIN_NODE_VERSION), minPat, minMinor, minMaj))
-            {
-                qDebug() << "[DapModuleSettings] Problems parsing the minimum allowed version of a node";
-                return;
-            }
-            if(!separateData(QString(MAX_NODE_VERSION), maxPat, maxMinor, maxMaj))
-            {
-                qDebug() << "[DapModuleSettings] Problems parsing the maximum allowed version of a node";
-                return;
-            }
-            if(!separateData(m_nodeVersion, pat, min, maj))
-            {
-                qDebug() << "[DapModuleSettings] Problems parsing the current allowed version of a node";
-                return;
-            }
-
-            auto comaperVer = [](const int cur, const int min, const int max) -> nodeUpdateType
-            {
-                if(cur == max && cur == min)
+                else
                 {
                     return nodeUpdateType::EQUAL;
                 }
-                else if(cur <= max && cur >= min)
-                {
-                    if(cur < max)
-                    {
-                        return nodeUpdateType::UPDATE;
-                    }
-                    else
-                    {
-                        return nodeUpdateType::EQUAL;
-                    }
-                }
-                else if(cur < min)
-                {
-                    return nodeUpdateType::LESS;
-                }
-
-                return nodeUpdateType::MORE;
-            };
-
-            auto majorType = comaperVer(maj, minMaj, maxMaj);
-            auto emitNeedUpdate = [this]
-            {
-                /// Checking whether the node's local mode has been started.
-                if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
-                {
-                    return;
-                }
-                emit needNodeUpdateSignal();
-            };
-
-
-            if(majorType != nodeUpdateType::EQUAL)
-            {
-                setNodeUpdateType(majorType);
-                emitNeedUpdate();
-                return;
             }
-            auto minorType = comaperVer(min, minMinor, maxMinor);
-            if(minorType != nodeUpdateType::EQUAL)
+            else if(cur < min)
             {
-                setNodeUpdateType(minorType);
-                emitNeedUpdate();
-                return;
+                return nodeUpdateType::LESS;
             }
-            auto patType = comaperVer(pat, minPat, maxPat);
-            if(patType != nodeUpdateType::EQUAL)
-            {
-                setNodeUpdateType(patType);
-                emitNeedUpdate();
-                return;
-            }
-            setNodeUpdateType(nodeUpdateType::EQUAL);
-        }
-        else
+
+            return nodeUpdateType::MORE;
+        };
+
+        auto majorType = comaperVer(maj, minMaj, maxMaj);
+        auto emitNeedUpdate = [this]
         {
-            if(resultObject["lastVersion"].toString().contains("cellframe-node version"))
+            /// Checking whether the node's local mode has been started.
+            if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
             {
-                QJsonObject objRes = QJsonDocument::fromJson(resultObject["lastVersion"].toVariant().toByteArray()).object();
-                QString dirtVersion = objRes["result"].toArray().first().toObject()["status"].toString();
-                ver = dirtVersion.remove("cellframe-node version").simplified();
+                return;
             }
+            emit needNodeUpdateSignal();
+        };
 
-            m_nodeVersion = ver;
-            emit nodeVersionChanged();
+
+        if(majorType != nodeUpdateType::EQUAL)
+        {
+            setNodeUpdateType(majorType);
+            emitNeedUpdate();
+            return;
         }
+        auto minorType = comaperVer(min, minMinor, maxMinor);
+        if(minorType != nodeUpdateType::EQUAL)
+        {
+            setNodeUpdateType(minorType);
+            emitNeedUpdate();
+            return;
+        }
+        auto patType = comaperVer(pat, minPat, maxPat);
+        if(patType != nodeUpdateType::EQUAL)
+        {
+            setNodeUpdateType(patType);
+            emitNeedUpdate();
+            return;
+        }
+        setNodeUpdateType(nodeUpdateType::EQUAL);
     }
     else
     {
-//        objRes["hasUpdate"] = true;
-//        emit sigVersionInfo(objRes);
-        emit sigVersionInfo(result);
-        m_guiVersionRequest = false;
-        emit guiRequestChanged();
+        if(resultObject["lastVersion"].toString().contains("cellframe-node version"))
+        {
+            QJsonObject objRes = QJsonDocument::fromJson(resultObject["lastVersion"].toVariant().toByteArray()).object();
+            QString dirtVersion = objRes["result"].toArray().first().toObject()["status"].toString();
+            ver = dirtVersion.remove("cellframe-node version").simplified();
+        }
+
+        m_nodeVersion = ver;
+        emit nodeVersionChanged();
     }
+
 }
 
 void DapModuleSettings::setNodeUpdateType(int type)
@@ -289,15 +270,17 @@ QString DapModuleSettings::getUrlUpload()
     return m_urlUpdateNode;
 }
 
+void DapModuleSettings::restartNode()
+{
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    DapTaskRunner::run("DapNodeRestart", request);
+}
+
 void DapModuleSettings::checkVersion()
 {
     m_timerVersionCheck->stop();
-    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
-
-    QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::NODE_VERSION}
-                           ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    s_serviceCtrl->requestToService("DapVersionController", request);
+    QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    DapTaskRunner::run("DapGetNodeVersionCommand", request, this, &DapModuleSettings::rcvVersionInfo);
     m_timerVersionCheck->start(30000);
 }
 
@@ -305,16 +288,21 @@ void DapModuleSettings::guiVersionRequest()
 {
     if(!m_guiVersionRequest)
     {
-        m_guiVersionRequest = true;
+
         emit guiRequestChanged();
         m_timerTimeoutService->stop();
-        QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
 
-        QVariantMap request = {{Dap::KeysParam::TYPE, Dap::TypeVersionKeys::GUI_VERSION}
-                               ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
-                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-        s_serviceCtrl->requestToService("DapVersionController", request);
-        m_timerTimeoutService->start(10000);
+        if(m_guiVersionController->isCheckVersionData())
+        {
+            guiVersionRespond(m_guiVersionController->getVersionData());
+        }
+        else
+        {
+            m_guiVersionRequest = true;
+            m_timerTimeoutService->start(10000);
+            m_guiVersionController->checkActualVersion();
+        }
+
     }
 }
 
@@ -331,7 +319,8 @@ void DapModuleSettings::timeoutVersionInfo()
 void DapModuleSettings::clearNodeData()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    s_serviceCtrl->requestToService("DapRemoveChainsOrGdbCommand", request);
+    DapTaskRunner::run("DapRemoveChainsOrGdbCommand", request);
+
     m_clearDataProcessing = true;
     clearDataProcessingChanged();
 
@@ -378,4 +367,11 @@ void DapModuleSettings::nodeInfoRcv(const QVariant& rcvData)
     {
         emit errorNodeRequest(replyObj["error"].toString());
     }
+}
+
+void DapModuleSettings::guiVersionRespond(const QVariant &rcvData)
+{
+    emit sigVersionInfo(rcvData);
+    m_guiVersionRequest = false;
+    emit guiRequestChanged();
 }

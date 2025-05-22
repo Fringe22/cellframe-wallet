@@ -1,3 +1,4 @@
+#include "dap_events.h"
 #include <QApplication>
 #include <QGuiApplication>
 #include <QQuickStyle>
@@ -68,6 +69,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
 
+#ifdef QT_DEBUG
+    qputenv("QML_IMPORT_TRACE", "1");
+#endif
 
     std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
 

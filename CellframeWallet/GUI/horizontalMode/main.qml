@@ -30,7 +30,7 @@ ApplicationWindow
     Dark {id: darkTheme}
     Light {id: lightTheme}
     Black {id: blackTheme}
-    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor;}
+    DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: true}
 
     minimumWidth: guiApp.scaleFactor * MIN_WIDTH
     minimumHeight:  guiApp.scaleFactor * MIN_HEIGHT

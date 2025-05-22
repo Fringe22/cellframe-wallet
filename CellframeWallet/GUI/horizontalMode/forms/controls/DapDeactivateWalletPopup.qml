@@ -113,7 +113,7 @@ Item{
             }
 
             Connections{
-                target: dapServiceController
+                target: walletModule
                 function onRcvActivateOrDeactivateReply(jsonData)
                 {
                     var rcvData = JSON.parse(jsonData).result

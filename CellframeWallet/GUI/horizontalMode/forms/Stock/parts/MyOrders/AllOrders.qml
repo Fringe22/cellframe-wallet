@@ -215,15 +215,15 @@ Item
 //                    label.font: mainFont.dapFont.regular13
 //                    label.color: side === "Sell" ? currTheme.red : currTheme.green
 //                }
-                HeaderLabel{
+                HeaderBigLabel{
                     Layout.minimumWidth: 150 * guiApp.scaleFactor
-                    label.text: amount
-                    label.font: mainFont.dapFont.regular13
+                    label.fullText: amount
+                    label.textFont: mainFont.dapFont.regular13
                 }
-                HeaderLabel{
+                HeaderBigLabel{
                     Layout.minimumWidth: 150 * guiApp.scaleFactor
-                    label.text: price
-                    label.font: mainFont.dapFont.regular13
+                    label.fullText: price
+                    label.textFont: mainFont.dapFont.regular13
                 }
 //                HeaderLabel{
 //                    Layout.minimumWidth: 49

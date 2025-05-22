@@ -4,7 +4,9 @@
 #include <QRegularExpression>
 #include "../DapTypes/DapCoin.h"
 #include "DataManager/DapDataManager.h"
-#include "TransactionAssistent/DapTransactionChooser.h"
+#include "TransactionQueue/DapQueueTransactionChooser.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "DapWalletPathDefines.h"
 
 DapModuleDex::DapModuleDex(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -71,16 +73,6 @@ void DapModuleDex::slotUpdateData()
 
 void DapModuleDex::onInit()
 {
-    const auto* service = m_modulesCtrl->getServiceController();
-    if(service)
-    {
-        connect(service, &DapServiceController::rcvXchangeTokenPair, this, &DapModuleDex::respondTokenPairs, Qt::QueuedConnection);
-        connect(service, &DapServiceController::rcvXchangeTokenPriceAverage, this, &DapModuleDex::respondCurrentTokenPairs, Qt::QueuedConnection);
-        connect(service, &DapServiceController::rcvXchangeTokenPriceHistory, this, &DapModuleDex::respondTokenPairsHistory, Qt::QueuedConnection);
-        connect(service, &DapServiceController::rcvXchangeOrderList, this, &DapModuleDex::respondOrdersHistory, Qt::QueuedConnection);
-        connect(service, &DapServiceController::rcvXchangeTxList, this, &DapModuleDex::respondTxList, Qt::QueuedConnection);
-    }
-
     auto* walletsManager = getWalletManager();
 
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleDex::walletInfoChangedSlot);
@@ -96,6 +88,7 @@ void DapModuleDex::onInit()
 
 void DapModuleDex::currentWalletChangedSlot()
 {
+    setWalletInfoIsLoad(false);
     updateBalance();
     updateDexTokenModel();
 }
@@ -103,6 +96,10 @@ void DapModuleDex::currentWalletChangedSlot()
 void DapModuleDex::walletInfoChangedSlot(const QString &walletName, const QString &networkName)
 {
     Q_UNUSED(walletName)
+
+    if(walletName != getCurrentWallet().second)
+        return;
+
     if(networkName == m_currentNetwork)
     {
         updateBalance();
@@ -717,6 +714,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 ,{Dap::KeysParam::NODE_MODE_KEY, nodeMode}
                 ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                 ,{Dap::KeysParam::WALLET_PATH, path}
+                ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
             };
             requestOrderCreate(request);
         }
@@ -730,6 +728,7 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 ,{Dap::KeysParam::FEE, feeDatoshi}
                 ,{Dap::KeysParam::TOKEN_NAME, tokenSell}
                 ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
             };
             requestOrderPurchase(request);
         }
@@ -777,6 +776,7 @@ QString DapModuleDex::tryExecuteOrder(const QString& hash, const QString& amount
         ,{Dap::KeysParam::FEE, feeDatoshi}
         ,{Dap::KeysParam::TOKEN_NAME, tokenName}
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+        ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
     };
     requestOrderPurchase(request);
 
@@ -886,7 +886,7 @@ void DapModuleDex::requestTokenPairs()
         };
 
         m_isSandDapGetXchangeTokenPair = true;
-        m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeTokenPair", request);
+        DapTaskRunner::run("DapGetXchangeTokenPair", request, this, &DapModuleDex::respondTokenPairs);
     }
 }
 
@@ -906,7 +906,7 @@ void DapModuleDex::requestCurrentTokenPairs()
             };
 
             m_isSandXchangeTokenPriceAverage = true;
-            m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeTokenPriceAverage", request);
+            DapTaskRunner::run("DapGetXchangeTokenPriceAverage", request, this, &DapModuleDex::respondCurrentTokenPairs);
         }
     }
     else
@@ -954,7 +954,7 @@ void DapModuleDex::requestHistoryTokenPairs()
             ,{Dap::KeysParam::TOKEN_2, m_currentPair.token2}
             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
         };
-        m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeTokenPriceHistory", request);
+        DapTaskRunner::run("DapGetXchangeTokenPriceHistory", request, this, &DapModuleDex::respondTokenPairsHistory);
     }
     else
     {
@@ -967,6 +967,12 @@ bool DapModuleDex::isValidValue(const QString& value)
     return value.contains(REGULAR_VALID_VALUE);
 }
 
+void DapModuleDex::setWalletInfoIsLoad(bool isLoad)
+{
+    m_walletInfoIsLoad = isLoad;
+    emit walletInfoIsLoadChanged();
+}
+
 void DapModuleDex::requestHistoryOrders()
 {
     QStringList netList = getListNetwork();
@@ -976,7 +982,7 @@ void DapModuleDex::requestHistoryOrders()
         ,{Dap::KeysParam::NETWORK_LIST, netList}
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
-    m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeOrdersList", request);
+    DapTaskRunner::run("DapGetXchangeOrdersList", request, this, &DapModuleDex::respondOrdersHistory);
 }
 
 void DapModuleDex::requestTXList()
@@ -1004,20 +1010,32 @@ void DapModuleDex::requestTXList()
                             ,{Dap::KeysParam::WALLET_NAME, getWalletManager()->getCurrentWallet().second}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
-    m_modulesCtrl->getServiceController()->requestToService("DapGetXchangeTxList", request);
+    DapTaskRunner::run("DapGetXchangeTxList", request, this, &DapModuleDex::respondTxList);
 }
 
 void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
 {
-    DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderPurchase", "DapTxDexPurchase", params);
-    // m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderPurchase", params);
+
+    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    DapQueueTransactionChooser::sendTx("DapXchangeOrderPurchase", "DapTxDexPurchase", params, walletInfo, [this](const QVariant& rcvData)
+                                  {
+        emit rcvXchangeOrderPurchase(rcvData);
+    });
 }
 
 void DapModuleDex::requestOrderCreate(const QVariantMap& params)
 {
-    DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderCreate", "DapTxDexOrderCreate", params);
-    // m_modulesCtrl->getServiceController()->requestToService("DapTxDexOrderCreate", params);
-    // m_modulesCtrl->getServiceController()->requestToService("DapXchangeOrderCreate", params);
+    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
+    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    DapQueueTransactionChooser::sendTx("DapXchangeOrderCreate", "DapTxDexOrderCreate", params, walletInfo, [this](const QVariant& rcvData)
+                                  {
+                                      emit rcvXchangeCreate(rcvData);
+                                  });
 }
 
 void DapModuleDex::requestOrderDelete(const QString& network, const QString& hash, const QString& fee, const QString& tokenName, const QString& amount)
@@ -1030,9 +1048,17 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
                             ,{Dap::KeysParam::WALLET_NAME, s_serviceCtrl->getDataManager()->getCurrentWallet().second}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                            ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                             };
-    DapTransactionChooser(s_serviceCtrl).sendTx("DapXchangeOrderRemove", "DapTxDexOrderRemove", request);
-    // s_serviceCtrl->requestToService("DapXchangeOrderRemove", request);
+
+    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
+    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    DapQueueTransactionChooser::sendTx("DapXchangeOrderRemove", "DapTxDexOrderRemove", request, walletInfo, [this](const QVariant& rcvData)
+                                  {
+                                      emit rcvXchangeRemove(rcvData);
+                                  });
 }
 
 void DapModuleDex::currentRateFirstTimeSlot()
@@ -1251,8 +1277,11 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
 void DapModuleDex::updateDexTokenModel()
 {
     QList<CommonWallet::WalletTokensInfo> tokenInfoConteiner;
-    auto& walletsInfo = getWalletManager()->getWalletsInfo();
-    if(walletsInfo.contains(getCurrentWallet().second))
+    auto walletManager = getWalletManager();
+
+    auto& walletsInfo = walletManager->getWalletsInfo();
+    QString currentWallet = getCurrentWallet().second;
+    if(walletsInfo.contains(currentWallet))
     {
         for(const auto& networkItem: walletsInfo[getCurrentWallet().second].walletInfo)
         {
@@ -1262,4 +1291,8 @@ void DapModuleDex::updateDexTokenModel()
 
     m_DEXTokenModel->updateAllToken(tokenInfoConteiner);
     m_tokenFilterModelDEX->updateCount();
+
+    updateBalance();
+
+    setWalletInfoIsLoad(walletManager->walletIsLoad(currentWallet));
 }

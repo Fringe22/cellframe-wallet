@@ -102,13 +102,13 @@ DapPage
         onTriggered:
         {
             console.log("TOKENS TIMER TICK")
-            logicMainApp.requestToService("DapGetListTokensCommand", "update")
+            tokensModule.updateListTokens()
         }
     }
     Component.onCompleted:
     {
         // certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-        logicMainApp.requestToService("DapGetListTokensCommand","")
+        tokensModule.updateListTokens()
         if (!updateTokensTimer.running)
             updateTokensTimer.start()
     }
@@ -119,7 +119,7 @@ DapPage
     }
 
     Connections{
-        target: dapServiceController
+        target: certificatesModule
         function onCertificateManagerOperationResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result

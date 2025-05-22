@@ -1,12 +1,17 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
+#include "handlers/Factory/DapCommandRegistrar.h"
+#include "handlers/DapCertificateManagerCommands.h"
+#include "handlers/Factory/DapTaskRunner.h"
+
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)
     :QObject(parent)
 {
     createPaths();
+    DapCommandRegistrar::commandRegistrar();
 }
 
 DapApplication::~DapApplication()
@@ -74,12 +79,6 @@ void DapApplication::createPaths()
     qDebug()<<"Data       - " << dirData.path();
     qDebug()<<"Wallet     - " << dirDataWallet.path();
     qDebug()<<"WalletNode - " << dirDataWalletNode.path();
-}
-
-
-void DapApplication::requestToService(const QVariant& sName, const QVariantList& sArgs)
-{
-    m_serviceController->requestToService(sName.toString(), sArgs);
 }
 
 void DapApplication::setRPCAddress(const QString& address)
@@ -166,13 +165,15 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
 void DapApplication::initMigrateWallets()
 {
+#ifndef Q_OS_ANDROID
     if(m_serviceController)
     {
         qDebug() << "[DapApplication] initMigrateWallets";
         QVariantMap request = {{Dap::KeysParam::PATH_WALLETS_FROM, Dap::CommonKeys::DEFAULT}
                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH}};
-        m_serviceController->requestToService("DapMigrateWalletsCommand", request);
+        DapTaskRunner::run("DapMigrateWalletsCommand", request);
     }
+#endif
 }
 
 void DapApplication::clearData()

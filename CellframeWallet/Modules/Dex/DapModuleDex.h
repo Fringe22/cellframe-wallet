@@ -92,6 +92,10 @@ public:
 
     Q_INVOKABLE bool isValidValue(const QString& value);
 
+    Q_PROPERTY(bool walletInfoIsLoad  READ getWalletInfoIsLoad NOTIFY walletInfoIsLoadChanged)
+    bool getWalletInfoIsLoad(){return m_walletInfoIsLoad;}
+    void setWalletInfoIsLoad(bool isLoad);
+
     Q_PROPERTY(QString balance        READ getBalance   NOTIFY currentBalanceChanged)
     Q_INVOKABLE QString getBalance(const QString& tokenName = "") const;
     Q_INVOKABLE void updateBalance();
@@ -117,6 +121,11 @@ signals:
 
     void currentRateFirstTime();
     void currentBalanceChanged();
+
+    void walletInfoIsLoadChanged();
+    void rcvXchangeOrderPurchase(const QVariant& rcvData);
+    void rcvXchangeCreate(const QVariant& rcvData);
+    void rcvXchangeRemove(const QVariant& rcvData);
 protected slots:
     void startInitData();
 
@@ -196,6 +205,9 @@ protected:
     const int ORDERS_HISTORY_UPDATE_TIMEOUT = 30000;
 
     const QRegularExpression REGULAR_VALID_VALUE = QRegularExpression(R"((?=.*[0-9])(?:\d+|\d*\.\d+)$)");
+
+private:
+    bool m_walletInfoIsLoad{false};
 };
 
 #endif // DAPMODULEDEX_H

@@ -136,27 +136,33 @@ Controls.DapTopPanel
             model: dexTokenModel
             
             mainTextRole: "tokenName"
+            defaultText: qsTr("None")
             onModelChanged:
             {
-                if (tokenComboBox.currentIndex < 0)
+                updateDisplayText(getModelData(popupListView.currentIndex, mainTextRole))
+            }
+
+            onCurrentDisplayTextChanged: function(text)
+            {
+                updateDisplayText(text)
+            }
+
+            onCurrentIndexChanged: 
+            {
+                updateDisplayText(displayText)
+                updateBalance()
+            }
+
+            function updateDisplayText(text)
+            {
+                if (!dexTokenModel.count)
                 {
                     dexModule.setCurrentToken(defaultText)
                 }
                 else
                 {
-                    dexModule.setCurrentToken(getModelData(popupListView.currentIndex, mainTextRole))
+                    dexModule.setCurrentToken(text)
                 }
-            }
-
-            onCurrentDisplayTextChanged:
-            {
-                dexModule.setCurrentToken(text)
-            }
-
-            onCurrentIndexChanged: 
-            {
-                dexModule.setCurrentToken(displayText)
-                updateBalance()
             }
 
             Connections
@@ -168,6 +174,15 @@ Controls.DapTopPanel
                     dexModule.setCurrentToken(cur_token)
                     tokenComboBox.displayText = cur_token
                 }
+            }
+
+            Controls.DapLoadingPanel
+            {
+                visible: !dexModule.walletInfoIsLoad
+                radiusEnabled: true
+                mainColor: currTheme.mainBackground
+                anchors.topMargin: 8 * guiApp.scaleFactor
+                anchors.bottomMargin: 6 * guiApp.scaleFactor
             }
         }
 
@@ -202,7 +217,15 @@ Controls.DapTopPanel
                 id: textWalletBalance
                 anchors.fill: parent
                 textFont: mainFont.dapFont.regular16
-                fullText: dexModule.balance
+                fullText: dexModule.balance === "" ? "0.0" : dexModule.balance
+            }
+            Controls.DapLoadingPanel
+            {
+                visible: !dexModule.walletInfoIsLoad
+                radiusEnabled: true
+                mainColor: currTheme.mainBackground
+                anchors.topMargin: 16 * guiApp.scaleFactor
+                anchors.bottomMargin: 16 * guiApp.scaleFactor
             }
         }
     }
@@ -275,31 +298,37 @@ Controls.DapTopPanel
         backToStock.visible = visible
     }
 
+    function updateCurrentWallet()
+    {
+        comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName()
+    }
+
     Connections
     {
         target: walletModule
 
         function onCurrentWalletChanged()
         {
-            comboBoxCurrentWallet.displayText = walletModule.currentWalletName
+            updateCurrentWallet()
         }
 
         function onWalletsModelChanged()
         {
-            comboBoxCurrentWallet.displayText = walletModule.currentWalletName
+            updateCurrentWallet()
+
         }
 
         function onListWalletChanged()
         {
             if(walletModule.currentWalletIndex >= 0)
             {
-                 comboBoxCurrentWallet.displayText = walletModule.currentWalletName
+                updateCurrentWallet()
             }
         }
     }
     
     Component.onCompleted:
     {
-        comboBoxCurrentWallet.displayText = walletModule.currentWalletName
+        updateCurrentWallet()
     }
 }

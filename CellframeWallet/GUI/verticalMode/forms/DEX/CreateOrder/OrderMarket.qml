@@ -284,15 +284,6 @@ ColumnLayout {
 //                        "amountSell", amountSell,
 //                        "amountBuy", amountBuy,
 //                        "priceValue" , priceValue)
-
-            var hash = createLogic.searchOrder(net, tokenSell, tokenBuy, priceValue, amountSell, amountBuy)
-
-            if(hash !== "0")
-                logicMainApp.requestToService("DapXchangeOrderPurchase", hash,
-                                                      net, currentWallet, amountSell)
-            else
-                logicMainApp.requestToService("DapXchangeOrderCreate", net, tokenSell, tokenBuy,
-                                                      currentWallet, amountSell, priceValue)
         }
     }
 
