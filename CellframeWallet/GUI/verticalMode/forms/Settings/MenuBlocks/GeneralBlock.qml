@@ -213,7 +213,7 @@ ColumnLayout
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
                 hoverEnabled: true
 
-                textButton: qsTr("Import an existing wallet")
+                textButton: qsTr("Restore wallet")
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
