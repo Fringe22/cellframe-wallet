@@ -51,6 +51,9 @@ public:
     Q_PROPERTY(float scaleFactorMax READ scaleFactorMax NOTIFY scaleFactorMaxChanged)
     float scaleFactorMax(){return m_scaleFactorMax;}
 
+    Q_PROPERTY(bool isFirstStart READ isFirstStart NOTIFY isFirstStartChanged)
+    bool isFirstStart(){return m_isFirstStart;}
+
 private:
     QQmlApplicationEngine m_engine;
     QMLTranslator * translator;
@@ -75,6 +78,7 @@ signals:
     void scaleFactorBaseChanged();
     void scaleFactorMinChanged();
     void scaleFactorMaxChanged();
+    void isFirstStartChanged();
 };
 
 #endif // DAPGUIAPPLICATION_H

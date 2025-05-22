@@ -79,6 +79,8 @@ ApplicationWindow
         {
             iFaceLoader.source = ""
 
+            var unlimitSize = 16777215
+
             flags = guiApp.guiMode === "horizontal" ?
                                Qt.Window : isMobile ?
                                Qt.Window : Qt.Window
@@ -103,10 +105,15 @@ ApplicationWindow
             minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
             minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
 
-            maximumWidth  = guiApp.guiMode === "horizontal" ? 0 : CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
-            maximumHeight = guiApp.guiMode === "horizontal" ? 0 : CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
+            maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseWidth
+            maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseHeight
 
-
+            if(guiApp.isFirstStart)
+            {
+                var screen = Screen
+                x = screen.width / 2 - width / 2
+                y = screen.height / 2 - height / 2
+            }
 
             iFaceLoader.updateSource()
         }

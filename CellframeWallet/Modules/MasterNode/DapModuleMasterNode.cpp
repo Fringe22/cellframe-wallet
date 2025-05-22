@@ -349,12 +349,17 @@ void DapModuleMasterNode::loadFullStagesList()
     qDebug() << "[DapModuleMasterNode] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").value<QList<int>>();
     QVariantList stageList = ConfigDataManger().getSettings()->value("currentFullStagesStageNode").toList();
     QVariantList indexList = ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").toList();
-    if(stageList.size() != indexList.size())
+
+    if(stageList.isEmpty() || stageList.size() != indexList.size())
     {
         return;
     }
     for (int i = 0; i < stageList.size(); i++)
     {
+        if(!stageList[i].isValid() || !indexList[i].isValid())
+        {
+            continue;
+        }
         resultList.append({static_cast<LaunchStage>(stageList[i].toInt()), indexList[i].toInt()});
     }
 
