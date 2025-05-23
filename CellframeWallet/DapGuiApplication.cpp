@@ -135,7 +135,7 @@ void DapGuiApplication::initEngine()
 
 QString DapGuiApplication::getUrl()
 {
-#ifdef Q_OS_ANDROID
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     m_guiMode = "vertical";
 #else
     m_guiMode = ConfigDataManger().getSettings()->value("gui_mode", "").toString();
