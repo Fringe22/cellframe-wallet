@@ -1,9 +1,9 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
-#include "handlers/Factory/DapCommandRegistrar.h"
-#include "handlers/DapCertificateManagerCommands.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapCommandRegistrar.h"
+#include "DapCertificateManagerCommands.h"
+#include "Factory/DapTaskRunner.h"
 
 using namespace Dap::WalletDefines;
 

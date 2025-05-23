@@ -10,7 +10,7 @@
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
 #include "Models/DapNetworkModel.h"
-#include "DataManager/NetworkManager/DapNetworksTypes.h"
+#include "NetworkManager/DapNetworksTypes.h"
 
 class DapModuleNetworks : public DapAbstractModule
 {
