@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
+# Enable testing at the top level
+enable_testing()
+
+# Опция для автозапуска тестов после сборки
+option(AUTORUN_TESTS "Automatically run tests after build" OFF)
+
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 
 ReadVariables(version.mk)
@@ -29,7 +35,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     LabsSettings
     QuickControls2
     Core5Compat
-    
+    Test
 )
 
 set(BRAND_BASE "Cellframe")
@@ -102,6 +108,16 @@ endif()
 add_subdirectory(cellframe-sdk)
 add_subdirectory(cellframe-ui-sdk)
 add_subdirectory(dap-ui-sdk)
+
+# Добавляем custom target для автозапуска тестов
+if(AUTORUN_TESTS)
+    add_custom_target(autorun_tests ALL
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        DEPENDS Cellframe-Wallet
+        COMMENT "Running tests automatically after build..."
+    )
+endif()
 
 target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
