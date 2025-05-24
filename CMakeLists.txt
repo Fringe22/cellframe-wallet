@@ -4,15 +4,22 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 # Enable testing at the top level
 enable_testing()
 
-# Опция для автозапуска тестов после сборки
-option(AUTORUN_TESTS "Automatically run tests after build" OFF)
+if(NOT DEFINED AUTORUN_TESTS)
+    set(AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
+endif()
+
+if(NOT DEFINED TEST_GROUPS)
+    set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface)")
+endif()
+
+set(WALLET_TEST_ENABLED ON CACHE INTERNAL "Enable wallet tests")
+set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
 
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 
 ReadVariables(version.mk)
 
 project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
-
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -63,7 +70,6 @@ add_definitions(
     -DCPPHTTPLIB_OPENSSL_SUPPORT
 )
 
-
 # Recursively find all source files
 file(GLOB_RECURSE SOURCES
     CellframeWallet/*.cpp
@@ -109,16 +115,6 @@ add_subdirectory(cellframe-sdk)
 add_subdirectory(cellframe-ui-sdk)
 add_subdirectory(dap-ui-sdk)
 
-# Добавляем custom target для автозапуска тестов
-if(AUTORUN_TESTS)
-    add_custom_target(autorun_tests ALL
-        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-        DEPENDS Cellframe-Wallet
-        COMMENT "Running tests automatically after build..."
-    )
-endif()
-
 target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
     Qt6::Gui
@@ -136,3 +132,23 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     cellframe-sdk
     ${OPENSSL_LIBRARIES}
 )
+
+add_custom_target(build_all ALL
+    DEPENDS Cellframe-Wallet
+)
+
+add_custom_target(run_tests
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    COMMENT "Running tests..."
+)
+
+if(AUTORUN_TESTS)
+    message(STATUS "Tests will run automatically after build (AUTORUN_TESTS is ON)")
+    add_dependencies(run_tests build_all)
+    add_dependencies(build_all Cellframe-Wallet)
+    set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL FALSE)
+else()
+    message(STATUS "Tests will NOT run automatically (AUTORUN_TESTS is OFF)")
+    set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL TRUE)
+endif()
