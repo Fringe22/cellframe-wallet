@@ -695,5 +695,6 @@
     <qresource prefix="/">
         <file>main.qml</file>
         <file>english_words.txt</file>
+        <file>LoadScreenChangeOrientation.qml</file>
     </qresource>
 </RCC>

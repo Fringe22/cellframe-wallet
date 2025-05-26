@@ -291,7 +291,7 @@ void DapModuleSettings::guiVersionRequest()
 {
     if(!m_guiVersionRequest)
     {
-
+        m_guiVersionRequest = true;
         emit guiRequestChanged();
         m_timerTimeoutService->stop();
 
@@ -301,11 +301,9 @@ void DapModuleSettings::guiVersionRequest()
         }
         else
         {
-            m_guiVersionRequest = true;
             m_timerTimeoutService->start(10000);
             m_guiVersionController->checkActualVersion();
-        }
-
+        }        
     }
 }
 

@@ -101,6 +101,12 @@ void DapGuiApplication::initEngine()
     m_url.setUrl("qrc:/main.qml");
     calculateScaleFactor();
 
+#ifdef Q_OS_ANDROID
+    setGuiMode("vertical");
+#else
+    setGuiMode(ConfigDataManger().getSettings()->value("gui_mode", "").toString());
+#endif
+
     QObject::connect(qmlEngine(), &QQmlApplicationEngine::objectCreated,
                      this, [this](QObject *obj, const QUrl &objUrl) {
                          if (!obj && m_url == objUrl) {
@@ -110,14 +116,9 @@ void DapGuiApplication::initEngine()
 
     qmlEngine()->load(m_url);
 
-#ifdef Q_OS_ANDROID
-    setGuiMode("vertical");
-#else
-    setGuiMode(ConfigDataManger().getSettings()->value("gui_mode", "").toString());
-#endif
-
     m_isFirstStart = false;
     emit isFirstStartChanged();
+    emit guiModeChanged();
 }
 
 void DapGuiApplication::updateSizeAfterChangeMode()
