@@ -19,8 +19,7 @@ ApplicationWindow
     property string pathResources: ""
 
     property string pathTheme: isBlackTheme ? "BlackTheme" : "LightTheme"
-    property var currTheme: guiApp.guiMode === "horizontal" ? isBlackTheme ? h_blackTheme : h_lightTheme
-                                                            : isBlackTheme ? v_blackTheme : v_lightTheme
+    property var currTheme: null
     property bool isBlackTheme: true
     property alias mainFont: quicksandFonts
 
@@ -30,7 +29,7 @@ ApplicationWindow
 
     id: rootWindow
 
-    color: currTheme.mainBackground
+    color: "black"
     visible: true
 
     minimumWidth:  CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
@@ -45,6 +44,7 @@ ApplicationWindow
     VerticalTheme.Black {id: v_blackTheme}
 
     Item {
+        property bool resetSrcFlag: false
         id: loaderItem
         anchors.fill: parent
 
@@ -54,37 +54,42 @@ ApplicationWindow
             asynchronous: true
 
             onLoaded: {
-                delayHideTimer.restart()
+                if(!loaderItem.resetSrcFlag)
+                    delayHideTimer.restart()
             }
 
-            Component.onCompleted: loadScreen.visible = true
+            Component.onCompleted:
+            {
+                loadScreen.visible = true
+            }
         }
 
-        Rectangle {
+        Image
+        {
             id: loadScreen
             anchors.fill: parent
-            color: currTheme.mainBackground
+            mipmap: true
+            source: guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
+                                                    : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
             z: 100
             visible: true
             Behavior on opacity { NumberAnimation { duration: 100 } }
-            opacity: visible ? 1 : 0
-
-            Text {
-                anchors.centerIn: parent
-                text: "Load interface..."
-                color: currTheme.white
-                font: mainFont.dapFont.bold20
-            }
+            opacity: isMobile ? 0 : visible ? 1 : 0
         }
 
         Timer {
             id: delayHideTimer
             interval: 300
             repeat: false
-            onTriggered: loadScreen.visible = false
+            onTriggered:
+            {
+                loadScreen.visible = false
+            }
         }
 
-        function switchInterface(mode) {
+        function switchInterface(mode)
+        {
+            loaderItem.resetSrcFlag = false
             iFaceLoader.source = mode === "vertical"
                 ? "qrc:/mode/vertical/verticalMode/forms/DapMainApplicationWindow.qml"
                 : "qrc:/mode/horizontal/horizontalMode/forms/DapMainApplicationWindow.qml"
@@ -108,6 +113,8 @@ ApplicationWindow
         onTriggered:
         {
             var unlimitSize = 16777215
+            loaderItem.resetSrcFlag = true
+            iFaceLoader.source = ""
 
             if (guiApp.guiMode === "horizontal") {
                 // Horizontal mode (any platform) — show full set of window buttons
@@ -137,8 +144,8 @@ ApplicationWindow
             pathResources = guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/"
                                                             : "qrc:/mode/vertical/verticalMode/Resources/"
 
-            // currTheme     = guiApp.guiMode === "horizontal" ? isBlackTheme ? h_blackTheme : h_lightTheme
-            //                                                 : isBlackTheme ? v_blackTheme : v_lightTheme
+            currTheme     = guiApp.guiMode === "horizontal" ? isBlackTheme ? h_blackTheme : h_lightTheme
+                                                            : isBlackTheme ? v_blackTheme : v_lightTheme
 
             baseWidth  = DEFAULT_WIDTH
             baseHeight = DEFAULT_HEIGHT
@@ -146,13 +153,19 @@ ApplicationWindow
             minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
             minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
 
-            width = minimumWidth
-            height = minimumHeight
+            if(!isMobile)
+            {
+                width = minimumWidth
+                height = minimumHeight
+            }
 
             maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseWidth
             maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseHeight
 
-            if(guiApp.isFirstStart)
+            loadScreen.source = guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
+                                                                : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
+
+            if(guiApp.isFirstStart && !isMobile)
             {
                 var screen = Screen
                 x = screen.width / 2 - width / 2

@@ -99,7 +99,6 @@ void DapGuiApplication::initEngine()
     qDebug() << "DapApplication" << "currentLanguageName" << translator->getLanguage();
 
     m_url.setUrl("qrc:/main.qml");
-    calculateScaleFactor();
 
 #ifdef Q_OS_ANDROID
     setGuiMode("vertical");
@@ -121,7 +120,7 @@ void DapGuiApplication::initEngine()
     emit guiModeChanged();
 }
 
-void DapGuiApplication::updateSizeAfterChangeMode()
+void DapGuiApplication::initSizeWindow()
 {
     bool isVertical = m_guiMode == "vertical";
 
@@ -146,6 +145,8 @@ void DapGuiApplication::updateSizeAfterChangeMode()
     context->setContextProperty("MAX_HEIGHT",     QVariant::fromValue(m_minHeight));
     context->setContextProperty("DEFAULT_WIDTH",  QVariant::fromValue(m_defaultWidth));
     context->setContextProperty("DEFAULT_HEIGHT", QVariant::fromValue(m_defaultHeight));
+
+    calculateScaleFactor();
 }
 
 void DapGuiApplication::setGuiMode(const QString &mode)
@@ -161,7 +162,7 @@ void DapGuiApplication::setGuiMode(const QString &mode)
         ConfigDataManger().getSettings()->setValue("gui_mode", "horizontal");
     }
 
-    updateSizeAfterChangeMode();
+    initSizeWindow();
     emit guiModeChanged();
 }
 

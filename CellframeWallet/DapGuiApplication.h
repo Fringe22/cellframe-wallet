@@ -32,7 +32,7 @@ public:
     Q_INVOKABLE double scale(double value);
     Q_INVOKABLE void resetScaleFactor();
 
-    Q_INVOKABLE void updateSizeAfterChangeMode();
+    Q_INVOKABLE void initSizeWindow();
 
     Q_PROPERTY(QString guiMode READ getGuiMode WRITE setGuiMode NOTIFY guiModeChanged)
     void setGuiMode(const QString& mode);

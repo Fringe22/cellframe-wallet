@@ -6,7 +6,7 @@
 
 RandomWords::RandomWords()
 {
-    QFile file(":/english_words.txt");
+    QFile file(":/otherQrc/otherQrc/english_words.txt");
 
     if (file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
