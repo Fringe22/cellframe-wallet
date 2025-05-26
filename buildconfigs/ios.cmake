@@ -7,23 +7,26 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator")
         message(STATUS "Building for iOS Simulator")
         set(QT_UIKIT_SDK "iphonesimulator")
-        #todo: need to somehow specify the relative path to the toolchain
-        set(CMAKE_OSX_SYSROOT "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.0.sdk" CACHE PATH "" FORCE)
+        if(APPLE)
+            execute_process(
+                COMMAND xcrun --sdk iphonesimulator --show-sdk-path
+                OUTPUT_VARIABLE CMAKE_OSX_SYSROOT
+                OUTPUT_STRIP_TRAILING_WHITESPACE
+            )
+            set(CMAKE_OSX_SYSROOT "${CMAKE_OSX_SYSROOT}" CACHE PATH "" FORCE)
+        else()
+            set(CMAKE_OSX_SYSROOT "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.0.sdk" CACHE PATH "" FORCE)
+        endif()
         set(CMAKE_OSX_ARCHITECTURES "arm64") # or "x86_64" on Intel
         set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0" CACHE STRING "Minimum iOS deployment version" FORCE)
-    # else()
-    #     message(STATUS "Building for iOS Device")
-    #     #todo: need to somehow specify the relative path to the toolchain
-    #     set(CMAKE_OSX_SYSROOT "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk")
-    #     set(CMAKE_OSX_ARCHITECTURES "arm64")
-    #     set(CMAKE_OSX_DEPLOYMENT_TARGET "18.0" CACHE STRING "Minimum iOS deployment version" FORCE)
-    endif()
+     endif()
 endif()
 
 
 # Specify system name and architecture for iOS
 set(CMAKE_SYSTEM_NAME iOS)
 set(CMAKE_SYSTEM_PROCESSOR ${CMAKE_OSX_ARCHITECTURES})
+set(NO_AES true)
 
 qt6_add_ios_ffmpeg_libraries(Cellframe-Wallet)
 
@@ -42,8 +45,10 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 
 # OpenSSL configuration
 
-# todo: need manual build libssl3 for ios
-set(OPENSSL_ROOT_DIR "/Users/elizavetka/Desktop/GitProjects/other/openssl-ios/out")
+if(NOT DEFINED ENV{IOS_SSL})
+    message(FATAL_ERROR "IOS_SSL environment variable must be set to the OpenSSL installation directory for iOS")
+endif()
+set(OPENSSL_ROOT_DIR "$ENV{IOS_SSL}")
 
 set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/arm64/include" CACHE PATH "" FORCE)
 set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/arm64/lib/libcrypto.a" CACHE FILEPATH "" FORCE)
@@ -67,10 +72,10 @@ endif()
 
 
 #Signing
-set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development")
-set(CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "74FAM6RATH")
-set(CMAKE_XCODE_ATTRIBUTE_PROVISIONING_PROFILE_SPECIFIER "iOS Cellframe Wallet Development")
-set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
+#set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development")
+#set(CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "74FAM6RATH")
+#set(CMAKE_XCODE_ATTRIBUTE_PROVISIONING_PROFILE_SPECIFIER "iOS Cellframe Wallet Development")
+#set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
 
 
 # Output summary
