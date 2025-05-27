@@ -143,7 +143,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
     setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt());
-    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
+    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "dev.rpc.cellframe.net").toString().toStdString());
     DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
     setRPCAddress(DapNodeMode::getNodeUrl());
 
