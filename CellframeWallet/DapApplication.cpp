@@ -135,6 +135,8 @@ void DapApplication::setDontShowNodeModeFlag(bool isDontShow)
 
 void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
+
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
 
