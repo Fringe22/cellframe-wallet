@@ -85,7 +85,7 @@ void DapApplication::setRPCAddress(const QString& address)
 {
     if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
     {
-        if(address.contains("rpc.cellframe.net"))
+        if(address.contains("dev.rpc.cellframe.net"))
         {
             qWarning() << "WARNING: An attempt to set a public address for trusted mode.";
             return;
@@ -101,7 +101,7 @@ void DapApplication::setRPCAddress(const QString& address)
 
 void DapApplication::resetRPCAddress()
 {
-    ConfigDataManger().getSettings()->setValue("rpc_address_light", "rpc.cellframe.net");
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
     ConfigDataManger().getSettings()->setValue("rpc_address_remote", "");
     DapNodeMode::resetRPCAddress();
 

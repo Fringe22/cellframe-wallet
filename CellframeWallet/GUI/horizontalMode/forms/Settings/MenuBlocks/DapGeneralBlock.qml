@@ -300,7 +300,7 @@ ColumnLayout
 
             onTextChanged: {
                 setAddress.enabled = app.getRPCAddress()  !== inputRpcAddress.text &&
-                                     inputRpcAddress.text !== "rpc.cellframe.net"
+                                     inputRpcAddress.text !== "dev.rpc.cellframe.net"
             }
 
             DapContextMenu{}
