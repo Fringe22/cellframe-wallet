@@ -9,7 +9,7 @@ if(NOT DEFINED AUTORUN_TESTS)
 endif()
 
 if(NOT DEFINED TEST_GROUPS)
-    set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface)")
+    set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
 endif()
 
 set(WALLET_TEST_ENABLED ON CACHE INTERNAL "Enable wallet tests")
