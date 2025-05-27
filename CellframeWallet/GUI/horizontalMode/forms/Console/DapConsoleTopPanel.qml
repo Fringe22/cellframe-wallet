@@ -80,7 +80,7 @@ Controls.DapTopPanel {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
                     mipmap: true
-                    source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_wiki.svg"
+                    source: pathResources + pathTheme + "/icons/other/icon_wiki.svg"
                 }
 
                 Text{

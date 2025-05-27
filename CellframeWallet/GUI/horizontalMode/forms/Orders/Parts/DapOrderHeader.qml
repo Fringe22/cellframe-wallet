@@ -58,7 +58,7 @@ DapRectangleLitAndShaded {
                 anchors.right: parent.right
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 mipmap: true
-                source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info.svg"
+                source: pathResources + pathTheme + "/icons/other/ic_info.svg"
             }
         }
 

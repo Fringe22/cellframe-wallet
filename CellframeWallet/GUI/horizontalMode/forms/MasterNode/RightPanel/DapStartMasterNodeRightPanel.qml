@@ -4,9 +4,10 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import "qrc:/widgets"
 import "../../../"
+import "../../"
 import "../../controls"
 import "../../Settings/NodeSettings"
-
+import DapCertificateManager.Commands 1.0
 
 DapRectangleLitAndShaded
 {
@@ -40,8 +41,8 @@ DapRectangleLitAndShaded
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
 
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
             onClicked: dapRightPanel.push(baseMasterNodePanel)
         }
@@ -288,7 +289,7 @@ DapRectangleLitAndShaded
                     anchors.rightMargin: 36 * guiApp.scaleFactor
                     anchors.bottomMargin: 20 * guiApp.scaleFactor
                     height: 40 * guiApp.scaleFactor
-                    pathImage: !isUpload ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/upload_icon.svg" : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/detach_icon.svg"
+                    pathImage: !isUpload ? pathResources + pathTheme + "/icons/other/upload_icon.svg" : pathResources + pathTheme + "/icons/other/detach_icon.svg"
                     buttonText: !isUpload ? qsTr("Upload certificate") : qsTr("Unpin certificate")
 
                     onClicked:
@@ -388,8 +389,8 @@ DapRectangleLitAndShaded
 
                 model: walletModelList
 
-                enabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
-                disabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+                enabledIcon:  pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
                 backgroundColorShow: currTheme.secondaryBackground
                 Component.onCompleted:
                 {
@@ -569,7 +570,7 @@ DapRectangleLitAndShaded
                     height: 16 * guiApp.scaleFactor
                     width: 0 //16
                     mipmap: true
-                    source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
+                    source: pathResources + pathTheme + "/icons/other/ic_infoGray.svg"
                 }
             }
 
@@ -773,19 +774,25 @@ DapRectangleLitAndShaded
         target: certificatesModule
         function onCertificateManagerOperationResult(rcvData)
         {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
             var foundIndex = 0
             var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode
             certificatesModel.clear()
-            for (var i = 0; i < rcvData.data.length; ++i)
+            if(result.command === DapCertificateCommands.GetSertificateList)
             {
-                var item = rcvData.data[i]
-                if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
+                var certList = result.data
+                for (var i = 0; i < certList.length; ++i)
+                {
+                    var item = certList[i]
+                    if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
 
-                certificatesModel.append(item)
-            }
-            if(rcvData.data.length > 0)
-            {
-                existCertificateCombobox.setCurrentIndex(foundIndex)
+                    certificatesModel.append(item)
+                }
+                if(certList.length > 0)
+                {
+                    existCertificateCombobox.setCurrentIndex(foundIndex)
+                }
             }
         }
     }

@@ -43,7 +43,7 @@ Item {
             if(activeBtn){
                 orderText.color = currTheme.lightGreen
                 infoText.color = currTheme.lightGreen
-                img.source = "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back_hover.svg"
+                img.source = pathResources + pathTheme + "/icons/other/back_hover.svg"
             }
         }
 
@@ -53,7 +53,7 @@ Item {
             {
                 orderText.color = currTheme.white
                 infoText.color = currTheme.white
-                img.source = "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back.svg"
+                img.source = pathResources + pathTheme + "/icons/other/back.svg"
             }
         }
     }
@@ -87,7 +87,7 @@ Item {
                 rightMargin: 14 * guiApp.scaleFactor
                 verticalCenter: parent.verticalCenter
             }
-            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/back.svg"
+            source: pathResources + pathTheme + "/icons/other/back.svg"
             width: 20 * guiApp.scaleFactor
             height: 20 * guiApp.scaleFactor
             mirror: true

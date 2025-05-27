@@ -19,3 +19,4 @@ qrc_*
 rcc/*
 node_build
 build
+.vscode/*

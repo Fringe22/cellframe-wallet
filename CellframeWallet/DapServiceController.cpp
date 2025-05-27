@@ -53,6 +53,10 @@ void DapServiceController::run()
     });
     m_web3Controll->setNodeModeCallback([]() -> QString { return DapNodeMode::getNodeModeString();});
     m_web3Controll->setUrlCallback([]() -> QString {return DapNodeMode::getNodeUrl();});
+    m_web3Controll->setCommandFilterCallback([this]()
+                                             {
+        return getWeb3CommandFilter(DapNodeMode::getNodeModeString());
+    });
     m_web3Controll->setDataManagerCallback([this]
     {
         return m_managerController;
@@ -124,6 +128,25 @@ void DapServiceController::addService(const QString& name, const QString& signal
 
     qDebug() << "Init handler class: " << name;
     m_transceivers.insert(name, commandService);
+}
+
+QSet<DapWebControllerForService::Commands> DapServiceController::getWeb3CommandFilter(const QString &nodeMode)
+{
+    if(!m_web3Controll)
+    {
+        return{};
+    }
+    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
+    {
+        return {};
+    }
+
+    return{DapWebControllerForService::Commands::NodeAdd
+        ,DapWebControllerForService::Commands::CreateCertificate
+        ,DapWebControllerForService::Commands::GetCertificates
+        ,DapWebControllerForService::Commands::CreateOrderValidator
+    };
+
 }
 
 

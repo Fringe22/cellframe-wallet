@@ -247,7 +247,7 @@ ColumnLayout
 
                 onValueChanged:
                 {
-                    window.autoResize = true
+                    rootWindow.autoResize = true
                     guiApp.scaleFactor = value * 0.01
                 }
             }
@@ -306,8 +306,8 @@ ColumnLayout
         horizontalAligmentText: Text.AlignHCenter
 
         onClicked: {
-            window.width = window.baseWidth * guiApp.scaleFactor
-            window.height = window.baseHeight * guiApp.scaleFactor
+            rootWindow.width = rootWindow.baseWidth * guiApp.scaleFactor
+            rootWindow.height = rootWindow.baseHeight * guiApp.scaleFactor
         }
 
         DapCustomToolTip{

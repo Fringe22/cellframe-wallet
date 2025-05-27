@@ -61,7 +61,7 @@ private:
 
     template <typename ServiceType, typename... TArgs>
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
-
+    QSet<DapWebControllerForService::Commands> getWeb3CommandFilter(const QString& nodeMode);
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManager* m_managerController = nullptr;

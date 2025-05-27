@@ -78,10 +78,10 @@ ColumnLayout
             resetAddress.enabled = inputRpcAddress.text !== ""
             enabled = app.getRPCAddress() !== inputRpcAddress.text
 
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                                         235 * guiApp.scaleFactor, 0,
                                         qsTr("Address setting successful"),
-                                        "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg")
+                                        pathResources + pathTheme + "/icons/other/Verified.svg")
         }
 
         DapCustomToolTip{
@@ -122,10 +122,10 @@ ColumnLayout
             inputRpcAddress.text = app.getRPCAddress()
             resetAddress.enabled = inputRpcAddress.text !== ""
 
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                                         230 * guiApp.scaleFactor, 0,
                                         qsTr("Address reset successful"),
-                                        "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg")
+                                        pathResources + pathTheme + "/icons/other/Verified.svg")
 
         }
 

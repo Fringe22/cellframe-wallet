@@ -121,7 +121,7 @@ Section "${APP_NAME}" CORE
 		
 	# Standart installation proce
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayName" "${APP_NAME} ${APP_VER}"
-	WriteRegStr HKLM "${UNINSTALL_PATH}" "UninstallString" "$INSTDIR\Uninstall.exe"
+	WriteRegStr HKLM "${UNINSTALL_PATH}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayVersion" "${APP_VERSION}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "Publisher" "${PUBLISHER}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayIcon" "$INSTDIR\icon_win32.ico"
@@ -129,12 +129,22 @@ Section "${APP_NAME}" CORE
 	CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${EXE_NAME}" "" "$INSTDIR\icon_win32.ico"
 SectionEnd
 
+Function un.onInit
+	SetRegView 64
+FunctionEnd
+
 Section "Uninstall"
 	SetRegView 64
 	!insertmacro killAll
-	
+
+	Sleep 2000
 	Delete "$INSTDIR\${APP_NAME}.exe"
+	IfFileExists "$INSTDIR\${APP_NAME}.exe" 0 +3
+	    Sleep 2000
+	    Delete "$INSTDIR\${APP_NAME}.exe"
+
 	Delete "$INSTDIR\Uninstall.exe"
+	Delete "$INSTDIR\icon_win32.ico"
 	Delete "$DESKTOP\${APP_NAME}.lnk"
 	DeleteRegKey HKLM "${UNINSTALL_PATH}"
 	RMDir "$INSTDIR"

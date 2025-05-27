@@ -12,7 +12,7 @@ Item
     {
         id: page
 
-        y: dapMainWindow.height + height
+        y: mainWindow.height + height
         width: parent.width
         hoverEnabled: true
 
@@ -25,9 +25,9 @@ Item
         onVisibleChanged:
         {
             if (visible)
-                y = dapMainWindow.height - height
+                y = mainWindow.height - height
             else
-                y = dapMainWindow.height + height
+                y = mainWindow.height + height
         }
 
         height: 570
@@ -72,8 +72,8 @@ Item
             anchors.margins: 16
             z: 1
 
-            source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
-                                        "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
+                                        pathResources + pathTheme + "/icons/new/cross.svg"
             mipmap: true
 
             MouseArea{

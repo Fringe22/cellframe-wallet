@@ -17,6 +17,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 find_package(Qt6 REQUIRED COMPONENTS
     Core
     Gui
@@ -29,7 +31,6 @@ find_package(Qt6 REQUIRED COMPONENTS
     LabsSettings
     QuickControls2
     Core5Compat
-    
 )
 
 set(BRAND_BASE "Cellframe")
@@ -71,9 +72,7 @@ file(GLOB_RECURSE HEADERS
 
 # Add QML resources
 qt_add_resources(SOURCES
-    CellframeWallet/GUI/horizontalQrc.qrc
-    CellframeWallet/GUI/verticalQrc.qrc
-    CellframeWallet/GUI/iconsQrc.qrc
+    CellframeWallet/GUI/guiQrc.qrc
     cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
     dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
 )
@@ -120,5 +119,6 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     dap-ui-zip
     cellframe-ui-sdk
     cellframe-sdk
+    dap_crypto
     ${OPENSSL_LIBRARIES}
 )

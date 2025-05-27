@@ -10,19 +10,19 @@ import "Menu"
 import "controls"
 
 Page {
-    id: dapMainWindow
+    id: mainWindow
     title: qsTr("Cellframe Wallet")
     background: Rectangle {color: currTheme.mainBackground}
     hoverEnabled: true
     anchors.fill: parent
 
-    readonly property string walletPage:       "qrc:/verticalMode/forms/Wallets/DapWalletsPage.qml"
-//    readonly property string dexPage:          "qrc:/verticalMode/forms/DEX/DEXPage.qml"
-    readonly property string dexPage:          "qrc:/verticalMode/forms/UnderConstructions.qml"
-    readonly property string txExplorerPage:   "qrc:/verticalMode/forms/History/DapHistoryTab.qml"
-    // readonly property string dAppsPage:        "qrc:/verticalMode/forms/dApps/DapAppsTab.qml"
-    readonly property string dAppsPage:        "qrc:/verticalMode/forms/UnderConstructions.qml"
-    readonly property string settingsPage:     "qrc:/verticalMode/forms/Settings/DapSettingsPage.qml"
+    readonly property string walletPage:       pathForms + "/Wallets/DapWalletsPage.qml"
+//    readonly property string dexPage:        pathForms + "/DEX/DEXPage.qml"
+    readonly property string dexPage:          pathForms + "/UnderConstructions.qml"
+    readonly property string txExplorerPage:   pathForms + "/History/DapHistoryTab.qml"
+    // readonly property string dAppsPage:     pathForms + "/dApps/DapAppsTab.qml"
+    readonly property string dAppsPage:        pathForms + "/UnderConstructions.qml"
+    readonly property string settingsPage:     pathForms + "/Settings/DapSettingsPage.qml"
 
     property alias infoItem: popupInfo
     property alias dapBottomPopup: bottomPopup
@@ -157,8 +157,8 @@ Page {
             //                     Layout.preferredHeight: 24
             //                     Layout.preferredWidth: 24
             //                     id: toolButton
-            //                     normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps.svg"
-            //                     hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/navigation/daps_hover.svg"
+            //                     normalImage: pathResources + pathTheme + "/icons/navigation/daps.svg"
+            //                     hoverImage:  pathResources + pathTheme + "/icons/navigation/daps_hover.svg"
 
             // //                    enabled: stackView.depth <= 1
             //                     onClicked: {
@@ -188,8 +188,8 @@ Page {
                                 Layout.preferredHeight: 24 * guiApp.scaleFactor
                                 Layout.preferredWidth: 24 * guiApp.scaleFactor
                                 id: toolButton1
-                                normalImage: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_network.svg"
-                                hoverImage: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_networkHover.svg"
+                                normalImage: pathResources + pathTheme + "/icons/new/icon_network.svg"
+                                hoverImage:  pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
 
             //                    enabled: stackView.depth <= 1
                                 onClicked: {
@@ -218,8 +218,8 @@ Page {
 
                             model: walletModelList
 
-                            enabledIcon: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
-                            disabledIcon: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+                            enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                            disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
 
 
                             Component.onCompleted:

@@ -19,8 +19,8 @@ Item
         width: parent.width
         height: parent.height
         mipmap: true
-        source: mouseArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/copy_hover.svg":
-                                          "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/copy.svg"
+        source: mouseArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover.svg":
+                                          pathResources + pathTheme + "/icons/other/copy.svg"
     }
 
     MouseArea
@@ -30,12 +30,12 @@ Item
         hoverEnabled: true
         onClicked:
         {
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         0,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         8 * guiApp.scaleFactor,
                         qsTr("Address copied"),
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                        pathResources + pathTheme + "/icons/other/check_icon.png")
             copyClicked()
         }
     }

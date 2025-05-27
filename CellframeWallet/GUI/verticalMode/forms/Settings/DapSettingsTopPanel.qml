@@ -73,7 +73,7 @@ Controls.DapTopPanel
 
             Connections
             {
-                target: dapMainWindow
+                target: mainWindow
                 onOpenRequests: navigator.openRequests()
             }
         }
@@ -104,8 +104,8 @@ Controls.DapTopPanel
                 innerWidth: 8 * guiApp.scaleFactor
                 innerHeight: 8 * guiApp.scaleFactor
 
-                source: dapNotifyController.isConnected ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
-                                                  "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
+                source: dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png":
+                                                          pathResources + pathTheme + "/icons/other/indicator_error.png"
             }
         }
 

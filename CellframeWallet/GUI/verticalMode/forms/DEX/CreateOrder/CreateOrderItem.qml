@@ -24,7 +24,7 @@ Item{
 
     Connections
     {
-        target: dapMainWindow
+        target: mainWindow
         onChangeCurrentWallet:
         {
             console.log("CreateOrderItem", "onChangeCurrentWallet")
@@ -66,7 +66,7 @@ Item{
     {
         id: page
 
-        y: dapMainWindow.height + height
+        y: mainWindow.height + height
         width: parent.width
         hoverEnabled: true
 
@@ -79,9 +79,9 @@ Item{
         onVisibleChanged:
         {
             if (visible)
-                y = dapMainWindow.height - height
+                y = mainWindow.height - height
             else
-                y = dapMainWindow.height + height
+                y = mainWindow.height + height
         }
 
         height: currentOrder === "Stop limit" ? 580 : 500
@@ -123,8 +123,8 @@ Item{
             anchors.margins: 16
             z: 1
 
-            source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
-                                        "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
+                                        pathResources + pathTheme + "/icons/new/cross.svg"
             mipmap: true
 
             MouseArea{
@@ -235,7 +235,7 @@ Item{
                         market.visible = false
                         stopLimit.visible = false
                         currentOrder = "Limit"
-                        page.y = dapMainWindow.height - page.height
+                        page.y = mainWindow.height - page.height
                     }
                 }
 
@@ -257,7 +257,7 @@ Item{
                         market.visible = true
                         stopLimit.visible = false
                         currentOrder = "Market"
-                        page.y = dapMainWindow.height - page.height
+                        page.y = mainWindow.height - page.height
                     }
                 }
 
@@ -280,7 +280,7 @@ Item{
                         market.visible = false
                         stopLimit.visible = true
                         currentOrder = "Stop limit"
-                        page.y = dapMainWindow.height - page.height
+                        page.y = mainWindow.height - page.height
                     }
                 }
             }

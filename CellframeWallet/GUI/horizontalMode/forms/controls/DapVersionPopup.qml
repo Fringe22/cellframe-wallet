@@ -4,6 +4,7 @@ import QtQuick.Layouts
 
 import "qrc:/widgets"
 import "../../"
+import "../"
 
 DapMessagePopup {
 

@@ -98,10 +98,10 @@ Item
                     bottomLine.anchors.rightMargin: 0
                     indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
-                    indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                    indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                    indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                    indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                    indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                    indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                    indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                    indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                     selectByMouse: true
                     DapContextMenu{isActiveCopy: false}
 
@@ -144,10 +144,10 @@ Item
                     indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
 
-                    indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                    indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                    indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                    indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                    indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                    indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                    indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                    indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                     selectByMouse: true
                     DapContextMenu{isActiveCopy: false}
 
@@ -225,23 +225,23 @@ Item
                  {
                      if(rcvData === "Success")
                      {
-                         dapMainWindow.infoItem.showInfo(
+                         mainWindow.infoItem.showInfo(
                                      180 * guiApp.scaleFactor,0,
-                                     dapMainWindow.width*0.5,
+                                     mainWindow.width*0.5,
                                      8 * guiApp.scaleFactor,
                                      qsTr("Password created"),
-                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                     pathResources + pathTheme + "/icons/other/check_icon.png")
 
 
                      }
                      else
                      {
-                         dapMainWindow.infoItem.showInfo(
+                         mainWindow.infoItem.showInfo(
                                      210 * guiApp.scaleFactor,0,
-                                     dapMainWindow.width*0.5,
+                                     mainWindow.width*0.5,
                                      8 * guiApp.scaleFactor,
                                      qsTr("Error wallet convert"),
-                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                                     pathResources + pathTheme + "/icons/other/no_icon.png")
                      }
                      hide()
                  }

@@ -12,7 +12,7 @@ DapPage
     property string currentStatus: "All statuses"
     property string currentPeriod: qsTr("All time")
     property bool isCurrentRange: false
-    readonly property string infoAboutTx: path + "/History/DapHistoryRightPanelInfoTx.qml"
+    readonly property string infoAboutTx: pathForms + "/History/DapHistoryRightPanelInfoTx.qml"
 
     property int lastHistoryLength: 0
 

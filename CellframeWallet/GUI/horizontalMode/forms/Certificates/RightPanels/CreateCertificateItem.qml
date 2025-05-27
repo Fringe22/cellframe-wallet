@@ -42,7 +42,7 @@ DapRectangleLitAndShaded {
                     if (data !== "" && !utils.validDomain(optionalField.data)) {
                         //messagePopup.smartOpen(qsTr("%1 not correct").arg(optionalField.placeHolderText)
                           //                     , "Please fill field correctly.")
-                        dapRightPanel.push("qrc:/horizontalMode/forms/Certificates/RightPanels/CreateFinishedItem.qml",
+                        dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateFinishedItem.qml",
                                            {"accept": false, "titleText": qsTr("Certificate not created."),
                                            "contentText": qsTr("%1 not correct. Please fill field correctly.").arg(optionalField.placeHolderText)})
 
@@ -66,7 +66,7 @@ DapRectangleLitAndShaded {
                     if (data !== "" && (!utils.validDate(optionalField.data) || dataDate < nextDay || data.length !== 10)) {
                         //messagePopup.smartOpen(qsTr("%1 not correct").arg(optionalField.placeHolderText)
                           //                     , "Please fill field correctly.")
-                        dapRightPanel.push("qrc:/horizontalMode/forms/Certificates/RightPanels/CreateFinishedItem.qml",
+                        dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateFinishedItem.qml",
                                            {"accept": false, "titleText": qsTr("Certificate not created."),
                                            "contentText": qsTr("%1 not correct. Please fill field correctly.").arg(optionalField.placeHolderText)})
                         return false;
@@ -77,7 +77,7 @@ DapRectangleLitAndShaded {
                     if (data !== "" && !utils.validEmail(optionalField.data)) {
                         //messagePopup.smartOpen(qsTr("%1 not correct").arg(optionalField.placeHolderText)
                                                //, "Please fill field correctly.")
-                        dapRightPanel.push("qrc:/horizontalMode/forms/Certificates/RightPanels/CreateFinishedItem.qml",
+                        dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateFinishedItem.qml",
                                            {"accept": false, "titleText": qsTr("Certificate not created."),
                                            "contentText": qsTr("%1 not correct. Please fill field correctly.").arg(optionalField.placeHolderText)})
                         return false;
@@ -110,8 +110,8 @@ DapRectangleLitAndShaded {
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
                 onClicked: certificateNavigator.clearRightPanel()
             }
 

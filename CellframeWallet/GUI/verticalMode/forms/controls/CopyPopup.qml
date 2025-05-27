@@ -61,7 +61,7 @@ Rectangle {
         {
             innerWidth: 20 * guiApp.scaleFactor
             innerHeight: 20 * guiApp.scaleFactor
-            source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg"
+            source: pathResources + pathTheme + "/icons/other/Verified.svg"
         }
 
     }

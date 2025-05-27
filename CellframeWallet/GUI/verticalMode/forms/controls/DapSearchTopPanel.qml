@@ -44,7 +44,7 @@ DapTopPanel {
                 verticalAlignment: Image.AlignVCenter
                 horizontalAlignment: Image.AlignHCenter
 
-                source: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
+                source: pathResources + pathTheme + "/icons/other/search.svg"
 
                 sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             }

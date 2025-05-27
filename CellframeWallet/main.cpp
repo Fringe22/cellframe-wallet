@@ -69,9 +69,9 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
 
-#ifdef QT_DEBUG
-    qputenv("QML_IMPORT_TRACE", "1");
-#endif
+// #ifdef QT_DEBUG
+//     qputenv("QML_IMPORT_TRACE", "1");
+// #endif
 
     std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
 
@@ -93,6 +93,7 @@ int main(int argc, char *argv[])
     guiApp->initEngine();
 
     int result = guiApp->exec();
+    QApplication::instance()->quit();
     guiApp.reset();
     mainApp.reset();
     return result;

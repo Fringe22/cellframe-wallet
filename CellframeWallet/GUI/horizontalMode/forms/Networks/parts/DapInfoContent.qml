@@ -199,7 +199,7 @@ Item {
                 antialiasing: true
                 fillMode: Image.PreserveAspectFit
                 sourceSize: Qt.size(15 * guiApp.scaleFactor,15 * guiApp.scaleFactor)
-                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/sync_15x15.svg"
+                source: pathResources + pathTheme + "/icons/other/sync_15x15.svg"
 
                 NumberAnimation on rotation
                 {

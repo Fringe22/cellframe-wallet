@@ -35,7 +35,7 @@ ColumnLayout
         font: mainFont.dapFont.regular14
 
         backgroundColor: popupVisible? currTheme.secondaryBackground : "transparent"
-        indicatorSource: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_chevronDownNormal.svg"
+        indicatorSource: pathResources + pathTheme + "/icons/new/icon_chevronDownNormal.svg"
 
         defaultText: qsTr("Networks")
 
@@ -61,7 +61,7 @@ ColumnLayout
                     walletModule.currentNetworkName = displayText
                 }
             }
-            dapMainWindow.changeCurrentNetwork()
+            mainWindow.changeCurrentNetwork()
         }
     }
 }

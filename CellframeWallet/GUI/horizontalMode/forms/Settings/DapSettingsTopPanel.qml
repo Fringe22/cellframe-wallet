@@ -69,7 +69,7 @@ Controls.DapTopPanel
 
             Connections
             {
-                target: dapMainWindow
+                target: mainWindow
                 function onOpenRequests(){ navigator.openRequests()}
             }
         }
@@ -148,10 +148,10 @@ Controls.DapTopPanel
                     {
                         if(app.nodeMode === 0)
                         {
-                            return dapNotifyController.isConnected ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
-                                                                     "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
+                            return dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png":
+                                                                     pathResources + pathTheme + "/icons/other/indicator_error.png"
                         }
-                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
+                        return pathResources + pathTheme + "/icons/other/indicator_error.png"
                     }
                 }
             }
@@ -247,7 +247,7 @@ Controls.DapTopPanel
                         hoverEnabled: app.nodeMode === 0
                         onClicked:
                         {
-                            dapMainWindow.showPopupUpdateNode()
+                            mainWindow.showPopupUpdateNode()
                         }
                     }
                 }

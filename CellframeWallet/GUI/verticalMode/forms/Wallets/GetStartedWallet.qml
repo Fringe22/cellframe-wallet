@@ -19,7 +19,7 @@ Page {
             sourceSize.width: 134 * guiApp.scaleFactor
             sourceSize.height: 214 * guiApp.scaleFactor
 //            mipmap: true
-            source: "qrc:/verticalMode/Resources/" + pathTheme + "/Illustratons/Wallet.svg"
+            source: pathResources + pathTheme + "/Illustratons/Wallet.svg"
         }
         Text {
             Layout.topMargin: 47 * guiApp.scaleFactor
@@ -53,7 +53,7 @@ Page {
             onClicked:
             {
                 logicMainApp.restoreWalletMode = false
-                dapBottomPopup.show("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml")
+                dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
             }
         }
 

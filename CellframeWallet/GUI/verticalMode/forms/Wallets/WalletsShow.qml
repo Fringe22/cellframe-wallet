@@ -287,7 +287,7 @@ Page {
                     id: loadWallet
                     Layout.alignment:  Qt.AlignHCenter
                     visible: !walletModule.dataIsLoad && txExplorerModule.dataIsLoad
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+                    source: pathResources + pathTheme + "/icons/Loader.gif"
 
                     Layout.preferredHeight: 100 * guiApp.scaleFactor
                     Layout.preferredWidth: 100 * guiApp.scaleFactor
@@ -334,7 +334,7 @@ Page {
                     id: loadHistory
                     Layout.alignment:  Qt.AlignHCenter
                     visible: !txExplorerModule.dataIsLoad && walletModule.dataIsLoad
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+                    source: pathResources + pathTheme + "/icons/Loader.gif"
 
                     Layout.preferredHeight: 100 * guiApp.scaleFactor
                     Layout.preferredWidth: 100 * guiApp.scaleFactor
@@ -366,7 +366,7 @@ Page {
                     Layout.topMargin: 60 * guiApp.scaleFactor
 
                     visible: !txExplorerModule.dataIsLoad && !walletModule.dataIsLoad
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+                    source: pathResources + pathTheme + "/icons/Loader.gif"
 
                     playing: visible
 

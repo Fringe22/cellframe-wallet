@@ -80,9 +80,9 @@ Item{
             }
 
             DapToolTipInfo{
-                property string normalIcon: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/browser.svg"
-                property string hoverIcon: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/browser_hover.svg"
-                property string disabledIcon: "qrc:/verticalMode/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
+                property string normalIcon:   pathResources + pathTheme + "/icons/other/browser.svg"
+                property string hoverIcon:    pathResources + pathTheme + "/icons/other/browser_hover.svg"
+                property string disabledIcon: pathResources + pathTheme + "/icons/other/browser_disabled.svg"
                 id: explorerIcon
                 Layout.preferredHeight: 18 * guiApp.scaleFactor
                 Layout.preferredWidth: 18 * guiApp.scaleFactor

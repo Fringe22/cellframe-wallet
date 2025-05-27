@@ -208,8 +208,8 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             contentText: qsTr("Warning! To unstake you need to have the exact amount of cell in the wallet you staked.")
             text.color: currTheme.textColorYellow
-            indicatorSrcNormal: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
-            indicatorSrcHover: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/ic_info_orange.svg"
+            indicatorSrcNormal: pathResources + pathTheme + "/icons/other/ic_info_orange.svg"
+            indicatorSrcHover:  pathResources + pathTheme + "/icons/other/ic_info_orange.svg"
 
             sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
         }

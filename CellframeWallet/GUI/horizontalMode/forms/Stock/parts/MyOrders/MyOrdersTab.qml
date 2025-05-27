@@ -95,21 +95,21 @@ RowLayout
             if(resultCreate.success)
             {
                 var msg = rcvData.toQueue ? qsTr("Placed to queue") : qsTr("Order removed")
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             180 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             msg,
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            pathResources + pathTheme + "/icons/other/check_icon.png")
             }
             else
             {
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             210 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Error order remove"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            pathResources + pathTheme + "/icons/other/no_icon.png")
             }
         }
         // function onRcvXchangeTxList(rcvData)
