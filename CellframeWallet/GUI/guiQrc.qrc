@@ -694,6 +694,10 @@
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
-        <file>english_words.txt</file>
+    </qresource>
+    <qresource prefix="/otherQrc">
+        <file>otherQrc/english_words.txt</file>
+        <file>otherQrc/Splash-screen.svg</file>
+        <file>otherQrc/Splash-screen mob.svg</file>
     </qresource>
 </RCC>

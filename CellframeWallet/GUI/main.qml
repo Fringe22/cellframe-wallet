@@ -23,14 +23,17 @@ ApplicationWindow
     property bool isBlackTheme: true
     property alias mainFont: quicksandFonts
 
-    property int baseWidth: 0
-    property int baseHeight: 0
+    property int baseWidth: DEFAULT_WIDTH
+    property int baseHeight: DEFAULT_HEIGHT
     property bool autoResize: true
 
     id: rootWindow
 
     color: "black"
     visible: true
+
+    minimumWidth:  CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
+    minimumHeight: CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
 
     DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: true}
 
@@ -40,17 +43,56 @@ ApplicationWindow
     VerticalTheme.Light {id: v_lightTheme}
     VerticalTheme.Black {id: v_blackTheme}
 
-
-    Loader {
-        id: iFaceLoader
+    Item {
+        property bool resetSrcFlag: false
+        id: loaderItem
         anchors.fill: parent
 
-        function updateSource()
+        Loader {
+            id: iFaceLoader
+            anchors.fill: parent
+            asynchronous: true
+
+            onLoaded: {
+                if(!loaderItem.resetSrcFlag)
+                    delayHideTimer.restart()
+            }
+
+            Component.onCompleted:
+            {
+                loadScreen.visible = true
+            }
+        }
+
+        Image
         {
-            if (guiApp.guiMode === "vertical")
-                source = "qrc:/mode/vertical/verticalMode/forms/DapMainApplicationWindow.qml"
-            else
-                source = "qrc:/mode/horizontal/horizontalMode/forms/DapMainApplicationWindow.qml"
+            id: loadScreen
+            anchors.fill: parent
+            mipmap: true
+            source: guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
+                                                    : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
+            z: 100
+            visible: true
+            Behavior on opacity { NumberAnimation { duration: 100 } }
+            opacity: isMobile ? 0 : visible ? 1 : 0
+        }
+
+        Timer {
+            id: delayHideTimer
+            interval: 300
+            repeat: false
+            onTriggered:
+            {
+                loadScreen.visible = false
+            }
+        }
+
+        function switchInterface(mode)
+        {
+            loaderItem.resetSrcFlag = false
+            iFaceLoader.source = mode === "vertical"
+                ? "qrc:/mode/vertical/verticalMode/forms/DapMainApplicationWindow.qml"
+                : "qrc:/mode/horizontal/horizontalMode/forms/DapMainApplicationWindow.qml"
         }
     }
 
@@ -64,31 +106,37 @@ ApplicationWindow
             autoResize = false
     }
 
-    Connections
-    {
-        target: guiApp
-        function onScaleFactorChanged()
+    Timer {
+        id: delaySwitchTimer
+        interval: 300
+        repeat: false
+        onTriggered:
         {
-            if (autoResize && CURRENT_OS !== "android") {
-                rootWindow.width = baseWidth * guiApp.scaleFactor
-                rootWindow.height = baseHeight * guiApp.scaleFactor
-            }
-        }
-
-        function onGuiModeChanged()
-        {
+            var unlimitSize = 16777215
+            loaderItem.resetSrcFlag = true
             iFaceLoader.source = ""
 
-            var unlimitSize = 16777215
-
-            flags = guiApp.guiMode === "horizontal" ?
-                               Qt.Window : isMobile ?
-                               Qt.Window : Qt.Window
-                                         | Qt.CustomizeWindowHint
-                                         | Qt.WindowTitleHint
-                                         | Qt.WindowSystemMenuHint
-                                         | Qt.WindowMinimizeButtonHint
-                                         | Qt.WindowCloseButtonHint
+            if (guiApp.guiMode === "horizontal") {
+                // Horizontal mode (any platform) — show full set of window buttons
+                flags = Qt.Window
+                      | Qt.CustomizeWindowHint
+                      | Qt.WindowTitleHint
+                      | Qt.WindowSystemMenuHint
+                      | Qt.WindowMinimizeButtonHint
+                      | Qt.WindowMaximizeButtonHint
+                      | Qt.WindowCloseButtonHint
+            } else if (isMobile) {
+                // Vertical mode on mobile — basic window only, system controls the chrome
+                flags = Qt.Window
+            } else {
+                // Vertical mode on desktop — hide maximize button
+                flags = Qt.Window
+                      | Qt.CustomizeWindowHint
+                      | Qt.WindowTitleHint
+                      | Qt.WindowSystemMenuHint
+                      | Qt.WindowMinimizeButtonHint
+                      | Qt.WindowCloseButtonHint
+            }
 
             pathForms     = guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms"
                                                             : "qrc:/mode/vertical/verticalMode/forms"
@@ -105,17 +153,48 @@ ApplicationWindow
             minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
             minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
 
+            if(!isMobile)
+            {
+                width = minimumWidth
+                height = minimumHeight
+            }
+
             maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseWidth
             maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseHeight
 
-            if(guiApp.isFirstStart)
+            loadScreen.source = guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
+                                                                : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
+
+            if(guiApp.isFirstStart && !isMobile)
             {
                 var screen = Screen
                 x = screen.width / 2 - width / 2
                 y = screen.height / 2 - height / 2
             }
 
-            iFaceLoader.updateSource()
+            loaderItem.switchInterface(guiApp.guiMode)
+        }
+    }
+
+    Connections
+    {
+        target: guiApp
+        function onScaleFactorChanged()
+        {
+            if (autoResize && CURRENT_OS !== "android") {
+                minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
+                minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
+                width = baseWidth * guiApp.scaleFactor
+                height = baseHeight * guiApp.scaleFactor
+            }
+        }
+
+        function onGuiModeChanged()
+        {
+            loadScreen.visible = true
+            delaySwitchTimer.restart()
+
+            // iFaceLoader.updateSource()
         }
     }
 
