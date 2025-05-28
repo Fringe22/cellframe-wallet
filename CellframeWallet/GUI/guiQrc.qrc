@@ -260,7 +260,6 @@
         <file>verticalMode/Resources/CellframeWallet.ico</file>
         <file>verticalMode/Resources/CellframeWallet_2.icns</file>
         <file>verticalMode/Resources/CellframeWallet_3.icns</file>
-        <file>verticalMode/Resources/english_words.txt</file>
         <file>verticalMode/Resources/icon.ico</file>
         <file>verticalMode/Resources/icon_win32.ico</file>
     </qresource>
@@ -695,5 +694,10 @@
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
+    </qresource>
+    <qresource prefix="/otherQrc">
+        <file>otherQrc/english_words.txt</file>
+        <file>otherQrc/Splash-screen.svg</file>
+        <file>otherQrc/Splash-screen mob.svg</file>
     </qresource>
 </RCC>

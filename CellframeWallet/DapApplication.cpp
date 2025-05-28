@@ -85,7 +85,7 @@ void DapApplication::setRPCAddress(const QString& address)
 {
     if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
     {
-        if(address.contains("rpc.cellframe.net"))
+        if(address.contains("dev.rpc.cellframe.net"))
         {
             qWarning() << "WARNING: An attempt to set a public address for trusted mode.";
             return;
@@ -101,7 +101,7 @@ void DapApplication::setRPCAddress(const QString& address)
 
 void DapApplication::resetRPCAddress()
 {
-    ConfigDataManger().getSettings()->setValue("rpc_address_light", "rpc.cellframe.net");
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
     ConfigDataManger().getSettings()->setValue("rpc_address_remote", "");
     DapNodeMode::resetRPCAddress();
 
@@ -135,6 +135,8 @@ void DapApplication::setDontShowNodeModeFlag(bool isDontShow)
 
 void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
+
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
 
@@ -143,7 +145,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
     setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt());
-    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
+    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "dev.rpc.cellframe.net").toString().toStdString());
     DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
     setRPCAddress(DapNodeMode::getNodeUrl());
 

@@ -412,8 +412,69 @@ DapRectangleLitAndShaded
                             fontRadioButton: mainFont.dapFont.regular16
                             onClicked: logicWallet.walletRecoveryType = "File"
                         }
-                        Item {
-                            Layout.fillHeight: true
+                    }
+                }
+
+                Rectangle
+                {
+                    color: currTheme.mainBackground
+                    height: 30 * guiApp.scaleFactor
+                    Layout.fillWidth: true
+                    Layout.topMargin: 13 * guiApp.scaleFactor
+                    Text
+                    {
+                        color: currTheme.white
+                        text: qsTr("Wallet Version")
+                        font: mainFont.dapFont.medium12
+                        horizontalAlignment: Text.AlignLeft
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                    }
+
+                    DapToolTipInfo{
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        contentText: qsTr("V1: SHA256 encryption mechanism\nV2: Enhanced security with SHA3")
+                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
+                    }
+                }
+
+                Rectangle
+                {
+                    height: columnChooseRecoveryMethod.implicitHeight
+                    color: "transparent"
+                    Layout.fillWidth: true
+        //            Layout.margins: 15
+                    Layout.leftMargin: 23 * guiApp.scaleFactor
+                    Layout.topMargin: 13 * guiApp.scaleFactor
+
+                    ColumnLayout
+                    {
+                        spacing: 10 * guiApp.scaleFactor
+                        anchors.fill: parent
+
+                        DapRadioButton {
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Version 1 (Legacy)")
+                            checked: walletHashManager.walletVersion === 1
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            fontRadioButton: mainFont.dapFont.regular16
+                            implicitHeight: indicatorInnerSize
+                            onClicked: walletHashManager.walletVersion = 1
+                        }
+
+                        DapRadioButton {
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Version 2 (Enhanced Security)")
+                            checked: walletHashManager.walletVersion === 2
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            implicitHeight: indicatorInnerSize
+                            fontRadioButton: mainFont.dapFont.regular16
+                            onClicked: walletHashManager.walletVersion = 2
                         }
                     }
                 }
@@ -421,9 +482,10 @@ DapRectangleLitAndShaded
                 Rectangle
                 {
                     id: frameStorageLocation
+                    Layout.topMargin: 13 * guiApp.scaleFactor
+                    Layout.fillWidth: true
                     color: currTheme.mainBackground
                     height: 30
-                    Layout.fillWidth: true
                     visible: app.nodeMode !== 2
                     Text
                     {
@@ -436,36 +498,15 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16
                     }
 
-                    Item
-                    {
-                        id: locationIcon
+                    DapToolTipInfo{
                         anchors.right: parent.right
-                        anchors.rightMargin: 24
-                        width: 30
-                        height: 30
-
-                        Image
-                        {
-                            anchors.centerIn: parent
-                            source: pathResources + pathTheme + "icons/other/ic_info.svg"
-                            mipmap: true
-                        }
-
-                        DapCustomToolTip
-                        {
-                            bottomRect.visible: false
-                            contentText: qsTr("Wallet - the ownership rights of the created wallet\n"+
-                                              "belong to the Celframe Wallet application.\n\n"+
-                                              "Node - the ownership rights of the created wallet\n"+
-                                              "belong to node");
-                            visible: locationArea.containsMouse
-                        }
-                        MouseArea
-                        {
-                            id: locationArea
-                            hoverEnabled: true
-                            anchors.fill: parent
-                        }
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n"+
+                                          "belong to the Celframe Wallet application.\n\n"+
+                                          "Node - the ownership rights of the created wallet\n"+
+                                          "belong to node")
+                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
 
