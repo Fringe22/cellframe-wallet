@@ -57,7 +57,7 @@ if (DEFINED ENV{MAC_SSL})
     set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include/")
     set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/lib/libcrypto.a")
     set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/lib/libssl.a")
-    set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
+    set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};-lz")
     
     # Set OpenSSL variables globally
     set(OPENSSL_INCLUDE_DIRS ${OPENSSL_INCLUDE_DIR})
@@ -79,12 +79,12 @@ else()
     
     # Set OpenSSL variables globally
     set(OPENSSL_INCLUDE_DIRS ${OPENSSL_INCLUDE_DIR})
-    set(OPENSSL_LIBRARIES OpenSSL::SSL OpenSSL::Crypto)
+    set(OPENSSL_LIBRARIES "OpenSSL::SSL;OpenSSL::Crypto;-lz")
     
     # Add include directories globally
     include_directories(${OPENSSL_INCLUDE_DIR})
     
-    target_link_libraries(Cellframe-Wallet PUBLIC OpenSSL::SSL OpenSSL::Crypto)
+    target_link_libraries(Cellframe-Wallet PUBLIC ${OPENSSL_LIBRARIES})
     target_include_directories(Cellframe-Wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
 endif()
 
