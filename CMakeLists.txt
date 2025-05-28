@@ -112,8 +112,8 @@ elseif(WIN32)
 endif()
 
 add_subdirectory(cellframe-sdk)
+add_subdirectory(cpp-cellframe/SDKInterface)
 add_subdirectory(cellframe-ui-sdk)
-add_subdirectory(dap-ui-sdk)
 
 target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
@@ -126,10 +126,11 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core5Compat
     Qt6::QuickControls2
     dap-ui-fs
-    dap-ui-core
+    dap-core
     dap-ui-zip
     cellframe-ui-sdk
     cellframe-sdk
+    sdk-interface
     ${OPENSSL_LIBRARIES}
 )
 

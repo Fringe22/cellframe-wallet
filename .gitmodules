@@ -9,3 +9,6 @@
 [submodule "cellframe-sdk"]
 	path = cellframe-sdk
 	url = https://gitlab.demlabs.net/cellframe/cellframe-sdk
+[submodule "cpp-cellframe"]
+	path = cpp-cellframe
+	url = https://gitlab.demlabs.net/cellframe/cpp-cellframe.git
