@@ -127,13 +127,13 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Network
     Qt6::Core5Compat
     Qt6::QuickControls2
-    dap-ui-fs
-    dap-ui-zip
+    cellframe-sdk
+    dap_crypto
     dap-core
     cellframe-ui-sdk
-    cellframe-sdk
+    dap-ui-fs
+    dap-ui-zip
     sdk-interface
-    dap_crypto
     ${OPENSSL_LIBRARIES}
 )
 
