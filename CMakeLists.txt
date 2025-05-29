@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.16)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
+# Enable testing at the top level
+enable_testing()
+
+if(NOT DEFINED AUTORUN_TESTS)
+    set(AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
+endif()
+
+if(NOT DEFINED TEST_GROUPS)
+    set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
+endif()
+
+set(WALLET_TEST_ENABLED ON CACHE INTERNAL "Enable wallet tests")
+set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
+
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 
 ReadVariables(version.mk)
@@ -8,13 +22,12 @@ ReadVariables(version.mk)
 project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
 
 # Enable testing with CTest
-include(CTest)
-enable_testing()
+# include(CTest)
+# enable_testing()
 
-# Add option for running tests
-option(BUILD_TESTING "Build the testing tree" ON)
-option(ENABLE_REGRESS_TESTS "Enable regression tests" ON)
-
+# # Add option for running tests
+# option(BUILD_TESTING "Build the testing tree" ON)
+# option(ENABLE_REGRESS_TESTS "Enable regression tests" ON)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,6 +52,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     LabsSettings
     QuickControls2
     Core5Compat
+    Test
 )
 
 set(BRAND_BASE "Cellframe")
@@ -65,7 +79,6 @@ add_definitions(
     -DMAX_NODE_VERSION="5.3-361"
     -DCPPHTTPLIB_OPENSSL_SUPPORT
 )
-
 
 # Recursively find all source files
 file(GLOB_RECURSE SOURCES
@@ -109,8 +122,8 @@ elseif(WIN32)
 endif()
 
 add_subdirectory(cellframe-sdk)
+add_subdirectory(cpp-cellframe/SDKInterface)
 add_subdirectory(cellframe-ui-sdk)
-add_subdirectory(dap-ui-sdk)
 
 target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
@@ -122,24 +135,45 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Network
     Qt6::Core5Compat
     Qt6::QuickControls2
-    dap-ui-fs
-    dap-ui-core
-    dap-ui-zip
-    cellframe-ui-sdk
     cellframe-sdk
     dap_crypto
+    dap-core
+    cellframe-ui-sdk
+    dap-ui-fs
+    dap-ui-zip
+    sdk-interface
     ${OPENSSL_LIBRARIES}
 )
 
 # Add a custom target to run the tests at the very end of the build
-add_custom_target(run_all_tests ALL
-    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
-    COMMAND ${CMAKE_COMMAND} -E echo "================== RUNNING REGRESSION TESTS ================="
-    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
-    COMMAND ${CMAKE_BINARY_DIR}/cellframe-ui-sdk/cellframenode/httpclient/http_client_test
-    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
-    COMMAND ${CMAKE_COMMAND} -E echo "=================== ALL TESTS COMPLETED ====================="
-    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+# add_custom_target(run_all_tests ALL
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "================== RUNNING REGRESSION TESTS ================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     COMMAND ${CMAKE_BINARY_DIR}/cellframe-ui-sdk/cellframenode/httpclient/http_client_test
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "=================== ALL TESTS COMPLETED ====================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     DEPENDS Cellframe-Wallet
+#     COMMENT "Running all regression tests after full build..."
+# )
+
+add_custom_target(build_all ALL
     DEPENDS Cellframe-Wallet
-    COMMENT "Running all regression tests after full build..."
 )
+
+add_custom_target(run_tests
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    COMMENT "Running tests..."
+)
+
+if(AUTORUN_TESTS)
+    message(STATUS "Tests will run automatically after build (AUTORUN_TESTS is ON)")
+    add_dependencies(run_tests build_all)
+    add_dependencies(build_all Cellframe-Wallet)
+    set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL FALSE)
+else()
+    message(STATUS "Tests will NOT run automatically (AUTORUN_TESTS is OFF)")
+    set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL TRUE)
+endif()

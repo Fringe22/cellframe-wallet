@@ -1,6 +1,6 @@
 #include "DapModuleOrders.h"
-#include "DataManager/DapDataManager.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "Factory/DapTaskRunner.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -240,9 +240,9 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
                 itemOrder.direction     = obj["direction"].toString() == "SERV_DIR_SELL" ? "SELL" : "BUY";
                 itemOrder.created       = obj["created"].toString();
                 itemOrder.srv_uid       = obj["srv_uid"].toString();
-                itemOrder.price         = obj["price coins"].toString();
-                itemOrder.price_unit    = obj["price unit"].toString();
-                itemOrder.price_token   = obj["price token"].toString();
+                itemOrder.price         = obj["price_coins"].toString();
+                itemOrder.price_unit    = obj["price_unit"].toString();
+                itemOrder.price_token   = obj["price_token"].toString();
                 itemOrder.node_addr     = obj["node_addr"].toString();
                 itemOrder.node_location = obj["node_location"].toString();
                 itemOrder.tx_cond_hash  = obj["tx_cond_hash"].toString();

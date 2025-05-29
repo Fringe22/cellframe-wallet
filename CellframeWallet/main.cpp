@@ -4,6 +4,7 @@
 #include <QQuickStyle>
 #include <QSharedMemory>
 #include <QScreen>
+#include <QMessageBox>
 #include <memory>
 
 #ifdef Q_OS_ANDROID
