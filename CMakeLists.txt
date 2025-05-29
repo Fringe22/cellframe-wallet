@@ -7,6 +7,14 @@ ReadVariables(version.mk)
 
 project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
 
+# Enable testing with CTest
+include(CTest)
+enable_testing()
+
+# Add option for running tests
+option(BUILD_TESTING "Build the testing tree" ON)
+option(ENABLE_REGRESS_TESTS "Enable regression tests" ON)
+
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -121,4 +129,17 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     cellframe-sdk
     dap_crypto
     ${OPENSSL_LIBRARIES}
+)
+
+# Add a custom target to run the tests at the very end of the build
+add_custom_target(run_all_tests ALL
+    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+    COMMAND ${CMAKE_COMMAND} -E echo "================== RUNNING REGRESSION TESTS ================="
+    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+    COMMAND ${CMAKE_BINARY_DIR}/cellframe-ui-sdk/cellframenode/httpclient/http_client_test
+    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+    COMMAND ${CMAKE_COMMAND} -E echo "=================== ALL TESTS COMPLETED ====================="
+    COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+    DEPENDS Cellframe-Wallet
+    COMMENT "Running all regression tests after full build..."
 )
