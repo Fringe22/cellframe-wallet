@@ -30,16 +30,16 @@ DapVersionController::DapVersionController(QObject *parent)
 
 bool DapVersionController::isCheckVersionData() const
 {
-    return !m_urlPath.isEmpty() &&  !m_lastVersion.isEmpty() && !m_numberVersion.isEmpty();
+    return !m_urlPath.isEmpty() && !m_lastVersion.isEmpty() && !m_numberVersion.isEmpty();
 }
 
 QVariant DapVersionController::getVersionData() const
 {
     QJsonObject data;
-    data.insert(LAST_VERSION,QJsonValue(m_numberVersion));
-    data.insert(HAS_UPDATE,QJsonValue(s_hasUpdate));
-    data.insert(MESSAGE,QJsonValue("Reply version"));
-    data.insert(URL,QJsonValue(QString(m_urlPath + "../" + m_lastVersion)));
+    data.insert(LAST_VERSION, QJsonValue(m_numberVersion));
+    data.insert(HAS_UPDATE, QJsonValue(s_hasUpdate));
+    data.insert(MESSAGE, QJsonValue("Reply version"));
+    data.insert(URL, QJsonValue(QString(m_urlPath + "../" + m_lastVersion)));
     return QJsonDocument(data).toJson();
 }
 
@@ -48,15 +48,15 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
 
-    if(replyObj.contains(Dap::JsonKeys::ERROR_KEY))
+    if (replyObj.contains(Dap::JsonKeys::ERROR_KEY))
     {
         qDebug() << "[DapVersionController] Error respond " << replyObj.value(Dap::JsonKeys::ERROR_KEY).toObject().value(Dap::JsonKeys::MESSAGE).toString();
         return;
     }
-    if(replyObj.contains(Dap::JsonKeys::RESULT_KEY))
+    if (replyObj.contains(Dap::JsonKeys::RESULT_KEY))
     {
         QJsonObject resultObject = replyObj.value(Dap::JsonKeys::RESULT_KEY).toObject();
-        if(!resultObject.contains(Dap::JsonKeys::LAST_VERSION))
+        if (!resultObject.contains(Dap::JsonKeys::LAST_VERSION))
         {
             qDebug() << "[DapVersionController] last version not found";
             return;
@@ -69,9 +69,42 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
 
 void DapVersionController::checkActualVersion()
 {
-    QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, "https://pub.cellframe.net"}
-                           ,{Dap::KeysParam::PATH, "/linux/cellframe-wallet/master/latest-amd64"}};
-    DapTaskRunner::run("DapCheckUrlByHttplib", request, this, &DapVersionController::lastVersionRespond);
+    // Извлекаем домен и путь из m_urlPath
+    QString domain = m_urlPath;
+    QString path = "";
+
+    // Удаляем протокол если есть
+    if (domain.startsWith("https://"))
+    {
+        domain.remove(0, 8);
+    }
+    else if (domain.startsWith("http://"))
+    {
+        domain.remove(0, 7);
+    }
+
+    // Разделяем на домен и путь
+    int pathIndex = domain.indexOf('/');
+    if (pathIndex > 0)
+    {
+        path = domain.mid(pathIndex);
+        domain = domain.left(pathIndex);
+    }
+
+    // Добавляем протокол обратно к домену
+    domain = "https://" + domain;
+
+    // Создаем запрос с правильным доменом и путем
+    domain = "https://pub.cellframe.net";
+    path = "/linux/cellframe-wallet/release-4.0/latest.amd64";
+    QVariantMap request = {
+        {Dap::KeysParam::DOMAIN_NAME, domain},
+        {Dap::KeysParam::PATH, path}};
+
+    qDebug() << "[DapVersionController] Checking version with domain:" << domain << "path:" << path;
+
+    // Используем новый метод с HttpClient
+    DapTaskRunner::run("DapCheckUrlWithHttpClient", request, this, &DapVersionController::lastVersionRespond);
 }
 
 bool DapVersionController::compareVersion()
@@ -82,9 +115,9 @@ bool DapVersionController::compareVersion()
     QStringList ver = m_numberVersion.split(".");
     m_numberVersion.replace(m_numberVersion.lastIndexOf('.'), 1, '-');
 
-    //Test operator >
-    //    return s_numberVersion > currVersion ? true : false;
-    //    int res = QString::compare(s_numberVersion, currVersion);
+    // Test operator >
+    //     return s_numberVersion > currVersion ? true : false;
+    //     int res = QString::compare(s_numberVersion, currVersion);
 
     int lastMaj = ver[0].toInt();
     int currMaj = currVersion.split(".").at(0).toInt();
@@ -95,22 +128,21 @@ bool DapVersionController::compareVersion()
     int lastPat = ver[2].toInt();
     int currPat = currVersion.split(".").at(1).split("-").at(1).toInt();
 
-    qDebug()<<"Last " << lastMaj << "." << lastMin << "-" <<lastPat << " ---- " <<
-        "Curr " << currMaj << "." << currMin << "-" <<currPat;
+    qDebug() << "Last " << lastMaj << "." << lastMin << "-" << lastPat << " ---- " << "Curr " << currMaj << "." << currMin << "-" << currPat;
 
-    if(lastMaj > currMaj)
+    if (lastMaj > currMaj)
         return true;
-    else if(lastMaj < currMaj)
+    else if (lastMaj < currMaj)
         return false;
 
-    if(lastMin > currMin)
+    if (lastMin > currMin)
         return true;
-    else if(lastMin < currMin)
+    else if (lastMin < currMin)
         return false;
 
-    if(lastPat > currPat)
+    if (lastPat > currPat)
         return true;
-    else if(lastPat < currPat)
+    else if (lastPat < currPat)
         return false;
 
     return false;
