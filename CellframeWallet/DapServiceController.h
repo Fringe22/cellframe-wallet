@@ -13,7 +13,7 @@
 #include <QtConcurrent/QtConcurrent>
 #include "NotifyController/DapNotifyController.h"
 
-#include "helpers/dapconfigreader.h"
+#include "Helpers/dapconfigreader.h"
 #include "json.h"
 
 #include "TransactionQueue/DapTransactionQueueController.h"

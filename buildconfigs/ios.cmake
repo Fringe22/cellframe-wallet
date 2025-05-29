@@ -1,7 +1,6 @@
 # iOS Build Configuration
 
 if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "iOS")
-
     if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator")
         set(QT_UIKIT_SDK "iphonesimulator")
         execute_process(
@@ -74,9 +73,7 @@ endif()
 
 
 #Signing
-# set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development")
 set(CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "74FAM6RATH")
-# set(CMAKE_XCODE_ATTRIBUTE_PROVISIONING_PROFILE_SPECIFIER "iOS Cellframe Wallet Development")
 set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
 
 
