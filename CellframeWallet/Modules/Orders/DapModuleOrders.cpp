@@ -1,6 +1,6 @@
 #include "DapModuleOrders.h"
-#include "DataManager/DapDataManager.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "Factory/DapTaskRunner.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 

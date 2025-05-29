@@ -5,7 +5,7 @@
 #include "loginfo.h"
 #include "qqmlcontext.h"
 #include "DapWalletPathDefines.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
 #endif

@@ -1,7 +1,7 @@
 #include "DapModuleNetworks.h"
-#include "DataManager/DapDataManager.h"
-#include "DataManager/NetworkManager/DapNetworksManagerLocal.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "NetworkManager/DapNetworksManagerLocal.h"
+#include "Factory/DapTaskRunner.h"
 
 DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
     :DapAbstractModule(parent)

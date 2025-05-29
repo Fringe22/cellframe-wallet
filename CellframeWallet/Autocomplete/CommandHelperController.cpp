@@ -1,7 +1,7 @@
 #include "CommandHelperController.h"
 #include <QJsonDocument>
 #include <QJsonObject>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 CommandHelperController::CommandHelperController(DapServiceController* serviceController, QObject *parent)
     : QObject{parent}

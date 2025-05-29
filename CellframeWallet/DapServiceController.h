@@ -16,18 +16,16 @@
 #include "dapconfigreader.h"
 #include "json.h"
 
-#include "TransactionQueue/DapTransactionQueueController.h"
+#include "DapTransactionQueueController.h"
 
 
 #include "serviceClient/DapServiceClient.h"
-//from ui
-#include "chain/wallet/DapServiceClientMessage.h"
 
-#include "handlers/DapAbstractCommand.h"
+#include "DapAbstractCommand.h"
 
 #include "DapWebControllerForService.h"
 
-#include "handlers/DapDictionaryCommand.h"
+#include "DapDictionaryCommand.h"
 
 
 
