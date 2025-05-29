@@ -14,17 +14,27 @@ DapVersionController::DapVersionController(QObject *parent)
     : QObject()
 {
     QString os_name;
+    QString latest_url;
+    QString branch = "release-4.0";
+
 #ifdef Q_OS_WIN
     os_name = "windows";
+    latest_url = "latest.amd64";
 #elif defined Q_OS_LINUX
     os_name = "linux";
+    latest_url = "latest.amd64";
 #elif defined Q_OS_MAC
     os_name = "macos";
+    latest_url = "latest.universal";
 #elif defined Q_OS_ANDROID
     os_name = "android";
+    latest_url = "latest.universal";
 #endif
 
-    m_urlPath = QString("https://pub.cellframe.net/%1/%2/master/latest-amd64").arg(os_name, DAP_BRAND_LO);
+    m_domain = QString("https://pub.cellframe.net");
+    m_httpPath = QString("/%1/%2/%3/%4").arg(os_name, DAP_BRAND_LO, branch, latest_url);
+    m_urlPath = QString(m_domain + m_httpPath);
+
     checkActualVersion();
 }
 
@@ -69,8 +79,8 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
 
 void DapVersionController::checkActualVersion()
 {
-    QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, "https://pub.cellframe.net"}
-                           ,{Dap::KeysParam::PATH, "/linux/cellframe-wallet/master/latest-amd64"}};
+    QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, m_domain}
+                           ,{Dap::KeysParam::PATH, m_httpPath}};
     DapTaskRunner::run("DapCheckUrlByHttplib", request, this, &DapVersionController::lastVersionRespond);
 }
 

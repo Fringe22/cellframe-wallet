@@ -662,6 +662,18 @@ Rectangle {
         }
     }
 
+    Timer
+    {
+        id: timerVersion
+        interval: 1000
+        repeat: false
+        onTriggered:
+        {
+            settingsModule.checkNodeVersion()
+            settingsModule.checkGuiVersion()
+        }
+    }
+
     Component.onCompleted:
     {
         if(!app.getDontShowNodeModeFlag())
@@ -672,6 +684,8 @@ Rectangle {
 
         if (logicMainApp.menuTabStates)
             logicMainApp.loadSettingsTab()
+
+        timerVersion.restart()
     }
 
     Connections
