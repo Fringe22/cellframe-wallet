@@ -1,14 +1,14 @@
 #include "DapModuleTxExplorer.h"
 #include <QQmlContext>
 #include "DapCoin.h"
-#include "DapDataManager.h"
+#include "DataManager/DapDataManager.h"
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QDateTime>
 
 #include <QDebug>
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent)

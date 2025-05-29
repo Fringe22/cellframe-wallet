@@ -1,7 +1,7 @@
 #include "DapVersionController.h"
-#include "DapPathDefines.h"
-#include "Factory/DapTaskRunner.h"
-#include "CommandKeys.h"
+#include "Helpers/DapPathDefines.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/CommandKeys.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 

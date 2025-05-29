@@ -100,7 +100,7 @@ void DapGuiApplication::initEngine()
 
     m_url.setUrl("qrc:/main.qml");
 
-#ifdef Q_OS_ANDROID
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     setGuiMode("vertical");
 #else
     setGuiMode(ConfigDataManger().getSettings()->value("gui_mode", "").toString());
@@ -122,19 +122,6 @@ void DapGuiApplication::initEngine()
 
 void DapGuiApplication::initSizeWindow()
 {
-<<<<<<< HEAD
-#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-    m_guiMode = "vertical";
-#else
-    m_guiMode = ConfigDataManger().getSettings()->value("gui_mode", "").toString();
-#endif
-
-    if (m_guiMode.isEmpty()) {
-        ConfigDataManger().getSettings()->setValue("gui_mode", "horizontal");
-    }
-
-=======
->>>>>>> 9796634305a59ffb27bc5996ac48cfefbc44f036
     bool isVertical = m_guiMode == "vertical";
 
     if (isVertical) {
