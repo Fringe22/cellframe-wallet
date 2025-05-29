@@ -1,5 +1,5 @@
 #include "DapModuleDexLightPanel.h"
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 #include <QJsonValue>
 
 DapModuleDexLightPanel::DapModuleDexLightPanel(DapModulesController *parent)

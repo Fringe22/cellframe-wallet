@@ -33,7 +33,7 @@ Rectangle
         smooth: true
         antialiasing: true
         fillMode: Image.PreserveAspectFit
-        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader.svg"
+        source: pathResources + pathTheme + "/icons/other/loader.svg"
         visible: spinerEnabled
 
         RotationAnimator

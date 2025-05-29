@@ -20,7 +20,7 @@ Rectangle{
             Layout.leftMargin: (parent.width - width) / 2 - 18 * guiApp.scaleFactor
             Layout.topMargin: (parent.height - height) / 2 - 24 * guiApp.scaleFactor
 
-            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/comingsoon_illustration.png"
+            source: pathResources + pathTheme + "/Illustratons/comingsoon_illustration.png"
             fillMode: Image.PreserveAspectFit
             sourceSize.width: 500 * guiApp.scaleFactor
             sourceSize.height: 211 * guiApp.scaleFactor

@@ -184,8 +184,8 @@ Page
 
                             DapImageRender{
                                 id:indicatorVerified
-                                source: verifed === "0" ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/ico_noVerified.svg" :
-                                                          "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_verified.svg"
+                                source: verifed === "0" ? pathResources + pathTheme + "/icons/new/ico_noVerified.svg" :
+                                                          pathResources + pathTheme + "/icons/new/icon_verified.svg"
                                 sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                             }
 
@@ -201,7 +201,7 @@ Page
                         Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
                         Layout.leftMargin: 16 * guiApp.scaleFactor
                         id: aboutButton
-                        source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/new/icon_rightChevron.svg"
+                        source: pathResources + pathTheme + "/icons/new/icon_rightChevron.svg"
                         sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                     }
                 }
@@ -216,7 +216,7 @@ Page
 //                        tokenView.tokenIndex = index
                         selectedDapps.clear()
                         selectedDapps.append(dapAppsModel.get(index))
-                        dapBottomPopup.show("qrc:/verticalMode/forms/dApps/Parts/DappsInfo.qml")
+                        dapBottomPopup.show(pathForms + "/dApps/Parts/DappsInfo.qml")
                     }
                 }
             }

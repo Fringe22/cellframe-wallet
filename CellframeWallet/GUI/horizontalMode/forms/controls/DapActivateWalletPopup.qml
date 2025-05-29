@@ -71,8 +71,8 @@ Item{
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
 
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
             onClicked: hide()
         }
@@ -159,10 +159,10 @@ Item{
                     bottomLine.anchors.rightMargin: 0
                     indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
-                    indicatorSourceDisabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                    indicatorSourceEnabled: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                    indicatorSourceDisabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                    indicatorSourceEnabledHover: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                    indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                    indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                    indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                    indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                     selectByMouse: true
                     DapContextMenu{isActiveCopy: false}
                 }
@@ -302,7 +302,7 @@ Item{
                 Image{
                     Layout.alignment: Qt.AlignTop | Qt.AlignLeft
                     mipmap: true
-                    source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
+                    source: pathResources + pathTheme + "/icons/other/ic_infoGray.svg"
                 }
 
                 Text{
@@ -347,12 +347,12 @@ Item{
                             textError.visible = false
                             activatingSignal(nameWallet, true)
 
-                            dapMainWindow.infoItem.showInfo(
+                            mainWindow.infoItem.showInfo(
                                         174 * guiApp.scaleFactor,0,
-                                        dapMainWindow.width*0.5,
+                                        mainWindow.width*0.5,
                                         8 * guiApp.scaleFactor,
                                         qsTr("Wallet activated"),
-                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_walletUnlocked.svg")
+                                        pathResources + pathTheme + "/icons/other/icon_walletUnlocked.svg")
                             walletModule.updateWalletInfo()
                             hide()
                         }

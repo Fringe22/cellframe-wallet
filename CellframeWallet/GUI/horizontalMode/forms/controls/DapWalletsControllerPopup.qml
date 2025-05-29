@@ -73,8 +73,8 @@ Item{
             width: 20 * guiApp.scaleFactor
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked: hide()
         }
 
@@ -168,7 +168,7 @@ Item{
                             Image
                             {
                                 anchors.centerIn: parent
-                                source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_info_orange.svg"
+                                source: pathResources + pathTheme + "/icons/other/ic_info_orange.svg"
                                 mipmap: true
                             }
 
@@ -198,7 +198,7 @@ Item{
                             Image
                             {
                                 anchors.centerIn: parent
-                                source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/ic_info.svg"
+                                source: pathResources + pathTheme + "/icons/other/ic_info.svg"
                                 mipmap: true
                             }
 
@@ -230,8 +230,8 @@ Item{
                             Image
                             {
                                 anchors.centerIn: parent
-                                source: statusProtected === "non-Active" ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
-                                                                        : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
+                                source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+                                                                         : pathResources + pathTheme + "/icons/other/icon_activate.svg"
                                 mipmap: true
                             }
 
@@ -277,7 +277,7 @@ Item{
                             Image
                             {
                                 anchors.centerIn: parent
-                                source: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/remove_wallet.svg"
+                                source: pathResources + pathTheme + "/icons/other/remove_wallet.svg"
                                 mipmap: true
                             }
 
@@ -320,27 +320,27 @@ Item{
             Connections
             {
                 target: walletModule
-                function onWalletRemoved(rcvData)
+                function onSigWalletRemove(rcvData)
                 {
                     var jsonDocument = JSON.parse(rcvData)
                     var result = jsonDocument.result
                     if(result.success)
                     {
-                        dapMainWindow.infoItem.showInfo(
+                        mainWindow.infoItem.showInfo(
                                                     175 * guiApp.scaleFactor, 0,
-                                                    dapMainWindow.width * 0.5,
+                                                    mainWindow.width * 0.5,
                                                     8 * guiApp.scaleFactor,
                                                     qsTr("Removed ") + result.message,
-                                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                                    pathResources + pathTheme + "/icons/other/check_icon.png")
                     }
                     else
                     {
-                        dapMainWindow.infoItem.showInfo(
+                        mainWindow.infoItem.showInfo(
                                                     200 * guiApp.scaleFactor, 0,
-                                                    dapMainWindow.width * 0.5,
+                                                    mainWindow.width * 0.5,
                                                     8 * guiApp.scaleFactor,
                                                     qsTr("Removed ") + result.message,
-                                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                                                    pathResources + pathTheme + "/icons/other/no_icon.png")
                     }
                 }
             }

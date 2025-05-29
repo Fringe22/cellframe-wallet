@@ -108,7 +108,7 @@ Page
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
                         anchors.leftMargin: spacing
-                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/navigation/icon_master_node.svg"
+                        source: pathResources + pathTheme + "/icons/navigation/icon_master_node.svg"
                         mipmap: true
                         visible: isMaster
                     }

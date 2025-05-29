@@ -5,8 +5,8 @@ import QtQuick.Layouts 1.3
 import "../../controls"
 import "qrc:/widgets"
 import "../../"
-import "qrc:/horizontalMode/logic"
-import "qrc:/horizontalMode/forms"
+import "qrc:/mode/horizontal/horizontalMode/logic"
+import "qrc:/mode/horizontal/horizontalMode/forms"
 
 ColumnLayout
 {

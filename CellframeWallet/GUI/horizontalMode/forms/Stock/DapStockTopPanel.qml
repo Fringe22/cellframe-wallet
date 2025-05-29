@@ -7,6 +7,7 @@ import Qt5Compat.GraphicalEffects
 import "../controls" as Controls
 import "qrc:/widgets"
 import "../../"
+import "../"
 
 Controls.DapTopPanel
 {
@@ -75,8 +76,8 @@ Controls.DapTopPanel
 
             model: walletModelList
 
-            enabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
-            disabledIcon: "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
+            enabledIcon:  pathResources + pathTheme + "/icons/other/icon_activate.svg"
+            disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
 
             Component.onCompleted:
             {

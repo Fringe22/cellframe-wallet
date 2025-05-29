@@ -14,11 +14,13 @@ Page
     property string currentBlock:qsTr("General")
 
     ListModel{
+
+
         id: blockTabs
-        ListElement{
-            name: qsTr("General")
-            url: "qrc:/verticalMode/forms/Settings/MenuBlocks/GeneralBlock.qml"
-        }
+        // ListElement{
+        //     name: qsTr("General")
+        //     url: pathForms + "/Settings/MenuBlocks/GeneralBlock.qml"
+        // }
 //        ListElement{
 //            name: "dApps"
 //            url: "qrc:/verticalMode/forms/Settings/MenuBlocks/ExtensionsBlock.qml"
@@ -31,6 +33,15 @@ Page
         //     name: qsTr("Node")
         //     url: "qrc:/verticalMode/forms/Settings/NodeSettings/NodeBlock.qml"
         // }
+
+        Component.onCompleted:
+        {
+            append({name: qsTr("General"),
+                    url: pathForms + "/Settings/MenuBlocks/GeneralBlock.qml"})
+
+
+            blockStack.setInitialItem(get(0).url)
+        }
     }
 
     ColumnLayout
@@ -117,7 +128,7 @@ Page
 
                 Connections
                 {
-                    target: dapMainWindow
+                    target: mainWindow
                     function onOpenRequests(){
                         if(name === "Requests")
                         {
@@ -130,12 +141,12 @@ Page
         }
 
         StackView {
-            property string currPage: blockTabs.get(0).url
+            property string currPage: ""
             id: blockStack
             Layout.fillHeight: true
             Layout.fillWidth: true
 
-            initialItem: blockTabs.get(0).url
+            // initialItem: blockTabs.get(0).url
 
             function clearAll()
             {

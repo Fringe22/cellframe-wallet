@@ -37,7 +37,7 @@ Page
                 Image
                 {
                     Layout.alignment: Qt.AlignHCenter
-                    source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/wallet_illustration.png"
+                    source: pathResources + pathTheme + "/Illustratons/wallet_illustration.png"
                     mipmap: true
                     fillMode: Image.PreserveAspectFit
                 }

@@ -56,7 +56,7 @@ Rectangle
         Image {
             x: (parent.width - width)*0.5
             y: (parent.height - height)*0.5
-            source: "qrc:/verticalMode/Resources/BlackTheme/icons/other/left_arrow.png"
+            source: pathResources + pathTheme + "/icons/other/left_arrow.png"
         }
 
         MouseArea
@@ -163,7 +163,7 @@ Rectangle
         Image {
             x: (parent.width - width)*0.5
             y: (parent.height - height)*0.5
-            source: "qrc:/verticalMode/Resources/BlackTheme/icons/other/right_arrow.png"
+            source: pathResources + pathTheme + "/icons/other/right_arrow.png"
         }
 
         MouseArea

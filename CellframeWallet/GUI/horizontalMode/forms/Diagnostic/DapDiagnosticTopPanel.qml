@@ -83,8 +83,8 @@ Controls.DapTopPanel {
                     innerWidth: 8 * guiApp.scaleFactor
                     innerHeight: 8 * guiApp.scaleFactor
 
-                    source: diagnosticsModule.socketConnectStatus? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_online.svg":
-                                                                   "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/indicator_error.svg"
+                    source: diagnosticsModule.socketConnectStatus? pathResources + pathTheme + "/icons/other/indicator_online.svg":
+                                                                   pathResources + pathTheme + "/icons/other/indicator_error.svg"
 
                     DapToolTipInfo
                     {
@@ -127,7 +127,7 @@ Controls.DapTopPanel {
                 anchors.verticalCenter: parent.verticalCenter
                 rotation: moreButton.isShow? 0: 180
 
-                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_up_green.svg"
+                source: pathResources + pathTheme + "/icons/other/icon_up_green.svg"
 
                 mipmap: true
 

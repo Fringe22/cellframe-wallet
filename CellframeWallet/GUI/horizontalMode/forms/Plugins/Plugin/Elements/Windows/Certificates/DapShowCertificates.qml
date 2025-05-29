@@ -101,7 +101,7 @@ Item {
 
     Connections
     {
-        target: dapServiceController
+        target: certificatesModule
         onCertificateManagerOperationResult:
         {
             for (var i = 0; i < result.data.length; ++i) {

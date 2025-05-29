@@ -1,8 +1,10 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
-#include "TransactionAssistent/DapTransactionChooser.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "TransactionQueue/DapQueueTransactionChooser.h"
+#include "Factory/DapTaskRunner.h"
+#include "DapWalletPathDefines.h"
 
 DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
@@ -60,9 +62,12 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                           ,{Dap::KeysParam::AMOUNT, valueDatoshi}
                           ,{Dap::KeysParam::FEE, feeDatoshi}
                           ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
-                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    DapTransactionChooser(m_serviceController).sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request);
-    // m_serviceController->requestToService("DapSrvStakeDelegateCommand", request);
+                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                          ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
+                        };
+    auto walletInfo = m_serviceController->getDataManager()->getWalletManager()->getWalletInfo(m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString());
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
 }
 
 void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)

@@ -70,6 +70,8 @@ configure_file(
     @ONLY
 )
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE QT_DISABLE_ANDROID_DEBUG)
+
 # Path to OpenSSL
 set(ENV_ANDROID_SSL $ENV{ANDROID_SSL})
 set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")

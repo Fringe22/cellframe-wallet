@@ -70,19 +70,57 @@ ColumnLayout
         color: currTheme.secondaryBackground
     }
 
-    Text
+    RowLayout
     {
         Layout.fillWidth: true
         Layout.preferredHeight: 50
         Layout.leftMargin: 32 * guiApp.scaleFactor
         Layout.rightMargin: 32 * guiApp.scaleFactor
-        Layout.alignment: Qt.AlignLeft
-        horizontalAlignment: Text.AlignLeft
-        verticalAlignment: Text.AlignVCenter
 
-        text: qsTr( "Node version ") + settingsModule.nodeVersion
-        font: mainFont.dapFont.regular14
-        color: currTheme.white
+        Text {
+            Layout.alignment: Qt.AlignLeft
+            horizontalAlignment: Text.AlignLeft
+            verticalAlignment: Text.AlignVCenter
+
+            text: qsTr( "Node version ") + settingsModule.nodeVersion
+            font: mainFont.dapFont.regular14
+            color: currTheme.white
+        }
+
+        Item{Layout.fillWidth: true}
+
+        Text {
+            visible: isVisibleStatusNode(settingsModule.nodeUpdateType)
+                     && settingsModule.isNodeUrlUpdated && app.nodeMode === 0
+            Layout.alignment: Qt.AlignRight
+            horizontalAlignment: Text.AlignLeft
+            verticalAlignment: Text.AlignVCenter
+
+            text: getStatusNodeText(settingsModule.nodeUpdateType)
+            font: mainFont.dapFont.medium14
+            color: nodeVersionArea.containsMouse ? currTheme.orange
+                                             : currTheme.lime
+
+            MouseArea{
+                id: nodeVersionArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked:
+                {
+                    console.log("Try download node. url: ", settingsModule.getUrlUpload())
+
+                    //TODO: It is necessary to find out the reason for the crash in the absence of a browser. This may have been fixed in QT 6.7.
+                    try
+                    {
+                        Qt.openUrlExternally(settingsModule.getUrlUpload());
+                    }
+                    catch(error)
+                    {
+                        console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error)
+                    }
+                }
+            }
+        }
     }
 
     Rectangle
@@ -124,8 +162,8 @@ ColumnLayout
             Layout.preferredWidth: 8 * guiApp.scaleFactor
             innerWidth: 8 * guiApp.scaleFactor
             innerHeight: 8 * guiApp.scaleFactor
-            source: dapNotifyController.isConnected ? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_online.png":
-                                              "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/indicator_error.png"
+            source: dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png":
+                                                      pathResources + pathTheme + "/icons/other/indicator_error.png"
         }
 
         Text
@@ -147,5 +185,23 @@ ColumnLayout
         Layout.alignment: Qt.AlignBottom
         height: 1 * guiApp.scaleFactor
         color: currTheme.secondaryBackground
+    }
+
+    function getStatusNodeText(type)
+    {
+        if(type !== 0 && type !== 1)
+        {
+            return qsTr("Update the node")
+        }
+        return ""
+    }
+
+    function isVisibleStatusNode(type)
+    {
+        if(type !== 0 && type !== 1)
+        {
+            return true
+        }
+        return false
     }
 }

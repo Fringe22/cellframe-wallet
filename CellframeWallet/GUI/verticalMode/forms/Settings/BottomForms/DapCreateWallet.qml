@@ -8,7 +8,7 @@ import "../../controls"
 
 DapBottomScreen{
     id: root
-    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */300 * guiApp.scaleFactor
+    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */ 300 * guiApp.scaleFactor
     ListModel
     {
         id: signatureTypeWallet
@@ -42,6 +42,14 @@ DapBottomScreen{
 
     ListModel
     {
+        id: versionModel
+
+        ListElement{ name: qsTr("Version 1 (Legacy)")}
+        ListElement{ name: qsTr("Version 2 (Enhanced Security)")}
+    }
+
+    ListModel
+    {
         id: pathModel
         ListElement{ name: qsTr("Wallet")}
         ListElement{ name: qsTr("Node")}
@@ -50,7 +58,7 @@ DapBottomScreen{
     closeButton.sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
     heightForm:
     {
-        var defHeight = 482 * guiApp.scaleFactor
+        var defHeight = 548 * guiApp.scaleFactor
         if(comboBoxTypeWallet.displayText === qsTr("Protected"))
         {
             defHeight += 81 * guiApp.scaleFactor
@@ -124,7 +132,7 @@ DapBottomScreen{
             horizontalAlignment: Text.AlignLeft
             placeholderColor: currTheme.gray
             backgroundColor: currTheme.secondaryBackground
-            selectByMouse: !params.isMobile
+            selectByMouse: !rootWindow.isMobile
             contextMenuEnabled: true
 
             // DapContextMenu{id: contextMenu;}
@@ -262,10 +270,10 @@ DapBottomScreen{
                 indicator.sourceSize: Qt.size(24,24)
                 indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
                 indicatorVisible: true
-                indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                indicatorSourceEnabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                indicatorSourceDisabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
                 contextMenuEnabled: true
@@ -318,6 +326,39 @@ DapBottomScreen{
                 font: mainFont.dapFont.regular16
                 topOrientation: true
                 defaultText: qsTr("24 words")
+            }
+        }
+
+        // Add version selection text
+        Text {
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.minimumHeight: 15 * guiApp.scaleFactor
+            Layout.maximumHeight: 15 * guiApp.scaleFactor
+            text: qsTr("Wallet Version")
+            font: mainFont.dapFont.regular12
+            color: currTheme.gray
+        }
+
+        Rectangle {
+            Layout.topMargin: 6 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
+            color: "transparent"
+            Layout.fillWidth: true
+            z: walletVersionCombo.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
+
+            DefaultComboBox {
+                z: 100
+                id: walletVersionCombo
+                model: versionModel
+                leftMarginText: 8 * guiApp.scaleFactor
+                rightMarginIndicator: 4 * guiApp.scaleFactor
+                anchors.fill: parent
+                font: mainFont.dapFont.regular16
+                topOrientation: true
+                defaultText: qsTr("Version 2 (Enhanced Security)")
+                onCurrentIndexChanged: walletHashManager.walletVersion = currentIndex + 1
+                Component.onCompleted: setCurrentIndex(1)
             }
         }
 
@@ -417,7 +458,7 @@ DapBottomScreen{
 
                     console.log("walletRecoveryType", logicMainApp.walletRecoveryType)
                     console.log("walletSign", logicMainApp.walletSign);
-                    dapBottomPopup.push("qrc:/verticalMode/forms/Settings/BottomForms/DapRecoveryWallet.qml")
+                    dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapRecoveryWallet.qml")
                 }
             }
         }

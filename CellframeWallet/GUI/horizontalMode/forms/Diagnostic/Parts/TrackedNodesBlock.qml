@@ -76,7 +76,7 @@ ColumnLayout {
 
             mipmap: true
 
-            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/search.svg"
+            source: pathResources + pathTheme + "/icons/other/search.svg"
         }
 
         SearchInputBox{
@@ -189,8 +189,8 @@ ColumnLayout {
 
                 Image{
                     rotation: 180
-                    source: childArea.containsMouse ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/icon_arrow_hover.svg"
-                                                    : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/icon_arrow.svg"
+                    source: childArea.containsMouse ? pathResources + pathTheme + "/icons/other/icon_arrow_hover.svg"
+                                                    : pathResources + pathTheme + "/icons/other/icon_arrow.svg"
                     sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                     mipmap: true
                     anchors.centerIn: parent

@@ -1,4 +1,5 @@
 #include "DapModuleCertificates.h"
+#include "Factory/DapTaskRunner.h"
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -25,5 +26,9 @@ void DapModuleCertificates::requestCommand(const QVariantMap& args)
 {
     QVariantMap request = args;
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
+    DapTaskRunner::run("DapCertificateManagerCommands", request, [this](const QVariant& rcvData)
+                       {
+        emit certificateManagerOperationResult(rcvData);
+    });
+    // s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
 }

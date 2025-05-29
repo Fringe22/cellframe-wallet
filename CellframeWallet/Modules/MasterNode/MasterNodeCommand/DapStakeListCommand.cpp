@@ -1,5 +1,5 @@
 #include "DapStakeListCommand.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 DapStakeListCommand::DapStakeListCommand(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)

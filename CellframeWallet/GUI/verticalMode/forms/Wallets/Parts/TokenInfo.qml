@@ -83,10 +83,10 @@ DapBottomScreen{
                 onClicked:
                 {
                     clipboard.setText(addressWallet.text)
-                    dapMainWindow.infoItem.showInfo(
+                    mainWindow.infoItem.showInfo(
                                 0,0,
                                 qsTr("Address copied"),
-                                "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                                pathResources + pathTheme + "/icons/other/check_icon.png")
 //                    dialog.close()
 //                    signalAccept(true)
                 }
@@ -106,7 +106,7 @@ DapBottomScreen{
 
                 onClicked:
                 {
-                    dapBottomPopup.push("qrc:/verticalMode/forms/Wallets/Parts/TokenSend.qml")
+                    dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSend.qml")
 //                    dialog.close()
 //                    signalAccept(true)
                 }

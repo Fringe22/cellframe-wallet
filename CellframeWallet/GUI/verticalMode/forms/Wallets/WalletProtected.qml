@@ -24,7 +24,7 @@ Page {
             Layout.alignment: Qt.AlignHCenter
             sourceSize.width: 160 * guiApp.scaleFactor
             sourceSize.height: 231 * guiApp.scaleFactor
-            source: "qrc:/verticalMode/Resources/" + pathTheme + "/Illustratons/lock_illustration.svg"
+            source: pathResources + pathTheme + "/Illustratons/lock_illustration.svg"
         }
 
         DapButton

@@ -70,7 +70,7 @@ Drawer {
                     scale: guiApp.scaleFactor
                 }
                 DapImageRender {
-                    source: "qrc:/verticalMode/Resources/BlackTheme/icons/new/icon_networkHover.svg"
+                    source: pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
                     sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                 }
             }

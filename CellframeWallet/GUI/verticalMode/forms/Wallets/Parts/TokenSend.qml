@@ -347,7 +347,7 @@ DapBottomScreen{
         function onSigTxCreate(aResult)
         {
             logicMainApp.commandResult = aResult
-            dapBottomPopup.push("qrc:/verticalMode/forms/Wallets/Parts/TokenSendDone.qml")
+            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
         }
     }
 

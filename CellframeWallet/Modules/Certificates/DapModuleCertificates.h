@@ -33,6 +33,9 @@ public:
     Q_INVOKABLE void import(QString);
 
     Q_INVOKABLE void requestCommand(const QVariantMap& args);
+
+signals:
+    void certificateManagerOperationResult(const QVariant& result);
 private:
     QString m_pathCert;
     QString m_filePrefix;

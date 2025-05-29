@@ -56,8 +56,8 @@ Item{
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
 
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
             onClicked: hide()
         }
@@ -121,12 +121,12 @@ Item{
                     {
                         if(rcvData.success){
                             deactivatingSignal(nameWallet, true)
-                            dapMainWindow.infoItem.showInfo(
+                            mainWindow.infoItem.showInfo(
                                         191 * guiApp.scaleFactor,0,
-                                        dapMainWindow.width*0.5,
+                                        mainWindow.width*0.5,
                                         8 * guiApp.scaleFactor,
                                         qsTr("Wallet deactivated"),
-                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_walletLocked.svg")
+                                        pathResources + pathTheme + "/icons/other/icon_walletLocked.svg")
                             walletModule.updateWalletInfo()
                             hide()
                         }
@@ -134,12 +134,12 @@ Item{
                         {
                             console.log("Error deactivating wallet:", JSON.stringify(rcvData.message))
                             deactivatingSignal(nameWallet, false)
-                            dapMainWindow.infoItem.showInfo(
+                            mainWindow.infoItem.showInfo(
                                         191 * guiApp.scaleFactor,0,
-                                        dapMainWindow.width*0.5,
+                                        mainWindow.width*0.5,
                                         8 * guiApp.scaleFactor,
                                         qsTr("Error deactivating"),
-                                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                                        pathResources + pathTheme + "/icons/other/no_icon.png")
                             buttonLock.enabled = true
                         }
                     }

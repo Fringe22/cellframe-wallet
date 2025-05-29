@@ -41,7 +41,7 @@ configure_file(
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/os/windows/build.nsi"
         "${CMAKE_BINARY_DIR}/nsis.defines.nsh"
-        "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/icon_win32.ico"
+        "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI/appIcons/icon_win32.ico"
         DESTINATION "."
         COMPONENT Runtime)
 install(TARGETS Cellframe-Wallet

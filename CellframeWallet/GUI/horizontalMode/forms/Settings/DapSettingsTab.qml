@@ -4,6 +4,7 @@ import QtQuick.Controls
 
 import "qrc:/"
 import "../../"
+import "../"
 import "../controls"
 import "RightPanel"
 import "MenuBlocks"
@@ -11,9 +12,9 @@ import "MenuBlocks"
 DapPage
 {
     ///@detalis Path to the right panel of node settings.
-    readonly property string nodeSettingsPanel: path + "/Settings/NodeSettings/NodeBlock.qml"
+    readonly property string nodeSettingsPanel: pathForms + "/Settings/NodeSettings/NodeBlock.qml"
     ///@detalis Path to the right panel of requests.
-    readonly property string requestsPanel: path + "/Settings/RightPanel/DapRequestsRightPanel.qml"
+    readonly property string requestsPanel: pathForms + "/Settings/RightPanel/DapRequestsRightPanel.qml"
 
     id: settingsTab
 //    property int dapIndexCurrentWallet: -1
@@ -121,12 +122,12 @@ DapPage
         }
         function onSigNodeDataRemoved()
         {
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         guiApp.scaleFactor * 200,0,
-                        dapMainWindow.width*0.5,
+                        mainWindow.width*0.5,
                         guiApp.scaleFactor * 8,
                         qsTr("Node data cleared"),
-                        "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                        pathResources + pathTheme + "/icons/other/check_icon.png")
         }
     }
 }

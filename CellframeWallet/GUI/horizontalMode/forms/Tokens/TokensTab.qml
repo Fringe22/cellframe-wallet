@@ -10,11 +10,11 @@ import "logic"
 
 DapPage
 {
-    readonly property string tokensLastActions: path + "/Tokens/RightPanel/TokensLastActions.qml"
-    readonly property string createNewToken: path + "/Tokens/RightPanel/CreateNewToken.qml"
-    readonly property string infoAboutToken: path + "/Tokens/RightPanel/InfoAboutToken.qml"
-    readonly property string tokenEmission: path + "/Tokens/RightPanel/TokenEmission.qml"
-    readonly property string tokenDone: path + "/Tokens/RightPanel/TokenOperationsDone.qml"
+    readonly property string tokensLastActions: pathForms + "/Tokens/RightPanel/TokensLastActions.qml"
+    readonly property string createNewToken: pathForms + "/Tokens/RightPanel/CreateNewToken.qml"
+    readonly property string infoAboutToken: pathForms + "/Tokens/RightPanel/InfoAboutToken.qml"
+    readonly property string tokenEmission: pathForms + "/Tokens/RightPanel/TokenEmission.qml"
+    readonly property string tokenDone: pathForms + "/Tokens/RightPanel/TokenOperationsDone.qml"
 
     id: dashboardTab
 
@@ -119,7 +119,7 @@ DapPage
     }
 
     Connections{
-        target: dapServiceController
+        target: certificatesModule
         function onCertificateManagerOperationResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
@@ -136,7 +136,7 @@ DapPage
     }
 
 //    Connections{
-//        target: dapMainWindow
+//        target: mainWindow
 
 //        onModelTokensUpdated:{
 //            logicTokens.modelUpdate()

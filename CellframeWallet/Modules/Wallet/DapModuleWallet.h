@@ -14,10 +14,10 @@
 #include "../../Models/DapInfoWalletModel.h"
 
 #include "WalletRestore/wallethashmanager.h"
-#include "DataManager/WalletInfo.h"
+#include "WalletInfo.h"
 #include "CommandKeys.h"
-#include "DataManager/WalletsManager/DapWalletsManagerBase.h"
-#include "DataManager/DapDataManager.h"
+#include "WalletsManager/DapWalletsManagerBase.h"
+#include "DapDataManager.h"
 
 class DapWalletsManagerBase;
 

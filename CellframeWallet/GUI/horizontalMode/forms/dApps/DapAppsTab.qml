@@ -50,7 +50,7 @@ DapPage {
     onRightPanel: false
 
     Connections{
-        target: dapMainWindow
+        target: mainWindow
         function onModelPluginsUpdated()
         {
             dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr)

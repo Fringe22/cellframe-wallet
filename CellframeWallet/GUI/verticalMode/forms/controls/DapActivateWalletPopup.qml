@@ -89,10 +89,10 @@ DapBottomScreen{
                 indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
 
                 indicatorVisible: true
-                indicatorSourceDisabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHide.svg"
-                indicatorSourceEnabled: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShow.svg"
-                indicatorSourceDisabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeHideHover.svg"
-                indicatorSourceEnabledHover: "qrc:/verticalMode/Resources/BlackTheme/icons/other/icon_eyeShowHover.svg"
+                indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
                 contextMenuEnabled: true
@@ -242,7 +242,7 @@ DapBottomScreen{
             spacing: 6 * guiApp.scaleFactor
             DapImageRender{
                 Layout.alignment: Qt.AlignTop | Qt.AlignLeft
-                source: "qrc:/verticalMode/Resources/BlackTheme/icons/other/ic_infoGray.svg"
+                source: pathResources + pathTheme + "/icons/other/ic_infoGray.svg"
                 sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             }
 
@@ -307,10 +307,10 @@ DapBottomScreen{
                 textError.visible = false
                 activatingSignal(nameWallet, true)
 
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             171 * guiApp.scaleFactor,0,
                             qsTr("Wallet activated"),
-                            "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_walletUnlocked.svg")
+                            pathResources + pathTheme + "/icons/other/icon_walletUnlocked.svg")
 
                 hide()
             }

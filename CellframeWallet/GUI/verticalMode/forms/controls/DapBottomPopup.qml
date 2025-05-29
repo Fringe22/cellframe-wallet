@@ -128,7 +128,7 @@ Item{
         isWalletActivate = true
         nameWall = walletName
         expiresWallet = expires
-        show("qrc:/verticalMode/forms/controls/DapActivateWalletPopup.qml")
+        show(pathForms + "/controls/DapActivateWalletPopup.qml")
     }
 
     function showDeactivateWallet(walletName)
@@ -136,6 +136,6 @@ Item{
         isActive = true
         isWalletActivate = true
         nameWall = walletName
-        show("qrc:/verticalMode/forms/controls/DapDeactivateWalletPopup.qml")
+        show(pathForms + "/controls/DapDeactivateWalletPopup.qml")
     }
 }

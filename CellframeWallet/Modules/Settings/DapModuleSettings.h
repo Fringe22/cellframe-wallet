@@ -6,6 +6,7 @@
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
 #include "DapConfigManager/DapNodeInstallManager.h"
+#include "DapVersionController.h"
 
 class DapModuleSettings : public DapAbstractModule
 {
@@ -92,7 +93,9 @@ private slots:
     void resultCrearData(const QVariant& result);
 
     void nodeInfoRcv(const QVariant& rcvData);
+    void guiVersionRespond(const QVariant& rcvData);
 private:
+    void setNodeVersion(const QString& ver);
     void initConnect();
 
     void setNodeStatus(bool isStart);
@@ -105,11 +108,14 @@ private:
     void tryCheckUrl(const QString& url);
 
     void checkNeedDownload();
+
+    void checkGuiUpdate();
 private:
     QTimer *m_timerVersionCheck;
     QTimer *m_timerTimeoutService;
 
-    DapNodeInstallManager *m_instMngr;
+    DapNodeInstallManager *m_instMngr = nullptr;
+    DapVersionController *m_guiVersionController = nullptr;
 
     bool m_isNodeStarted = true;
     bool m_isNodeAutoRun = true;

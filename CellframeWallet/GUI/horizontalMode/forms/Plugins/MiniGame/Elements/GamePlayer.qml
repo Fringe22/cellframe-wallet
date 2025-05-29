@@ -13,7 +13,7 @@ Rectangle {
 
 //    Connections
 //    {
-//        target: dapMainWindow
+//        target: mainWindow
 //        onKeyPressed:
 //        {
 ////            if(event.key === Qt.Key_W && event.key === Qt.Key_A)

@@ -10,7 +10,7 @@
 #include "DapServiceController.h"
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
-#include "DataManager/WalletsManager/DapWalletsManager.h"
+#include "WalletsManager/DapWalletsManager.h"
 #include "Models/DEXModel/DapTokenPairModel.h"
 #include "Models/DEXModel/DapOrderHistoryModel.h"
 #include "Models/DEXModel/OrdersHistoryProxyModel.h"
@@ -123,6 +123,9 @@ signals:
     void currentBalanceChanged();
 
     void walletInfoIsLoadChanged();
+    void rcvXchangeOrderPurchase(const QVariant& rcvData);
+    void rcvXchangeCreate(const QVariant& rcvData);
+    void rcvXchangeRemove(const QVariant& rcvData);
 protected slots:
     void startInitData();
 

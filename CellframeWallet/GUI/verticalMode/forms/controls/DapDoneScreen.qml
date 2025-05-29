@@ -14,13 +14,13 @@ Item{
     property alias pageHeight: page.height
 
 
-    property string iconOk:"qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/Verified.svg"
-    property string iconBad:"qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/no_icon.png"
+    property string iconOk: pathResources + pathTheme + "/icons/other/Verified.svg"
+    property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
 
 
     Page {
         id: page
-        y: dapMainWindow.height + height
+        y: mainWindow.height + height
         width: parent.width
         hoverEnabled: true
 
@@ -31,9 +31,9 @@ Item{
         }
 
         Component.onCompleted:
-            y = dapMainWindow.height - height
+            y = mainWindow.height - height
         Component.onDestruction:
-            y = dapMainWindow.height + height
+            y = mainWindow.height + height
 
 
         height: 471 * guiApp.scaleFactor
@@ -63,8 +63,8 @@ Item{
             anchors.right: parent.right
             anchors.margins: 16 * guiApp.scaleFactor
 
-            source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
-                                        "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
+                                        pathResources + pathTheme + "/icons/new/cross.svg"
 
             sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 

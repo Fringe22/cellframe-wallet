@@ -63,8 +63,8 @@ Item {
             width: 20 * guiApp.scaleFactor
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked: hide()
         }
 
@@ -184,8 +184,8 @@ Item {
                     sourceSize.width: 46 * guiApp.scaleFactor
                     sourceSize.height: 46 * guiApp.scaleFactor
                     property bool isChecked: false
-                    source: isChecked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                      : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                    source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                      : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
                     MouseArea{
                         anchors.fill: parent
                         onClicked: checkBox.isChecked = !checkBox.isChecked

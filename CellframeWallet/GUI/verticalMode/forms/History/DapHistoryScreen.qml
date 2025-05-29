@@ -80,7 +80,7 @@ Page
             font: mainFont.dapFont.regular14
 
             backgroundColor: popupVisible? currTheme.secondaryBackground : "transparent"
-            indicatorSource: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+            indicatorSource: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
 
             rightMarginIndicator: 4 * guiApp.scaleFactor
             model: periodModel
@@ -151,7 +151,7 @@ Page
 
         AnimatedImage{
             visible: !txExplorerModule.dataIsLoad
-            source: "qrc:/verticalMode/Resources/BlackTheme/icons/Loader.gif"
+            source: pathResources + pathTheme + "/icons/Loader.gif"
 
             // sourceSize: Qt.size(86, 86)
 
@@ -332,7 +332,7 @@ Page
                     onClicked: {
                             logicExplorer.initDetailsModel(model)
 //                            detailsModel
-                            dapBottomPopup.show("qrc:/verticalMode/forms/History/TxInfo.qml")                        
+                            dapBottomPopup.show(pathForms + "/History/TxInfo.qml")
                     }
                 }
 
