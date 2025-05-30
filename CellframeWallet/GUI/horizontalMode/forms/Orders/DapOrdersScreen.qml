@@ -12,6 +12,12 @@ Page {
 
     property alias ordersView: ordersView
 
+    Component.onCompleted:
+    {
+        logicOrders.currentTabName = tabsModel.get(ordersModule.currentTab).name
+        logicOrders.currentTabTechName = tabsModel.get(ordersModule.currentTab).techName
+    }
+
     background: Rectangle
     {
         color: currTheme.mainBackground
@@ -96,7 +102,7 @@ Page {
                 model: tabsModel
                 interactive: false
 
-                currentIndex: 0
+                currentIndex: ordersModule.currentTab
                 onCurrentIndexChanged:
                 {
                     logicOrders.currentTabName = tabsModel.get(currentIndex).name

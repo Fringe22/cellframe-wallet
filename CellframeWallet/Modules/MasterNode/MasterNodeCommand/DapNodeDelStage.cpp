@@ -1,6 +1,6 @@
 #include "DapNodeDelStage.h"
 #include "../DapMasterNodeKeys.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 DapNodeDelStage::DapNodeDelStage(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)

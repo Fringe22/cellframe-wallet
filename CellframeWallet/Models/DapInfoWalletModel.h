@@ -2,7 +2,7 @@
 
 #include <QAbstractTableModel>
 #include "DapTokensWalletModel.h"
-#include "DataManager/WalletInfo.h"
+#include "WalletInfo.h"
 #include "TokenProxyModel.h"
 
 class DapInfoWalletModel;

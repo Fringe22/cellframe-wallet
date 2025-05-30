@@ -1,7 +1,7 @@
 #include "DapServiceController.h"
 #include "DapWalletPathDefines.h"
 
-#include "DataManager/DapDataManager.h"
+#include "DapDataManager.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
