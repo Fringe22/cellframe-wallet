@@ -144,13 +144,13 @@ ColumnLayout
             {
                 height: 96 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                visible: CURRENT_OS !== "android"
+                visible: CURRENT_OS !== "android" && CURRENT_OS !== "ios"
             }
 
             WindowScale
             {
                 Layout.fillWidth: true
-                visible: CURRENT_OS !== "android"
+                visible: CURRENT_OS !== "android" && CURRENT_OS !== "ios"
             }
 
             Info{

@@ -10,8 +10,11 @@ const int OS_WIN_FLAG = 0;
 #elif defined(Q_OS_WIN)
 const QString CURRENT_OS = "win";
 const int OS_WIN_FLAG = 1;
-#elif defined(Q_OS_MAC)
+#elif defined(Q_OS_MACOS)
 const QString CURRENT_OS = "macos";
+const int OS_WIN_FLAG = 0;
+#elif defined(Q_OS_IOS)
+const QString CURRENT_OS = "ios";
 const int OS_WIN_FLAG = 0;
 #else
 const QString CURRENT_OS = "unknown";

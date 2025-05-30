@@ -32,8 +32,8 @@ ApplicationWindow
     color: "black"
     visible: true
 
-    minimumWidth:  CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
-    minimumHeight: CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
+    minimumWidth:  CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseWidth
+    minimumHeight: CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseHeight
 
     DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: true}
 
@@ -150,8 +150,8 @@ ApplicationWindow
             baseWidth  = DEFAULT_WIDTH
             baseHeight = DEFAULT_HEIGHT
 
-            minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
-            minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
+            minimumWidth  = CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseWidth
+            minimumHeight = CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseHeight
 
             if(!isMobile)
             {
@@ -159,8 +159,8 @@ ApplicationWindow
                 height = minimumHeight
             }
 
-            maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseWidth
-            maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" ? unlimitSize : guiApp.scaleFactor * baseHeight
+            maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" || CURRENT_OS === "ios" ? unlimitSize : guiApp.scaleFactor * baseWidth
+            maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" || CURRENT_OS === "ios" ? unlimitSize : guiApp.scaleFactor * baseHeight
 
             loadScreen.source = guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
                                                                 : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
@@ -181,9 +181,9 @@ ApplicationWindow
         target: guiApp
         function onScaleFactorChanged()
         {
-            if (autoResize && CURRENT_OS !== "android") {
-                minimumWidth  = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseWidth
-                minimumHeight = CURRENT_OS === "android" ? 0 : guiApp.scaleFactor * baseHeight
+            if (autoResize && CURRENT_OS !== "android" && CURRENT_OS !== "ios") {
+                minimumWidth  = guiApp.scaleFactor * baseWidth
+                minimumHeight = guiApp.scaleFactor * baseHeight
                 width = baseWidth * guiApp.scaleFactor
                 height = baseHeight * guiApp.scaleFactor
             }
@@ -237,7 +237,7 @@ ApplicationWindow
         // VirtualKeyboardSettings.defaultDictionaryDisabled = true
         // VirtualKeyboardSettings.visibleFunctionKeys = QtVirtualKeyboard.None
 
-        if(CURRENT_OS === "android")
+        if(CURRENT_OS === "android" || CURRENT_OS === "ios")
         {
             rootWindow.showMaximized()
         }
