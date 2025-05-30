@@ -2,7 +2,7 @@
 #include <QDebug>
 #include <QJsonArray>
 #include <QJsonValue>
-#include <QJsonObject>>
+#include <QJsonObject>
 #include <QList>
 #include <QMetaEnum>
 

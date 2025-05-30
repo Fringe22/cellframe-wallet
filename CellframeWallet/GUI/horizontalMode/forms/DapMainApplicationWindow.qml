@@ -665,7 +665,7 @@ Rectangle {
     Timer
     {
         id: timerVersion
-        interval: 1000
+        interval: 2000
         repeat: false
         onTriggered:
         {

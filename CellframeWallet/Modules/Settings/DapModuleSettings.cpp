@@ -1,7 +1,7 @@
 #include "DapModuleSettings.h"
 #include "ConfigData/ConfigDataManger.h"
 #include <QQmlApplicationEngine>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     : DapAbstractModule(parent)
