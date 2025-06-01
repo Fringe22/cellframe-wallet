@@ -10,7 +10,6 @@ DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
-    connect(m_serviceController, &DapServiceController::srvStakeDelegateCreated, this, &DapStakeDelegate::respondStakeDelegate);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapStakeDelegate::checkStake);
 }
 

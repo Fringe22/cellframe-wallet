@@ -26,11 +26,19 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     : QObject(parent)
     , s_serviceCtrl(serviceController)
     , s_appEngine(appEngine)
+    , m_transuctionsManager(DapTransactionUIManager::instance())
     , m_configData(new ConfigDataManger())
     , m_countRestart(countRestart)
 {
     connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModulesController::readyReceiveData);
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
+    connect(m_transuctionsManager, &DapTransactionUIManager::sendTransactionData, this, [this](const QVariantMap& rcvDats)
+            {
+        userTransactionApproved(true);
+    });
+    connect(m_transuctionsManager, &DapTransactionUIManager::sendTransactionData, this, &DapModulesController::sendTransactionDataToUI);
+
+    m_transuctionsManager->setDataManger(s_serviceCtrl->getDataManager());
 
     initWorkers();
     initModules();
@@ -151,4 +159,12 @@ void DapModulesController::setCurrentNetwork(const QString& name)
     m_currentNetworkName = name;
     ConfigDataManger().getSettings()->setValue("networkName", name);
     emit currentNetworkChanged(name);
+}
+
+void DapModulesController::userTransactionApproved(bool isApprove)
+{
+    if(m_transuctionsManager)
+    {
+        m_transuctionsManager->userTransactionApproved(isApprove);
+    }
 }

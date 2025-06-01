@@ -5,6 +5,7 @@
 #include <QQmlApplicationEngine>
 #include <QJsonArray>
 
+#include "DapTransactionUIManager.h"
 #include "Workers/dateworker.h"
 #include "Workers/stringworker.h"
 #include "Workers/mathworker.h"
@@ -55,6 +56,8 @@ public:
     void updateModulesData() {emit sigUpdateData();}
 
     int getCountRestart() const { return m_countRestart; }
+
+    Q_INVOKABLE void userTransactionApproved(bool isApprove);
 public slots:
     void setNodeLoadProgress(int progress);
     void setIsNodeWorking(bool);
@@ -70,6 +73,7 @@ signals:
 
     void sigNodeModeChagned();
 
+    void sendTransactionDataToUI(const QVariantMap& transactionData);
 private slots:
     void readyReceiveData();
     void notifyTimeOutSlot();
@@ -80,6 +84,7 @@ private:
     //Other
 
     QQmlApplicationEngine *s_appEngine;
+    QPointer<DapTransactionUIManager> m_transuctionsManager;
     //Modules
     QMap<QString, DapAbstractModule*> m_listModules;
     QMap<QString, QObject*> m_listWorkers;

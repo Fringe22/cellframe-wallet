@@ -10,7 +10,6 @@ DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage(DapServiceController *ser
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
-    connect(m_serviceController, &DapServiceController::rcvSrvStakeInvalidate, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapSrvStakeInvalidateStage::checkStake);
 }
 
