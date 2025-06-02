@@ -47,12 +47,28 @@ message(STATUS "QT_NO_STANDARD_PROJECT_SETUP: ${QT_NO_STANDARD_PROJECT_SETUP}")
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 ReadVariables(version.mk)
 
-# Calculate version code (MMMmmpp format)
-math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+# Calculate version code - более компактный подход
+# Формат: MMmmppp (Major*1000 + Minor*100 + Patch)
+# Примеры: 4.0.32 = 4032, 4.1.5 = 4105, 5.2.156 = 5256
+math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+
+# Если patch больше 99, используем альтернативную схему
+if(VERSION_PATCH GREATER 99)
+    # Для больших patch номеров: MMmmpppp 
+    math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 100000 + ${VERSION_MINOR} * 1000 + ${VERSION_PATCH}")
+    message(STATUS "Using extended version code format for large patch number")
+endif()
 
 # Set Android version information
-set(ANDROID_VERSION_CODE ${VERSION_CODE})
 set(ANDROID_VERSION_NAME "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
+
+# Debug version information
+message(STATUS "Android Version Configuration:")
+message(STATUS "  VERSION_MAJOR: ${VERSION_MAJOR}")
+message(STATUS "  VERSION_MINOR: ${VERSION_MINOR}")
+message(STATUS "  VERSION_PATCH: ${VERSION_PATCH}")
+message(STATUS "  ANDROID_VERSION_CODE: ${ANDROID_VERSION_CODE}")
+message(STATUS "  ANDROID_VERSION_NAME: ${ANDROID_VERSION_NAME}")
 
 option(QT_USE_TARGET_ANDROID_BUILD_DIR "Use target Android build directory" ON)
 # Determine Android build directory
@@ -64,6 +80,7 @@ endif()
 
 message(STATUS "Final ANDROID_BUILD_DIR: ${ANDROID_BUILD_DIR}")
 
+# Configure AndroidManifest.xml with version information
 configure_file(
     "${CMAKE_SOURCE_DIR}/os/android/AndroidManifest.xml"
     "${ANDROID_BUILD_DIR}/AndroidManifest.xml"

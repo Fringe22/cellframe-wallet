@@ -35,12 +35,41 @@ add_definitions(
 )
 add_definitions(-DNO_AES)
 
+# Configure Info.plist with version information
+set(IOS_APP_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
+set(IOS_BUILD_NUMBER "${VERSION_MAJOR}${VERSION_MINOR}${VERSION_PATCH}")
+
+# Generate build number based on current date/time for uniqueness
+string(TIMESTAMP IOS_BUILD_TIMESTAMP "%Y%m%d%H%M" UTC)
+set(IOS_BUILD_NUMBER "${VERSION_MAJOR}${VERSION_MINOR}${VERSION_PATCH}.${IOS_BUILD_TIMESTAMP}")
+
+# Debug version information
+message(STATUS "iOS Version Configuration:")
+message(STATUS "  VERSION_MAJOR: ${VERSION_MAJOR}")
+message(STATUS "  VERSION_MINOR: ${VERSION_MINOR}")
+message(STATUS "  VERSION_PATCH: ${VERSION_PATCH}")
+message(STATUS "  IOS_APP_VERSION: ${IOS_APP_VERSION}")
+message(STATUS "  IOS_BUILD_NUMBER: ${IOS_BUILD_NUMBER}")
+
+# Configure Info.plist with version information
+configure_file(
+    "${CMAKE_SOURCE_DIR}/os/ios/Info.plist"
+    "${CMAKE_BINARY_DIR}/Info.plist"
+    @ONLY
+)
+
 set_target_properties(${PROJECT_NAME} PROPERTIES
     MACOSX_BUNDLE TRUE
-    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/os/ios/Info.plist"
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_BINARY_DIR}/Info.plist"
     XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
     XCODE_ATTRIBUTE_COMBINE_HIDPI_IMAGES "NO"
     RESOURCE "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets"
+    # Set version information
+    MACOSX_BUNDLE_BUNDLE_VERSION "${IOS_BUILD_NUMBER}"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${IOS_APP_VERSION}"
+    MACOSX_BUNDLE_BUNDLE_NAME "Cellframe Wallet"
+    MACOSX_BUNDLE_EXECUTABLE_NAME "Cellframe-Wallet"
+    MACOSX_BUNDLE_IDENTIFIER "com.cellframe.wallet"
 )
 
 # Add iOS resources including App Icon Asset Catalog

@@ -1,26 +1,14 @@
 #include "DapModuleTxExplorer.h"
 #include "DapCoin.h"
-<<<<<<< HEAD
 #include "DataManager/DapDataManager.h"
-#include <QJsonDocument>
-#include <QJsonArray>
-#include <QJsonObject>
-=======
-#include "DapDataManager.h"
->>>>>>> e5aa2fcc91d0d833c6db0b1c0f8279d019d9c9eb
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlContext>
 
-<<<<<<< HEAD
 #include <QDebug>
 #include "handlers/Factory/DapTaskRunner.h"
-=======
-#include "Factory/DapTaskRunner.h"
-#include <QDebug>
->>>>>>> e5aa2fcc91d0d833c6db0b1c0f8279d019d9c9eb
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent), m_timerHistoryUpdate(new QTimer(this)),
