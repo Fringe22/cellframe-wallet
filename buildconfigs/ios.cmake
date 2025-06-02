@@ -1,28 +1,5 @@
 # iOS Build Configuration
 
-
-#todo: only IOS debvice build. Emulator build fails due Gif and images libs
-
-if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator")
-        message(STATUS "Building for iOS Simulator")
-        set(QT_UIKIT_SDK "iphonesimulator")
-        if(APPLE)
-            execute_process(
-                COMMAND xcrun --sdk iphonesimulator --show-sdk-path
-                OUTPUT_VARIABLE CMAKE_OSX_SYSROOT
-                OUTPUT_STRIP_TRAILING_WHITESPACE
-            )
-            set(CMAKE_OSX_SYSROOT "${CMAKE_OSX_SYSROOT}" CACHE PATH "" FORCE)
-        else()
-            set(CMAKE_OSX_SYSROOT "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.0.sdk" CACHE PATH "" FORCE)
-        endif()
-        set(CMAKE_OSX_ARCHITECTURES "arm64") # or "x86_64" on Intel
-        set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0" CACHE STRING "Minimum iOS deployment version" FORCE)
-     endif()
-endif()
-
-
 # Specify system name and architecture for iOS
 set(CMAKE_SYSTEM_NAME iOS)
 set(CMAKE_SYSTEM_PROCESSOR ${CMAKE_OSX_ARCHITECTURES})
@@ -79,4 +56,4 @@ endif()
 
 
 # Output summary
-message(STATUS "Using iOS build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")
+message(STATUS "Using iOS Device build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")
