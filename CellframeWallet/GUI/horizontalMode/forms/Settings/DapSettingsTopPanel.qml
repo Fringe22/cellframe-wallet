@@ -283,7 +283,7 @@ Controls.DapTopPanel
             }
             onClicked:
             {
-                settingsModule.guiVersionRequest()
+                settingsModule.checkGuiVersion()
             }
 
             Widgets.DapCustomToolTip{

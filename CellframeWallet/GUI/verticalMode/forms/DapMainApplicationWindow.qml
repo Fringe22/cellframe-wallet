@@ -336,6 +336,18 @@ Page {
         id: popupInfo
     }
 
+    Timer
+    {
+        id: timerVersion
+        interval: 2000
+        repeat: false
+        onTriggered:
+        {
+            settingsModule.checkNodeVersion()
+            settingsModule.checkGuiVersion()
+        }
+    }
+
     Component.onCompleted:
     {
 //        console.log()
@@ -348,6 +360,8 @@ Page {
 
         if (logicMainApp.menuTabStates)
             logicMainApp.loadSettingsTab()
+
+        timerVersion.restart()
     }
 
     DapWebMessagePopup
@@ -375,7 +389,7 @@ Page {
         id: messagePopupVersion
 
         signal click()
-        onSignalAccept:
+        onSignalAccept: function(accept)
         {
             if(dapButtonOk.textButton === qsTr("Update") && accept)
                 logicMainApp.updateWallet()
@@ -397,7 +411,7 @@ Page {
             var jsonDocument = JSON.parse(versionResult)
 
             if(jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
-                logicMainApp.rcvNewVersion(settingsModule.walletVersion, versionResult.lastVersion, versionResult.hasUpdate, versionResult.url, versionResult.message)
+                logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument)
             else if(versionResult.message === "Reply node version")
             {
                 if(logicMainApp.nodeVersion === "" || logicMainApp.nodeVersion !== versionResult.lastVersion)
