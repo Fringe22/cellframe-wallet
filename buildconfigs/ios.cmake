@@ -78,4 +78,4 @@ set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
 
 
 # Output summary
-message(STATUS "Using iOS build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")
+message(STATUS "Using iOS Device build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")
