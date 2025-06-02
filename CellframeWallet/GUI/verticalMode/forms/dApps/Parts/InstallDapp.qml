@@ -61,7 +61,7 @@ DapBottomScreen {
                 }
 
                 logicMainApp.commandResult = result
-                dapBottomPopup.push("qrc:/verticalMode/forms/dApps/Parts/InstallDone.qml")
+                dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDone.qml")
 
 //                delay(2000,function() {
 //                    logicMainApp.commandResult = result
@@ -80,16 +80,16 @@ DapBottomScreen {
 
             logicMainApp.commandResult = result
 
-            dapBottomPopup.push("qrc:/verticalMode/forms/dApps/Parts/InstallDone.qml")
+            dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDone.qml")
 //            dAppsLogic.rcvAbort()
         }
 
         function onSigActivated(){
 
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                         185,0,
                         qsTr("dApp activated"),
-                        "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                        pathResources + pathTheme + "/icons/other/check_icon.png")
 
             dapBottomPopup.hide()
 

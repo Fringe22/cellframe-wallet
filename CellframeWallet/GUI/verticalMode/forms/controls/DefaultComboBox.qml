@@ -21,7 +21,7 @@ Item
 
     property alias model: popupListView.model
 
-    property string indicatorSource: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+    property string indicatorSource: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
 
     property int currentIndex: -1
     property string currentText: displayText

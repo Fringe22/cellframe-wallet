@@ -123,6 +123,9 @@ signals:
     void currentBalanceChanged();
 
     void walletInfoIsLoadChanged();
+    void rcvXchangeOrderPurchase(const QVariant& rcvData);
+    void rcvXchangeCreate(const QVariant& rcvData);
+    void rcvXchangeRemove(const QVariant& rcvData);
 protected slots:
     void startInitData();
 

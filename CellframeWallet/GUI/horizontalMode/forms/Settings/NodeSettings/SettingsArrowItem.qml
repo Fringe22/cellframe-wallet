@@ -123,7 +123,7 @@ Item
         anchors.right: parent.right
         anchors.rightMargin: 15 * guiApp.scaleFactor
         anchors.verticalCenter: parent.verticalCenter
-        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_rightChevron.svg"
+        source: pathResources + pathTheme + "/icons/other/icon_rightChevron.svg"
 
         sourceSize: Qt.size( img.sourceSize.width, img.sourceSize.height )
     //    mipmap: true

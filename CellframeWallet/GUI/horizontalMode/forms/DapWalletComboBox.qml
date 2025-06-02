@@ -2,7 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
 
-import "forms/controls"
+import "controls"
 
 Item
 {
@@ -95,7 +95,7 @@ Item
             Image
             {
                 id: indicator
-                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                source: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
                 rotation: popupVisible ? 180 : 0
                 mipmap: true
 

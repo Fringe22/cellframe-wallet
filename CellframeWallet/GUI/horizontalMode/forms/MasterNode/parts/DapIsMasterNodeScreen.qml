@@ -83,7 +83,7 @@ Item
             {
                 anchors.fill: parent
                 rotation: root.baseInfoShow ? 180 : 0
-                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                source: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
                 mipmap: true
 
                 sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
@@ -204,8 +204,8 @@ Item
                         width: 20 * guiApp.scaleFactor
                         height: 20 * guiApp.scaleFactor
                         source: unlockItem.statusProtected === "non-Active" ?
-                                    (unlockArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/lock_hover_20.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/lock_20.svg")
-                                  : (unlockArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/unlock_hover_20.svg" : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/unlock_20.svg")
+                                    (unlockArea.containsMouse ? pathResources + pathTheme + "/icons/other/lock_hover_20.svg"   : pathResources + pathTheme + "/icons/other/lock_20.svg")
+                                  : (unlockArea.containsMouse ? pathResources + pathTheme + "/icons/other/unlock_hover_20.svg" : pathResources + pathTheme + "/icons/other/unlock_20.svg")
                         mipmap: true
                     }
 

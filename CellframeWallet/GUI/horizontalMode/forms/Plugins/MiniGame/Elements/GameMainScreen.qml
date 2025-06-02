@@ -51,7 +51,7 @@ Rectangle {
 
         Connections
         {
-            target: dapMainWindow
+            target: mainWindow
             onKeyPressed:
             {
                 if(event.key === Qt.Key_A || event.key === Qt.Key_Left )

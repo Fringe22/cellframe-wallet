@@ -5,7 +5,7 @@ import QtQuick.Layouts 1.3
 import "../../controls"
 import "qrc:/widgets"
 
-import "qrc:/horizontalMode/forms"
+import "qrc:/mode/horizontal/horizontalMode/forms"
 
 ColumnLayout
 {
@@ -77,8 +77,8 @@ ColumnLayout
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 Layout.rightMargin: 24 * guiApp.scaleFactor
 
-                source: area.containsMouse ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_linkHover.svg"
-                                           : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_link.svg"
+                source: area.containsMouse ? pathResources + pathTheme + "/icons/other/icon_linkHover.svg"
+                                           : pathResources + pathTheme + "/icons/other/icon_link.svg"
                 mipmap: true
             }
         }

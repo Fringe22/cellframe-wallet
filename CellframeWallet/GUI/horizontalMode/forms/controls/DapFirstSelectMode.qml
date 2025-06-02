@@ -243,8 +243,8 @@ Item{
 
                     id: checkBoxImg
                     Layout.alignment: Qt.AlignVCenter
-                    source: checked ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                    : "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/ic_checkbox_off.png"
+                    source: checked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                    : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
                     mipmap: true
                     sourceSize: Qt.size(46 * guiApp.scaleFactor,46 * guiApp.scaleFactor)
 

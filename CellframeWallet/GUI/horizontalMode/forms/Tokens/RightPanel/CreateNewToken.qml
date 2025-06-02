@@ -37,8 +37,8 @@ DapRectangleLitAndShaded {
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
                 onClicked: navigator.clear()
             }
 
@@ -213,6 +213,7 @@ DapRectangleLitAndShaded {
                     anchors.fill: parent
                     defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                    inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
 
@@ -222,6 +223,9 @@ DapRectangleLitAndShaded {
 
                     selectByMouse: true
                     DapContextMenu{}
+                    
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
                 }
             }
         }

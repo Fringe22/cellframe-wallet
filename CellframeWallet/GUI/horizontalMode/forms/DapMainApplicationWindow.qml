@@ -6,46 +6,45 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 // import VPNOrdersController 1.0
 
-import "forms"
 import "qrc:/widgets"
-import "forms/Networks"
-import "logic"
-import "forms/controls"
+import "Networks"
+import "../logic"
+import "controls"
 
 Rectangle {
-    id: dapMainWindow
+    id: mainWindow
 
     ///@detalis Path to the dashboard tab.
-    readonly property string dashboardScreenPath: path + "/Dashboard/DapDashboardTab.qml"
+    readonly property string dashboardScreenPath: pathForms + "/Dashboard/DapDashboardTab.qml"
     ///@detalis Path to the stock tab.
-    readonly property string stockScreenPath: path + "/Stock/DapStockTab.qml"
+    readonly property string stockScreenPath: pathForms + "/Stock/DapStockTab.qml"
     ///@detalis Path to the history tab.
-    readonly property string historyScreenPath: path + "/History/DapHistoryTab.qml"
+    readonly property string historyScreenPath: pathForms + "/History/DapHistoryTab.qml"
     ///@detalis Path to the VPN service tab.
-    readonly property string vpnServiceScreenPath: path + "/VPNService/DapVPNServiceTab.qml"
+    readonly property string vpnServiceScreenPath: pathForms + "/VPNService/DapVPNServiceTab.qml"
     ///@detalis Path to the VPN client tab.
-    readonly property string vpnClientScreenPath: path + "/VPNClient/DapVpnClientTab.qml"
+    readonly property string vpnClientScreenPath: pathForms + "/VPNClient/DapVpnClientTab.qml"
     ///@detalis Path to the settings tab.
-    readonly property string settingsScreenPath: path + "/Settings/DapSettingsTab.qml"
+    readonly property string settingsScreenPath: pathForms + "/Settings/DapSettingsTab.qml"
     ///@detalis Path to the logs tab.
-    readonly property string logsScreenPath: path + "/Logs/DapLogsTab.qml"
+    readonly property string logsScreenPath: pathForms + "/Logs/DapLogsTab.qml"
     ///@detalis Path to the console tab.
-    readonly property string consoleScreenPath: path + "/Console/DapConsoleTab.qml"
+    readonly property string consoleScreenPath: pathForms + "/Console/DapConsoleTab.qml"
     ///@detalis Path to the certificates tab.
-    readonly property string certificatesScreenPath: path + "/Certificates/DapCertificateTab.qml"
+    readonly property string certificatesScreenPath: pathForms + "/Certificates/DapCertificateTab.qml"
     ///@detalis Path to the tokens tab.
-    readonly property string tokensScreenPath: path + "/Tokens/DapTokensTab.qml"
+    readonly property string tokensScreenPath: pathForms + "/Tokens/DapTokensTab.qml"
      ///@detalis Path to the plugins tab.
-    readonly property string pluginsScreen: path + "/Plugins/Plugin/DapApp.qml"
+    readonly property string pluginsScreen: pathForms + "/Plugins/Plugin/DapApp.qml"
     ///@detalis Path to the plugins tab.
-    readonly property string miniGameScreen: path + "/Plugins/MiniGame/MiniGame.qml"
+    readonly property string miniGameScreen: pathForms + "/Plugins/MiniGame/MiniGame.qml"
     ///@detalis Path to the dApps tab.
-    readonly property string dAppsScreen: path + "/dApps/DapAppsTab.qml"
+    readonly property string dAppsScreen: pathForms + "/dApps/DapAppsTab.qml"
 
 
-    readonly property string ordersScreen: path + "/Orders/DapOrdersTab.qml"
+    readonly property string ordersScreen: pathForms + "/Orders/DapOrdersTab.qml"
 
-    readonly property string underConstructionsScreenPath: path + "/UnderConstructions.qml"
+    readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
     
     property alias tryCreatePasswordWalletPopup: tryCreatePasswordWalletPopup
     property alias createPasswordWalletPopup: createPasswordWalletPopup
@@ -271,9 +270,9 @@ Rectangle {
 
     ListModel{
         id:themes
-        Component.onCompleted:{
-            append({name:qsTr("Dark theme"),
-                    source:darkTheme})}
+        // Component.onCompleted:{
+        //     append({name:qsTr("Dark theme"),
+        //             source:darkTheme})}
     }
 
     ListModel{id:modelAppsTabStates}
@@ -321,91 +320,91 @@ Rectangle {
                 name: qsTr("Wallet"),
                 bttnIco: "icon_wallet.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Dashboard/DapDashboardTab.qml"})
+                page: pathForms + "/Dashboard/DapDashboardTab.qml"})
 
             append ({ tag: "DEX",
                 name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Stock/DapStockTab.qml"})
+                page: pathForms + "/Stock/DapStockTab.qml"})
 
             append ({ tag: "TX explorer",
                 name: qsTr("TX explorer"),
                 bttnIco: "icon_history.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/History/DapHistoryTab.qml"})
+                page: pathForms + "/History/DapHistoryTab.qml"})
 
             append ({ tag: "Tokens",
                 name: qsTr("Tokens"),
                 bttnIco: "icon_tokens.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Tokens/TokensTab.qml"})
+                page: pathForms + "/Tokens/TokensTab.qml"})
 
             append ({ tag: "Certificates",
                 name: qsTr("Certificates"),
                 bttnIco: "icon_certificates.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Certificates/DapCertificateTab.qml"})
+                page: pathForms + "/Certificates/DapCertificateTab.qml"})
 
             append ({ tag: "Orders",
                 name: qsTr("Orders"),
                 bttnIco: "icon_vpn_service.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms//Orders/DapOrdersTab.qml"})
+                page: pathForms + "//Orders/DapOrdersTab.qml"})
 
             append ({ tag: "Console",
                 name: qsTr("Console"),
                 bttnIco: "icon_console.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Console/DapConsoleTab.qml"})
+                page: pathForms + "/Console/DapConsoleTab.qml"})
 
             append ({ tag: "Logs",
                 name: qsTr("Logs"),
                 bttnIco: "icon_logs.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Logs/DapLogsTab.qml"})
+                page: pathForms + "/Logs/DapLogsTab.qml"})
 
             append ({ tag: "Master Node",
                 name: qsTr("Master Node"),
                 bttnIco: "icon_master_node.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/MasterNode/DapMasterNodeTab.qml"})
+                page: pathForms + "/MasterNode/DapMasterNodeTab.qml"})
 
             append ({ tag: "dApps",
                 name: qsTr("dApps"),
                 bttnIco: "icon_daaps.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/dApps/DapAppsTab.qml"})
+                page: pathForms + "/dApps/DapAppsTab.qml"})
 
             append ({ tag: "Diagnostics",
                 name: qsTr("Diagnostics"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Diagnostic/DapDiagnosticTab.qml"})
+                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"})
 
             append ({ tag: "Settings",
                 name: qsTr("Settings"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: "qrc:/horizontalMode/forms/Settings/DapSettingsTab.qml"})
+                page: pathForms + "/Settings/DapSettingsTab.qml"})
 
 //        append ({ tag: "VPN client",
 //            name: qsTr("VPN client"),
 //            bttnIco: "icon_vpn_client.svg",
 //            showTab: true,
-//            page: "qrc:/horizontalMode/forms/UnderConstructions.qml"})
+//            page: pathForms + "/UnderConstructions.qml"})
 //        append ({ tag: "VPN service",
 //            name: qsTr("VPN service"),
 //            bttnIco: "icon_vpn_service.svg",
 //            showTab: true,
-//            page: "qrc:/horizontalMode/forms/VPNService/DapVPNServiceTab.qml"})
+//            page: pathForms + "/VPNService/DapVPNServiceTab.qml"})
 
 //            FOR DEBUG
 //        append ({ tag: "Plugin",
 //            name: qsTr("Plugin"),
 //            bttnIco: "icon_settings.svg",
 //            showTab: true,
-//            page: "qrc:/horizontalMode/forms/Plugins/Plugin/DapApp.qml"})
+//            page: pathForms + "/Plugins/Plugin/DapApp.qml"})
 
             logicMainApp.initTabs()
             pluginsTabChanged(true,false,"")
@@ -501,7 +500,7 @@ Rectangle {
                         width: 24 * guiApp.scaleFactor
                         height: 22 * guiApp.scaleFactor
                         mipmap: true
-                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/only-logo-dashboard.svg"
+                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.leftMargin: 24 * guiApp.scaleFactor
@@ -514,7 +513,7 @@ Rectangle {
                         anchors.leftMargin: 24 * guiApp.scaleFactor
                         anchors.topMargin: 20 * guiApp.scaleFactor
                         mipmap: true
-                        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/cellframe-logo-dashboard.svg"
+                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
                         sourceSize: Qt.size(109 * guiApp.scaleFactor,22 * guiApp.scaleFactor)
                         opacity: mainRowLayout.isCompact ? 0.0 : 1.0
 
@@ -572,7 +571,7 @@ Rectangle {
         Rectangle {
             id: mainScreen
             //width: parent.width - leftMenuBackGrnd.width
-            width: mainRowLayout.isCompact ? dapMainWindow.width - mainRowLayout.compactWidth : dapMainWindow.width - mainRowLayout.expandWidth
+            width: mainRowLayout.isCompact ? mainWindow.width - mainRowLayout.compactWidth : mainWindow.width - mainRowLayout.expandWidth
             height: parent.height
             color: currTheme.mainBackground
             anchors.right: parent.right
@@ -734,13 +733,13 @@ Rectangle {
 
     function showInfoNotification(text, icon)
     {
-        var widthWindow = getWidth(dapMainWindow.infoItem.textComponent.font, text)
-        dapMainWindow.infoItem.showInfo(
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text)
+        mainWindow.infoItem.showInfo(
             widthWindow,0,
-            dapMainWindow.width*0.5,
+            mainWindow.width*0.5,
             8,
             text,
-            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/" + icon)
+            pathResources + pathTheme + "/icons/other/" + icon)
     }
 
     function updateTabsForNodeMode()
@@ -784,19 +783,19 @@ Rectangle {
         {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
-            var widthWindow = getWidth(dapMainWindow.infoItem.textComponent.font, result)
+            var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, result)
             var icon = "check_icon.png"
             if(result === qsTr("Nothing has been deleted."))
             {
                 icon = "no_icon.png"
             }
 
-            dapMainWindow.infoItem.showInfo(
+            mainWindow.infoItem.showInfo(
                 widthWindow,0,
-                dapMainWindow.width*0.5,
+                mainWindow.width*0.5,
                 8,
                 result,
-                "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/" + icon)
+                pathResources + pathTheme + "/icons/other/" + icon)
         }
     }
 

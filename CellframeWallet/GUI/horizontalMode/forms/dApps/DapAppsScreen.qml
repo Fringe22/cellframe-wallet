@@ -301,8 +301,8 @@ Page
                                                     width: 20 * guiApp.scaleFactor
                                                     height: 20 * guiApp.scaleFactor
                                                     mipmap: true
-                                                    source: verifed === "0" ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png" :
-                                                                              "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
+                                                    source: verifed === "0" ? pathResources + pathTheme + "/icons/other/no_icon.png" :
+                                                                              pathResources + pathTheme + "/icons/other/check_icon.png"
                                                 }
                                             }
                                         }

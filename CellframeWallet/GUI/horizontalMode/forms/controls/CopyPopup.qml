@@ -61,7 +61,7 @@ Rectangle {
         {
             innerWidth: 20 * guiApp.scaleFactor
             innerHeight: 20 * guiApp.scaleFactor
-            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
+            source: pathResources + pathTheme + "/icons/other/check_icon.png"
         }
 
     }

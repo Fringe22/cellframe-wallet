@@ -336,7 +336,7 @@ DapBottomScreen{
             logicMainApp.commandResult = wallet;
 
             console.log("wallet created request, ", wallet.message)
-            dapBottomPopup.push("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWalletDone.qml")
+            dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapCreateWalletDone.qml")
         }
     }
 

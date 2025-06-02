@@ -144,13 +144,13 @@ ColumnLayout
             {
                 height: 96 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                visible: CURRENT_OS !== "android"
+                visible: CURRENT_OS !== "android" && CURRENT_OS !== "ios"
             }
 
             WindowScale
             {
                 Layout.fillWidth: true
-                visible: CURRENT_OS !== "android"
+                visible: CURRENT_OS !== "android" && CURRENT_OS !== "ios"
             }
 
             Info{
@@ -201,7 +201,7 @@ ColumnLayout
                     comboBoxCurrentNetwork.popupVisible = false
                     comboBoxCurrentNetwork.popup.visible = false
                     logicMainApp.restoreWalletMode = false
-                    dapBottomPopup.show("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml")
+                    dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
                 }
             }
 
@@ -213,7 +213,7 @@ ColumnLayout
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
                 hoverEnabled: true
 
-                textButton: qsTr("Import an existing wallet")
+                textButton: qsTr("Restore wallet")
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
@@ -224,21 +224,11 @@ ColumnLayout
                     comboBoxCurrentNetwork.popupVisible = false
                     comboBoxCurrentNetwork.popup.visible = false
                     logicMainApp.restoreWalletMode = true
-                    dapBottomPopup.show("qrc:/verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml")
+                    dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
                 }
             }
         }
     }
-
-    Connections
-    {
-        target: walletModule
-        function onWalletCreated()
-        {
-//            dapIndexCurrentWallet = settingsScreen.dapGeneralBlock.dapContent.dapCurrentWallet
-        } 
-
-    }    
 
     Connections
     {

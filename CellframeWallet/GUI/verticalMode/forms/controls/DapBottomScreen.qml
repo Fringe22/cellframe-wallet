@@ -107,8 +107,8 @@ Item{
             anchors.right: parent.right
             anchors.margins: 16 * guiApp.scaleFactor
 
-            source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
-                                        "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
+                                        pathResources + pathTheme + "/icons/new/cross.svg"
 
             sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
 
@@ -130,8 +130,8 @@ Item{
             anchors.margins: 16 * guiApp.scaleFactor
             visible: false
 
-            source: areaBack.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/back_hover.svg" :
-                                            "qrc:/verticalMode/Resources/BlackTheme/icons/new/back.svg"
+            source: areaBack.containsMouse? pathResources + pathTheme + "/icons/new/back_hover.svg" :
+                                            pathResources + pathTheme + "/icons/new/back.svg"
 
             sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 

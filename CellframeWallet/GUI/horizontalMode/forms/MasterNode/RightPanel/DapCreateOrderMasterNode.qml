@@ -36,8 +36,8 @@ DapRectangleLitAndShaded
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/back_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/back.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/back_hover.svg"
                 onClicked:
                 {
                     dapRightPanel.pop()
@@ -170,7 +170,7 @@ DapRectangleLitAndShaded
 
     Connections
     {
-        target: dapServiceController
+        target: certificatesModule
         onCertificateManagerOperationResult:
         {
             var masterNodeCertName = nodeMasterModule.getMasterNodeCertName()
@@ -198,11 +198,11 @@ DapRectangleLitAndShaded
         function onCreatedStakeOrder(result)
         {
             var msg = result ? qsTr("Order created") : qsTr("Not created")
-            var iconPath = result ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png" :
-                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png"
-            dapMainWindow.infoItem.showInfo(
+            var iconPath = result ? pathResources + pathTheme + "/icons/other/check_icon.png" :
+                                    pathResources + pathTheme + "/icons/other/no_icon.png"
+            mainWindow.infoItem.showInfo(
                                         0,0,
-                                        dapMainWindow.width*0.5,
+                                        mainWindow.width*0.5,
                                         8 * guiApp.scaleFactor,
                                         msg,
                                         iconPath)

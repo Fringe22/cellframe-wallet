@@ -17,8 +17,8 @@ Item
         id: page
 
         x: 0
-        y: dapMainWindow.height + height
-        width: dapMainWindow.width
+        y: mainWindow.height + height
+        width: mainWindow.width
         height: 320 * guiApp.scaleFactor
 
         Behavior on y{
@@ -30,9 +30,9 @@ Item
         onVisibleChanged:
         {
             if (visible)
-                y = dapMainWindow.height - height
+                y = mainWindow.height - height
             else
-                y = dapMainWindow.height + height
+                y = mainWindow.height + height
         }
 
         background: Rectangle {
@@ -81,8 +81,8 @@ Item
             anchors.margins: 16 * guiApp.scaleFactor
             z: 1
 
-            source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
-                                        "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
+                                        pathResources + pathTheme + "/icons/new/cross.svg"
             mipmap: true
 
             MouseArea{

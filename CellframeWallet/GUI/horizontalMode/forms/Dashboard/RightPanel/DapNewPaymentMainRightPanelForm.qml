@@ -85,8 +85,8 @@ DapRectangleLitAndShaded
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
             }
 
             Text
@@ -291,11 +291,15 @@ DapRectangleLitAndShaded
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                    inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
                     borderWidth: 1 * guiApp.scaleFactor
                     borderRadius: 4 * guiApp.scaleFactor
                     selectByMouse: true
+                    
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
 
                     onTextChanged: {
                         if(frameInputAmountPayment.percentIsSelected)

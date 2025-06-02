@@ -280,13 +280,13 @@ DapRectangleLitAndShaded
                     }
 
                     DapToolTipInfo{
-                        property string normalIcon: statusText.text === "Queued" ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/delete_button.svg"
-                                                                            : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser.svg"
+                        property string normalIcon: statusText.text === "Queued" ? pathResources + pathTheme + "/icons/other/delete_button.svg"
+                                                                                 : pathResources + pathTheme + "/icons/other/browser.svg"
 
-                        property string hoverIcon: statusText.text === "Queued" ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/delete_button_hover.svg"
-                                                                            : "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser_hover.svg"
+                        property string hoverIcon: statusText.text === "Queued" ? pathResources + pathTheme + "/icons/other/delete_button_hover.svg"
+                                                                                : pathResources + pathTheme + "/icons/other/browser_hover.svg"
 
-                        property string disabledIcon: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/browser_disabled.svg"
+                        property string disabledIcon: pathResources + pathTheme + "/icons/other/browser_disabled.svg"
 
                         id: explorerIcon
                         Layout.preferredHeight: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor

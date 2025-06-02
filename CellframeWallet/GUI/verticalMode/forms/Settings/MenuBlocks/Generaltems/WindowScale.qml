@@ -65,7 +65,7 @@ ColumnLayout
 
                 onValueChanged:
                 {
-                    window.autoResize = true
+                    rootWindow.autoResize = true
                     guiApp.scaleFactor = value * 0.01
                 }
             }

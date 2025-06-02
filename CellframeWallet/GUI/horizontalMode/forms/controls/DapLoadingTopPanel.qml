@@ -57,14 +57,14 @@ DapTopPanel
                 if(app.nodeMode === 0)
                 {
                     if(!cellframeNodeWrapper.nodeServiceLoaded)
-                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/disabled-node_icon.svg"
+                        return pathResources + pathTheme + "/icons/other/disabled-node_icon.svg"
                     else if (percentLoading >= 100 || doneDelay)
-                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.svg"
+                        return pathResources + pathTheme + "/icons/other/check_icon.svg"
                     else
-                        return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
+                        return pathResources + pathTheme + "/icons/other/loader_orange.svg"
                 }
                 else
-                    return "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/loader_orange.svg"
+                    return pathResources + pathTheme + "/icons/other/loader_orange.svg"
             }
 
             z: parent.z + 1

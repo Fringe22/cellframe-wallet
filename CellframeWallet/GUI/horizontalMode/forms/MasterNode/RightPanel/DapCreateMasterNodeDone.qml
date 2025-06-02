@@ -47,7 +47,7 @@ DapRectangleLitAndShaded
             width: 64 * guiApp.scaleFactor
             height: 64 * guiApp.scaleFactor
             mipmap: true
-            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.svg"
+            source: pathResources + pathTheme + "/icons/other/check_icon.svg"
         }
 
         //body

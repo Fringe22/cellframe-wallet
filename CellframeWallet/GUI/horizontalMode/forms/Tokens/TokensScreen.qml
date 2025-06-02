@@ -16,10 +16,10 @@ Page
         color: currTheme.mainBackground
     }
 
-    property string bitCoinImagePath: "qrc:/horizontalMode/Resources/icons/tkn1_icon_light.png"
-    property string ethereumImagePath: "qrc:/horizontalMode/Resources/icons/tkn2_icon.png"
-    property string newGoldImagePath: "qrc:/horizontalMode/Resources/icons/ng_icon.png"
-    property string kelvinImagePath: "qrc:/horizontalMode/Resources/icons/ic_klvn.png"
+    property string bitCoinImagePath:  pathResources + pathTheme + "/icons/tkn1_icon_light.png"
+    property string ethereumImagePath: pathResources + pathTheme + "/icons/tkn2_icon.png"
+    property string newGoldImagePath:  pathResources + pathTheme + "/icons/ng_icon.png"
+    property string kelvinImagePath:   pathResources + pathTheme + "/icons/ic_klvn.png"
 
     DapRectangleLitAndShaded
     {

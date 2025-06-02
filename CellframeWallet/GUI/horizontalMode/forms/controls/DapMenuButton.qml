@@ -27,7 +27,7 @@ Item
         anchors.top: parent.top
         anchors.left: parent.left
         opacity: isPushed? 1: 0
-        source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
+        source: pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
         sourceSize: Qt.size(170 * guiApp.scaleFactor, 52 * guiApp.scaleFactor)
 
         layer.enabled: true
@@ -46,7 +46,7 @@ Item
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             mipmap: true
-            source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/navigation/" + bttnIco
+            source: pathResources + pathTheme + "/icons/navigation/" + bttnIco
 
             layer.enabled: true
             antialiasing: true
@@ -91,7 +91,7 @@ Item
 
     Connections
     {
-        target: dapMainWindow
+        target: mainWindow
         function onCheckWebRequest() {
             console.log(pathScreen, settingsScreenPath)
             if(pathScreen === settingsScreenPath)
@@ -99,7 +99,7 @@ Item
                 if(!buttonDelegate.isPushed)
                 {
                     mainButtonsList.currentIndex = index;
-                    backgroundImage.source = "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
+                    backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
                     pushPage(page)
                 }
 
@@ -124,7 +124,7 @@ Item
                     if(handler.containsMouse && !buttonDelegate.isPushed)
                     {
                         backgroundImage.opacity = 1
-                        backgroundImage.source = "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_hover.png"
+                        backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_hover.png"
                     }
                 })
             }
@@ -145,7 +145,7 @@ Item
         onClicked:
         {
             mainButtonsList.currentIndex = index;
-            backgroundImage.source = "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
+            backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
             pushPage(page)
         }
     }

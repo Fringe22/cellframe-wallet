@@ -1,7 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>icon_linux.ico</file>
-        <file>icon_macos.icns</file>
-        <file>icon_win32.ico</file>
-    </qresource>
-</RCC>

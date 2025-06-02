@@ -1,12 +1,28 @@
 cmake_minimum_required(VERSION 3.16)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
+
+if(NOT IOS)
+    # Enable testing at the top level
+    enable_testing()
+
+    if(NOT DEFINED AUTORUN_TESTS)
+        set(AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
+    endif()
+
+    if(NOT DEFINED TEST_GROUPS)
+        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
+    endif()
+
+    set(WALLET_TEST_ENABLED ON CACHE INTERNAL "Enable wallet tests")
+    set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
+endif()
+
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 
 ReadVariables(version.mk)
 
 project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
-
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,20 +33,38 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS
-    Core
-    Gui
-    Widgets
-    Quick
-    Qml
-    Svg
-    Network
-    Core5Compat
-    LabsSettings
-    QuickControls2
-    Core5Compat
-    
-)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(NOT IOS)
+    find_package(Qt6 REQUIRED COMPONENTS
+        Core
+        Gui
+        Widgets
+        Quick
+        Qml
+        Svg
+        Network
+        Core5Compat
+        LabsSettings
+        QuickControls2
+        Core5Compat
+        Test
+    )
+else()
+    find_package(Qt6 REQUIRED COMPONENTS
+        Core
+        Gui
+        Widgets
+        Quick
+        Qml
+        Svg
+        Network
+        Core5Compat
+        LabsSettings
+        QuickControls2
+        Core5Compat
+    )
+endif()
 
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
@@ -57,7 +91,6 @@ add_definitions(
     -DCPPHTTPLIB_OPENSSL_SUPPORT
 )
 
-
 # Recursively find all source files
 file(GLOB_RECURSE SOURCES
     CellframeWallet/*.cpp
@@ -71,9 +104,7 @@ file(GLOB_RECURSE HEADERS
 
 # Add QML resources
 qt_add_resources(SOURCES
-    CellframeWallet/GUI/horizontalQrc.qrc
-    CellframeWallet/GUI/verticalQrc.qrc
-    CellframeWallet/GUI/iconsQrc.qrc
+    CellframeWallet/GUI/guiQrc.qrc
     cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
     dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
 )
@@ -160,8 +191,8 @@ endif()
 #--------------------------------
 
 add_subdirectory(cellframe-sdk)
+add_subdirectory(cpp-cellframe/SDKInterface)
 add_subdirectory(cellframe-ui-sdk)
-add_subdirectory(dap-ui-sdk)
 
 target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
@@ -173,10 +204,34 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Network
     Qt6::Core5Compat
     Qt6::QuickControls2
-    dap-ui-fs
-    dap-ui-core
-    dap-ui-zip
-    cellframe-ui-sdk
     cellframe-sdk
+    dap_crypto
+    dap-core
+    cellframe-ui-sdk
+    dap-ui-fs
+    dap-ui-zip
+    sdk-interface
     ${OPENSSL_LIBRARIES}
 )
+
+add_custom_target(build_all ALL
+    DEPENDS Cellframe-Wallet
+)
+
+if(NOT IOS)
+    add_custom_target(run_tests
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Running tests..."
+    )
+
+    if(AUTORUN_TESTS)
+        message(STATUS "Tests will run automatically after build (AUTORUN_TESTS is ON)")
+        add_dependencies(run_tests build_all)
+        add_dependencies(build_all Cellframe-Wallet)
+        set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL FALSE)
+    else()
+        message(STATUS "Tests will NOT run automatically (AUTORUN_TESTS is OFF)")
+        set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL TRUE)
+    endif()
+endif()

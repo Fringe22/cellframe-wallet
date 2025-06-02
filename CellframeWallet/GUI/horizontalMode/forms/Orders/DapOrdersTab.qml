@@ -10,9 +10,9 @@ import "Logic"
 
 DapPage {
 
-    readonly property string createNewOrder:  path + "/Orders/RightPanel/DapOrderCreate.qml"
-    readonly property string orderCreateDone: path + "/Orders/RightPanel/DapOrderCreateDone.qml"
-    readonly property string infoAboutOrder:  path + "/Orders/RightPanel/DapOrderInfo.qml"
+    readonly property string createNewOrder:  pathForms + "/Orders/RightPanel/DapOrderCreate.qml"
+    readonly property string orderCreateDone: pathForms + "/Orders/RightPanel/DapOrderCreateDone.qml"
+    readonly property string infoAboutOrder:  pathForms + "/Orders/RightPanel/DapOrderInfo.qml"
 
 
     ListModel{id: detailsModel}
@@ -91,7 +91,7 @@ DapPage {
     }
 
     Connections{
-        target: dapServiceController
+        target: certificatesModule
         function onCertificateManagerOperationResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result

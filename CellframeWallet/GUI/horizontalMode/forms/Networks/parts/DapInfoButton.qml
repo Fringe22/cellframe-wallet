@@ -9,7 +9,7 @@ import "qrc:/widgets"
 Item {
     property bool isFakeStateButton: false
     property alias fakeButtonText: fakeButtonText.text
-    property string fakeButtonUrlSpinner: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/spinner_network.svg"
+    property string fakeButtonUrlSpinner: pathResources + pathTheme + "/icons/other/spinner_network.svg"
 
     property bool isSynch : false
     property alias textBut: button_caption.text
@@ -196,8 +196,8 @@ Item {
             antialiasing: true
             fillMode: Image.PreserveAspectFit
 
-            source: isSynch ? "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/sync.svg" :
-                              "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/on_off.svg"
+            source: isSynch ? pathResources + pathTheme + "/icons/other/sync.svg" :
+                              pathResources + pathTheme + "/icons/other/on_off.svg"
         }
 
         Text {

@@ -113,8 +113,8 @@ Item {
 
                 DapImageRender {
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
-                    source: delegate.isPushed? "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
-                                               "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + modelData.bttnIco
+                    source: delegate.isPushed? pathResources + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
+                                               pathResources + pathTheme + "/icons/navigation/" + modelData.bttnIco
 
                     sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
@@ -158,7 +158,7 @@ Item {
 
             Connections
             {
-                target: dapMainWindow
+                target: mainWindow
                 function onCheckWebRequest() {
                     if(modelData.url === settingsPage)
                     {
@@ -190,7 +190,7 @@ Item {
 
     Connections
     {
-        target: dapMainWindow
+        target: mainWindow
         function onOpenHistory() {
             pushedPage = 1
             stackView.setInitialItem(mainButtonsModel[1].url)

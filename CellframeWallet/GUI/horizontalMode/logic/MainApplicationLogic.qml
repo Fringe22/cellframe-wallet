@@ -11,7 +11,7 @@ QtObject {
 
     //wallets create param
     property bool restoreWalletMode: false
-    property string currentTab: params.isMobile ? "" : mainScreenStack.currPage
+    property string currentTab: rootWindow.isMobile ? "" : mainScreenStack.currPage
     property string walletRecoveryType: "Nothing"
     property string walletType: "Standard"
     //

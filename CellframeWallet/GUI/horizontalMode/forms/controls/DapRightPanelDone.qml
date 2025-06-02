@@ -10,8 +10,8 @@ DapRectangleLitAndShaded {
     property alias doneButton: buttonDone
     property alias messageImage: imageMessage.source
 
-    property string iconOk:"qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png"
-    property string iconBad:"qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png"
+    property string iconOk: pathResources + pathTheme + "/icons/other/check_icon.png"
+    property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius

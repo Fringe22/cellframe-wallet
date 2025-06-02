@@ -199,8 +199,8 @@ ColumnLayout
                         Image
                         {
                             anchors.centerIn: parent
-                            source: statusProtected === "non-Active" ? "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_deactivate.svg"
-                                                                    : "qrc:/horizontalMode/Resources/BlackTheme/icons/other/icon_activate.svg"
+                            source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+                                                                     : pathResources + pathTheme + "/icons/other/icon_activate.svg"
                             mipmap: true
                         }
 

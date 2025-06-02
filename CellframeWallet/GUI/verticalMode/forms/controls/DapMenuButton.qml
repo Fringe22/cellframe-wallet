@@ -23,7 +23,7 @@ Item
         anchors.fill: parent
         anchors.rightMargin: 10 * guiApp.scaleFactor
         opacity: isPushed? 1: 0
-        source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
+        source: pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
 
         Behavior on opacity {
             NumberAnimation {
@@ -48,7 +48,7 @@ Item
                 anchors.verticalCenter: parent.verticalCenter
 //                innerWidth: parent.width
 //                innerHeight: parent.height
-                source: "qrc:/verticalMode/Resources/" + pathTheme + "/icons/navigation/" + bttnIco
+                source: pathResources + pathTheme + "/icons/navigation/" + bttnIco
                 sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
             }
 //        }
@@ -86,14 +86,14 @@ Item
 
     Connections
     {
-        target: dapMainWindow
+        target: mainWindow
         onCheckWebRequest:{
             if(page === settingsScreenPath)
             {
                 if(!buttonDelegate.isPushed)
                 {
                     mainButtonsList.currentIndex = index;
-                    backgroundImage.source = "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
+                    backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
                     pushPage(page)
                 }
 
@@ -119,7 +119,7 @@ Item
                     if(handler.containsMouse && !buttonDelegate.isPushed)
                     {
                         backgroundImage.opacity = 1
-                        backgroundImage.source = "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_hover.png"
+                        backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_hover.png"
                     }
                 })
             }
@@ -136,7 +136,7 @@ Item
         onClicked:
         {
             mainButtonsList.currentIndex = index;
-            backgroundImage.source = "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/bg-menuitem_active.png"
+            backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
             pushPage(page)
         }
     }

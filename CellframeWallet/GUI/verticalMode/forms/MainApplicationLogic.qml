@@ -27,6 +27,7 @@ QtObject {
     property string walletSign: ""
     property string walletStorageLocation: "Wallet"
     property string walletName: ""
+    property int walletVersion: 2
 
     //
     property string menuTabStates: ""

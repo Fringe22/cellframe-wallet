@@ -1,12 +1,17 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
+#include "handlers/Factory/DapCommandRegistrar.h"
+#include "handlers/DapCertificateManagerCommands.h"
+#include "handlers/Factory/DapTaskRunner.h"
+
 using namespace Dap::WalletDefines;
 
 DapApplication::DapApplication(QObject *parent)
     :QObject(parent)
 {
     createPaths();
+    DapCommandRegistrar::commandRegistrar();
 }
 
 DapApplication::~DapApplication()
@@ -80,7 +85,7 @@ void DapApplication::setRPCAddress(const QString& address)
 {
     if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
     {
-        if(address.contains("rpc.cellframe.net"))
+        if(address.contains("dev.rpc.cellframe.net"))
         {
             qWarning() << "WARNING: An attempt to set a public address for trusted mode.";
             return;
@@ -96,7 +101,7 @@ void DapApplication::setRPCAddress(const QString& address)
 
 void DapApplication::resetRPCAddress()
 {
-    ConfigDataManger().getSettings()->setValue("rpc_address_light", "rpc.cellframe.net");
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
     ConfigDataManger().getSettings()->setValue("rpc_address_remote", "");
     DapNodeMode::resetRPCAddress();
 
@@ -130,23 +135,19 @@ void DapApplication::setDontShowNodeModeFlag(bool isDontShow)
 
 void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
+    ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
+
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
 
     m_serviceController = new DapServiceController();
     m_serviceController->run();
 
-#ifdef Q_OS_ANDROID
-    setNodeMode(DapNodeMode::LIGHT);
-    m_dontShowNodeModeFlag = true;
-    setRPCAddress("rpc.cellframe.net");
-#else
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
     setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt());
-    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
+    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "dev.rpc.cellframe.net").toString().toStdString());
     DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
     setRPCAddress(DapNodeMode::getNodeUrl());
-#endif
 
     initMigrateWallets();
     dateWorker = new DateWorker(this);
@@ -160,13 +161,15 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
 void DapApplication::initMigrateWallets()
 {
+#ifndef Q_OS_ANDROID
     if(m_serviceController)
     {
         qDebug() << "[DapApplication] initMigrateWallets";
         QVariantMap request = {{Dap::KeysParam::PATH_WALLETS_FROM, Dap::CommonKeys::DEFAULT}
                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH}};
-        m_serviceController->requestToService("DapMigrateWalletsCommand", request);
+        DapTaskRunner::run("DapMigrateWalletsCommand", request);
     }
+#endif
 }
 
 void DapApplication::clearData()

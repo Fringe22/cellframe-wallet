@@ -24,7 +24,7 @@ Popup {
     parent: Overlay.overlay
     x: 0
 //    y: parent.height - height
-    y: dapMainWindow.height
+    y: mainWindow.height
 
     visible: isOpen
 
@@ -43,7 +43,7 @@ Popup {
 
     //blocked area
     MouseArea{
-        parent: dapMainWindow
+        parent: mainWindow
         anchors.fill: parent
         enabled: isOpen
         visible: isOpen
@@ -90,8 +90,8 @@ Popup {
 
             sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
 
-            source: area.containsMouse? "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross_hover.svg" :
-                                        "qrc:/verticalMode/Resources/BlackTheme/icons/new/cross.svg"
+            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
+                                        pathResources + pathTheme + "/icons/new/cross.svg"
 
             MouseArea{
                 id: area
@@ -241,6 +241,6 @@ Popup {
     {
         isOpen = true
         open()
-        popup.y = dapMainWindow.height - popup.height
+        popup.y = mainWindow.height - popup.height
     }
 }

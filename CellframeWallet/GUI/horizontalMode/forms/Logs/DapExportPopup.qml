@@ -6,6 +6,7 @@ import Qt.labs.platform 1.0
 
 import "qrc:/widgets"
 import "../../"
+import "../"
 import "../controls"
 
 DapMessagePopup {
@@ -49,8 +50,8 @@ DapMessagePopup {
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
 
-            normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-            hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
             onClicked: root.close()
         }
@@ -293,20 +294,20 @@ DapMessagePopup {
             console.log("export failure logs status = ", status)
 
             if(status)
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             0,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Logs exported"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
+                            pathResources + pathTheme +"/icons/other/check_icon.png")
 
             else
-                dapMainWindow.infoItem.showInfo(
+                mainWindow.infoItem.showInfo(
                             196 * guiApp.scaleFactor,0,
-                            dapMainWindow.width*0.5,
+                            mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
                             qsTr("Fail exported logs"),
-                            "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/no_icon.png")
+                            pathResources + pathTheme +"/icons/other/no_icon.png")
 
             root.close();
         }

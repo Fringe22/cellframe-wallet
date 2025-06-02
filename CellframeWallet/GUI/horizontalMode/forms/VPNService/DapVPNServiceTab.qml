@@ -168,7 +168,7 @@ DapPage {
 
     Connections
     {
-        target: dapMainWindow
+        target: mainWindow
         function onModelOrdersUpdated()
         {
             if(dapModelOrders.count > 0)

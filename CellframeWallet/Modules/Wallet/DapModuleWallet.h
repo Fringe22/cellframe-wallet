@@ -15,7 +15,7 @@
 
 #include "WalletRestore/wallethashmanager.h"
 #include "DataManager/WalletInfo.h"
-#include "CommandKeys.h"
+#include "Helpers/CommandKeys.h"
 #include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include "DataManager/DapDataManager.h"
 

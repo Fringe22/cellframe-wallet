@@ -102,7 +102,7 @@ DapRectangleLitAndShaded
             Image
             {
                 Layout.alignment: Qt.AlignHCenter
-                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/Illustratons/lock_illustration.svg"
+                source: pathResources + pathTheme + "/Illustratons/lock_illustration.svg"
                 mipmap: true
                 fillMode: Image.PreserveAspectFit
             }
@@ -225,8 +225,8 @@ DapRectangleLitAndShaded
                                 height: 16 * guiApp.scaleFactor
                                 mipmap: true
                                 source: addrArea.containsMouse ||
-                                        addrImgArea.containsMouse ? "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/copy_hover_small.svg":
-                                                                    "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/copy_small.svg"
+                                        addrImgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg":
+                                                                    pathResources + pathTheme + "/icons/other/copy_small.svg"
 
                                 MouseArea{
                                     id: addrImgArea
@@ -373,7 +373,7 @@ DapRectangleLitAndShaded
                                             width: availableText.width
                                             height: 1 * guiApp.scaleFactor
                                             anchors.bottom: parent.bottom
-                                            source: "qrc:/horizontalMode/Resources/"+ pathTheme +"/icons/other/dash.svg"
+                                            source: pathResources + pathTheme + "/icons/other/dash.svg"
                                         }
                                     }
 

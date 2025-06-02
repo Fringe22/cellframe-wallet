@@ -149,7 +149,7 @@ Page
                                 Layout.alignment: Qt.AlignRight
                                 Layout.rightMargin: 16 * guiApp.scaleFactor
                                 rotation: layout.isShow? 180 : 0
-                                source: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/icon_arrowDown.svg"
+                                source: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
                                 sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
                                 mipmap: true
                                 Behavior on rotation {NumberAnimation{duration: 200}}
