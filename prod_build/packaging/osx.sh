@@ -101,11 +101,11 @@ PACK_OSX() {
     OUT_DIR=$3
 
     source "${HERE}/../version.mk"
-    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
 
-    BRAND=Cellframe-Wallet
+    BRAND=cellframe-wallet
     APP_NAME="${BRAND}.app"
-    DMG_NAME="${BRAND}-${VERSION}.dmg"
+    DMG_NAME="${BRAND}_${VERSION}_universal.dmg"
     VOLUME_NAME="${BRAND}"
 
     build_bundle "$DIST_DIR" "$BUILD_DIR"
