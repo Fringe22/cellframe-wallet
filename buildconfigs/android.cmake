@@ -47,6 +47,7 @@ message(STATUS "QT_NO_STANDARD_PROJECT_SETUP: ${QT_NO_STANDARD_PROJECT_SETUP}")
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 ReadVariables(version.mk)
 
+<<<<<<< HEAD
 # Calculate version code - compact approach
 # Format: MMmmppp (Major*1000 + Minor*100 + Patch)
 # Examples: 4.0.32 = 4032, 4.1.5 = 4105, 5.2.156 = 5256
@@ -55,6 +56,15 @@ math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 100
 # For large patch numbers use extended scheme
 if(VERSION_PATCH GREATER 99)
     # For large patch numbers: MMmmpppp 
+=======
+# Calculate version code
+# Format: MMmmppp (Major*1000 + Minor*100 + Patch)
+# Example: 4.0.32 = 4032, 4.1.5 = 4105, 5.2.156 = 5256
+math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+
+if(VERSION_PATCH GREATER 99)
+    # For big numbers: MMmmpppp 
+>>>>>>> 03abcaefaeebe1cd3bd4c82d17535b68ac602256
     math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 100000 + ${VERSION_MINOR} * 1000 + ${VERSION_PATCH}")
     message(STATUS "Using extended version code format for large patch number")
 endif()
