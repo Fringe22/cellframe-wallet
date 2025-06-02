@@ -41,11 +41,11 @@ any:ios:build:
       - export PATH=/opt/homebrew/bin:$PATH
       - export QT_ROOT=/usr/local/Qt-6.8.2-ios/
       - export IOS_SSL=/usr/local/openssl-ios/
-      - export OSX_SIGNING_IDENTITY=73E25BEA182342CCAF3A9E7FA1E2D82D8143C93F
       - ./prod_build/build.sh --target ios release
-      #- ./prod_build/pack.sh --target ios release --sign /opt/buildtools/sign/demlabs.sh
-     # - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
-    #  - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg --redirect-with-link macos/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal --just-redirect
+      - ./prod_build/pack.sh --target ios release --sign /opt/buildtools/sign/demlabs.sh
+      - /opt/buildtools/deploy_files.sh pub_cellframe ios/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.ipa
+      - /opt/buildtools/deploy_files.sh pub_cellframe ios/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.zip 
+      # - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg --redirect-with-link macos/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal --just-redirect
 
 # Debian AMD64
 amd64:debian:build:

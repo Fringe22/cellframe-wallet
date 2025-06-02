@@ -121,7 +121,28 @@ target_include_directories(Cellframe-Wallet PRIVATE
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    include(buildconfigs/ios.cmake)
+    # Detect iOS Simulator vs Device builds
+    set(IOS_SIMULATOR FALSE)
+    
+    # Debug output for detection
+    message(STATUS "iOS Build Detection:")
+    message(STATUS "  CMAKE_OSX_SYSROOT: ${CMAKE_OSX_SYSROOT}")
+    message(STATUS "  IOS_PLATFORM: ${IOS_PLATFORM}")
+    message(STATUS "  CMAKE_TOOLCHAIN_FILE: ${CMAKE_TOOLCHAIN_FILE}")
+    
+    # Check for simulator indicators
+    if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator" OR 
+       CMAKE_OSX_SYSROOT MATCHES "Simulator" OR
+       (DEFINED IOS_PLATFORM AND IOS_PLATFORM STREQUAL "SIMULATOR") OR
+       (DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "ios_simulator"))
+        set(IOS_SIMULATOR TRUE)
+        message(STATUS "- Detected iOS Simulator build")
+        include(buildconfigs/ios_simulator.cmake)
+    else()
+        message(STATUS "- Detected iOS Device build")
+        include(buildconfigs/ios.cmake)
+    endif()
+    
     include_directories(${OPENSSL_INCLUDE_DIR})
     link_libraries(${OPENSSL_LIBRARIES})
 elseif(APPLE)
