@@ -38,7 +38,23 @@ add_definitions(-DNO_AES)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/os/ios/Info.plist"
+    XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
+    XCODE_ATTRIBUTE_COMBINE_HIDPI_IMAGES "NO"
+    RESOURCE "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets"
 )
+
+# Add iOS resources including App Icon Asset Catalog
+set(IOS_RESOURCES
+    "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets"
+)
+
+# Set the proper resource location for Asset Catalog
+set_source_files_properties("${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets" PROPERTIES 
+    MACOSX_PACKAGE_LOCATION "Resources"
+)
+
+# Add resources to target
+target_sources(${PROJECT_NAME} PRIVATE ${IOS_RESOURCES})
 
 # OpenSSL configuration
 

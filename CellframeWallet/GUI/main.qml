@@ -26,14 +26,24 @@ ApplicationWindow
     property int baseWidth: DEFAULT_WIDTH
     property int baseHeight: DEFAULT_HEIGHT
     property bool autoResize: true
+    
+    // Safe Area для мобильных устройств - только top для хедера
+    property int safeAreaTop: isMobile ? (Qt.platform.os === "ios" ? 44 : 24) : 0
+    property int safeAreaLeft: 0
+    property int safeAreaRight: 0
 
     id: rootWindow
 
     color: "black"
     visible: true
+    
+    visibility: isMobile ? ApplicationWindow.FullScreen : ApplicationWindow.Windowed
 
-    minimumWidth:  CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseWidth
-    minimumHeight: CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseHeight
+    minimumWidth:  isMobile ? 0 : guiApp.scaleFactor * baseWidth
+    minimumHeight: isMobile ? 0 : guiApp.scaleFactor * baseHeight
+    
+    width: isMobile ? Screen.width : guiApp.scaleFactor * baseWidth
+    height: isMobile ? Screen.height : guiApp.scaleFactor * baseHeight
 
     DapFontQuicksand { id: quicksandFonts; dapFactor: guiApp.scaleFactor; isMediumBold: true}
 
@@ -125,9 +135,13 @@ ApplicationWindow
                       | Qt.WindowMinimizeButtonHint
                       | Qt.WindowMaximizeButtonHint
                       | Qt.WindowCloseButtonHint
+                      
+                // Desktop horizontal mode - windowed
+                visibility = ApplicationWindow.Windowed
             } else if (isMobile) {
-                // Vertical mode on mobile — basic window only, system controls the chrome
-                flags = Qt.Window
+                // Vertical mode on mobile — fullscreen without chrome
+                flags = Qt.Window | Qt.FramelessWindowHint
+                visibility = ApplicationWindow.FullScreen
             } else {
                 // Vertical mode on desktop — hide maximize button
                 flags = Qt.Window
@@ -136,6 +150,8 @@ ApplicationWindow
                       | Qt.WindowSystemMenuHint
                       | Qt.WindowMinimizeButtonHint
                       | Qt.WindowCloseButtonHint
+                      
+                visibility = ApplicationWindow.Windowed
             }
 
             pathForms     = guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms"
@@ -150,17 +166,23 @@ ApplicationWindow
             baseWidth  = DEFAULT_WIDTH
             baseHeight = DEFAULT_HEIGHT
 
-            minimumWidth  = CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseWidth
-            minimumHeight = CURRENT_OS === "android" || CURRENT_OS === "ios" ? 0 : guiApp.scaleFactor * baseHeight
+            minimumWidth  = isMobile ? 0 : guiApp.scaleFactor * baseWidth
+            minimumHeight = isMobile ? 0 : guiApp.scaleFactor * baseHeight
 
             if(!isMobile)
             {
                 width = minimumWidth
                 height = minimumHeight
             }
+            else
+            {
+                // Мобильные устройства - используем весь экран
+                width = Screen.width
+                height = Screen.height
+            }
 
-            maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" || CURRENT_OS === "ios" ? unlimitSize : guiApp.scaleFactor * baseWidth
-            maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : CURRENT_OS === "android" || CURRENT_OS === "ios" ? unlimitSize : guiApp.scaleFactor * baseHeight
+            maximumWidth  = guiApp.guiMode === "horizontal" ? unlimitSize : isMobile ? unlimitSize : guiApp.scaleFactor * baseWidth
+            maximumHeight = guiApp.guiMode === "horizontal" ? unlimitSize : isMobile ? unlimitSize : guiApp.scaleFactor * baseHeight
 
             loadScreen.source = guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
                                                                 : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
@@ -181,7 +203,7 @@ ApplicationWindow
         target: guiApp
         function onScaleFactorChanged()
         {
-            if (autoResize && CURRENT_OS !== "android" && CURRENT_OS !== "ios") {
+            if (autoResize && !isMobile) {
                 minimumWidth  = guiApp.scaleFactor * baseWidth
                 minimumHeight = guiApp.scaleFactor * baseHeight
                 width = baseWidth * guiApp.scaleFactor
@@ -240,6 +262,24 @@ ApplicationWindow
         if(CURRENT_OS === "android" || CURRENT_OS === "ios")
         {
             rootWindow.showMaximized()
+            
+            // Динамическое определение safe area для современных устройств
+            if (Qt.platform.os === "ios") {
+                // Для iPhone с notch/Dynamic Island
+                var screenHeight = Screen.height
+                var screenWidth = Screen.width
+                
+                if (screenHeight >= 812 && screenWidth >= 375) {
+                    // iPhone X и новее
+                    safeAreaTop = Math.max(47, Screen.devicePixelRatio * 20)
+                } else {
+                    // Старые iPhone
+                    safeAreaTop = 20
+                }
+            } else if (Qt.platform.os === "android") {
+                // Для Android с различными экранами
+                safeAreaTop = Math.max(24, Screen.devicePixelRatio * 8)
+            }
         }
     }
 

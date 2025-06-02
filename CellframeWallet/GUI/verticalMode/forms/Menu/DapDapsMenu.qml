@@ -40,6 +40,7 @@ Drawer {
 
     ColumnLayout {
         anchors.fill: parent
+        anchors.topMargin: isMobile ? SAFE_AREA_TOP : 0
         spacing: 0
 
         Item {
