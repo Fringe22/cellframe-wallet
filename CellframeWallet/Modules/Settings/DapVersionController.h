@@ -31,5 +31,6 @@ private:
     QString m_httpPath = "";
     QString m_lastVersion = "";
     QString m_numberVersion = "";
+    QString m_latest_url = "";
 };
 
