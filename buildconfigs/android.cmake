@@ -82,13 +82,6 @@ configure_file(
     @ONLY
 )
 
-# Create gradle.properties with correct SDK settings (like working build)
-file(APPEND "${ANDROID_BUILD_DIR}/gradle.properties"
-    "androidCompileSdkVersion=android-35\n"
-    "qtTargetSdkVersion=34\n"
-    "android.useAndroidX=true\n"
-)
-
 # Tell Qt to use source directory, but configured manifest will be used during build
 set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/os/android")
 
