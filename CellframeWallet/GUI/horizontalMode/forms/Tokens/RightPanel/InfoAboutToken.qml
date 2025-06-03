@@ -7,7 +7,11 @@ import "qrc:/widgets"
 import "../parts"
 
 
-DapRectangleLitAndShaded {
+DapRightPanelWithRightAndLeftElements
+{
+    property alias detailsModel: logicToken.detailsModel
+    property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
+
     id: root
 
     color: currTheme.secondaryBackground
@@ -81,55 +85,55 @@ DapRectangleLitAndShaded {
 
                 DetailsText {
                     title.text: qsTr("Name")
-                    content: detailsModel.get(0).name
+                    content: safeDetailsModel ? safeDetailsModel.name : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Auth signs")
-                    content: detailsModel.get(0).auth_signs
+                    content: safeDetailsModel ? safeDetailsModel.auth_signs : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Type")
-                    content: detailsModel.get(0).type
+                    content: safeDetailsModel ? safeDetailsModel.type : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Flags")
-                    content: detailsModel.get(0).flags
+                    content: safeDetailsModel ? safeDetailsModel.flags : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Decimals")
-                    content: detailsModel.get(0).decimals
+                    content: safeDetailsModel ? safeDetailsModel.decimals : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Current supply")
-                    content: mathWorker.balanceToCoins(detailsModel.get(0).current_supply)
+                    content: safeDetailsModel ? mathWorker.balanceToCoins(safeDetailsModel.current_supply) : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Total supply")
-                    content: mathWorker.balanceToCoins(detailsModel.get(0).total_supply)
+                    content: safeDetailsModel ? mathWorker.balanceToCoins(safeDetailsModel.total_supply) : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Total emissions")
-                    content: detailsModel.get(0).total_emissions
+                    content: safeDetailsModel ? safeDetailsModel.total_emissions : ""
                     title.color: currTheme.gray
                 }
 
                 DetailsText {
-                    visible: detailsModel.get(0).tsd.tsd_ticker_from !== ""
+                    visible: safeDetailsModel && safeDetailsModel.tsd && safeDetailsModel.tsd.tsd_ticker_from !== ""
                     title.text: qsTr("Ticker from")
-                    content: detailsModel.get(0).tsd.tsd_ticker_from
+                    content: safeDetailsModel.tsd.tsd_ticker_from
                     title.color: currTheme.gray
                 }
                 DetailsText {
-                    visible: detailsModel.get(0).tsd.tsd_rate !== ""
+                    visible: safeDetailsModel && safeDetailsModel.tsd && safeDetailsModel.tsd.tsd_rate !== ""
                     title.text: qsTr("Ticker rate")
-                    content: detailsModel.get(0).tsd.tsd_rate
+                    content: safeDetailsModel.tsd.tsd_rate
                     title.color: currTheme.gray
                 }
 
@@ -156,7 +160,7 @@ DapRectangleLitAndShaded {
 
                 //signs
                 Repeater{
-                    model: detailsModel.get(0).signatures
+                    model: safeDetailsModel && safeDetailsModel.signatures ? safeDetailsModel.signatures : []
 
                     ColumnLayout{
                         spacing: 16 * guiApp.scaleFactor

@@ -6,7 +6,10 @@ import "qrc:/widgets"
 import "../parts"
 import "../../../../controls"
 
-DapRectangleLitAndShaded {
+DapRightPanelWithRightAndLeftElements
+{
+    property var safeBufferDetails: bufferDetails && bufferDetails.count > 0 ? bufferDetails.get(0) : null
+
     id: root
 
     color: currTheme.secondaryBackground
@@ -73,7 +76,7 @@ DapRectangleLitAndShaded {
 
                 DetailsText {
                     title.text: qsTr("Date")
-                    content.text: bufferDetails.get(0).date
+                    content.text: safeBufferDetails ? safeBufferDetails.date : ""
                     title.color: currTheme.gray
                 }
                 // DetailsText {
@@ -83,17 +86,17 @@ DapRectangleLitAndShaded {
                 // }
                 DetailsText {
                     title.text: qsTr("Pair")
-                    content.text: bufferDetails.get(0).pair
+                    content.text: safeBufferDetails ? safeBufferDetails.pair : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Type")
-                    content.text: bufferDetails.get(0).type
+                    content.text: safeBufferDetails ? safeBufferDetails.type : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Side")
-                    content.text: bufferDetails.get(0).side
+                    content.text: safeBufferDetails ? safeBufferDetails.side : ""
                     title.color: currTheme.gray
                 }
                 // DetailsText {
@@ -103,17 +106,17 @@ DapRectangleLitAndShaded {
                 // }
                 DetailsText {
                     title.text: qsTr("Price")
-                    content.text: bufferDetails.get(0).price
+                    content.text: safeBufferDetails ? safeBufferDetails.price : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Filled")
-                    content.text: bufferDetails.get(0).filled
+                    content.text: safeBufferDetails ? safeBufferDetails.filled : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Amount")
-                    content.text: bufferDetails.get(0).amount
+                    content.text: safeBufferDetails ? safeBufferDetails.amount : ""
                     title.color: currTheme.gray
                 }
                 // DetailsText {

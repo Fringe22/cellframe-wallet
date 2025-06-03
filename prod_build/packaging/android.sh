@@ -46,7 +46,7 @@ fi
 
 PACK() 
 {
-    BRAND="CellframeWallet"
+    BRAND="cellframe-wallet"
     DIST_DIR=$1
     BUILD_DIR=$2
     OUT_DIR=$3
@@ -63,7 +63,7 @@ PACK()
     fi
 
     # Create versioned APK name
-    VERSIONED_APK_NAME="${BRAND}-${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
+    VERSIONED_APK_NAME="${BRAND}_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_universal"
     
     if [ "$APK_SIGN_POSSIBLE" -eq "1" ]; then
         echo "Signing APK..."

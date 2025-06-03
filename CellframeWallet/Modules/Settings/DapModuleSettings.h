@@ -50,8 +50,8 @@ public:
     int getNodeUpdateType(){return static_cast<int>(m_nodeUpdateType);}
     void setNodeUpdateType(int type);
 
-    Q_INVOKABLE void checkVersion();
-    Q_INVOKABLE void guiVersionRequest();
+    Q_INVOKABLE void checkNodeVersion();
+    Q_INVOKABLE void checkGuiVersion();
 
     Q_INVOKABLE void clearNodeData();
 
