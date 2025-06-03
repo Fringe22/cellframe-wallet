@@ -47,7 +47,6 @@ message(STATUS "QT_NO_STANDARD_PROJECT_SETUP: ${QT_NO_STANDARD_PROJECT_SETUP}")
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 ReadVariables(version.mk)
 
-<<<<<<< HEAD
 # Calculate version code - compact approach
 # Format: MMmmppp (Major*1000 + Minor*100 + Patch)
 # Examples: 4.0.32 = 4032, 4.1.5 = 4105, 5.2.156 = 5256
@@ -55,30 +54,13 @@ math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 100
 
 # For large patch numbers use extended scheme
 if(VERSION_PATCH GREATER 99)
-    # For large patch numbers: MMmmpppp 
-=======
-# Calculate version code
-# Format: MMmmppp (Major*1000 + Minor*100 + Patch)
-# Example: 4.0.32 = 4032, 4.1.5 = 4105, 5.2.156 = 5256
-math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
-
-if(VERSION_PATCH GREATER 99)
-    # For big numbers: MMmmpppp 
->>>>>>> 03abcaefaeebe1cd3bd4c82d17535b68ac602256
+    # For large patch numbers: MMmmpppp
     math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 100000 + ${VERSION_MINOR} * 1000 + ${VERSION_PATCH}")
     message(STATUS "Using extended version code format for large patch number")
 endif()
 
 # Set Android version information
 set(ANDROID_VERSION_NAME "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
-
-# Debug version information
-message(STATUS "Android Version Configuration:")
-message(STATUS "  VERSION_MAJOR: ${VERSION_MAJOR}")
-message(STATUS "  VERSION_MINOR: ${VERSION_MINOR}")
-message(STATUS "  VERSION_PATCH: ${VERSION_PATCH}")
-message(STATUS "  ANDROID_VERSION_CODE: ${ANDROID_VERSION_CODE}")
-message(STATUS "  ANDROID_VERSION_NAME: ${ANDROID_VERSION_NAME}")
 
 # Set Qt Android properties directly
 set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_VERSION_CODE ${ANDROID_VERSION_CODE})
@@ -93,11 +75,6 @@ endif()
 
 message(STATUS "Final ANDROID_BUILD_DIR: ${ANDROID_BUILD_DIR}")
 
-# Copy Android resources to build directory
-file(COPY "${CMAKE_SOURCE_DIR}/os/android/" 
-     DESTINATION "${ANDROID_BUILD_DIR}/"
-     PATTERN "AndroidManifest.xml" EXCLUDE)
-
 # Configure AndroidManifest.xml with version information
 configure_file(
     "${CMAKE_SOURCE_DIR}/os/android/AndroidManifest.xml"
@@ -105,8 +82,18 @@ configure_file(
     @ONLY
 )
 
-# Tell Qt to use configured build directory instead of source
-set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${ANDROID_BUILD_DIR}")
+# Create gradle.properties with correct SDK settings (like working build)
+file(APPEND "${ANDROID_BUILD_DIR}/gradle.properties"
+    "androidCompileSdkVersion=android-35\n"
+    "qtTargetSdkVersion=34\n"
+    "android.useAndroidX=true\n"
+)
+
+# Tell Qt to use source directory, but configured manifest will be used during build
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/os/android")
+
+# Use the configured AndroidManifest.xml instead of the source one
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_MANIFEST_FILE_PATH "${ANDROID_BUILD_DIR}/AndroidManifest.xml")
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE QT_DISABLE_ANDROID_DEBUG)
 

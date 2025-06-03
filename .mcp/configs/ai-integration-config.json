@@ -1,0 +1,126 @@
+{
+    "project_context": {
+        "name": "Cellframe Wallet",
+        "description": "Cross-platform cryptocurrency wallet application built with Qt6/QML",
+        "framework": "Qt6",
+        "languages": [
+            "C++",
+            "QML",
+            "JavaScript"
+        ],
+        "platforms": [
+            "Linux",
+            "Windows",
+            "macOS",
+            "Android",
+            "iOS"
+        ]
+    },
+    "mcp_sources": {
+        "primary_config": "./.mcp/cellframe-wallet.mcp",
+        "documentation": "./.mcp/docs/cellframe-wallet-documentation.mcp",
+        "auto_discovery": {
+            "enabled": true,
+            "search_paths": [
+                "./.mcp"
+            ],
+            "file_patterns": [
+                "*.mcp"
+            ],
+            "recursive": true
+        }
+    },
+    "context_loading": {
+        "script_path": "./.mcp/utils/load-context.sh",
+        "auto_load_on_start": true,
+        "refresh_on_file_change": true,
+        "include_file_structure": true,
+        "max_context_size": "10MB"
+    },
+    "ai_assistant_profiles": {
+        "claude": {
+            "model": "claude-3-sonnet",
+            "system_prompt": "You are an expert Qt6/QML developer working on the Cellframe Wallet project. Use the loaded MCP context to understand the project architecture and provide accurate guidance. All code comments and debug output should be in English.",
+            "temperature": 0.1,
+            "max_tokens": 4096
+        },
+        "gpt": {
+            "model": "gpt-4",
+            "system_prompt": "You are a Qt6/QML development expert for Cellframe Wallet project. Reference the MCP documentation to provide accurate architectural guidance and code assistance.",
+            "temperature": 0.1,
+            "max_tokens": 4096
+        },
+        "cursor": {
+            "features": [
+                "code_completion",
+                "architecture_analysis",
+                "qml_assistance"
+            ],
+            "context_files": [
+                "*.mcp",
+                "*.md"
+            ],
+            "auto_suggestions": true
+        }
+    },
+    "development_assistance": {
+        "code_analysis": {
+            "enabled": true,
+            "focus_areas": [
+                "architecture",
+                "qml_components",
+                "modules",
+                "theming"
+            ]
+        },
+        "documentation_generation": {
+            "enabled": true,
+            "output_format": "markdown",
+            "include_api_docs": true
+        },
+        "build_support": {
+            "cmake_assistance": true,
+            "platform_configs": true,
+            "dependency_management": true
+        }
+    },
+    "file_monitoring": {
+        "watch_extensions": [
+            ".mcp",
+            ".cpp",
+            ".h",
+            ".qml",
+            ".cmake",
+            ".md"
+        ],
+        "auto_reload_context": true,
+        "notify_on_changes": true,
+        "ignore_build_artifacts": true
+    },
+    "integration_commands": {
+        "load_full_context": "./.mcp/utils/load-context.sh",
+        "load_verbose_context": "./.mcp/utils/load-context.sh --verbose",
+        "validate_mcp_files": "find ./.mcp -name '*.mcp' -exec jq empty {} \\;",
+        "show_project_structure": "tree .mcp -a",
+        "get_project_version": "grep -r 'version' CMakeLists.txt config.pri .mcp/*.mcp | head -1"
+    },
+    "security": {
+        "allowed_directories": [
+            ".",
+            "./CellframeWallet",
+            "./.mcp"
+        ],
+        "restricted_paths": [
+            "/etc",
+            "/var",
+            "/usr",
+            "/root"
+        ],
+        "allowed_operations": [
+            "read",
+            "list",
+            "watch"
+        ],
+        "sandbox_mode": true
+    }
+}

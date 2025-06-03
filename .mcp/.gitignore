@@ -1,0 +1,47 @@
+# MCP temp files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Personal configs (don't commit personal IDE settings)
+.cursor/
+*.personal.*
+
+# Build artifacts
+build/
+dist/
+*.pyc
+__pycache__/
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Временные файлы
+*.bak
+*.swp
+*~
+
+# Личные конфигурации (не должны попадать в репозиторий)
+configs/personal-*
+configs/local-*
+configs/*-local.json
+configs/*-personal.json
+
+# Логи и отладочная информация
+debug/
+logs/
+
+# IDE и редакторы
+.vscode/settings.json
+.idea/
+*.sublime-*
+
+# Сгенерированные файлы
+generated/ 

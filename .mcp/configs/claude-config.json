@@ -1,0 +1,47 @@
+{
+    "mcpServers": {
+        "cellframe-wallet-context": {
+            "command": "bash",
+            "args": [
+                "./.mcp/utils/load-context.sh"
+            ],
+            "cwd": ".",
+            "env": {
+                "CELLFRAME_PROJECT_ROOT": ".",
+                "MCP_DIR": "./.mcp"
+            }
+        }
+    },
+    "project_context": {
+        "name": "Cellframe Wallet",
+        "description": "Qt6/QML cross-platform cryptocurrency wallet application",
+        "mcp_files": [
+            "./.mcp/cellframe-wallet.mcp",
+            "./.mcp/docs/cellframe-wallet-documentation.mcp"
+        ],
+        "auto_load": true,
+        "include_patterns": [
+            "*.mcp"
+        ],
+        "context_refresh_interval": 300
+    },
+    "ai_assistant_settings": {
+        "model": "claude-3-sonnet",
+        "max_tokens": 4096,
+        "temperature": 0.1,
+        "system_prompt": "You are an expert Qt6/QML developer working on Cellframe Wallet project. Use the loaded MCP context to understand project architecture, answer questions about code, and help with development tasks. Always refer to the technical documentation when providing guidance.",
+        "code_style": {
+            "language": "C++/QML",
+            "comments": "English",
+            "debug_output": "English",
+            "naming_convention": "Qt conventions (camelCase, PascalCase)"
+        }
+    },
+    "tools": {
+        "code_analysis": true,
+        "architecture_guidance": true,
+        "qml_assistance": true,
+        "build_support": true,
+        "documentation_generation": true
+    }
+}

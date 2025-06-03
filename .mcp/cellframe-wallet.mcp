@@ -1,0 +1,223 @@
+{
+    "project": {
+        "name": "Cellframe Wallet",
+        "description": "Cross-platform cryptocurrency wallet application built with Qt6 and QML, supporting desktop and mobile platforms",
+        "version": "4.0.33",
+        "type": "Qt6/QML Application",
+        "platforms": [
+            "Linux",
+            "Windows",
+            "macOS",
+            "Android",
+            "iOS"
+        ],
+        "architecture": "CMake-based Qt6 application with modular structure"
+    },
+    "build_system": {
+        "primary": "CMake",
+        "version_required": "3.16+",
+        "qt_version": "6.8.2",
+        "qt_path": "/home/denis/Qt/6.8.2",
+        "standards": {
+            "cpp": "C++17",
+            "c": "C11"
+        }
+    },
+    "dependencies": {
+        "qt_components": [
+            "Core",
+            "Gui",
+            "Widgets",
+            "Quick",
+            "Qml",
+            "Svg",
+            "Network",
+            "Core5Compat",
+            "LabsSettings",
+            "QuickControls2",
+            "Test"
+        ],
+        "system_dependencies": {
+            "debian": [
+                "build-essential",
+                "libmagic-dev",
+                "libsqlite3-dev",
+                "libjson-c-dev",
+                "libffi-dev",
+                "file",
+                "osslsigncode"
+            ]
+        },
+        "submodules": [
+            "cellframe-sdk",
+            "cellframe-ui-sdk",
+            "dap-ui-sdk",
+            "cpp-cellframe"
+        ]
+    },
+    "structure": {
+        "source_root": "CellframeWallet/",
+        "gui": "CellframeWallet/GUI/",
+        "modules": "CellframeWallet/Modules/",
+        "main_qml": "CellframeWallet/GUI/main.qml",
+        "resources": "CellframeWallet/GUI/guiQrc.qrc"
+    },
+    "modules": [
+        {
+            "name": "Wallet",
+            "description": "Core wallet functionality",
+            "path": "CellframeWallet/Modules/Wallet/"
+        },
+        {
+            "name": "Dex",
+            "description": "Decentralized exchange functionality",
+            "path": "CellframeWallet/Modules/Dex/"
+        },
+        {
+            "name": "Settings",
+            "description": "Application settings management",
+            "path": "CellframeWallet/Modules/Settings/"
+        },
+        {
+            "name": "TxExplorer",
+            "description": "Transaction explorer",
+            "path": "CellframeWallet/Modules/TxExplorer/"
+        },
+        {
+            "name": "Console",
+            "description": "Debug console interface",
+            "path": "CellframeWallet/Modules/Console/"
+        },
+        {
+            "name": "Certificates",
+            "description": "Certificate management",
+            "path": "CellframeWallet/Modules/Certificates/"
+        },
+        {
+            "name": "Networks",
+            "description": "Network management",
+            "path": "CellframeWallet/Modules/Networks/"
+        },
+        {
+            "name": "Tokens",
+            "description": "Token management",
+            "path": "CellframeWallet/Modules/Tokens/"
+        },
+        {
+            "name": "Orders",
+            "description": "Order management",
+            "path": "CellframeWallet/Modules/Orders/"
+        },
+        {
+            "name": "MasterNode",
+            "description": "Master node functionality",
+            "path": "CellframeWallet/Modules/MasterNode/"
+        },
+        {
+            "name": "dApps",
+            "description": "Decentralized applications",
+            "path": "CellframeWallet/Modules/dApps/"
+        },
+        {
+            "name": "Logs",
+            "description": "Application logging",
+            "path": "CellframeWallet/Modules/Logs/"
+        },
+        {
+            "name": "Diagnostics",
+            "description": "System diagnostics",
+            "path": "CellframeWallet/Modules/Diagnostics/"
+        }
+    ],
+    "key_classes": [
+        {
+            "name": "DapApplication",
+            "file": "CellframeWallet/DapApplication.h",
+            "description": "Main application class"
+        },
+        {
+            "name": "DapGuiApplication",
+            "file": "CellframeWallet/DapGuiApplication.h",
+            "description": "GUI application controller"
+        },
+        {
+            "name": "DapServiceController",
+            "file": "CellframeWallet/DapServiceController.h",
+            "description": "Service management controller"
+        },
+        {
+            "name": "DapModulesController",
+            "file": "CellframeWallet/Modules/DapModulesController.h",
+            "description": "Module management controller"
+        },
+        {
+            "name": "DapAbstractModule",
+            "file": "CellframeWallet/Modules/DapAbstractModule.h",
+            "description": "Base class for all modules"
+        }
+    ],
+    "build_configs": {
+        "platforms": {
+            "linux": "buildconfigs/linux.cmake",
+            "windows": "buildconfigs/windows.cmake",
+            "macos": "buildconfigs/macos.cmake",
+            "android": "buildconfigs/android.cmake",
+            "ios": "buildconfigs/ios.cmake",
+            "ios_simulator": "buildconfigs/ios_simulator.cmake"
+        }
+    },
+    "features": [
+        "Multi-platform support (Desktop + Mobile)",
+        "Modular architecture",
+        "QML-based modern UI",
+        "Blockchain wallet functionality",
+        "Decentralized exchange integration",
+        "Transaction explorer",
+        "Certificate management",
+        "Network management",
+        "Token support",
+        "Master node functionality",
+        "dApps support",
+        "Debug console",
+        "Comprehensive logging",
+        "System diagnostics"
+    ],
+    "development": {
+        "language": "C++/QML",
+        "code_style": "Qt conventions",
+        "comments_language": "English",
+        "debug_output_language": "English",
+        "documentation_language": "English",
+        "logs_language": "English",
+        "language_requirements": {
+            "code_comments": "English only - all code comments must be in English",
+            "debug_output": "English only - all debug messages and console output must be in English",
+            "documentation": "English only - all documentation, README files, and technical docs must be in English",
+            "logs": "English only - all log messages and error outputs must be in English",
+            "user_interface": "Multilingual support, but development artifacts in English"
+        },
+        "testing": {
+            "enabled": true,
+            "framework": "Qt Test",
+            "groups": [
+                "Helpers",
+                "handlers",
+                "Requests",
+                "SDKInterface",
+                "DapTypes"
+            ]
+        }
+    },
+    "brand": {
+        "name": "Cellframe-Wallet",
+        "base": "Cellframe",
+        "lowercase": "cellframe-wallet"
+    },
+    "metadata": {
+        "created": "2024",
+        "license_file": "LICENSE",
+        "readme": "README.md",
+        "git_config": ".gitmodules",
+        "ci_cd": ".gitlab-ci.yml"
+    }
+}

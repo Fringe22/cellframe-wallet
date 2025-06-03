@@ -20,7 +20,6 @@ rcc/*
 node_build
 <<<<<<< HEAD
 build*
-=======
-build
 .vscode/*
->>>>>>> 9796634305a59ffb27bc5996ac48cfefbc44f036
+.cursor/*
+

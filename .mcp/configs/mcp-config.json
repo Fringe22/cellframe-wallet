@@ -1,0 +1,26 @@
+{
+    "mcpServers": {
+        "cellframe-wallet": {
+            "command": "bash",
+            "args": [
+                "./.mcp/utils/load-context.sh"
+            ],
+            "cwd": "."
+        }
+    },
+    "project": {
+        "name": "Cellframe Wallet",
+        "framework": "Qt6/QML",
+        "platforms": [
+            "Linux",
+            "Windows",
+            "macOS",
+            "Android",
+            "iOS"
+        ]
+    },
+    "context_loading": {
+        "auto_load": true,
+        "include_all_mcp": true
+    }
+}
