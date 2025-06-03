@@ -34,9 +34,8 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
     connect(m_transuctionsManager, &DapTransactionUIManager::sendTransactionData, this, [this](const QVariantMap& rcvDats)
             {
-        userTransactionApproved(true);
+        emit sendTransactionDataToUI(rcvDats);
     });
-    connect(m_transuctionsManager, &DapTransactionUIManager::sendTransactionData, this, &DapModulesController::sendTransactionDataToUI);
 
     m_transuctionsManager->setDataManger(s_serviceCtrl->getDataManager());
 
@@ -166,5 +165,8 @@ void DapModulesController::userTransactionApproved(bool isApprove)
     if(m_transuctionsManager)
     {
         m_transuctionsManager->userTransactionApproved(isApprove);
+        emit transactionApproved(isApprove);
+        return;
     }
+    emit transactionApproved(false);
 }

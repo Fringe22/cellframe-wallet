@@ -402,6 +402,14 @@ void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj["result"].toObject();
+    if(resultObj.contains(Dap::JsonKeys::NUMBER_ERROR))
+    {
+        int errorNumber = resultObj.value(Dap::JsonKeys::NUMBER_ERROR).toInt();
+        if(errorNumber == 1)
+        {
+            return;
+        }
+    }
 
     emit sigTxCreate(resultObj);
 }

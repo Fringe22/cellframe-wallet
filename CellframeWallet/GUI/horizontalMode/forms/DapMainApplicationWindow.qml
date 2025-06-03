@@ -103,6 +103,7 @@ Rectangle {
             click()
         }
     }
+    
     DapNodeVersionPopup
     {
         id: messagePopupUpdateNode
@@ -124,6 +125,11 @@ Rectangle {
                 }
             }
         }
+    }
+
+    DapTransactionInfoPopup
+    {
+        id: transactionInfoPopup
     }
 
     DapWebMessagePopup{
@@ -839,6 +845,17 @@ Rectangle {
         {
             walletsDuplicatePopup.duplicateModel.append(wallets)
             walletsDuplicatePopup.show()
+        }
+    }
+
+    Connections
+    {
+        target: modulesController
+        function onSendTransactionDataToUI(data)
+        {
+            transactionInfoPopup.transactionData = data
+            transactionInfoPopup.visible = true
+
         }
     }
 

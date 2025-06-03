@@ -74,6 +74,7 @@ signals:
     void sigNodeModeChagned();
 
     void sendTransactionDataToUI(const QVariantMap& transactionData);
+    void transactionApproved(bool isApprove);
 private slots:
     void readyReceiveData();
     void notifyTimeOutSlot();

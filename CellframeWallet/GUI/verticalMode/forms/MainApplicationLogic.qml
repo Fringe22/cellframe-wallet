@@ -5,7 +5,7 @@ QtObject {
 
     property string currentPage:""
 
-
+    property var transactionData: ({})
     property var  currentWalletIndex: -1
     property var  prevIndex: -1
     property var  activePlugin: ""

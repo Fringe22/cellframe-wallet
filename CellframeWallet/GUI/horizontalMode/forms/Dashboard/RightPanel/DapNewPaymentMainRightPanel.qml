@@ -87,11 +87,21 @@ DapNewPaymentMainRightPanelForm
                     switch(res.error) {
                     case 0:
                         console.log("Correct tx data")
-                        console.log("dapWalletMessagePopup.smartOpen")
-                        dapWalletMessagePopup.network = dapComboboxNetwork.displayText
-                        dapWalletMessagePopup.smartOpen(
-                                    qsTr("Confirming the transaction"),
-                                    qsTr("Attention, the transaction fee will be held "))
+                        var dataTx = {
+                                "network"           : dapComboboxNetwork.displayText,
+                                "amount"            : dapTextInputAmountPayment.text,
+                                "send_ticker"       : dapComboBoxToken.displayText,
+                                "wallet_from"       : walletInfo.name,
+                                "wallet_to"         : dapTextInputRecipientWalletAddress.text,
+                                "validator_fee"     : valueToFloat(dapFeeController.currentValue)}
+
+                        console.info(dataTx)
+                        walletModule.sendTx(dataTx)
+                        // console.log("dapWalletMessagePopup.smartOpen")
+                        // dapWalletMessagePopup.network = dapComboboxNetwork.displayText
+                        // dapWalletMessagePopup.smartOpen(
+                        //             qsTr("Confirming the transaction"),
+                        //             qsTr("Attention, the transaction fee will be held "))
                         break;
                     case 1:
                         console.warn("Rcv fee error")
@@ -177,6 +187,17 @@ DapNewPaymentMainRightPanelForm
                 dapComboBoxToken.setCurrentIndex(0)
                 dapComboBoxToken.displayText = walletTokensModel.get(0).tokenName
             }
+        }
+    }
+
+    Connections
+    {
+        target: modulesController
+        function onTransactionApproved(isAproved)
+        {
+
+            loadIndicator.running = true
+            dapButtonSend.enabled = false
         }
     }
 }
