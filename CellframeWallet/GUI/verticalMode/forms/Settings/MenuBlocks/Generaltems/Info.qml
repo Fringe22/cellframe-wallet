@@ -55,7 +55,7 @@ ColumnLayout
                     comboBoxCurrentNetwork.popupVisible = false
                     comboBoxCurrentNetwork.popup.visible = false
 
-                    settingsModule.guiVersionRequest()
+                    settingsModule.checkGuiVersion()
                 }
             }
         }
