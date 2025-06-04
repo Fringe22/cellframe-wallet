@@ -140,6 +140,9 @@ protected slots:
     void currentWalletChangedSlot();
     void walletInfoChangedSlot(const QString &walletName, const QString &networkName);
 
+    void orderRemovedSlot(const QVariant &rcvData);
+    void xchangeOrderCreateSlot(const QVariant &rcvData);
+    void xchangeOrderPurchaseSlot(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
 

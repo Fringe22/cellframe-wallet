@@ -1,7 +1,6 @@
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
-#include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapTransactionRunner.h"
 
@@ -276,7 +275,6 @@ void DapModuleWallet::createTx(const QVariantMap& args)
     // DapQueueTransactionChooser::sendTx("DapCreateTransactionCommand", "DapTxCreate", request, walletInfo, this, &DapModuleWallet::rcvCreateTx);
 
     DapTransactionRunner::run(
-        s_serviceCtrl->getDataManager(),
         {"DapCreateTransactionCommand", "DapTxCreate"},
         request,
         this,
