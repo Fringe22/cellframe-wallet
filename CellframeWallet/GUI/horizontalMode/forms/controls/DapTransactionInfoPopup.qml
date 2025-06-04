@@ -111,7 +111,7 @@ DapMessagePopup
                             Layout.preferredWidth: 90 * guiApp.scaleFactor
                             Layout.minimumWidth: 70 * guiApp.scaleFactor
                             text: itemData.name || ""
-                            font: mainFont.dapFont.medium11
+                            font: mainFont.dapFont.medium13
                             color: currTheme.gray
                             // wrapMode: Text.WordWrap
                             verticalAlignment: Text.AlignTop
@@ -125,7 +125,7 @@ DapMessagePopup
                             Layout.minimumHeight: 20 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignVCenter
                             fullText: itemData.info || ""
-                            textFont: mainFont.dapFont.regular11
+                            textFont: mainFont.dapFont.regular13
                             textColor: currTheme.white
                             horizontalAlign: Qt.AlignLeft
                             verticalAlign: Qt.AlignVCenter
@@ -153,7 +153,7 @@ DapMessagePopup
                             Layout.preferredWidth: implicitWidth
                             Layout.maximumWidth: 120 * guiApp.scaleFactor
                             text: itemData.additionalInfo || ""
-                            font: mainFont.dapFont.regular11
+                            font: mainFont.dapFont.regular13
                             color: currTheme.gray
                             // wrapMode: Text.WordWrap
                             verticalAlignment: Text.AlignVCenter
