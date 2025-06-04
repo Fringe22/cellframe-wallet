@@ -18,5 +18,6 @@ moc_*
 qrc_*
 rcc/*
 node_build
-build
+build*
 .vscode/*
+.cursor/*
