@@ -35,6 +35,11 @@ DapVersionController::DapVersionController(QObject *parent) : QObject() {
       QString("/%1/%2/%3/%4").arg(os_name, DAP_BRAND_LO, branch, latest_url);
   m_urlPath = QString(m_domain + m_httpPath);
 
+
+  // m_domain = QString("https://pub.cellframe.net");
+  // m_httpPath = QString("/3rdparty/maxmind/GeoLite2-Country-CSV_20250530.zip");
+  // m_urlPath = QString(m_domain + m_httpPath);
+
   checkActualVersion();
 }
 
@@ -79,8 +84,8 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData) {
 void DapVersionController::checkActualVersion()
 {
     // Извлекаем домен и путь из m_urlPath
-    QString domain = m_urlPath;
-    QString path = "";
+    QString domain = m_domain;
+    QString path = m_httpPath;
 
     // Удаляем протокол если есть
     if (domain.startsWith("https://"))
@@ -92,20 +97,6 @@ void DapVersionController::checkActualVersion()
         domain.remove(0, 7);
     }
 
-    // Разделяем на домен и путь
-    int pathIndex = domain.indexOf('/');
-    if (pathIndex > 0)
-    {
-        path = domain.mid(pathIndex);
-        domain = domain.left(pathIndex);
-    }
-
-    // Добавляем протокол обратно к домену
-    domain = "https://" + domain;
-
-    // Создаем запрос с правильным доменом и путем
-    domain = "https://pub.cellframe.net";
-    path = "/linux/cellframe-wallet/release-4.0/latest.amd64";
     QVariantMap request = {
         {Dap::KeysParam::DOMAIN_NAME, domain},
         {Dap::KeysParam::PATH, path}};

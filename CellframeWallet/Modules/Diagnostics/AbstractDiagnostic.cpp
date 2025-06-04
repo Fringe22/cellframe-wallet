@@ -1,9 +1,7 @@
 #include "AbstractDiagnostic.h"
 
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
-    :QObject(parent)
-    , m_jsonListNode(new QJsonDocument())
-    , m_jsonData(new QJsonDocument())
+    : QObject(parent), m_jsonListNode(new QJsonDocument()), m_jsonData(new QJsonDocument())
 {
     m_diagConnectCtrl = new DiagtoolConnectCotroller();
     initJsonTmpl();
@@ -12,20 +10,17 @@ AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     s_elapsed_timer->start();
 
     connect(this, &AbstractDiagnostic::sig_telemetry_data_rcv, this, &AbstractDiagnostic::on_telemetry_data_rcv);
-    connect(m_diagConnectCtrl,  &DiagtoolConnectCotroller::signalDataRcv, this, &AbstractDiagnostic::rcv_diag_data);
-    connect(m_diagConnectCtrl,  &DiagtoolConnectCotroller::signalSocketChangeStatus,this, [this](bool status)
-    {
-        emit diagtool_socket_change_status(status);
-    });
+    connect(m_diagConnectCtrl, &DiagtoolConnectCotroller::signalDataRcv, this, &AbstractDiagnostic::rcv_diag_data);
+    connect(m_diagConnectCtrl, &DiagtoolConnectCotroller::signalSocketChangeStatus, this, [this](bool status)
+            { emit diagtool_socket_change_status(status); });
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this]()
-    {
+            {
         if (m_future.isRunning())
         {
             qDebug() << "Waiting for background task to finish...";
             m_future.waitForFinished();
-        }
-    });
+        } });
 }
 
 AbstractDiagnostic::~AbstractDiagnostic()
@@ -38,8 +33,10 @@ AbstractDiagnostic::~AbstractDiagnostic()
 
     disconnect();
     m_diagConnectCtrl->deleteLater();
-    if(m_jsonListNode) delete m_jsonListNode;
-    if(m_jsonData) delete m_jsonData;
+    if (m_jsonListNode)
+        delete m_jsonListNode;
+    if (m_jsonData)
+        delete m_jsonData;
 }
 
 void AbstractDiagnostic::initJsonTmpl()
@@ -48,15 +45,15 @@ void AbstractDiagnostic::initJsonTmpl()
     QJsonObject sys_info;
     QJsonObject full_info;
 
-    proc_info.insert("DB_size","0");
-    proc_info.insert("chain_size","0");
-    proc_info.insert("log_size","0");
-    proc_info.insert("memory_use",0);
-    proc_info.insert("memory_use_value","0");
-    proc_info.insert("name","cellframe-node");
-    proc_info.insert("status","Unknown");
-    proc_info.insert("uptime","00:00:00");
-    proc_info.insert("version","-");
+    proc_info.insert("DB_size", "0");
+    proc_info.insert("chain_size", "0");
+    proc_info.insert("log_size", "0");
+    proc_info.insert("memory_use", 0);
+    proc_info.insert("memory_use_value", "0");
+    proc_info.insert("name", "cellframe-node");
+    proc_info.insert("status", "Unknown");
+    proc_info.insert("uptime", "00:00:00");
+    proc_info.insert("version", "-");
 
     QJsonObject cpuObj;
     cpuObj.insert("load", "0");
@@ -72,7 +69,6 @@ void AbstractDiagnostic::initJsonTmpl()
     sys_info.insert("uptime_diagtool", "");
     sys_info.insert("uptime_wallet", "");
 
-
     full_info.insert("system", sys_info);
     full_info.insert("process", proc_info);
 
@@ -87,13 +83,13 @@ void AbstractDiagnostic::rcv_diag_data(QJsonDocument diagData)
     QJsonObject sys_mem = system["memory"].toObject();
     QJsonObject proc = diagData["process"].toObject();
 
-    auto getString = [](const QJsonValue& value) -> QString
+    auto getString = [](const QJsonValue &value) -> QString
     {
         QString resultStr = value.toString();
-        if(resultStr.isEmpty())
+        if (resultStr.isEmpty())
         {
             int totalInt = value.toInt();
-            if(totalInt > 0)
+            if (totalInt > 0)
             {
                 resultStr = QString::number(totalInt);
             }
@@ -111,14 +107,14 @@ void AbstractDiagnostic::rcv_diag_data(QJsonDocument diagData)
     proc.insert("DB_size", get_memory_string(proc["DB_size"].toString().toUInt()));
     proc.insert("chain_size", get_memory_string(proc["chain_size"].toString().toUInt()));
 
-    system.insert("memory",sys_mem);
+    system.insert("memory", sys_mem);
 
-    //insert uptime wallet into system info
-    s_uptime = get_uptime_string(s_elapsed_timer->elapsed()/1000);
+    // insert uptime wallet into system info
+    s_uptime = get_uptime_string(s_elapsed_timer->elapsed() / 1000);
     system.insert("uptime_wallet", s_uptime);
 
-    obj.insert("system",system);
-    obj.insert("process",proc);
+    obj.insert("system", system);
+    obj.insert("process", proc);
 
     diagData.setObject(obj);
 
@@ -131,12 +127,12 @@ QString AbstractDiagnostic::get_uptime_string(long sec)
 {
     QTime time(0, 0);
     time = time.addSecs(sec);
-    int fullHours = sec/3600;
+    int fullHours = sec / 3600;
     QString uptime;
 
-    if(!fullHours)
+    if (!fullHours)
         uptime = QString("00:") + time.toString("mm:ss");
-    else if(!(int)(fullHours /10))
+    else if (!(int)(fullHours / 10))
         uptime = QString("0%1:").arg(fullHours) + time.toString("mm:ss");
     else
         uptime = QString("%1:").arg(fullHours) + time.toString("mm:ss");
@@ -147,12 +143,13 @@ QString AbstractDiagnostic::get_uptime_string(long sec)
 QString AbstractDiagnostic::get_memory_string(size_t num)
 {
     size_t bytes = num * 1024;
-    if (bytes == 0) return "0 KB";
+    if (bytes == 0)
+        return "0 KB";
     int k = 1024,
         dm = 2,
         i = qFloor(qLn(bytes) / qLn(k));
 
-    QStringList sizes = QStringList()<< "Bytes"<< "KB"<< "MB"<< "GB"<< "TB"<< "PB"<< "EB"<< "ZB"<< "YB";
+    QStringList sizes = QStringList() << "Bytes" << "KB" << "MB" << "GB" << "TB" << "PB" << "EB" << "ZB" << "YB";
 
     QString res_val = QString::number((bytes / qPow(k, i)), 'f', dm);
     QString res_m = sizes[i];
@@ -165,59 +162,107 @@ QString AbstractDiagnostic::get_memory_string(size_t num)
 
 void AbstractDiagnostic::changeDataSending(bool flagSendData)
 {
-    if(!m_diagConnectCtrl->getConncetState()) return;
+    if (!m_diagConnectCtrl->getConncetState())
+        return;
 
     QJsonObject obj;
     obj.insert("send_data_flag", flagSendData);
     quint64 bytes = m_diagConnectCtrl->writeSocket(QJsonDocument(obj).toJson());
 
-    qDebug()<<"[changeDataSending] bytes written: " << bytes;
+    qDebug() << "[changeDataSending] bytes written: " << bytes;
 }
 
 void AbstractDiagnostic::send_http_request(QString method)
 {
     m_mtxTelemetryReq.lock();
-    httplib::Client httpClient(NETWORK_ADDR.toStdString());
-    httpClient.enable_server_certificate_verification(false); //Disable ssl verify
-    httpClient.set_follow_location(true);  // Auto redirect
-    httpClient.set_keep_alive(false);  // Disable keep-alive
-    httpClient.set_tcp_nodelay(true);  // Disable delay send pack
 
-    httpClient.set_connection_timeout(10, 0);
-    httpClient.set_read_timeout(10, 0);
-    httpClient.set_write_timeout(10, 0);
+    // Parse network address
+    QString networkAddr = NETWORK_ADDR;
+    QString host;
+    quint16 port = 80;
 
-    auto res = httpClient.Get(method.toStdString());
+    // Remove protocol prefix if present
+    if (networkAddr.startsWith("http://"))
+    {
+        networkAddr = networkAddr.mid(7);
+    }
+    else if (networkAddr.startsWith("https://"))
+    {
+        networkAddr = networkAddr.mid(8);
+        port = 443; // Default HTTPS port, but we'll use HTTP
+        qWarning() << "HTTPS not fully supported, using HTTP on port 80";
+        port = 80;
+    }
+
+    // Parse host:port
+    int colonPos = networkAddr.indexOf(':');
+    if (colonPos != -1)
+    {
+        host = networkAddr.left(colonPos);
+        port = networkAddr.mid(colonPos + 1).toUShort();
+    }
+    else
+    {
+        host = networkAddr;
+    }
+
+    // Create HttpClient
+    HttpClient httpClient(host, port);
+    httpClient.setConnectTimeout(10000); // 10 seconds
+    httpClient.setAutoRedirect(true);
+
+    // Set up synchronous operation using event loop
+    QEventLoop eventLoop;
+    bool requestCompleted = false;
+    bool requestError = false;
+    QByteArray responseData;
+    int statusCode = 0;
+
+    // Send GET request
+    httpClient.Get(method, QMap<QString, QString>(), [&](const void *data, size_t dataSize, int status)
+                   {
+                       statusCode = status;
+                       if (data && dataSize > 0)
+                       {
+                           responseData = QByteArray(static_cast<const char*>(data), dataSize);
+                       }
+                       requestCompleted = true;
+                       eventLoop.quit(); }, [&](int errorCode, const QString &errorMsg)
+                   {
+                       qWarning() << "HTTP error:" << errorCode << errorMsg;
+                       requestError = true;
+                       requestCompleted = true;
+                       eventLoop.quit(); });
+
+    // Set timeout
+    QTimer::singleShot(15000, &eventLoop, [&]()
+                       {
+        if (!requestCompleted) {
+            qWarning() << "HTTP request timeout";
+            requestError = true;
+            eventLoop.quit();
+        } });
+
+    // Wait for completion
+    eventLoop.exec();
+
     m_mtxTelemetryReq.unlock();
 
-    if (res)
+    // Handle response
+    if (!requestError && requestCompleted)
     {
-        if (res->status == httplib::StatusCode::OK_200)
+        if (statusCode == 200)
         {
-            emit sig_telemetry_data_rcv(method, QByteArray::fromStdString(res->body));
+            emit sig_telemetry_data_rcv(method, responseData);
         }
         else
         {
-            std::cerr << "HTTPS error: " << res->status << " (" << res->reason << ")" << std::endl;
+            qWarning() << "HTTP error: status" << statusCode;
         }
     }
     else
     {
-        auto err = res.error();
-        std::cerr << "HTTPS error: " << httplib::to_string(err) << std::endl;
-
-        if (err == httplib::Error::SSLLoadingCerts)
-        {
-            std::cerr << "SSL CA: Check certificates" << std::endl;
-        }
-        else if (err == httplib::Error::Connection)
-        {
-            std::cerr << "Connect: The server is unavailable or closing the connection" << std::endl;
-        }
-        else if (err == httplib::Error::Read)
-        {
-            std::cerr << "Read: The server may have closed the connection unexpectedly" << std::endl;
-        }
+        qWarning() << "HTTP request failed";
     }
 }
 
@@ -226,46 +271,46 @@ void AbstractDiagnostic::update_full_data()
     if (s_wait_http_req.exchange(true))
         return;
 
-    m_future = QtConcurrent::run([this] {
+    m_future = QtConcurrent::run([this]
+                                 {
         qDebug() << "HTTP update started in background";
         send_http_request(GET_KEYS);
         send_http_request(GET_VIEW);
         s_wait_http_req = false;
-        qDebug() << "HTTP update finished";
-    });
+        qDebug() << "HTTP update finished"; });
 }
 
-const QJsonDocument AbstractDiagnostic::get_list_keys(QJsonArray& listNoMacInfo)
+const QJsonDocument AbstractDiagnostic::get_list_keys(QJsonArray &listNoMacInfo)
 {
-    if(!m_jsonListNode || m_jsonListNode->isEmpty())
+    if (!m_jsonListNode || m_jsonListNode->isEmpty())
     {
         return {};
     }
     QJsonArray list = m_jsonListNode->array();
     QJsonArray resultList;
 
-    auto isContains = [this](const QString& mac) -> bool
+    auto isContains = [this](const QString &mac) -> bool
     {
-        for(const auto &item: std::as_const(s_selected_nodes_list))
+        for (const auto &item : std::as_const(s_selected_nodes_list))
         {
-            if(item.toObject()["mac"].toString() == mac)
+            if (item.toObject()["mac"].toString() == mac)
             {
                 return true;
             }
         }
         return false;
     };
-    for(int i = 0; i < list.count(); ++i)
+    for (int i = 0; i < list.count(); ++i)
     {
-        if(isContains(list[i].toString()))
+        if (isContains(list[i].toString()))
         {
             continue;
         }
         QJsonObject tmpData;
         tmpData["mac"] = list[i];
-        if(!listNoMacInfo.isEmpty())
+        if (!listNoMacInfo.isEmpty())
         {
-            if(listNoMacInfo.contains(isContains(list[i].toString())))
+            if (listNoMacInfo.contains(isContains(list[i].toString())))
             {
                 tmpData["noInfoMac"] = list[i];
             }
@@ -276,18 +321,18 @@ const QJsonDocument AbstractDiagnostic::get_list_keys(QJsonArray& listNoMacInfo)
     return QJsonDocument(std::move(resultList));
 }
 
-const QJsonDocument AbstractDiagnostic::get_list_data(QJsonArray& listNoMacInfo)
+const QJsonDocument AbstractDiagnostic::get_list_data(QJsonArray &listNoMacInfo)
 {
-    if(!m_jsonData || m_jsonData->isEmpty())
+    if (!m_jsonData || m_jsonData->isEmpty())
     {
         return {};
     }
 
     QJsonObject list = m_jsonData->object();
     QJsonArray nodesArray;
-    for(const QJsonValue &mac : std::as_const(s_selected_nodes_list))
+    for (const QJsonValue &mac : std::as_const(s_selected_nodes_list))
     {
-        if(list.contains(mac["mac"].toString()))
+        if (list.contains(mac["mac"].toString()))
         {
             QJsonObject resultObj = get_diagnostic_data_item(QJsonDocument(list[mac["mac"].toString()].toObject()));
             nodesArray.append(resultObj);
@@ -303,39 +348,39 @@ const QJsonDocument AbstractDiagnostic::get_list_data(QJsonArray& listNoMacInfo)
 void AbstractDiagnostic::on_telemetry_data_rcv(QString method, QByteArray result)
 {
     qDebug() << "[url] [AbstractDiagnostic] [on_reply_finished]";
-    if(result.isEmpty())
+    if (result.isEmpty())
     {
         return;
     }
-    if(method == GET_VIEW)
+    if (method == GET_VIEW)
     {
         QJsonDocument jsonDoc = QJsonDocument::fromJson(result);
-        if(!jsonDoc.isEmpty())
+        if (!jsonDoc.isEmpty())
         {
             QJsonArray list = jsonDoc.array();
             QJsonObject resultObject;
-            for(int i = 0; i < list.count(); ++i)
+            for (int i = 0; i < list.count(); ++i)
             {
                 QJsonObject tmpObject = list[i].toObject();
                 resultObject.insert(tmpObject["mac"].toString(), tmpObject);
             }
 
-            m_jsonData->setObject(std::move(resultObject));// setArray(std::move(jsonDoc.array()));
+            m_jsonData->setObject(std::move(resultObject)); // setArray(std::move(jsonDoc.array()));
         }
     }
-    else if(method == GET_KEYS)
+    else if (method == GET_KEYS)
     {
         QJsonDocument jsonDoc = QJsonDocument::fromJson(result);
-        if(!jsonDoc.isEmpty())
+        if (!jsonDoc.isEmpty())
         {
             m_jsonListNode->setArray(std::move(jsonDoc.array()));
         }
     }
 }
 
-QJsonObject AbstractDiagnostic::get_diagnostic_data_item(const QJsonDocument& jsonDoc)
+QJsonObject AbstractDiagnostic::get_diagnostic_data_item(const QJsonDocument &jsonDoc)
 {
-    if(jsonDoc.isEmpty())
+    if (jsonDoc.isEmpty())
     {
         return {};
     }
@@ -345,13 +390,13 @@ QJsonObject AbstractDiagnostic::get_diagnostic_data_item(const QJsonDocument& js
     QJsonObject sys_mem = system["memory"].toObject();
     QJsonObject proc = jsonDoc["process"].toObject();
 
-    auto getString = [](const QJsonValue& value) -> QString
+    auto getString = [](const QJsonValue &value) -> QString
     {
         QString resultStr = value.toString();
-        if(resultStr.isEmpty())
+        if (resultStr.isEmpty())
         {
             int totalInt = value.toInt();
-            if(totalInt > 0)
+            if (totalInt > 0)
             {
                 resultStr = QString::number(totalInt);
             }
@@ -359,10 +404,10 @@ QJsonObject AbstractDiagnostic::get_diagnostic_data_item(const QJsonDocument& js
         return resultStr;
     };
     QString total = getString(sys_mem["total"]);
-    if(total != "blocked")
+    if (total != "blocked")
         sys_mem.insert("total", get_memory_string(total.toUInt()));
     QString free = getString(sys_mem["free"]);
-    if(free != "blocked")
+    if (free != "blocked")
         sys_mem.insert("free", get_memory_string(free.toUInt()));
 
     proc.insert("memory_use_value", get_memory_string(proc["memory_use_value"].toString().toUInt()));
@@ -370,15 +415,16 @@ QJsonObject AbstractDiagnostic::get_diagnostic_data_item(const QJsonDocument& js
     proc.insert("DB_size", get_memory_string(proc["DB_size"].toString().toUInt()));
     proc.insert("chain_size", get_memory_string(proc["chain_size"].toString().toUInt()));
 
-    system.insert("memory",sys_mem);
-    obj.insert("system",system);
-    obj.insert("process",proc);
+    system.insert("memory", sys_mem);
+    obj.insert("system", system);
+    obj.insert("process", proc);
 
     return obj;
 }
 
-void AbstractDiagnostic::set_node_list(QJsonDocument arr){
-    qInfo()<<"AbstractDiagnostic::set_node_list" << arr;
+void AbstractDiagnostic::set_node_list(QJsonDocument arr)
+{
+    qInfo() << "AbstractDiagnostic::set_node_list" << arr;
     s_selected_nodes_list = arr.array();
 }
 
@@ -387,7 +433,7 @@ bool AbstractDiagnostic::check_contains(QJsonArray array, QString item, QString 
     for (auto itr = array.begin(); itr != array.end(); itr++)
     {
         QJsonObject obj = itr->toObject();
-        if(obj[flag].toString() == item)
+        if (obj[flag].toString() == item)
             return true;
     }
 
