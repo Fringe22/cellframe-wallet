@@ -9,7 +9,7 @@
 #include <QTimer>
 
 #include "DiagtoolConnectCotroller.h"
-#include "httpclient/HttpClient.h"
+#include "HttpClient.h"
 
 class AbstractDiagnostic : public QObject
 {

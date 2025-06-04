@@ -77,7 +77,6 @@ add_definitions(
     -DDAP_BRAND_LO="${BRAND_LO}"
     -DMIN_NODE_VERSION="5.3-361"
     -DMAX_NODE_VERSION="5.3-361"
-    -DCPPHTTPLIB_OPENSSL_SUPPORT
 )
 
 # Recursively find all source files

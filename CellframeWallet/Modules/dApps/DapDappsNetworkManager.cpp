@@ -1,5 +1,7 @@
 #include "DapDappsNetworkManager.h"
-#include "httplib.h"
+#include "HttpClient.h"
+#include <QUrl>
+#include <QEventLoop>
 
 DapDappsNetworkManager::DapDappsNetworkManager(QString path, QString pathPlugins, QWidget *parent)
     : QWidget{parent}, m_path(std::move(path)), m_pathPlugins(std::move(pathPlugins)), m_reconnectTimer(new QTimer(this))
@@ -44,10 +46,13 @@ void DapDappsNetworkManager::downloadFile(QString name)
         if (s_wait_http_req.exchange(true))
             return;
 
-        httplib::Client cli(m_path.toStdString().c_str());
-        cli.enable_server_certificate_verification(false);
-        cli.set_connection_timeout(5, 0);  // 5 sec timeout connect
-        cli.set_read_timeout(10, 0);       // 10 sec timeout ready read
+        // Parse URL to extract host and port
+        QUrl urlObj(m_path);
+        QString host = urlObj.host();
+        int port = urlObj.port(80); // Default to 80 if no port specified
+
+        HttpClient cli(host, port);
+        cli.setAutoRedirect(false);   // Manual redirect handling
 
         m_file->open(QIODevice::ReadWrite | QIODevice::Append);
 
@@ -56,55 +61,103 @@ void DapDappsNetworkManager::downloadFile(QString name)
         quint64 _load = m_bytesReceived;
         quint64 _total = 0;
 
-        auto resHead = cli.Head(dAppUrlName.toStdString().c_str());
-        if (resHead && resHead->status == 200) {
-            auto it = resHead->headers.find("Content-Length");
-            if (it != resHead->headers.end()) {
-                _total = std::stoull(it->second);
-            }
-        }
+        // First get Content-Length with HEAD request
+        QEventLoop headLoop;
+        bool headCompleted = false;
+        
+        cli.Get(dAppUrlName, QMap<QString, QString>(), 
+            [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+                Q_UNUSED(data)
+                Q_UNUSED(dataSize)
+                
+                if (statusCode == 200) {
+                    auto it = headers.find("Content-Length");
+                    if (it != headers.end()) {
+                        _total = it.value().toULongLong();
+                    }
+                }
+                headCompleted = true;
+                headLoop.quit();
+            },
+            [&](int errorCode, const QString &errorMsg) {
+                Q_UNUSED(errorCode)
+                Q_UNUSED(errorMsg)
+                headCompleted = true;
+                headLoop.quit();
+            });
+        
+        headLoop.exec();
 
-        auto res = cli.Get(dAppUrlName.toStdString().c_str(), [this, &last_activity, &_load, &_total](const char *data, size_t data_length) {
-            if (m_cancelDownload) return false; //abort
+        // Now get the actual file with progress tracking
+        QEventLoop downloadLoop;
+        bool downloadCompleted = false;
+        bool downloadSuccess = false;
 
-            auto now = std::chrono::steady_clock::now();
-            auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - last_activity).count();
+        cli.Get(dAppUrlName, QMap<QString, QString>(),
+            [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+                Q_UNUSED(headers)
+                
+                if (statusCode == 200 && data && dataSize > 0) {
+                    if (m_cancelDownload) {
+                        downloadCompleted = true;
+                        downloadLoop.quit();
+                        return;
+                    }
 
-            if (elapsed > 5) {
-                qWarning() << "Connection timeout: No data received for 5 seconds";
-                return false;
-            }
+                    auto now = std::chrono::steady_clock::now();
+                    auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - last_activity).count();
 
-            last_activity = now;
+                    if (elapsed > 5) {
+                        qWarning() << "Connection timeout: No data received for 5 seconds";
+                        downloadCompleted = true;
+                        downloadLoop.quit();
+                        return;
+                    }
 
-            if (m_file->isOpen()) {
-                m_file->write(data, data_length);
-            }
+                    last_activity = now;
 
-            _load += data_length;
-            emit sigDownloadProgress(_load, _total, m_fileName, "Connected");
+                    if (m_file->isOpen()) {
+                        m_file->write(static_cast<const char*>(data), dataSize);
+                    }
 
-            return true;
-        });
-        if (res && res->status == 200) {
-            if (!m_cancelDownload) {
-                m_file->flush();
-                m_file->close();
-                emit sigDownloadCompleted(path);
-            }
+                    _load += dataSize;
+                    emit sigDownloadProgress(_load, _total, m_fileName, "Connected");
+
+                    downloadSuccess = true;
+                } else if (statusCode != 200) {
+                    qWarning() << "dApp download failed with status:" << statusCode;
+                }
+                
+                downloadCompleted = true;
+                downloadLoop.quit();
+            },
+            [&](size_t downloaded, size_t total) {
+                // Progress callback - can be used for additional progress tracking
+                Q_UNUSED(downloaded)
+                Q_UNUSED(total)
+                // Already handled in response callback for streaming data
+            },
+            [&](int errorCode, const QString &errorMsg) {
+                qWarning() << "dApp download error:" << errorCode << errorMsg;
+                downloadCompleted = true;
+                downloadLoop.quit();
+            });
+
+        downloadLoop.exec();
+
+        if (downloadSuccess && !m_cancelDownload) {
+            m_file->flush();
+            m_file->close();
+            emit sigDownloadCompleted(path);
         } else {
-            qWarning() << "dApp download failed: " << (res ? res->status : -1);
-
-            if(m_reload)
-            {
+            if(m_reload) {
                 emit sigReload();
-            }
-            else if(!m_cancelDownload)
-            {
+            } else if(!m_cancelDownload) {
                 emit sigDownloadProgress(_load, _total, m_fileName, "Error. Reconnecting");
                 emit sigReload();
             }
         }
+        
         mtx.lock();
         if(m_file) delete m_file;
         mtx.unlock();
@@ -150,25 +203,47 @@ void DapDappsNetworkManager::onReload()
 
 void DapDappsNetworkManager::fetchPluginsList()
 {
-    httplib::Client cli(m_path.toStdString().c_str());
-    cli.enable_server_certificate_verification(false); // Disable ssl verify
-    cli.set_follow_location(true);  // Auto redirect
-    cli.set_keep_alive(false);  // Disable keep-alive
-    cli.set_tcp_nodelay(true);  // Disable delay send pack
+    // Parse URL to extract host and port
+    QUrl urlObj(m_path);
+    QString host = urlObj.host();
+    int port = urlObj.port(80); // Default to 80 if no port specified
 
-    cli.set_connection_timeout(10, 0);
-    cli.set_read_timeout(10, 0);
-    cli.set_write_timeout(10, 0);
+    HttpClient cli(host, port);
+    cli.setAutoRedirect(true);  // Auto redirect
 
-    httplib::Result res = cli.Get(QString("/wallet/").toStdString());
+    QEventLoop eventLoop;
+    bool requestCompleted = false;
+    bool requestSuccess = false;
+    QString responseBody;
 
-    if (res && res->status == 200) {
-        QString response = QString::fromStdString(res->body);
+    cli.Get("/wallet/", QMap<QString, QString>(),
+        [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+            Q_UNUSED(headers)
+            
+            if (statusCode == 200 && data && dataSize > 0) {
+                responseBody = QString::fromUtf8(static_cast<const char*>(data), dataSize);
+                requestSuccess = true;
+            } else {
+                qWarning() << "Failed to fetch plugin list. Status code:" << statusCode;
+            }
+            
+            requestCompleted = true;
+            eventLoop.quit();
+        },
+        [&](int errorCode, const QString &errorMsg) {
+            qWarning() << "Failed to fetch plugin list. Error:" << errorCode << errorMsg;
+            requestCompleted = true;
+            eventLoop.quit();
+        });
+
+    eventLoop.exec();
+
+    if (requestSuccess) {
         QRegularExpression rw("[\\w+|\\s+]{,}.zip");
         int lastPos = 0;
 
         while (true) {
-            QRegularExpressionMatch match = rw.match(response, lastPos);
+            QRegularExpressionMatch match = rw.match(responseBody, lastPos);
             if (!match.hasMatch()) break;
 
             lastPos = match.capturedEnd();
@@ -176,8 +251,5 @@ void DapDappsNetworkManager::fetchPluginsList()
         }
         m_bufferFiles.removeDuplicates();
         emit sigPluginsListFetched();
-    } else {
-        qWarning() << "Failed to fetch plugin list. Code:  " << (res ? res->status : -1 ) << ". Error: " << QString::fromStdString(httplib::to_string(res.error()));
     }
-
 }

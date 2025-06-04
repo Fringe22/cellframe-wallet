@@ -29,6 +29,10 @@
 #include "registry.h"
 #endif
 
+extern "C" {
+#include "dap_client_http.h"
+}
+
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
 
@@ -84,6 +88,14 @@ int main(int argc, char *argv[])
 
     createDapLogger();
     dap_events_init(1, 0);
+    
+    // Set HTTP client timeouts before any usage
+    dap_client_http_set_timeouts(20000, 60000); // 20s connect, 60s read timeout
+    
+    // Log global timeout settings once at startup
+    qDebug() << "HttpClient: Global timeouts configured - connect:" << dap_client_http_get_connect_timeout_ms() 
+             << "ms, read:" << dap_client_http_get_read_after_connect_timeout_ms() << "ms";
+    
     dap_events_start();
 
     ConfigDataManger().migrateNativeToFile();

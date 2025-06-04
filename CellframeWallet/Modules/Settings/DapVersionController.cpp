@@ -87,13 +87,6 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
 
 void DapVersionController::checkActualVersion()
 {
-    // OLD
-    // QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, m_domain},
-    //                        {Dap::KeysParam::PATH, m_httpPath}};
-    // DapTaskRunner::run("DapCheckUrlByHttplib", request, this,
-    //                    &DapVersionController::lastVersionRespond);
-
-
     QString domain = m_domain;
     QString path = m_httpPath;
 

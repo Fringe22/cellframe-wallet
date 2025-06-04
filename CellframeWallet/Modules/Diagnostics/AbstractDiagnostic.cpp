@@ -208,7 +208,6 @@ void AbstractDiagnostic::send_http_request(QString method)
 
     // Create HttpClient
     HttpClient httpClient(host, port);
-    httpClient.setConnectTimeout(10000); // 10 seconds
     httpClient.setAutoRedirect(true);
 
     // Set up synchronous operation using event loop
@@ -219,8 +218,9 @@ void AbstractDiagnostic::send_http_request(QString method)
     int statusCode = 0;
 
     // Send GET request
-    httpClient.Get(method, QMap<QString, QString>(), [&](const void *data, size_t dataSize, int status)
+    httpClient.Get(method, QMap<QString, QString>(), [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status)
                    {
+                       Q_UNUSED(headers)
                        statusCode = status;
                        if (data && dataSize > 0)
                        {
@@ -234,14 +234,7 @@ void AbstractDiagnostic::send_http_request(QString method)
                        requestCompleted = true;
                        eventLoop.quit(); });
 
-    // Set timeout
-    QTimer::singleShot(15000, &eventLoop, [&]()
-                       {
-        if (!requestCompleted) {
-            qWarning() << "HTTP request timeout";
-            requestError = true;
-            eventLoop.quit();
-        } });
+    // No Qt timeout needed - HttpClient/SDK handles all timeouts properly
 
     // Wait for completion
     eventLoop.exec();
