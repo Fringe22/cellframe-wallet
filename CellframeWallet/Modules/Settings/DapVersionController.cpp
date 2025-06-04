@@ -18,7 +18,7 @@ DapVersionController::DapVersionController(QObject *parent) : QObject()
 #ifdef Q_OS_WIN
     os_name = "windows";
     m_latest_url = "latest.amd64";
-#elif defined Q_OS_LINUX
+#elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     os_name = "linux";
     m_latest_url = "latest.amd64";
 #elif defined Q_OS_MAC
