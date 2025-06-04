@@ -31,8 +31,8 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     {
         qDebug() << "[DapModuleSettings] initDone";
         initConnect();
-        guiVersionRequest();
-        checkVersion();
+        checkGuiVersion();
+        checkNodeVersion();
         setStatusInit(true);
     });
     connect(m_guiVersionController, &DapVersionController::sigVersionInfo, this, &DapModuleSettings::guiVersionRespond);
@@ -41,7 +41,7 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         m_timerVersionCheck->stop();
         setNodeUpdateType(nodeUpdateType::NONE);
         setNodeVersion(QString());
-        checkVersion();
+        checkNodeVersion();
     });
     m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
 }
@@ -109,7 +109,7 @@ void DapModuleSettings::initConnect()
     connect(s_serviceCtrl, &DapServiceController::rcvRemoveResult, this, &DapModuleSettings::resultCrearData);
 
 
-    connect(m_timerVersionCheck, &QTimer::timeout, this, &DapModuleSettings::checkVersion);
+    connect(m_timerVersionCheck, &QTimer::timeout, this, &DapModuleSettings::checkNodeVersion);
     connect(m_timerTimeoutService, &QTimer::timeout, this, &DapModuleSettings::timeoutVersionInfo);
 
 }
@@ -278,7 +278,7 @@ void DapModuleSettings::restartNode()
     DapTaskRunner::run("DapNodeRestart", request);
 }
 
-void DapModuleSettings::checkVersion()
+void DapModuleSettings::checkNodeVersion()
 {
     m_timerVersionCheck->stop();
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
@@ -286,7 +286,7 @@ void DapModuleSettings::checkVersion()
     m_timerVersionCheck->start(30000);
 }
 
-void DapModuleSettings::guiVersionRequest()
+void DapModuleSettings::checkGuiVersion()
 {
     if(!m_guiVersionRequest)
     {
