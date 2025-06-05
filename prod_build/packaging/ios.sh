@@ -85,6 +85,7 @@ PACK()
     
     # Copy app bundle to Payload directory
     cp -R ${BUILD_DIR}/${APP_NAME}.app ${DIST_DIR}/Payload/
+    cp -f ${BUILD_DIR}/../../os/ios/Info.plist ${DIST_DIR}/Payload/${APP_NAME}.app/Info.plist
     
     if [ "$IOS_SIGN_POSSIBLE" -eq "1" ]; then
         echo "Preparing iOS app for signing..."
