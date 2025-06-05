@@ -15,11 +15,13 @@ import "qrc:/mode/vertical/verticalMode/Resources/theme/" as VerticalTheme
 ApplicationWindow {
     id: rootWindow
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
-    property string pathForms: ""
-    property string pathResources: ""
+    property string pathForms: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms"
+                                                               : "qrc:/mode/vertical/verticalMode/forms"
+    property string pathResources: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/"
+                                                                   : "qrc:/mode/vertical/verticalMode/Resources/"
 
     property string pathTheme: isBlackTheme ? "BlackTheme" : "LightTheme"
-    property var currTheme: null
+    property var currTheme: guiApp.guiMode === "horizontal" ? isBlackTheme ? h_blackTheme : h_lightTheme : isBlackTheme ? v_blackTheme : v_lightTheme
     property bool isBlackTheme: true
     property alias mainFont: quicksandFonts
 

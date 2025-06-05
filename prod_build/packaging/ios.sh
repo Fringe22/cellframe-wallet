@@ -67,10 +67,10 @@ PACK()
     OUT_DIR=$3
     
     source "${HERE}/../version.mk"
-    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
     
-    BRAND="Cellframe-Wallet"
-    IPA_NAME="${BRAND}-${VERSION}.ipa"
+    BRAND="cellframe-wallet"
+    IPA_NAME="${BRAND}_${VERSION}_universal.ipa"
     
     echo "Processing iOS build..."
     

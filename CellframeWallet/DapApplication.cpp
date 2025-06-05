@@ -161,7 +161,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
 void DapApplication::initMigrateWallets()
 {
-#ifndef Q_OS_ANDROID
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if(m_serviceController)
     {
         qDebug() << "[DapApplication] initMigrateWallets";
