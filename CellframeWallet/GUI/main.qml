@@ -31,13 +31,6 @@ ApplicationWindow {
     property int safeAreaTop: isMobile ? (Qt.platform.os === "ios" ? 44 : 24) : 0
     property int safeAreaLeft: 0
     property int safeAreaRight: 0
-    // Bottom safe area for keyboard handling on iOS
-    property int safeAreaBottom: 0
-
-    // Keyboard handling properties for iOS
-    property bool keyboardVisible: false
-    property int keyboardHeight: 0
-    property int originalHeight: 0
 
     color: "black"
     visible: true
@@ -243,58 +236,6 @@ ApplicationWindow {
     // }
     //************************//
 
-    //************ KEYBOARD HANDLING FOR iOS ************//
-    Connections {
-        target: Qt.inputMethod
-        function onKeyboardRectangleChanged() {
-            if (!isMobile || Qt.platform.os !== "ios")
-                return;
-            var kbdRect = Qt.inputMethod.keyboardRectangle;
-            var newKeyboardHeight = kbdRect.height;
-
-            // Debug output for iOS keyboard behavior
-            console.log("iOS keyboard rectangle changed:", newKeyboardHeight, "visible:", Qt.inputMethod.visible);
-
-            // Detect keyboard visibility change
-            if (newKeyboardHeight > 0 && !keyboardVisible) {
-                // Keyboard appeared
-                keyboardVisible = true;
-                keyboardHeight = newKeyboardHeight;
-                if (originalHeight === 0) {
-                    originalHeight = rootWindow.height;
-                }
-                safeAreaBottom = keyboardHeight;
-                console.log("iOS keyboard appeared with height:", keyboardHeight);
-            } else if (newKeyboardHeight === 0 && keyboardVisible) {
-                // Keyboard disappeared
-                keyboardVisible = false;
-                keyboardHeight = 0;
-                safeAreaBottom = 0;
-                console.log("iOS keyboard disappeared");
-            } else if (newKeyboardHeight > 0 && keyboardVisible && Math.abs(newKeyboardHeight - keyboardHeight) > 10) {
-                // Keyboard height changed (e.g., suggestions appeared/disappeared)
-                keyboardHeight = newKeyboardHeight;
-                safeAreaBottom = keyboardHeight;
-                console.log("iOS keyboard height changed to:", keyboardHeight);
-            }
-        }
-
-        function onVisibleChanged() {
-            if (!isMobile || Qt.platform.os !== "ios")
-                return;
-            console.log("iOS keyboard visibility changed:", Qt.inputMethod.visible);
-
-            if (!Qt.inputMethod.visible && keyboardVisible) {
-                // Force keyboard state reset if visibility changed
-                keyboardVisible = false;
-                keyboardHeight = 0;
-                safeAreaBottom = 0;
-                console.log("iOS keyboard force reset via visibility");
-            }
-        }
-    }
-    //************************//
-
     Component.onCompleted: {
         // VirtualKeyboardSettings.locale = "en_US"
         // VirtualKeyboardSettings.activeLocales = ["en_US"]
@@ -317,9 +258,6 @@ ApplicationWindow {
                     // Older iPhones
                     safeAreaTop = 20;
                 }
-
-                // Store original height for keyboard calculations
-                originalHeight = screenHeight;
             } else if (Qt.platform.os === "android") {
                 // For Android with various screens
                 safeAreaTop = Math.max(24, Screen.devicePixelRatio * 8);

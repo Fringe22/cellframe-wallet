@@ -47,13 +47,10 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
   // Safe Area margins for mobile devices - top only for header
 #if defined(Q_OS_IOS)
   context->setContextProperty("SAFE_AREA_TOP", QVariant::fromValue(44));
-  context->setContextProperty("SAFE_AREA_BOTTOM", QVariant::fromValue(0));
 #elif defined(Q_OS_ANDROID)
   context->setContextProperty("SAFE_AREA_TOP", QVariant::fromValue(24));
-  context->setContextProperty("SAFE_AREA_BOTTOM", QVariant::fromValue(0));
 #else
   context->setContextProperty("SAFE_AREA_TOP", QVariant::fromValue(0));
-  context->setContextProperty("SAFE_AREA_BOTTOM", QVariant::fromValue(0));
 #endif
 }
 

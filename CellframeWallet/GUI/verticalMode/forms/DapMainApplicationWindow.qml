@@ -12,23 +12,21 @@ import "controls"
 Page {
     id: mainWindow
     title: qsTr("Cellframe Wallet")
-    background: Rectangle {
-        color: currTheme.mainBackground
-    }
+    background: Rectangle {color: currTheme.mainBackground}
     hoverEnabled: true
     anchors.fill: parent
 
-    readonly property string walletPage: pathForms + "/Wallets/DapWalletsPage.qml"
-    //    readonly property string dexPage:        pathForms + "/DEX/DEXPage.qml"
-    readonly property string dexPage: pathForms + "/UnderConstructions.qml"
-    readonly property string txExplorerPage: pathForms + "/History/DapHistoryTab.qml"
+    readonly property string walletPage:       pathForms + "/Wallets/DapWalletsPage.qml"
+//    readonly property string dexPage:        pathForms + "/DEX/DEXPage.qml"
+    readonly property string dexPage:          pathForms + "/UnderConstructions.qml"
+    readonly property string txExplorerPage:   pathForms + "/History/DapHistoryTab.qml"
     // readonly property string dAppsPage:     pathForms + "/dApps/DapAppsTab.qml"
-    readonly property string dAppsPage: pathForms + "/UnderConstructions.qml"
-    readonly property string settingsPage: pathForms + "/Settings/DapSettingsPage.qml"
+    readonly property string dAppsPage:        pathForms + "/UnderConstructions.qml"
+    readonly property string settingsPage:     pathForms + "/Settings/DapSettingsPage.qml"
 
     property alias infoItem: popupInfo
     property alias dapBottomPopup: bottomPopup
-    //    property alias comboBoxCurrentWallet: comboBoxCurrentWallet
+//    property alias comboBoxCurrentWallet: comboBoxCurrentWallet
 
     property alias mainViewBottom: shaderBottom
 
@@ -36,42 +34,28 @@ Page {
 
     property bool blurBackground: false
 
-    signal modelWalletsUpdated
-    signal changeCurrentWallet
-    signal changeCurrentNetwork
-    signal checkWebRequest
-    signal openRequests
-    signal modelPluginsUpdated
-    signal openHistory
+    signal modelWalletsUpdated()
+    signal changeCurrentWallet()
+    signal changeCurrentNetwork()
+    signal checkWebRequest()
+    signal openRequests()
+    signal modelPluginsUpdated()
+    signal openHistory()
 
-    ListModel {
-        id: selectedToken
-    }
-    ListModel {
-        id: selectedTX
-    }
-    ListModel {
-        id: selectedDapps
-    }
-    ListModel {
-        id: dapMessageBuffer
-    }
-    ListModel {
-        id: dapWebSites
-    }
+    ListModel {id: selectedToken}
+    ListModel {id: selectedTX}
+    ListModel {id: selectedDapps}
+    ListModel {id: dapMessageBuffer}
+    ListModel {id: dapWebSites}
 
-    ListModel {
-        id: dapModelPlugins
-    }
-    ListModel {
-        id: modelAppsTabStates
-    }
+    ListModel {id: dapModelPlugins}
+    ListModel {id: modelAppsTabStates}
 
-    MainApplicationLogic {
-        id: logicMainApp
-    }
 
-    Settings {
+    MainApplicationLogic{id: logicMainApp}
+
+    Settings
+    {
         id: settingsWallet
         property alias menuTabStates: logicMainApp.menuTabStates
         property string currentWalletName: logicMainApp.currentWalletName
@@ -80,243 +64,260 @@ Page {
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
 
-        Component.onCompleted: {
-            console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
-            console.log("Settings", "currentLanguageName", currentLanguageName);
+        Component.onCompleted:
+        {
+            console.log("Settings", "currentLanguageIndex", currentLanguageIndex)
+            console.log("Settings", "currentLanguageName", currentLanguageName)
 
-            logicMainApp.currentLanguageIndex = currentLanguageIndex;
-            logicMainApp.currentLanguageName = currentLanguageName;
+            logicMainApp.currentLanguageIndex = currentLanguageIndex
+            logicMainApp.currentLanguageName = currentLanguageName
         }
     }
 
-    Item {
-        id: headerItem
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.topMargin: isMobile ? SAFE_AREA_TOP : 0
-        height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
+        Item
+        {
+            id: headerItem
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: isMobile ? SAFE_AREA_TOP : 0
+            height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
 
-        ToolBar {
-            id: headerWindow
+            ToolBar
+            {
+                id: headerWindow
 
-            anchors.fill: parent
-
-            //                height: dapModelWallets.count ? 81 : 60
-
-            //        contentHeight: 56
-
-            background: Item {
                 anchors.fill: parent
-                Rectangle {
-                    id: headerRect
+
+//                height: dapModelWallets.count ? 81 : 60
+
+        //        contentHeight: 56
+
+                background:
+                Item {
+                    anchors.fill: parent
                     Rectangle {
-                        width: parent.width
-                        height: 30 * guiApp.scaleFactor
-                        anchors.top: parent.top
+                        id: headerRect
+                        Rectangle {
+                            width: parent.width
+                            height: 30 * guiApp.scaleFactor
+                            anchors.top: parent.top
+                            color: currTheme.mainBackground
+                        }
+                        anchors.fill: parent
                         color: currTheme.mainBackground
+                        radius: 30
+
+                        border.width: 1
+                        border.color: currTheme.border
                     }
-                    anchors.fill: parent
-                    color: currTheme.mainBackground
-                    radius: 30
-
-                    border.width: 1
-                    border.color: currTheme.border
                 }
-            }
 
-            Item {
-                id: contentItem
-                anchors.fill: parent
-                z: 1
-
-                ColumnLayout {
-                    id: contentLayout
+                Item
+                {
+                    id: contentItem
                     anchors.fill: parent
-                    anchors.leftMargin: 16 * guiApp.scaleFactor
-                    anchors.rightMargin: 16 * guiApp.scaleFactor
-                    spacing: 0
-                    anchors.topMargin: 16 * guiApp.scaleFactor
+                    z: 1
 
-                    Rectangle {
-                        parent: headerWindow
-                        width: headerWindow.width
-                        height: headerWindow.height
-                        visible: opacity
-                        opacity: bottomPopup.stack.depth > 0 ? 0.3 : 0
-                        color: currTheme.mainBackground
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 200
+                    ColumnLayout
+                    {
+                        id: contentLayout
+                        anchors.fill: parent
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
+                        spacing: 0
+                        anchors.topMargin: 16 * guiApp.scaleFactor
+
+                        Rectangle{
+                            parent: headerWindow
+                            width: headerWindow.width
+                            height: headerWindow.height
+                            visible: opacity
+                            opacity: bottomPopup.stack.depth > 0 ? 0.3 : 0
+                            color: currTheme.mainBackground
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 200
+                                }
+                            }
+                            MouseArea{
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: bottomPopup.hide()
                             }
                         }
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: bottomPopup.hide()
-                        }
-                    }
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-
-                        //                 HeaderButtonForRightPanels
-                        //                 {
-                        //                     Layout.alignment: Qt.AlignTop
-                        //                     Layout.preferredHeight: 24
-                        //                     Layout.preferredWidth: 24
-                        //                     id: toolButton
-                        //                     normalImage: pathResources + pathTheme + "/icons/navigation/daps.svg"
-                        //                     hoverImage:  pathResources + pathTheme + "/icons/navigation/daps_hover.svg"
-
-                        // //                    enabled: stackView.depth <= 1
-                        //                     onClicked: {
-                        //                         //dappsDrawer.open()
-                        //                     }
-                        //                 }
-
-                        Item {
-                            Layout.alignment: Qt.AlignTop
-                            Layout.preferredHeight: 24 * guiApp.scaleFactor
-                            Layout.preferredWidth: 24 * guiApp.scaleFactor
-                        }
-
-                        Label {
-                            id: titileLabel
-                            Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+                        RowLayout
+                        {
                             Layout.fillWidth: true
-                            text: stackView.currentTitle
-                            font: mainFont.dapFont.medium18
-                            horizontalAlignment: Text.AlignHCenter
-                            color: currTheme.white
-                        }
+                            Layout.fillHeight: true
 
-                        HeaderButtonForRightPanels {
-                            id: toolButton1
-                            Layout.alignment: Qt.AlignTop
-                            Layout.preferredHeight: 24 * guiApp.scaleFactor
-                            Layout.preferredWidth: 24 * guiApp.scaleFactor
-                            normalImage: pathResources + pathTheme + "/icons/new/icon_network.svg"
-                            hoverImage: pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
+            //                 HeaderButtonForRightPanels
+            //                 {
+            //                     Layout.alignment: Qt.AlignTop
+            //                     Layout.preferredHeight: 24
+            //                     Layout.preferredWidth: 24
+            //                     id: toolButton
+            //                     normalImage: pathResources + pathTheme + "/icons/navigation/daps.svg"
+            //                     hoverImage:  pathResources + pathTheme + "/icons/navigation/daps_hover.svg"
 
-                            //                    enabled: stackView.depth <= 1
-                            onClicked: {
-                                networkDrawer.open();
+            // //                    enabled: stackView.depth <= 1
+            //                     onClicked: {
+            //                         //dappsDrawer.open()
+            //                     }
+            //                 }
+
+                            Item{
+                                Layout.alignment: Qt.AlignTop
+                                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                                Layout.preferredWidth: 24 * guiApp.scaleFactor
                             }
-                        }
-                    }
 
-                    WalletsComboBox {
-                        id: comboBoxCurrentWallet
+                            Label {
+                                id: titileLabel
+                                Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                text: stackView.currentTitle
+                                font: mainFont.dapFont.medium18
+                                horizontalAlignment: Text.AlignHCenter
+                                color: currTheme.white
+                            }
 
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: {
-                            return stackView.isDappLoad ? false : walletModelList.count ? true : false;
-                        }
+                            HeaderButtonForRightPanels
+                            {
+                                Layout.alignment: Qt.AlignTop
+                                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                                Layout.preferredWidth: 24 * guiApp.scaleFactor
+                                id: toolButton1
+                                normalImage: pathResources + pathTheme + "/icons/new/icon_network.svg"
+                                hoverImage:  pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
 
-                        Layout.bottomMargin: 11
-                        height: 30 * guiApp.scaleFactor
-                        mainTextRole: "walletName"
-                        imageRole: "statusProtected"
-                        font: mainFont.dapFont.regular14
-                        backgroundColor: "#282A33"
-
-                        model: walletModelList
-
-                        enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                        disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-
-                        Component.onCompleted: {
-                            comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText;
-                        }
-
-                        onItemSelected: {
-                            if (walletModule.getCurrentWalletName() !== comboBoxCurrentWallet.currentText) {
-                                console.log(" New current wallet: " + comboBoxCurrentWallet.currentText);
-                                walletModule.setCurrentWallet(comboBoxCurrentWallet.currentText);
+            //                    enabled: stackView.depth <= 1
+                                onClicked: {
+                                    networkDrawer.open()
+                                }
                             }
                         }
 
-                        Connections {
-                            target: walletModule
-                            function onCurrentWalletChanged() {
-                                var currentWallet = walletModule.getCurrentWalletName();
-                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : defaultText;
-                            }
-                        }
+                        WalletsComboBox
+                        {
+                            id: comboBoxCurrentWallet
 
-                        defaultText: qsTr("Wallets")
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignHCenter
+                            visible: 
+                            {
+                                return stackView.isDappLoad ? false : walletModelList.count ? true : false
+                            }
+                            
+                            Layout.bottomMargin: 11
+                            height: 30 * guiApp.scaleFactor
+                            mainTextRole: "walletName"
+                            imageRole: "statusProtected"
+                            font: mainFont.dapFont.regular14
+                            backgroundColor: "#282A33"
+
+                            model: walletModelList
+
+                            enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                            disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+
+
+                            Component.onCompleted:
+                            {
+                                comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText
+                            }
+
+                            onItemSelected:
+                            {
+                                if(walletModule.getCurrentWalletName() !== comboBoxCurrentWallet.currentText)
+                                {
+                                    console.log(" New current wallet: " + comboBoxCurrentWallet.currentText)
+                                    walletModule.setCurrentWallet(comboBoxCurrentWallet.currentText)
+                                }
+                            }
+
+                            Connections
+                            {
+                                target: walletModule
+                                function onCurrentWalletChanged()
+                                {
+                                    var currentWallet = walletModule.getCurrentWalletName()
+                                    comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : defaultText
+                                }
+                            }
+
+                            defaultText: qsTr("Wallets")
+                        }
+                        Item{
+                            Layout.fillHeight: true
+                        }
                     }
-                    Item {
-                        Layout.fillHeight: true
-                    }
+
                 }
+
+            }
+
+            FastBlur {
+//                z: source.z + 1
+                visible: blurBackground
+                anchors.fill: headerWindow
+                source: headerWindow
+                radius: 16
             }
         }
 
-        FastBlur {
-            //                z: source.z + 1
-            visible: blurBackground
-            anchors.fill: headerWindow
-            source: headerWindow
-            radius: 16
-        }
-    }
-
-    DapDapsMenu {
+    DapDapsMenu
+    {
         id: dappsDrawer
         width: parent.width * 0.73
         height: parent.height
 
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
+        onOpened:
+            blurBackground = true
+        onClosed:
+            blurBackground = false
     }
 
-    DapNetworkMenu {
+    DapNetworkMenu
+    {
         id: networkDrawer
         width: parent.width * 0.73
         height: parent.height
 
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
+        onOpened:
+            blurBackground = true
+        onClosed:
+            blurBackground = false
     }
+
+
 
     MainStackView {
         id: stackView
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: mainMenu.pushedPage === 0 || mainMenu.pushedPage === 1 ? parent.bottom : mainMenu.top
-        //        anchors.bottom: parent.bottom
+        anchors.bottom: mainMenu.pushedPage === 0 ||
+                        mainMenu.pushedPage === 1 ?
+                            parent.bottom : mainMenu.top
+//        anchors.bottom: parent.bottom
         anchors.top: headerItem.bottom
 
-        // Adjust bottom margin for iOS keyboard
-        anchors.bottomMargin: rootWindow.isMobile && Qt.platform.os === "ios" ? rootWindow.safeAreaBottom : 0
-
-        Behavior on anchors.bottomMargin {
-            enabled: rootWindow.isMobile && Qt.platform.os === "ios"
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.OutQuad
-            }
-        }
-
-        ShaderEffectSource {
+        ShaderEffectSource{
             id: shaderBottom
             sourceItem: stackView
             height: mainMenu.height
-            anchors {
+            anchors{
                 right: parent.right
                 left: parent.left
                 bottom: parent.bottom
             }
-            sourceRect: Qt.rect(x, y, width, height)
+            sourceRect: Qt.rect(x,y, width, height)
         }
     }
 
     FastBlur {
-        //        z: source.z + 1
+//        z: source.z + 1
         visible: blurBackground
         anchors.fill: stackView
         source: stackView
@@ -330,129 +331,141 @@ Page {
         radius: 16
     }
 
-    PopupInfo {
+    PopupInfo
+    {
         id: popupInfo
     }
 
-    Timer {
+    Timer
+    {
         id: timerVersion
         interval: 2000
         repeat: false
-        onTriggered: {
-            settingsModule.checkNodeVersion();
-            settingsModule.checkGuiVersion();
+        onTriggered:
+        {
+            settingsModule.checkNodeVersion()
+            settingsModule.checkGuiVersion()
         }
     }
 
-    Component.onCompleted: {
-        //        console.log()
-        stackView.setInitialItem(walletPage);
-        //        webPopup.openPopup()
-        //        webPopup.setDisplayText(false, 5, -1)
-        //        webPopup.setDisplayText(true, "sdfdsfd", -1)
+    Component.onCompleted:
+    {
+//        console.log()
+        stackView.setInitialItem(walletPage)
+//        webPopup.openPopup()
+//        webPopup.setDisplayText(false, 5, -1)
+//        webPopup.setDisplayText(true, "sdfdsfd", -1)
 
         //pluginsController.getListPlugins();
 
         if (logicMainApp.menuTabStates)
-            logicMainApp.loadSettingsTab();
+            logicMainApp.loadSettingsTab()
 
-        timerVersion.restart();
+        timerVersion.restart()
     }
 
-    DapWebMessagePopup {
+    DapWebMessagePopup
+    {
         id: webPopup
 
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
+        onOpened:
+            blurBackground = true
+        onClosed:
+            blurBackground = false
     }
 
-    DapMessagePopup {
+    DapMessagePopup
+    {
         id: messagePopup
 
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
+        onOpened:
+            blurBackground = true
+        onClosed:
+            blurBackground = false
     }
 
-    DapMessagePopup {
+    DapMessagePopup
+    {
         id: messagePopupVersion
 
-        signal click
-        onSignalAccept: function (accept) {
-            if (dapButtonOk.textButton === qsTr("Update") && accept)
-                logicMainApp.updateWallet();
-            click();
+        signal click()
+        onSignalAccept: function(accept)
+        {
+            if(dapButtonOk.textButton === qsTr("Update") && accept)
+                logicMainApp.updateWallet()
+            click()
         }
 
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
+        onOpened:
+            blurBackground = true
+        onClosed:
+            blurBackground = false
     }
 
-    Connections {
+    Connections
+    {
         target: settingsModule
+       
+        function onSigVersionInfo(versionResult)
+        {
+            var jsonDocument = JSON.parse(versionResult)
 
-        function onSigVersionInfo(versionResult) {
-            var jsonDocument = JSON.parse(versionResult);
-
-            if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
-                logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
-            else if (versionResult.message === "Reply node version") {
-                if (logicMainApp.nodeVersion === "" || logicMainApp.nodeVersion !== versionResult.lastVersion)
-                    logicMainApp.nodeVersion = versionResult.lastVersion;
-            } else
-                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+            if(jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
+                logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument)
+            else if(versionResult.message === "Reply node version")
+            {
+                if(logicMainApp.nodeVersion === "" || logicMainApp.nodeVersion !== versionResult.lastVersion)
+                logicMainApp.nodeVersion = versionResult.lastVersion
+            }
+            else
+                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message)
         }
     }
 
-    Connections {
+    Connections{
         target: dapServiceController
-        function onRcvWebConenctRequest(site, index) {
-            var rcvData = [site, index];
-            logicMainApp.rcvWebConnectRequest(rcvData);
+        function onRcvWebConenctRequest(site, index)
+        {
+            var rcvData = [site, index]
+            logicMainApp.rcvWebConnectRequest(rcvData)
         }
     }
 
-    Connections {
+    Connections{
         target: dAppsModule
-        function onPluginsUpdated(m_pluginsList) {
-            console.log("onRcvListPlugins");
-            console.log("Plugins count:", m_pluginsList.length);
-            logicMainApp.rcvPlugins(m_pluginsList);
+        function onPluginsUpdated(m_pluginsList)
+        {
+            console.log("onRcvListPlugins")
+            console.log("Plugins count:", m_pluginsList.length)
+            logicMainApp.rcvPlugins(m_pluginsList)
 
-            modelPluginsUpdated();
-            logicMainApp.updateModelAppsTab();
+            modelPluginsUpdated()
+            logicMainApp.updateModelAppsTab()
         }
     }
 
-    DapMainMenu {
+    DapMainMenu
+    {
         id: mainMenu
-        //        z: 10
+//        z: 10
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 72 * guiApp.scaleFactor
 
-        // Adjust position for iOS keyboard
-        anchors.bottomMargin: rootWindow.isMobile && Qt.platform.os === "ios" ? rootWindow.safeAreaBottom : 0
-
-        Behavior on anchors.bottomMargin {
-            enabled: rootWindow.isMobile && Qt.platform.os === "ios"
-            NumberAnimation {
-                duration: 250
-                easing.type: Easing.OutQuad
-            }
-        }
-
-        blurBackground: mainMenu.pushedPage === 0 || mainMenu.pushedPage === 1
+        blurBackground: mainMenu.pushedPage === 0 ||
+                        mainMenu.pushedPage === 1
     }
 
-    DapBottomPopup {
+    DapBottomPopup{
         id: bottomPopup
         z: 20
         anchors.fill: parent
-        //        anchors.bottomMargin: mainMenu.height
+//        anchors.bottomMargin: mainMenu.height
 
-        onIsActiveChanged: blurBackground = isActive
-        //        onClosed:
-        //            blurBackground = false
+        onIsActiveChanged:
+            blurBackground = isActive
+//        onClosed:
+//            blurBackground = false
     }
 }

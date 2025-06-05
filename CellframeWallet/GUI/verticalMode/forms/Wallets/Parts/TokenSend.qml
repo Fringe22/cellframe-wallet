@@ -8,12 +8,10 @@ import "qrc:/widgets"
 import "../../controls"
 import "../Logic"
 
-DapBottomScreen {
-    id: root
+DapBottomScreen{
+    id:root
     property var tokenData: selectedToken.get(0)
-    LogicWallet {
-        id: logicWallet
-    }
+    LogicWallet{id: logicWallet}
 
     property var feeStruct: {
         "error": 1,
@@ -26,59 +24,64 @@ DapBottomScreen {
     header.text: qsTr("Send ") + tokenData.tokenName
     backButton.visible: true
 
-    DapMessagePopup {
+    DapMessagePopup
+    {
         id: walletMessagePopup
         dapButtonCancel.visible: true
 
-        onSignalAccept: function (accept) {
-            console.log("dapWalletMessagePopup.onSignalAccept", accept);
+        onSignalAccept: function(accept)
+        {
+            console.log("dapWalletMessagePopup.onSignalAccept", accept)
 
-            if (accept) {
-                textNotEnoughTokensWarning.text = "";
+            if (accept)
+            {
+                textNotEnoughTokensWarning.text = ""
                 //create tx
 
                 var dataTx = {
-                    "network": walletModule.currentNetworkName,
-                    "amount": textInputAmountPayment.text,
-                    "send_ticker": tokenData.tokenName,
-                    "wallet_from": walletModule.currentWalletName,
-                    "wallet_to": textInputRecipientWalletAddress.text,
-                    "validator_fee": valueToFloat(feeStruct.validator_fee)
-                };
+                "network"           : walletModule.currentNetworkName,
+                "amount"            : textInputAmountPayment.text,
+                "send_ticker"       : tokenData.tokenName,
+                "wallet_from"       : walletModule.currentWalletName,
+                "wallet_to"         : textInputRecipientWalletAddress.text,
+                "validator_fee"     : valueToFloat(feeStruct.validator_fee)}
 
-                console.info(dataTx);
-                walletModule.sendTx(dataTx);
+                console.info(dataTx)
+                walletModule.sendTx(dataTx)
             }
         }
     }
 
-    dataItem: ColumnLayout {
+    dataItem:
+    ColumnLayout{
         anchors.fill: parent
         anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 0
 
-        RowLayout {
+
+        RowLayout{
             Layout.topMargin: 4 * guiApp.scaleFactor
             width: 15 * guiApp.scaleFactor
             spacing: 0
 
-            Text {
+            Text
+            {
                 Layout.alignment: Qt.AlignLeft
                 text: qsTr("Amount")
                 font: mainFont.dapFont.medium12
                 color: currTheme.gray
             }
 
-            Item {
-                Layout.fillWidth: true
-            }
+            Item{Layout.fillWidth: true}
 
-            Item {
+
+            Item{
                 Layout.fillWidth: true
                 height: 15 * guiApp.scaleFactor
 
-                Text {
+                Text
+                {
                     id: balanceText
                     anchors.right: balanceValue.left
                     text: qsTr("Balance:")
@@ -86,7 +89,8 @@ DapBottomScreen {
                     color: currTheme.gray
                 }
 
-                DapBigText {
+                DapBigText
+                {
                     id: balanceValue
                     anchors.right: parent.right
                     width: 120 * guiApp.scaleFactor
@@ -99,18 +103,20 @@ DapBottomScreen {
             }
         }
 
-        Rectangle {
+        Rectangle{
             Layout.fillWidth: true
             Layout.topMargin: 6 * guiApp.scaleFactor
             height: 40 * guiApp.scaleFactor
             radius: 4
             color: currTheme.secondaryBackground
 
-            RowLayout {
+            RowLayout
+            {
                 anchors.fill: parent
                 spacing: 0
 
-                DapTextField {
+                DapTextField
+                {
                     id: textInputAmountPayment
                     Layout.fillWidth: true
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
@@ -128,7 +134,7 @@ DapBottomScreen {
 
                     selectByMouse: true
                     contextMenuEnabled: true
-
+                    
                     Keys.onReturnPressed: focus = false
                     Keys.onEnterPressed: focus = false
 
@@ -155,7 +161,8 @@ DapBottomScreen {
                     // inputMethodHints:
                 }
 
-                Text {
+                Text
+                {
                     id: textToken
                     Layout.fillHeight: true
                     verticalAlignment: Qt.AlignVCenter
@@ -167,14 +174,16 @@ DapBottomScreen {
             }
         }
 
-        Text {
+        Text
+        {
             Layout.topMargin: 20 * guiApp.scaleFactor
             text: qsTr("To")
             font: mainFont.dapFont.medium12
             color: currTheme.gray
         }
 
-        DapTextField {
+        DapTextField
+        {
             id: textInputRecipientWalletAddress
             Layout.fillWidth: true
             Layout.topMargin: 6 * guiApp.scaleFactor
@@ -193,11 +202,12 @@ DapBottomScreen {
             contextMenuEnabled: true
         }
 
-        Item {
+        Item{
             Layout.fillHeight: true
         }
 
-        Text {
+        Text
+        {
             id: textNotEnoughTokensWarning
 
             Layout.fillWidth: true
@@ -218,7 +228,8 @@ DapBottomScreen {
             Layout.fillHeight: true
         }
 
-        DapButton {
+
+        DapButton{
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             Layout.bottomMargin: 48 * guiApp.scaleFactor
 
@@ -234,89 +245,112 @@ DapBottomScreen {
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
-            onClicked: {
-                console.log("balance:", tokenData.datoshi);
-                console.log("amount:", textInputAmountPayment.text);
-                console.log("wallet address:", textInputRecipientWalletAddress.text.length);
-                console.log("full_balance", tokenData.value);
+            onClicked:
+            {
+                console.log("balance:", tokenData.datoshi)
+                console.log("amount:", textInputAmountPayment.text)
+                console.log("wallet address:", textInputRecipientWalletAddress.text.length)
+                console.log("full_balance", tokenData.value)
 
-                if (textInputAmountPayment.text === "" || logicWallet.testAmount("0.0", textInputAmountPayment.text)) {
-                    console.log("Zero value");
-                    textNotEnoughTokensWarning.visible = true;
-                    textNotEnoughTokensWarning.text = qsTr("Zero value.");
-                } else if (walletModule.getCurrentAddressWallet() === textInputRecipientWalletAddress.text) {
-                    console.warn("An attempt to transfer tokens to your address.");
-                    textNotEnoughTokensWarning.visible = true;
-                    textNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.");
-                } else if (textInputRecipientWalletAddress.text.length !== 104 && textInputRecipientWalletAddress.text !== "null") {
-                    console.log("Wrong address length");
-                    textNotEnoughTokensWarning.visible = true;
-                    textNotEnoughTokensWarning.text = qsTr("Enter a valid wallet address.");
-                } else {
-                    textNotEnoughTokensWarning.visible = false;
-                    textNotEnoughTokensWarning.text = "";
+                if (textInputAmountPayment.text === "" ||
+                    logicWallet.testAmount("0.0", textInputAmountPayment.text))
+                {
+                    console.log("Zero value")
+                    textNotEnoughTokensWarning.visible = true
+                    textNotEnoughTokensWarning.text = qsTr("Zero value.")
+                }
+                else if (walletModule.getCurrentAddressWallet() === textInputRecipientWalletAddress.text)
+                {
+                    console.warn("An attempt to transfer tokens to your address.")
+                    textNotEnoughTokensWarning.visible = true
+                    textNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.")
+                }
+                else
+                if (textInputRecipientWalletAddress.text.length !== 104 && textInputRecipientWalletAddress.text !== "null")
+                {
+                    console.log("Wrong address length")
+                    textNotEnoughTokensWarning.visible = true
+                    textNotEnoughTokensWarning.text = qsTr("Enter a valid wallet address.")
+                }
+                else
+                {
+                    textNotEnoughTokensWarning.visible = false
+                    textNotEnoughTokensWarning.text = ""
                     var data = {
-                        "network": walletModule.currentNetworkName,
-                        "amount": textInputAmountPayment.text,
-                        "send_ticker": tokenData.tokenName,
-                        "wallet_name": walletModule.currentWalletName,
-                        "validator_fee": valueToFloat(feeStruct.validator_fee)
-                    };
+                        "network"      : walletModule.currentNetworkName,
+                        "amount"       : textInputAmountPayment.text,
+                        "send_ticker"  : tokenData.tokenName,
+                        "wallet_name"  : walletModule.currentWalletName,
+                        "validator_fee" : valueToFloat(feeStruct.validator_fee)}
 
                     var res = walletModule.approveTx(data);
 
-                    switch (res.error) {
+                    switch(res.error) {
                     case 0:
-                        console.log("Correct tx data");
+                        console.log("Correct tx data")
                         feeStruct = walletModule.getFee(walletModule.currentNetworkName);
-                        console.log("Validator fee:", feeStruct.validator_fee);
+                        console.log("Validator fee:", feeStruct.validator_fee)
 
-                        if (feeStruct.error === 0) {
-                            textNotEnoughTokensWarning.visible = false;
-                            textNotEnoughTokensWarning.text = "";
-                            var feeMsg = "\r\n" + qsTr("Network: ") + feeStruct.network_fee + " " + feeStruct.fee_ticker + "\r\n" + qsTr("Validator: ") + feeStruct.validator_fee + " " + feeStruct.fee_ticker;
-                            walletMessagePopup.smartOpen(qsTr("Confirming the transaction"), qsTr("Attention, the transaction fee will be") + feeMsg);
-                        } else {
-                            textNotEnoughTokensWarning.visible = true;
-                            textNotEnoughTokensWarning.text = qsTr("Error processing network information");
+                        if(feeStruct.error === 0)
+                        {
+                            textNotEnoughTokensWarning.visible = false
+                            textNotEnoughTokensWarning.text = ""
+                            var feeMsg = "\r\n" + qsTr("Network: ") + feeStruct.network_fee + " " + feeStruct.fee_ticker +
+                                    "\r\n" + qsTr("Validator: ") + feeStruct.validator_fee + " " + feeStruct.fee_ticker;
+                            walletMessagePopup.smartOpen(
+                                        qsTr("Confirming the transaction"),
+                                        qsTr("Attention, the transaction fee will be") + feeMsg)
+                        }
+                        else
+                        {
+                            textNotEnoughTokensWarning.visible = true
+                            textNotEnoughTokensWarning.text = qsTr("Error processing network information")
                         }
                         break;
                     case 1:
-                        console.warn("Rcv fee error");
-                        textNotEnoughTokensWarning.visible = true;
-                        textNotEnoughTokensWarning.text = qsTr("Error processing network information");
+                        console.warn("Rcv fee error")
+                        textNotEnoughTokensWarning.visible = true
+                        textNotEnoughTokensWarning.text = qsTr("Error processing network information")
                         break;
                     case 2:
-                        console.warn("Not enough tokens");
-                        textNotEnoughTokensWarning.visible = true;
-                        textNotEnoughTokensWarning.text = qsTr("Not enough available tokens. Maximum value with fee = %1. Enter a lower value. Current value = %2").arg(res.availBalance).arg(textInputAmountPayment.text);
+                        console.warn("Not enough tokens")
+                        textNotEnoughTokensWarning.visible = true
+                        textNotEnoughTokensWarning.text =
+                                qsTr("Not enough available tokens. Maximum value with fee = %1. Enter a lower value. Current value = %2")
+                        .arg(res.availBalance).arg(textInputAmountPayment.text)
                         break;
                     case 3:
-                        console.warn("Not enough tokens for pay fee");
-                        textNotEnoughTokensWarning.visible = true;
-                        textNotEnoughTokensWarning.text = qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2").arg(res.availBalance).arg(res.feeSum);
+                        console.warn("Not enough tokens for pay fee")
+                        textNotEnoughTokensWarning.visible = true
+                        textNotEnoughTokensWarning.text =
+                                qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2")
+                        .arg(res.availBalance).arg(res.feeSum)
                         break;
                     case 4:
-                        console.warn("No tokens for create transaction");
-                        textNotEnoughTokensWarning.visible = true;
-                        textNotEnoughTokensWarning.text = qsTr("No tokens for create transaction");
+                        console.warn("No tokens for create transaction")
+                        textNotEnoughTokensWarning.visible = true
+                        textNotEnoughTokensWarning.text =
+                                qsTr("No tokens for create transaction")
                         break;
                     default:
-                        console.warn("Unknown error");
-                        textNotEnoughTokensWarning.visible = true;
-                        textNotEnoughTokensWarning.text = qsTr("Unknown error");
+                        console.warn("Unknown error")
+                        textNotEnoughTokensWarning.visible = true
+                        textNotEnoughTokensWarning.text =
+                                qsTr("Unknown error")
                         break;
                     }
                 }
             }
         }
     }
-
-    Connections {
+    
+    Connections
+    {
         target: walletModule
-        function onSigTxCreate(aResult) {
-            logicMainApp.commandResult = aResult;
-            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml");
+        function onSigTxCreate(aResult)
+        {
+            logicMainApp.commandResult = aResult
+            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
         }
     }
 
@@ -336,14 +370,15 @@ DapBottomScreen {
     //     }
     // }
 
-    function valueToFloat(value) {
+    function valueToFloat(value)
+    {
         let result;
         result = parseFloat(value);
 
         if (Number.isInteger(value)) {
-            result = value.toFixed(1);
+            result = value.toFixed(1)
         }
 
-        return result;
+        return result
     }
 }
