@@ -60,6 +60,67 @@ create_entitlements() {
 ENTITLEMENTS
 }
 
+compile_ios_assets() {
+    local BUILD_DIR=$1
+    local APP_PATH="${BUILD_DIR}/${APP_NAME}.app"
+    
+    echo "Compiling iOS assets..."
+    
+    # Get the source directory - go up from HERE to find the project root
+    local SOURCE_DIR="${HERE}/../.."
+    
+    # Compile asset catalog if it exists  
+    if [ -d "${SOURCE_DIR}/os/ios/Images.xcassets" ]; then
+        echo "Compiling asset catalog from ${SOURCE_DIR}/os/ios/Images.xcassets..."
+        
+        # Remove the raw Images.xcassets directory if it was copied
+        if [ -d "${APP_PATH}/Images.xcassets" ]; then
+            rm -rf "${APP_PATH}/Images.xcassets"
+        fi
+        
+        xcrun actool \
+            --output-format human-readable-text \
+            --notices --warnings \
+            --export-dependency-info "${BUILD_DIR}/AssetCatalog.dep" \
+            --output-partial-info-plist "${BUILD_DIR}/AssetCatalog-Info.plist" \
+            --app-icon AppIcon \
+            --enable-on-demand-resources NO \
+            --target-device iphone --target-device ipad \
+            --minimum-deployment-target 18.0 \
+            --platform iphoneos \
+            --compress-pngs \
+            --compile "${APP_PATH}" \
+            "${SOURCE_DIR}/os/ios/Images.xcassets"
+            
+        echo "Asset catalog compilation completed"
+    else
+        echo "Warning: Asset catalog not found at ${SOURCE_DIR}/os/ios/Images.xcassets"
+    fi
+    
+    # Compile storyboard if it exists
+    if [ -f "${SOURCE_DIR}/os/ios/LaunchScreen.storyboard" ]; then
+        echo "Compiling launch screen from ${SOURCE_DIR}/os/ios/LaunchScreen.storyboard..."
+        
+        # Remove the raw storyboard file if it was copied
+        if [ -f "${APP_PATH}/LaunchScreen.storyboard" ]; then
+            rm -f "${APP_PATH}/LaunchScreen.storyboard"
+        fi
+        
+        xcrun ibtool \
+            --target-device iphone --target-device ipad \
+            --minimum-deployment-target 18.0 \
+            --output-format human-readable-text \
+            --compile "${APP_PATH}/LaunchScreen.storyboardc" \
+            "${SOURCE_DIR}/os/ios/LaunchScreen.storyboard"
+            
+        echo "Launch screen compilation completed"
+    else
+        echo "Warning: Launch screen not found at ${SOURCE_DIR}/os/ios/LaunchScreen.storyboard"
+    fi
+    
+    echo "iOS asset compilation finished"
+}
+
 PACK() 
 {
     DIST_DIR=$1
@@ -87,6 +148,9 @@ PACK()
     cp -R ${BUILD_DIR}/${APP_NAME}.app ${DIST_DIR}/Payload/
     //already in appbundl by cmake
     #cp -f ${BUILD_DIR}/../../os/ios/Info.plist ${DIST_DIR}/Payload/${APP_NAME}.app/Info.plist
+    
+    # Compile iOS assets after copying the app bundle
+    compile_ios_assets "${DIST_DIR}/Payload"
     
     if [ "$IOS_SIGN_POSSIBLE" -eq "1" ]; then
         echo "Preparing iOS app for signing..."
