@@ -106,6 +106,8 @@ PACK()
         echo "Creating unsigned app bundle archive..."
         UNSIGNED_ZIP_NAME="${BRAND}-${VERSION}-unsigned-bundle.zip"
         cd ${DIST_DIR}
+        tree ./
+        cat ${DIST_DIR}/Payload/${APP_NAME}.app/Info.plist
         zip -r ${UNSIGNED_ZIP_NAME} Payload/${APP_NAME}.app
         mv ${UNSIGNED_ZIP_NAME} ${OUT_DIR}/
         cd ${HERE}
