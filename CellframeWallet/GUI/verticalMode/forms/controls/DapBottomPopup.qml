@@ -2,7 +2,7 @@ import QtQuick 2.4
 import QtQml 2.12
 import QtQuick.Controls 2.5
 
-Item{
+Item {
     id: root
 
     property string nameWall: ""
@@ -14,15 +14,14 @@ Item{
 
     enabled: isActive
 
-    signal closed()
+    signal closed
     signal activatingSignal(var nameWallet, var statusRequest)
     signal deactivatingSignal(var nameWallet, var statusRequest)
 
-    Rectangle{
-
+    Rectangle {
         id: hideFrame
         anchors.fill: parent
-        color:currTheme.mainBackground
+        color: currTheme.mainBackground
         opacity: 0
         visible: opacity > 0
 
@@ -33,26 +32,37 @@ Item{
             }
         }
 
-        MouseArea{
+        MouseArea {
             enabled: isActive
             anchors.fill: parent
             hoverEnabled: true
             onWheel: {}
             onClicked: {
-                hide()
+                hide();
             }
         }
     }
 
-    StackView{
-        property int lastIndex: depth-1
+    StackView {
         id: stack
+        property int lastIndex: depth - 1
 
         anchors.fill: parent
+        // Adjust for iOS keyboard
+        anchors.bottomMargin: rootWindow.isMobile && Qt.platform.os === "ios" ? rootWindow.safeAreaBottom : 0
+
         enabled: isActive
         hoverEnabled: false
 
         clip: true
+
+        Behavior on anchors.bottomMargin {
+            enabled: rootWindow.isMobile && Qt.platform.os === "ios"
+            NumberAnimation {
+                duration: 250
+                easing.type: Easing.OutQuad
+            }
+        }
 
         // ANIMATION NOT WORK
         pushExit: Transition {
@@ -94,48 +104,42 @@ Item{
         }
     }
 
-    function hide()
-    {
-        isActive = false
-        hideFrame.opacity = 0
-        stack.clear()
-        nameWall = ""
-        expiresWallet = ""
-        isWalletActivate = false
-        closed()
+    function hide() {
+        isActive = false;
+        hideFrame.opacity = 0;
+        stack.clear();
+        nameWall = "";
+        expiresWallet = "";
+        isWalletActivate = false;
+        closed();
     }
 
-    function show(element)
-    {
-        isActive = true
-        hideFrame.opacity = 0.3
-        stack.push(element)
+    function show(element) {
+        isActive = true;
+        hideFrame.opacity = 0.3;
+        stack.push(element);
     }
 
-    function push(element)
-    {
-        stack.push(element)
+    function push(element) {
+        stack.push(element);
     }
 
-    function pop()
-    {
-        stack.pop()
+    function pop() {
+        stack.pop();
     }
 
-    function showActivateWallet(walletName, expires)
-    {
-        isActive = true
-        isWalletActivate = true
-        nameWall = walletName
-        expiresWallet = expires
-        show(pathForms + "/controls/DapActivateWalletPopup.qml")
+    function showActivateWallet(walletName, expires) {
+        isActive = true;
+        isWalletActivate = true;
+        nameWall = walletName;
+        expiresWallet = expires;
+        show(pathForms + "/controls/DapActivateWalletPopup.qml");
     }
 
-    function showDeactivateWallet(walletName)
-    {
-        isActive = true
-        isWalletActivate = true
-        nameWall = walletName
-        show(pathForms + "/controls/DapDeactivateWalletPopup.qml")
+    function showDeactivateWallet(walletName) {
+        isActive = true;
+        isWalletActivate = true;
+        nameWall = walletName;
+        show(pathForms + "/controls/DapDeactivateWalletPopup.qml");
     }
 }
