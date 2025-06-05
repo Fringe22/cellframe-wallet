@@ -146,7 +146,7 @@ PACK()
     
     # Copy app bundle to Payload directory
     cp -R ${BUILD_DIR}/${APP_NAME}.app ${DIST_DIR}/Payload/
-    //already in appbundl by cmake
+    #already in appbundl by cmake
     #cp -f ${BUILD_DIR}/../../os/ios/Info.plist ${DIST_DIR}/Payload/${APP_NAME}.app/Info.plist
     
     # Compile iOS assets after copying the app bundle
