@@ -91,12 +91,13 @@ DapBottomScreen
                                 
                                 onClicked:
                                 {
-                                    if (itemData.copyButton === true) {
-                                        clipboard.setText(itemData.info || "")
+                                    if (itemData.copyButton === true)
+                                    {
                                         mainWindow.infoItem.showInfo(
-                                            0, 0,
-                                            qsTr("Copied"),
-                                            pathResources + pathTheme + "/icons/other/check_icon.png")
+                                                    mainWindow.width*0.5,
+                                                    8 * guiApp.scaleFactor,
+                                                    qsTr("Copied"),
+                                                    pathResources + pathTheme + "/icons/other/check_icon.png")
                                     }
                                 }
                             }
@@ -138,7 +139,11 @@ DapBottomScreen
                                 hoverEnabled: true
                                 onClicked:
                                 {
-                                    showInfoNotification("Copied", "check_icon.png")
+                                    mainWindow.infoItem.showInfo(
+                                                mainWindow.width*0.5,
+                                                8 * guiApp.scaleFactor,
+                                                qsTr("Copied"),
+                                                pathResources + pathTheme + "/icons/other/check_icon.png")
                                     clipboard.setText(itemData.info || "")
                                 }
                             }

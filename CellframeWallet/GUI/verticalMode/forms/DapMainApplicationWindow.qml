@@ -439,6 +439,26 @@ Page {
             var rcvData = [site, index]
             logicMainApp.rcvWebConnectRequest(rcvData)
         }
+
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            if(isSuccess)
+            {
+                mainWindow.infoItem.showInfo(
+                            mainWindow.width*0.5,
+                            8 * guiApp.scaleFactor,
+                            qsTr("Success"),
+                            pathResources + pathTheme + "/icons/other/check_icon.png")
+            }
+            else
+            {
+                mainWindow.infoItem.showInfo(
+                            mainWindow.width*0.5,
+                            8 * guiApp.scaleFactor,
+                            qsTr("No success"),
+                            pathResources + pathTheme + "/icons/other/no_icon.png")
+            }
+        }
     }
 
     Connections{
