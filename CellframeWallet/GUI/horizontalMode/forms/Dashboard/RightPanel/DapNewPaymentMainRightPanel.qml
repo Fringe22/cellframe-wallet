@@ -111,7 +111,7 @@ DapNewPaymentMainRightPanelForm
                         console.warn("Not enough tokens for pay fee")
                         dapTextNotEnoughTokensWarning.text =
                             qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2")
-                                .arg(res.availBalance).arg(res.feeSum)
+                                .arg(res.initialBalance).arg(res.feeSum)
                         break;
                     case 4:
                         console.warn("No tokens for create transaction")
