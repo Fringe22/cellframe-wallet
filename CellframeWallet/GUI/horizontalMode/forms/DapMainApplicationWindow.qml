@@ -826,6 +826,18 @@ Rectangle {
         {
             logicMainApp.rcvWebConnectRequest(site, index)
         }
+
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            if(isSuccess)
+            {
+                showInfoNotification("Success", "check_icon.png")
+            }
+            else
+            {
+                showInfoNotification("No success", "no_icon.png")
+            }
+        }
     }
 
     Connections

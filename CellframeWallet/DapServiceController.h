@@ -71,6 +71,8 @@ signals:
     void sigUpdateData();
     void nodeParamChanged();
 
+    void webTransactionSuccessSignal(bool isSuccess);
+
 ///------RCV HANDLERS SIGNALS------///
 
     void dapWebConnectRequest(const QVariant& rcvData);

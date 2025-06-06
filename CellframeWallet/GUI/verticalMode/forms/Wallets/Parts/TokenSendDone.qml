@@ -31,6 +31,6 @@ DapDoneScreen
     function openWithData(data)
     {
         logicMainApp.commandResult = data
-        dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
+        dapBottomPopup.show(pathForms + "/Wallets/Parts/TokenSendDone.qml")
     }
 }

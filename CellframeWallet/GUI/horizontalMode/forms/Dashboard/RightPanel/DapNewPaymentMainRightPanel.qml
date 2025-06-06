@@ -196,8 +196,8 @@ DapNewPaymentMainRightPanelForm
         function onTransactionApproved(isAproved)
         {
 
-            loadIndicator.running = true
-            dapButtonSend.enabled = false
+            loadIndicator.running = isAproved
+            dapButtonSend.enabled = !isAproved
         }
     }
 }

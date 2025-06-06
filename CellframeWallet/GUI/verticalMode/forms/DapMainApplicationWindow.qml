@@ -495,7 +495,7 @@ Page {
 
         onIsActiveChanged:
             blurBackground = isActive
-//        onClosed:
-//            blurBackground = false
+        // onClosed:
+        //     blurBackground = false
     }
 }

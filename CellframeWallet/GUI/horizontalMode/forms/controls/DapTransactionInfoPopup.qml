@@ -83,11 +83,14 @@ DapMessagePopup
             anchors.topMargin: 20 * guiApp.scaleFactor
             anchors.bottomMargin: 24 * guiApp.scaleFactor
             clip: true
+            
+            // Disable horizontal scrolling
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
             contentData: ColumnLayout
             {
                 id: listContent
-                spacing: 12 * guiApp.scaleFactor
+                spacing: 8 * guiApp.scaleFactor
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.rightMargin: 16 * guiApp.scaleFactor
@@ -100,7 +103,7 @@ DapMessagePopup
                     delegate: RowLayout
                     {
                         Layout.fillWidth: true
-                        spacing: 8 * guiApp.scaleFactor
+                        spacing: 4 * guiApp.scaleFactor
 
                         property var itemData: modelData
 
@@ -108,8 +111,9 @@ DapMessagePopup
                         Text
                         {
                             id: nameText
-                            Layout.preferredWidth: 90 * guiApp.scaleFactor
+                            Layout.preferredWidth: 95 * guiApp.scaleFactor
                             Layout.minimumWidth: 70 * guiApp.scaleFactor
+                            Layout.maximumWidth: 95 * guiApp.scaleFactor
                             text: itemData.name || ""
                             font: mainFont.dapFont.medium13
                             color: currTheme.gray
@@ -120,13 +124,15 @@ DapMessagePopup
                         // Info
                         DapBigText
                         {
-                            Layout.preferredWidth: textElement.implicitWidth
-                            Layout.maximumWidth: 230 * guiApp.scaleFactor
+                            Layout.preferredWidth: Math.min(textElement.implicitWidth, 210 * guiApp.scaleFactor)
+                            Layout.maximumWidth: 210 * guiApp.scaleFactor
+                            Layout.minimumWidth: 30 * guiApp.scaleFactor
                             Layout.minimumHeight: 20 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignVCenter
                             fullText: itemData.info || ""
                             textFont: mainFont.dapFont.regular13
-                            textColor: currTheme.white
+                            textColor: itemData.copyButton !== true ? currTheme.white :
+                                                                      isHover ? currTheme.lime : currTheme.white
                             horizontalAlign: Qt.AlignLeft
                             verticalAlign: Qt.AlignVCenter
                             MouseArea
@@ -151,7 +157,8 @@ DapMessagePopup
                         {
                             id: additionalInfoText
                             Layout.preferredWidth: implicitWidth
-                            Layout.maximumWidth: 120 * guiApp.scaleFactor
+                            Layout.maximumWidth: 80 * guiApp.scaleFactor
+                            Layout.alignment: Qt.AlignVCenter
                             text: itemData.additionalInfo || ""
                             font: mainFont.dapFont.regular13
                             color: currTheme.gray
@@ -159,6 +166,34 @@ DapMessagePopup
                             verticalAlignment: Text.AlignVCenter
                             horizontalAlignment: Text.AlignLeft
                             visible: text !== ""
+                        }
+
+                        // Copy button
+                        Image
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                            Layout.preferredWidth: 16 * guiApp.scaleFactor
+                            Layout.preferredHeight: 16 * guiApp.scaleFactor
+                            Layout.maximumWidth: 16 * guiApp.scaleFactor
+                            Layout.maximumHeight: 16 * guiApp.scaleFactor
+                            width: 16 * guiApp.scaleFactor
+                            height: 16 * guiApp.scaleFactor
+                            mipmap: true
+                            visible: itemData.copyButton === true
+                            source: imgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg":
+                                                           pathResources + pathTheme + "/icons/other/copy_small.svg"
+
+                            MouseArea
+                            {
+                                id: imgArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked:
+                                {
+                                    showInfoNotification("Copied", "check_icon.png")
+                                    clipboard.setText(itemData.info || "")
+                                }
+                            }
                         }
                     }
                 }

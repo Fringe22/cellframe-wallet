@@ -78,7 +78,8 @@ DapBottomScreen
                             Layout.alignment: Qt.AlignVCenter
                             fullText: itemData.info || ""
                             textFont: mainFont.dapFont.medium14
-                            textColor: itemData.copyButton === true ? currTheme.green : currTheme.white
+                            textColor: itemData.copyButton !== true ? currTheme.white :
+                                                                      isHover ? currTheme.lime : currTheme.white
                             horizontalAlign: Qt.AlignLeft
                             verticalAlign: Qt.AlignVCenter
                             
@@ -114,6 +115,33 @@ DapBottomScreen
                             verticalAlignment: Text.AlignVCenter
                             horizontalAlignment: Text.AlignLeft
                             visible: text !== ""
+                        }
+                        // Copy button
+                        Image
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                            Layout.preferredWidth: 16 * guiApp.scaleFactor
+                            Layout.preferredHeight: 16 * guiApp.scaleFactor
+                            Layout.maximumWidth: 16 * guiApp.scaleFactor
+                            Layout.maximumHeight: 16 * guiApp.scaleFactor
+                            width: 16 * guiApp.scaleFactor
+                            height: 16 * guiApp.scaleFactor
+                            mipmap: true
+                            visible: itemData.copyButton === true
+                            source: imgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover.svg":
+                                                           pathResources + pathTheme + "/icons/other/copy.svg"
+
+                            MouseArea
+                            {
+                                id: imgArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked:
+                                {
+                                    showInfoNotification("Copied", "check_icon.png")
+                                    clipboard.setText(itemData.info || "")
+                                }
+                            }
                         }
                     }
                 }
@@ -163,7 +191,6 @@ DapBottomScreen
                 onClicked:
                 {
                     modulesController.userTransactionApproved(true)
-                    navigator.popPage()
                     dapBottomPopup.hide()
                 }
             }
@@ -174,6 +201,6 @@ DapBottomScreen
     function openWithData(data)
     {
         logicMainApp.transactionData = data
-        dapBottomPopup.push(pathForms + "/controls/DapTransactionInfoPopup.qml")
+        dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml")
     }
 } 
