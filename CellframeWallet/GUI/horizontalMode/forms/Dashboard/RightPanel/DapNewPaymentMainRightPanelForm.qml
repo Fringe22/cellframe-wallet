@@ -376,7 +376,7 @@ DapRectangleLitAndShaded
                         "percent"      : "0.25",
                         "send_ticker"  : dapComboBoxToken.displayText,
                         "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                        "validator_fee" : dapFeeController.currentValue}
 
                         var res = walletModule.calculatePrecentAmount(data);
                         frameInputAmountPayment.percentIsSelected = true
@@ -413,7 +413,7 @@ DapRectangleLitAndShaded
                         "percent"      : "0.5",
                         "send_ticker"   : dapComboBoxToken.displayText,
                         "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                        "validator_fee" : dapFeeController.currentValue}
 
                         var res = walletModule.calculatePrecentAmount(data);
                         frameInputAmountPayment.percentIsSelected = true
@@ -592,7 +592,7 @@ DapRectangleLitAndShaded
                     "percent"       : selectedPercent,
                     "send_ticker"   : dapComboBoxToken.displayText,
                     "wallet_name"   : walletInfo.name,
-                    "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                    "validator_fee" : dapFeeController.currentValue}
 
                     var res = walletModule.calculatePrecentAmount(data);
                     frameInputAmountPayment.percentIsSelected = true
