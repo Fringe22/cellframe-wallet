@@ -80,7 +80,7 @@ DapNewPaymentMainRightPanelForm
                     "amount"        : dapTextInputAmountPayment.text,
                     "send_ticker"   : dapComboBoxToken.displayText,
                     "wallet_name"   : walletInfo.name,
-                    "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                    "validator_fee" : dapFeeController.currentValue}
 
                     var res = walletModule.approveTx(data);
 
@@ -144,7 +144,7 @@ DapNewPaymentMainRightPanelForm
             "send_ticker"       : dapComboBoxToken.displayText,
             "wallet_from"       : walletInfo.name,
             "wallet_to"         : dapTextInputRecipientWalletAddress.text,
-            "validator_fee"     : valueToFloat(dapFeeController.currentValue)}
+            "validator_fee"     : dapFeeController.currentValue}
 
             console.info(dataTx)
             walletModule.sendTx(dataTx)
