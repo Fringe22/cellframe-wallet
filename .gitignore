@@ -21,3 +21,4 @@ node_build
 build*
 .vscode/*
 .cursor/*
+.locals/*
