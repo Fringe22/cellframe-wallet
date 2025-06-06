@@ -3,6 +3,12 @@
 DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     : QSortFilterProxyModel{parent}
 {
+    connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]() {
+        if (sourceModel()) {
+            connect(sourceModel(), &QAbstractItemModel::modelAboutToBeReset,
+                    this, &DapHistoryProxyModel::resetCountOnModelReset);
+        }
+    });
 }
 
 bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
@@ -46,11 +52,10 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     else if(m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT
         && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
     {
-        m_lastCount = m_count = model->size() - 1;
+        m_count = model->size();
         const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
         return true;
     }
-
 
     DapHistoryModel::Item item = model->getItem(source_row);
     bool isNetwork = false;
@@ -126,12 +131,10 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     {
         m_count++;
         const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
-        m_lastCount = m_count;
     }
     if(source_row ==  model->size() - 1)
     {
         const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
-        m_lastCount = m_count;
     }
 
     return isNetwork && isPeriod && isLast && isStatus && isFilter;
@@ -235,11 +238,16 @@ void DapHistoryProxyModel::tryCountChanged()
 
 void DapHistoryProxyModel::resetCount()
 {
-    m_lastCount = m_count = 0;
+    m_count = 0;
     tryCountChanged();
 }
 
 QString DapHistoryProxyModel::getNetworkFiltr()
 {
     return m_networkFilter;
+}
+
+void DapHistoryProxyModel::resetCountOnModelReset()
+{
+    resetCount();
 }
