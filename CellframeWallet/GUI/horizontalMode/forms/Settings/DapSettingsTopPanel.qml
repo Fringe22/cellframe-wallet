@@ -76,45 +76,6 @@ Controls.DapTopPanel
 
         Item{Layout.fillWidth: true}
 
-        // Wallet controller
-        ColumnLayout{
-            Layout.alignment: Qt.AlignRight
-            Layout.rightMargin: 6 * guiApp.scaleFactor
-            spacing: 2 * guiApp.scaleFactor
-
-            RowLayout{
-                spacing: 8 * guiApp.scaleFactor
-
-                Text {
-                    Layout.alignment: Qt.AlignLeft
-                    text: qsTr( "Wallet controller" )
-                    font: mainFont.dapFont.regular13
-                    color: currTheme.white
-                    elide: Text.ElideMiddle
-                }
-            }
-
-            RowLayout{
-                spacing: 8 * guiApp.scaleFactor
-
-                Text {
-                    Layout.alignment: Qt.AlignLeft
-                    text: qsTr( "Edit wallets list" )
-                    font: mainFont.dapFont.regular13
-                    enabled: walletModelList.count > 0 ? true : false
-                    color: enabled ? walletsArea.containsMouse ? currTheme.orange : currTheme.lime : currTheme.gray
-
-
-                    MouseArea{
-                        id: walletsArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: navigator.openWalletsController()
-                    }
-                }
-            }
-        }
-
         // Node settings
         ColumnLayout{
             Layout.alignment: Qt.AlignRight

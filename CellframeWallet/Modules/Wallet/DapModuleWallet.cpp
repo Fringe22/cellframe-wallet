@@ -3,6 +3,11 @@
 #include "ConfigData/ConfigDataManger.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "Factory/DapTaskRunner.h"
+#include <QFileDialog>
+#include <QFile>
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -596,6 +601,156 @@ void DapModuleWallet::setCurrentWallet(const QPair<int,QString>& wallet)
 bool DapModuleWallet::isConteinListWallets(const QString& walletName)
 {
     return getWalletManager()->getWalletsInfo().contains(walletName);
+}
+
+QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QString &exportPath)
+{
+    QVariantMap result;
+    
+    if(walletName.isEmpty())
+    {
+        result.insert("success", false);
+        result.insert("error", tr("No wallet selected for export"));
+        emit walletOperationError(tr("No wallet selected for export"));
+        return result;
+    }
+    
+    if(exportPath.isEmpty())
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Export path not provided"));
+        emit walletOperationError(tr("Export path not provided"));
+        return result;
+    }
+    
+    auto& walletsInfo = getWalletsInfo();
+    
+    if(!walletsInfo.contains(walletName))
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Wallet '%1' not found").arg(walletName));
+        emit walletOperationError(tr("Wallet '%1' not found").arg(walletName));
+        return result;
+    }
+    
+    QString fileName = exportPath;
+    
+    // Ensure .dwallet extension
+    if(!fileName.endsWith(".dwallet", Qt::CaseInsensitive))
+    {
+        fileName += ".dwallet";
+    }
+    
+    const auto& walletInfo = walletsInfo.value(walletName);
+    QString sourcePath = walletInfo.path;
+    
+    if(!sourcePath.isEmpty() && !sourcePath.endsWith("/"))
+    {
+        sourcePath += "/";
+    }
+    sourcePath += walletName;
+    
+    // Check if source file exists without extension first, then try with .dwallet extension
+    if(!QFile::exists(sourcePath))
+    {
+        QString sourcePathWithExt = sourcePath + ".dwallet";
+        if(QFile::exists(sourcePathWithExt))
+        {
+            sourcePath = sourcePathWithExt;
+        }
+    }
+    
+    if(!QFile::exists(sourcePath))
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Source wallet file not found"));
+        emit walletOperationError(tr("Source wallet file not found"));
+        return result;
+    }
+    
+    // Copy wallet file
+    if(QFile::copy(sourcePath, fileName))
+    {
+        result.insert("success", true);
+        result.insert("message", tr("Wallet '%1' exported successfully").arg(walletName));
+        emit walletOperationSuccess(tr("Wallet '%1' exported successfully").arg(walletName));
+    }
+    else
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Failed to export wallet '%1'").arg(walletName));
+        emit walletOperationError(tr("Failed to export wallet '%1'").arg(walletName));
+    }
+    
+    return result;
+}
+
+QVariantMap DapModuleWallet::importWallet(const QString &importPath)
+{
+    QString fileName = importPath;
+    
+    if(fileName.isEmpty())
+    {
+        QVariantMap result;
+        result.insert("success", false);
+        result.insert("error", tr("Import path not provided"));
+        emit walletOperationError(tr("Import path not provided"));
+        return result;
+    }
+    
+    QVariantMap result;
+    QFileInfo fileInfo(fileName);
+    
+    if(!fileInfo.exists())
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Selected file does not exist"));
+        emit walletOperationError(tr("Selected file does not exist"));
+        return result;
+    }
+    
+    if(fileInfo.suffix().toLower() != "dwallet")
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Invalid file format. Only .dwallet files are supported"));
+        emit walletOperationError(tr("Invalid file format. Only .dwallet files are supported"));
+        return result;
+    }
+    
+    QString walletName = fileInfo.baseName();
+    QString walletPath = Dap::WalletDefines::WalletStorage::WALLET_PATH;
+    QString destinationPath = walletPath + QDir::separator() + fileInfo.fileName(); // Keep the .dwallet extension
+    
+    // Check if wallet already exists
+    if(QFile::exists(destinationPath))
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Wallet with name '%1' already exists").arg(walletName));
+        emit walletOperationError(tr("Wallet with name '%1' already exists").arg(walletName));
+        return result;
+    }
+    
+    // Create destination directory if it doesn't exist
+    QDir().mkpath(walletPath);
+    
+    // Copy wallet file
+    if(QFile::copy(fileName, destinationPath))
+    {
+        updateWalletList();
+        result.insert("success", true);
+        result.insert("message", tr("Wallet '%1' imported successfully").arg(walletName));
+        emit walletOperationSuccess(tr("Wallet '%1' imported successfully").arg(walletName));
+        qDebug() << "[DapModuleWallet] Wallet imported:" << walletName;
+    }
+    else
+    {
+        result.insert("success", false);
+        result.insert("error", tr("Failed to import wallet '%1'").arg(walletName));
+        emit walletOperationError(tr("Failed to import wallet '%1'").arg(walletName));
+        qDebug() << "[DapModuleWallet] Failed to import wallet:" << walletName;
+    }
+    
+    return result;
 }
 
 DapWalletsManager* DapModuleWallet::getWalletManager() const

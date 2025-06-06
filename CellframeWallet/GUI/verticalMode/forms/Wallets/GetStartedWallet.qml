@@ -5,11 +5,12 @@ import "qrc:/widgets/"
 
 Page {
     title: qsTr("Wallet")
-    background: Rectangle {color: currTheme.mainBackground }
+    background: Rectangle {
+        color: currTheme.mainBackground
+    }
     hoverEnabled: true
 
-    ColumnLayout
-    {
+    ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
@@ -18,7 +19,7 @@ Page {
             Layout.alignment: Qt.AlignHCenter
             sourceSize.width: 134 * guiApp.scaleFactor
             sourceSize.height: 214 * guiApp.scaleFactor
-//            mipmap: true
+            //            mipmap: true
             source: pathResources + pathTheme + "/Illustratons/Wallet.svg"
         }
         Text {
@@ -36,8 +37,7 @@ Page {
             wrapMode: Text.WordWrap
         }
 
-        DapButton
-        {
+        DapButton {
             Layout.topMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
 
@@ -50,10 +50,9 @@ Page {
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
             colorTextButton: currTheme.white
-            onClicked:
-            {
-                logicMainApp.restoreWalletMode = false
-                dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
+            onClicked: {
+                logicMainApp.restoreWalletMode = false;
+                dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml");
             }
         }
 

@@ -67,6 +67,10 @@ public:
     Q_INVOKABLE void activateOrDeactivateWallet(const QString& walletName,
                                                 const QString& target, const QString& pass = "", const QString& ttl = "");
     Q_INVOKABLE bool isConteinListWallets(const QString& walletName);
+
+    Q_INVOKABLE QVariantMap exportWallet(const QString &walletName, const QString &exportPath);
+    Q_INVOKABLE QVariantMap importWallet(const QString &importPath);
+
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
 
@@ -95,6 +99,10 @@ signals:
     void duplicateWalletsAppeared(const QVariantList& wallets);
 
     void rcvActivateOrDeactivateReply(const QVariant& rcvData);
+    
+    void walletOperationSuccess(const QString& message);
+    void walletOperationError(const QString& error);
+
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
 private slots:
