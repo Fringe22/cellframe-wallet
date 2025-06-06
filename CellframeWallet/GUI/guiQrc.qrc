@@ -8,6 +8,8 @@
         <file>verticalMode/forms/controls/DapContextMenu.qml</file>
         <file>verticalMode/forms/controls/DapDeactivateWalletPopup.qml</file>
         <file>verticalMode/forms/controls/DapDoneScreen.qml</file>
+        <file>verticalMode/forms/controls/DapExportWalletBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapIconButton.qml</file>
         <file>verticalMode/forms/controls/DapLoadIndicator.qml</file>
         <file>verticalMode/forms/controls/DapLoadingBottomForm.qml</file>
         <file>verticalMode/forms/controls/DapMainButtonsMenu.qml</file>
@@ -16,6 +18,7 @@
         <file>verticalMode/forms/controls/DapMessagePopup.qml</file>
         <file>verticalMode/forms/controls/DapPage.qml</file>
         <file>verticalMode/forms/controls/DapPageElement.qml</file>
+        <file>verticalMode/forms/controls/DapRemoveWalletBottomScreen.qml</file>
         <file>verticalMode/forms/controls/DapRightPanelDone.qml</file>
         <file>verticalMode/forms/controls/DapScreenPage.qml</file>
         <file>verticalMode/forms/controls/DapSearchTopPanel.qml</file>
@@ -31,6 +34,8 @@
         <file>verticalMode/forms/controls/TextInputFilter.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocks.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocksStretch.qml</file>
+        <file>verticalMode/forms/controls/DapWalletManagerBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>

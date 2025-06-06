@@ -762,7 +762,7 @@ Rectangle {
         repeat: false
         onTriggered: {
             settingsModule.checkNodeVersion();
-            settingsModule.checkGuiVersion();
+            settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
         }
     }
 
@@ -792,13 +792,22 @@ Rectangle {
 
         function onSigVersionInfo(versionResult) {
             var jsonDocument = JSON.parse(versionResult);
+            console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
 
-            if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
+            if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
+                console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
                 logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
-            else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
-                console.log("You have the latest version installed. Current version: ", settingsModule.walletVersion);
-            else
+            } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
+                // Show popup only for manual check when no updates available
+                if (jsonDocument.isManualCheck) {
+                    console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
+                    logicMainApp.rcvReplyVersion();
+                } else {
+                    console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                }
+            } else {
                 console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+            }
         }
 
         function onSignalIsNeedInstallNode(isNeed, url) {
@@ -923,7 +932,7 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
             messagePopupUpdateNode.height = 210 * guiApp.scaleFactor;
             var header = qsTr("Node latest supported version is installed");
-            var text = qsTr("You’re using the most up-to-date version of node.");
+            var text = qsTr("You're using the most up-to-date version of node.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 2) {
             messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
@@ -947,7 +956,7 @@ Rectangle {
 
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
             var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>";
-            var text = qsTr("You’re using version ") + settingsModule.nodeVersion + qsTr(", which isn’t tested with this application and may cause issues. Downgrade to a compatible version?");
+            var text = qsTr("You're using version ") + settingsModule.nodeVersion + qsTr(", which isn't tested with this application and may cause issues. Downgrade to a compatible version?");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 4) // Update
         {
@@ -964,7 +973,7 @@ Rectangle {
             var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>";
             var curVer = settingsModule.nodeVersion;
             var maxVer = settingsModule.getMaxNodeVersion();
-            var text = qsTr("You’re using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
+            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {

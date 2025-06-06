@@ -51,8 +51,8 @@ Page {
             horizontalAligmentText: Text.AlignHCenter
             colorTextButton: currTheme.white
             onClicked: {
-                logicMainApp.restoreWalletMode = false;
-                dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml");
+                console.log("Get started clicked - vertical mode");
+                dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
             }
         }
 
