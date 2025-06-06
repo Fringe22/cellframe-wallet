@@ -33,6 +33,9 @@ signals:
 protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
 
+private slots:
+    void resetCountOnModelReset();
+
 private:
     inline bool checkText(const DapHistoryModel::Item& item, const QString& str) const;
 private:
@@ -50,7 +53,6 @@ private:
 
     void tryCountChanged();
 
-    mutable int m_lastCount = 0;
     mutable int m_count = 0;
     mutable int m_countDays = 0;
     mutable int m_countLastDays = 0;

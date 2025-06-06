@@ -251,7 +251,7 @@ Page
 
         Item{
             width: listViewHistory.width
-            height: 50 * guiApp.scaleFactor
+            height: 70 * guiApp.scaleFactor
 
             Rectangle
             {
@@ -289,6 +289,13 @@ Page
                             text: logicExplorer.getStatusName(tx_status, status)
                             color: logicExplorer.getStatusColor(tx_status, status)
                             font: mainFont.dapFont.regular12
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Timestamp: ") + time
+                            color: currTheme.gray
+                            font: mainFont.dapFont.regular11
                         }
                     }
 
