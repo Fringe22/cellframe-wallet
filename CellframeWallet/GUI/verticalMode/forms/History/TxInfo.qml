@@ -83,6 +83,11 @@ DapBottomScreen{
             title.color: currTheme.gray
         }
         TextDetailsTx {
+            title.text: qsTr("Time")
+            content.text: model ? model.time : ""
+            title.color: currTheme.gray
+        }
+        TextDetailsTx {
             title.text: qsTr("Status")
             title.color: currTheme.gray
             content.text: model ?
