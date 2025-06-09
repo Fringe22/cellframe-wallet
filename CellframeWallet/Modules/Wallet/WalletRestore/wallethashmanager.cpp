@@ -118,16 +118,16 @@ void WalletHashManager::pasteWordsFromClipboard(QString pass)
 
     if (currentWords.size() != words_number)
     {
-        currentWords.clear();
-        currentHash.clear();
-        emit clipboardError();
+        // currentWords.clear();
+        // currentHash.clear();
+        // emit clipboardError();
+        context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
     }
     else
     {
         getHashForWords(pass);
+        updateWordsModelAndHash();
     }
-
-    updateWordsModelAndHash();
 }
 
 void WalletHashManager::generateNewFile(QString pass)

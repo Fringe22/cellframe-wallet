@@ -111,7 +111,7 @@ DapRecoveryWalletRightPanelForm
             else
             {
                 dapTextTopMessage.text =
-                    qsTr("Copy the previously saved words to the clipboard and click the 'Paste' button.")
+                    qsTr("Copy the previously saved words to the\nclipboard and click the 'Paste' button.")
                 walletHashManager.clearWords()
             }
         }

@@ -10,8 +10,8 @@ DapRectangleLitAndShaded
 //    dapButtonClose.normalImageButton: pathResources + pathTheme + "/back_icon.png"
 //    dapButtonClose.hoverImageButton:  pathResources + pathTheme + "/back_icon_hover.png"
 
-//    dapButtonClose.heightImageButton: 14 
-//    dapButtonClose.widthImageButton: 13 
+//    dapButtonClose.heightImageButton: 14
+//    dapButtonClose.widthImageButton: 13
 
     property alias checkBox1: checkBox1
     property alias checkBox2: checkBox2
@@ -143,40 +143,76 @@ DapRectangleLitAndShaded
                 anchors.fill: parent
 
                 verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignLeft
-                color: "#79FFFA"
+                horizontalAlignment: Text.AlignHCenter
+                color: currTheme.lightGreen
                 wrapMode: Text.WordWrap
-                font: mainFont.dapFont.regular14
+                font.family: "Quicksand"
+                font.pixelSize: 12
             }
         }
 
-        Grid {
-            id: wordsGrid
+        ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+            contentWidth: parent.width
+            contentHeight: wordsGrid.height + 20 * guiApp.scaleFactor
 
-            Layout.topMargin: 4 * guiApp.scaleFactor
-            Layout.minimumHeight: 120 * guiApp.scaleFactor
-            Layout.maximumHeight: 120 * guiApp.scaleFactor
-            Layout.alignment: Qt.AlignHCenter
-            Layout.maximumWidth: 318 * guiApp.scaleFactor
+            ColumnLayout {
+                width: parent.width
+                spacing: 16 * guiApp.scaleFactor
 
-            columns: 3
+                Grid {
+                    id: wordsGrid
 
-            columnSpacing: 50 * guiApp.scaleFactor
-//            rowSpacing: 5
-
-            horizontalItemAlignment: Grid.AlignHCenter
-            verticalItemAlignment: Grid.AlignVCenter
-            flow: Grid.TopToBottom
-
-            Repeater {
-                delegate: Text {
+                    Layout.topMargin: 4 * guiApp.scaleFactor
+                    Layout.bottomMargin: 20 * guiApp.scaleFactor
+                    Layout.alignment: Qt.AlignHCenter
                     Layout.fillWidth: true
-                    text: modelData
-                    color: currTheme.white
-                    font: mainFont.dapFont.regular12
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
+                    Layout.rightMargin: 16 * guiApp.scaleFactor
 
+                    columns: 2
+                    columnSpacing: 8 * guiApp.scaleFactor
+                    rowSpacing: 10 * guiApp.scaleFactor
+
+                    visible: true
+
+                    Repeater {
+                        model: 24
+
+                        Item {
+                            width: 155 * guiApp.scaleFactor
+                            height: 43 * guiApp.scaleFactor
+
+                            DapTextField {
+                                anchors.fill: parent
+                                text: index < wordsModel.length ? wordsModel[index] : ""
+                                font: mainFont.dapFont.regular16
+                                color: currTheme.placeHolderTextColor
+                                backgroundColor: currTheme.mainBackground
+                                horizontalAlignment: Text.AlignHCenter
+                                borderWidth: 1 * guiApp.scaleFactor
+                                borderRadius: 4 * guiApp.scaleFactor
+                                selectByMouse: true
+                                contextMenuEnabled: true
+                                DapContextMenu{}
+                            }
+
+                            Text {
+                                z: 1
+                                x: 8 * guiApp.scaleFactor
+                                y: 4 * guiApp.scaleFactor
+                                text: (index + 1).toString()
+                                color: currTheme.lightGreen
+                                font.family: "Quicksand"
+                                font.pixelSize: 12
+                            }
+                        }
+                    }
                 }
-                model: wordsModel
             }
         }
 
@@ -343,6 +379,14 @@ DapRectangleLitAndShaded
                     fontButton: mainFont.dapFont.medium14
 
                     enabled: checkBox1.isChecked && checkBox2.isChecked
+
+                    onClicked: {
+                        if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                            dapButtonNext.enabled = true
+                            walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                            dapWordsGrid.visible = true
+                        }
+                    }
                 }
 
                 DapButton
@@ -361,6 +405,10 @@ DapRectangleLitAndShaded
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
+
+                    onClicked: {
+                        dapWordsGrid.visible = true
+                    }
                 }
             }
         }
