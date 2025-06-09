@@ -30,18 +30,18 @@ PACK()
         echo "Error: No app bundle found at ${BUILD_DIR}/${APP_NAME}.app"
         exit 1
     fi
-    
+    ------------------------------------------------------------------
     # Copy and update Info.plist
-    echo "Updating Info.plist..."
-    cp -f ${BUILD_DIR}/../../os/ios/Info.plist ${BUILD_DIR}/${APP_NAME}.app/Info.plist
+    #echo "Updating Info.plist..."
+    #cp -f ${BUILD_DIR}/../../os/ios/Info.plist ${BUILD_DIR}/${APP_NAME}.app/Info.plist
     
     # Update version in Info.plist
-    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION}" ${BUILD_DIR}/${APP_NAME}.app/Info.plist
-    /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" ${BUILD_DIR}/${APP_NAME}.app/Info.plist
+    #/usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION}" ${BUILD_DIR}/${APP_NAME}.app/Info.plist
+    #/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" ${BUILD_DIR}/${APP_NAME}.app/Info.plist
     
     # Update bundle identifier
-    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${BUNDLE_ID}" ${BUILD_DIR}/${APP_NAME}.app/Info.plist
-    
+    #/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${BUNDLE_ID}" ${BUILD_DIR}/${APP_NAME}.app/Info.plist
+    ----------------------------------------------------------------------    
     # Create zip archive of app bundle
     echo "Creating app bundle archive..."
     ZIP_NAME="${BRAND}-${VERSION}-simulator.zip"
