@@ -1,0 +1,41 @@
+import re
+import sys
+import os
+import subprocess
+
+def main(staged_files=None):
+    # Read version from version.mk
+    with open('version.mk', 'r') as f:
+        version_data = f.read()
+
+    version_major = re.search(r'VERSION_MAJOR=(\d+)', version_data).group(1)
+    version_minor = re.search(r'VERSION_MINOR=(\d+)', version_data).group(1)
+    version_patch = re.search(r'VERSION_PATCH=(\d+)', version_data).group(1)
+
+    # Construct the version strings
+    version_name = f"{version_major}.{version_minor}-{version_patch}"
+    version_code = f"{version_major}{version_minor}{version_patch}"
+
+    # Read AndroidManifest.xml
+    with open('os/android/AndroidManifest.xml', 'r') as f:
+        manifest_data = f.read()
+
+    # Check current version in AndroidManifest.xml
+    current_version_name = re.search(r'android:versionName="(.*?)"', manifest_data).group(1)
+    current_version_code = re.search(r'android:versionCode="(\d+)"', manifest_data).group(1)
+
+    # Update if necessary
+    if current_version_name != version_name or current_version_code != version_code:
+        print(f"Updating AndroidManifest.xml from {current_version_name} ({current_version_code}) to {version_name} ({version_code})")
+        manifest_data = re.sub(r'android:versionName="(.*?)"', f'android:versionName="{version_name}"', manifest_data)
+        manifest_data = re.sub(r'android:versionCode="(\d+)"', f'android:versionCode="{version_code}"', manifest_data)
+        subprocess.run(['git', 'add', 'os/android/AndroidManifest.xml'])
+        # Write the updated manifest back
+        with open('os/android/AndroidManifest.xml', 'w') as f:
+            f.write(manifest_data)
+    else:
+        print("No update needed. Versions match.")
+    return 0 
+
+if __name__ == '__main__':
+    main(*sys.argv[1:]) 
