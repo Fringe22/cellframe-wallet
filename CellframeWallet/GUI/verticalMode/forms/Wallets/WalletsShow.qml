@@ -310,7 +310,7 @@ Page {
                 }
 
                 ListView {
-                    property int heightDelegate: 50 * guiApp.scaleFactor
+                    property int heightDelegate: 70 * guiApp.scaleFactor
 
                     id: transactionListView
                     visible: !loadHistory.visible && !loadData.visible
