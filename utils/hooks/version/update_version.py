@@ -33,7 +33,8 @@ def main(staged_files=None):
         # Write the updated manifest back
         with open('os/android/AndroidManifest.xml', 'w') as f:
             f.write(manifest_data)
-            subprocess.run(['git', 'add', 'os/android/AndroidManifest.xml'])
+
+        subprocess.run(['git', 'add', 'os/android/AndroidManifest.xml'], check=True)
     else:
         print("No update needed. Versions match.")
     return 0 
