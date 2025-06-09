@@ -1,6 +1,7 @@
 #include "DapModuledApps.h"
 #include <sys/stat.h>
 #include "DapWalletPathDefines.h"
+#include <QDebug>
 using namespace Dap;
 
 namespace DApps {
@@ -219,21 +220,35 @@ void PluginManager::onPluginsFetched()
 
 void PluginManager::addFetchedPlugins()
 {
-    if (m_pDapNetworkManager->m_bufferFiles.empty())
-        qWarning()<<"No dApps in repository";
+    qDebug() << "addFetchedPlugins: Buffer size:" << m_pDapNetworkManager->m_bufferFiles.size();
+    
+    if (m_pDapNetworkManager->m_bufferFiles.empty()) {
+        qWarning() << "No dApps in repository";
+        return;
+    }
 
     for(auto repoPlugin : m_pDapNetworkManager->m_bufferFiles)
     {
+        qDebug() << "Processing plugin from repository:" << repoPlugin;
+        
         QString nameWithoutZip = repoPlugin.split(".zip").first();
         const bool isAlreadyInstalled = m_pluginsByName.contains(nameWithoutZip) &&
                                         m_pluginsByName.value(nameWithoutZip).isActivated &&
                                         m_pluginsByName.value(nameWithoutZip).isVerified;
-        if (isAlreadyInstalled)
+        if (isAlreadyInstalled) {
+            qDebug() << "Plugin already installed:" << nameWithoutZip;
             continue;
+        }
 
+        // Create full URL to the plugin file
+        QString fullPluginUrl = m_pDapNetworkManager->repoAddress() + "/wallet/" + repoPlugin;
+        
         bool isVerified = true;
-        m_pluginsByName[repoPlugin] = PluginInfo{m_pDapNetworkManager->repoAddress(), false, isVerified};
+        m_pluginsByName[repoPlugin] = PluginInfo{fullPluginUrl, false, isVerified};
+        qDebug() << "Added plugin to list:" << repoPlugin << "with full URL:" << fullPluginUrl;
     }
+    
+    qDebug() << "Total plugins in registry after processing:" << m_pluginsByName.size();
     m_pDapNetworkManager->m_bufferFiles.clear();
 }
 
@@ -278,10 +293,15 @@ void PluginManager::initFilePath()
 QList<QVariant> PluginManager::getPluginsList() const
 {
     QList<QVariant> result;
+    qDebug() << "getPluginsList called. Total plugins in registry:" << m_pluginsByName.size();
+    
     for (auto it = m_pluginsByName.keyValueBegin(); it != m_pluginsByName.keyValueEnd(); ++it)
     {
         const auto& pluginName = it->first;
         const auto& pluginInfo = it->second;
+
+        qDebug() << "Plugin in list - Name:" << pluginName << "Path:" << pluginInfo.pluginPath 
+                 << "Activated:" << pluginInfo.isActivated << "Verified:" << pluginInfo.isVerified;
 
         QStringList item;
         item.append(pluginName);
@@ -291,6 +311,8 @@ QList<QVariant> PluginManager::getPluginsList() const
 
         result.append(item);
     }
+    
+    qDebug() << "getPluginsList returning" << result.size() << "items";
     return result;
 }
 
@@ -362,8 +384,10 @@ DownloadManager::~DownloadManager()
 
 void DownloadManager::startDownload(const QString& pluginName)
 {
+    qDebug() << "startDownload called with pluginName:" << pluginName;
     m_pDapNetworkManager->downloadFile(pluginName);
     m_progress.timeRecord.start();
+    qDebug() << "Download started for plugin:" << pluginName;
 }
 
 void DownloadManager::cancelDownload()
@@ -501,15 +525,27 @@ void DapModuledApps::updateListdApps()
 
 void DapModuledApps::onDownloadCompleted(QString pluginFullPathToZip)
 {
+    qDebug() << "onDownloadCompleted called with path:" << pluginFullPathToZip;
+    
     if (zipManage(pluginFullPathToZip, m_dappsFolder))
     {
+        qDebug() << "Zip extraction successful";
         QString nameWithZip = pluginFullPathToZip.split("/").last();
         QString nameWithoutZip = nameWithZip.split(".zip").first();
         QString pathMainFileQml = QString(m_filePrefix + m_dappsFolder + "/" + nameWithoutZip + "/" + nameWithoutZip +".qml") ;
+        
+        qDebug() << "Updating plugin info - nameWithZip:" << nameWithZip << "nameWithoutZip:" << nameWithoutZip << "pathMainFileQml:" << pathMainFileQml;
+        
         m_pPluginManager->changePath(nameWithZip, pathMainFileQml);
         m_pPluginManager->changeActivation(nameWithZip, true);
         m_pPluginManager->changeName(nameWithZip, nameWithoutZip);
+        
+        qDebug() << "Emitting pluginsUpdated signal";
         emit pluginsUpdated(m_pPluginManager->getPluginsList());
+    }
+    else
+    {
+        qWarning() << "Zip extraction failed for:" << pluginFullPathToZip;
     }
 }
 
@@ -544,20 +580,29 @@ void DapModuledApps::addLocalPlugin(QVariant path)
 
 void DapModuledApps::activatePlugin(QString pluginName)
 {
+    qDebug() << "activatePlugin called with pluginName:" << pluginName;
+    
     auto pluginOpt = m_pPluginManager->pluginByName(pluginName);
     if (pluginOpt.has_value())
     {
+        qDebug() << "Plugin found. Path:" << pluginOpt->pluginPath << "isActivated:" << pluginOpt->isActivated;
+        
         if (checkHttps(pluginOpt->pluginPath))
+        {
+            qDebug() << "Plugin path contains HTTPS, starting download...";
             m_pDownloadManager->startDownload(pluginName);
+        }
         else
         {
+            qDebug() << "Plugin path is local, activating directly...";
             m_pPluginManager->changeActivation(pluginName, true);
             emit pluginsUpdated(m_pPluginManager->getPluginsList());
+            qDebug() << "Plugin activated and signal emitted";
         }
     }
     else
     {
-        qWarning()<< "Extension search error";
+        qWarning() << "Extension search error - plugin not found:" << pluginName;
     }
 }
 

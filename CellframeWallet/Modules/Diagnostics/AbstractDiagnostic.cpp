@@ -218,23 +218,22 @@ void AbstractDiagnostic::send_http_request(QString method)
     int statusCode = 0;
 
     // Send GET request
-    httpClient.Get(method, QMap<QString, QString>(), [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status)
-                   {
-                       Q_UNUSED(headers)
-                       statusCode = status;
-                       if (data && dataSize > 0)
-                       {
-                           responseData = QByteArray(static_cast<const char*>(data), dataSize);
-                       }
-                       requestCompleted = true;
-                       eventLoop.quit(); }, [&](int errorCode, const QString &errorMsg)
-                   {
-                       qWarning() << "HTTP error:" << errorCode << errorMsg;
-                       requestError = true;
-                       requestCompleted = true;
-                       eventLoop.quit(); });
-
-    // No Qt timeout needed - HttpClient/SDK handles all timeouts properly
+    httpClient.Get(method, QMap<QString, QString>(),
+        [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status) {
+            Q_UNUSED(headers)
+            statusCode = status;
+            if (data && dataSize > 0) {
+                responseData = QByteArray(static_cast<const char*>(data), dataSize);
+            }
+            requestCompleted = true;
+            eventLoop.quit();
+        },
+        [&](int errorCode, const QString &errorMsg) {
+            qWarning() << "HTTP error:" << errorCode << errorMsg;
+            requestError = true;
+            requestCompleted = true;
+            eventLoop.quit();
+        });
 
     // Wait for completion
     eventLoop.exec();
