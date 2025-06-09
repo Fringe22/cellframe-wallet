@@ -165,7 +165,7 @@ ApplicationWindow
             loadScreen.source = guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg"
                                                                 : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg"
 
-            if(guiApp.isFirstStart && !isMobile)
+            if(!isMobile)
             {
                 var screen = Screen
                 x = screen.width / 2 - width / 2
