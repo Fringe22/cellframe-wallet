@@ -29,10 +29,11 @@ def main(staged_files=None):
         print(f"Updating AndroidManifest.xml from {current_version_name} ({current_version_code}) to {version_name} ({version_code})")
         manifest_data = re.sub(r'android:versionName="(.*?)"', f'android:versionName="{version_name}"', manifest_data)
         manifest_data = re.sub(r'android:versionCode="(\d+)"', f'android:versionCode="{version_code}"', manifest_data)
-        subprocess.run(['git', 'add', 'os/android/AndroidManifest.xml'])
+        
         # Write the updated manifest back
         with open('os/android/AndroidManifest.xml', 'w') as f:
             f.write(manifest_data)
+            subprocess.run(['git', 'add', 'os/android/AndroidManifest.xml'])
     else:
         print("No update needed. Versions match.")
     return 0 
