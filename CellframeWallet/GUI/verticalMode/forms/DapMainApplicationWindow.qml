@@ -422,6 +422,37 @@ Page {
         }
     }
 
+    Connections {
+        target: walletModule
+
+        function onWalletOperationSuccess(message) {
+            showInfoNotification(message, "check_icon.png");
+        }
+
+        function onWalletOperationError(error) {
+            showInfoNotification(error, "no_icon.png");
+        }
+
+        function onSigWalletRemove(rcvData) {
+            console.log("Wallet removal response in main window:", rcvData);
+
+            // Parse the response
+            var jsonDocument = JSON.parse(rcvData);
+            var result = jsonDocument.result;
+
+            if (result.success) {
+                // Show notification about successful wallet deletion
+                showInfoNotification(qsTr("Removed ") + result.message, "check_icon.png");
+            } else {
+                // Show notification about wallet deletion error
+                showInfoNotification(qsTr("Removed ") + result.message, "no_icon.png");
+            }
+
+            // Update wallets list
+            walletModule.updateWalletList();
+        }
+    }
+
     DapMainMenu {
         id: mainMenu
         //        z: 10
@@ -442,5 +473,10 @@ Page {
         onIsActiveChanged: blurBackground = isActive
         //        onClosed:
         //            blurBackground = false
+    }
+
+    function showInfoNotification(text, icon) {
+        var textWidth = text.length * 8 * guiApp.scaleFactor;
+        popupInfo.showInfo(Math.max(textWidth, 168 * guiApp.scaleFactor), 0, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 }

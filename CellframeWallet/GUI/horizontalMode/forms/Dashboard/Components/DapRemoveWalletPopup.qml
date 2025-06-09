@@ -154,6 +154,8 @@ Item {
                     walletModule.removeWallet([nameWallet]);
                     walletModule.updateWalletList();
                     hide();
+                    // Show wallets controller popup
+                    mainWindow.walletsControllerPopup.show();
                 }
             }
         }

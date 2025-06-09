@@ -8,19 +8,21 @@ Rectangle {
 
     property string text: ""
     property string iconSource: ""
+    property color backgroundDisabledColor: currTheme.gray
     property color backgroundColor: currTheme.thirdBackground
     property color backgroundHoverColor: currTheme.rowHover
     property color textColor: currTheme.white
     property color borderColor: currTheme.border
     property bool isDeleteButton: false
     property bool isLockButton: false
+    property bool hovered: mouseArea.containsMouse
 
     signal clicked
 
     width: 100 * guiApp.scaleFactor
     height: 32 * guiApp.scaleFactor
     radius: 6 * guiApp.scaleFactor
-    color: mouseArea.containsMouse ? backgroundHoverColor : backgroundColor
+    color: enabled ? (mouseArea.containsMouse ? backgroundHoverColor : backgroundColor) : backgroundDisabledColor
     border.width: 1
     border.color: borderColor
 
@@ -59,6 +61,6 @@ Rectangle {
         id: mouseArea
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: iconButton.clicked()
+        onClicked: if(parent.enabled) iconButton.clicked()
     }
 }

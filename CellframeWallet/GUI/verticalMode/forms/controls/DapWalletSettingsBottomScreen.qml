@@ -1,7 +1,7 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQml
+import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Dialogs
 import QtCore
 import Qt5Compat.GraphicalEffects
@@ -142,6 +142,7 @@ DapBottomScreen {
         title: qsTr("Import Wallet")
         nameFilters: [qsTr("Wallet files (*.dwallet)")]
         fileMode: FileDialog.OpenFile
+        defaultSuffix: "dwallet"
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
 
         onAccepted: {
@@ -150,7 +151,7 @@ DapBottomScreen {
             if (localPath.startsWith("file://")) {
                 localPath = localPath.substring(7); // Remove "file://" prefix
             }
-            console.log("Importing wallet from:", localPath);
+
             walletModule.importWallet(localPath);
             dapBottomPopup.hide();
         }

@@ -100,7 +100,7 @@ DapBottomScreen {
                 onClicked: {
                     console.log("Confirm delete wallet:", walletNameToDelete);
                     walletModule.removeWallet(walletNameToDelete);
-                    dapBottomPopup.hide();
+                    dapBottomPopup.pop();
                 }
             }
         }
@@ -109,13 +109,11 @@ DapBottomScreen {
     // Connections for wallet removal result
     Connections {
         target: walletModule
-        function onSigWalletRemove(walletName) {
-            console.log("Wallet removed successfully:", walletName);
-            walletModule.updateWalletList();
-        }
-
         function onWalletOperationError(error) {
             console.log("Wallet removal error:", error);
+
+            // Update wallets list even on error to reflect the current state
+            walletModule.updateWalletList();
         }
     }
 }

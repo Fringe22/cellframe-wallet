@@ -133,6 +133,9 @@ Item {
                     DapCustomToolTip {
                         visible: createButton.hovered
                         contentText: qsTr("Create a new wallet")
+                        onVisibleChanged: {
+                            updatePos();
+                        }
                     }
 
                     onClicked: {
@@ -152,6 +155,9 @@ Item {
                     DapCustomToolTip {
                         visible: restoreButton.hovered
                         contentText: qsTr("Restore wallet from seed phrase or backup file")
+                        onVisibleChanged: {
+                            updatePos();
+                        }
                     }
 
                     onClicked: {
@@ -169,8 +175,12 @@ Item {
                     horizontalAligmentText: Text.AlignHCenter
 
                     DapCustomToolTip {
+                        id: importTooltip
                         visible: importButton.hovered
                         contentText: qsTr("Import existing .dwallet file")
+                        onVisibleChanged: {
+                            updatePos();
+                        }
                     }
 
                     onClicked: {
@@ -191,8 +201,12 @@ Item {
                     visible: isModelAvailable
 
                     DapCustomToolTip {
+                        id: exportTooltip
                         visible: exportButton.hovered
                         contentText: qsTr("Export wallet to .dwallet file")
+                        onVisibleChanged: {
+                            updatePos();
+                        }
                     }
 
                     onClicked: {
@@ -215,8 +229,12 @@ Item {
                     visible: isModelAvailable
 
                     DapCustomToolTip {
+                        id: manageTooltip
                         visible: manageButton.hovered
                         contentText: qsTr("Open wallet manager")
+                        onVisibleChanged: {
+                            updatePos();
+                        }
                     }
 
                     onClicked: {

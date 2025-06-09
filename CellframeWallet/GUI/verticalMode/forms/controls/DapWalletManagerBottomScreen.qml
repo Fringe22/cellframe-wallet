@@ -80,12 +80,12 @@ DapBottomScreen {
                                 Text {
                                     text: walletName
                                     font: mainFont.dapFont.regular14
-                                    color: isMigrate ? currTheme.gray : currTheme.white
+                                    color: isMigrate || isNodeWallet ? currTheme.gray : currTheme.white
                                     verticalAlignment: Text.AlignVCenter
                                 }
 
                                 Text {
-                                    text: isMigrate ? qsTr("Node wallet") : qsTr("App wallet")
+                                    text: isMigrate || isNodeWallet ? qsTr("Node wallet") : qsTr("App wallet")
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -112,13 +112,26 @@ DapBottomScreen {
                                 Layout.alignment: Qt.AlignRight
                                 width: 24 * guiApp.scaleFactor
                                 height: 24 * guiApp.scaleFactor
-                                visible: isMigrate
+                                visible: isMigrate || isNodeWallet
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: pathResources + pathTheme + "/icons/other/ic_info.svg"
                                     sourceSize.width: 16 * guiApp.scaleFactor
                                     sourceSize.height: 16 * guiApp.scaleFactor
+                                }
+
+                                DapCustomToolTip {
+                                    id: nodeToolTip
+                                    bottomRect.visible: false
+                                    contentText: qsTr("The wallet belongs to the node")
+                                    visible: nodeWalletArea.containsMouse
+                                }
+
+                                MouseArea {
+                                    id: nodeWalletArea
+                                    hoverEnabled: true
+                                    anchors.fill: parent
                                 }
                             }
                         }
@@ -149,7 +162,7 @@ DapBottomScreen {
                                 }
                             }
 
-                            // Delete button
+                            // Delete button (hidden for node wallets as they cannot be deleted)
                             DapIconButton {
                                 Layout.fillWidth: true
                                 Layout.minimumHeight: 32 * guiApp.scaleFactor
@@ -157,6 +170,7 @@ DapBottomScreen {
                                 text: qsTr("Delete")
                                 iconSource: pathResources + pathTheme + "/icons/other/cross.svg"
                                 isDeleteButton: true
+                                enabled: !isNodeWallet && statusProtected !== "non-Active" // Hide for node wallets and locked wallets
 
                                 onClicked: {
                                     console.log("Delete wallet:", walletName);
@@ -165,6 +179,12 @@ DapBottomScreen {
                                         "walletNameToDelete": walletName
                                     });
                                     dapBottomPopup.push(removeScreen);
+                                }
+
+                                DapCustomToolTip {
+                                    bottomRect.visible: false
+                                    contentText: qsTr("You must unlock the wallet before you can delete it.")
+                                    visible: parent.hovered && !parent.enabled && statusProtected === "non-Active"
                                 }
                             }
                         }

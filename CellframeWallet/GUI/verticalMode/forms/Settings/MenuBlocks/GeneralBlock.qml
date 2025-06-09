@@ -234,7 +234,7 @@ ColumnLayout {
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
                 hoverEnabled: true
 
-                textButton: qsTr("Wallet Controller")
+                textButton: qsTr("Wallet Controls")
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
@@ -243,7 +243,7 @@ ColumnLayout {
                 onClicked: {
                     comboBoxCurrentNetwork.popupVisible = false;
                     comboBoxCurrentNetwork.popup.visible = false;
-                    console.log("Wallet Controller clicked - vertical mode");
+                    console.log("Wallet Controls clicked - vertical mode");
                     dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
                 }
             }

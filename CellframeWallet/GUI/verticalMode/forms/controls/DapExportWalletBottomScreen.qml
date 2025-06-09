@@ -1,7 +1,7 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQml
+import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Dialogs
 import QtCore
 import Qt5Compat.GraphicalEffects
@@ -70,9 +70,15 @@ DapBottomScreen {
                         hoverEnabled: true
                         onClicked: {
                             selectedWalletName = walletName;
-                            console.log("Selected wallet for export:", selectedWalletName);
-                            dapBottomPopup.hide();
-                            exportFileDialog.open();
+                            console.log("DapExportWalletBottomScreen: ПЕРЕД открытием диалога, выбран кошелек:", selectedWalletName);
+
+                            try {
+                                console.log("DapExportWalletBottomScreen: ПОПЫТКА открыть диалог");
+                                exportFileDialog.open();
+                                console.log("DapExportWalletBottomScreen: ПОСЛЕ открытия диалога");
+                            } catch (e) {
+                                console.log("DapExportWalletBottomScreen: ОШИБКА при открытии диалога:", e);
+                            }
                         }
                     }
 
@@ -97,12 +103,12 @@ DapBottomScreen {
                                 Text {
                                     text: walletName
                                     font: mainFont.dapFont.regular14
-                                    color: isMigrate ? currTheme.gray : currTheme.white
+                                    color: isMigrate || isNodeWallet ? currTheme.gray : currTheme.white
                                     verticalAlignment: Text.AlignVCenter
                                 }
 
                                 Text {
-                                    text: isMigrate ? qsTr("Node wallet") : qsTr("App wallet")
+                                    text: isMigrate || isNodeWallet ? qsTr("Node wallet") : qsTr("App wallet")
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -132,7 +138,7 @@ DapBottomScreen {
                             Layout.alignment: Qt.AlignRight
                             width: 24 * guiApp.scaleFactor
                             height: 24 * guiApp.scaleFactor
-                            visible: isMigrate
+                            visible: isMigrate || isNodeWallet
 
                             DapImageRender {
                                 anchors.centerIn: parent
@@ -140,10 +146,22 @@ DapBottomScreen {
                                 sourceSize.width: 16 * guiApp.scaleFactor
                                 sourceSize.height: 16 * guiApp.scaleFactor
                             }
+
+                            DapCustomToolTip {
+                                id: infoToolTip
+                                bottomRect.visible: false
+                                contentText: qsTr("The wallet belongs to the node")
+                                visible: infoArea.containsMouse
+                            }
+
+                            MouseArea {
+                                id: infoArea
+                                hoverEnabled: true
+                                anchors.fill: parent
+                            }
                         }
                     }
                 }
-
             }
         }
     }
@@ -154,18 +172,26 @@ DapBottomScreen {
         title: qsTr("Export Wallet")
         nameFilters: [qsTr("Wallet files (*.dwallet)")]
         fileMode: FileDialog.SaveFile
+        defaultSuffix: "dwallet"
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         selectedFile: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + selectedWalletName + ".dwallet"
 
         onAccepted: {
+            console.log("DapExportWalletBottomScreen: FileDialog - onAccepted, selectedFile:", selectedFile);
+
             // Convert file URL to local path
             var localPath = selectedFile.toString();
             if (localPath.startsWith("file://")) {
                 localPath = localPath.substring(7); // Remove "file://" prefix
             }
-            console.log("Exporting wallet", selectedWalletName, "to:", localPath);
+
+            console.log("DapExportWalletBottomScreen: FileDialog - экспорт кошелька", selectedWalletName, "в:", localPath);
             walletModule.exportWallet(selectedWalletName, localPath);
             dapBottomPopup.hide();
+        }
+
+        onRejected: {
+            console.log("DapExportWalletBottomScreen: FileDialog - onRejected");
         }
     }
 
