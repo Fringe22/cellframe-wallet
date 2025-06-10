@@ -180,6 +180,19 @@ main() {
         exit 1
     fi
     
+    # Install hooks in submodules using shared utils/hooks
+    SUBMODULES=("cpp-cellframe" "cellframe-ui-sdk" "dap-ui-sdk")
+    for SUBMODULE in "${SUBMODULES[@]}"
+    do
+        if [ -d "$SUBMODULE" ]; then
+            print_color $BLUE "🔧 Installing Git hooks in submodule: $SUBMODULE"
+            # Run the installer from the submodule, using the shared utils/hooks
+            (cd "$SUBMODULE" && python3 ../utils/hooks/install.py)
+        else
+            print_color $YELLOW "⚠️  Skipping $SUBMODULE: directory not found"
+        fi
+    done
+    
     pause_for_user
 }
 
