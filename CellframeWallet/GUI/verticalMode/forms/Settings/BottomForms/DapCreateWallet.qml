@@ -88,11 +88,11 @@ DapBottomScreen{
             signatureTypeWallet.append(
                         { name : "Bliss",
                             sign: "sig_bliss",
-                            secondname: qsTr("Depricated") })
+                            secondname: qsTr("Deprecated") })
             signatureTypeWallet.append(
                         { name : "Picnic",
                             sign: "sig_picnic",
-                            secondname: qsTr("Depricated") })
+                            secondname: qsTr("Deprecated") })
 
             recoveryModel.append({ name: qsTr("Backup file")})
         }
