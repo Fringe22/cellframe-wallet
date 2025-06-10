@@ -115,6 +115,7 @@ void WalletHashManager::pasteWordsFromClipboard(QString pass)
     QString allWords = clipboard->text();
     allWords = allWords.simplified();
     currentWords = allWords.split(" ");
+    currentWords = currentWords.mid(0, 24);
 
     if (currentWords.size() != words_number)
     {

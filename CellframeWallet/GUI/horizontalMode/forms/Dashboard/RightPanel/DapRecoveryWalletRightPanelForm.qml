@@ -4,6 +4,7 @@ import QtQuick.Controls
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
+import qmlclipboard 1.0
 
 DapRectangleLitAndShaded
 {
@@ -12,6 +13,10 @@ DapRectangleLitAndShaded
 
 //    dapButtonClose.heightImageButton: 14
 //    dapButtonClose.widthImageButton: 13
+
+    QMLClipboard {
+        id: clipboard
+    }
 
     property alias checkBox1: checkBox1
     property alias checkBox2: checkBox2
@@ -36,39 +41,6 @@ DapRectangleLitAndShaded
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
-
-    Shortcut {
-       context: Qt.ApplicationShortcut
-       sequence: "Ctrl+V"
-
-       onActivated: {
-            if(logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode)
-            {
-                dapButtonNext.enabled = true
-                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
-            }
-       }
-    }
-
-    Shortcut {
-       context: Qt.ApplicationShortcut
-       sequence: "Ctrl+C"
-
-       onActivated: {
-            if(logicWallet.walletRecoveryType === "Words" && !logicWallet.restoreWalletMode && actionButton.enabled)
-            {
-                dapButtonNext.enabled = true
-                walletHashManager.copyWordsToClipboard()
-
-                mainWindow.infoItem.showInfo(
-                            0,0,
-                            mainWindow.width*0.5,
-                            8 * guiApp.scaleFactor,
-                            qsTr("Words copied"),
-                            pathResources + pathTheme + "/icons/other/check_icon.png")
-            }
-       }
-    }
 
     contentData:
     ColumnLayout
@@ -99,7 +71,6 @@ DapRectangleLitAndShaded
 
             Text
             {
-
                 id: textHeader
                 text: qsTr("New wallet")
                 verticalAlignment: Qt.AlignLeft
@@ -198,7 +169,57 @@ DapRectangleLitAndShaded
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
-                                DapContextMenu{}
+
+                                onTextChanged: {
+                                    if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                                        // Update the wordsModel at this index
+                                        var newWords = wordsModel.slice()
+                                        newWords[index] = text
+                                        wordsModel = newWords
+
+                                        // Check if all fields are filled
+                                        var allFilled = true
+                                        for (var i = 0; i < 24; i++) {
+                                            if (!wordsModel[i] || wordsModel[i].trim() === "") {
+                                                allFilled = false
+                                                break
+                                            }
+                                        }
+
+                                        if (allFilled) {
+                                            // Update currentWords and call allFieldsAreFilledIn
+                                            walletHashManager.setCurrentWords(wordsModel)
+                                            walletHashManager.allFieldsAreFilledIn(walletInfo.password)
+                                        }
+                                    }
+                                }
+
+                                DapContextMenu{
+                                    onCustomPaste: {
+                                        if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                                            var words = clipboard.getText().split(" ")
+                                            if (words.length === 1) {
+                                                parent.paste()
+                                            } else {
+                                                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Keys.onPressed: function(event) {
+                                    if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
+                                        event.accepted = true
+                                        if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                                            var words = clipboard.getText().split(" ")
+                                            if (words.length === 1) {
+                                                paste()
+                                            } else {
+                                                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                             Text {
@@ -379,14 +400,6 @@ DapRectangleLitAndShaded
                     fontButton: mainFont.dapFont.medium14
 
                     enabled: checkBox1.isChecked && checkBox2.isChecked
-
-                    onClicked: {
-                        if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
-                            dapButtonNext.enabled = true
-                            walletHashManager.pasteWordsFromClipboard(walletInfo.password)
-                            dapWordsGrid.visible = true
-                        }
-                    }
                 }
 
                 DapButton

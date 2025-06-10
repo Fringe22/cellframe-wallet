@@ -1,8 +1,12 @@
 import QtQuick 2.4
 import Qt.labs.platform 1.0
+import qmlclipboard 1.0
 
 DapRecoveryWalletRightPanelForm
 {
+    QMLClipboard {
+        id: clipboard
+    }
 
     Connections
     {
@@ -170,8 +174,25 @@ DapRecoveryWalletRightPanelForm
             }
             else
             {
-                dapButtonNext.enabled = true
-                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                var words = clipboard.getText().split(" ")
+                if (words.length === 1) {
+                    // If single word, paste into current field
+                    var currentField = null
+                    // Find the focused TextField
+                    for (var i = 0; i < dapWordsGrid.children.length; i++) {
+                        var field = dapWordsGrid.children[i]
+                        if (field && field.children[0] && field.children[0].focus) {
+                            currentField = field.children[0]
+                            break
+                        }
+                    }
+                    if (currentField) {
+                        currentField.paste()
+                    }
+                } else {
+                    // If multiple words, use pasteWordsFromClipboard
+                    walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                }
             }
         }
 
