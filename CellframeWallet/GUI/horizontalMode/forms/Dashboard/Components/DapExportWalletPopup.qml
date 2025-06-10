@@ -325,13 +325,8 @@ Item {
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         selectedFile: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + selectedWalletName + ".dwallet"
         onAccepted: {
-            // Convert file URL to local path
-            var localPath = selectedFile.toString();
-            if (localPath.startsWith("file://")) {
-                localPath = localPath.substring(7); // Remove "file://" prefix
-            }
-
-            walletModule.exportWallet(selectedWalletName, localPath);
+            // Pass the full URL path directly to C++ code
+            walletModule.exportWallet(selectedWalletName, selectedFile);
         }
     }
 }

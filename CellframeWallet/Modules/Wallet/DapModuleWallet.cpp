@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QUrl>
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -440,6 +441,9 @@ void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
 void DapModuleWallet::rcvRemoveWallet(const QVariant &rcvData)
 {
     emit sigWalletRemove(rcvData);
+    
+    // Force wallet list update to refresh statuses and paths
+    updateWalletList();
 }
 
 QVariantMap DapModuleWallet::approveTx(QVariantMap data)
@@ -633,7 +637,7 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
         return result;
     }
     
-    QString fileName = exportPath;
+    QString fileName = convertFileUrlToLocalPath(exportPath);
     
     // Ensure .dwallet extension
     if(!fileName.endsWith(".dwallet", Qt::CaseInsensitive))
@@ -672,14 +676,14 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
     if(QFile::copy(sourcePath, fileName))
     {
         result.insert("success", true);
-        result.insert("message", tr("Wallet '%1' exported successfully").arg(walletName));
-        emit walletOperationSuccess(tr("Wallet '%1' exported successfully").arg(walletName));
+        result.insert("message", tr("Exported"));
+        emit walletOperationSuccess(tr("Exported"));
     }
     else
     {
         result.insert("success", false);
-        result.insert("error", tr("Failed to export wallet '%1'").arg(walletName));
-        emit walletOperationError(tr("Failed to export wallet '%1'").arg(walletName));
+        result.insert("error", tr("Export error"));
+        emit walletOperationError(tr("Export error"));
     }
     
     return result;
@@ -687,9 +691,7 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
 
 QVariantMap DapModuleWallet::importWallet(const QString &importPath)
 {
-    QString fileName = importPath;
-    
-    if(fileName.isEmpty())
+    if(importPath.isEmpty())
     {
         QVariantMap result;
         result.insert("success", false);
@@ -697,6 +699,8 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
         emit walletOperationError(tr("Import path not provided"));
         return result;
     }
+    
+    QString fileName = convertFileUrlToLocalPath(importPath);
     
     QVariantMap result;
     QFileInfo fileInfo(fileName);
@@ -738,19 +742,36 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     {
         updateWalletList();
         result.insert("success", true);
-        result.insert("message", tr("Wallet '%1' imported successfully").arg(walletName));
-        emit walletOperationSuccess(tr("Wallet '%1' imported successfully").arg(walletName));
+        result.insert("message", tr("Imported"));
+        emit walletOperationSuccess(tr("Imported"));
         qDebug() << "[DapModuleWallet] Wallet imported:" << walletName;
     }
     else
     {
         result.insert("success", false);
-        result.insert("error", tr("Failed to import wallet '%1'").arg(walletName));
-        emit walletOperationError(tr("Failed to import wallet '%1'").arg(walletName));
+        result.insert("error", tr("Import error"));
+        emit walletOperationError(tr("Import error"));
         qDebug() << "[DapModuleWallet] Failed to import wallet:" << walletName;
     }
     
     return result;
+}
+
+QString DapModuleWallet::convertFileUrlToLocalPath(const QString& filePath)
+{
+    QString path = filePath;
+    
+    // Handle file:// URL format if present
+    if(path.startsWith("file:///"))
+    {
+        path = QUrl(path).toLocalFile();
+    }
+    else if(path.startsWith("file://"))
+    {
+        path = QUrl(path).toLocalFile();
+    }
+    
+    return path;
 }
 
 DapWalletsManager* DapModuleWallet::getWalletManager() const

@@ -130,6 +130,7 @@ private:
     const QPair<int,QString>& getCurrentWallet() const;
     void setCurrentWallet(const QPair<int,QString>& wallet);
     DapWalletsManager *getWalletManager() const;
+    QString convertFileUrlToLocalPath(const QString& filePath);
 
 protected:
     DapTokensWalletModel* m_tokenModel = nullptr;

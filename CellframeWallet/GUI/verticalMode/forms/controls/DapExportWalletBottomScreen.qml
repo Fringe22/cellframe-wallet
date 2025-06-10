@@ -70,15 +70,6 @@ DapBottomScreen {
                         hoverEnabled: true
                         onClicked: {
                             selectedWalletName = walletName;
-                            console.log("DapExportWalletBottomScreen: ПЕРЕД открытием диалога, выбран кошелек:", selectedWalletName);
-
-                            try {
-                                console.log("DapExportWalletBottomScreen: ПОПЫТКА открыть диалог");
-                                exportFileDialog.open();
-                                console.log("DapExportWalletBottomScreen: ПОСЛЕ открытия диалога");
-                            } catch (e) {
-                                console.log("DapExportWalletBottomScreen: ОШИБКА при открытии диалога:", e);
-                            }
                         }
                     }
 
@@ -177,16 +168,8 @@ DapBottomScreen {
         selectedFile: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + selectedWalletName + ".dwallet"
 
         onAccepted: {
-            console.log("DapExportWalletBottomScreen: FileDialog - onAccepted, selectedFile:", selectedFile);
-
-            // Convert file URL to local path
-            var localPath = selectedFile.toString();
-            if (localPath.startsWith("file://")) {
-                localPath = localPath.substring(7); // Remove "file://" prefix
-            }
-
-            console.log("DapExportWalletBottomScreen: FileDialog - экспорт кошелька", selectedWalletName, "в:", localPath);
-            walletModule.exportWallet(selectedWalletName, localPath);
+            // Pass the full URL path directly to C++ code
+            walletModule.exportWallet(selectedWalletName, selectedFile);
             dapBottomPopup.hide();
         }
 

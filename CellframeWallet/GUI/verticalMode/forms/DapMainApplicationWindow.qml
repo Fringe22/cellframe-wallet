@@ -475,8 +475,21 @@ Page {
         //            blurBackground = false
     }
 
+    FontMetrics {
+        id: metrics
+    }
+
+    function getWidth(font, text) {
+        var maxStr = "";
+        var count = text.length;
+        metrics.font = font;
+
+        var widthStr = metrics.boundingRect(text).width + 60;
+        return widthStr;
+    }
+
     function showInfoNotification(text, icon) {
-        var textWidth = text.length * 8 * guiApp.scaleFactor;
-        popupInfo.showInfo(Math.max(textWidth, 168 * guiApp.scaleFactor), 0, text, pathResources + pathTheme + "/icons/other/" + icon);
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text) + 40;
+        mainWindow.infoItem.showInfo(widthWindow, 0, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 }

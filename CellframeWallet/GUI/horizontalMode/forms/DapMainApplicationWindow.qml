@@ -838,7 +838,7 @@ Rectangle {
     }
 
     function showInfoNotification(text, icon) {
-        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text);
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text) + 40;
         mainWindow.infoItem.showInfo(widthWindow, 0, mainWindow.width * 0.5, 8, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 
