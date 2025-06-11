@@ -83,7 +83,7 @@ DapMessagePopup
             anchors.topMargin: 20 * guiApp.scaleFactor
             anchors.bottomMargin: 24 * guiApp.scaleFactor
             clip: true
-            
+
             // Disable horizontal scrolling
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
@@ -124,8 +124,8 @@ DapMessagePopup
                         // Info
                         DapBigText
                         {
-                            Layout.preferredWidth: Math.min(textElement.implicitWidth, 210 * guiApp.scaleFactor)
-                            Layout.maximumWidth: 210 * guiApp.scaleFactor
+                            Layout.preferredWidth: Math.min(textElement.implicitWidth, 200 * guiApp.scaleFactor)
+                            Layout.maximumWidth: 200 * guiApp.scaleFactor
                             Layout.minimumWidth: 30 * guiApp.scaleFactor
                             Layout.minimumHeight: 20 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignVCenter
@@ -135,6 +135,14 @@ DapMessagePopup
                                                                       isHover ? currTheme.lime : currTheme.white
                             horizontalAlign: Qt.AlignLeft
                             verticalAlign: Qt.AlignVCenter
+
+                            onWidthChanged:
+                            {
+                                console.log("[INFO] DapBigText width:", width)
+                                console.log("[INFO] Parent width:", parent.width)
+                                console.log("[INFO] Available width:", parent.width - 95 - 80 - 16 - 12) // name - additionalInfo - copyButton - spacing
+                            }
+
                             MouseArea
                             {
                                 anchors.fill: parent
@@ -157,20 +165,27 @@ DapMessagePopup
                         {
                             id: additionalInfoText
                             Layout.preferredWidth: implicitWidth
-                            Layout.maximumWidth: 80 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignVCenter
                             text: itemData.additionalInfo || ""
                             font: mainFont.dapFont.regular13
                             color: currTheme.gray
-                            // wrapMode: Text.WordWrap
                             verticalAlignment: Text.AlignVCenter
                             horizontalAlignment: Text.AlignLeft
                             visible: text !== ""
+
+                            onWidthChanged:
+                            {
+                                console.log("[ADDITIONAL] Text:", text)
+                                console.log("[ADDITIONAL] implicitWidth:", implicitWidth)
+                                console.log("[ADDITIONAL] actual width:", width)
+                                console.log("[ADDITIONAL] parent width:", parent.width)
+                            }
                         }
 
                         // Copy button
                         Image
                         {
+                            id: copyButton
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                             Layout.preferredWidth: 16 * guiApp.scaleFactor
                             Layout.preferredHeight: 16 * guiApp.scaleFactor

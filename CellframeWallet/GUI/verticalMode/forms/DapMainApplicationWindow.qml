@@ -455,7 +455,7 @@ Page {
                 mainWindow.infoItem.showInfo(
                             mainWindow.width*0.5,
                             8 * guiApp.scaleFactor,
-                            qsTr("No success"),
+                            qsTr("Cancelled"),
                             pathResources + pathTheme + "/icons/other/no_icon.png")
             }
         }
