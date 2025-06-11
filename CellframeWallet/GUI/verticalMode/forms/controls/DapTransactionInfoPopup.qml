@@ -1,8 +1,8 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
-import qmlclipboard 1.0
+import QtQuick
+import QtQml 
+import QtQuick.Controls 
+import QtQuick.Layouts
+import qmlclipboard
 import "qrc:/widgets"
 import "../controls"
 
@@ -33,6 +33,8 @@ DapBottomScreen
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.topMargin: 4 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
             Layout.bottomMargin: 16 * guiApp.scaleFactor
             clip: true
 
@@ -41,111 +43,129 @@ DapBottomScreen
             contentData: ColumnLayout
             {
                 id: listContent
-                spacing: 16 * guiApp.scaleFactor
-                width: scrollView.width - 16 * guiApp.scaleFactor
+                spacing: 8 * guiApp.scaleFactor
+                anchors.left: parent.left
+                anchors.right: parent.right
 
                 Repeater
                 {
                     id: repeater
                     model: logicMainApp.transactionData.body || []
 
-                    delegate: RowLayout
+                    delegate:
+                    Rectangle
                     {
-                        Layout.fillWidth: true
-                        spacing: 4 * guiApp.scaleFactor
-
                         property var itemData: modelData
 
-                        // Field name
-                        Text
-                        {
-                            Layout.preferredWidth: 110 * guiApp.scaleFactor
-                            Layout.minimumWidth: 80 * guiApp.scaleFactor
-                            Layout.alignment: Qt.AlignVCenter
-                            text: itemData.name || ""
-                            font: mainFont.dapFont.medium14
-                            color: currTheme.gray
-                            // wrapMode: Text.WordWrap
-                            verticalAlignment: Text.AlignVCenter
-                        }
+                        Layout.fillWidth: true
+                        height: 24 * guiApp.scaleFactor
 
-                        // Info value (clickable for copy)
-                        DapBigText
+                        // for debug
+                        color: "transparent"
+                        // border.color: "green"
+                        // border.width: 1 * guiApp.scaleFactor
+
+                        RowLayout
                         {
-                            Layout.preferredWidth: textElement.implicitWidth
-                            Layout.maximumWidth: 200 * guiApp.scaleFactor
-                            Layout.minimumHeight: 20 * guiApp.scaleFactor
-                            Layout.alignment: Qt.AlignVCenter
-                            fullText: itemData.info || ""
-                            textFont: mainFont.dapFont.medium14
-                            textColor: itemData.copyButton !== true ? currTheme.white :
-                                                                      isHover ? currTheme.lime : currTheme.white
-                            horizontalAlign: Qt.AlignLeft
-                            verticalAlign: Qt.AlignVCenter
-                            
-                            MouseArea
+                            anchors.fill: parent
+                            spacing: 4 * guiApp.scaleFactor
+
+                            // Field name
+                            Text
                             {
-                                anchors.fill: parent
-                                enabled: itemData.copyButton === true
-                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                
-                                onClicked:
+                                id: nameText
+                                Layout.minimumWidth: 95 * guiApp.scaleFactor
+                                Layout.maximumWidth: 95 * guiApp.scaleFactor
+                                Layout.alignment: Qt.AlignVCenter
+                                text: itemData.name || ""
+                                font: mainFont.dapFont.medium13
+                                color: currTheme.gray
+                                // wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            // Info value (clickable for copy)
+                            DapBigText
+                            {
+                                Layout.fillHeight: true
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                                Layout.preferredWidth: textElement.implicitWidth
+                                Layout.maximumWidth: parent.width - nameText.width - additionalInfoText.width - (copyButton.visible ? (copyButton.width * 2) : 0 ) - spacing * 2
+
+                                fullText: itemData.info || ""
+                                textFont: mainFont.dapFont.regular13
+                                textColor: itemData.copyButton !== true ? currTheme.white :
+                                                                          isHover ? currTheme.lime : currTheme.white
+                                horizontalAlign: Qt.AlignLeft
+                                verticalAlign: Qt.AlignVCenter
+
+                                MouseArea
                                 {
-                                    if (itemData.copyButton === true)
+                                    anchors.fill: parent
+                                    enabled: itemData.copyButton === true
+                                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+                                    onClicked:
+                                    {
+                                        if (itemData.copyButton === true)
+                                        {
+                                            mainWindow.infoItem.showInfo(
+                                                        mainWindow.width*0.5,
+                                                        8 * guiApp.scaleFactor,
+                                                        qsTr("Copied"),
+                                                        pathResources + pathTheme + "/icons/other/check_icon.png")
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Additional info
+                            Text
+                            {
+                                id: additionalInfoText
+                                Layout.maximumWidth: 100 * guiApp.scaleFactor
+                                Layout.alignment: Qt.AlignVCenter
+                                text: itemData.additionalInfo || ""
+                                font: mainFont.dapFont.regular14
+                                color: currTheme.gray
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignLeft
+                                visible: text !== ""
+                            }
+                            // Copy button
+                            Image
+                            {
+                                id: copyButton
+                                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                                Layout.maximumWidth: 16 * guiApp.scaleFactor
+                                Layout.maximumHeight: 16 * guiApp.scaleFactor
+                                Layout.minimumWidth: 16 * guiApp.scaleFactor
+                                Layout.minimumHeight: 16 * guiApp.scaleFactor
+
+                                mipmap: true
+                                visible: itemData.copyButton === true
+                                source: imgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover.svg":
+                                                               pathResources + pathTheme + "/icons/other/copy.svg"
+
+                                MouseArea
+                                {
+                                    id: imgArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked:
                                     {
                                         mainWindow.infoItem.showInfo(
                                                     mainWindow.width*0.5,
                                                     8 * guiApp.scaleFactor,
                                                     qsTr("Copied"),
                                                     pathResources + pathTheme + "/icons/other/check_icon.png")
+                                        clipboard.setText(itemData.info || "")
                                     }
                                 }
                             }
-                        }
-
-                        // Additional info
-                        Text
-                        {
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 50 * guiApp.scaleFactor
-                            Layout.alignment: Qt.AlignVCenter
-                            text: itemData.additionalInfo || ""
-                            font: mainFont.dapFont.regular14
-                            color: currTheme.gray
-                            wrapMode: Text.WordWrap
-                            verticalAlignment: Text.AlignVCenter
-                            horizontalAlignment: Text.AlignLeft
-                            visible: text !== ""
-                        }
-                        // Copy button
-                        Image
-                        {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                            Layout.preferredWidth: 16 * guiApp.scaleFactor
-                            Layout.preferredHeight: 16 * guiApp.scaleFactor
-                            Layout.maximumWidth: 16 * guiApp.scaleFactor
-                            Layout.maximumHeight: 16 * guiApp.scaleFactor
-                            width: 16 * guiApp.scaleFactor
-                            height: 16 * guiApp.scaleFactor
-                            mipmap: true
-                            visible: itemData.copyButton === true
-                            source: imgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover.svg":
-                                                           pathResources + pathTheme + "/icons/other/copy.svg"
-
-                            MouseArea
-                            {
-                                id: imgArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked:
-                                {
-                                    mainWindow.infoItem.showInfo(
-                                                mainWindow.width*0.5,
-                                                8 * guiApp.scaleFactor,
-                                                qsTr("Copied"),
-                                                pathResources + pathTheme + "/icons/other/check_icon.png")
-                                    clipboard.setText(itemData.info || "")
-                                }
+                            Item {
+                                Layout.fillWidth: true
                             }
                         }
                     }
