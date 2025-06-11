@@ -171,37 +171,32 @@ DapRectangleLitAndShaded
                                 contextMenuEnabled: true
 
                                 onTextChanged: {
-                                    if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
-                                        // Update the wordsModel at this index
-                                        var newWords = wordsModel.slice()
-                                        newWords[index] = text
-                                        wordsModel = newWords
-
-                                        // Check if all fields are filled
-                                        var allFilled = true
-                                        for (var i = 0; i < 24; i++) {
-                                            if (!wordsModel[i] || wordsModel[i].trim() === "") {
-                                                allFilled = false
-                                                break
+                                    console.log("onTextChanged entered!!!")
+                                    if (logicWallet.walletRecoveryType === "Words") {
+                                        if (text !== wordsModel[index]) {
+                                            if (walletHashManager.updateWord(text, index, walletInfo.password)) {
+                                                dapButtonNext.enabled = true
+                                                console.log("updateWord returned true")
                                             }
+                                            else {
+                                                dapButtonNext.enabled = false
+                                            }
+                                            console.log("Words model updated:", wordsModel)
                                         }
-
-                                        if (allFilled) {
-                                            // Update currentWords and call allFieldsAreFilledIn
-                                            walletHashManager.setCurrentWords(wordsModel)
-                                            walletHashManager.allFieldsAreFilledIn(walletInfo.password)
+                                        else {
+                                            console.log("text === wordsModel[index]", text, wordsModel[index])
                                         }
                                     }
                                 }
 
                                 DapContextMenu{
                                     onCustomPaste: {
-                                        if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                                        if (logicWallet.walletRecoveryType === "Words") {
                                             var words = clipboard.getText().split(" ")
                                             if (words.length === 1) {
                                                 parent.paste()
                                             } else {
-                                                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
                                             }
                                         }
                                     }
@@ -210,12 +205,12 @@ DapRectangleLitAndShaded
                                 Keys.onPressed: function(event) {
                                     if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
                                         event.accepted = true
-                                        if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                                        if (logicWallet.walletRecoveryType === "Words") {
                                             var words = clipboard.getText().split(" ")
                                             if (words.length === 1) {
                                                 paste()
                                             } else {
-                                                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
                                             }
                                         }
                                     }

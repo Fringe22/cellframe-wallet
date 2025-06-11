@@ -162,7 +162,6 @@ DapRecoveryWalletRightPanelForm
         {
             if (!logicWallet.restoreWalletMode)
             {
-                dapButtonNext.enabled = true
                 walletHashManager.copyWordsToClipboard()
 
                 mainWindow.infoItem.showInfo(
@@ -191,7 +190,7 @@ DapRecoveryWalletRightPanelForm
                     }
                 } else {
                     // If multiple words, use pasteWordsFromClipboard
-                    walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                    dapButtonNext.enabled= walletHashManager.pasteWordsFromClipboard(walletInfo.password)
                 }
             }
         }
