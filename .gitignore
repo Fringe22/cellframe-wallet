@@ -21,4 +21,7 @@ node_build
 build*
 .vscode/*
 .cursor/*
+.locals/*
 utils/hooks/**/__pycache__/
+.mcp/*
+

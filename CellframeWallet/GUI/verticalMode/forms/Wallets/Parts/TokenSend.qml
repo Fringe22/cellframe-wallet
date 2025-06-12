@@ -123,7 +123,7 @@ DapBottomScreen{
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     defaultPlaceholderText: qsTr("0.0")
                     regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
-                    inputMethodHints: Qt.ImhDigitsOnly
+                    inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
                     placeholderColor: currTheme.gray
@@ -134,6 +134,9 @@ DapBottomScreen{
 
                     selectByMouse: true
                     contextMenuEnabled: true
+                    
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
 
                     onTextChanged: {
                         if (text.charAt(text.length - 1) === ',') {

@@ -70,10 +70,18 @@ Item {
     }
 
     FastBlur {
-        visible: blurBackground
+        visible: blurBackground && mainViewBottom !== null && mainViewBottom.status === Image.Ready
         anchors.fill: parent
         source: mainViewBottom
         radius: 32
+        
+        // Fallback background to prevent pink artifacts
+        Rectangle {
+            anchors.fill: parent
+            color: currTheme.mainBackground
+            visible: !parent.visible || mainViewBottom === null || mainViewBottom.status !== Image.Ready
+            z: -1
+        }
     }
 
 /*    Rectangle{
@@ -84,73 +92,223 @@ Item {
         color: "#524D64"
     }*/
 
-
-    ListView
+    Row
     {
-        id: listView
+        id: buttonRow
         anchors.fill: parent
-
-        model: mainButtonsModel
-        interactive: false
-        orientation: ListView.Horizontal
         spacing: 0
 
-        delegate:
-        Item
-        {
-            id: delegate
-            property bool isPushed: pushedPage === index
-            Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
+        // Static button 0 - Wallet
+        Item {
+            id: button0
+            property bool isPushed: pushedPage === 0
+            property var modelData: mainButtonsModel[0]
 
-            width: listView.width / mainButtonsModel.length
+            width: buttonRow.width / mainButtonsModel.length
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{
-                id: lay
                 anchors.fill: parent
                 anchors.topMargin: 7 * guiApp.scaleFactor
                 spacing: 3 * guiApp.scaleFactor
 
-                DapImageRender {
+                Image {
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
-                    source: delegate.isPushed? pathResources + pathTheme + "/icons/navigation/" + modelData.bttnIcoHover:
-                                               pathResources + pathTheme + "/icons/navigation/" + modelData.bttnIco
-
-                    sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
-
+                    source: button0.isPushed? pathResources + pathTheme + "/icons/navigation/wallet_hover.svg":
+                                              pathResources + pathTheme + "/icons/navigation/wallet.svg"
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                 }
 
                 Text {
                     Layout.fillWidth: true
                     horizontalAlignment: Qt.AlignHCenter
-
-                    text: modelData.name
-                    color: delegate.isPushed ? currTheme.lime:
-                                               currTheme.white
-
+                    text: qsTr("Wallet")
+                    color: button0.isPushed ? currTheme.lime : currTheme.white
                     font: mainFont.dapFont.medium10
                 }
                 Item{Layout.fillHeight: true}
             }
 
-            MouseArea
-            {
-                id: area
+            MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: {
-
+                onClicked: {
+                    if(pushedPage !== 0) {
+                        pushedPage = 0;
+                        stackView.setInitialItem(walletPage)
+                        stackView.isDappLoad = false
+                    }
                 }
-                onExited: {
+            }
+        }
 
+        // Static button 1 - Transactions
+        Item {
+            id: button1
+            property bool isPushed: pushedPage === 1
+            property var modelData: mainButtonsModel[1]
+
+            width: buttonRow.width / mainButtonsModel.length
+            height: 50 * guiApp.scaleFactor
+
+            ColumnLayout{
+                anchors.fill: parent
+                anchors.topMargin: 7 * guiApp.scaleFactor
+                spacing: 3 * guiApp.scaleFactor
+
+                Image {
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
+                    source: button1.isPushed? pathResources + pathTheme + "/icons/navigation/transactions_hover.svg":
+                                              pathResources + pathTheme + "/icons/navigation/transactions.svg"
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                 }
 
-                onClicked:
-                {
-                    if(pushedPage !== index)
-                    {
-                        pushedPage = index;
-                        stackView.setInitialItem(modelData.url)
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Qt.AlignHCenter
+                    text: qsTr("Transactions")
+                    color: button1.isPushed ? currTheme.lime : currTheme.white
+                    font: mainFont.dapFont.medium10
+                }
+                Item{Layout.fillHeight: true}
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    if(pushedPage !== 1) {
+                        pushedPage = 1;
+                        stackView.setInitialItem(txExplorerPage)
+                        stackView.isDappLoad = false
+                    }
+                }
+            }
+        }
+
+        // Static button 2 - DEX
+        Item {
+            id: button2
+            property bool isPushed: pushedPage === 2
+
+            width: buttonRow.width / mainButtonsModel.length
+            height: 50 * guiApp.scaleFactor
+
+            ColumnLayout{
+                anchors.fill: parent
+                anchors.topMargin: 7 * guiApp.scaleFactor
+                spacing: 3 * guiApp.scaleFactor
+
+                Image {
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
+                    source: button2.isPushed? pathResources + pathTheme + "/icons/navigation/dex_hover.svg":
+                                              pathResources + pathTheme + "/icons/navigation/dex.svg"
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Qt.AlignHCenter
+                    text: qsTr("DEX")
+                    color: button2.isPushed ? currTheme.lime : currTheme.white
+                    font: mainFont.dapFont.medium10
+                }
+                Item{Layout.fillHeight: true}
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    if(pushedPage !== 2) {
+                        pushedPage = 2;
+                        stackView.setInitialItem(dexPage)
+                        stackView.isDappLoad = false
+                    }
+                }
+            }
+        }
+
+        // Static button 3 - dApps
+        Item {
+            id: button3
+            property bool isPushed: pushedPage === 3
+
+            width: buttonRow.width / mainButtonsModel.length
+            height: 50 * guiApp.scaleFactor
+
+            ColumnLayout{
+                anchors.fill: parent
+                anchors.topMargin: 7 * guiApp.scaleFactor
+                spacing: 3 * guiApp.scaleFactor
+
+                Image {
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
+                    source: button3.isPushed? pathResources + pathTheme + "/icons/navigation/daps_hover.svg":
+                                              pathResources + pathTheme + "/icons/navigation/daps.svg"
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Qt.AlignHCenter
+                    text: qsTr("dApps")
+                    color: button3.isPushed ? currTheme.lime : currTheme.white
+                    font: mainFont.dapFont.medium10
+                }
+                Item{Layout.fillHeight: true}
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    if(pushedPage !== 3) {
+                        pushedPage = 3;
+                        stackView.setInitialItem(dAppsPage)
+                        stackView.isDappLoad = false
+                    }
+                }
+            }
+        }
+
+        // Static button 4 - Settings
+        Item {
+            id: button4
+            property bool isPushed: pushedPage === 4
+
+            width: buttonRow.width / mainButtonsModel.length
+            height: 50 * guiApp.scaleFactor
+
+            ColumnLayout{
+                anchors.fill: parent
+                anchors.topMargin: 7 * guiApp.scaleFactor
+                spacing: 3 * guiApp.scaleFactor
+
+                Image {
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
+                    source: button4.isPushed? pathResources + pathTheme + "/icons/navigation/settings_hover.svg":
+                                              pathResources + pathTheme + "/icons/navigation/settings.svg"
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Qt.AlignHCenter
+                    text: qsTr("Settings")
+                    color: button4.isPushed ? currTheme.lime : currTheme.white
+                    font: mainFont.dapFont.medium10
+                }
+                Item{Layout.fillHeight: true}
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    if(pushedPage !== 4) {
+                        pushedPage = 4;
+                        stackView.setInitialItem(settingsPage)
                         stackView.isDappLoad = false
                     }
                 }
@@ -160,24 +318,19 @@ Item {
             {
                 target: mainWindow
                 function onCheckWebRequest() {
-                    if(modelData.url === settingsPage)
-                    {
-                        if(pushedPage !== index)
-                        {
-                            pushedPage = index;
-                            stackView.setInitialItem(modelData.url)
-                            stackView.isDappLoad = false
-                        }
-
-                        delay(400,function() {
-                            openRequests()
-                        })
+                    if(pushedPage !== 4) {
+                        pushedPage = 4;
+                        stackView.setInitialItem(settingsPage)
+                        stackView.isDappLoad = false
                     }
+
+                    delay(400,function() {
+                        openRequests()
+                    })
                 }
             }
         }
     }
-
 
     Timer{id: timer}
 
