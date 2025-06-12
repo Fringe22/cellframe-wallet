@@ -71,6 +71,12 @@ public:
     Q_INVOKABLE QVariantMap exportWallet(const QString &walletName, const QString &exportPath);
     Q_INVOKABLE QVariantMap importWallet(const QString &importPath);
 
+#ifdef Q_OS_ANDROID
+    bool copyFileToContentUri(const QString& sourcePath, const QString& contentUri);
+    Q_INVOKABLE void exportWalletWithAndroidIntent(const QString& walletName);
+    void handleAndroidExportResult(const QString& walletName, const QString& contentUri);
+#endif
+
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
 
@@ -146,6 +152,9 @@ private:
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
     QString m_currentNetworkName = "";
+#ifdef Q_OS_ANDROID
+    QString m_currentExportWallet = "";
+#endif
 
     const QMap<QString, QString> m_nativeTokens = {{"Backbone", QString("CELL")}
                                                   ,{"KelVPN",   QString("KEL")}

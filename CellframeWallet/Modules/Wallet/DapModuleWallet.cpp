@@ -10,6 +10,13 @@
 #include <QUrl>
 #include "handlers/Factory/DapTaskRunner.h"
 
+// Android JNI imports for Content URI handling
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#include <QJniEnvironment>
+#include <QCoreApplication>
+#endif
+
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_tokenModel(new DapTokensWalletModel())
@@ -609,10 +616,15 @@ bool DapModuleWallet::isConteinListWallets(const QString& walletName)
 
 QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QString &exportPath)
 {
+    qDebug() << "[DapModuleWallet::exportWallet] Starting export process";
+    qDebug() << "[DapModuleWallet::exportWallet] Wallet name:" << walletName;
+    qDebug() << "[DapModuleWallet::exportWallet] Export path:" << exportPath;
+    
     QVariantMap result;
     
     if(walletName.isEmpty())
     {
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Wallet name is empty";
         result.insert("success", false);
         result.insert("error", tr("No wallet selected for export"));
         emit walletOperationError(tr("No wallet selected for export"));
@@ -621,6 +633,7 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
     
     if(exportPath.isEmpty())
     {
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Export path is empty";
         result.insert("success", false);
         result.insert("error", tr("Export path not provided"));
         emit walletOperationError(tr("Export path not provided"));
@@ -628,9 +641,12 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
     }
     
     auto& walletsInfo = getWalletsInfo();
+    qDebug() << "[DapModuleWallet::exportWallet] Available wallets count:" << walletsInfo.size();
     
     if(!walletsInfo.contains(walletName))
     {
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Wallet not found in walletsInfo";
+        qDebug() << "[DapModuleWallet::exportWallet] Available wallet names:" << walletsInfo.keys();
         result.insert("success", false);
         result.insert("error", tr("Wallet '%1' not found").arg(walletName));
         emit walletOperationError(tr("Wallet '%1' not found").arg(walletName));
@@ -638,14 +654,29 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
     }
     
     QString fileName = convertFileUrlToLocalPath(exportPath);
+    qDebug() << "[DapModuleWallet::exportWallet] Converted file path:" << fileName;
     
-    // Ensure .dwallet extension
-    if(!fileName.endsWith(".dwallet", Qt::CaseInsensitive))
+    // For content URIs, don't add extension as it's handled by the system
+    // For regular file paths, ensure .dwallet extension
+    if(!fileName.startsWith("content://"))
     {
-        fileName += ".dwallet";
+        if(!fileName.endsWith(".dwallet", Qt::CaseInsensitive))
+        {
+            fileName += ".dwallet";
+            qDebug() << "[DapModuleWallet::exportWallet] Added .dwallet extension:" << fileName;
+        }
+    }
+    else
+    {
+        qDebug() << "[DapModuleWallet::exportWallet] Content URI detected, not adding extension:" << fileName;
     }
     
     const auto& walletInfo = walletsInfo.value(walletName);
+    qDebug() << "[DapModuleWallet::exportWallet] Wallet info path:" << walletInfo.path;
+    qDebug() << "[DapModuleWallet::exportWallet] Wallet info name:" << walletInfo.walletName;
+    qDebug() << "[DapModuleWallet::exportWallet] Wallet info status:" << walletInfo.status;
+    qDebug() << "[DapModuleWallet::exportWallet] Wallet info isNodeWallet:" << walletInfo.isNodeWallet;
+    
     QString sourcePath = walletInfo.path;
     
     if(!sourcePath.isEmpty() && !sourcePath.endsWith("/"))
@@ -653,34 +684,116 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
         sourcePath += "/";
     }
     sourcePath += walletName;
+    qDebug() << "[DapModuleWallet::exportWallet] Initial source path:" << sourcePath;
     
     // Check if source file exists without extension first, then try with .dwallet extension
     if(!QFile::exists(sourcePath))
     {
+        qDebug() << "[DapModuleWallet::exportWallet] Source file without extension not found, trying with .dwallet";
         QString sourcePathWithExt = sourcePath + ".dwallet";
+        qDebug() << "[DapModuleWallet::exportWallet] Checking path with extension:" << sourcePathWithExt;
         if(QFile::exists(sourcePathWithExt))
         {
             sourcePath = sourcePathWithExt;
+            qDebug() << "[DapModuleWallet::exportWallet] Found source file with extension:" << sourcePath;
         }
+        else
+        {
+            qDebug() << "[DapModuleWallet::exportWallet] Source file with extension also not found";
+        }
+    }
+    else
+    {
+        qDebug() << "[DapModuleWallet::exportWallet] Source file found without extension:" << sourcePath;
     }
     
     if(!QFile::exists(sourcePath))
     {
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Final source file not found:" << sourcePath;
         result.insert("success", false);
         result.insert("error", tr("Source wallet file not found"));
         emit walletOperationError(tr("Source wallet file not found"));
         return result;
     }
     
-    // Copy wallet file
-    if(QFile::copy(sourcePath, fileName))
+    // Check source file size
+    QFileInfo sourceFileInfo(sourcePath);
+    qint64 sourceSize = sourceFileInfo.size();
+    qDebug() << "[DapModuleWallet::exportWallet] Source file size:" << sourceSize << "bytes";
+    qDebug() << "[DapModuleWallet::exportWallet] Source file readable:" << sourceFileInfo.isReadable();
+    qDebug() << "[DapModuleWallet::exportWallet] Source file permissions:" << sourceFileInfo.permissions();
+    
+    if(sourceSize == 0)
     {
-        result.insert("success", true);
-        result.insert("message", tr("Exported"));
-        emit walletOperationSuccess(tr("Exported"));
+        qDebug() << "[DapModuleWallet::exportWallet] WARNING: Source file is empty!";
+    }
+    
+    // Check destination directory
+    QFileInfo destFileInfo(fileName);
+    QString destDir = destFileInfo.absolutePath();
+    qDebug() << "[DapModuleWallet::exportWallet] Destination directory:" << destDir;
+    qDebug() << "[DapModuleWallet::exportWallet] Destination directory exists:" << QDir(destDir).exists();
+    qDebug() << "[DapModuleWallet::exportWallet] Destination directory writable:" << QFileInfo(destDir).isWritable();
+    
+    // Remove destination file if it exists
+    if(QFile::exists(fileName))
+    {
+        qDebug() << "[DapModuleWallet::exportWallet] Destination file already exists, removing:" << fileName;
+        if(!QFile::remove(fileName))
+        {
+            qDebug() << "[DapModuleWallet::exportWallet] ERROR: Failed to remove existing destination file";
+        }
+    }
+    
+    // Copy wallet file
+    qDebug() << "[DapModuleWallet::exportWallet] Attempting to copy from:" << sourcePath;
+    qDebug() << "[DapModuleWallet::exportWallet] Attempting to copy to:" << fileName;
+    
+    bool copySuccess = false;
+    
+    // Copy wallet file using appropriate method based on path type
+    if(fileName.startsWith("content://"))
+    {
+#ifdef Q_OS_ANDROID
+        qDebug() << "[DapModuleWallet::exportWallet] Using Android Content URI copy";
+        copySuccess = copyFileToContentUri(sourcePath, fileName);
+#else
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Content URI not supported on this platform";
+        copySuccess = false;
+#endif
     }
     else
     {
+        qDebug() << "[DapModuleWallet::exportWallet] Using regular file copy";
+        copySuccess = QFile::copy(sourcePath, fileName);
+    }
+    
+    if(copySuccess)
+    {
+        qDebug() << "[DapModuleWallet::exportWallet] Copy successful!";
+        
+        // Verify copied file size
+        QFileInfo copiedFileInfo(fileName);
+        qint64 copiedSize = copiedFileInfo.size();
+        qDebug() << "[DapModuleWallet::exportWallet] Copied file size:" << copiedSize << "bytes";
+        
+        if(copiedSize != sourceSize)
+        {
+            qDebug() << "[DapModuleWallet::exportWallet] WARNING: Copied file size differs from source!";
+            qDebug() << "[DapModuleWallet::exportWallet] Source size:" << sourceSize << "Copied size:" << copiedSize;
+        }
+        
+        result.insert("success", true);
+        result.insert("message", tr("Exported"));
+        emit walletOperationSuccess(tr("Exported"));
+        qDebug() << "[DapModuleWallet::exportWallet] Export completed successfully";
+    }
+    else
+    {
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Copy failed";
+        qDebug() << "[DapModuleWallet::exportWallet] Source exists:" << QFile::exists(sourcePath);
+        qDebug() << "[DapModuleWallet::exportWallet] Destination dir writable:" << QFileInfo(destDir).isWritable();
+        
         result.insert("success", false);
         result.insert("error", tr("Export error"));
         emit walletOperationError(tr("Export error"));
@@ -774,6 +887,8 @@ QString DapModuleWallet::convertFileUrlToLocalPath(const QString& filePath)
     return path;
 }
 
+// copyToContentUri function removed - no longer needed with manifest permissions
+
 DapWalletsManager* DapModuleWallet::getWalletManager() const
 {
     Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
@@ -828,3 +943,218 @@ const QStringList &DapModuleWallet::getNetworkList() const
 {
     return s_serviceCtrl->getDataManager()->getNetworkList();
 }
+
+#ifdef Q_OS_ANDROID
+// Static instance for JNI callback
+static DapModuleWallet* s_walletModuleInstance = nullptr;
+
+void DapModuleWallet::exportWalletWithAndroidIntent(const QString& walletName)
+{
+    // Store current wallet name for callback
+    m_currentExportWallet = walletName;
+    s_walletModuleInstance = this;
+    
+    try {
+        // Get Android Activity
+        QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", 
+                                                                 "activity", 
+                                                                 "()Landroid/app/Activity;");
+        if (!activity.isValid()) {
+            qDebug() << "[DapModuleWallet::exportWalletWithAndroidIntent] ERROR: Failed to get Android activity";
+            emit walletOperationError(tr("System error"));
+            return;
+        }
+        
+        // Store wallet name in activity intent for retrieval in onActivityResult
+        QJniObject currentIntent = activity.callObjectMethod("getIntent", "()Landroid/content/Intent;");
+        if (currentIntent.isValid()) {
+            currentIntent.callObjectMethod("putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;",
+                                         QJniObject::fromString("walletName").object<jstring>(),
+                                         QJniObject::fromString(walletName).object<jstring>());
+        }
+        
+        // Create ACTION_CREATE_DOCUMENT Intent
+        QJniObject intent = QJniObject("android/content/Intent", "(Ljava/lang/String;)V", 
+                                      QJniObject::fromString("android.intent.action.CREATE_DOCUMENT").object<jstring>());
+        
+        // Add category OPENABLE
+        intent.callObjectMethod("addCategory", "(Ljava/lang/String;)Landroid/content/Intent;", 
+                               QJniObject::fromString("android.intent.category.OPENABLE").object<jstring>());
+        
+        // Set MIME type for .dwallet files
+        intent.callObjectMethod("setType", "(Ljava/lang/String;)Landroid/content/Intent;", 
+                               QJniObject::fromString("application/octet-stream").object<jstring>());
+        
+        // Set suggested filename
+        QString suggestedName = walletName + ".dwallet";
+        intent.callObjectMethod("putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;",
+                               QJniObject::fromString("android.intent.extra.TITLE").object<jstring>(),
+                               QJniObject::fromString(suggestedName).object<jstring>());
+        
+        // Start activity for result
+        jint requestCode = 12345; // Unique request code for wallet export
+        activity.callMethod<void>("startActivityForResult", "(Landroid/content/Intent;I)V", 
+                                 intent.object<jobject>(), requestCode);
+        
+    } catch (const std::exception& e) {
+        qDebug() << "[DapModuleWallet::exportWalletWithAndroidIntent] Exception:" << e.what();
+        emit walletOperationError(tr("Export error"));
+    } catch (...) {
+        qDebug() << "[DapModuleWallet::exportWalletWithAndroidIntent] Unknown exception occurred";
+        emit walletOperationError(tr("Export error"));
+    }
+}
+
+// JNI callback function
+extern "C" JNIEXPORT void JNICALL
+Java_com_cellframe_wallet_WalletExportActivity_handleExportResult(JNIEnv *env, jclass clazz, jstring walletName, jstring contentUri)
+{
+    if (!s_walletModuleInstance) {
+        qDebug() << "[JNI] handleExportResult: No wallet module instance available";
+        return;
+    }
+    
+    const char* walletNameStr = env->GetStringUTFChars(walletName, nullptr);
+    const char* contentUriStr = env->GetStringUTFChars(contentUri, nullptr);
+    
+    QString qWalletName = QString::fromUtf8(walletNameStr);
+    QString qContentUri = QString::fromUtf8(contentUriStr);
+    
+    // Call the actual export function
+    s_walletModuleInstance->handleAndroidExportResult(qWalletName, qContentUri);
+    
+    env->ReleaseStringUTFChars(walletName, walletNameStr);
+    env->ReleaseStringUTFChars(contentUri, contentUriStr);
+}
+
+void DapModuleWallet::handleAndroidExportResult(const QString& walletName, const QString& contentUri)
+{
+    // Get wallet info
+    auto& walletsInfo = getWalletsInfo();
+    if(!walletsInfo.contains(walletName))
+    {
+        qDebug() << "[DapModuleWallet::handleAndroidExportResult] ERROR: Wallet not found:" << walletName;
+        emit walletOperationError(tr("Wallet not found"));
+        return;
+    }
+    
+    const auto& walletInfo = walletsInfo.value(walletName);
+    QString sourcePath = walletInfo.path;
+    
+    if(!sourcePath.isEmpty() && !sourcePath.endsWith("/"))
+    {
+        sourcePath += "/";
+    }
+    sourcePath += walletName;
+    
+    // Check if source file exists without extension first, then try with .dwallet extension
+    if(!QFile::exists(sourcePath))
+    {
+        QString sourcePathWithExt = sourcePath + ".dwallet";
+        if(QFile::exists(sourcePathWithExt))
+        {
+            sourcePath = sourcePathWithExt;
+        }
+    }
+    
+    if(!QFile::exists(sourcePath))
+    {
+        qDebug() << "[DapModuleWallet::handleAndroidExportResult] ERROR: Final source file not found:" << sourcePath;
+        emit walletOperationError(tr("Wallet file not found"));
+        return;
+    }
+    
+    // Copy file to Content URI
+    if (copyFileToContentUri(sourcePath, contentUri)) {
+        emit walletOperationSuccess(tr("Exported"));
+    } else {
+        qDebug() << "[DapModuleWallet::handleAndroidExportResult] ERROR: Failed to copy wallet file";
+        emit walletOperationError(tr("Export error"));
+    }
+}
+
+bool DapModuleWallet::copyFileToContentUri(const QString& sourcePath, const QString& contentUri)
+{
+    try {
+        // Get Android Context
+        QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", 
+                                                                 "activity", 
+                                                                 "()Landroid/app/Activity;");
+        if (!activity.isValid()) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to get Android activity";
+            return false;
+        }
+        
+        // Get ContentResolver
+        QJniObject contentResolver = activity.callObjectMethod("getContentResolver", "()Landroid/content/ContentResolver;");
+        if (!contentResolver.isValid()) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to get ContentResolver";
+            return false;
+        }
+        
+        // Parse Content URI
+        QJniObject uri = QJniObject::callStaticObjectMethod("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;",
+                                                           QJniObject::fromString(contentUri).object<jstring>());
+        if (!uri.isValid()) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to parse URI";
+            return false;
+        }
+        
+        // Open OutputStream for writing
+        QJniObject outputStream = contentResolver.callObjectMethod("openOutputStream", "(Landroid/net/Uri;)Ljava/io/OutputStream;", uri.object<jobject>());
+        if (!outputStream.isValid()) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to open OutputStream";
+            return false;
+        }
+        
+        // Read source file
+        QFile sourceFile(sourcePath);
+        if (!sourceFile.open(QIODevice::ReadOnly)) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to open source file";
+            outputStream.callMethod<void>("close", "()V");
+            return false;
+        }
+        
+        QByteArray data = sourceFile.readAll();
+        sourceFile.close();
+        
+        // Get JNI Environment
+        QJniEnvironment env;
+        if (!env.isValid()) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to get JNI environment";
+            outputStream.callMethod<void>("close", "()V");
+            return false;
+        }
+        
+        // Create Java byte array
+        jbyteArray javaByteArray = env->NewByteArray(data.size());
+        if (!javaByteArray) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] ERROR: Failed to create Java byte array";
+            outputStream.callMethod<void>("close", "()V");
+            return false;
+        }
+        
+        // Copy data to Java array
+        env->SetByteArrayRegion(javaByteArray, 0, data.size(), reinterpret_cast<const jbyte*>(data.constData()));
+        
+        // Write data to OutputStream
+        outputStream.callMethod<void>("write", "([B)V", javaByteArray);
+        outputStream.callMethod<void>("flush", "()V");
+        outputStream.callMethod<void>("close", "()V");
+        
+        // Clean up resources
+        env->DeleteLocalRef(javaByteArray);
+        
+        return true;
+        
+    } catch (const std::exception& e) {
+        qDebug() << "[DapModuleWallet::copyFileToContentUri] Exception:" << e.what();
+        return false;
+    } catch (...) {
+        qDebug() << "[DapModuleWallet::copyFileToContentUri] Unknown exception occurred";
+        return false;
+    }
+}
+
+
+#endif

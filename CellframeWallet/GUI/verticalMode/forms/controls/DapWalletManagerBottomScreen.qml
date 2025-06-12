@@ -8,7 +8,7 @@ import "qrc:/widgets"
 DapBottomScreen {
     id: walletManagerScreen
 
-    heightForm: walletModelList.count > 3 ? 500 * guiApp.scaleFactor : 200 * guiApp.scaleFactor + walletModelList.count * 100 * guiApp.scaleFactor + (walletModelList.count - 1) * 4 * guiApp.scaleFactor
+    heightForm: 500 * guiApp.scaleFactor
     header.text: qsTr("Wallet Manager")
     backButton.visible: true
 

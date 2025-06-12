@@ -69,7 +69,22 @@ DapBottomScreen {
                         anchors.fill: parent
                         hoverEnabled: true
                         onClicked: {
+                            console.log("DapExportWalletBottomScreen: Wallet selected:", walletName);
+                            console.log("DapExportWalletBottomScreen: Wallet isNodeWallet:", isNodeWallet);
+                            console.log("DapExportWalletBottomScreen: Wallet isMigrate:", isMigrate);
                             selectedWalletName = walletName;
+
+                            // Use platform-specific export method
+                            if (Qt.platform.os === "android") {
+                                console.log("DapExportWalletBottomScreen: Using Android Intent for wallet:", selectedWalletName);
+                                walletModule.exportWalletWithAndroidIntent(selectedWalletName);
+                                dapBottomPopup.hide();
+                            } else {
+                                console.log("DapExportWalletBottomScreen: Opening FileDialog for wallet:", selectedWalletName);
+                                exportFileDialog.selectedFile = exportFileDialog.currentFolder + "/" + selectedWalletName + ".dwallet";
+                                console.log("DapExportWalletBottomScreen: Setting suggested filename:", exportFileDialog.selectedFile);
+                                exportFileDialog.open();
+                            }
                         }
                     }
 
@@ -165,10 +180,13 @@ DapBottomScreen {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "dwallet"
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        selectedFile: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + selectedWalletName + ".dwallet"
 
         onAccepted: {
-            // Pass the full URL path directly to C++ code
+            console.log("DapExportWalletBottomScreen: FileDialog accepted");
+            console.log("DapExportWalletBottomScreen: selectedWalletName =", selectedWalletName);
+            console.log("DapExportWalletBottomScreen: selectedFile =", selectedFile);
+            console.log("DapExportWalletBottomScreen: currentFolder =", currentFolder);
+
             walletModule.exportWallet(selectedWalletName, selectedFile);
             dapBottomPopup.hide();
         }
@@ -189,11 +207,15 @@ DapBottomScreen {
     Connections {
         target: walletModule
         function onWalletOperationSuccess(message) {
-            console.log("Wallet export success:", message);
+            console.log("DapExportWalletBottomScreen: Wallet export success:", message);
+        // Show success notification to user
+        // TODO: Add notification system call here
         }
 
         function onWalletOperationError(error) {
-            console.log("Wallet export error:", error);
+            console.log("DapExportWalletBottomScreen: Wallet export error:", error);
+        // Show error notification to user
+        // TODO: Add notification system call here
         }
     }
 }
