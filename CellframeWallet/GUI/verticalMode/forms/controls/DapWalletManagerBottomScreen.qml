@@ -77,15 +77,17 @@ DapBottomScreen {
                                 Layout.fillWidth: true
                                 spacing: 2 * guiApp.scaleFactor
 
-                                Text {
-                                    text: walletName
-                                    font: mainFont.dapFont.regular14
-                                    color: isMigrate || isNodeWallet ? currTheme.gray : currTheme.white
-                                    verticalAlignment: Text.AlignVCenter
+                                DapBigText {
+                                    fullText: walletName
+                                    textFont: mainFont.dapFont.regular14
+                                    textColor: isNodeWallet ? currTheme.gray : currTheme.white
+                                    verticalAlign: Text.AlignVCenter
+                                    width: parent.width - 60 * guiApp.scaleFactor
+                                    height: 20 * guiApp.scaleFactor
                                 }
 
                                 Text {
-                                    text: isMigrate || isNodeWallet ? qsTr("Node wallet") : qsTr("App wallet")
+                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Migrated wallet") : qsTr("App wallet"))
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter

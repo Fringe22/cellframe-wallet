@@ -84,6 +84,19 @@ Item {
                 wrapMode: Text.WordWrap
             }
 
+            // Wallet name display
+            DapBigText {
+                Layout.leftMargin: 24 * guiApp.scaleFactor
+                Layout.rightMargin: 24 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                Layout.preferredHeight: 24 * guiApp.scaleFactor
+                fullText: nameWallet
+                textFont: mainFont.dapFont.medium14
+                textColor: currTheme.orange
+                horizontalAlign: Text.AlignHCenter
+                verticalAlign: Text.AlignVCenter
+            }
+
             Text {
                 id: migrateMsg
                 visible: isMigrate

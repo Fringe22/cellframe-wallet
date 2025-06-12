@@ -123,6 +123,7 @@ Item {
                     width: walletsListView.width
 
                     Rectangle {
+                        id: walletItem
                         anchors.fill: parent
                         color: walletMouseArea.containsMouse ? currTheme.rowHover : "transparent"
                         radius: 8 * guiApp.scaleFactor
@@ -131,7 +132,13 @@ Item {
                             id: walletMouseArea
                             anchors.fill: parent
                             hoverEnabled: true
+                            enabled: !isNodeWallet // Disable click for node wallets
                             onClicked: {
+                                if (isNodeWallet) {
+                                    console.log("DapExportWalletPopup: Cannot export node wallet:", walletName);
+                                    return;
+                                }
+
                                 selectedWalletName = walletName;
                                 hide();
                                 exportFileDialog.open();
@@ -155,15 +162,17 @@ Item {
                                 anchors.left: parent.left
                                 spacing: 2 * guiApp.scaleFactor
 
-                                Text {
-                                    text: walletName
-                                    font: mainFont.dapFont.regular14
-                                    color: isMigrate ? currTheme.gray : currTheme.white
-                                    verticalAlignment: Text.AlignVCenter
+                                DapBigText {
+                                    fullText: walletName
+                                    textFont: mainFont.dapFont.regular14
+                                    textColor: isNodeWallet ? currTheme.gray : currTheme.white
+                                    verticalAlign: Text.AlignVCenter
+                                    width: 200 * guiApp.scaleFactor
+                                    height: 20 * guiApp.scaleFactor
                                 }
 
                                 Text {
-                                    text: isMigrate ? qsTr("Node wallet") : qsTr("App wallet")
+                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Migrated wallet") : qsTr("App wallet"))
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -206,7 +215,7 @@ Item {
                             Layout.rightMargin: 24 * guiApp.scaleFactor
                             width: 32 * guiApp.scaleFactor
                             height: 32 * guiApp.scaleFactor
-                            visible: isMigrate
+                            visible: isNodeWallet || isMigrate
 
                             Image {
                                 anchors.centerIn: parent
@@ -216,7 +225,7 @@ Item {
 
                             DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: qsTr("The wallet belongs to the node")
+                                contentText: isNodeWallet ? qsTr("Node wallet cannot be exported") : qsTr("Wallet migrated from node")
                                 visible: nodeWalletArea.containsMouse
                             }
                             MouseArea {

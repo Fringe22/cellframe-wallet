@@ -193,7 +193,7 @@ Item {
 
                             DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: qsTr("The wallet belongs to the node.")
+                                contentText: qsTr("Node wallet cannot be modified")
                                 visible: nodeWalletArea.containsMouse
                             }
                             MouseArea {

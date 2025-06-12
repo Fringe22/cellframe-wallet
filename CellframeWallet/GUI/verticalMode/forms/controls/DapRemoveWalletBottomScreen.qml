@@ -26,16 +26,16 @@ DapBottomScreen {
         }
 
         // Wallet name
-        Text {
+        DapBigText {
             Layout.fillWidth: true
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
-            text: "'" + walletNameToDelete + "'"
-            font: mainFont.dapFont.regular16
-            color: currTheme.white
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.WordWrap
+            fullText: "'" + walletNameToDelete + "'"
+            textFont: mainFont.dapFont.regular16
+            textColor: currTheme.white
+            horizontalAlign: Text.AlignHCenter
+            verticalAlign: Text.AlignVCenter
+            Layout.preferredHeight: 40 * guiApp.scaleFactor
         }
 
         // Warning message

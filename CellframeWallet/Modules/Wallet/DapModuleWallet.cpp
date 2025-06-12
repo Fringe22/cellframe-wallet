@@ -348,6 +348,15 @@ void DapModuleWallet::removeWallet(QStringList args)
         {
             continue;
         }
+        
+        // Check if wallet belongs to node - node wallets cannot be removed
+        if(walletsInfo.value(wallet).isNodeWallet)
+        {
+            qDebug() << "[DapModuleWallet::removeWallet] ERROR: Cannot remove node wallet:" << wallet;
+            emit walletOperationError(tr("Remove error"));
+            return;
+        }
+        
         QString path = walletsInfo.value(wallet).path;
         if(!path.isEmpty())
         {
@@ -616,7 +625,6 @@ bool DapModuleWallet::isConteinListWallets(const QString& walletName)
 
 QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QString &exportPath)
 {
-    qDebug() << "[DapModuleWallet::exportWallet] Starting export process";
     qDebug() << "[DapModuleWallet::exportWallet] Wallet name:" << walletName;
     qDebug() << "[DapModuleWallet::exportWallet] Export path:" << exportPath;
     
@@ -652,6 +660,19 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
         emit walletOperationError(tr("Wallet '%1' not found").arg(walletName));
         return result;
     }
+
+    const auto& walletInfo = walletsInfo.value(walletName);
+    qDebug() << "[DapModuleWallet::exportWallet] Wallet info isNodeWallet:" << walletInfo.isNodeWallet;
+    
+    // Check if wallet belongs to node - node wallets cannot be exported
+    if(walletInfo.isNodeWallet)
+    {
+        qDebug() << "[DapModuleWallet::exportWallet] ERROR: Cannot export node wallet";
+        result.insert("success", false);
+        result.insert("error", tr("Export error"));
+        emit walletOperationError(tr("Export error"));
+        return result;
+    }
     
     QString fileName = convertFileUrlToLocalPath(exportPath);
     qDebug() << "[DapModuleWallet::exportWallet] Converted file path:" << fileName;
@@ -671,11 +692,9 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
         qDebug() << "[DapModuleWallet::exportWallet] Content URI detected, not adding extension:" << fileName;
     }
     
-    const auto& walletInfo = walletsInfo.value(walletName);
     qDebug() << "[DapModuleWallet::exportWallet] Wallet info path:" << walletInfo.path;
     qDebug() << "[DapModuleWallet::exportWallet] Wallet info name:" << walletInfo.walletName;
     qDebug() << "[DapModuleWallet::exportWallet] Wallet info status:" << walletInfo.status;
-    qDebug() << "[DapModuleWallet::exportWallet] Wallet info isNodeWallet:" << walletInfo.isNodeWallet;
     
     QString sourcePath = walletInfo.path;
     
