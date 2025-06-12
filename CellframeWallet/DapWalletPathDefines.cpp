@@ -42,6 +42,12 @@ const QString WalletDefines::WalletStorage::STORAGE_PATH =
         .arg(homeUser)
         .arg(DAP_BRAND);
 
+#elif defined(Q_OS_IOS)
+
+const QString WalletDefines::WalletStorage::STORAGE_PATH =
+    QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/" +
+    DAP_BRAND;
+
 #elif defined(Q_OS_WIN)
 
 const QString WalletDefines::WalletStorage::STORAGE_PATH =

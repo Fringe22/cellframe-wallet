@@ -80,7 +80,7 @@ DapNewPaymentMainRightPanelForm
                     "amount"        : dapTextInputAmountPayment.text,
                     "send_ticker"   : dapComboBoxToken.displayText,
                     "wallet_name"   : walletInfo.name,
-                    "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                    "validator_fee" : dapFeeController.currentValue}
 
                     var res = walletModule.approveTx(data);
 
@@ -111,7 +111,7 @@ DapNewPaymentMainRightPanelForm
                         console.warn("Not enough tokens for pay fee")
                         dapTextNotEnoughTokensWarning.text =
                             qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2")
-                                .arg(res.availBalance).arg(res.feeSum)
+                                .arg(res.initialBalance).arg(res.feeSum)
                         break;
                     case 4:
                         console.warn("No tokens for create transaction")
@@ -144,7 +144,7 @@ DapNewPaymentMainRightPanelForm
             "send_ticker"       : dapComboBoxToken.displayText,
             "wallet_from"       : walletInfo.name,
             "wallet_to"         : dapTextInputRecipientWalletAddress.text,
-            "validator_fee"     : valueToFloat(dapFeeController.currentValue)}
+            "validator_fee"     : dapFeeController.currentValue}
 
             console.info(dataTx)
             walletModule.sendTx(dataTx)

@@ -2,7 +2,7 @@
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)

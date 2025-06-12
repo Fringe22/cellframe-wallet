@@ -291,11 +291,15 @@ DapRectangleLitAndShaded
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                    inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
                     borderWidth: 1 * guiApp.scaleFactor
                     borderRadius: 4 * guiApp.scaleFactor
                     selectByMouse: true
+                    
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
 
                     onTextChanged: {
                         if(frameInputAmountPayment.percentIsSelected)
@@ -372,7 +376,7 @@ DapRectangleLitAndShaded
                         "percent"      : "0.25",
                         "send_ticker"  : dapComboBoxToken.displayText,
                         "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                        "validator_fee" : dapFeeController.currentValue}
 
                         var res = walletModule.calculatePrecentAmount(data);
                         frameInputAmountPayment.percentIsSelected = true
@@ -409,7 +413,7 @@ DapRectangleLitAndShaded
                         "percent"      : "0.5",
                         "send_ticker"   : dapComboBoxToken.displayText,
                         "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                        "validator_fee" : dapFeeController.currentValue}
 
                         var res = walletModule.calculatePrecentAmount(data);
                         frameInputAmountPayment.percentIsSelected = true
@@ -588,7 +592,7 @@ DapRectangleLitAndShaded
                     "percent"       : selectedPercent,
                     "send_ticker"   : dapComboBoxToken.displayText,
                     "wallet_name"   : walletInfo.name,
-                    "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                    "validator_fee" : dapFeeController.currentValue}
 
                     var res = walletModule.calculatePrecentAmount(data);
                     frameInputAmountPayment.percentIsSelected = true

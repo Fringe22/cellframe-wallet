@@ -13,21 +13,19 @@
 #include <QtConcurrent/QtConcurrent>
 #include "NotifyController/DapNotifyController.h"
 
-#include "dapconfigreader.h"
+#include "Helpers/dapconfigreader.h"
 #include "json.h"
 
-#include "DapTransactionQueueController.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 
 #include "serviceClient/DapServiceClient.h"
 
-#include "DapAbstractCommand.h"
+#include "handlers/DapAbstractCommand.h"
 
 #include "DapWebControllerForService.h"
 
-#include "DapDictionaryCommand.h"
-
-
+#include "handlers/DapDictionaryCommand.h"
 
 
 

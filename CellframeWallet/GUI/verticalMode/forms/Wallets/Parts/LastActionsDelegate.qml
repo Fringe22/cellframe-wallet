@@ -45,6 +45,13 @@ Item{
                     color: logicExplorer.getStatusColor(tx_status, status)
                     font: mainFont.dapFont.regular12
                 }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Timestamp: ") + time
+                    color: currTheme.gray
+                    font: mainFont.dapFont.regular11
+                }
             }
 
             ColumnLayout

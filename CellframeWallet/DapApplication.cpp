@@ -1,9 +1,10 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
-#include "Factory/DapCommandRegistrar.h"
-#include "DapCertificateManagerCommands.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapCommandRegistrar.h"
+#include "handlers/DapCertificateManagerCommands.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCoinCalculator.h"
 
 using namespace Dap::WalletDefines;
 
@@ -51,6 +52,10 @@ void DapApplication::registerQmlTypes()
     qmlRegisterType<QrCodeQuickItem>("Demlabs", 1, 0, "QrCodeQuickItem");
 
     qmlRegisterType<QMLClipboard>("qmlclipboard", 1,0, "QMLClipboard");
+    
+    // Register DapCoinCalculator for precise mathematical operations
+    qmlRegisterType<DapCoinCalculator>("DapCoinCalculator", 1, 0, "DapCoinCalculator");
+    
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
     // qmlRegisterType<DapVPNOrdersController>("VPNOrdersController", 1,0, "VPNOrdersController");
 }
@@ -161,7 +166,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
 void DapApplication::initMigrateWallets()
 {
-#ifndef Q_OS_ANDROID
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if(m_serviceController)
     {
         qDebug() << "[DapApplication] initMigrateWallets";

@@ -2,9 +2,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "../DapTypes/DapCoin.h"
-#include "DapDataManager.h"
+#include "DataManager/DapDataManager.h"
 #include "CellframeNode.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 Q_DECLARE_METATYPE(QList<int>)
 
