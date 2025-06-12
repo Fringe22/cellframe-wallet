@@ -19,9 +19,9 @@ PACK()
     OUT_DIR=$3
     
     source "${HERE}/../version.mk"
-    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
     
-    BRAND="Cellframe-Wallet"
+    BRAND="cellframe-wallet"
     
     echo "Processing iOS Simulator build..."
     
@@ -43,7 +43,7 @@ PACK()
 
     # Create zip archive of app bundle
     echo "Creating app bundle archive..."
-    ZIP_NAME="${BRAND}-${VERSION}-simulator.zip"
+    ZIP_NAME="${BRAND}_${VERSION}_simulator.zip"
     cd ${BUILD_DIR}
     zip -r ${ZIP_NAME} ${APP_NAME}.app
     mv ${ZIP_NAME} ${OUT_DIR}/
