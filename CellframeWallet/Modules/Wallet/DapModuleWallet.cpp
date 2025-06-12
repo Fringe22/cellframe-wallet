@@ -26,7 +26,10 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
 
     connect(s_serviceCtrl, &DapServiceController::transactionCreated, this, &DapModuleWallet::rcvCreateTx, Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::queueUpdated, this, [this]
+
+    DapTransactionQueueController *controller =
+        DapTransactionQueueController::getTransactionController();
+    connect(controller, &DapTransactionQueueController::queueUpdated, this, [this] (const QString& addr)
             {
                 updateWalletInfo();
             });

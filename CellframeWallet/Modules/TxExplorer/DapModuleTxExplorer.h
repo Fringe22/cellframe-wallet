@@ -37,6 +37,8 @@ protected slots:
     void slotFiltrNetworkAccept();
 protected:
     bool updateModelBySaves();
+    void updateHistoryByQueue(HistoryList& txList, const QString& walletName);
+    DapHistoryModel::Item getItemFromValue(const QJsonObject &value);
 private slots:
     void slotUpdateData() override;
     void slotHistoryUpdate();
