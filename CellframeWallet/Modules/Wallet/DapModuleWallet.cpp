@@ -808,8 +808,8 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     {
         QVariantMap result;
         result.insert("success", false);
-        result.insert("error", tr("Import path not provided"));
-        emit walletOperationError(tr("Import path not provided"));
+        result.insert("error", tr("Path not provided"));
+        emit walletOperationError(tr("Path not provided"));
         return result;
     }
     
@@ -821,16 +821,16 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     if(!fileInfo.exists())
     {
         result.insert("success", false);
-        result.insert("error", tr("Selected file does not exist"));
-        emit walletOperationError(tr("Selected file does not exist"));
+        result.insert("error", tr("File does not exist"));
+        emit walletOperationError(tr("File does not exist"));
         return result;
     }
     
     if(fileInfo.suffix().toLower() != "dwallet")
     {
         result.insert("success", false);
-        result.insert("error", tr("Invalid file format. Only .dwallet files are supported"));
-        emit walletOperationError(tr("Invalid file format. Only .dwallet files are supported"));
+        result.insert("error", tr("Invalid file format"));
+        emit walletOperationError(tr("Invalid file format"));
         return result;
     }
     
@@ -842,8 +842,8 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     if(QFile::exists(destinationPath))
     {
         result.insert("success", false);
-        result.insert("error", tr("Wallet with name '%1' already exists").arg(walletName));
-        emit walletOperationError(tr("Wallet with name '%1' already exists").arg(walletName));
+        result.insert("error", tr("Wallet already exists").arg(walletName));
+        emit walletOperationError(tr("Wallet already exists").arg(walletName));
         return result;
     }
     
