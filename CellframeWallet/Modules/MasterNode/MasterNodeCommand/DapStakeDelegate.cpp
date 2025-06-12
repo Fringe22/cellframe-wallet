@@ -1,9 +1,9 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
-#include "DapDataManager.h"
+#include "DataManager/DapDataManager.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"
 
 DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)

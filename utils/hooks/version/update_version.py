@@ -5,7 +5,12 @@ import subprocess
 
 def main(staged_files=None):
     # Read version from version.mk
-    with open('version.mk', 'r') as f:
+    version_file = 'version.mk'
+    if not os.path.exists(version_file):
+        print(f"version.mk not found, skipping version update.")
+        return 0 
+
+    with open(version_file, 'r') as f:
         version_data = f.read()
 
     version_major = re.search(r'VERSION_MAJOR=(\d+)', version_data).group(1)

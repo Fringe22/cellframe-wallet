@@ -137,6 +137,20 @@ if !errorlevel! equ 0 (
     exit /b 1
 )
 
+REM Install hooks in submodules using shared utils/hooks
+set SUBMODULES=cpp-cellframe cellframe-ui-sdk dap-ui-sdk
+
+for %%S in (%SUBMODULES%) do (
+    if exist "%%S" (
+        echo 🔧 Installing Git hooks in submodule: %%S
+        pushd %%S
+        %PYTHON_CMD% ..\utils\hooks\install.py
+        popd
+    ) else (
+        echo ⚠️  Skipping %%S: directory not found
+    )
+)
+
 echo.
 echo Installation complete! You can close this window.
 pause 

@@ -2,13 +2,13 @@
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "Factory/DapTaskRunner.h"
 #include <QFileDialog>
 #include <QFile>
 #include <QDir>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QUrl>
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)

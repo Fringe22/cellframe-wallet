@@ -89,11 +89,13 @@ Page {
         }
     }
 
-    Item {
+    Item
+    {
         id: headerItem
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.topMargin: isMobile ? SAFE_AREA_TOP : 0
         height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
 
         ToolBar {

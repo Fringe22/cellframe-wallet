@@ -1,25 +1,25 @@
 cmake_minimum_required(VERSION 3.16)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
-if(NOT DEFINED WALLET_TEST_ENABLED)
-    set(WALLET_TEST_ENABLED ON CACHE BOOL "Enable wallet tests")
+if(NOT IOS)
+    if(NOT DEFINED WALLET_TEST_ENABLED)
+        set(WALLET_TEST_ENABLED ON CACHE BOOL "Enable wallet tests")
+    endif()
+
+    if(WALLET_TEST_ENABLED)
+        enable_testing()
+    endif()
+
+    if(NOT DEFINED WALLET_AUTORUN_TESTS)
+        set(WALLET_AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
+    endif()
+
+    if(NOT DEFINED TEST_GROUPS)
+        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
+    endif()
+
+    set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
 endif()
-
-# option(WALLET_TEST_ENABLED "Enable wallet tests" ON)
-
-if(WALLET_TEST_ENABLED)
-    enable_testing()
-endif()
-
-if(NOT DEFINED WALLET_AUTORUN_TESTS)
-    set(WALLET_AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
-endif()
-
-if(NOT DEFINED TEST_GROUPS)
-    set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
-endif()
-
-set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
 
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 
@@ -38,27 +38,43 @@ set(CMAKE_AUTOUIC ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 REQUIRED COMPONENTS
-    Core
-    Gui
-    Widgets
-    Quick
-    Qml
-    Svg
-    Network
-    Core5Compat
-    LabsSettings
-    QuickControls2
-    Core5Compat
-    Test
-)
+if(NOT IOS)
+    find_package(Qt6 REQUIRED COMPONENTS
+        Core
+        Gui
+        Widgets
+        Quick
+        Qml
+        Svg
+        Network
+        Core5Compat
+        LabsSettings
+        QuickControls2
+        Core5Compat
+        Test
+    )
+else()
+    find_package(Qt6 REQUIRED COMPONENTS
+        Core
+        Gui
+        Widgets
+        Quick
+        Qml
+        Svg
+        Network
+        Core5Compat
+        LabsSettings
+        QuickControls2
+        Core5Compat
+    )
+endif()
 
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
 set(BRAND "Cellframe-Wallet")
 set(BRAND_LO "cellframe-wallet")
 
-set(CELLFRAME_NO_OPTIMIZATION ON)
+set(CELLFRAME_NO_OPTIMIZATION OFF)
 
 if (NOT DEFINED DAP_VERSION)
     message(WARNING "DAP_VERSION is not defined")
@@ -107,7 +123,32 @@ target_include_directories(Cellframe-Wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
 )
 
-if(APPLE)
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    # Detect iOS Simulator vs Device builds
+    set(IOS_SIMULATOR FALSE)
+    
+    # Debug output for detection
+    message(STATUS "iOS Build Detection:")
+    message(STATUS "  CMAKE_OSX_SYSROOT: ${CMAKE_OSX_SYSROOT}")
+    message(STATUS "  IOS_PLATFORM: ${IOS_PLATFORM}")
+    message(STATUS "  CMAKE_TOOLCHAIN_FILE: ${CMAKE_TOOLCHAIN_FILE}")
+    
+    # Check for simulator indicators
+    if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator" OR 
+       CMAKE_OSX_SYSROOT MATCHES "Simulator" OR
+       (DEFINED IOS_PLATFORM AND IOS_PLATFORM STREQUAL "SIMULATOR") OR
+       (DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "ios_simulator"))
+        set(IOS_SIMULATOR TRUE)
+        message(STATUS "- Detected iOS Simulator build")
+        include(buildconfigs/ios_simulator.cmake)
+    else()
+        message(STATUS "- Detected iOS Device build")
+        include(buildconfigs/ios.cmake)
+    endif()
+    
+    include_directories(${OPENSSL_INCLUDE_DIR})
+    link_libraries(${OPENSSL_LIBRARIES})
+elseif(APPLE)
     include(buildconfigs/macos.cmake)
 elseif(ANDROID)
     include(buildconfigs/android.cmake)
@@ -118,6 +159,39 @@ elseif(UNIX)
 elseif(WIN32)
     include(buildconfigs/windows.cmake)
 endif()
+
+
+# todo: enable only required modules
+
+# set(CELLFRAME_MODULES
+#    "dap/core
+#     dap/core/win32
+#     dap/crypto
+#     dap/crypto/XKCP
+#     dap/net/client
+#     dap/io
+#     dap/net/server/enc_server
+#     dap/net/server/http_server
+#     dap/net/server/json_rpc
+#     dap/net/server/notify_server
+#     dap/crypto/XKCP/lib/high/Keccak/FIPS202
+#     dap/crypto/XKCP/lib/high/common
+#     dap/crypto/rand
+#     dap/net/stream/ch
+#     dap/net/stream/stream
+#     dap/net/stream/session
+#     dap/net/server/http_server/http_client
+#     dap/global_db
+#     json-c
+#     modules/common
+#     modules/net
+#     modules/chain
+#     compose"
+# )
+
+# set(CELLFRAME_MODULES "core chains mining network cs-dag-poa cs-esbocs cs-none srv-stake srv-voting srv-bridge srv-xchange compose")
+
+#--------------------------------
 
 add_subdirectory(cellframe-sdk)
 add_subdirectory(cpp-cellframe/SDKInterface)
@@ -147,11 +221,12 @@ add_custom_target(build_all ALL
     DEPENDS Cellframe-Wallet
 )
 
-add_custom_target(run_tests
-    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    COMMENT "Running tests..."
-)
+if(NOT IOS)
+    add_custom_target(run_tests
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Running tests..."
+    )
 
 if(WALLET_AUTORUN_TESTS)
     message(STATUS "Tests will run automatically after build (WALLET_AUTORUN_TESTS is ON)")
