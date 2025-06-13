@@ -66,7 +66,10 @@ void DapServiceController::run()
 
     // Channel req\rep for web 3 API
     connect(this, &DapServiceController::webConnectRespond, m_web3Controll, &DapWebControll::rcvAccept);
-    connect(m_web3Controll, &DapWebControllerForService::signalConnectRequest, this, &DapServiceController::rcvWebConenctRequest);
+    connect(m_web3Controll, &DapWebControllerForService::signalConnectRequest, this, [this] (QString site, int index) {
+        emit rcvWebConenctRequest(site, index);
+        m_managerController->getWalletManager()->updateAllWallets();
+    });
 
     qInfo() << "ServiceController started";
     emit onServiceStarted();
