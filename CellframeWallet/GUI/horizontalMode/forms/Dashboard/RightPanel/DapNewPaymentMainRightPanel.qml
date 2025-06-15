@@ -97,6 +97,7 @@ DapNewPaymentMainRightPanelForm
 
                         console.info(dataTx)
                         walletModule.sendTx(dataTx)
+                        toEnableForm(false)
                         // console.log("dapWalletMessagePopup.smartOpen")
                         // dapWalletMessagePopup.network = dapComboboxNetwork.displayText
                         // dapWalletMessagePopup.smartOpen(
@@ -195,9 +196,20 @@ DapNewPaymentMainRightPanelForm
         target: modulesController
         function onTransactionApproved(isAproved)
         {
-
             loadIndicator.running = isAproved
-            dapButtonSend.enabled = !isAproved
+            toEnableForm(!isAproved)
+            // dapButtonSend.enabled = !isAproved
         }
+    }
+
+    function toEnableForm(isEnable)
+    {
+        dapComboboxNetwork.enabled = isEnable
+        dapTextInputAmountPayment.enabled = isEnable
+        dapComboBoxToken.enabled = isEnable
+        dapFrameInputAmountPayment.enabled = isEnable
+        dapTextInputRecipientWalletAddress.enabled = isEnable
+        dapFeeController.enabled = isEnable
+        dapButtonSend.enabled = isEnable
     }
 }
