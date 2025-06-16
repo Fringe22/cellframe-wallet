@@ -162,6 +162,7 @@ DapRecoveryWalletRightPanelForm
         {
             if (!logicWallet.restoreWalletMode)
             {
+                dapButtonNext.enabled = true
                 walletHashManager.copyWordsToClipboard()
 
                 mainWindow.infoItem.showInfo(

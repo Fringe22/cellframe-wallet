@@ -42,6 +42,25 @@ DapRectangleLitAndShaded
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
+    function handleCheckboxState(checkbox) {
+        checkbox.isChecked = !checkbox.isChecked
+        if (!checkbox.isChecked) {
+            actionButton.enabled = false
+            nextButton.enabled = false
+        } else if (checkBox1.isChecked && checkBox2.isChecked) {
+            // Check if all 24 fields are filled
+            var allFieldsFilled = true
+            for (var i = 0; i < 24; i++) {
+                var field = wordsGrid.children[i].children[0]
+                if (!field.text || field.text.trim() === "") {
+                    allFieldsFilled = false
+                    break
+                }
+            }
+            actionButton.enabled = allFieldsFilled
+        }
+    }
+
     contentData:
     ColumnLayout
     {
@@ -175,11 +194,17 @@ DapRectangleLitAndShaded
                                     if (logicWallet.walletRecoveryType === "Words") {
                                         if (text !== wordsModel[index]) {
                                             if (walletHashManager.updateWord(text, index, walletInfo.password)) {
-                                                dapButtonNext.enabled = true
+                                                dapButtonNext.enabled = false
+                                                if (!logicWallet.restoreWalletMode) {
+                                                    dapButtonAction.enabled = checkBox1.isChecked && checkBox2.isChecked
+                                                }
                                                 console.log("updateWord returned true")
                                             }
                                             else {
                                                 dapButtonNext.enabled = false
+                                                if (!logicWallet.restoreWalletMode) {
+                                                    dapButtonAction.enabled = false
+                                                }
                                             }
                                             console.log("Words model updated:", wordsModel)
                                         }
@@ -293,12 +318,7 @@ DapRectangleLitAndShaded
 
                         MouseArea{
                             anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox1.isChecked = !checkBox1.isChecked
-                                if (!checkBox1.isChecked)
-                                    nextButton.enabled = false
-                            }
+                            onClicked: handleCheckboxState(checkBox1)
                         }
                     }
 
@@ -312,12 +332,7 @@ DapRectangleLitAndShaded
                         wrapMode: Text.WordWrap
                         MouseArea{
                             anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox1.isChecked = !checkBox1.isChecked
-                                if (!checkBox1.isChecked)
-                                    nextButton.enabled = false
-                            }
+                            onClicked: handleCheckboxState(checkBox1)
                         }
                     }
                 }
@@ -341,12 +356,7 @@ DapRectangleLitAndShaded
 
                         MouseArea{
                             anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox2.isChecked = !checkBox2.isChecked
-                                if (!checkBox2.isChecked)
-                                    nextButton.enabled = false
-                            }
+                            onClicked: handleCheckboxState(checkBox2)
                         }
                     }
 
@@ -360,12 +370,7 @@ DapRectangleLitAndShaded
                         wrapMode: Text.WordWrap
                         MouseArea{
                             anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox2.isChecked = !checkBox2.isChecked
-                                if (!checkBox2.isChecked)
-                                    nextButton.enabled = false
-                            }
+                            onClicked: handleCheckboxState(checkBox2)
                         }
                     }
                 }
