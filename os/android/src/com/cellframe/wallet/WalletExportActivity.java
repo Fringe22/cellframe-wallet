@@ -47,8 +47,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                     walletName = "unknown"; // fallback
                 }
                 
-                Log.d(TAG, "Export result - Wallet: " + walletName + ", URI: " + contentUri);
-                
                 // Call native method to handle the export
                 handleExportResult(walletName, contentUri);
                 
@@ -64,7 +62,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                 handleExportResult(walletName, "");
             }
         } else {
-            Log.w(TAG, "Export cancelled or failed, resultCode: " + resultCode);
+            Log.w(TAG, "Export cancelled, resultCode: " + resultCode);
             // Call native method with error - use empty string instead of null
             String walletName = getIntent().getStringExtra("walletName");
             if (walletName == null) {
@@ -79,7 +77,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             Uri uri = data.getData();
             if (uri != null) {
                 String originalUri = uri.toString();
-                Log.d(TAG, "Import result - Original URI: " + originalUri);
                 
                 // Check file size before processing
                 if (originalUri.startsWith("content://")) {
@@ -90,7 +87,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                             int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
                             if (sizeIndex != -1) {
                                 long fileSize = cursor.getLong(sizeIndex);
-                                Log.d(TAG, "File size from metadata: " + fileSize + " bytes");
                                 if (fileSize == 0) {
                                     Log.w(TAG, "Warning: File shows 0 bytes in metadata, but proceeding anyway");
                                 }
@@ -104,17 +100,14 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                 
                 // Check if it's a content URI (needs special handling on older Android)
                 if (originalUri.startsWith("content://")) {
-                    Log.d(TAG, "Content URI detected, copying to temporary file");
                     String tempFilePath = copyContentUriToTempFile(uri);
                     if (tempFilePath != null) {
-                        Log.d(TAG, "Successfully copied to temp file: " + tempFilePath);
                         handleImportResult(tempFilePath, originalUri);
                     } else {
                         Log.e(TAG, "Failed to copy content URI to temp file");
                         handleImportError("Failed to read selected file or file is empty");
                     }
                 } else {
-                    Log.d(TAG, "Direct file path, no special handling needed");
                     // For file:// URLs, pass directly
                     handleImportResult(originalUri, originalUri);
                 }
@@ -123,7 +116,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                 handleImportError("No file selected");
             }
         } else {
-            Log.w(TAG, "Import cancelled or failed, resultCode: " + resultCode);
+            Log.w(TAG, "Import cancelled, resultCode: " + resultCode);
             handleImportError("File selection cancelled");
         }
     }
@@ -145,7 +138,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                         String displayName = cursor.getString(nameIndex);
                         if (displayName != null && !displayName.isEmpty()) {
                             originalFileName = displayName;
-                            Log.d(TAG, "Got original filename from content URI: " + originalFileName);
                         }
                     }
                     cursor.close();
@@ -164,10 +156,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                     // Add .dwallet extension
                     originalFileName += ".dwallet";
                 }
-                Log.d(TAG, "Adjusted filename to have .dwallet extension: " + originalFileName);
             }
-            
-            Log.d(TAG, "Using filename for temp file: " + originalFileName);
             
             // Create temporary file
             File tempDir = new File(getCacheDir(), "wallet_import");
@@ -177,8 +166,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             
             File tempFile = new File(tempDir, originalFileName);
             tempFilePath = tempFile.getAbsolutePath();
-            
-            Log.d(TAG, "Copying content URI to temp file: " + tempFilePath);
             
             // Open input stream from content URI
             InputStream inputStream = resolver.openInputStream(contentUri);
@@ -201,11 +188,8 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             inputStream.close();
             outputStream.close();
             
-            Log.d(TAG, "Successfully copied " + totalBytes + " bytes to temp file");
-            
             // Verify file was created and has content
             if (tempFile.exists() && tempFile.length() > 0) {
-                Log.d(TAG, "Temp file verification - Size: " + tempFile.length() + " bytes");
                 return tempFilePath;
             } else {
                 Log.e(TAG, "Temp file verification failed - file missing or empty");
@@ -239,7 +223,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             String[] mimeTypes = {"application/octet-stream", "*/*"};
             intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
             
-            Log.d(TAG, "Launching export file picker for wallet: " + walletName);
             startActivityForResult(intent, EXPORT_WALLET_REQUEST_CODE);
             
         } catch (Exception e) {
@@ -258,7 +241,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             String[] mimeTypes = {"application/octet-stream", "*/*"};
             intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
             
-            Log.d(TAG, "Launching import file picker");
             startActivityForResult(intent, IMPORT_WALLET_REQUEST_CODE);
             
         } catch (Exception e) {
@@ -268,8 +250,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
     }
     
     private void notifyMediaScanner(String contentUri) {
-        Log.d(TAG, "Starting MediaScanner notification for URI: " + contentUri);
-        
         try {
             // For content URIs, we need to trigger a broadcast to update file metadata
             if (contentUri.startsWith("content://")) {
@@ -278,7 +258,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                 Intent scanIntent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
                 scanIntent.setData(Uri.parse(contentUri));
                 sendBroadcast(scanIntent);
-                Log.d(TAG, "Sent ACTION_MEDIA_SCANNER_SCAN_FILE broadcast");
                 
                 // Method 2: Try to get real file path and scan it
                 tryGetRealPathAndScan(contentUri);
@@ -300,7 +279,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                     new MediaScannerConnection.OnScanCompletedListener() {
                         @Override
                         public void onScanCompleted(String path, Uri uri) {
-                            Log.d(TAG, "Media scan completed for file: " + path);
+                            // File scan completed
                         }
                     });
             }
@@ -323,14 +302,8 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                     int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
                     int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
                     
-                    if (sizeIndex != -1) {
-                        long fileSize = cursor.getLong(sizeIndex);
-                        Log.d(TAG, "File size from content URI: " + fileSize + " bytes");
-                    }
-                    
                     if (nameIndex != -1) {
                         String fileName = cursor.getString(nameIndex);
-                        Log.d(TAG, "File name from content URI: " + fileName);
                         
                         // Try to scan common download locations
                         String[] possiblePaths = {
@@ -343,14 +316,13 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                         for (String path : possiblePaths) {
                             File file = new File(path);
                             if (file.exists()) {
-                                Log.d(TAG, "Found file at path: " + path + ", size: " + file.length());
                                 MediaScannerConnection.scanFile(this, 
                                     new String[]{path}, 
                                     new String[]{"application/octet-stream"}, 
                                     new MediaScannerConnection.OnScanCompletedListener() {
                                         @Override
                                         public void onScanCompleted(String scannedPath, Uri scannedUri) {
-                                            Log.d(TAG, "Successfully scanned file: " + scannedPath);
+                                            // File scan completed
                                         }
                                     });
                                 break;
@@ -368,8 +340,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
     
     private void forceRefreshDownloadsFolder() {
         try {
-            Log.d(TAG, "Force refreshing Downloads folder");
-            
             // Scan multiple common download folders
             String[] downloadPaths = {
                 "/storage/emulated/0/Download",
@@ -381,14 +351,13 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             for (String path : downloadPaths) {
                 File downloadDir = new File(path);
                 if (downloadDir.exists() && downloadDir.isDirectory()) {
-                    Log.d(TAG, "Scanning download directory: " + path);
                     MediaScannerConnection.scanFile(this, 
                         new String[]{path}, 
                         null, 
                         new MediaScannerConnection.OnScanCompletedListener() {
                             @Override
                             public void onScanCompleted(String scannedPath, Uri scannedUri) {
-                                Log.d(TAG, "Completed scan of directory: " + scannedPath);
+                                // Directory scan completed
                             }
                         });
                 }
@@ -398,7 +367,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             Intent intent = new Intent(Intent.ACTION_MEDIA_MOUNTED);
             intent.setData(Uri.parse("file:///storage/emulated/0"));
             sendBroadcast(intent);
-            Log.d(TAG, "Sent ACTION_MEDIA_MOUNTED broadcast");
             
         } catch (Exception e) {
             Log.e(TAG, "Error in force refresh: " + e.getMessage());

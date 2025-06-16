@@ -37,9 +37,6 @@ DWalletController::~DWalletController()
 
 QVariantMap DWalletController::exportWallet(const QString &walletName, const QString &exportPath)
 {
-    qDebug() << "[DWalletController::exportWallet] Wallet name:" << walletName;
-    qDebug() << "[DWalletController::exportWallet] Export path:" << exportPath;
-    
     QVariantMap result;
     
     if(walletName.isEmpty())
@@ -69,11 +66,10 @@ QVariantMap DWalletController::exportWallet(const QString &walletName, const QSt
 #endif
     
     auto& walletsInfo = getWalletsInfo();
-    qDebug() << "[DWalletController::exportWallet] Available wallets count:" << walletsInfo.size();
     
     if(!walletsInfo.contains(walletName))
     {
-        qDebug() << "[DWalletController::exportWallet] ERROR: Wallet not found in walletsInfo";
+        qDebug() << "[DWalletController::exportWallet] ERROR: Wallet not found:" << walletName;
         result.insert("success", false);
         result.insert("error", tr("Wallet '%1' not found").arg(walletName));
         return result;
@@ -84,7 +80,7 @@ QVariantMap DWalletController::exportWallet(const QString &walletName, const QSt
     // Check if wallet belongs to node - node wallets cannot be exported
     if(walletInfo.isNodeWallet)
     {
-        qDebug() << "[DWalletController::exportWallet] ERROR: Cannot export node wallet";
+        qDebug() << "[DWalletController::exportWallet] ERROR: Cannot export node wallet:" << walletName;
         result.insert("success", false);
         result.insert("error", tr("Export error"));
         return result;
@@ -121,7 +117,7 @@ QVariantMap DWalletController::exportWallet(const QString &walletName, const QSt
     
     if(!QFile::exists(sourcePath))
     {
-        qDebug() << "[DWalletController::exportWallet] ERROR: Final source file not found:" << sourcePath;
+        qDebug() << "[DWalletController::exportWallet] ERROR: Source file not found:" << sourcePath;
         result.insert("success", false);
         result.insert("error", tr("Source wallet file not found"));
         return result;
@@ -153,11 +149,10 @@ QVariantMap DWalletController::exportWallet(const QString &walletName, const QSt
     {
         result.insert("success", true);
         result.insert("message", tr("Exported"));
-        qDebug() << "[DWalletController::exportWallet] Export completed successfully";
     }
     else
     {
-        qDebug() << "[DWalletController::exportWallet] ERROR: Copy failed";
+        qDebug() << "[DWalletController::exportWallet] ERROR: Copy failed from" << sourcePath << "to" << fileName;
         result.insert("success", false);
         result.insert("error", tr("Export error"));
     }
@@ -167,9 +162,6 @@ QVariantMap DWalletController::exportWallet(const QString &walletName, const QSt
 
 QVariantMap DWalletController::importWallet(const QString &importPath)
 {
-    qDebug() << "[DWalletController::importWallet] Starting import process";
-    qDebug() << "[DWalletController::importWallet] Original import path:" << importPath;
-    
 #ifdef Q_OS_ANDROID
     // On Android, if no path provided or special marker, use Intent-based import
     if(importPath == "android_intent" || importPath.isEmpty())
@@ -255,6 +247,7 @@ QVariantMap DWalletController::importWallet(const QString &importPath)
         result.insert("success", true);
         result.insert("message", tr("Imported"));
         qDebug() << "[DWalletController::importWallet] Wallet imported successfully:" << walletName;
+        return result;
     }
     else
     {
@@ -264,11 +257,11 @@ QVariantMap DWalletController::importWallet(const QString &importPath)
         }
 #endif
         
+        qDebug() << "[DWalletController::importWallet] ERROR: Failed to copy from" << fileName << "to" << destinationPath;
         result.insert("success", false);
         result.insert("error", tr("Import error"));
+        return result;
     }
-    
-    return result;
 }
 
 #ifdef Q_OS_ANDROID
@@ -609,50 +602,32 @@ Java_com_cellframe_wallet_WalletExportActivity_handleImportError(JNIEnv *env, jc
 // Helper methods implementation
 QString DWalletController::convertFileUrlToLocalPath(const QString& filePath)
 {
-    qDebug() << "[DWalletController::convertFileUrlToLocalPath] Input file path:" << filePath;
-    
     QString path = filePath;
     
     // Handle file:// URL format if present
     if(path.startsWith("file:///"))
     {
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] Detected file:/// URL format";
         path = QUrl(path).toLocalFile();
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] Converted from file:/// to:" << path;
     }
     else if(path.startsWith("file://"))
     {
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] Detected file:// URL format";
         path = QUrl(path).toLocalFile();
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] Converted from file:// to:" << path;
     }
     else if(path.startsWith("content://"))
     {
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] WARNING: Detected content:// URI, this might not work on older Android versions";
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] Content URI:" << path;
         // Content URIs cannot be converted to local paths directly
         // They need special handling through ContentResolver
         // The path will be handled by the Java side which will copy to temp file
     }
-    else
-    {
-        qDebug() << "[DWalletController::convertFileUrlToLocalPath] Path appears to be already a local path";
-    }
     
-    qDebug() << "[DWalletController::convertFileUrlToLocalPath] Final output path:" << path;
     return path;
 }
 
 bool DWalletController::validateWalletFile(const QFileInfo& fileInfo)
 {
-    qDebug() << "[DWalletController::validateWalletFile] File info - exists:" << fileInfo.exists();
-    qDebug() << "[DWalletController::validateWalletFile] File info - size:" << fileInfo.size() << "bytes";
-    qDebug() << "[DWalletController::validateWalletFile] File info - suffix:" << fileInfo.suffix();
-    qDebug() << "[DWalletController::validateWalletFile] File info - suffix (lower):" << fileInfo.suffix().toLower();
-    
     if(!fileInfo.exists())
     {
-        qDebug() << "[DWalletController::validateWalletFile] ERROR: File does not exist";
+        qDebug() << "[DWalletController::validateWalletFile] ERROR: File does not exist:" << fileInfo.filePath();
         return false;
     }
     
