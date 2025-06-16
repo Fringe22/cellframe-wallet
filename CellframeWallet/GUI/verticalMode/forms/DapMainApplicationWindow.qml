@@ -444,19 +444,11 @@ Page {
         {
             if(isSuccess)
             {
-                mainWindow.infoItem.showInfo(
-                            mainWindow.width*0.5,
-                            8 * guiApp.scaleFactor,
-                            qsTr("Success"),
-                            pathResources + pathTheme + "/icons/other/check_icon.png")
+                showInfoNotification("Success", "check_icon.png")
             }
             else
             {
-                mainWindow.infoItem.showInfo(
-                            mainWindow.width*0.5,
-                            8 * guiApp.scaleFactor,
-                            qsTr("Cancelled"),
-                            pathResources + pathTheme + "/icons/other/no_icon.png")
+                showInfoNotification("Cancelled", "no_icon.png")
             }
         }
     }
