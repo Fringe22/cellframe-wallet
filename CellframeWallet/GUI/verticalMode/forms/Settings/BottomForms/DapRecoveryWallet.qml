@@ -9,10 +9,11 @@ import "../../controls"
 
 
 DapBottomScreen{
-    property string words
+    //property string words
     property string recovery_hash
+    property int fieldsNumber: logicMainApp.is12Words ? 12 : 24
 
-    heightForm: 740 * guiApp.scaleFactor
+    heightForm: 563 * guiApp.scaleFactor
     header.text: logicMainApp.walletRecoveryType
 
     backButton.visible: true
@@ -39,17 +40,99 @@ DapBottomScreen{
         }
 
 
-        Text{
-            id: wordsText
-            Layout.topMargin: 32 * guiApp.scaleFactor
+        ScrollView {
             Layout.fillWidth: true
-            Layout.leftMargin: 36 * guiApp.scaleFactor
-            Layout.rightMargin: 36 * guiApp.scaleFactor
-            horizontalAlignment: Text.AlignHCenter
-            color: currTheme.white
-            font: mainFont.dapFont.regular16
-            wrapMode: Text.WordWrap
-            text: words
+            Layout.maximumHeight: 100 * guiApp.scaleFactor
+            Layout.topMargin: 32 * guiApp.scaleFactor
+            clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+            contentWidth: parent.width
+            contentHeight: wordsGrid.height
+
+            ColumnLayout {
+                width: parent.width
+                spacing: 16 * guiApp.scaleFactor
+
+                GridLayout {
+                    id: wordsGrid
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 8 * guiApp.scaleFactor
+                    rowSpacing: 8 * guiApp.scaleFactor
+                    //Layout.preferredHeight: Math.ceil(fieldsNumber / 2) * (43 + 8) * guiApp.scaleFactor
+                    Layout.preferredHeight: 258
+
+                    Repeater {
+                        model: fieldsNumber
+                        Item {
+                            width: 167 * guiApp.scaleFactor
+                            height: 43 * guiApp.scaleFactor
+                            DapTextField {
+                                anchors.fill: parent
+                                text: index < wordsModel.length ? wordsModel[index] : ""
+                                font: mainFont.dapFont.regular16
+                                color: currTheme.white
+                                backgroundColor: currTheme.secondaryBackground
+                                horizontalAlignment: Text.AlignHCenter
+                                borderWidth: 0 * guiApp.scaleFactor
+                                borderRadius: 4 * guiApp.scaleFactor
+                                selectByMouse: true
+                                contextMenuEnabled: true
+
+                                onTextChanged: {
+                                    if (logicMainApp.walletRecoveryType === "Words") {
+                                        if (text !== wordsModel[index]) {
+                                            if (walletHashManager.updateWord(text, index, logicMainApp.password)) {
+                                                if (!logicMainApp.restoreWalletMode) {
+                                                    nextButton.enabled = false
+                                                    actionButton.enabled = checkBoxWarning1.checked && checkBoxWarning2.checked
+                                                }
+                                                else {
+                                                    nextButton.enabled = true
+                                                }
+                                            }
+                                            else {
+                                                nextButton.enabled = false
+                                                if (!logicMainApp.restoreWalletMode) {
+                                                    actionButton.enabled = false
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                DapContextMenu{
+                                    onCustomPaste: {
+                                        if (logicMainApp.walletRecoveryType === "Words") {
+                                            var words = clipboard.getText().split(" ")
+                                            if (words.length === 1) {
+                                                parent.paste()
+                                            } else {
+                                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Keys.onPressed: function(event) {
+                                    if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
+                                        event.accepted = true
+                                        if (logicMainApp.walletRecoveryType === "Words") {
+                                            var words = clipboard.getText().split(" ")
+                                            if (words.length === 1) {
+                                                paste()
+                                            } else {
+                                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         Text
@@ -83,7 +166,7 @@ DapBottomScreen{
             font: mainFont.dapFont.regular14
         }
 
-        Item{ Layout.fillHeight: true}
+        //Item{ Layout.fillHeight: true}
 
         ColumnLayout
         {
@@ -94,6 +177,7 @@ DapBottomScreen{
             Layout.minimumHeight: 150 * guiApp.scaleFactor
             Layout.maximumHeight: 150 * guiApp.scaleFactor
             spacing: 0
+            visible: !logicMainApp.restoreWalletMode
 
             Rectangle{
                 Layout.fillWidth: true
@@ -190,9 +274,9 @@ DapBottomScreen{
             }
         }
 
-        Item{
-            height: 83 * guiApp.scaleFactor
-        }
+        // Item{
+        //     height: 83 * guiApp.scaleFactor
+        // }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -226,8 +310,8 @@ DapBottomScreen{
                         }
                         else
                         {
-                            walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
-                            words = getWords()
+                            buttonNext.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
+                            //words = getWords()
                         }
                     }
                     else
@@ -417,7 +501,7 @@ DapBottomScreen{
                 textTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
                 walletHashManager.generateNewWords(logicMainApp.walletPass)
-                words = getWords()
+                //words = getWords()
             }
             else
             {
@@ -428,7 +512,7 @@ DapBottomScreen{
                 walletHashManager.clearWords()
             }
 
-            wordsText.visible = true
+            //wordsText.visible = true
             backupFileNameText.visible = false
         }
         else
@@ -448,7 +532,7 @@ DapBottomScreen{
                 textTopMessage.text =
                     qsTr("Click the 'Load' button and select the previously saved backup file.")
             }
-            wordsText.visible = false
+            //wordsText.visible = false
 //            backupFileName.visible = true
         }
     }
