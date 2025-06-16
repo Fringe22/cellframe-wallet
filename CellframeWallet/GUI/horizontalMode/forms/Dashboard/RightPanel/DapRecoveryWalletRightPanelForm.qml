@@ -192,15 +192,16 @@ DapRectangleLitAndShaded
                                 contextMenuEnabled: true
 
                                 onTextChanged: {
-                                    console.log("onTextChanged entered!!!")
                                     if (logicWallet.walletRecoveryType === "Words") {
                                         if (text !== wordsModel[index]) {
                                             if (walletHashManager.updateWord(text, index, walletInfo.password)) {
-                                                dapButtonNext.enabled = false
                                                 if (!logicWallet.restoreWalletMode) {
+                                                    dapButtonNext.enabled = false
                                                     dapButtonAction.enabled = checkBox1.isChecked && checkBox2.isChecked
+                                                } 
+                                                else {
+                                                    dapButtonNext.enabled = true
                                                 }
-                                                console.log("updateWord returned true")
                                             }
                                             else {
                                                 dapButtonNext.enabled = false
@@ -208,10 +209,6 @@ DapRectangleLitAndShaded
                                                     dapButtonAction.enabled = false
                                                 }
                                             }
-                                            console.log("Words model updated:", wordsModel)
-                                        }
-                                        else {
-                                            console.log("text === wordsModel[index]", text, wordsModel[index])
                                         }
                                     }
                                 }
