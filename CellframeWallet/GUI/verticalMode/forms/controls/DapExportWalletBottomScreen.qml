@@ -77,7 +77,7 @@ DapBottomScreen {
                             // Use platform-specific export method
                             if (Qt.platform.os === "android") {
                                 console.log("DapExportWalletBottomScreen: Using Android Intent for wallet:", selectedWalletName);
-                                walletModule.exportWalletWithAndroidIntent(selectedWalletName);
+                                walletModule.exportWallet(selectedWalletName, "android_intent");
                                 dapBottomPopup.hide();
                             } else {
                                 console.log("DapExportWalletBottomScreen: Opening FileDialog for wallet:", selectedWalletName);

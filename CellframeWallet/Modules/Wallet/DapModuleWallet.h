@@ -20,6 +20,7 @@
 #include "DataManager/DapDataManager.h"
 
 class DapWalletsManagerBase;
+class DWalletController;
 
 class DapModuleWallet : public DapAbstractModule
 {
@@ -68,18 +69,12 @@ public:
                                                 const QString& target, const QString& pass = "", const QString& ttl = "");
     Q_INVOKABLE bool isConteinListWallets(const QString& walletName);
 
+    // Wallet export/import methods - now use controller
     Q_INVOKABLE QVariantMap exportWallet(const QString &walletName, const QString &exportPath);
     Q_INVOKABLE QVariantMap importWallet(const QString &importPath);
 
-#ifdef Q_OS_ANDROID
-    bool copyFileToContentUri(const QString& sourcePath, const QString& contentUri);
-    Q_INVOKABLE void exportWalletWithAndroidIntent(const QString& walletName);
-    void handleAndroidExportResult(const QString& walletName, const QString& contentUri);
-    QString copyContentUriToTempFile(const QString& contentUri);
-    Q_INVOKABLE void importWalletWithAndroidIntent();
-    void handleAndroidImportResult(const QString& tempFilePath, const QString& originalUri);
-    void handleAndroidImportError(const QString& error);
-#endif
+    // Public access to wallet manager for controller
+    DapWalletsManager* getWalletManager() const;
 
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
@@ -115,6 +110,8 @@ signals:
 
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
+    void rcvCreateWallet(const QVariant &rcvData);
+    void rcvRemoveWallet(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
 
@@ -133,14 +130,11 @@ private slots:
     void checkCurrentNetwork();
 
     void rcvActivateOrDeActivateNode(const QVariant &rcvData);
-    void rcvCreateWallet(const QVariant &rcvData);
-    void rcvRemoveWallet(const QVariant &rcvData);
+
 private:
     const QStringList& getNetworkList() const;
     const QPair<int,QString>& getCurrentWallet() const;
     void setCurrentWallet(const QPair<int,QString>& wallet);
-    DapWalletsManager *getWalletManager() const;
-    QString convertFileUrlToLocalPath(const QString& filePath);
 
 protected:
     DapTokensWalletModel* m_tokenModel = nullptr;
@@ -153,12 +147,10 @@ protected:
 
 private:
     WalletHashManager *m_walletHashManager;
+    DWalletController *m_walletController;
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
     QString m_currentNetworkName = "";
-#ifdef Q_OS_ANDROID
-    QString m_currentExportWallet = "";
-#endif
 
     const QMap<QString, QString> m_nativeTokens = {{"Backbone", QString("CELL")}
                                                   ,{"KelVPN",   QString("KEL")}

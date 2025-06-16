@@ -56,9 +56,21 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                 notifyMediaScanner(contentUri);
             } else {
                 Log.e(TAG, "No URI returned from export file picker");
+                // Call native method with error - use empty string instead of null
+                String walletName = getIntent().getStringExtra("walletName");
+                if (walletName == null) {
+                    walletName = "unknown";
+                }
+                handleExportResult(walletName, "");
             }
         } else {
             Log.w(TAG, "Export cancelled or failed, resultCode: " + resultCode);
+            // Call native method with error - use empty string instead of null
+            String walletName = getIntent().getStringExtra("walletName");
+            if (walletName == null) {
+                walletName = "unknown";
+            }
+            handleExportResult(walletName, "");
         }
     }
     
@@ -69,6 +81,27 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                 String originalUri = uri.toString();
                 Log.d(TAG, "Import result - Original URI: " + originalUri);
                 
+                // Check file size before processing
+                if (originalUri.startsWith("content://")) {
+                    try {
+                        ContentResolver resolver = getContentResolver();
+                        Cursor cursor = resolver.query(uri, null, null, null, null);
+                        if (cursor != null && cursor.moveToFirst()) {
+                            int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+                            if (sizeIndex != -1) {
+                                long fileSize = cursor.getLong(sizeIndex);
+                                Log.d(TAG, "File size from metadata: " + fileSize + " bytes");
+                                if (fileSize == 0) {
+                                    Log.w(TAG, "Warning: File shows 0 bytes in metadata, but proceeding anyway");
+                                }
+                            }
+                            cursor.close();
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "Could not check file size: " + e.getMessage());
+                    }
+                }
+                
                 // Check if it's a content URI (needs special handling on older Android)
                 if (originalUri.startsWith("content://")) {
                     Log.d(TAG, "Content URI detected, copying to temporary file");
@@ -78,7 +111,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
                         handleImportResult(tempFilePath, originalUri);
                     } else {
                         Log.e(TAG, "Failed to copy content URI to temp file");
-                        handleImportError("Failed to read selected file");
+                        handleImportError("Failed to read selected file or file is empty");
                     }
                 } else {
                     Log.d(TAG, "Direct file path, no special handling needed");
@@ -190,19 +223,44 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
         }
     }
     
+    // Method to launch export file picker
+    public void launchExportFilePicker(String walletName) {
+        try {
+            // Store wallet name for later use
+            getIntent().putExtra("walletName", walletName);
+            
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            
+            String suggestedName = walletName + ".dwallet";
+            intent.putExtra(Intent.EXTRA_TITLE, suggestedName);
+            
+            String[] mimeTypes = {"application/octet-stream", "*/*"};
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+            
+            Log.d(TAG, "Launching export file picker for wallet: " + walletName);
+            startActivityForResult(intent, EXPORT_WALLET_REQUEST_CODE);
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error launching export file picker: " + e.getMessage());
+            handleExportResult("unknown", "");
+        }
+    }
+
     // Method to launch import file picker
     public void launchImportFilePicker() {
         try {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/octet-stream");
+            intent.setType("*/*");
             
-            // Add MIME type for .dwallet files
             String[] mimeTypes = {"application/octet-stream", "*/*"};
             intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
             
             Log.d(TAG, "Launching import file picker");
             startActivityForResult(intent, IMPORT_WALLET_REQUEST_CODE);
+            
         } catch (Exception e) {
             Log.e(TAG, "Error launching import file picker: " + e.getMessage());
             handleImportError("Failed to open file picker");
@@ -346,4 +404,6 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
             Log.e(TAG, "Error in force refresh: " + e.getMessage());
         }
     }
+    
+
 } 

@@ -83,7 +83,7 @@ DapBottomScreen {
                 console.log("Import wallet clicked - vertical mode");
                 if (Qt.platform.os === "android") {
                     console.log("Using Android Intent for wallet import");
-                    walletModule.importWalletWithAndroidIntent();
+                    walletModule.importWallet("android_intent");
                 } else {
                     importFileDialog.open();
                 }
