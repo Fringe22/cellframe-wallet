@@ -22,6 +22,8 @@ DapRectangleLitAndShaded
     property alias checkBox2: checkBox2
     property alias acceptedLayout: acceptedLayout
 
+    property int fieldsNumber: logicWallet.is12Words ? 12 : 24
+
     property alias dapButtonClose: itemButtonClose
 
     property alias dapButtonAction: actionButton
@@ -48,9 +50,9 @@ DapRectangleLitAndShaded
             actionButton.enabled = false
             nextButton.enabled = false
         } else if (checkBox1.isChecked && checkBox2.isChecked) {
-            // Check if all 24 fields are filled
+            // Check if all fields are filled
             var allFieldsFilled = true
-            for (var i = 0; i < 24; i++) {
+            for (var i = 0; i < fieldsNumber; i++) {
                 var field = wordsGrid.children[i].children[0]
                 if (!field.text || field.text.trim() === "") {
                     allFieldsFilled = false
@@ -112,7 +114,7 @@ DapRectangleLitAndShaded
             {
                 id: textMethod
                 color: currTheme.white
-                text: qsTr("Recovery method: 24 words")
+                text: qsTr("Recovery method: %1 words").arg(fieldsNumber)
                 font: mainFont.dapFont.medium12
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
@@ -171,7 +173,7 @@ DapRectangleLitAndShaded
                     visible: true
 
                     Repeater {
-                        model: 24
+                        model: fieldsNumber
 
                         Item {
                             width: 155 * guiApp.scaleFactor

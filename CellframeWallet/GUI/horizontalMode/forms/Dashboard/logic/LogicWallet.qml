@@ -8,4 +8,5 @@ QtObject {
    property string walletRecoveryType: "Words"
    property string walletStatus: ""
    property string walletStorageLocation: "Wallet"
+   property bool is12Words: false
 }

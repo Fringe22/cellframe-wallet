@@ -398,7 +398,26 @@ DapRectangleLitAndShaded
                             spaceIndicatorText: 3 * guiApp.scaleFactor
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
-                            onClicked: logicWallet.walletRecoveryType = "Words"
+                            onClicked: {
+                                logicWallet.walletRecoveryType = "Words"
+                                logicWallet.is12Words = false
+                            }
+                        }
+
+                        DapRadioButton
+                        {
+                            id: buttonSelectionWords12
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("12 words")
+                            checked: false
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            fontRadioButton: mainFont.dapFont.regular16
+                            implicitHeight: indicatorInnerSize
+                            onClicked: {
+                                logicWallet.walletRecoveryType = "Words"
+                                logicWallet.is12Words = true
+                            }
                         }
 
                         DapRadioButton
