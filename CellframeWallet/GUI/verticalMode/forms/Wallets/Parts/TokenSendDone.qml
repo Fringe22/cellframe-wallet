@@ -27,4 +27,10 @@ DapDoneScreen
             messageText = logicMainApp.commandResult.errorMessage
         }
     }
+
+    function openWithData(data)
+    {
+        logicMainApp.commandResult = data
+        dapBottomPopup.show(pathForms + "/Wallets/Parts/TokenSendDone.qml")
+    }
 }

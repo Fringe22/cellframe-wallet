@@ -32,6 +32,7 @@
         <file>verticalMode/forms/controls/TwoTextBlocks.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocksStretch.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
+        <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
         <file>verticalMode/forms/dApps/Parts/DapProgressBar.qml</file>
@@ -314,6 +315,7 @@
         <file>horizontalMode/forms/controls/DapScreenPage.qml</file>
         <file>horizontalMode/forms/controls/DapSearchTopPanel.qml</file>
         <file>horizontalMode/forms/controls/DapTopPanel.qml</file>
+        <file>horizontalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>horizontalMode/forms/controls/DapTryCreatePasswordWalletPopup.qml</file>
         <file>horizontalMode/forms/controls/DapUpdateButton.qml</file>
         <file>horizontalMode/forms/controls/DapVersionPopup.qml</file>

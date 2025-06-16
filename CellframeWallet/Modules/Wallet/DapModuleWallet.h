@@ -95,6 +95,7 @@ signals:
     void duplicateWalletsAppeared(const QVariantList& wallets);
 
     void rcvActivateOrDeactivateReply(const QVariant& rcvData);
+
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
 private slots:

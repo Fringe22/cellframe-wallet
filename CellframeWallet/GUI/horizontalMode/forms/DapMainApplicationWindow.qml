@@ -103,6 +103,7 @@ Rectangle {
             click()
         }
     }
+    
     DapNodeVersionPopup
     {
         id: messagePopupUpdateNode
@@ -120,10 +121,15 @@ Rectangle {
                 }
                 catch(error)
                 {
-                    console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error)
+                    console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error)
                 }
             }
         }
+    }
+
+    DapTransactionInfoPopup
+    {
+        id: transactionInfoPopup
     }
 
     DapWebMessagePopup{
@@ -820,6 +826,18 @@ Rectangle {
         {
             logicMainApp.rcvWebConnectRequest(site, index)
         }
+
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            if(isSuccess)
+            {
+                showInfoNotification("Success", "check_icon.png")
+            }
+            else
+            {
+                showInfoNotification("Cancelled", "no_icon.png")
+            }
+        }
     }
 
     Connections
@@ -853,6 +871,17 @@ Rectangle {
         {
             walletsDuplicatePopup.duplicateModel.append(wallets)
             walletsDuplicatePopup.show()
+        }
+    }
+
+    Connections
+    {
+        target: modulesController
+        function onSendTransactionDataToUI(data)
+        {
+            transactionInfoPopup.transactionData = data
+            transactionInfoPopup.visible = true
+
         }
     }
 
@@ -916,10 +945,10 @@ Rectangle {
 
             messagePopupUpdateNode.height = 220 * guiApp.scaleFactor
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>"
+            var header = "<font color='" + currTheme.crayola + "'>" + qsTr("Node new version is available") + "</font>"
             var curVer = settingsModule.nodeVersion
             var maxVer = settingsModule.getMaxNodeVersion()
-            var text = qsTr("You’re using version ") + curVer + qsTr(". Version ") + "<font color='"  + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!")
+            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='"  + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 5) //Download

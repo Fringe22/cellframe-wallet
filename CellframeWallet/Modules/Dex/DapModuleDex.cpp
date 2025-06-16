@@ -3,10 +3,10 @@
 #include <QQmlContext>
 #include <QRegularExpression>
 #include "../DapTypes/DapCoin.h"
-#include "DataManager/DapDataManager.h"
-#include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"
+#include "DapTransactionRunner.h"
 
 DapModuleDex::DapModuleDex(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -157,15 +157,15 @@ void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
         tmpPair.displayText = tmpPair.token1 + "/" + tmpPair.token2;
 
         //Filtring m-tokens, BUSD and USDT
-        if(tmpPair.token1 == "BUSD"     ||
-           tmpPair.token2 == "BUSD"     ||
-           tmpPair.token1 == "USDT"     ||
-           tmpPair.token2 == "USDT"     ||
-           tmpPair.token1.contains("m") ||
-           tmpPair.token2.contains("m"))
-        {
-            continue;
-        }
+        // if(tmpPair.token1 == "BUSD"     ||
+        //    tmpPair.token2 == "BUSD"     ||
+        //    tmpPair.token1 == "USDT"     ||
+        //    tmpPair.token2 == "USDT"     ||
+        //    tmpPair.token1.contains("m") ||
+        //    tmpPair.token2.contains("m"))
+        // {
+        //     continue;
+        // }
         //******************************//
 
         if(!netList.contains(tmpPair.network))
@@ -1015,15 +1015,39 @@ void DapModuleDex::requestTXList()
 
 void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
 {
+    auto& model = m_ordersModel->getListModel();
+    QString hash = params.value(Dap::KeysParam::TX_HASH).toString();
 
-    QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
-    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
-
-    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapXchangeOrderPurchase", "DapTxDexPurchase", params, walletInfo, [this](const QVariant& rcvData)
-                                  {
-        emit rcvXchangeOrderPurchase(rcvData);
+    auto order = std::find_if(model.begin(), model.end(), [&hash](const DapOrderHistoryModel::Item& item){
+        return hash == item.hash;
     });
+
+    QVariantMap paramsMap = params;
+
+    if(order != model.end())
+    {
+        paramsMap.insert(Dap::KeysParam::TOKEN_SELL, order->tokenSell);
+        paramsMap.insert(Dap::KeysParam::TOKEN_BUY, order->tokenBuy);
+        paramsMap.insert(Dap::KeysParam::RATE, order->price);
+    }
+    // auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
+    // DapQueueTransactionChooser::sendTx("DapXchangeOrderPurchase", "DapTxDexPurchase", params, walletInfo, [this](const QVariant& rcvData)
+    //                               {
+    //     emit rcvXchangeOrderPurchase(rcvData);
+    // });
+
+    DapTransactionRunner::run(
+        {"DapXchangeOrderPurchase", "DapTxDexPurchase"},
+        paramsMap,
+        this,
+        &DapModuleDex::xchangeOrderPurchaseSlot
+    );
+}
+
+void DapModuleDex::xchangeOrderPurchaseSlot(const QVariant &rcvData)
+{
+    emit rcvXchangeOrderPurchase(rcvData);
 }
 
 void DapModuleDex::requestOrderCreate(const QVariantMap& params)
@@ -1032,10 +1056,22 @@ void DapModuleDex::requestOrderCreate(const QVariantMap& params)
     auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
 
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapXchangeOrderCreate", "DapTxDexOrderCreate", params, walletInfo, [this](const QVariant& rcvData)
-                                  {
-                                      emit rcvXchangeCreate(rcvData);
-                                  });
+    // DapQueueTransactionChooser::sendTx("DapXchangeOrderCreate", "DapTxDexOrderCreate", params, walletInfo, [this](const QVariant& rcvData)
+    //                               {
+    //                                   emit rcvXchangeCreate(rcvData);
+    //                               });
+
+    DapTransactionRunner::run(
+        {"DapXchangeOrderCreate", "DapTxDexOrderCreate"},
+        params,
+        this,
+        &DapModuleDex::xchangeOrderCreateSlot
+    );
+}
+
+void DapModuleDex::xchangeOrderCreateSlot(const QVariant &rcvData)
+{
+    emit rcvXchangeCreate(rcvData);
 }
 
 void DapModuleDex::requestOrderDelete(const QString& network, const QString& hash, const QString& fee, const QString& tokenName, const QString& amount)
@@ -1051,14 +1087,40 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                             };
 
-    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
-    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
+    auto& model = m_ordersModel->getListModel();
+
+    auto order = std::find_if(model.begin(), model.end(), [&hash](const DapOrderHistoryModel::Item& item){
+        return hash == item.hash;
+    });
+
+    if(order != model.end())
+    {
+        request.insert(Dap::KeysParam::TOKEN_SELL, order->tokenSell);
+        request.insert(Dap::KeysParam::TOKEN_BUY, order->tokenBuy);
+        request.insert(Dap::KeysParam::RATE, order->price);
+        request.insert(Dap::KeysParam::AMOUNT, order->amount);
+    }
+
+    // QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
+    // auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
 
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapXchangeOrderRemove", "DapTxDexOrderRemove", request, walletInfo, [this](const QVariant& rcvData)
-                                  {
-                                      emit rcvXchangeRemove(rcvData);
-                                  });
+    // DapQueueTransactionChooser::sendTx("DapXchangeOrderRemove", "DapTxDexOrderRemove", request, walletInfo, [this](const QVariant& rcvData)
+    //                               {
+    //                                   emit rcvXchangeRemove(rcvData);
+    //                               });
+
+    DapTransactionRunner::run(
+        {"DapXchangeOrderRemove", "DapTxDexOrderRemove"},
+        request,
+        this,
+        &DapModuleDex::orderRemovedSlot
+    );
+}
+
+void DapModuleDex::orderRemovedSlot(const QVariant &rcvData)
+{
+    emit rcvXchangeRemove(rcvData);
 }
 
 void DapModuleDex::currentRateFirstTimeSlot()

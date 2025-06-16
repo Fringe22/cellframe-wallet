@@ -1,8 +1,8 @@
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
-#include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Factory/DapTaskRunner.h"
+#include "DapTransactionRunner.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -25,7 +25,6 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
 
-    connect(s_serviceCtrl, &DapServiceController::transactionCreated, this, &DapModuleWallet::rcvCreateTx, Qt::QueuedConnection);
     connect(s_serviceCtrl, &DapServiceController::queueUpdated, this, [this]
             {
                 updateWalletInfo();
@@ -273,7 +272,14 @@ void DapModuleWallet::createTx(const QVariantMap& args)
     auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
     request.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapCreateTransactionCommand", "DapTxCreate", request, walletInfo, this, &DapModuleWallet::rcvCreateTx);
+    // DapQueueTransactionChooser::sendTx("DapCreateTransactionCommand", "DapTxCreate", request, walletInfo, this, &DapModuleWallet::rcvCreateTx);
+
+    DapTransactionRunner::run(
+        {"DapCreateTransactionCommand", "DapTxCreate"},
+        request,
+        this,
+        &DapModuleWallet::rcvCreateTx
+    );
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)
@@ -394,6 +400,14 @@ void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj["result"].toObject();
+    if(resultObj.contains(Dap::JsonKeys::NUMBER_ERROR))
+    {
+        int errorNumber = resultObj.value(Dap::JsonKeys::NUMBER_ERROR).toInt();
+        if(errorNumber == 1)
+        {
+            return;
+        }
+    }
 
     emit sigTxCreate(resultObj);
 }
