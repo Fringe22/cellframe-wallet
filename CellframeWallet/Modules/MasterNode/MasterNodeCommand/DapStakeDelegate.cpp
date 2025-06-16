@@ -1,16 +1,15 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
-#include "DataManager/DapDataManager.h"
-#include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"
+#include "DapTransactionRunner.h"
 
 DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
-    connect(m_serviceController, &DapServiceController::srvStakeDelegateCreated, this, &DapStakeDelegate::respondStakeDelegate);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapStakeDelegate::checkStake);
 }
 
@@ -67,7 +66,14 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                         };
     auto walletInfo = m_serviceController->getDataManager()->getWalletManager()->getWalletInfo(m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString());
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
+    // DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
+    
+    DapTransactionRunner::run(
+        {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"},
+        request,
+        this,
+        &DapStakeDelegate::respondStakeDelegate
+    );
 }
 
 void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)

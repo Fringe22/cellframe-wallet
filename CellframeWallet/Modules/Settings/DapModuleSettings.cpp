@@ -105,7 +105,6 @@ QString DapModuleSettings::getNodeUrl(const QString& ver)
 
 void DapModuleSettings::initConnect()
 {
-    connect(s_serviceCtrl, &DapServiceController::versionControllerResult, this, &DapModuleSettings::rcvVersionInfo);
     connect(s_serviceCtrl, &DapServiceController::rcvRemoveResult, this, &DapModuleSettings::resultCrearData);
 
 

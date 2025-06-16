@@ -295,11 +295,23 @@ DapBottomScreen{
                         {
                             textNotEnoughTokensWarning.visible = false
                             textNotEnoughTokensWarning.text = ""
-                            var feeMsg = "\r\n" + qsTr("Network: ") + feeStruct.network_fee + " " + feeStruct.fee_ticker +
-                                    "\r\n" + qsTr("Validator: ") + feeStruct.validator_fee + " " + feeStruct.fee_ticker;
-                            walletMessagePopup.smartOpen(
-                                        qsTr("Confirming the transaction"),
-                                        qsTr("Attention, the transaction fee will be") + feeMsg)
+
+                            var dataTx = {
+                            "network"           : walletModule.currentNetworkName,
+                            "amount"            : textInputAmountPayment.text,
+                            "send_ticker"       : tokenData.tokenName,
+                            "wallet_from"       : walletModule.currentWalletName,
+                            "wallet_to"         : textInputRecipientWalletAddress.text,
+                            "validator_fee"     : valueToFloat(feeStruct.validator_fee)}
+
+                            console.info(dataTx)
+                            walletModule.sendTx(dataTx)
+
+                            // var feeMsg = "\r\n" + qsTr("Network: ") + feeStruct.network_fee + " " + feeStruct.fee_ticker +
+                            //         "\r\n" + qsTr("Validator: ") + feeStruct.validator_fee + " " + feeStruct.fee_ticker;
+                            // walletMessagePopup.smartOpen(
+                            //             qsTr("Confirming the transaction"),
+                            //             qsTr("Attention, the transaction fee will be") + feeMsg)
                         }
                         else
                         {
@@ -344,15 +356,15 @@ DapBottomScreen{
         }
     }
     
-    Connections
-    {
-        target: walletModule
-        function onSigTxCreate(aResult)
-        {
-            logicMainApp.commandResult = aResult
-            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
-        }
-    }
+    // Connections
+    // {
+    //     target: walletModule
+    //     function onSigTxCreate(aResult)
+    //     {
+    //         logicMainApp.commandResult = aResult
+    //         dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
+    //     }
+    // }
 
     // Connections
     // {

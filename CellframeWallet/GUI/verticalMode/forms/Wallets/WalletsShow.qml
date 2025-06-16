@@ -210,13 +210,11 @@ Page {
             // }
 
             // onContentYChanged: {
-            //     // Пока тянет вниз
             //     if (!refresh && contentY <= coordRefresh && moving) {
             //         shouldStartRefresh = true
             //         return
             //     }
 
-            //     // Когда отпустил (движение прекратилось), но мы знаем, что нужно запустить refresh
             //     if (!refresh && shouldStartRefresh && !moving) {
             //         refresh = true
             //         contentY = coordRefresh
@@ -225,7 +223,6 @@ Page {
             //         return
             //     }
 
-            //     // Удерживаем зафиксированное положение
             //     if (refresh && contentY !== coordRefresh) {
             //         contentY = coordRefresh
             //         return

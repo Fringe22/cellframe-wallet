@@ -227,6 +227,11 @@ Rectangle {
         z: 9
     }
 
+    DapTransactionInfoPopup
+    {
+        id: transactionInfoPopup
+    }
+
     property alias infoItem: popupInfo
 
     signal menuTabChanged
@@ -837,9 +842,15 @@ Rectangle {
         return widthStr;
     }
 
-    function showInfoNotification(text, icon) {
-        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text) + 40;
-        mainWindow.infoItem.showInfo(widthWindow, 0, mainWindow.width * 0.5, 8, text, pathResources + pathTheme + "/icons/other/" + icon);
+    function showInfoNotification(text, icon)
+    {
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text)
+        mainWindow.infoItem.showInfo(
+            widthWindow,0,
+            mainWindow.width*0.5,
+            8 * guiApp.scaleFactor,
+            text,
+            pathResources + pathTheme + "/icons/other/" + icon)
     }
 
     function updateTabsForNodeMode() {
@@ -877,8 +888,7 @@ Rectangle {
             if (result === qsTr("Nothing has been deleted.")) {
                 icon = "no_icon.png";
             }
-
-            mainWindow.infoItem.showInfo(widthWindow, 0, mainWindow.width * 0.5, 8, result, pathResources + pathTheme + "/icons/other/" + icon);
+            showInfoNotification(result, icon);
         }
     }
 
@@ -886,6 +896,17 @@ Rectangle {
         target: dapServiceController
         function onRcvWebConenctRequest(site, index) {
             logicMainApp.rcvWebConnectRequest(site, index);
+        }
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            if(isSuccess)
+            {
+                showInfoNotification("Success", "check_icon.png")
+            }
+            else
+            {
+                showInfoNotification("Cancelled", "no_icon.png")
+            }
         }
     }
 
@@ -915,6 +936,17 @@ Rectangle {
         function onDuplicateWalletsAppeared(wallets) {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
+        }
+    }
+
+    Connections
+    {
+        target: modulesController
+        function onSendTransactionDataToUI(data)
+        {
+            transactionInfoPopup.transactionData = data
+            transactionInfoPopup.visible = true
+
         }
     }
 
@@ -989,7 +1021,3 @@ Rectangle {
         }
     }
 }
-
-/*##^## Designer {
-    D{i:0;autoSize:true;height:480;width:640}
- ##^##*/
