@@ -120,7 +120,7 @@ Rectangle {
                 }
                 catch(error)
                 {
-                    console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error)
+                    console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error)
                 }
             }
         }
@@ -873,7 +873,7 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
             messagePopupUpdateNode.height = 210 * guiApp.scaleFactor
             var header = qsTr("Node latest supported version is installed")
-            var text = qsTr("You’re using the most up-to-date version of node.")
+            var text = qsTr("You're using the most up-to-date version of node.")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 2)
@@ -901,7 +901,7 @@ Rectangle {
 
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
             var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>"
-            var text = qsTr("You’re using version ") + settingsModule.nodeVersion + qsTr(", which isn’t tested with this application and may cause issues. Downgrade to a compatible version?")
+            var text = qsTr("You're using version ") + settingsModule.nodeVersion + qsTr(", which isn't tested with this application and may cause issues. Downgrade to a compatible version?")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 4) // Update
@@ -916,10 +916,10 @@ Rectangle {
 
             messagePopupUpdateNode.height = 220 * guiApp.scaleFactor
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>"
+            var header = "<font color='" + currTheme.crayola + "'>" + qsTr("Node new version is available") + "</font>"
             var curVer = settingsModule.nodeVersion
             var maxVer = settingsModule.getMaxNodeVersion()
-            var text = qsTr("You’re using version ") + curVer + qsTr(". Version ") + "<font color='"  + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!")
+            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='"  + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 5) //Download

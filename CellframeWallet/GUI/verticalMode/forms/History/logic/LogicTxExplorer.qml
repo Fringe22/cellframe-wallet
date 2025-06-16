@@ -121,6 +121,8 @@ QtObject {
             return qsTr("Declined")
         if (status === "Received")
             return qsTr("Received")
+        if (status === "Queued")
+            return qsTr("Queued")
         return status
     }
 
@@ -136,7 +138,7 @@ QtObject {
                     status === "Received"  ? currTheme.lightGreen :
                     status === "Queued"    ? currTheme.textColorLightBlue :
                     status === "Exchange"  ? currTheme.coral :
-                    status === "Vote"      ? currTheme.сrayola :
+                    status === "Vote"      ? currTheme.crayola :
                     status === "Unknown"   ? currTheme.mainButtonColorNormal0 :
                                              currTheme.white
 

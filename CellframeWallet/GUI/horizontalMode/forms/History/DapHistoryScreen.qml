@@ -199,7 +199,7 @@ Page
                            text === "Received"  ?  currTheme.lightGreen :
                            text === "Queued"    ?  currTheme.textColorLightBlue :
                            text === "Exchange"  ?  currTheme.coral :
-                           text === "Vote"      ?  currTheme.сrayola :
+                           text === "Vote"      ?  currTheme.crayola :
                            text === "Unknown"   ?  currTheme.mainButtonColorNormal0 :
                                                    currTheme.white
 
