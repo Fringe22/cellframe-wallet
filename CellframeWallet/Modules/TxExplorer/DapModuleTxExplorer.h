@@ -5,7 +5,7 @@
 #include <QDebug>
 
 #include "../DapModulesController.h"
-#include "WalletsManager/DapWalletsManager.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "Models/DapHistoryModel.h"
 #include "Models/DapHistoryProxyModel.h"
 #include <QMutableListIterator>

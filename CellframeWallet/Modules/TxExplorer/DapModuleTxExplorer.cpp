@@ -1,345 +1,345 @@
 #include "DapModuleTxExplorer.h"
 #include "DapCoin.h"
-#include "DapDataManager.h"
+#include "DataManager/DapDataManager.h"
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlContext>
 
-#include "Factory/DapTaskRunner.h"
 #include <QDebug>
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent), m_timerHistoryUpdate(new QTimer(this)),
-      m_timerRequest(new QTimer(this)),
-      m_historyProxyModel(new DapHistoryProxyModel()),
-      m_historyModel(new DapHistoryModel) {
-  m_historyProxyModel->setSourceModel(m_historyModel);
-  m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
-      "modelLastActions", m_historyProxyModel);
-  m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
-      "modelHistory", m_historyProxyModel);
+    m_timerRequest(new QTimer(this)),
+    m_historyProxyModel(new DapHistoryProxyModel()),
+    m_historyModel(new DapHistoryModel) {
+    m_historyProxyModel->setSourceModel(m_historyModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
+        "modelLastActions", m_historyProxyModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
+        "modelHistory", m_historyProxyModel);
 
-  connect(m_modulesCtrl, &DapModulesController::initDone, this, [this]() {
-    qDebug() << "[DapModuleTxExplorer] initDone";
-    initConnect();
-    updateHistory();
-  });
+    connect(m_modulesCtrl, &DapModulesController::initDone, this, [this]() {
+        qDebug() << "[DapModuleTxExplorer] initDone";
+        initConnect();
+        updateHistory();
+    });
 
-  connect(s_serviceCtrl->getDataManager()->getWalletManager(),
-          &DapWalletsManager::currentWalletChanged, this,
-          &DapModuleTxExplorer::cleareData);
-  connect(s_serviceCtrl->getDataManager()->getWalletManager(),
-          &DapWalletsManager::currentNetworkChanged, this,
-          &DapModuleTxExplorer::slotDataIsLoadReset);
-  connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork,
-          this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
+    connect(s_serviceCtrl->getDataManager()->getWalletManager(),
+            &DapWalletsManager::currentWalletChanged, this,
+            &DapModuleTxExplorer::cleareData);
+    connect(s_serviceCtrl->getDataManager()->getWalletManager(),
+            &DapWalletsManager::currentNetworkChanged, this,
+            &DapModuleTxExplorer::slotDataIsLoadReset);
+    connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork,
+            this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
 }
 
 void DapModuleTxExplorer::initConnect() {
-  auto *networkManager = s_serviceCtrl->getDataManager()->getNetworkManager();
-  connect(networkManager, &DapNetworksManagerBase::deleteNetworksSignal, this,
-          &DapModuleTxExplorer::deleteNetworksSlot);
-  connect(s_serviceCtrl, &DapServiceController::queueUpdated, this,
-          &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
-  connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this,
-          [this]() {
-            if (!m_modulesCtrl->isNodeWorking()) {
-              this->cleareData();
-            }
-          });
-  connect(m_timerHistoryUpdate, &QTimer::timeout, this,
-          &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
-  connect(m_timerRequest, &QTimer::timeout, this,
-          &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
+    auto *networkManager = s_serviceCtrl->getDataManager()->getNetworkManager();
+    connect(networkManager, &DapNetworksManagerBase::deleteNetworksSignal, this,
+            &DapModuleTxExplorer::deleteNetworksSlot);
+    connect(s_serviceCtrl, &DapServiceController::queueUpdated, this,
+            &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
+    connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this,
+            [this]() {
+                if (!m_modulesCtrl->isNodeWorking()) {
+                    this->cleareData();
+                }
+            });
+    connect(m_timerHistoryUpdate, &QTimer::timeout, this,
+            &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
+    connect(m_timerRequest, &QTimer::timeout, this,
+            &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
 
-  auto walletManager = getWalletManager();
-  connect(walletManager, &DapWalletsManager::walletInfoChanged, this,
-          &DapModuleTxExplorer::walletInfoChangedSlot);
+    auto walletManager = getWalletManager();
+    connect(walletManager, &DapWalletsManager::walletInfoChanged, this,
+            &DapModuleTxExplorer::walletInfoChangedSlot);
 
-  DapTransactionQueueController *controller =
-      DapTransactionQueueController::getTransactionController();
-  connect(controller, &DapTransactionQueueController::queueUpdated, this,
-          [this] {
-            isSendReqeust = false;
-            updateHistory();
-          });
+    DapTransactionQueueController *controller =
+        DapTransactionQueueController::getTransactionController();
+    connect(controller, &DapTransactionQueueController::queueUpdated, this,
+            [this] {
+                isSendReqeust = false;
+                updateHistory();
+            });
 }
 
 void DapModuleTxExplorer::slotUpdateData() {
-  m_timerHistoryUpdate->stop();
-  m_timerRequest->stop();
-  m_historyModel->clear();
-  m_listsWallets.clear();
-  setStatusInit(false);
-  isSendReqeust = false;
-  updateHistory();
+    m_timerHistoryUpdate->stop();
+    m_timerRequest->stop();
+    m_historyModel->clear();
+    m_listsWallets.clear();
+    setStatusInit(false);
+    isSendReqeust = false;
+    updateHistory();
 }
 
 void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData) {
-  isSendReqeust = false;
-  m_timerRequest->stop();
-  auto historyByte = rcvData.toByteArray();
+    isSendReqeust = false;
+    m_timerRequest->stop();
+    auto historyByte = rcvData.toByteArray();
 
-  QJsonDocument doc = QJsonDocument::fromJson(historyByte);
+    QJsonDocument doc = QJsonDocument::fromJson(historyByte);
 
-  if (!doc.isObject())
-    return;
+    if (!doc.isObject())
+        return;
 
-  QString walletName = doc["walletName"].toString();
-  QString networkName = doc["networkName"].toString();
+    QString walletName = doc["walletName"].toString();
+    QString networkName = doc["networkName"].toString();
 
-  if (s_serviceCtrl->getDataManager()->getCurrentWallet().second !=
-      walletName) {
-    return;
-  }
-
-  auto &walletData = m_listsWallets[walletName];
-  auto &networkByteArray = walletData.testCash[networkName];
-  if (networkByteArray == historyByte) {
-    return;
-  }
-  networkByteArray = historyByte;
-
-  QJsonArray historyArray = doc["history"].toArray();
-
-  HistoryList resultList;
-
-  int historySize =
-      historyArray.size(); // Store size to prevent race conditions
-  for (auto i = 0; i < historySize; i++) {
-    // Additional bounds check in case array was modified during iteration
-    if (i >= historyArray.size()) {
-      break;
+    if (s_serviceCtrl->getDataManager()->getCurrentWallet().second !=
+        walletName) {
+        return;
     }
-    DapHistoryModel::Item itemHistory;
-    itemHistory.value = historyArray.at(i)["value"].toString();
-    itemHistory.m_value = historyArray.at(i)["m_value"].toString();
-    itemHistory.m_token = historyArray.at(i)["m_token"].toString();
-    itemHistory.m_direction = historyArray.at(i)["m_direction"].toString();
-    itemHistory.x_value = historyArray.at(i)["x_value"].toString();
-    itemHistory.x_token = historyArray.at(i)["x_token"].toString();
-    itemHistory.x_direction = historyArray.at(i)["x_direction"].toString();
-    itemHistory.direction = historyArray.at(i)["direction"].toString();
-    itemHistory.token = historyArray.at(i)["token"].toString();
-    itemHistory.status = historyArray.at(i)["status"].toString();
-    itemHistory.address = historyArray.at(i)["address"].toString();
-    itemHistory.date_to_secs =
-        historyArray.at(i)["date_to_secs"].toString().toLongLong();
-    itemHistory.date = historyArray.at(i)["date"].toString();
-    itemHistory.wallet_name = historyArray.at(i)["wallet_name"].toString();
-    itemHistory.network = historyArray.at(i)["network"].toString();
-    itemHistory.atom = historyArray.at(i)["atom"].toString();
-    itemHistory.tx_hash = historyArray.at(i)["tx_hash"].toString();
-    itemHistory.tx_status = historyArray.at(i)["tx_status"].toString();
-    itemHistory.queue_hash =
-        historyArray.at(i)[Dap::KeysParam::HASH_QUEUE_KEY].toString();
 
-    itemHistory.fee_token = historyArray.at(i)["fee_token"].toString();
-    itemHistory.fee_net = historyArray.at(i)["fee_net"].toString();
-    itemHistory.fee_validator = historyArray.at(i)["fee"].toString();
-    itemHistory.wallet_addr =
-        historyArray.at(i)[Dap::JsonKeys::WALLET_ADDRESS].toString();
+    auto &walletData = m_listsWallets[walletName];
+    auto &networkByteArray = walletData.testCash[networkName];
+    if (networkByteArray == historyByte) {
+        return;
+    }
+    networkByteArray = historyByte;
 
-    Dap::Coin validatorFee(itemHistory.fee_validator);
-    Dap::Coin networkFee(itemHistory.fee_net);
-    Dap::Coin sumFee = validatorFee + networkFee;
+    QJsonArray historyArray = doc["history"].toArray();
 
-    itemHistory.fee = sumFee.toCoinsString();
+    HistoryList resultList;
 
-    QDateTime time = QDateTime::fromSecsSinceEpoch(itemHistory.date_to_secs);
-    itemHistory.time = time.toString("hh:mm:ss");
-    resultList.append(std::move(itemHistory));
-  }
+    int historySize =
+        historyArray.size(); // Store size to prevent race conditions
+    for (auto i = 0; i < historySize; i++) {
+        // Additional bounds check in case array was modified during iteration
+        if (i >= historyArray.size()) {
+            break;
+        }
+        DapHistoryModel::Item itemHistory;
+        itemHistory.value = historyArray.at(i)["value"].toString();
+        itemHistory.m_value = historyArray.at(i)["m_value"].toString();
+        itemHistory.m_token = historyArray.at(i)["m_token"].toString();
+        itemHistory.m_direction = historyArray.at(i)["m_direction"].toString();
+        itemHistory.x_value = historyArray.at(i)["x_value"].toString();
+        itemHistory.x_token = historyArray.at(i)["x_token"].toString();
+        itemHistory.x_direction = historyArray.at(i)["x_direction"].toString();
+        itemHistory.direction = historyArray.at(i)["direction"].toString();
+        itemHistory.token = historyArray.at(i)["token"].toString();
+        itemHistory.status = historyArray.at(i)["status"].toString();
+        itemHistory.address = historyArray.at(i)["address"].toString();
+        itemHistory.date_to_secs =
+            historyArray.at(i)["date_to_secs"].toString().toLongLong();
+        itemHistory.date = historyArray.at(i)["date"].toString();
+        itemHistory.wallet_name = historyArray.at(i)["wallet_name"].toString();
+        itemHistory.network = historyArray.at(i)["network"].toString();
+        itemHistory.atom = historyArray.at(i)["atom"].toString();
+        itemHistory.tx_hash = historyArray.at(i)["tx_hash"].toString();
+        itemHistory.tx_status = historyArray.at(i)["tx_status"].toString();
+        itemHistory.queue_hash =
+            historyArray.at(i)[Dap::KeysParam::HASH_QUEUE_KEY].toString();
 
-  walletData.history[networkName] = resultList;
-  updateModel(walletName);
+        itemHistory.fee_token = historyArray.at(i)["fee_token"].toString();
+        itemHistory.fee_net = historyArray.at(i)["fee_net"].toString();
+        itemHistory.fee_validator = historyArray.at(i)["fee"].toString();
+        itemHistory.wallet_addr =
+            historyArray.at(i)[Dap::JsonKeys::WALLET_ADDRESS].toString();
 
-  setStatusInit(true);
+        Dap::Coin validatorFee(itemHistory.fee_validator);
+        Dap::Coin networkFee(itemHistory.fee_net);
+        Dap::Coin sumFee = validatorFee + networkFee;
 
-  emit updateHistoryModel();
-  updateHistory();
+        itemHistory.fee = sumFee.toCoinsString();
+
+        QDateTime time = QDateTime::fromSecsSinceEpoch(itemHistory.date_to_secs);
+        itemHistory.time = time.toString("hh:mm:ss");
+        resultList.append(std::move(itemHistory));
+    }
+
+    walletData.history[networkName] = resultList;
+    updateModel(walletName);
+
+    setStatusInit(true);
+
+    emit updateHistoryModel();
+    updateHistory();
 }
 
 void DapModuleTxExplorer::deleteNetworksSlot(const QStringList &list) {
-  for (auto &item : m_listsWallets) {
-    for (const auto &net : list) {
-      item.history.remove(net);
-      item.testCash.remove(net);
+    for (auto &item : m_listsWallets) {
+        for (const auto &net : list) {
+            item.history.remove(net);
+            item.testCash.remove(net);
+        }
     }
-  }
-  updateModelBySaves();
+    updateModelBySaves();
 }
 
 void DapModuleTxExplorer::updateModel(const QString walletName) {
-  DapModuleTxExplorer::HistoryList txList = getFullList(walletName);
-  m_historyModel->updateModel(txList);
+    DapModuleTxExplorer::HistoryList txList = getFullList(walletName);
+    m_historyModel->updateModel(txList);
 
-  QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
+    QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
 
-  if (m_historyModel->constainsNetwork(currentNet) ||
-      m_historyProxyModel->getNetworkFiltr() == "All") {
-    setDataIsLoad(true);
-  }
+    if (m_historyModel->constainsNetwork(currentNet) ||
+        m_historyProxyModel->getNetworkFiltr() == "All") {
+        setDataIsLoad(true);
+    }
 }
 
 bool DapModuleTxExplorer::updateModelBySaves() {
-  QString wallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-  if (!wallet.isEmpty()) {
-    if (m_listsWallets.value(wallet).history.isEmpty()) {
-      return false;
+    QString wallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    if (!wallet.isEmpty()) {
+        if (m_listsWallets.value(wallet).history.isEmpty()) {
+            return false;
+        }
+
+        updateModel(wallet);
+
+        return true;
     }
-
-    updateModel(wallet);
-
-    return true;
-  }
-  return false;
+    return false;
 }
 
 DapModuleTxExplorer::HistoryList
 DapModuleTxExplorer::getFullList(const QString &walletName) {
-  HistoryList resultList;
-  const auto &walletData = m_listsWallets.value(walletName);
-  for (auto &netItem : walletData.history) {
-    for (const auto &item : netItem) {
-      resultList.append(item);
+    HistoryList resultList;
+    const auto &walletData = m_listsWallets.value(walletName);
+    for (auto &netItem : walletData.history) {
+        for (const auto &item : netItem) {
+            resultList.append(item);
+        }
     }
-  }
-  std::sort((resultList).begin(), (resultList).end(),
-            [](const DapHistoryModel::Item &a, const DapHistoryModel::Item &b) {
-              return a.date_to_secs > b.date_to_secs;
-            });
-  return std::move(resultList);
+    std::sort((resultList).begin(), (resultList).end(),
+              [](const DapHistoryModel::Item &a, const DapHistoryModel::Item &b) {
+                  return a.date_to_secs > b.date_to_secs;
+              });
+    return std::move(resultList);
 }
 
 void DapModuleTxExplorer::cleareData() {
-  slotDataIsLoadReset();
-  m_lastWalletName.clear();
-  m_lastNetworkName.clear();
-  m_timerHistoryUpdate->stop();
-  m_timerRequest->stop();
-  isSendReqeust = false;
-  updateHistory();
-  if (!updateModelBySaves()) {
-    m_historyModel->clear();
-    setStatusInit(false);
-  }
+    slotDataIsLoadReset();
+    m_lastWalletName.clear();
+    m_lastNetworkName.clear();
+    m_timerHistoryUpdate->stop();
+    m_timerRequest->stop();
+    isSendReqeust = false;
+    updateHistory();
+    if (!updateModelBySaves()) {
+        m_historyModel->clear();
+        setStatusInit(false);
+    }
 }
 
 void DapModuleTxExplorer::slotFiltrNetworkAccept() {
-  const QString currentNet =
-      s_serviceCtrl->getDataManager()->getCurrentNetwork();
+    const QString currentNet =
+        s_serviceCtrl->getDataManager()->getCurrentNetwork();
 
-  if (!currentNet.isEmpty() && currentNet != "" &&
-      m_historyModel->constainsNetwork(currentNet)) {
-    setDataIsLoad(true);
-  }
+    if (!currentNet.isEmpty() && currentNet != "" &&
+        m_historyModel->constainsNetwork(currentNet)) {
+        setDataIsLoad(true);
+    }
 }
 
 void DapModuleTxExplorer::slotHistoryUpdate() { updateHistory(); }
 
 void DapModuleTxExplorer::updateHistory() {
-  if (isSendReqeust) {
-    return;
-  }
-  QString currantWalletName =
-      s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-  if (m_lastWalletName != currantWalletName) {
-    m_lastWalletName = currantWalletName;
-  }
-  if (m_lastWalletName.isEmpty()) {
-    return;
-  }
-  const auto &walletInfo =
-      getWalletManager()->getWalletsInfo().value(m_lastWalletName);
-  if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY ||
-      walletInfo.walletInfo.isEmpty()) {
-    return;
-  }
-  QString network = getNewLastNetwork();
-  if (network.isEmpty()) {
-    qDebug() << QString("[DapModuleTxExplorer] The history survey for wallet "
-                        "%1 is completed")
-                    .arg(m_lastWalletName);
-    m_lastWalletName.clear();
-    m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
-    return;
-  }
+    if (isSendReqeust) {
+        return;
+    }
+    QString currantWalletName =
+        s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    if (m_lastWalletName != currantWalletName) {
+        m_lastWalletName = currantWalletName;
+    }
+    if (m_lastWalletName.isEmpty()) {
+        return;
+    }
+    const auto &walletInfo =
+        getWalletManager()->getWalletsInfo().value(m_lastWalletName);
+    if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY ||
+        walletInfo.walletInfo.isEmpty()) {
+        return;
+    }
+    QString network = getNewLastNetwork();
+    if (network.isEmpty()) {
+        qDebug() << QString("[DapModuleTxExplorer] The history survey for wallet "
+                            "%1 is completed")
+                        .arg(m_lastWalletName);
+        m_lastWalletName.clear();
+        m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
+        return;
+    }
 
-  QString walletAddr = walletInfo.walletInfo.value(network).address;
-  if (walletAddr.isEmpty()) {
-    qWarning() << QString("[DapModuleTxExplorer] Wallet address not found. "
-                          "wallet: %1 network: %2")
-                      .arg(m_lastWalletName)
-                      .arg(network);
-    return;
-  }
+    QString walletAddr = walletInfo.walletInfo.value(network).address;
+    if (walletAddr.isEmpty()) {
+        qWarning() << QString("[DapModuleTxExplorer] Wallet address not found. "
+                              "wallet: %1 network: %2")
+                          .arg(m_lastWalletName)
+                          .arg(network);
+        return;
+    }
 
-  QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
-                         ? Dap::NodeMode::LOCAL_MODE
-                         : Dap::NodeMode::REMOTE_MODE;
-  if (m_timerRequest->isActive()) {
-    m_timerRequest->stop();
-  }
+    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
+                           ? Dap::NodeMode::LOCAL_MODE
+                           : Dap::NodeMode::REMOTE_MODE;
+    if (m_timerRequest->isActive()) {
+        m_timerRequest->stop();
+    }
 
-  QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network},
-                         {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
-                         {Dap::KeysParam::WALLET_NAME, m_lastWalletName},
-                         {Dap::KeysParam::NODE_MODE_KEY, nodeMade},
-                         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network},
+                           {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
+                           {Dap::KeysParam::WALLET_NAME, m_lastWalletName},
+                           {Dap::KeysParam::NODE_MODE_KEY, nodeMade},
+                           {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-  DapTransactionQueueController *controller =
-      DapTransactionQueueController::getTransactionController();
-  DapTaskRunner::run("DapGetWalletHistoryCommand", request, this,
-                     &DapModuleTxExplorer::setHistoryModel, controller);
-  m_timerRequest->start(TIME_OUT_HISTORY_REQUEST);
-  isSendReqeust = true;
+    DapTransactionQueueController *controller =
+        DapTransactionQueueController::getTransactionController();
+    DapTaskRunner::run("DapGetWalletHistoryCommand", request, this,
+                       &DapModuleTxExplorer::setHistoryModel, controller);
+    m_timerRequest->start(TIME_OUT_HISTORY_REQUEST);
+    isSendReqeust = true;
 }
 
 void DapModuleTxExplorer::tryRemoveTransactions(const QVariant &transaction) {
-  QVariantMap request = transaction.toMap();
-  request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-  DapTaskRunner::run(
-      "DapRemoveTransactionsQueueCommand", request,
-      [this](const QVariant &rcvData) { emit transactionRemoved(rcvData); });
+    QVariantMap request = transaction.toMap();
+    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
+    DapTaskRunner::run(
+        "DapRemoveTransactionsQueueCommand", request,
+        [this](const QVariant &rcvData) { emit transactionRemoved(rcvData); });
 }
 
 void DapModuleTxExplorer::walletInfoChangedSlot(const QString &walletName,
                                                 const QString &networkName) {
-  auto walletManager = getWalletManager();
-  if (walletManager->getCurrentWallet().second == walletName &&
-      !isSendReqeust) {
-    updateHistory();
-  }
+    auto walletManager = getWalletManager();
+    if (walletManager->getCurrentWallet().second == walletName &&
+        !isSendReqeust) {
+        updateHistory();
+    }
 }
 
 QString DapModuleTxExplorer::getNewLastNetwork() {
-  const auto &walletInfo =
-      getWalletManager()->getWalletsInfo().value(m_lastWalletName);
-  auto netList = walletInfo.walletInfo.keys();
-  if (m_lastNetworkName.isEmpty()) {
-    m_lastNetworkName.append(netList.first());
-  } else {
-    for (int i = 0; i < netList.size(); i++) {
-      if (!m_lastNetworkName.contains(netList[i]) &&
-          !walletInfo.walletInfo[netList[i]].address.isEmpty()) {
-        m_lastNetworkName.append(netList[i]);
-        break;
-      } else if (i == netList.size() - 1) {
-        m_lastNetworkName.clear();
-      }
+    const auto &walletInfo =
+        getWalletManager()->getWalletsInfo().value(m_lastWalletName);
+    auto netList = walletInfo.walletInfo.keys();
+    if (m_lastNetworkName.isEmpty()) {
+        m_lastNetworkName.append(netList.first());
+    } else {
+        for (int i = 0; i < netList.size(); i++) {
+            if (!m_lastNetworkName.contains(netList[i]) &&
+                !walletInfo.walletInfo[netList[i]].address.isEmpty()) {
+                m_lastNetworkName.append(netList[i]);
+                break;
+            } else if (i == netList.size() - 1) {
+                m_lastNetworkName.clear();
+            }
+        }
     }
-  }
-  return m_lastNetworkName.isEmpty() ? QString() : m_lastNetworkName.last();
+    return m_lastNetworkName.isEmpty() ? QString() : m_lastNetworkName.last();
 }
 
 DapWalletsManager *DapModuleTxExplorer::getWalletManager() const {
-  Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
-  Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet",
-             "ManagerController not found");
-  Q_ASSERT_X(s_serviceCtrl->getDataManager()->getWalletManager(),
-             "DapModuleWallet", "WalletManager not found");
-  return s_serviceCtrl->getDataManager()->getWalletManager();
+    Q_ASSERT_X(s_serviceCtrl, "DapModuleWallet", "ModuleController not found");
+    Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet",
+               "ManagerController not found");
+    Q_ASSERT_X(s_serviceCtrl->getDataManager()->getWalletManager(),
+               "DapModuleWallet", "WalletManager not found");
+    return s_serviceCtrl->getDataManager()->getWalletManager();
 }

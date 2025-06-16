@@ -3,8 +3,8 @@
 #include "Factory/DapTaskRunner.h"
 #include "consoleitem.h"
 #include "qqmlcontext.h"
+#include "handlers/Factory/DapTaskRunner.h"
 #include <QDebug>
-
 
 DapModuleConsole::DapModuleConsole(DapModulesController *parent)
     : DapAbstractModule(parent) {

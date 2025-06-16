@@ -39,7 +39,7 @@ ColumnLayout
 
         Component.onCompleted:
         {
-            if(CURRENT_OS === "android")
+            if(CURRENT_OS === "android" || CURRENT_OS === "ios")
                 modeModel.remove(0, 1)
         }
     }

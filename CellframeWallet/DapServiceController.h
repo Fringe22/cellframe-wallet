@@ -19,7 +19,7 @@
 #include "dapconfigreader.h"
 #include "json.h"
 
-#include "DapTransactionQueueController.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 #include "serviceClient/DapServiceClient.h"
 #include "DapAbstractCommand.h"

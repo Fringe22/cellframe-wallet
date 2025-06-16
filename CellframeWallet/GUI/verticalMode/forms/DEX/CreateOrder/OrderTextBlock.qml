@@ -45,6 +45,7 @@ Rectangle
             horizontalAlignment: Text.AlignLeft
             selectByMouse: true
             regExpValidator:  /[0-9]*\.?[0-9]{0,18}/
+            inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
 
             placeholderColor: currTheme.gray
 
@@ -56,6 +57,9 @@ Rectangle
 
             backgroundColor: "transparent"
             DapContextMenu{}
+
+            Keys.onReturnPressed: focus = false
+            Keys.onEnterPressed: focus = false
 
             onTextChanged:
             {
