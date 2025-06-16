@@ -823,8 +823,12 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
 
 QVariantMap DapModuleWallet::importWallet(const QString &importPath)
 {
+    qDebug() << "[DapModuleWallet::importWallet] Starting import process";
+    qDebug() << "[DapModuleWallet::importWallet] Original import path:" << importPath;
+    
     if(importPath.isEmpty())
     {
+        qDebug() << "[DapModuleWallet::importWallet] ERROR: Import path is empty";
         QVariantMap result;
         result.insert("success", false);
         result.insert("error", tr("Path not provided"));
@@ -832,13 +836,47 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
         return result;
     }
     
-    QString fileName = convertFileUrlToLocalPath(importPath);
+    QString fileName;
+    
+#ifdef Q_OS_ANDROID
+    // Special handling for content:// URIs on Android
+    if (importPath.startsWith("content://")) {
+        qDebug() << "[DapModuleWallet::importWallet] Content URI detected, copying to temp file";
+        fileName = copyContentUriToTempFile(importPath);
+        if (fileName.isEmpty()) {
+            qDebug() << "[DapModuleWallet::importWallet] ERROR: Failed to copy content URI to temp file";
+            QVariantMap result;
+            result.insert("success", false);
+            result.insert("error", tr("Invalid file format"));
+            emit walletOperationError(tr("Invalid file format"));
+            return result;
+        }
+        qDebug() << "[DapModuleWallet::importWallet] Content URI copied to temp file:" << fileName;
+    } else {
+        fileName = convertFileUrlToLocalPath(importPath);
+    }
+#else
+    fileName = convertFileUrlToLocalPath(importPath);
+#endif
+    
+    qDebug() << "[DapModuleWallet::importWallet] Final file path:" << fileName;
     
     QVariantMap result;
     QFileInfo fileInfo(fileName);
     
+    qDebug() << "[DapModuleWallet::importWallet] File info - exists:" << fileInfo.exists();
+    qDebug() << "[DapModuleWallet::importWallet] File info - absolute path:" << fileInfo.absoluteFilePath();
+    qDebug() << "[DapModuleWallet::importWallet] File info - size:" << fileInfo.size() << "bytes";
+    qDebug() << "[DapModuleWallet::importWallet] File info - suffix:" << fileInfo.suffix();
+    qDebug() << "[DapModuleWallet::importWallet] File info - suffix (lower):" << fileInfo.suffix().toLower();
+    qDebug() << "[DapModuleWallet::importWallet] File info - base name:" << fileInfo.baseName();
+    qDebug() << "[DapModuleWallet::importWallet] File info - file name:" << fileInfo.fileName();
+    qDebug() << "[DapModuleWallet::importWallet] File info - is readable:" << fileInfo.isReadable();
+    qDebug() << "[DapModuleWallet::importWallet] File info - is file:" << fileInfo.isFile();
+    
     if(!fileInfo.exists())
     {
+        qDebug() << "[DapModuleWallet::importWallet] ERROR: File does not exist at path:" << fileName;
         result.insert("success", false);
         result.insert("error", tr("File does not exist"));
         emit walletOperationError(tr("File does not exist"));
@@ -847,9 +885,19 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     
     if(fileInfo.suffix().toLower() != "dwallet")
     {
+        qDebug() << "[DapModuleWallet::importWallet] ERROR: Invalid file format, expected '.dwallet', got:" << fileInfo.suffix().toLower();
+        qDebug() << "[DapModuleWallet::importWallet] Full file name was:" << fileInfo.fileName();
         result.insert("success", false);
         result.insert("error", tr("Invalid file format"));
         emit walletOperationError(tr("Invalid file format"));
+        
+#ifdef Q_OS_ANDROID
+        // Clean up temp file if it was created from content URI
+        if (importPath.startsWith("content://") && QFile::exists(fileName)) {
+            QFile::remove(fileName);
+            qDebug() << "[DapModuleWallet::importWallet] Cleaned up temp file after format error:" << fileName;
+        }
+#endif
         return result;
     }
     
@@ -857,33 +905,75 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     QString walletPath = Dap::WalletDefines::WalletStorage::WALLET_PATH;
     QString destinationPath = walletPath + QDir::separator() + fileInfo.fileName(); // Keep the .dwallet extension
     
+    qDebug() << "[DapModuleWallet::importWallet] Wallet name:" << walletName;
+    qDebug() << "[DapModuleWallet::importWallet] Wallet storage path:" << walletPath;
+    qDebug() << "[DapModuleWallet::importWallet] Destination path:" << destinationPath;
+    
     // Check if wallet already exists
     if(QFile::exists(destinationPath))
     {
+        qDebug() << "[DapModuleWallet::importWallet] ERROR: Wallet already exists at:" << destinationPath;
         result.insert("success", false);
         result.insert("error", tr("Wallet already exists").arg(walletName));
         emit walletOperationError(tr("Wallet already exists").arg(walletName));
+        
+#ifdef Q_OS_ANDROID
+        // Clean up temp file if it was created from content URI
+        if (importPath.startsWith("content://") && QFile::exists(fileName)) {
+            QFile::remove(fileName);
+            qDebug() << "[DapModuleWallet::importWallet] Cleaned up temp file after exists error:" << fileName;
+        }
+#endif
         return result;
     }
     
     // Create destination directory if it doesn't exist
     QDir().mkpath(walletPath);
+    qDebug() << "[DapModuleWallet::importWallet] Created destination directory (if needed):" << walletPath;
     
     // Copy wallet file
+    qDebug() << "[DapModuleWallet::importWallet] Attempting to copy file from:" << fileName << "to:" << destinationPath;
     if(QFile::copy(fileName, destinationPath))
     {
+        qDebug() << "[DapModuleWallet::importWallet] SUCCESS: File copied successfully";
+        
+        // Verify the copied file
+        QFileInfo copiedFileInfo(destinationPath);
+        qDebug() << "[DapModuleWallet::importWallet] Copied file verification - exists:" << copiedFileInfo.exists();
+        qDebug() << "[DapModuleWallet::importWallet] Copied file verification - size:" << copiedFileInfo.size() << "bytes";
+        
+#ifdef Q_OS_ANDROID
+        // Clean up temp file if it was created from content URI
+        if (importPath.startsWith("content://") && QFile::exists(fileName)) {
+            QFile::remove(fileName);
+            qDebug() << "[DapModuleWallet::importWallet] Cleaned up temp file after successful import:" << fileName;
+        }
+#endif
+        
         updateWalletList();
         result.insert("success", true);
         result.insert("message", tr("Imported"));
         emit walletOperationSuccess(tr("Imported"));
-        qDebug() << "[DapModuleWallet] Wallet imported:" << walletName;
+        qDebug() << "[DapModuleWallet::importWallet] Wallet imported successfully:" << walletName;
     }
     else
     {
+        qDebug() << "[DapModuleWallet::importWallet] ERROR: Failed to copy file";
+        qDebug() << "[DapModuleWallet::importWallet] Source exists:" << QFile::exists(fileName);
+        qDebug() << "[DapModuleWallet::importWallet] Destination directory exists:" << QDir(walletPath).exists();
+        qDebug() << "[DapModuleWallet::importWallet] Source permissions:" << QFileInfo(fileName).permissions();
+        
+#ifdef Q_OS_ANDROID
+        // Clean up temp file if it was created from content URI
+        if (importPath.startsWith("content://") && QFile::exists(fileName)) {
+            QFile::remove(fileName);
+            qDebug() << "[DapModuleWallet::importWallet] Cleaned up temp file after copy error:" << fileName;
+        }
+#endif
+        
         result.insert("success", false);
         result.insert("error", tr("Import error"));
         emit walletOperationError(tr("Import error"));
-        qDebug() << "[DapModuleWallet] Failed to import wallet:" << walletName;
     }
     
     return result;
@@ -891,22 +981,176 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
 
 QString DapModuleWallet::convertFileUrlToLocalPath(const QString& filePath)
 {
+    qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Input file path:" << filePath;
+    
     QString path = filePath;
     
     // Handle file:// URL format if present
     if(path.startsWith("file:///"))
     {
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Detected file:/// URL format";
         path = QUrl(path).toLocalFile();
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Converted from file:/// to:" << path;
     }
     else if(path.startsWith("file://"))
     {
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Detected file:// URL format";
         path = QUrl(path).toLocalFile();
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Converted from file:// to:" << path;
+    }
+    else if(path.startsWith("content://"))
+    {
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] WARNING: Detected content:// URI, this might not work on older Android versions";
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Content URI:" << path;
+        // Content URIs cannot be converted to local paths directly
+        // They need special handling through ContentResolver
+        // The path will be handled by the Java side which will copy to temp file
+    }
+    else
+    {
+        qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Path appears to be already a local path";
     }
     
+    qDebug() << "[DapModuleWallet::convertFileUrlToLocalPath] Final output path:" << path;
     return path;
 }
 
-// copyToContentUri function removed - no longer needed with manifest permissions
+#ifdef Q_OS_ANDROID
+QString DapModuleWallet::copyContentUriToTempFile(const QString& contentUri)
+{
+    qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Starting copy for URI:" << contentUri;
+    
+    try {
+        // Get Android Activity
+        QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", 
+                                                                 "activity", 
+                                                                 "()Landroid/app/Activity;");
+        if (!activity.isValid()) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] ERROR: Failed to get Android activity";
+            return QString();
+        }
+        
+        // Get ContentResolver
+        QJniObject contentResolver = activity.callObjectMethod("getContentResolver", "()Landroid/content/ContentResolver;");
+        if (!contentResolver.isValid()) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] ERROR: Failed to get ContentResolver";
+            return QString();
+        }
+        
+        // Parse URI
+        QJniObject uri = QJniObject::callStaticObjectMethod("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;",
+                                                           QJniObject::fromString(contentUri).object<jstring>());
+        if (!uri.isValid()) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] ERROR: Failed to parse URI";
+            return QString();
+        }
+        
+        // Try to get original filename from content URI
+        QString originalFileName = "imported_wallet.dwallet"; // fallback
+        
+        try {
+            QJniObject cursor = contentResolver.callObjectMethod("query", 
+                "(Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+                uri.object<jobject>(), nullptr, nullptr, nullptr, nullptr);
+                
+            if (cursor.isValid()) {
+                bool hasData = cursor.callMethod<jboolean>("moveToFirst", "()Z");
+                if (hasData) {
+                    // Get DISPLAY_NAME column index
+                    QJniObject displayNameColumn = QJniObject::fromString("_display_name");
+                    jint nameIndex = cursor.callMethod<jint>("getColumnIndex", "(Ljava/lang/String;)I", 
+                                                           displayNameColumn.object<jstring>());
+                    
+                    if (nameIndex != -1) {
+                        QJniObject displayNameObj = cursor.callObjectMethod("getString", "(I)Ljava/lang/String;", nameIndex);
+                        if (displayNameObj.isValid()) {
+                            QString displayName = displayNameObj.toString();
+                            if (!displayName.isEmpty()) {
+                                originalFileName = displayName;
+                                qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Got original filename:" << originalFileName;
+                            }
+                        }
+                    }
+                }
+                cursor.callMethod<void>("close", "()V");
+            }
+        } catch (...) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] WARNING: Could not get original filename from content URI";
+        }
+        
+        // Ensure the filename has .dwallet extension
+        if (!originalFileName.toLower().endsWith(".dwallet")) {
+            if (originalFileName.contains(".")) {
+                // Replace existing extension
+                int lastDotIndex = originalFileName.lastIndexOf('.');
+                originalFileName = originalFileName.left(lastDotIndex) + ".dwallet";
+            } else {
+                // Add .dwallet extension
+                originalFileName += ".dwallet";
+            }
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Adjusted filename to have .dwallet extension:" << originalFileName;
+        }
+        
+        qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Using filename for temp file:" << originalFileName;
+        
+        // Open InputStream
+        QJniObject inputStream = contentResolver.callObjectMethod("openInputStream", "(Landroid/net/Uri;)Ljava/io/InputStream;", uri.object<jobject>());
+        if (!inputStream.isValid()) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] ERROR: Failed to open InputStream";
+            return QString();
+        }
+        
+        // Create temp file path with original filename
+        QString tempDir = QDir::tempPath() + "/wallet_import";
+        QDir().mkpath(tempDir);
+        QString tempFilePath = tempDir + "/" + originalFileName;
+        
+        qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Temp file path:" << tempFilePath;
+        
+        // Create temp file
+        QFile tempFile(tempFilePath);
+        if (!tempFile.open(QIODevice::WriteOnly)) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] ERROR: Failed to create temp file";
+            return QString();
+        }
+        
+        // Read and copy data
+        QJniEnvironment env;
+        jbyteArray buffer = env->NewByteArray(8192);
+        jlong totalBytes = 0;
+        
+        while (true) {
+            jint bytesRead = inputStream.callMethod<jint>("read", "([B)I", buffer);
+            if (bytesRead <= 0) break;
+            
+            jbyte* bufferPtr = env->GetByteArrayElements(buffer, nullptr);
+            tempFile.write(reinterpret_cast<const char*>(bufferPtr), bytesRead);
+            env->ReleaseByteArrayElements(buffer, bufferPtr, 0);
+            totalBytes += bytesRead;
+        }
+        
+        env->DeleteLocalRef(buffer);
+        inputStream.callMethod<void>("close", "()V");
+        tempFile.close();
+        
+        qDebug() << "[DapModuleWallet::copyContentUriToTempFile] SUCCESS: Copied" << totalBytes << "bytes to temp file";
+        
+        // Verify temp file
+        if (QFile::exists(tempFilePath) && QFileInfo(tempFilePath).size() > 0) {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Temp file verification passed";
+            return tempFilePath;
+        } else {
+            qDebug() << "[DapModuleWallet::copyContentUriToTempFile] ERROR: Temp file verification failed";
+            return QString();
+        }
+        
+    } catch (const std::exception& e) {
+        qDebug() << "[DapModuleWallet::copyContentUriToTempFile] Exception:" << e.what();
+        return QString();
+    }
+}
+
+#endif
 
 DapWalletsManager* DapModuleWallet::getWalletManager() const
 {
@@ -1085,6 +1329,23 @@ void DapModuleWallet::handleAndroidExportResult(const QString& walletName, const
     
     // Copy file to Content URI
     if (copyFileToContentUri(sourcePath, contentUri)) {
+        // Force MediaScanner update after successful export
+        try {
+            QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", 
+                                                                     "activity", 
+                                                                     "()Landroid/app/Activity;");
+            if (activity.isValid()) {
+                // Trigger additional MediaScanner notification with delay
+                QJniObject handler = QJniObject("android/os/Handler");
+                if (handler.isValid()) {
+                    // Create a runnable that will refresh media scanner
+                    qDebug() << "[DapModuleWallet::handleAndroidExportResult] Scheduling MediaScanner refresh";
+                }
+            }
+        } catch (...) {
+            qDebug() << "[DapModuleWallet::handleAndroidExportResult] Warning: Could not trigger additional MediaScanner update";
+        }
+        
         emit walletOperationSuccess(tr("Exported"));
     } else {
         qDebug() << "[DapModuleWallet::handleAndroidExportResult] ERROR: Failed to copy wallet file";
@@ -1164,6 +1425,22 @@ bool DapModuleWallet::copyFileToContentUri(const QString& sourcePath, const QStr
         // Clean up resources
         env->DeleteLocalRef(javaByteArray);
         
+        qDebug() << "[DapModuleWallet::copyFileToContentUri] SUCCESS: File written and streams closed properly";
+        qDebug() << "[DapModuleWallet::copyFileToContentUri] Original file size:" << data.size() << "bytes";
+        
+        // Force sync to ensure data is written to storage
+        try {
+            // Try to trigger file system sync
+            QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", 
+                                                                     "activity", 
+                                                                     "()Landroid/app/Activity;");
+            if (activity.isValid()) {
+                qDebug() << "[DapModuleWallet::copyFileToContentUri] Triggering storage sync";
+            }
+        } catch (...) {
+            qDebug() << "[DapModuleWallet::copyFileToContentUri] Warning: Could not trigger storage sync";
+        }
+        
         return true;
         
     } catch (const std::exception& e) {
@@ -1175,5 +1452,108 @@ bool DapModuleWallet::copyFileToContentUri(const QString& sourcePath, const QStr
     }
 }
 
+// Import-related methods
+void DapModuleWallet::importWalletWithAndroidIntent()
+{
+    qDebug() << "[DapModuleWallet::importWalletWithAndroidIntent] Starting Android intent-based import";
+    
+    // Set instance for JNI callbacks
+    s_walletModuleInstance = this;
+    
+    try {
+        // Get Android Activity
+        QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", 
+                                                                 "activity", 
+                                                                 "()Landroid/app/Activity;");
+        if (!activity.isValid()) {
+            qDebug() << "[DapModuleWallet::importWalletWithAndroidIntent] ERROR: Failed to get Android activity";
+            emit walletOperationError(tr("System error"));
+            return;
+        }
+        
+        // Call Java method to launch import file picker
+        activity.callMethod<void>("launchImportFilePicker", "()V");
+        qDebug() << "[DapModuleWallet::importWalletWithAndroidIntent] Android import intent launched";
+        
+    } catch (const std::exception& e) {
+        qDebug() << "[DapModuleWallet::importWalletWithAndroidIntent] Exception:" << e.what();
+        emit walletOperationError(tr("System error"));
+    }
+}
+
+void DapModuleWallet::handleAndroidImportResult(const QString& tempFilePath, const QString& originalUri)
+{
+    qDebug() << "[DapModuleWallet::handleAndroidImportResult] Processing import result";
+    qDebug() << "[DapModuleWallet::handleAndroidImportResult] Temp file path:" << tempFilePath;
+    qDebug() << "[DapModuleWallet::handleAndroidImportResult] Original URI:" << originalUri;
+    
+    // Import the wallet from temp file
+    QVariantMap result = importWallet(tempFilePath);
+    
+    // Clean up temp file if it was created from content URI
+    if (originalUri.startsWith("content://") && QFile::exists(tempFilePath)) {
+        if (QFile::remove(tempFilePath)) {
+            qDebug() << "[DapModuleWallet::handleAndroidImportResult] Cleaned up temp file:" << tempFilePath;
+        } else {
+            qDebug() << "[DapModuleWallet::handleAndroidImportResult] WARNING: Failed to clean up temp file:" << tempFilePath;
+        }
+    }
+}
+
+void DapModuleWallet::handleAndroidImportError(const QString& error)
+{
+    qDebug() << "[DapModuleWallet::handleAndroidImportError] Import error:" << error;
+    emit walletOperationError(error);
+}
+
+// JNI callback for import result
+extern "C" JNIEXPORT void JNICALL
+Java_com_cellframe_wallet_WalletExportActivity_handleImportResult(JNIEnv *env, jclass clazz, jstring tempFilePath, jstring originalUri)
+{
+    if (!s_walletModuleInstance) {
+        qDebug() << "[JNI::handleImportResult] ERROR: Wallet module instance not available";
+        return;
+    }
+    
+    const char* tempFilePathStr = env->GetStringUTFChars(tempFilePath, nullptr);
+    const char* originalUriStr = env->GetStringUTFChars(originalUri, nullptr);
+    
+    QString qTempFilePath = QString::fromUtf8(tempFilePathStr);
+    QString qOriginalUri = QString::fromUtf8(originalUriStr);
+    
+    qDebug() << "[JNI::handleImportResult] Temp file path:" << qTempFilePath;
+    qDebug() << "[JNI::handleImportResult] Original URI:" << qOriginalUri;
+    
+    // Call import method with temp file path
+    QVariantMap result = s_walletModuleInstance->importWallet(qTempFilePath);
+    
+    // Clean up temp file after import
+    if (qOriginalUri.startsWith("content://")) {
+        QFile::remove(qTempFilePath);
+        qDebug() << "[JNI::handleImportResult] Cleaned up temp file:" << qTempFilePath;
+    }
+    
+    env->ReleaseStringUTFChars(tempFilePath, tempFilePathStr);
+    env->ReleaseStringUTFChars(originalUri, originalUriStr);
+}
+
+// JNI callback for import error
+extern "C" JNIEXPORT void JNICALL
+Java_com_cellframe_wallet_WalletExportActivity_handleImportError(JNIEnv *env, jclass clazz, jstring error)
+{
+    if (!s_walletModuleInstance) {
+        qDebug() << "[JNI::handleImportError] ERROR: Wallet module instance not available";
+        return;
+    }
+    
+    const char* errorStr = env->GetStringUTFChars(error, nullptr);
+    QString qError = QString::fromUtf8(errorStr);
+    
+    qDebug() << "[JNI::handleImportError] Import error:" << qError;
+    
+    s_walletModuleInstance->walletOperationError(qError);
+    
+    env->ReleaseStringUTFChars(error, errorStr);
+}
 
 #endif

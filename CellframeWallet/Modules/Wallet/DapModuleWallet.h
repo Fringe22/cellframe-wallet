@@ -75,6 +75,10 @@ public:
     bool copyFileToContentUri(const QString& sourcePath, const QString& contentUri);
     Q_INVOKABLE void exportWalletWithAndroidIntent(const QString& walletName);
     void handleAndroidExportResult(const QString& walletName, const QString& contentUri);
+    QString copyContentUriToTempFile(const QString& contentUri);
+    Q_INVOKABLE void importWalletWithAndroidIntent();
+    void handleAndroidImportResult(const QString& tempFilePath, const QString& originalUri);
+    void handleAndroidImportError(const QString& error);
 #endif
 
 private:

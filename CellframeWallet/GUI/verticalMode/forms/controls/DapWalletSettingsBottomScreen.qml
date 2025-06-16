@@ -81,7 +81,12 @@ DapBottomScreen {
 
             onClicked: {
                 console.log("Import wallet clicked - vertical mode");
-                importFileDialog.open();
+                if (Qt.platform.os === "android") {
+                    console.log("Using Android Intent for wallet import");
+                    walletModule.importWalletWithAndroidIntent();
+                } else {
+                    importFileDialog.open();
+                }
             }
         }
 
@@ -161,7 +166,19 @@ DapBottomScreen {
 
         function onWalletOperationSuccess(message) {
             console.log("Wallet operation success:", message);
+
+            // Close popup after successful wallet operation (import/export)
+            if (visible) {
+                console.log("Closing wallet settings popup after successful operation");
+                dapBottomPopup.hide();
+            }
+
             walletModule.updateWalletList();
+        }
+
+        function onWalletOperationError(error) {
+            console.log("Wallet operation error:", error);
+        // Keep popup open on error so user can try again
         }
     }
 
