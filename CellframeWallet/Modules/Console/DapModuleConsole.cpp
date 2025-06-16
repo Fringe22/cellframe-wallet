@@ -14,8 +14,6 @@ DapModuleConsole::DapModuleConsole(DapModulesController *parent)
                       .toInt();
   // connect(s_serviceCtrl, &DapServiceController::cmdRunned, this,
   // &DapModuleConsole::getAnswer);
-  connect(s_serviceCtrl, &DapServiceController::historyExecutedCmdReceived,
-          this, &DapModuleConsole::slotHistoryExecutedCmdReceived);
   m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
       "modelConsoleCommand", model);
 }

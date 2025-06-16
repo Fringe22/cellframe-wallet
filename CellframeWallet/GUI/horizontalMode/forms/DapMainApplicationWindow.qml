@@ -103,6 +103,7 @@ Rectangle {
             click()
         }
     }
+    
     DapNodeVersionPopup
     {
         id: messagePopupUpdateNode
@@ -124,6 +125,11 @@ Rectangle {
                 }
             }
         }
+    }
+
+    DapTransactionInfoPopup
+    {
+        id: transactionInfoPopup
     }
 
     DapWebMessagePopup{
@@ -820,6 +826,18 @@ Rectangle {
         {
             logicMainApp.rcvWebConnectRequest(site, index)
         }
+
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            if(isSuccess)
+            {
+                showInfoNotification("Success", "check_icon.png")
+            }
+            else
+            {
+                showInfoNotification("Cancelled", "no_icon.png")
+            }
+        }
     }
 
     Connections
@@ -853,6 +871,17 @@ Rectangle {
         {
             walletsDuplicatePopup.duplicateModel.append(wallets)
             walletsDuplicatePopup.show()
+        }
+    }
+
+    Connections
+    {
+        target: modulesController
+        function onSendTransactionDataToUI(data)
+        {
+            transactionInfoPopup.transactionData = data
+            transactionInfoPopup.visible = true
+
         }
     }
 

@@ -8,6 +8,7 @@ import QtQuick.Layouts 1.3
 import "qrc:/widgets"
 import "Menu"
 import "controls"
+import "Wallets/Parts"
 
 Page {
     id: mainWindow
@@ -53,6 +54,16 @@ Page {
 
 
     MainApplicationLogic{id: logicMainApp}
+
+    DapTransactionInfoPopup
+    {
+        id: transactionInfoPopup
+    }
+
+    TokenSendDone
+    {
+        id: doneScreen
+    }
 
     Settings
     {
@@ -205,11 +216,11 @@ Page {
 
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignHCenter
-                            visible: 
+                            visible:
                             {
                                 return stackView.isDappLoad ? false : walletModelList.count ? true : false
                             }
-                            
+
                             Layout.bottomMargin: 11
                             height: 30 * guiApp.scaleFactor
                             mainTextRole: "walletName"
@@ -405,7 +416,7 @@ Page {
     Connections
     {
         target: settingsModule
-       
+
         function onSigVersionInfo(versionResult)
         {
             var jsonDocument = JSON.parse(versionResult)
@@ -429,6 +440,18 @@ Page {
             var rcvData = [site, index]
             logicMainApp.rcvWebConnectRequest(rcvData)
         }
+
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            if(isSuccess)
+            {
+                showInfoNotification("Success", "check_icon.png")
+            }
+            else
+            {
+                showInfoNotification("Cancelled", "no_icon.png")
+            }
+        }
     }
 
     Connections{
@@ -441,6 +464,26 @@ Page {
 
             modelPluginsUpdated()
             logicMainApp.updateModelAppsTab()
+        }
+    }
+
+    Connections
+    {
+        target: modulesController
+        function onSendTransactionDataToUI(data)
+        {
+            transactionInfoPopup.openWithData(data)
+        }
+    }
+
+    Connections
+    {
+        target: walletModule
+        function onSigTxCreate(data)
+        {
+            doneScreen.openWithData(data)
+            // logicMainApp.commandResult = aResult
+            // dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
         }
     }
 
@@ -465,7 +508,7 @@ Page {
 
         onIsActiveChanged:
             blurBackground = isActive
-//        onClosed:
-//            blurBackground = false
+        // onClosed:
+        //     blurBackground = false
     }
 }
