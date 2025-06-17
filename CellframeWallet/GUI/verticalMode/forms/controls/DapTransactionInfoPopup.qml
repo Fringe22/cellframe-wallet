@@ -185,6 +185,7 @@ DapBottomScreen
             // Cancel button
             DapButton
             {
+                id: cancelButton
                 Layout.fillWidth: true
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
@@ -204,6 +205,7 @@ DapBottomScreen
             // Confirm button
             DapButton
             {
+                id: confirmButton
                 Layout.fillWidth: true
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
@@ -216,16 +218,25 @@ DapBottomScreen
                 onClicked:
                 {
                     modulesController.userTransactionApproved(true)
-                    dapBottomPopup.hide()
+                    setEnableButtons(false)
                 }
             }
         }
     }
 
-    // Function to open popup with transaction data
-    function openWithData(data)
+    Connections
     {
-        logicMainApp.transactionData = data
-        dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml")
+        target: walletModule
+        function onSigTxCreate(aResult)
+        {
+            logicMainApp.commandResult = aResult
+            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
+        }
+    }
+
+    function setEnableButtons(enable)
+    {
+        confirmButton.enabled = enable
+        cancelButton.enabled = enable
     }
 } 

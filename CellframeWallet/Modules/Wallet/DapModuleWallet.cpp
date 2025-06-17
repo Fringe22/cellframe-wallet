@@ -1,6 +1,16 @@
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
+#include "TransactionQueue/DapQueueTransactionChooser.h"
+#include <QFileDialog>
+#include <QFile>
+#include <QDir>
+#include <QFileInfo>
+#include <QStandardPaths>
+#include <QUrl>
+#include "handlers/Factory/DapTaskRunner.h"
+#include "DWalletController.h"
+
 #include "Factory/DapTaskRunner.h"
 #include "DapTransactionRunner.h"
 
@@ -10,6 +20,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     , m_walletModel(new DapListWalletsModel())
     , m_infoWallet (new DapInfoWalletModel())
     , m_walletHashManager(new WalletHashManager())
+    , m_walletController(new DWalletController(this))
 {
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelList", m_walletModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelInfo", m_infoWallet);
@@ -38,6 +49,10 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         checkCurrentNetwork();
     });
 
+    // Connect wallet controller signals
+    connect(m_walletController, &DWalletController::operationSuccess, this, &DapModuleWallet::walletOperationSuccess);
+    connect(m_walletController, &DWalletController::operationError, this, &DapModuleWallet::walletOperationError);
+
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletHashManager", m_walletHashManager);
 }
@@ -46,6 +61,7 @@ DapModuleWallet::~DapModuleWallet()
 {
     disconnect();
 
+    delete m_walletController;
     delete m_walletHashManager;
     delete m_walletModel;
     delete m_infoWallet;
@@ -335,7 +351,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         return;
     }
     QVariantMap request;
-    auto walletsInfo = getWalletManager()->getWalletsInfo();
+    auto walletsInfo = getWalletsInfo();
     QVariantMap walletsList;
     for(const auto& wallet: args)
     {
@@ -343,13 +359,21 @@ void DapModuleWallet::removeWallet(QStringList args)
         {
             continue;
         }
+        
+        // Check if wallet belongs to node - node wallets cannot be removed
+        if(walletsInfo.value(wallet).isNodeWallet)
+        {
+            qDebug() << "[DapModuleWallet::removeWallet] ERROR: Cannot remove node wallet:" << wallet;
+            emit walletOperationError(tr("Remove error"));
+            return;
+        }
+        
         QString path = walletsInfo.value(wallet).path;
         if(!path.isEmpty())
         {
             path += "/";
         }
         walletsList.insert(wallet, path);
-        // getWalletManager()->removeWallet(wallet);
     }
     request.insert("walletList", walletsList);
     DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
@@ -451,6 +475,9 @@ void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
 void DapModuleWallet::rcvRemoveWallet(const QVariant &rcvData)
 {
     emit sigWalletRemove(rcvData);
+    
+    // Force wallet list update to refresh statuses and paths
+    updateWalletList();
 }
 
 QVariantMap DapModuleWallet::approveTx(QVariantMap data)
@@ -612,6 +639,41 @@ void DapModuleWallet::setCurrentWallet(const QPair<int,QString>& wallet)
 bool DapModuleWallet::isConteinListWallets(const QString& walletName)
 {
     return getWalletManager()->getWalletsInfo().contains(walletName);
+}
+
+QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QString &exportPath)
+{
+    QVariantMap result = m_walletController->exportWallet(walletName, exportPath);
+    
+    // Only emit signals if result is not empty (for non-async operations)
+    if (!result.isEmpty()) {
+        if (result.value("success").toBool()) {
+            emit walletOperationSuccess(result.value("message").toString());
+        } else {
+            emit walletOperationError(result.value("error").toString());
+        }
+    }
+    // For async operations (Android Intent), signals will be emitted via controller callbacks
+    
+    return result;
+}
+
+QVariantMap DapModuleWallet::importWallet(const QString &importPath)
+{
+    QVariantMap result = m_walletController->importWallet(importPath);
+    
+    // Only emit signals if result is not empty (for non-async operations)
+    if (!result.isEmpty()) {
+        if (result.value("success").toBool()) {
+            updateWalletList();
+            emit walletOperationSuccess(result.value("message").toString());
+        } else {
+            emit walletOperationError(result.value("error").toString());
+        }
+    }
+    // For async operations (Android Intent), signals will be emitted via controller callbacks
+    
+    return result;
 }
 
 DapWalletsManager* DapModuleWallet::getWalletManager() const

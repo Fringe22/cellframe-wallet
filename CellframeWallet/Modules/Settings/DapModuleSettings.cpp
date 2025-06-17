@@ -31,7 +31,6 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     {
         qDebug() << "[DapModuleSettings] initDone";
         initConnect();
-        checkGuiVersion();
         checkNodeVersion();
         setStatusInit(true);
     });
@@ -286,11 +285,28 @@ void DapModuleSettings::checkNodeVersion()
     m_timerVersionCheck->start(30000);
 }
 
-void DapModuleSettings::checkGuiVersion()
+void DapModuleSettings::checkGuiVersion(bool isManual)
 {
+    qDebug() << "[DapModuleSettings] checkGuiVersion called with isManual:" << isManual;
+    
+    // Skip automatic check if it was already performed this session
+    if (!isManual && m_guiVersionAutoChecked) {
+        qDebug() << "[DapModuleSettings] Automatic GUI version check skipped - already performed this session";
+        return;
+    }
+    
     if(!m_guiVersionRequest)
     {
+        qDebug() << "[DapModuleSettings] Starting GUI version check, isManual:" << isManual;
         m_guiVersionRequest = true;
+        m_isManualCheck = isManual;
+        
+        // Mark automatic check as completed if this is automatic check
+        if (!isManual) {
+            m_guiVersionAutoChecked = true;
+            qDebug() << "[DapModuleSettings] Marked automatic check as completed";
+        }
+        
         emit guiRequestChanged();
         m_timerTimeoutService->stop();
 
@@ -303,6 +319,10 @@ void DapModuleSettings::checkGuiVersion()
             m_timerTimeoutService->start(10000);
             m_guiVersionController->checkActualVersion();
         }        
+    }
+    else
+    {
+        qDebug() << "[DapModuleSettings] GUI version check already in progress, skipping";
     }
 }
 
@@ -371,8 +391,19 @@ void DapModuleSettings::nodeInfoRcv(const QVariant& rcvData)
 
 void DapModuleSettings::guiVersionRespond(const QVariant &rcvData)
 {
-    emit sigVersionInfo(rcvData);
+    qDebug() << "[DapModuleSettings] guiVersionRespond called, isManualCheck:" << m_isManualCheck;
+    
+    // Add information about manual check to the response
+    QJsonDocument doc = QJsonDocument::fromJson(rcvData.toByteArray());
+    QJsonObject obj = doc.object();
+    obj.insert("isManualCheck", m_isManualCheck);
+    
+    qDebug() << "[DapModuleSettings] Sending version info with isManualCheck:" << m_isManualCheck 
+             << "hasUpdate:" << obj.value("hasUpdate").toBool();
+    
+    emit sigVersionInfo(QJsonDocument(obj).toJson());
     m_guiVersionRequest = false;
+    m_isManualCheck = false; // Reset flag
     emit guiRequestChanged();
 }
 

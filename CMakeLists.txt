@@ -1,20 +1,23 @@
 cmake_minimum_required(VERSION 3.16)
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
-
 if(NOT IOS)
-    # Enable testing at the top level
-    enable_testing()
+    if(NOT DEFINED WALLET_TEST_ENABLED)
+        set(WALLET_TEST_ENABLED ON CACHE BOOL "Enable wallet tests")
+    endif()
 
-    if(NOT DEFINED AUTORUN_TESTS)
-        set(AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
+    if(WALLET_TEST_ENABLED)
+        enable_testing()
+    endif()
+
+    if(NOT DEFINED WALLET_AUTORUN_TESTS)
+        set(WALLET_AUTORUN_TESTS OFF CACHE BOOL "Automatically run tests after build")
     endif()
 
     if(NOT DEFINED TEST_GROUPS)
         set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
     endif()
 
-    set(WALLET_TEST_ENABLED ON CACHE INTERNAL "Enable wallet tests")
     set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
 endif()
 
@@ -224,14 +227,14 @@ if(NOT IOS)
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         COMMENT "Running tests..."
     )
-
-    if(AUTORUN_TESTS)
-        message(STATUS "Tests will run automatically after build (AUTORUN_TESTS is ON)")
+    if(WALLET_AUTORUN_TESTS)
+        message(STATUS "Tests will run automatically after build (WALLET_AUTORUN_TESTS is ON)")
         add_dependencies(run_tests build_all)
         add_dependencies(build_all Cellframe-Wallet)
         set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL FALSE)
     else()
-        message(STATUS "Tests will NOT run automatically (AUTORUN_TESTS is OFF)")
+        message(STATUS "Tests will NOT run automatically (WALLET_AUTORUN_TESTS is OFF)")
         set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL TRUE)
     endif()
+
 endif()
