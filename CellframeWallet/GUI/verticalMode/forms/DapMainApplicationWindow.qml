@@ -72,18 +72,6 @@ Page {
         id: logicMainApp
     }
 
-    MainApplicationLogic{id: logicMainApp}
-
-    DapTransactionInfoPopup
-    {
-        id: transactionInfoPopup
-    }
-
-    TokenSendDone
-    {
-        id: doneScreen
-    }
-
     Settings
     {
         id: settingsWallet
@@ -122,160 +110,6 @@ Page {
             //        contentHeight: 56
 
             background: Item {
-                anchors.fill: parent
-                Rectangle {
-                    id: headerRect
-                    Rectangle {
-                        width: parent.width
-                        height: 30 * guiApp.scaleFactor
-                        anchors.top: parent.top
-                        color: currTheme.mainBackground
-                    }
-                    anchors.fill: parent
-                    color: currTheme.mainBackground
-                    radius: 30
-                    z: 1
-
-                    ColumnLayout
-                    {
-                        id: contentLayout
-                        anchors.fill: parent
-                        anchors.leftMargin: 16 * guiApp.scaleFactor
-                        anchors.rightMargin: 16 * guiApp.scaleFactor
-                        spacing: 0
-                        anchors.topMargin: 16 * guiApp.scaleFactor
-
-                        Rectangle{
-                            parent: headerWindow
-                            width: headerWindow.width
-                            height: headerWindow.height
-                            visible: opacity
-                            opacity: bottomPopup.stack.depth > 0 ? 0.3 : 0
-                            color: currTheme.mainBackground
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: 200
-                                }
-                            }
-                            MouseArea{
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: bottomPopup.hide()
-                            }
-                        }
-
-                        RowLayout
-                        {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-
-            //                 HeaderButtonForRightPanels
-            //                 {
-            //                     Layout.alignment: Qt.AlignTop
-            //                     Layout.preferredHeight: 24
-            //                     Layout.preferredWidth: 24
-            //                     id: toolButton
-            //                     normalImage: pathResources + pathTheme + "/icons/navigation/daps.svg"
-            //                     hoverImage:  pathResources + pathTheme + "/icons/navigation/daps_hover.svg"
-
-            // //                    enabled: stackView.depth <= 1
-            //                     onClicked: {
-            //                         //dappsDrawer.open()
-            //                     }
-            //                 }
-
-                            Item{
-                                Layout.alignment: Qt.AlignTop
-                                Layout.preferredHeight: 24 * guiApp.scaleFactor
-                                Layout.preferredWidth: 24 * guiApp.scaleFactor
-                            }
-
-                            Label {
-                                id: titileLabel
-                                Layout.alignment: Qt.AlignTop | Qt.AlignHCenter
-                                Layout.fillWidth: true
-                                text: stackView.currentTitle
-                                font: mainFont.dapFont.medium18
-                                horizontalAlignment: Text.AlignHCenter
-                                color: currTheme.white
-                            }
-
-                            HeaderButtonForRightPanels
-                            {
-                                Layout.alignment: Qt.AlignTop
-                                Layout.preferredHeight: 24 * guiApp.scaleFactor
-                                Layout.preferredWidth: 24 * guiApp.scaleFactor
-                                id: toolButton1
-                                normalImage: pathResources + pathTheme + "/icons/new/icon_network.svg"
-                                hoverImage:  pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
-
-            //                    enabled: stackView.depth <= 1
-                                onClicked: {
-                                    networkDrawer.open()
-                                }
-                            }
-                        }
-
-                        WalletsComboBox
-                        {
-                            id: comboBoxCurrentWallet
-
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignHCenter
-                            visible:
-                            {
-                                return stackView.isDappLoad ? false : walletModelList.count ? true : false
-                            }
-
-                            Layout.bottomMargin: 11
-                            height: 30 * guiApp.scaleFactor
-                            mainTextRole: "walletName"
-                            imageRole: "statusProtected"
-                            font: mainFont.dapFont.regular14
-                            backgroundColor: "#282A33"
-
-                            model: walletModelList
-
-                            enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                            disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-
-
-                            Component.onCompleted:
-                            {
-                                comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText
-                            }
-
-                            onItemSelected:
-                            {
-                                if(walletModule.getCurrentWalletName() !== comboBoxCurrentWallet.currentText)
-                                {
-                                    console.log(" New current wallet: " + comboBoxCurrentWallet.currentText)
-                                    walletModule.setCurrentWallet(comboBoxCurrentWallet.currentText)
-                                }
-                            }
-
-                            Connections
-                            {
-                                target: walletModule
-                                function onCurrentWalletChanged()
-                                {
-                                    var currentWallet = walletModule.getCurrentWalletName()
-                                    comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : defaultText
-                                }
-                            }
-
-                            defaultText: qsTr("Wallets")
-                        }
-                        Item{
-                            Layout.fillHeight: true
-                        }
-                    }
-                    border.width: 1
-                    border.color: currTheme.border
-                }
-            }
-
-            Item {
                 id: contentItem
                 anchors.fill: parent
                 z: 1
@@ -529,31 +363,26 @@ Page {
     Connections {
         target: settingsModule
 
-        function onSigVersionInfo(versionResult)
-        {
-            var jsonDocument = JSON.parse(versionResult)
-        }
-
         function onSigVersionInfo(versionResult) {
             var jsonDocument = JSON.parse(versionResult);
-            console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
+            // console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
 
             if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
-                console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
+                // console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
                 logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
             } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
                 // Show popup only for manual check when no updates available
                 if (jsonDocument.isManualCheck) {
-                    console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
+                    // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
                 } else {
-                    console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
                 }
             } else if (versionResult.message === "Reply node version") {
                 if (logicMainApp.nodeVersion === "" || logicMainApp.nodeVersion !== versionResult.lastVersion)
                     logicMainApp.nodeVersion = versionResult.lastVersion;
             } else {
-                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
             }
         }
     }
@@ -595,19 +424,14 @@ Page {
         target: modulesController
         function onSendTransactionDataToUI(data)
         {
-            transactionInfoPopup.openWithData(data)
+            logicMainApp.transactionData = data
+            dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml")
         }
     }
 
     Connections
     {
         target: walletModule
-        function onSigTxCreate(data)
-        {
-            doneScreen.openWithData(data)
-            // logicMainApp.commandResult = aResult
-            // dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
-        }
 
         function onWalletOperationSuccess(message) {
             showInfoNotification(message, "check_icon.png");
