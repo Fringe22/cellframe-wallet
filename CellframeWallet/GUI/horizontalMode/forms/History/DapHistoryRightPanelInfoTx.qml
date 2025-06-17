@@ -110,23 +110,25 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("Status")
                     content.text: detailsModel.get(0).status
                     title.color: currTheme.gray
-                    content.color: detailsModel.get(0).status === "Sent"        ?  currTheme.orange :
-                                   detailsModel.get(0).status === "Pending"     ?  currTheme.darkYellow :
+                    content.color: detailsModel.get(0).status === "Sent"        ? currTheme.orange :
+                                   detailsModel.get(0).status === "Pending"     ? currTheme.darkYellow :
                                    detailsModel.get(0).status === "Queued"      ? currTheme.textColorLightBlue :
-                                   detailsModel.get(0).status === "Error"       ?  currTheme.red :
-                                   detailsModel.get(0).status === "Exchange"    ?  currTheme.coral :
-                                   detailsModel.get(0).status === "Received"    ?  currTheme.lightGreen :
+                                   detailsModel.get(0).status === "Error"       ? currTheme.red :
+                                   detailsModel.get(0).status === "Exchange"    ? currTheme.coral :
+                                   detailsModel.get(0).status === "Poll Create" ? currTheme.yellowHistoryStatus :
+                                   detailsModel.get(0).status === "Poll Vote"   ? currTheme.yellowHistoryStatus :
+                                   detailsModel.get(0).status === "Received"    ? currTheme.lightGreen :
                                                                          currTheme.white
                 }
                 TextDetailsTx {
                     title.text: qsTr("From")
-                    content.text: detailsModel.get(0).status === "Sent" ? detailsModel.get(0).wallet_name : detailsModel.get(0).address
+                    content.text: detailsModel.get(0).status === "Sent" || detailsModel.get(0).status === "Queued" ? detailsModel.get(0).wallet_name : detailsModel.get(0).address
                     title.color: currTheme.gray
                     copyButton.visible: detailsModel.get(0).direction === "to" ? false : detailsModel.get(0).address.length === 104 ? true : false
                 }
                 TextDetailsTx {
                     title.text: qsTr("To")
-                    content.text: detailsModel.get(0).status === "Sent" ? detailsModel.get(0).address : detailsModel.get(0).wallet_name
+                    content.text: detailsModel.get(0).status === "Sent" || detailsModel.get(0).status === "Queued" ? detailsModel.get(0).address : detailsModel.get(0).wallet_name
                     title.color: currTheme.gray
                     copyButton.visible: content.text === "null" ? false : detailsModel.get(0).direction === "to" && detailsModel.get(0).address !== "null" ? true : false
                 }

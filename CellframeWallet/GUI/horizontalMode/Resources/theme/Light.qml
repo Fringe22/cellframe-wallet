@@ -3,6 +3,7 @@ import QtQml
 
 QtObject {
 
+    readonly property color yellowHistoryStatus           : "#FEFE22"
     // currTheme.
     readonly property color backgroundMainScreen   : "#ffffff" // OK
     readonly property color backgroundElements     : "#ffffff" // OK
