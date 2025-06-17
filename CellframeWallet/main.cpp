@@ -32,6 +32,10 @@
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
 
+extern "C" {
+#include "dap_client_http.h"
+}
+
 #ifdef Q_OS_LINUX
 void blocksignal(int signal_to_block /* i.e. SIGPIPE */ )
 {
@@ -85,6 +89,7 @@ int main(int argc, char *argv[])
     createDapLogger();
     dap_events_init(1, 0);
     dap_events_start();
+    dap_client_http_set_params(20000, 60000, 8192);
 
     ConfigDataManger().migrateNativeToFile();
     std::unique_ptr<DapApplication> mainApp = std::make_unique<DapApplication>();
