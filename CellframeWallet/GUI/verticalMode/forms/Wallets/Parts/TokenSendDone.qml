@@ -10,7 +10,10 @@ DapDoneScreen
 
     pageHeight: 401 * guiApp.scaleFactor
 
-    doneButton.onClicked: dapBottomPopup.hide()
+    doneButton.onClicked:
+    {
+        dapBottomPopup.hide()
+    }
 
     Component.onCompleted:
     {
@@ -26,11 +29,5 @@ DapDoneScreen
             headerText = qsTr("Error")
             messageText = logicMainApp.commandResult.errorMessage
         }
-    }
-
-    function openWithData(data)
-    {
-        logicMainApp.commandResult = data
-        dapBottomPopup.show(pathForms + "/Wallets/Parts/TokenSendDone.qml")
     }
 }

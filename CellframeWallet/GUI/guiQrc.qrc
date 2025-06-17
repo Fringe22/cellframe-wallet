@@ -8,6 +8,8 @@
         <file>verticalMode/forms/controls/DapContextMenu.qml</file>
         <file>verticalMode/forms/controls/DapDeactivateWalletPopup.qml</file>
         <file>verticalMode/forms/controls/DapDoneScreen.qml</file>
+        <file>verticalMode/forms/controls/DapExportWalletBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapIconButton.qml</file>
         <file>verticalMode/forms/controls/DapLoadIndicator.qml</file>
         <file>verticalMode/forms/controls/DapLoadingBottomForm.qml</file>
         <file>verticalMode/forms/controls/DapMainButtonsMenu.qml</file>
@@ -16,6 +18,7 @@
         <file>verticalMode/forms/controls/DapMessagePopup.qml</file>
         <file>verticalMode/forms/controls/DapPage.qml</file>
         <file>verticalMode/forms/controls/DapPageElement.qml</file>
+        <file>verticalMode/forms/controls/DapRemoveWalletBottomScreen.qml</file>
         <file>verticalMode/forms/controls/DapRightPanelDone.qml</file>
         <file>verticalMode/forms/controls/DapScreenPage.qml</file>
         <file>verticalMode/forms/controls/DapSearchTopPanel.qml</file>
@@ -31,6 +34,8 @@
         <file>verticalMode/forms/controls/TextInputFilter.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocks.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocksStretch.qml</file>
+        <file>verticalMode/forms/controls/DapWalletManagerBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
         <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
@@ -310,7 +315,6 @@
         <file>horizontalMode/forms/controls/DapPage.qml</file>
         <file>horizontalMode/forms/controls/DapPageElement.qml</file>
         <file>horizontalMode/forms/controls/DapRemoveOrderPopup.qml</file>
-        <file>horizontalMode/forms/controls/DapRemoveWalletPopup.qml</file>
         <file>horizontalMode/forms/controls/DapRightPanelDone.qml</file>
         <file>horizontalMode/forms/controls/DapScreenPage.qml</file>
         <file>horizontalMode/forms/controls/DapSearchTopPanel.qml</file>
@@ -319,7 +323,6 @@
         <file>horizontalMode/forms/controls/DapTryCreatePasswordWalletPopup.qml</file>
         <file>horizontalMode/forms/controls/DapUpdateButton.qml</file>
         <file>horizontalMode/forms/controls/DapVersionPopup.qml</file>
-        <file>horizontalMode/forms/controls/DapWalletsControllerPopup.qml</file>
         <file>horizontalMode/forms/controls/DapWalletsDuplicatePopup.qml</file>
         <file>horizontalMode/forms/controls/DapWebMessagePopup.qml</file>
         <file>horizontalMode/forms/controls/HeaderButtonForRightPanels.qml</file>
@@ -350,6 +353,10 @@
         <file>horizontalMode/forms/Dashboard/DapDashboardTab.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTopPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardWalletsShowScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapWalletSettingsPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapExportWalletPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapRemoveWalletPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapWalletsControllerPopup.qml</file>
         <file>horizontalMode/forms/Diagnostic/Parts/AllNodesBlock.qml</file>
         <file>horizontalMode/forms/Diagnostic/Parts/PopupInfoPanel.qml</file>
         <file>horizontalMode/forms/Diagnostic/Parts/ProgressBarDiagnostic.qml</file>
