@@ -46,6 +46,8 @@ QtObject {
 
     readonly property color borderColor            : "#2E2E32" // OK
 
+    readonly property color yellowHistoryStatus           : "#FEFE22"
+
 
     readonly property int radiusRectangle          : 16
     readonly property int radiusButton             : 50
