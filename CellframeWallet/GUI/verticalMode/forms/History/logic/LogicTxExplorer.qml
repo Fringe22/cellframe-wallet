@@ -121,6 +121,8 @@ QtObject {
             return qsTr("Declined")
         if (status === "Received")
             return qsTr("Received")
+        if (status === "Queued")
+            return qsTr("Queued")
         if (status === "Poll Create")
             return qsTr("Poll Create")
         if (status === "Poll Vote")

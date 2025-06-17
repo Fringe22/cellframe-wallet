@@ -902,7 +902,7 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
             messagePopupUpdateNode.height = 210 * guiApp.scaleFactor
             var header = qsTr("Node latest supported version is installed")
-            var text = qsTr("You’re using the most up-to-date version of node.")
+            var text = qsTr("You're using the most up-to-date version of node.")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 2)
@@ -930,7 +930,7 @@ Rectangle {
 
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
             var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>"
-            var text = qsTr("You’re using version ") + settingsModule.nodeVersion + qsTr(", which isn’t tested with this application and may cause issues. Downgrade to a compatible version?")
+            var text = qsTr("You're using version ") + settingsModule.nodeVersion + qsTr(", which isn't tested with this application and may cause issues. Downgrade to a compatible version?")
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
         }
         else if(type === 4) // Update
