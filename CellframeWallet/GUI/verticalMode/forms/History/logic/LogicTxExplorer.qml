@@ -123,6 +123,10 @@ QtObject {
             return qsTr("Received")
         if (status === "Queued")
             return qsTr("Queued")
+        if (status === "Poll Create")
+            return qsTr("Poll Create")
+        if (status === "Poll Vote")
+            return qsTr("Poll Vote")         
         return status
     }
 
@@ -138,6 +142,8 @@ QtObject {
                     status === "Received"  ? currTheme.lightGreen :
                     status === "Queued"    ? currTheme.textColorLightBlue :
                     status === "Exchange"  ? currTheme.coral :
+                    status === "Poll Create" ? currTheme.yellowHistoryStatus :
+                    status === "Poll Vote" ? currTheme.yellowHistoryStatus :
                     status === "Vote"      ? currTheme.crayola :
                     status === "Unknown"   ? currTheme.mainButtonColorNormal0 :
                                              currTheme.white

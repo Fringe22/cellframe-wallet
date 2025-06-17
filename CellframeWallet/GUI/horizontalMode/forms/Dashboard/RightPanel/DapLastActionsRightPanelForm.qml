@@ -142,6 +142,8 @@ DapRectangleLitAndShaded
                                    text === "Received"  ? currTheme.lightGreen :
                                    text === "Queued"    ? currTheme.textColorLightBlue :
                                    text === "Exchange"  ? currTheme.coral :
+                                   text === "Poll Create"  ? currTheme.yellowHistoryStatus :
+                                   text === "Poll Vote" ? currTheme.yellowHistoryStatus :
                                    text === "Vote"      ? currTheme.crayola :
                                    text === "Unknown"   ? currTheme.mainButtonColorNormal0 :
                                                           currTheme.white

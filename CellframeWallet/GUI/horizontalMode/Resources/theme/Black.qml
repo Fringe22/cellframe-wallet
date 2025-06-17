@@ -50,6 +50,7 @@ QtObject {
     readonly property color crayola                       : "#87DCE7"
 
     readonly property color buttonLightGray               : "#AABCDE"
+    readonly property color yellowHistoryStatus           : "#FEFE22"
 
     //Params
     readonly property real frameRadius                    : 12

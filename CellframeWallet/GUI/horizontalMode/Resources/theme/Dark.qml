@@ -48,6 +48,7 @@ QtObject {
     readonly property color lime                          : "#DBFF71"
     readonly property color buttonGray                    : "#666E7D"
     readonly property color crayola                       : "#87DCE7"
+    readonly property color yellowHistoryStatus           : "#FEFE22"
 
     //Text colors
     readonly property color textColor              : "#ffffff" // OK

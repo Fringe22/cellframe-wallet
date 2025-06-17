@@ -44,6 +44,8 @@ QtObject {
     readonly property color coral                         : "#10E3C1"
     readonly property color textColorLightBlue            : "#79FFFA"
 
+    readonly property color yellowHistoryStatus           : "#FEFE22"
+
     //Params
     readonly property real frameRadius                    : 12
     readonly property real popupRadius                    : 16
