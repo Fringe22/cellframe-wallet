@@ -270,6 +270,7 @@ ApplicationWindow {
 
     onClosing: {
         console.log("App is closing");
+        iFaceLoader.source = "";
         Qt.quit();
     }
 }
