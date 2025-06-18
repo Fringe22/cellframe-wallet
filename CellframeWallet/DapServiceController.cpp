@@ -12,21 +12,64 @@ DapServiceController::DapServiceController(QObject *apParent) : DapServiceContro
 
 DapServiceController::~DapServiceController()
 {
-    disconnect();
-    if(m_managerController) delete m_managerController;
-    if(m_web3Controll) delete m_web3Controll;
-    if(m_dapNotifyController) delete m_dapNotifyController;
-
-    DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-    if(controller)
-    {
-        controller->deleteTransactionController();
+    try {
+        // Block all signals first to prevent any callbacks during cleanup
+        blockSignals(true);
+        
+        // Disconnect all signals to prevent Qt from trying to deliver signals during destruction
+        disconnect();
+        
+        // Explicitly delete all commands
+        for (auto it = m_transceivers.begin(); it != m_transceivers.end(); ++it) {
+            DapAbstractCommand* command = it.value();
+            
+            if (command) {
+                // Disconnect the command first
+                command->blockSignals(true);
+                command->disconnect();
+                
+                // Delete the command
+                delete command;
+            }
+        }
+        
+        // Clear the map
+        m_transceivers.clear();
+        
+        // Clean up other members
+        if (m_managerController) {
+            m_managerController->blockSignals(true);
+            m_managerController->disconnect();
+            // Note: m_managerController is usually managed elsewhere, just disconnect
+        }
+        
+        if (m_dapNotifyController) {
+            m_dapNotifyController->blockSignals(true);
+            m_dapNotifyController->disconnect();
+            // Note: m_dapNotifyController is usually managed elsewhere, just disconnect
+        }
+        
+        // Clean up web3 controller
+        if (m_web3Controll) {
+            m_web3Controll->blockSignals(true);
+            m_web3Controll->disconnect();
+            delete m_web3Controll;
+            m_web3Controll = nullptr;
+        }
+        
+        // Clean up transaction queue controller (singleton)
+        DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
+        if (controller) {
+            controller->blockSignals(true);
+            controller->disconnect();
+            controller->deleteTransactionController();
+        }
+        
+    } catch (const std::exception& e) {
+        qCritical() << "[DapServiceController] Exception in destructor:" << e.what();
+    } catch (...) {
+        qCritical() << "[DapServiceController] Unknown exception in destructor";
     }
-    for(auto* command: m_transceivers)
-    {
-        delete command;
-    }
-    m_transceivers.clear();
 }
 
 void DapServiceController::run()
@@ -95,14 +138,18 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
         qWarning()<<QString("Command " + asServiceName + " was not found");
         return;
     }
-    (void)QtConcurrent::run([this, asServiceName, args]{
+    
+    // Create a deep copy of args to avoid shared data issues in QtConcurrent
+    QVariant argsCopy = args;
+    
+    (void)QtConcurrent::run([this, asServiceName, argsCopy]{
         DapAbstractCommand * transceiver = m_transceivers[asServiceName];
         if(!transceiver)
         {
             qWarning()<<QString("Transceiver " + asServiceName + " was not found");
             return;
         }
-        transceiver->replyToClient(args);
+        transceiver->replyToClient(argsCopy);
     });
 }
 
@@ -157,7 +204,7 @@ void DapServiceController::addServiceGeneric(const QString& name, const QString&
         addService(name, signalName, new ServiceType(name, ctr_args...));
     }
     catch (std::runtime_error e) {
-            qDebug() << "Can't instantinate command " << name << ": "<<e.what();
+            qWarning() << "Can't instantinate command " << name << ": "<<e.what();
     }
 }
 
@@ -179,6 +226,18 @@ void DapServiceController::configureService()
     if(m_dapNotifyController)
     {
         m_dapNotifyController->init();
+    }
+}
+
+void DapServiceController::forceStopAllCommands()
+{
+    // Iterate through all registered commands and call forceStopAllOperations
+    for (auto it = m_transceivers.begin(); it != m_transceivers.end(); ++it) {
+        DapAbstractCommand* command = it.value();
+        
+        if (command) {
+            command->forceStopAllOperations();
+        }
     }
 }
 

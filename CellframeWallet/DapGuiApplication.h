@@ -71,6 +71,7 @@ private:
     float m_scaleFactorMin{0.7f};
     float m_scaleFactorMax{1.5f};
     bool m_isFirstStart{true};
+    bool m_engineDeinitialized{false};
 
 signals:
     void guiModeChanged();

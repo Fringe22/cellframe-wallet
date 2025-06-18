@@ -245,6 +245,8 @@ ApplicationWindow
 
     onClosing: {
         console.log("App is closing")
+        // Clear loader to unload all interfaces and prevent access to destroyed C++ objects
+        iFaceLoader.source = ""
         Qt.quit()
     }
 }

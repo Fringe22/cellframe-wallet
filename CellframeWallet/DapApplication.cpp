@@ -5,6 +5,10 @@
 #include "DapCertificateManagerCommands.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapCoinCalculator.h"
+#include <QThreadPool>
+#include "ConfigWorker/configworker.h"
+#include "CellframeNodeQmlWrapper.h"
+#include "CellframeNodeHttpClient.h"
 
 using namespace Dap::WalletDefines;
 
@@ -17,7 +21,22 @@ DapApplication::DapApplication(QObject *parent)
 
 DapApplication::~DapApplication()
 {
-    clearData();
+    // Check if we're in graceful shutdown - if so, cleanup was already done
+    ShutdownManager* shutdownManager = ShutdownManager::instance();
+    if (shutdownManager->isShuttingDown()) {
+        return;
+    }
+    
+    // Stop thread pools before cleanup to prevent race conditions
+    QThreadPool::globalInstance()->clear();
+    QThreadPool::globalInstance()->waitForDone(500);
+    
+    // Use existing clearData method
+    try {
+        clearData();
+    } catch (...) {
+        // Ignore exceptions in destructor
+    }
 }
 
 QQmlApplicationEngine *DapApplication::qmlEngine()
@@ -50,8 +69,6 @@ void DapApplication::registerQmlTypes()
 
 
     qmlRegisterType<QrCodeQuickItem>("Demlabs", 1, 0, "QrCodeQuickItem");
-
-    qmlRegisterType<QMLClipboard>("qmlclipboard", 1,0, "QMLClipboard");
     
     // Register DapCoinCalculator for precise mathematical operations
     qmlRegisterType<DapCoinCalculator>("DapCoinCalculator", 1, 0, "DapCoinCalculator");
@@ -177,17 +194,82 @@ void DapApplication::initMigrateWallets()
 #endif
 }
 
+void DapApplication::stopServices()
+{
+    // Force abort all active HTTP operations
+    CellframeNodeHttpClient::forceAbortAllOperations();
+    
+    // Stop all commands
+    if(m_serviceController) {
+        m_serviceController->forceStopAllCommands();
+        m_serviceController->disconnect();
+        m_serviceController->blockSignals(true);
+        m_serviceController->setProperty("shuttingDown", true);
+    }
+    
+    // Stop controllers
+    if(m_modulesController) {
+        m_modulesController->disconnect();
+        m_modulesController->blockSignals(true);
+        m_modulesController->setProperty("shuttingDown", true);
+    }
+    
+    if(m_commandHelper) {
+        m_commandHelper->disconnect();
+        m_commandHelper->blockSignals(true);
+        m_commandHelper->setProperty("shuttingDown", true);
+    }
+    
+    // Clean up Qt resources
+    QThreadPool::globalInstance()->clear();
+    QThreadPool::globalInstance()->waitForDone(100);
+    
+    // Process remaining events
+    for (int i = 0; i < 5; ++i) {
+        QCoreApplication::processEvents();
+        QCoreApplication::sendPostedEvents();
+    }
+}
+
 void DapApplication::clearData()
 {
-    if(dateWorker)          {dateWorker->disconnect();          delete dateWorker         ;}
-    if(m_nodeWrapper)       {m_nodeWrapper->disconnect();       delete m_nodeWrapper      ;}
-    if(m_modulesController) {m_modulesController->disconnect(); delete m_modulesController;}
-    if(m_serviceController) {m_serviceController->disconnect(); delete m_serviceController;}
+    // Prevent multiple clearData calls
+    static bool alreadyCleared = false;
+    if (alreadyCleared) {
+        return;
+    }
+    alreadyCleared = true;
+    
+    // Clean up in proper order
+    if(m_commandHelper) {
+        m_commandHelper->disconnect();
+        delete m_commandHelper;
+        m_commandHelper = nullptr;
+    }
 
-    dateWorker            = nullptr;
-    m_nodeWrapper         = nullptr;
-    m_modulesController   = nullptr;
-    m_serviceController   = nullptr;
+    if(dateWorker) {
+        dateWorker->disconnect();
+        delete dateWorker;
+        dateWorker = nullptr;
+    }
+    
+    if(m_nodeWrapper) {
+        m_nodeWrapper->disconnect();
+        delete m_nodeWrapper;
+        m_nodeWrapper = nullptr;
+    }
+    
+    if(m_modulesController) {
+        m_modulesController->disconnect();
+        delete m_modulesController;
+        m_modulesController = nullptr;
+    }
+    
+    if(m_serviceController) {
+        m_serviceController->disconnect();
+        delete m_serviceController;
+        m_serviceController = nullptr;
+    }
 
     m_engine = nullptr;
     m_guiApp = nullptr;
@@ -196,7 +278,6 @@ void DapApplication::clearData()
 void DapApplication::setContextProperties()
 {
     m_engine->rootContext()->setContextProperty("app", this);
-    m_engine->rootContext()->setContextProperty("pt", 1);
 
     if(m_commandHelper)
     {
