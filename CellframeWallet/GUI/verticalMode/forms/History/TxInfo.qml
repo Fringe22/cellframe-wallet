@@ -38,6 +38,7 @@ DapBottomScreen{
         TextDetailsTx {
             title.text: qsTr("Hash")
             content.text: model ? model.tx_hash : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
             copyButton.visible: true
             copyButton.popupText: qsTr("Hash copied")
@@ -68,12 +69,14 @@ DapBottomScreen{
         TextDetailsTx {
             title.text: qsTr("From")
             content.text: model ? (model.status === "Sent" || model.status === "Queued" ? model.wallet_name : model.address) : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
             copyButton.visible: model ? (model.direction === "to" ? false : model.address.length === 104 ? true : false) : false
         }
         TextDetailsTx {
             title.text: qsTr("To")
             content.text: model ? (model.status === "Sent" || model.status === "Queued" ? model.address : model.wallet_name) : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
             copyButton.visible: model ? (model.direction === "to" && model.address !== "null" ? true : false) : false
         }
@@ -100,6 +103,7 @@ DapBottomScreen{
             visible: model && model.atom !== ""
             title.text: qsTr("Atom")
             content.text: model ? model.atom : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
             copyButton.visible: true
             copyButton.popupText: qsTr("Atom copied")
