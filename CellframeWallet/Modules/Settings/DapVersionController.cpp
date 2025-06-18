@@ -1,7 +1,6 @@
 #include "DapVersionController.h"
-#include "CommandKeys.h"
-#include "DapPathDefines.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/CommandKeys.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -21,8 +20,11 @@ DapVersionController::DapVersionController(QObject *parent) : QObject()
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     os_name = "linux";
     m_latest_url = "latest.amd64";
-#elif defined Q_OS_MAC
+#elif defined Q_OS_MACOS
     os_name = "macos";
+    m_latest_url = "latest.universal";
+#elif defined Q_OS_IOS
+    os_name = "ios";
     m_latest_url = "latest.universal";
 #elif defined Q_OS_ANDROID
     os_name = "android";

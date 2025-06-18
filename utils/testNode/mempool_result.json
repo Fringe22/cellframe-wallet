@@ -1,0 +1,147 @@
+{
+  "timestamp": "2025-06-12 15:00:57",
+  "search_value": "Rj7J7MiX2bWy8sNyX8qX2YdooGuf5ojk9uBz8PVQb6v7CKdrhDbSX6H7wpjYFxWb8PiPtcMBFDLWA2nBD6Wcx62EyQYUXibPxKt1yUHf",
+  "network": "Backbone",
+  "request_count": 778,
+  "response": {
+    "type": 2,
+    "result": [
+      {
+        "net": "Backbone",
+        "chains": [
+          {
+            "name": "zerochain",
+            "removed": 0,
+            "limit": 1,
+            "datums": [
+              {
+                "hash": "0x96DB489668ACA0A3A2B78EDBBB8FE21CF8D82B48978BF4DF5F9C782F10336B28",
+                "type": "DATUM_TOKEN_EMISSION",
+                "created": {
+                  "time_stamp": 1749729656,
+                  "str": "Thu, 12 Jun 2025 15:00:56 +0300"
+                },
+                "datum": {
+                  "emission_hash": "0x96DB489668ACA0A3A2B78EDBBB8FE21CF8D82B48978BF4DF5F9C782F10336B28",
+                  "coins": "0.1",
+                  "value": "100000000000000000",
+                  "ticker": "KEL",
+                  "type": "AUTH",
+                  "version": 3,
+                  "to_addr": "Rj7J7MiX2bWy8sNyX8qX2YdooGuf5ojk9uBz8PVQb6v7CKdrhDbSX6H7wpjYFxWb8PiPtcMBFDLWA2nBD6Wcx62EyQYUXibPxKt1yUHf",
+                  "signs_count": 1,
+                  "tsd_total_size": 382,
+                  "status": [
+                    {
+                      "line": 1,
+                      "hash": "0x375C4B06209966C7549588F7B0088F37B909B5C64707971EA62710E394202DD6",
+                      "sign_type": "sig_dil",
+                      "bytes": 2096
+                    }
+                  ]
+                }
+              }
+            ],
+            "total": "Backbone.zerochain: 1"
+          },
+          {
+            "name": "main",
+            "removed": 0,
+            "limit": 2,
+            "datums": [
+              {
+                "hash": "0x1CD78A56862704F06DC1C2EABE4A775E2C15B153E37D21DD901B33CC5CDA0040",
+                "type": "DATUM_TX",
+                "created": {
+                  "time_stamp": 1749721609,
+                  "str": "Thu, 12 Jun 2025 12:46:49 +0300"
+                },
+                "main_ticker": "CELL",
+                "ledger_rc": "Datum already cached in ledger",
+                "service": "block_reward",
+                "action": "regular",
+                "batching": "false",
+                "to": [
+                  {
+                    "money": {
+                      "value": "2000000000000000",
+                      "coins": "0.002",
+                      "token": "CELL"
+                    },
+                    "addr": "Rj7J7MiX2bWy8sNyX38bB86KTFUnSn7sdKDsTFa2RJyQTDWFaebrj6BucT7Wa5CSq77zwRAwevbiKy1sv1RBGTonM83D3xPDwoyGasZ7"
+                  },
+                  {
+                    "money": {
+                      "value": "10004019815725727508",
+                      "coins": "10.004019815725727508",
+                      "token": "CELL"
+                    },
+                    "addr": "Rj7J7MiX2bWy8sNyacG54jFrkbatCoKbQMDJrEVHzxQXe1VWoq8PD1rCvgnBro2mQLSAvtToEpEuLwTAY9kSwT1JRD7nNhBmZUeTsfzY"
+                  }
+                ],
+                "change": [],
+                "fee": [
+                  {
+                    "value": "10000000000",
+                    "coins": "0.00000001",
+                    "token": "CELL"
+                  }
+                ]
+              },
+              {
+                "hash": "0x59D96A0626978B31ED70F24C07BACF921CBBAD16B792B50B9F1A43A2EAD8135F",
+                "type": "DATUM_TX",
+                "created": {
+                  "time_stamp": 1749729635,
+                  "str": "Thu, 12 Jun 2025 15:00:35 +0300"
+                },
+                "main_ticker": "CELL",
+                "ledger_rc": "No error",
+                "service": "transfer",
+                "action": "regular",
+                "batching": "false",
+                "from": "Rj7J7MiX2bWy8sNyXnitEUJJXchNiDtbenC2wfsK8kQ8WWWUfSqy8X6Hd6x6Ezj4thYfrCwbH41v3kSx7Dt3wCrDbXGpTY7PYPtYsbJt",
+                "to": [
+                  {
+                    "money": {
+                      "value": "10000000000000",
+                      "coins": "0.00001",
+                      "token": "CELL"
+                    },
+                    "addr": "Rj7J7MiX2bWy8sNyXTRTJmn1AitAqUzxJAhtgXLwCktR9dZ8XCx8bzgqDuF6RZ1dBNxqp4RHwrHLVWyNKWhFSkyFDXti3JZfa8kCJs4u"
+                  },
+                  {
+                    "money": {
+                      "value": "2000000000000000",
+                      "coins": "0.002",
+                      "token": "CELL"
+                    },
+                    "addr": "Rj7J7MiX2bWy8sNyX38bB86KTFUnSn7sdKDsTFa2RJyQTDWFaebrj6BucT7Wa5CSq77zwRAwevbiKy1sv1RBGTonM83D3xPDwoyGasZ7"
+                  }
+                ],
+                "change": [
+                  {
+                    "money": {
+                      "value": "16160000000000000",
+                      "coins": "0.01616",
+                      "token": "CELL"
+                    }
+                  }
+                ],
+                "fee": [
+                  {
+                    "value": "10000000000000",
+                    "coins": "0.00001",
+                    "token": "CELL"
+                  }
+                ]
+              }
+            ],
+            "total": "Backbone.main: 2"
+          }
+        ]
+      }
+    ],
+    "id": 1
+  }
+}

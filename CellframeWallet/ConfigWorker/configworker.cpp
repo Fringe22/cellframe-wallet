@@ -5,7 +5,7 @@
 
 #include <QDebug>
 
-#include <dapconfigreader.h>
+#include "Helpers/dapconfigreader.h"
 
 #include "DapWalletPathDefines.h"
 

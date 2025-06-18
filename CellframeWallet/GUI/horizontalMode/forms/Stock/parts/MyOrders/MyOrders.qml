@@ -218,7 +218,7 @@ Item
                         anchors.fill: parent
                         hoverEnabled: true
                         onClicked: {
-                            removeOrderPopup.show(model)
+                            removeOrder(model)
 
                             logic.initOrdersModels()
                         }
@@ -274,7 +274,7 @@ Item
                         anchors.fill: parent
                         hoverEnabled: true
                         onClicked: {
-                            removeOrderPopup.show(model)
+                            removeOrder(model)
 
                             logic.initOrdersModels()
                         }
@@ -303,5 +303,21 @@ Item
         function onClosedDetailsSignal(){
             list.currentIndex = -1
         }
+    }
+
+    function removeOrder(model)
+    {
+        var hash = model.hash
+        var network = model.network
+        var side = model.side
+        var amount = model.amount
+
+        var feeStruct = walletModule.getFee(network);
+
+        var isBuy = side !== "Buy"
+
+        var resultTokenName = !isBuy ? dexModule.token1 : dexModule.token2
+        console.log("An order with a hash is deleted " + hash + " in the " + network + " network")
+        dexModule.requestOrderDelete(network, hash, feeStruct.validator_fee, resultTokenName, amount)
     }
 }

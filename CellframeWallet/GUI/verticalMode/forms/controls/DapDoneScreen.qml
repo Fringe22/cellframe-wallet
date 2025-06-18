@@ -109,12 +109,12 @@ Item{
                 id: textMessage
                 width: parent.width
                 anchors.top: parent.top
-                anchors.topMargin: 226 * guiApp.scaleFactor
+                anchors.topMargin: 200 * guiApp.scaleFactor
                 anchors.horizontalCenter: parent.horizontalCenter
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 color: currTheme.white
-                font: mainFont.dapFont.medium18
+                font: mainFont.dapFont.medium14
             }
 
             DapButton

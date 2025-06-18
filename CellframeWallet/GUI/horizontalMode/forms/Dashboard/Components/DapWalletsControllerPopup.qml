@@ -1,69 +1,70 @@
 import QtQuick
 import QtQml
-import QtQuick.Layouts 1.3
+import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
-import QtQuick.Controls 2.5
+import QtQuick.Controls
 import "qrc:/widgets"
+import "../../controls"
 
-Item{
+Item {
     property var walletListBuff
     property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible || removeWalletPopup.visible) : false
     property int minAnimDuration: 100
 
-    onIsBackSideChanged:
-    {
-        if(isBackSide)
-        {
-            minAnimDuration = 100
-            backgroundFrame.opacity = 0.0
-            walletsFrame.opacity = 0.0
-        }
-        else
-        {
-            minAnimDuration = 0
-            show()
+    onIsBackSideChanged: {
+        if (isBackSide) {
+            minAnimDuration = 100;
+            backgroundFrame.opacity = 0.0;
+            walletsFrame.opacity = 0.0;
+        } else {
+            minAnimDuration = 0;
+            show();
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         id: backgroundFrame
         anchors.fill: parent
         visible: opacity
         color: currTheme.popup
         opacity: 0.0
 
-        MouseArea{
+        MouseArea {
             anchors.fill: parent
             hoverEnabled: true
             onWheel: {}
             onClicked: hide()
         }
 
-        Behavior on opacity {NumberAnimation{duration: minAnimDuration}}
+        Behavior on opacity {
+            NumberAnimation {
+                duration: minAnimDuration
+            }
+        }
     }
 
-    Rectangle
-    {
+    Rectangle {
         id: walletsFrame
         anchors.centerIn: parent
         visible: opacity
         opacity: 0
 
-        Behavior on opacity {NumberAnimation{duration: minAnimDuration*2}}
+        Behavior on opacity {
+            NumberAnimation {
+                duration: minAnimDuration * 2
+            }
+        }
 
         width: 328 * guiApp.scaleFactor
         height: walletModelList.count > 4 ? 401 * guiApp.scaleFactor : 97 * guiApp.scaleFactor + walletModelList.count * 61 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
 
-        MouseArea
-        {
+        MouseArea {
             anchors.fill: parent
         }
 
-        HeaderButtonForRightPanels
-        {
+        HeaderButtonForRightPanels {
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
@@ -74,12 +75,11 @@ Item{
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
+            hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked: hide()
         }
 
-        ColumnLayout
-        {
+        ColumnLayout {
             anchors.fill: parent
             anchors.bottomMargin: 16 * guiApp.scaleFactor
             spacing: 0
@@ -88,7 +88,7 @@ Item{
                 Layout.fillWidth: true
                 height: 66 * guiApp.scaleFactor
 
-                Text{
+                Text {
                     width: parent.width
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -99,15 +99,13 @@ Item{
                 }
             }
 
-            Rectangle
-            {
+            Rectangle {
                 id: section
                 color: currTheme.mainBackground
                 Layout.fillWidth: true
                 height: 29 * guiApp.scaleFactor
 
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: qsTr("Wallets")
                     font: mainFont.dapFont.medium12
@@ -123,30 +121,27 @@ Item{
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                ScrollBar.vertical: ScrollBar { active: true }
+                ScrollBar.vertical: ScrollBar {
+                    active: true
+                }
                 model: walletModelList
 
-                delegate:
-                Item
-                {
+                delegate: Item {
                     height: 61 * guiApp.scaleFactor
                     width: walletsListView.width
 
-                    RowLayout
-                    {
+                    RowLayout {
                         anchors.fill: parent
                         anchors.bottomMargin: 1 * guiApp.scaleFactor
                         spacing: 0
 
-                        Item
-                        {
+                        Item {
                             Layout.fillHeight: true
                             Layout.fillWidth: true
                             Layout.leftMargin: 24 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignLeft
 
-                            DapBigText
-                            {
+                            DapBigText {
                                 fullText: walletName
                                 textFont: mainFont.dapFont.regular14
                                 textColor: isNodeWallet ? currTheme.gray : currTheme.white
@@ -156,8 +151,7 @@ Item{
                             }
                         }
 
-                        Item
-                        {
+                        Item {
                             id: migrateIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 8 * guiApp.scaleFactor
@@ -165,29 +159,25 @@ Item{
                             height: 32 * guiApp.scaleFactor
                             visible: isMigrate
 
-                            Image
-                            {
+                            Image {
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/ic_info_orange.svg"
                                 mipmap: true
                             }
 
-                            DapCustomToolTip
-                            {
+                            DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: qsTr("Imported from node");
+                                contentText: qsTr("Imported from node")
                                 visible: migrateArea.containsMouse
                             }
-                            MouseArea
-                            {
+                            MouseArea {
                                 id: migrateArea
                                 hoverEnabled: true
                                 anchors.fill: parent
                             }
                         }
 
-                        Item
-                        {
+                        Item {
                             id: nodeWalletIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 24
@@ -195,29 +185,25 @@ Item{
                             height: 32
                             visible: isNodeWallet
 
-                            Image
-                            {
+                            Image {
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/ic_info.svg"
                                 mipmap: true
                             }
 
-                            DapCustomToolTip
-                            {
+                            DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: qsTr("The wallet belongs to the node.");
+                                contentText: qsTr("Node wallet cannot be modified")
                                 visible: nodeWalletArea.containsMouse
                             }
-                            MouseArea
-                            {
+                            MouseArea {
                                 id: nodeWalletArea
                                 hoverEnabled: true
                                 anchors.fill: parent
                             }
                         }
 
-                        Rectangle
-                        {
+                        Rectangle {
                             id: protectIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 8 * guiApp.scaleFactor
@@ -227,45 +213,36 @@ Item{
                             color: protectArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
                             visible: statusProtected !== ""
 
-                            Image
-                            {
+                            Image {
                                 anchors.centerIn: parent
-                                source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-                                                                         : pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                                source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
                                 mipmap: true
                             }
 
-                            DapCustomToolTip
-                            {
+                            DapCustomToolTip {
                                 bottomRect.visible: false
                                 visible: protectArea.containsMouse
                                 contentText: statusProtected === "non-Active" ? qsTr("Unlock wallet") : qsTr("Deactivate wallet")
                             }
 
-                            MouseArea
-                            {
+                            MouseArea {
                                 id: protectArea
                                 hoverEnabled: true
                                 anchors.fill: parent
 
-                                onClicked:
-                                {
-                                    if(statusProtected === "non-Active")
-                                    {
-                                        walletActivatePopup.show(walletName, false)
-                                    }
-                                    else
-                                    {
-                                        walletDeactivatePopup.show(walletName)
+                                onClicked: {
+                                    if (statusProtected === "non-Active") {
+                                        mainWindow.walletActivatePopup.show(walletName, false);
+                                    } else {
+                                        mainWindow.walletDeactivatePopup.show(walletName);
                                     }
                                 }
                             }
                         }
 
-                        Rectangle
-                        {
-                            property bool isProtected: statusProtected === "non-Active"
+                        Rectangle {
                             id: removeIcon
+                            property bool isProtected: statusProtected === "non-Active"
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 24 * guiApp.scaleFactor
                             width: 32 * guiApp.scaleFactor
@@ -274,93 +251,68 @@ Item{
                             color: area.containsMouse || isProtected ? currTheme.rowHover : currTheme.mainBackground
                             visible: !isNodeWallet
 
-                            Image
-                            {
+                            Image {
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/remove_wallet.svg"
                                 mipmap: true
                             }
 
-                            DapCustomToolTip
-                            {
+                            DapCustomToolTip {
                                 bottomRect.visible: false
                                 visible: area.containsMouse
-                                contentText:  !removeIcon.isProtected ? qsTr("Delete wallet") : qsTr("You must unlock the wallet before you can delete it.")
+                                contentText: !removeIcon.isProtected ? qsTr("Delete wallet") : qsTr("You must unlock the wallet before you can delete it.")
                             }
 
-                            MouseArea
-                            {
+                            MouseArea {
                                 id: area
                                 anchors.fill: parent
                                 hoverEnabled: true
 
-                                onClicked:
-                                {
-                                    if(!removeIcon.isProtected)
-                                    {
-                                        walletsFrame.opacity = 0.0
-                                        removeWalletPopup.show(walletName, isMigrate)
+                                onClicked: {
+                                    if (!removeIcon.isProtected) {
+                                        walletsFrame.opacity = 0.0;
+                                        mainWindow.removeWalletPopup.show(walletName, isMigrate);
                                     }
                                 }
                             }
-                        }  
+                        }
                     }
 
-                    Rectangle
-                    {
+                    Rectangle {
                         anchors.bottom: parent.bottom
                         width: parent.width
                         height: 1
                         color: currTheme.mainBackground
-                        visible: index !== model.count -1
+                        visible: index !== model.count - 1
                     }
                 }
             }
 
-            Connections
-            {
+            Connections {
                 target: walletModule
-                function onSigWalletRemove(rcvData)
-                {
-                    var jsonDocument = JSON.parse(rcvData)
-                    var result = jsonDocument.result
-                    if(result.success)
-                    {
-                        mainWindow.infoItem.showInfo(
-                                                    175 * guiApp.scaleFactor, 0,
-                                                    mainWindow.width * 0.5,
-                                                    8 * guiApp.scaleFactor,
-                                                    qsTr("Removed ") + result.message,
-                                                    pathResources + pathTheme + "/icons/other/check_icon.png")
-                    }
-                    else
-                    {
-                        mainWindow.infoItem.showInfo(
-                                                    200 * guiApp.scaleFactor, 0,
-                                                    mainWindow.width * 0.5,
-                                                    8 * guiApp.scaleFactor,
-                                                    qsTr("Removed ") + result.message,
-                                                    pathResources + pathTheme + "/icons/other/no_icon.png")
+                function onSigWalletRemove(rcvData) {
+                    var jsonDocument = JSON.parse(rcvData);
+                    var result = jsonDocument.result;
+                    if (result.success) {
+                        mainWindow.infoItem.showInfo(175 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Removed ") + result.message, pathResources + pathTheme + "/icons/other/check_icon.png");
+                    } else {
+                        mainWindow.infoItem.showInfo(200 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Removed ") + result.message, pathResources + pathTheme + "/icons/other/no_icon.png");
                     }
                 }
             }
         }
     }
 
-    Connections
-    {
+    Connections {
         target: walletModelList
-        function onCountChanged()
-        {
-            if(walletModelList.count === 0)
-            {
-                hide()
+        function onCountChanged() {
+            if (walletModelList.count === 0) {
+                hide();
             }
         }
     }
 
-    InnerShadow
-    {
+    InnerShadow {
         anchors.fill: walletsFrame
         source: walletsFrame
         color: currTheme.reflection
@@ -372,8 +324,7 @@ Item{
         fast: true
         cached: true
     }
-    DropShadow
-    {
+    DropShadow {
         anchors.fill: walletsFrame
         source: walletsFrame
         color: currTheme.shadowMain
@@ -385,18 +336,16 @@ Item{
         cached: true
     }
 
-    function hide()
-    {
-        backgroundFrame.opacity = 0.0
-        walletsFrame.opacity = 0.0
-        visible = false
+    function hide() {
+        backgroundFrame.opacity = 0.0;
+        walletsFrame.opacity = 0.0;
+        visible = false;
     }
 
-    function show()
-    {
-        walletModule.updateWalletList()
-        visible = true
-        backgroundFrame.opacity = 0.56
-        walletsFrame.opacity = 1
+    function show() {
+        walletModule.updateWalletList();
+        visible = true;
+        backgroundFrame.opacity = 0.56;
+        walletsFrame.opacity = 1;
     }
 }

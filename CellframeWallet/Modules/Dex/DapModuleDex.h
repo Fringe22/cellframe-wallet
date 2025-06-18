@@ -10,7 +10,7 @@
 #include "DapServiceController.h"
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
-#include "WalletsManager/DapWalletsManager.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "Models/DEXModel/DapTokenPairModel.h"
 #include "Models/DEXModel/DapOrderHistoryModel.h"
 #include "Models/DEXModel/OrdersHistoryProxyModel.h"
@@ -140,6 +140,9 @@ protected slots:
     void currentWalletChangedSlot();
     void walletInfoChangedSlot(const QString &walletName, const QString &networkName);
 
+    void orderRemovedSlot(const QVariant &rcvData);
+    void xchangeOrderCreateSlot(const QVariant &rcvData);
+    void xchangeOrderPurchaseSlot(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
 
