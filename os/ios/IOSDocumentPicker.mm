@@ -22,10 +22,7 @@ static char currentWalletNameBuffer[256]; // Buffer to store C string safely
 @implementation IOSDocumentPickerDelegate
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    NSLog(@"[IOSDocumentPicker] Document picker did pick documents");
-    
     if (urls.count == 0) {
-        NSLog(@"[IOSDocumentPicker] No URLs provided");
         if (self.isExportMode) {
             handleIOSExportCallback([self.walletName UTF8String], "");
         } else {
@@ -37,22 +34,16 @@ static char currentWalletNameBuffer[256]; // Buffer to store C string safely
     NSURL *selectedURL = urls.firstObject;
     NSString *urlString = selectedURL.absoluteString;
     
-    NSLog(@"[IOSDocumentPicker] Selected URL: %@", urlString);
-    
     if (self.isExportMode) {
         // For export, the file has been successfully copied to the selected location
         // Pass the destination URL to indicate success
         const char* walletNameCStr = self.walletName ? [self.walletName UTF8String] : "";
         const char* urlCStr = [urlString UTF8String];
-        NSLog(@"[IOSDocumentPicker] Export successful to: %@", urlString);
         handleIOSExportCallback(walletNameCStr, urlCStr);
     } else {
         // For import, we need to read from the selected file
         // Start accessing security-scoped resource
         BOOL startedAccessing = [selectedURL startAccessingSecurityScopedResource];
-        if (startedAccessing) {
-            NSLog(@"[IOSDocumentPicker] Started accessing security-scoped resource");
-        }
         
         const char* urlCStr = [urlString UTF8String];
         handleIOSImportCallback(urlCStr);
@@ -65,14 +56,10 @@ static char currentWalletNameBuffer[256]; // Buffer to store C string safely
 }
 
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
-    NSLog(@"[IOSDocumentPicker] Document picker was cancelled");
-    
     if (self.isExportMode) {
         const char* walletNameCStr = self.walletName ? [self.walletName UTF8String] : "";
-        NSLog(@"[IOSDocumentPicker] Export cancelled by user");
         handleIOSExportCallback(walletNameCStr, ""); // Empty URL indicates cancellation
     } else {
-        NSLog(@"[IOSDocumentPicker] Import cancelled by user");
         handleIOSImportCallback(""); // Empty URL indicates cancellation
     }
 }
@@ -82,14 +69,10 @@ static char currentWalletNameBuffer[256]; // Buffer to store C string safely
 // C functions called from Qt C++ code
 extern "C" void showIOSDocumentPickerForExport(const char* walletName)
 {
-    NSLog(@"[IOSDocumentPicker] showIOSDocumentPickerForExport called with raw parameter: %p", walletName);
     if (walletName) {
-        NSLog(@"[IOSDocumentPicker] Raw walletName string: '%s' (length: %zu)", walletName, strlen(walletName));
-        
         // Immediately copy the string to our static buffer to prevent memory issues
         strncpy(currentWalletNameBuffer, walletName, sizeof(currentWalletNameBuffer) - 1);
         currentWalletNameBuffer[sizeof(currentWalletNameBuffer) - 1] = '\0'; // Ensure null termination
-        NSLog(@"[IOSDocumentPicker] Copied to buffer: '%s'", currentWalletNameBuffer);
     } else {
         currentWalletNameBuffer[0] = '\0'; // Empty string
     }
@@ -112,38 +95,30 @@ extern "C" void showIOSDocumentPickerForExport(const char* walletName)
             return;
         }
         
-        NSLog(@"[IOSDocumentPicker] Processing export for wallet: '%@' (length: %lu)", walletNameStr, (unsigned long)[walletNameStr length]);
         currentWalletName = walletNameStr;
         
         // Use the temporary file prepared by C++ code
         NSString* fileName = [NSString stringWithFormat:@"%@.dwallet", walletNameStr];
         NSString* tempPath = [NSTemporaryDirectory() stringByAppendingPathComponent:fileName];
-        
-        NSLog(@"[IOSDocumentPicker] Looking for temp file at: %@", tempPath);
-        
         NSURL* tempFileURL = [NSURL fileURLWithPath:tempPath];
         
         // Verify the file exists (should be created by C++ code)
         if (![[NSFileManager defaultManager] fileExistsAtPath:tempPath]) {
             NSLog(@"[IOSDocumentPicker] ERROR: Temp file not found at: %@", tempPath);
             
-            // List contents of temp directory for debugging
+            // Try to find any .dwallet file in temp directory as fallback
             NSString* tempDir = NSTemporaryDirectory();
             NSArray* contents = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:tempDir error:nil];
-            NSLog(@"[IOSDocumentPicker] Temp directory contents: %@", contents);
             
-            // Try to find any .dwallet file in temp directory as fallback
             NSString* fallbackPath = nil;
             for (NSString* fileName in contents) {
                 if ([fileName hasSuffix:@".dwallet"]) {
                     fallbackPath = [NSTemporaryDirectory() stringByAppendingPathComponent:fileName];
-                    NSLog(@"[IOSDocumentPicker] Found fallback .dwallet file: %@", fallbackPath);
                     break;
                 }
             }
             
             if (fallbackPath && [[NSFileManager defaultManager] fileExistsAtPath:fallbackPath]) {
-                NSLog(@"[IOSDocumentPicker] Using fallback file: %@", fallbackPath);
                 tempFileURL = [NSURL fileURLWithPath:fallbackPath];
                 tempPath = fallbackPath;
             } else {
@@ -152,8 +127,6 @@ extern "C" void showIOSDocumentPickerForExport(const char* walletName)
                 return;
             }
         }
-        
-        NSLog(@"[IOSDocumentPicker] Using temp file for export: %@", tempPath);
         
         // Create document picker for EXPORTING
         // Use the correct initializer for export mode

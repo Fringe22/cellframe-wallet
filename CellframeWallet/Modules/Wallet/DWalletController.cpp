@@ -686,20 +686,13 @@ void DWalletController::exportWalletWithIOSPicker(const QString& walletName)
     QString tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     QString tempFilePath = tempDir + "/" + walletName + ".dwallet";
     
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Temp directory:" << tempDir;
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Temp file path:" << tempFilePath;
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Wallet name length:" << walletName.length();
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Wallet name bytes:" << walletName.toUtf8().toHex();
-    
     // Remove existing temp file if present
     if (QFile::exists(tempFilePath)) {
         QFile::remove(tempFilePath);
-        qDebug() << "[DWalletController::exportWalletWithIOSPicker] Removed existing temp file";
     }
     
     // Copy wallet file to temp location
     if (!QFile::copy(sourcePath, tempFilePath)) {
-        qDebug() << "[DWalletController::exportWalletWithIOSPicker] ERROR: Failed to copy from" << sourcePath << "to" << tempFilePath;
         emit operationError(tr("Failed to prepare wallet for export"));
         m_currentExportWallet.clear();
         return;
@@ -707,31 +700,16 @@ void DWalletController::exportWalletWithIOSPicker(const QString& walletName)
     
     // Verify the file was created successfully
     if (!QFile::exists(tempFilePath)) {
-        qDebug() << "[DWalletController::exportWalletWithIOSPicker] ERROR: Temp file was not created successfully";
         emit operationError(tr("Failed to prepare wallet for export"));
         m_currentExportWallet.clear();
         return;
     }
     
-    QFileInfo tempFileInfo(tempFilePath);
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Temp file created successfully:";
-    qDebug() << "  - Path:" << tempFilePath;
-    qDebug() << "  - Size:" << tempFileInfo.size() << "bytes";
-    qDebug() << "  - Exists:" << tempFileInfo.exists();
-    
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Prepared temp file:" << tempFilePath;
-    
     // Store QByteArray to prevent it from being destroyed before function call
     QByteArray walletNameUtf8 = walletName.toUtf8();
     const char* walletNameCStr = walletNameUtf8.constData();
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] Wallet name as const char*:" << walletNameCStr;
-    
-    // Try alternative approach - store wallet name in member variable first
-    m_currentExportWallet = walletName;  // This is already set above, but ensure it's current
     
     showIOSDocumentPickerForExport(walletNameCStr);
-    
-    qDebug() << "[DWalletController::exportWalletWithIOSPicker] showIOSDocumentPickerForExport called successfully";
 }
 
 void DWalletController::importWalletWithIOSPicker()
@@ -745,8 +723,6 @@ void DWalletController::importWalletWithIOSPicker()
 
 void DWalletController::handleIOSExportResult(const QString& walletName, const QString& fileUrl)
 {
-    qDebug() << "[DWalletController::handleIOSExportResult] walletName:" << walletName << "fileUrl:" << fileUrl;
-    
     // Use saved wallet name instead of parameter (which might be empty)
     QString actualWalletName = m_currentExportWallet.isEmpty() ? walletName : m_currentExportWallet;
     
@@ -755,12 +731,10 @@ void DWalletController::handleIOSExportResult(const QString& walletName, const Q
     QString tempFilePath = tempDir + "/" + actualWalletName + ".dwallet";
     if (QFile::exists(tempFilePath)) {
         QFile::remove(tempFilePath);
-        qDebug() << "[DWalletController::handleIOSExportResult] Cleaned up temp file:" << tempFilePath;
     }
     
     // Check if operation was cancelled (empty fileUrl means user cancelled or closed without saving)
     if (fileUrl.isEmpty()) {
-        qDebug() << "[DWalletController::handleIOSExportResult] Export was cancelled by user";
         emit operationError(tr("Export cancelled"));
         m_currentExportWallet.clear();
         return;
@@ -768,7 +742,6 @@ void DWalletController::handleIOSExportResult(const QString& walletName, const Q
     
     // For iOS Document Picker export mode, the system handles the file copy automatically
     // When user selects a location, the file is already copied there
-    qDebug() << "[DWalletController::handleIOSExportResult] Export completed successfully to:" << fileUrl;
     emit operationSuccess(tr("Exported"));
     
     // Clear saved wallet name after operation

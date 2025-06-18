@@ -91,7 +91,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.horizontalCenter: parent.horizontalCenter
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Wallet controlls")
+                    text: qsTr("Wallet controls")
                     font: mainFont.dapFont.bold14
                     color: currTheme.white
                 }
