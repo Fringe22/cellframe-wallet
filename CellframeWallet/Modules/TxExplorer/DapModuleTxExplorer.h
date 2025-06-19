@@ -6,6 +6,9 @@
 
 #include "../DapModulesController.h"
 #include "WalletsManager/DapWalletsManager.h"
+#include "Models/DapGenericModel.h"
+#include "Models/HistoryItemStruct.h"
+
 #include "Models/DapHistoryModel.h"
 #include "Models/DapHistoryProxyModel.h"
 #include <QMutableListIterator>
@@ -14,7 +17,7 @@ class DapModuleTxExplorer : public DapAbstractModule
 {
     Q_OBJECT
 
-    using HistoryList = QList<DapHistoryModel::Item>;
+    using HistoryList = QList<HistoryItem>;
     struct HistorySaves
     {
         ///  network
@@ -53,7 +56,9 @@ protected:
     QTimer *m_timerHistoryUpdate = nullptr;
     QTimer *m_timerRequest = nullptr;
     DapHistoryProxyModel *m_historyProxyModel = nullptr;
-    DapHistoryModel *m_historyModel = nullptr;
+    // DapHistoryModel *m_historyModel = nullptr;
+    DapGenericModel<HistoryItem> *m_historyModel = nullptr;
+
 
     bool isSendReqeust{false};
     QString m_lastWalletName {""};

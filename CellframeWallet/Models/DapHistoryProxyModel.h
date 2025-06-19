@@ -4,7 +4,8 @@
 #include <QObject>
 #include <QSet>
 #include <QDateTime>
-#include "DapHistoryModel.h"
+// #include "DapHistoryModel.h"
+#include "Models/HistoryItemStruct.h"
 
 class DapHistoryProxyModel : public QSortFilterProxyModel
 {
@@ -37,7 +38,7 @@ private slots:
     void resetCountOnModelReset();
 
 private:
-    inline bool checkText(const DapHistoryModel::Item& item, const QString& str) const;
+    inline bool checkText(const HistoryItem &item, const QString& str) const;
 private:
     QString m_networkFilter = "All";
     QString m_currentStatus = "All statuses";

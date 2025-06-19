@@ -14,7 +14,8 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent), m_timerHistoryUpdate(new QTimer(this)),
       m_timerRequest(new QTimer(this)),
       m_historyProxyModel(new DapHistoryProxyModel()),
-      m_historyModel(new DapHistoryModel) {
+      m_historyModel(new DapGenericModel<HistoryItem>())//(new DapHistoryModel)
+{
   m_historyProxyModel->setSourceModel(m_historyModel);
   m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
       "modelLastActions", m_historyProxyModel);
@@ -113,7 +114,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData) {
     if (i >= historyArray.size()) {
       break;
     }
-    DapHistoryModel::Item itemHistory;
+    HistoryItem itemHistory;
     itemHistory.value = historyArray.at(i)["value"].toString();
     itemHistory.m_value = historyArray.at(i)["m_value"].toString();
     itemHistory.m_token = historyArray.at(i)["m_token"].toString();
@@ -177,11 +178,11 @@ void DapModuleTxExplorer::updateModel(const QString walletName) {
   m_historyModel->updateModel(txList);
 
   QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
-
-  if (m_historyModel->constainsNetwork(currentNet) ||
-      m_historyProxyModel->getNetworkFiltr() == "All") {
     setDataIsLoad(true);
-  }
+  // if (m_historyModel->constainsNetwork(currentNet) ||
+  //     m_historyProxyModel->getNetworkFiltr() == "All") {
+  //   setDataIsLoad(true);
+  // }
 }
 
 bool DapModuleTxExplorer::updateModelBySaves() {
@@ -198,8 +199,7 @@ bool DapModuleTxExplorer::updateModelBySaves() {
   return false;
 }
 
-DapModuleTxExplorer::HistoryList
-DapModuleTxExplorer::getFullList(const QString &walletName) {
+DapModuleTxExplorer::HistoryList DapModuleTxExplorer::getFullList(const QString &walletName) {
   HistoryList resultList;
   const auto &walletData = m_listsWallets.value(walletName);
   for (auto &netItem : walletData.history) {
@@ -208,7 +208,7 @@ DapModuleTxExplorer::getFullList(const QString &walletName) {
     }
   }
   std::sort((resultList).begin(), (resultList).end(),
-            [](const DapHistoryModel::Item &a, const DapHistoryModel::Item &b) {
+            [](const HistoryItem &a, const HistoryItem &b) {
               return a.date_to_secs > b.date_to_secs;
             });
   return std::move(resultList);
@@ -232,10 +232,11 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept() {
   const QString currentNet =
       s_serviceCtrl->getDataManager()->getCurrentNetwork();
 
-  if (!currentNet.isEmpty() && currentNet != "" &&
-      m_historyModel->constainsNetwork(currentNet)) {
-    setDataIsLoad(true);
-  }
+  setDataIsLoad(true);
+  // if (!currentNet.isEmpty() && currentNet != "" &&
+  //     m_historyModel->constainsNetwork(currentNet)) {
+  //   setDataIsLoad(true);
+  // }
 }
 
 void DapModuleTxExplorer::slotHistoryUpdate() { updateHistory(); }
