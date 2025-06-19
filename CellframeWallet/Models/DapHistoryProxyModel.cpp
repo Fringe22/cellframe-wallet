@@ -1,5 +1,6 @@
 #include "DapHistoryProxyModel.h"
-#include "Models/DapGenericModel.h"
+#include "models/transactionHistory/HistoryItemStruct.h"
+#include "models/generic/DapGenericModel.h"
 
 DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     : QSortFilterProxyModel{parent}

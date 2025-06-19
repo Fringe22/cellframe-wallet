@@ -6,10 +6,9 @@
 
 #include "../DapModulesController.h"
 #include "WalletsManager/DapWalletsManager.h"
-#include "Models/DapGenericModel.h"
-#include "Models/HistoryItemStruct.h"
+#include "models/generic/DapGenericModel.h"
+#include "models/transactionHistory/HistoryItemStruct.h"
 
-#include "Models/DapHistoryModel.h"
 #include "Models/DapHistoryProxyModel.h"
 #include <QMutableListIterator>
 

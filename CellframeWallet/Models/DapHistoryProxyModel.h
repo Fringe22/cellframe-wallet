@@ -4,8 +4,7 @@
 #include <QObject>
 #include <QSet>
 #include <QDateTime>
-// #include "DapHistoryModel.h"
-#include "Models/HistoryItemStruct.h"
+#include "models/transactionHistory/HistoryItemStruct.h"
 
 class DapHistoryProxyModel : public QSortFilterProxyModel
 {
