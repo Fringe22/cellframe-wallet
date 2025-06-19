@@ -79,6 +79,10 @@ DapBottomScreen {
                                 console.log("DapExportWalletBottomScreen: Using Android Intent for wallet:", selectedWalletName);
                                 walletModule.exportWallet(selectedWalletName, "android_intent");
                                 dapBottomPopup.hide();
+                            } else if (Qt.platform.os === "ios") {
+                                console.log("DapExportWalletBottomScreen: Using iOS Document Picker for wallet:", selectedWalletName);
+                                walletModule.exportWallet(selectedWalletName, "ios_picker");
+                                dapBottomPopup.hide();
                             } else {
                                 console.log("DapExportWalletBottomScreen: Opening FileDialog for wallet:", selectedWalletName);
                                 exportFileDialog.selectedFile = exportFileDialog.currentFolder + "/" + selectedWalletName + ".dwallet";

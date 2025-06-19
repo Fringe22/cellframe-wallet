@@ -84,6 +84,9 @@ DapBottomScreen {
                 if (Qt.platform.os === "android") {
                     console.log("Using Android Intent for wallet import");
                     walletModule.importWallet("android_intent");
+                } else if (Qt.platform.os === "ios") {
+                    console.log("Using iOS Document Picker for wallet import");
+                    walletModule.importWallet("ios_picker");
                 } else {
                     importFileDialog.open();
                 }
