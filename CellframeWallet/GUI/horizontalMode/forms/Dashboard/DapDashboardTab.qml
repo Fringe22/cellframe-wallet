@@ -169,22 +169,17 @@ DapPage {
         target: walletModule
 
         function onCurrentWalletChanged() {
-            console.log("onCurrentWalletChanged");
             if ((walletModelList.count !== 1 && dashboardTopPanel.comboBoxCurrentWallet.displayText !== walletModule.getCurrentWalletName()) || currentRightPanel === "newPaymentMain") {
                 navigator.popPage();
             }
             updateScreen();
-        // txExplorerModule.clearHistory()
-        // txExplorerModule.updateHistory(true)
         }
 
         function onListWalletChanged() {
-            console.log("onListWalletChanged");
             updateScreen();
         }
 
         function onWalletsModelChanged() {
-            console.log("onWalletsModelChanged");
             updateScreen();
         }
     }
