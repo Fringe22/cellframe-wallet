@@ -10,7 +10,10 @@ DapDoneScreen
 
     pageHeight: 401 * guiApp.scaleFactor
 
-    doneButton.onClicked: dapBottomPopup.hide()
+    doneButton.onClicked:
+    {
+        dapBottomPopup.hide()
+    }
 
     Component.onCompleted:
     {

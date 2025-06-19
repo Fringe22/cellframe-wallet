@@ -29,7 +29,7 @@ DapRectangleLitAndShaded {
 
     function checkRequiredField()
     {
-        requiredFieldValid = titleCertificateTextInput.text.length > 0 && titleCertificateTextInput.text.length < 40
+        requiredFieldValid = titleCertificateTextInput.text.length > 0 && titleCertificateTextInput.text.length < 33
                              && signatureTypeCertificateComboBox.currentIndex >= 0
     }
 

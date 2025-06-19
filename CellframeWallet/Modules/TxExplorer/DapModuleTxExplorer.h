@@ -5,7 +5,7 @@
 #include <QDebug>
 
 #include "../DapModulesController.h"
-#include "WalletsManager/DapWalletsManager.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "models/generic/DapGenericModel.h"
 #include "models/transactionHistory/HistoryItemStruct.h"
 
@@ -39,6 +39,8 @@ protected slots:
     void slotFiltrNetworkAccept();
 protected:
     bool updateModelBySaves();
+    void updateHistoryByQueue(HistoryList& txList, const QString& walletName);
+    HistoryItem getItemFromValue(const QJsonObject &value);
 private slots:
     void slotUpdateData() override;
     void slotHistoryUpdate();

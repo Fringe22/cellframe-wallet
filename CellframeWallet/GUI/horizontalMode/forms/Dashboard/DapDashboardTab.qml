@@ -6,254 +6,240 @@ import "../../"
 import "../controls"
 import "RightPanel"
 import "logic"
+import "Components"
 
-DapPage
-{
+DapPage {
+    id: dashboardTab
     ///@detalis Path to the right panel of transaction history.
     readonly property string transactionHistoryWallet: pathForms + "/Dashboard/RightPanel/DapTransactionHistoryRightPanel.qml"
     ///@detalis Path to the right panel of input name wallet.
-    readonly property string createNewWallet:          pathForms + "/Dashboard/RightPanel/DapCreateWallet.qml"
+    readonly property string createNewWallet: pathForms + "/Dashboard/RightPanel/DapCreateWallet.qml"
     ///@detalis Path to the right panel of recovery.
-    readonly property string recoveryWallet:           pathForms + "/Dashboard/RightPanel/DapRecoveryWalletRightPanel.qml"
+    readonly property string recoveryWallet: pathForms + "/Dashboard/RightPanel/DapRecoveryWalletRightPanel.qml"
     ///@detalis Path to the right panel of done.
-    readonly property string doneWallet:               pathForms + "/Dashboard/RightPanel/DapDoneCreateWallet.qml"
+    readonly property string doneWallet: pathForms + "/Dashboard/RightPanel/DapDoneCreateWallet.qml"
     ///@detalis Path to the right panel of last actions.
-    readonly property string lastActionsWallet:        pathForms + "/Dashboard/RightPanel/DapLastActionsRightPanel.qml"
+    readonly property string lastActionsWallet: pathForms + "/Dashboard/RightPanel/DapLastActionsRightPanel.qml"
     ///@detalis Path to the right panel of new payment.
-    readonly property string newPaymentMain:           pathForms + "/Dashboard/RightPanel/DapNewPaymentMainRightPanel.qml"
+    readonly property string newPaymentMain: pathForms + "/Dashboard/RightPanel/DapNewPaymentMainRightPanel.qml"
     ///@detalis Path to the right panel of new payment done.
-    readonly property string newPaymentDone:           pathForms + "/Dashboard/RightPanel/DapNewPaymentDoneRightPanel.qml"
+    readonly property string newPaymentDone: pathForms + "/Dashboard/RightPanel/DapNewPaymentDoneRightPanel.qml"
     ///@detalis Path to the right panel of new payment done.
-    readonly property string newPaymentAddToQueue:     pathForms + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
-
+    readonly property string newPaymentAddToQueue: pathForms + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
 
     property string currentRightPanel: "lastActionsWallet"
 
-    id: dashboardTab
-
     property alias dapDashboardScreen: dashboardScreen
 
-    property var walletInfo:
-    {
+    property var walletInfo: {
         "name": "",
         "network": "",
         "chain": "",
         "signature_type": "",
         "recovery_hash": ""
     }
-    property var commandResult:
-    {
+    property var commandResult: {
         "success": "",
         "message": ""
     }
 
-    signal walletsUpdated()
+    signal walletsUpdated
 
-    ListModel {id: networksModel}
-    LogicWallet{id: logicWallet}
+    ListModel {
+        id: networksModel
+    }
+    LogicWallet {
+        id: logicWallet
+    }
 
     QtObject {
         id: navigator
 
-        function createWallet()
-        {
-            txExplorerModule.statusProcessing = false
+        function createWallet() {
+            txExplorerModule.statusProcessing = false;
 
-            state = "WALLETCREATE"
+            state = "WALLETCREATE";
 
-            logicWallet.restoreWalletMode = false
-            dapRightPanel.push(createNewWallet)
-            currentRightPanel = "createNewWallet"
+            logicWallet.restoreWalletMode = false;
+            dapRightPanel.push(createNewWallet);
+            currentRightPanel = "createNewWallet";
         }
 
-        function doneWalletFunc()
-        {
-            txExplorerModule.statusProcessing = true
+        function doneWalletFunc() {
+            txExplorerModule.statusProcessing = true;
 
-            state = "WALLETSHOW"
+            state = "WALLETSHOW";
 
-            dapRightPanel.push(doneWallet)
-            currentRightPanel = "doneWallet"
+            dapRightPanel.push(doneWallet);
+            currentRightPanel = "doneWallet";
         }
 
-        function restoreWalletFunc()
-        {
-            txExplorerModule.statusProcessing = false
+        function restoreWalletFunc() {
+            txExplorerModule.statusProcessing = false;
 
-            state = "WALLETCREATE"
+            state = "WALLETCREATE";
 
-            logicWallet.restoreWalletMode = true
-            dapRightPanel.push(createNewWallet)
-            currentRightPanel = "createNewWallet"
+            logicWallet.restoreWalletMode = true;
+            dapRightPanel.push(createNewWallet);
+            currentRightPanel = "createNewWallet";
         }
 
-        function recoveryWalletFunc()
-        {
-            txExplorerModule.statusProcessing = false
-            dapRightPanel.push(recoveryWallet)
-            currentRightPanel = "recoveryWallet"
+        function recoveryWalletFunc() {
+            txExplorerModule.statusProcessing = false;
+            dapRightPanel.push(recoveryWallet);
+            currentRightPanel = "recoveryWallet";
         }
 
-        function newPayment()
-        {
-            txExplorerModule.statusProcessing = false
-            dapRightPanel.push(newPaymentMain)
-            currentRightPanel = "newPaymentMain"
+        function newPayment() {
+            txExplorerModule.statusProcessing = false;
+            dapRightPanel.push(newPaymentMain);
+            currentRightPanel = "newPaymentMain";
         }
 
-        function doneNewPayment()
-        {
-            txExplorerModule.statusProcessing = true
-            dapRightPanel.push(newPaymentDone)
-            currentRightPanel = "newPaymentDone"
+        function doneNewPayment() {
+            txExplorerModule.statusProcessing = true;
+            dapRightPanel.push(newPaymentDone);
+            currentRightPanel = "newPaymentDone";
         }
 
-        function toQueueNewPayment()
-        {
-            txExplorerModule.statusProcessing = true
-            modulesController.feeUpdate = false
-            dapRightPanel.push(newPaymentAddToQueue)
-            currentRightPanel = "newPaymentAddToQueue"
+        function toQueueNewPayment() {
+            txExplorerModule.statusProcessing = true;
+            modulesController.feeUpdate = false;
+            dapRightPanel.push(newPaymentAddToQueue);
+            currentRightPanel = "newPaymentAddToQueue";
         }
 
         function popPage() {
-            txExplorerModule.statusProcessing = true
-            modelHistory.setLastActions(true)
+            txExplorerModule.statusProcessing = true;
+            modelHistory.setLastActions(true);
 
-            dapRightPanel.clear()
-            dapRightPanel.push(lastActionsWallet)
-            currentRightPanel = "lastActionsWallet"
+            dapRightPanel.clear();
+            dapRightPanel.push(lastActionsWallet);
+            currentRightPanel = "lastActionsWallet";
 
-            if(!walletModelList.count)
-                state = "WALLETDEFAULT"
+            if (!walletModelList.count)
+                state = "WALLETDEFAULT";
             else
-                state = "WALLETSHOW"
-
+                state = "WALLETSHOW";
         }
     }
 
-    dapHeader.initialItem:
-        DapDashboardTopPanel
-        {
-            id: dashboardTopPanel
-        }
+    dapHeader.initialItem: DapDashboardTopPanel {
+        id: dashboardTopPanel
+        walletSettingsPopup: mainWindow.walletSettingsPopup
+    }
 
-    dapScreen.initialItem:
-        DapDashboardScreen
-        {
-            id: dashboardScreen
-        }
+    dapScreen.initialItem: DapDashboardScreen {
+        id: dashboardScreen
+    }
 
-    dapRightPanel.initialItem:
-        DapLastActionsRightPanel
-        {
-            id: lastActions
-        }
+    dapRightPanel.initialItem: DapLastActionsRightPanel {
+        id: lastActions
+    }
 
     state: "WALLETDEFAULT"
 
-
-
-    Connections
-    {
+    Connections {
         target: walletModule
-        function onSigWalletInfo(model)
-        {
-
+        function onSigWalletInfo(model) {
             var item = walletModelList.get(walletModule.currentWalletIndex);
 
-            if(walletModule.currentWalletIndex >= 0 && item.statusProtected)
-                walletModelList.get(walletModule.currentWalletIndex).statusProtected = item.statusProtected || ""
-
+            if (walletModule.currentWalletIndex >= 0 && item.statusProtected)
+                walletModelList.get(walletModule.currentWalletIndex).statusProtected = item.statusProtected || "";
         }
     }
 
-    function updateScreen()
-    {
+    function updateScreen() {
         // top panel
         // If there are no wallets, then remove the top panel
-        dashboardTopPanel.layout.visible = walletModelList.count 
+        dashboardTopPanel.layout.visible = walletModelList.count;
 
         // If there are no wallets or the data has not loaded.
-        dashboardScreen.walletDefaultFrame.visible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) &&
-                                            walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active")
+        dashboardScreen.walletDefaultFrame.visible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active");
 
-        dashboardScreen.walletShowFrame.visible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad || 
-                                                    walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"))
+        dashboardScreen.walletShowFrame.visible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad || walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"));
 
-        dashboardScreen.walletCreateFrame.visible = (state === "WALLETCREATE" &&  !walletModelList.count)
+        dashboardScreen.walletCreateFrame.visible = (state === "WALLETCREATE" && !walletModelList.count);
 
-        if(dashboardScreen.walletShowFrame.visible)
-            dashboardScreen.walletShowFrame.listViewWallet.visible = walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+        if (dashboardScreen.walletShowFrame.visible)
+            dashboardScreen.walletShowFrame.listViewWallet.visible = walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active";
     }
 
-    Connections
-    {
+    Connections {
         target: walletModule
 
-        function onCurrentWalletChanged()
-        {
-            console.log("onCurrentWalletChanged")
-            if((walletModelList.count !== 1 && dashboardTopPanel.comboBoxCurrentWallet.displayText !== walletModule.getCurrentWalletName()) || currentRightPanel ===  "newPaymentMain")
-            {
-                navigator.popPage()
+        function onCurrentWalletChanged() {
+            console.log("onCurrentWalletChanged");
+            if ((walletModelList.count !== 1 && dashboardTopPanel.comboBoxCurrentWallet.displayText !== walletModule.getCurrentWalletName()) || currentRightPanel === "newPaymentMain") {
+                navigator.popPage();
             }
-            updateScreen()
-            // txExplorerModule.clearHistory()
-            // txExplorerModule.updateHistory(true)
+            updateScreen();
+        // txExplorerModule.clearHistory()
+        // txExplorerModule.updateHistory(true)
         }
 
-        function onListWalletChanged()
-        {
-            console.log("onListWalletChanged")
-            updateScreen()                    
+        function onListWalletChanged() {
+            console.log("onListWalletChanged");
+            updateScreen();
         }
 
-        function onWalletsModelChanged()
-        {
-            console.log("onWalletsModelChanged")
-            updateScreen()
+        function onWalletsModelChanged() {
+            console.log("onWalletsModelChanged");
+            updateScreen();
         }
     }
 
-//    Connections
-//    {
-//        target: modulesController
+    Connections {
+        target: mainWindow.walletSettingsPopup
+        function onCreateWalletRequested() {
+            navigator.createWallet();
+        }
 
-//        function onNodeWorkingChanged()
-//        {
-//            if(modulesController.isNodeWorking)
-//            {
-//                txExplorerModule.clearHistory()
-//            }
-//        }
-//    }
-
-    Component.onCompleted:
-    {
-        updateScreen()
-
-        walletModule.statusProcessing = true
-        txExplorerModule.statusProcessing = true
-        modelHistory.setLastActions(true)
-
-//        var dataTx = {
-//        "network"           : "Backbone",
-//        "amount"            : "1.0",
-//        "send_ticker"       : "CELL",
-//        "wallet_from"       : "myWallet",
-//        "wallet_from_addr"  : "Rj7J7MiX2bWy8sNyXKzkzfA45trMW5g1vMF2PfmJA6vM5dSJ97T9yip3dbniDx8SqJ7gNW2e1CPQmXGxdHx1a2rnTVeRyd21oNjKDMit",
-//        "wallet_to"         : "Rj7J7MiX2bWy8sNyY55eNdUgNwp5AEERxW5N8mVKybe7RzxcvtYyA5duV6tC33DunPSatKe6YDhRPF32VzDsQWVrCbtGgiBUDAbpmhJM"
-//        }
-
-//        walletModule.sendTx(dataTx)
+        function onRestoreWalletRequested() {
+            navigator.restoreWalletFunc();
+        }
     }
 
-    Component.onDestruction:
-    {
-        walletModule.statusProcessing = false
-        txExplorerModule.statusProcessing = false
-        modelHistory.setLastActions(false)
-        dapRightPanel.clear()
+    //    Connections
+    //    {
+    //        target: modulesController
+
+    //        function onNodeWorkingChanged()
+    //        {
+    //            if(modulesController.isNodeWorking)
+    //            {
+    //                txExplorerModule.clearHistory()
+    //            }
+    //        }
+    //    }
+
+    Component.onCompleted: {
+        updateScreen();
+
+        walletModule.statusProcessing = true;
+        txExplorerModule.statusProcessing = true;
+        modelHistory.setLastActions(true);
+
+        //        var dataTx = {
+        //        "network"           : "Backbone",
+        //        "amount"            : "1.0",
+        //        "send_ticker"       : "CELL",
+        //        "wallet_from"       : "myWallet",
+        //        "wallet_from_addr"  : "Rj7J7MiX2bWy8sNyXKzkzfA45trMW5g1vMF2PfmJA6vM5dSJ97T9yip3dbniDx8SqJ7gNW2e1CPQmXGxdHx1a2rnTVeRyd21oNjKDMit",
+        //        "wallet_to"         : "Rj7J7MiX2bWy8sNyY55eNdUgNwp5AEERxW5N8mVKybe7RzxcvtYyA5duV6tC33DunPSatKe6YDhRPF32VzDsQWVrCbtGgiBUDAbpmhJM"
+        //        }
+
+        //        walletModule.sendTx(dataTx)
     }
+
+    Component.onDestruction: {
+        walletModule.statusProcessing = false;
+        txExplorerModule.statusProcessing = false;
+        modelHistory.setLastActions(false);
+        dapRightPanel.clear();
+    }
+
+    // Background removed - popups moved to main window
+
+    // Popups moved to main window for global access
 }

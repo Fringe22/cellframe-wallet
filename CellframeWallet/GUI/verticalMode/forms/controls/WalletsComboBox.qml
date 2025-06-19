@@ -1,6 +1,6 @@
-import QtQuick 2.12
-import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.12
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
@@ -18,8 +18,6 @@ Item
     property int currentIndex: -1
     property string currentText: displayText
     property int count: popupListView.model.count
-
-    property bool popupVisible: false
 
     property font font: mainFont.dapFont.medium14
 
@@ -67,15 +65,13 @@ Item
 
             Text
             {
-//                Layout.fillWidth: true
                 Layout.maximumWidth: 250 * guiApp.scaleFactor
                 Layout.leftMargin: 28 * guiApp.scaleFactor
                 id: mainTextItem
-//                Layout.fillWidth: true
 
                 text: mainItem.displayText
                 font: mainItem.font
-                color: popupVisible ?
+                color: popup.visible ?
                            currTheme.gray : currTheme.white
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
@@ -83,11 +79,10 @@ Item
 
             DapImageRender
             {
-
                 id: indicator
                 source: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
                 sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor);
-                rotation: popupVisible ? 180 : 0
+                rotation: popup.visible ? 180 : 0
 
                 Behavior on rotation
                 {
@@ -103,51 +98,18 @@ Item
         }
     }
 
-//    DropShadow
-//    {
-//        visible: popupVisible
-//        anchors.fill: background
-//        horizontalOffset: currTheme.hOffset
-//        verticalOffset: currTheme.vOffset
-//        radius: currTheme.radiusShadow
-//        color: currTheme.shadowColor
-//        source: background
-//        samples: 10
-//        cached: true
-//    }
-
-//    InnerShadow
-//    {
-//        visible: popupVisible
-//        anchors.fill: background
-//        horizontalOffset: 1
-//        verticalOffset: 1
-//        radius: 1
-//        samples: 10
-//        cached: true
-//        color: "#524D64"
-//        source: background
-//        spread: 0
-//    }
-
     MouseArea
     {
         id: mouseArea
         anchors.fill: parent
         hoverEnabled: true
+
         onPressed:
         {
-            popupVisible = !popupVisible
+            popup.visible = !popup.visible
 
-            popup.visible = popupVisible
-
-//            print("DapCustomComboBox", "mouseArea",
-//                  "popupVisible", popupVisible)
-
-            if (popupVisible)
-            {
-                popupListView.positionViewAtIndex(
-                            currentIndex, ListView.Contain)
+            if (popup.visible) {
+                popupListView.positionViewAtIndex(currentIndex, ListView.Contain)
             }
         }
     }
@@ -156,88 +118,61 @@ Item
     {
         id: popup
 
-//        visible: popupVisible
-
-//        x: 0
-//        y: mainItem.height
-
         x: 0
         y: mainItem.height
-
         width: popupBackground.width
         height: popupBackground.height
-
         padding: 0
+        modal: false
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
-        onVisibleChanged:
-        {
-//            print("DapCustomComboBox", "onVisibleChanged",
-//                  "visible", visible,
-//                  "popupVisible", popupVisible)
+        background: Item {}
 
-            if (!mouseArea.containsMouse &&
-                visible === false && popupVisible === true)
-                popupVisible = false
-        }
-
-        background: Item{}
-
-        contentData:
-        Rectangle
+        contentData: Rectangle
         {
             id: popupBackground
-
             width: mainItem.width
-            height: popupListView.height + border.width*2
-
+            height: popupListView.height + border.width * 2
             color: currTheme.secondaryBackground
             radius: 4
-
             border.width: 1 * guiApp.scaleFactor
             border.color: currTheme.secondaryBackground
 
             ListView
             {
                 id: popupListView
-
-//                visible: popupVisible
-
                 x: popupBackground.border.width
                 y: popupBackground.border.width
-                width: mainItem.width - popupBackground.border.width*2
-                implicitHeight:
-                    contentHeight < maximumPopupHeight ?
-                        contentHeight : maximumPopupHeight
-
+                width: mainItem.width - popupBackground.border.width * 2
+                implicitHeight: Math.min(contentHeight, maximumPopupHeight)
                 clip: true
 
-                ScrollIndicator.vertical:
-                    ScrollIndicator { }
+                ScrollIndicator.vertical: ScrollIndicator { }
 
-                delegate:
-                Rectangle
+                delegate: Rectangle
                 {
                     id: menuDelegate
                     width: mainItem.width - 2 * guiApp.scaleFactor
                     height: 40 * guiApp.scaleFactor
+                    color: area.containsMouse ? currTheme.lime : currTheme.secondaryBackground
 
-                    color: area.containsMouse ?
-                               currTheme.lime :
-                               currTheme.secondaryBackground
+                    // Cache model data access for better performance
+                    readonly property string itemText: walletName || ""
+                    readonly property string itemSecondText: getModelData(index, secondTextRole)
+                    readonly property bool itemVisible: statusProtected !== ""
 
                     RowLayout
                     {
                         anchors.fill: parent
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                         anchors.rightMargin: 16 * guiApp.scaleFactor
+                        spacing: 8 * guiApp.scaleFactor
 
                         Text
                         {
                             Layout.fillWidth: true
-                            text: walletName
-                            color: area.containsMouse ?
-                                       currTheme.mainBackground :
-                                       currTheme.white
+                            text: menuDelegate.itemText
+                            color: area.containsMouse ? currTheme.mainBackground : currTheme.white
                             font: mainItem.font
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
@@ -245,7 +180,7 @@ Item
 
                         Text
                         {
-                            text: getModelData(index, secondTextRole)
+                            text: menuDelegate.itemSecondText
                             color: currTheme.gray
                             font.family: mainItem.font.family
                             font.pointSize: mainItem.font.pointSize - 3
@@ -253,14 +188,11 @@ Item
                             verticalAlignment: Text.AlignVCenter
                         }
 
-                        DapImageRender{
-                            property var data: getModelData(index, imageRole)
+                        DapImageRender {
                             id: statusIcon
-                            visible: statusProtected === "" ? false : true
-                            // wallets combobox
+                            visible: menuDelegate.itemVisible
                             source: statusProtected === "Active" ? enabledIcon : disabledIcon
-                            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
-
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                         }
                     }
 
@@ -269,8 +201,7 @@ Item
                         id: area
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked:
-                        {
+                        onClicked: {
                             popupListView.currentIndex = index
                             popup.visible = false
                             itemSelected(index)
@@ -290,7 +221,7 @@ Item
 
         DropShadow
         {
-            visible: popupVisible
+            visible: popup.visible
             anchors.fill: popupBackground
             horizontalOffset: 0
             verticalOffset: 4
@@ -303,26 +234,16 @@ Item
         }
     }
 
-    function getModelData(index, role)
-    {
-        if(count <= 0)
-            return ""
-
-        if (model.get(index) === undefined)
-            return ""
-
-        var text = model.get(index)[role]
-
-        if (text === undefined)
-            return ""
-        else
-            return text;
+    function getModelData(index, role) {
+        return (count > 0 && model.get && model.get(index) && model.get(index)[role]) 
+               ? model.get(index)[role] 
+               : ""
     }
 
-    function setCurrentIndex(index)
-    {
-        popupListView.currentIndex = index
-        mainItem.currentIndex = index
-//        currentIndex = index
+    function setCurrentIndex(index) {
+        if (index >= 0 && index < count) {
+            popupListView.currentIndex = index
+            mainItem.currentIndex = index
+        }
     }
 }

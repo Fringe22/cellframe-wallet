@@ -1,6 +1,6 @@
 #include "DapModuleOrders.h"
-#include "DapDataManager.h"
-#include "Factory/DapTaskRunner.h"
+#include "DataManager/DapDataManager.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -92,19 +92,6 @@ void DapModuleOrders::rcvOrdersList(const QVariant &rcvData)
 
 void DapModuleOrders::initConnect()
 {
-    connect(s_serviceCtrl, &DapServiceController::ordersListReceived,
-            this, &DapModuleOrders::rcvOrdersList,
-            Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::rcvXchangeOrderList,
-            this, &DapModuleOrders::rcvXchangeOrderList,
-            Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::createdVPNOrder,
-            this, &DapModuleOrders::rcvCreateVPNOrder,
-            Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::createdStakeOrder,
-            this, &DapModuleOrders::rcvCreateStakeOrder,
-            Qt::QueuedConnection);
-
     connect(m_timerUpdateOrders, &QTimer::timeout,
             this, &DapModuleOrders::slotUpdateOrders,
             Qt::QueuedConnection);

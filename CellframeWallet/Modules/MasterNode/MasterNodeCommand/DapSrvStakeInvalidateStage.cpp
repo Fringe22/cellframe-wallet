@@ -2,15 +2,14 @@
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
 #include "DapDataManager.h"
-#include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"
+#include "DapTransactionRunner.h"
 
 DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
-    connect(m_serviceController, &DapServiceController::rcvSrvStakeInvalidate, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapSrvStakeInvalidateStage::checkStake);
 }
 
@@ -62,7 +61,14 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
                         };
     auto walletInfo = m_serviceController->getDataManager()->getWalletManager()->getWalletInfo(m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString());
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapSrvStakeInvalidate", "DapTxStakeInvalidate", request, walletInfo, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
+    // DapQueueTransactionChooser::sendTx("DapSrvStakeInvalidate", "DapTxStakeInvalidate", request, walletInfo, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
+    
+    DapTransactionRunner::run(
+        {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"},
+        request,
+        this,
+        &DapSrvStakeInvalidateStage::respondStakeInvalidate
+    );
 }
 
 void DapSrvStakeInvalidateStage::checkStakeInvalidate(const QVariantMap& masterNodeInfo)

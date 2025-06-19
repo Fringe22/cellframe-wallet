@@ -1,10 +1,10 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
-#include "Factory/DapCommandRegistrar.h"
-#include "DapCertificateManagerCommands.h"
-#include "Factory/DapTaskRunner.h"
-#include "DapCoinCalculator.h"
+#include "handlers/Factory/DapCommandRegistrar.h"
+#include "handlers/DapCertificateManagerCommands.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCoinCalculator.h"
 
 using namespace Dap::WalletDefines;
 
@@ -166,7 +166,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
 void DapApplication::initMigrateWallets()
 {
-#ifndef Q_OS_ANDROID
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if(m_serviceController)
     {
         qDebug() << "[DapApplication] initMigrateWallets";

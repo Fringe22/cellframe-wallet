@@ -123,7 +123,7 @@ DapBottomScreen{
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     defaultPlaceholderText: qsTr("0.0")
                     regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
-                    inputMethodHints: Qt.ImhDigitsOnly
+                    inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
                     placeholderColor: currTheme.gray
@@ -134,6 +134,9 @@ DapBottomScreen{
 
                     selectByMouse: true
                     contextMenuEnabled: true
+                    
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
 
                     onTextChanged: {
                         if (text.charAt(text.length - 1) === ',') {
@@ -292,11 +295,23 @@ DapBottomScreen{
                         {
                             textNotEnoughTokensWarning.visible = false
                             textNotEnoughTokensWarning.text = ""
-                            var feeMsg = "\r\n" + qsTr("Network: ") + feeStruct.network_fee + " " + feeStruct.fee_ticker +
-                                    "\r\n" + qsTr("Validator: ") + feeStruct.validator_fee + " " + feeStruct.fee_ticker;
-                            walletMessagePopup.smartOpen(
-                                        qsTr("Confirming the transaction"),
-                                        qsTr("Attention, the transaction fee will be") + feeMsg)
+
+                            var dataTx = {
+                            "network"           : walletModule.currentNetworkName,
+                            "amount"            : textInputAmountPayment.text,
+                            "send_ticker"       : tokenData.tokenName,
+                            "wallet_from"       : walletModule.currentWalletName,
+                            "wallet_to"         : textInputRecipientWalletAddress.text,
+                            "validator_fee"     : valueToFloat(feeStruct.validator_fee)}
+
+                            console.info(dataTx)
+                            walletModule.sendTx(dataTx)
+
+                            // var feeMsg = "\r\n" + qsTr("Network: ") + feeStruct.network_fee + " " + feeStruct.fee_ticker +
+                            //         "\r\n" + qsTr("Validator: ") + feeStruct.validator_fee + " " + feeStruct.fee_ticker;
+                            // walletMessagePopup.smartOpen(
+                            //             qsTr("Confirming the transaction"),
+                            //             qsTr("Attention, the transaction fee will be") + feeMsg)
                         }
                         else
                         {
@@ -341,15 +356,15 @@ DapBottomScreen{
         }
     }
     
-    Connections
-    {
-        target: walletModule
-        function onSigTxCreate(aResult)
-        {
-            logicMainApp.commandResult = aResult
-            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
-        }
-    }
+    // Connections
+    // {
+    //     target: walletModule
+    //     function onSigTxCreate(aResult)
+    //     {
+    //         logicMainApp.commandResult = aResult
+    //         dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
+    //     }
+    // }
 
     // Connections
     // {

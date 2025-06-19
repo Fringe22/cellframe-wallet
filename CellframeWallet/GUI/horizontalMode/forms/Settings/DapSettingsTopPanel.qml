@@ -4,17 +4,14 @@ import QtQuick.Layouts
 import "../controls" as Controls
 import "qrc:/widgets" as Widgets
 
-Controls.DapTopPanel
-{
+Controls.DapTopPanel {
     property alias buttonUpdate: checkUpdate
     property alias indicatorUpdate: loadIndicator
 
-    RowLayout
-    {
+    RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 24 * guiApp.scaleFactor
         anchors.rightMargin: 24 * guiApp.scaleFactor
-
 
         //Requests
         Item {
@@ -22,33 +19,32 @@ Controls.DapTopPanel
             width: row.implicitWidth
             height: 20 * guiApp.scaleFactor
 
-            RowLayout{
+            RowLayout {
                 id: row
                 spacing: 6 * guiApp.scaleFactor
                 anchors.fill: parent
 
-                Text{
+                Text {
+                    id: requestsBut
                     Layout.fillHeight: true
                     Layout.topMargin: 1 * guiApp.scaleFactor
                     Layout.bottomMargin: 1 * guiApp.scaleFactor
-                    id: requestsBut
                     text: qsTr("Requests")
                     font: mainFont.dapFont.medium14
                     color: mouseArea.containsMouse ? currTheme.orange : logicMainApp.requestsMessageCounter > 0 ? currTheme.lime : currTheme.white
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-
                 }
 
-                Rectangle{
+                Rectangle {
                     Layout.fillHeight: true
                     Layout.alignment: Qt.AlignVCenter
-                    width: value.implicitWidth > 8 ? value.implicitWidth + 12 * guiApp.scaleFactor  : 20 * guiApp.scaleFactor
+                    width: value.implicitWidth > 8 ? value.implicitWidth + 12 * guiApp.scaleFactor : 20 * guiApp.scaleFactor
                     radius: 20
                     visible: logicMainApp.requestsMessageCounter > 0
                     color: mouseArea.containsMouse ? currTheme.orange : currTheme.lime
 
-                    Text{
+                    Text {
                         id: value
                         anchors.fill: parent
                         text: logicMainApp.requestsMessageCounter
@@ -60,69 +56,33 @@ Controls.DapTopPanel
                 }
             }
 
-            MouseArea{
+            MouseArea {
                 id: mouseArea
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: navigator.openRequests()
             }
 
-            Connections
-            {
+            Connections {
                 target: mainWindow
-                function onOpenRequests(){ navigator.openRequests()}
+                function onOpenRequests() {
+                    navigator.openRequests();
+                }
             }
         }
 
-        Item{Layout.fillWidth: true}
-
-        // Wallet controller
-        ColumnLayout{
-            Layout.alignment: Qt.AlignRight
-            Layout.rightMargin: 6 * guiApp.scaleFactor
-            spacing: 2 * guiApp.scaleFactor
-
-            RowLayout{
-                spacing: 8 * guiApp.scaleFactor
-
-                Text {
-                    Layout.alignment: Qt.AlignLeft
-                    text: qsTr( "Wallet controller" )
-                    font: mainFont.dapFont.regular13
-                    color: currTheme.white
-                    elide: Text.ElideMiddle
-                }
-            }
-
-            RowLayout{
-                spacing: 8 * guiApp.scaleFactor
-
-                Text {
-                    Layout.alignment: Qt.AlignLeft
-                    text: qsTr( "Edit wallets list" )
-                    font: mainFont.dapFont.regular13
-                    enabled: walletModelList.count > 0 ? true : false
-                    color: enabled ? walletsArea.containsMouse ? currTheme.orange : currTheme.lime : currTheme.gray
-
-
-                    MouseArea{
-                        id: walletsArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: navigator.openWalletsController()
-                    }
-                }
-            }
+        Item {
+            Layout.fillWidth: true
         }
 
         // Node settings
-        ColumnLayout{
+        ColumnLayout {
             Layout.alignment: Qt.AlignRight
             Layout.leftMargin: 45 * guiApp.scaleFactor
             spacing: 2 * guiApp.scaleFactor
             visible: app.nodeMode === 0
 
-            RowLayout{
+            RowLayout {
                 spacing: 8 * guiApp.scaleFactor
 
                 Text {
@@ -130,7 +90,7 @@ Controls.DapTopPanel
 
                     Layout.alignment: Qt.AlignLeft
 
-                    text: qsTr( "Node connection status:" )
+                    text: qsTr("Node connection status:")
                     font: mainFont.dapFont.regular13
                     color: currTheme.white
                     elide: Text.ElideMiddle
@@ -144,31 +104,27 @@ Controls.DapTopPanel
                     innerWidth: 8 * guiApp.scaleFactor
                     innerHeight: 8 * guiApp.scaleFactor
 
-                    source:
-                    {
-                        if(app.nodeMode === 0)
-                        {
-                            return dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png":
-                                                                     pathResources + pathTheme + "/icons/other/indicator_error.png"
+                    source: {
+                        if (app.nodeMode === 0) {
+                            return dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png" : pathResources + pathTheme + "/icons/other/indicator_error.png";
                         }
-                        return pathResources + pathTheme + "/icons/other/indicator_error.png"
+                        return pathResources + pathTheme + "/icons/other/indicator_error.png";
                     }
                 }
             }
 
-            RowLayout{
+            RowLayout {
                 spacing: 8 * guiApp.scaleFactor
 
                 Text {
                     Layout.alignment: Qt.AlignLeft
 
-                    text: qsTr( "Node settings" )
+                    text: qsTr("Node settings")
                     font: mainFont.dapFont.regular13
-                    color: settingsArea.containsMouse ? currTheme.orange
-                                                      : currTheme.lime
+                    color: settingsArea.containsMouse ? currTheme.orange : currTheme.lime
                     elide: Text.ElideMiddle
 
-                    MouseArea{
+                    MouseArea {
                         id: settingsArea
                         anchors.fill: parent
                         hoverEnabled: true
@@ -186,27 +142,23 @@ Controls.DapTopPanel
                 Text {
                     Layout.alignment: Qt.AlignLeft
 
-                    text: qsTr( "Clear node data" )
+                    text: qsTr("Clear node data")
                     font: mainFont.dapFont.regular13
-                    color: clearArea.containsMouse ? currTheme.orange
-                                                      : currTheme.lime
+                    color: clearArea.containsMouse ? currTheme.orange : currTheme.lime
                     elide: Text.ElideMiddle
 
-                    MouseArea{
+                    MouseArea {
                         id: clearArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: clearMessagePopup.smartOpen(
-                                       qsTr("Clear node data"),
-                                       qsTr("Confirming will clear all chain and GDB data. It will take time to reload data and synchronize"))
+                        onClicked: clearMessagePopup.smartOpen(qsTr("Clear node data"), qsTr("Confirming will clear all chain and GDB data. It will take time to reload data and synchronize"))
                     }
                 }
             }
         }
 
         // Version
-        ColumnLayout
-        {
+        ColumnLayout {
             Layout.leftMargin: 53 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignRight
             Layout.rightMargin: 32 * guiApp.scaleFactor
@@ -217,19 +169,17 @@ Controls.DapTopPanel
                 Layout.alignment: Qt.AlignLeft
                 horizontalAlignment: Text.AlignLeft
 
-                text: qsTr( "Wallet version " + settingsModule.walletVersion)
+                text: qsTr("Wallet version " + settingsModule.walletVersion)
                 font: mainFont.dapFont.regular13
                 color: currTheme.gray
-
             }
-            RowLayout
-            {
+            RowLayout {
                 Layout.alignment: Qt.AlignLeft
-//                visible: app.nodeMode === 0
+                //                visible: app.nodeMode === 0
                 Text {
                     horizontalAlignment: Text.AlignLeft
 
-                    text: qsTr( "Node version ")
+                    text: qsTr("Node version ")
                     font: mainFont.dapFont.regular13
                     color: currTheme.gray
                 }
@@ -237,27 +187,21 @@ Controls.DapTopPanel
                     id: vesionNode
                     text: settingsModule.nodeVersion
                     font: mainFont.dapFont.regular13
-                    color: app.nodeMode ? currTheme.gray
-                                        : vesionNodeArea.containsMouse ? currTheme.orange
-                                                                       : currTheme.lime
+                    color: app.nodeMode ? currTheme.gray : vesionNodeArea.containsMouse ? currTheme.orange : currTheme.lime
 
-                    MouseArea{
+                    MouseArea {
                         id: vesionNodeArea
                         anchors.fill: parent
                         hoverEnabled: app.nodeMode === 0
-                        onClicked:
-                        {
-                            mainWindow.showPopupUpdateNode()
+                        onClicked: {
+                            mainWindow.showPopupUpdateNode();
                         }
                     }
                 }
             }
-
-
         }
 
-        Widgets.DapButton
-        {
+        Widgets.DapButton {
             id: checkUpdate
             textButton: qsTr("Check update")
             Layout.alignment: Qt.AlignRight
@@ -281,15 +225,13 @@ Controls.DapTopPanel
 
                 running: settingsModule.guiRequest
             }
-            onClicked:
-            {
-                settingsModule.checkGuiVersion()
+            onClicked: {
+                settingsModule.checkGuiVersion(true);
             }
 
-            Widgets.DapCustomToolTip{
+            Widgets.DapCustomToolTip {
                 contentText: qsTr("Check update")
             }
         }
-
     }
 }

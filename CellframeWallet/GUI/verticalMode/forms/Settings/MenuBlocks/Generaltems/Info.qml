@@ -6,19 +6,16 @@ import "qrc:/widgets"
 import "../../../controls"
 import "../../"
 
-ColumnLayout
-{
+ColumnLayout {
     spacing: 0
 
-    HeaderSection
-    {
+    HeaderSection {
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         text: qsTr("Info")
     }
 
-    RowLayout
-    {
+    RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 50
         Layout.leftMargin: 32 * guiApp.scaleFactor
@@ -29,12 +26,14 @@ ColumnLayout
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
 
-            text: qsTr( "Wallet version ") + settingsModule.walletVersion
+            text: qsTr("Wallet version ") + settingsModule.walletVersion
             font: mainFont.dapFont.regular14
             color: currTheme.white
         }
 
-        Item{Layout.fillWidth: true}
+        Item {
+            Layout.fillWidth: true
+        }
 
         Text {
             Layout.alignment: Qt.AlignRight
@@ -43,25 +42,22 @@ ColumnLayout
 
             text: qsTr("Check update")
             font: mainFont.dapFont.medium14
-            color: versionArea.containsMouse ? currTheme.orange
-                                             : currTheme.lime
+            color: versionArea.containsMouse ? currTheme.orange : currTheme.lime
 
-            MouseArea{
+            MouseArea {
                 id: versionArea
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked:
-                {
-                    comboBoxCurrentNetwork.popupVisible = false
-                    comboBoxCurrentNetwork.popup.visible = false
+                onClicked: {
+                    comboBoxCurrentNetwork.popupVisible = false;
+                    comboBoxCurrentNetwork.popup.visible = false;
 
-                    settingsModule.checkGuiVersion()
+                    settingsModule.checkGuiVersion(true);
                 }
             }
         }
     }
-    Rectangle
-    {
+    Rectangle {
         Layout.fillWidth: true
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.rightMargin: 16 * guiApp.scaleFactor
@@ -70,8 +66,7 @@ ColumnLayout
         color: currTheme.secondaryBackground
     }
 
-    RowLayout
-    {
+    RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 50
         Layout.leftMargin: 32 * guiApp.scaleFactor
@@ -82,49 +77,44 @@ ColumnLayout
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
 
-            text: qsTr( "Node version ") + settingsModule.nodeVersion
+            text: qsTr("Node version ") + settingsModule.nodeVersion
             font: mainFont.dapFont.regular14
             color: currTheme.white
         }
 
-        Item{Layout.fillWidth: true}
+        Item {
+            Layout.fillWidth: true
+        }
 
         Text {
-            visible: isVisibleStatusNode(settingsModule.nodeUpdateType)
-                     && settingsModule.isNodeUrlUpdated && app.nodeMode === 0
+            visible: isVisibleStatusNode(settingsModule.nodeUpdateType) && settingsModule.isNodeUrlUpdated && app.nodeMode === 0
             Layout.alignment: Qt.AlignRight
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
 
             text: getStatusNodeText(settingsModule.nodeUpdateType)
             font: mainFont.dapFont.medium14
-            color: nodeVersionArea.containsMouse ? currTheme.orange
-                                             : currTheme.lime
+            color: nodeVersionArea.containsMouse ? currTheme.orange : currTheme.lime
 
-            MouseArea{
+            MouseArea {
                 id: nodeVersionArea
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked:
-                {
-                    console.log("Try download node. url: ", settingsModule.getUrlUpload())
+                onClicked: {
+                    console.log("Try download node. url: ", settingsModule.getUrlUpload());
 
                     //TODO: It is necessary to find out the reason for the crash in the absence of a browser. This may have been fixed in QT 6.7.
-                    try
-                    {
+                    try {
                         Qt.openUrlExternally(settingsModule.getUrlUpload());
-                    }
-                    catch(error)
-                    {
-                        console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error)
+                    } catch (error) {
+                        console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error);
                     }
                 }
             }
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.rightMargin: 16 * guiApp.scaleFactor
         Layout.fillWidth: true
@@ -133,8 +123,7 @@ ColumnLayout
         color: currTheme.secondaryBackground
     }
 
-    RowLayout
-    {
+    RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 50
         Layout.leftMargin: 32 * guiApp.scaleFactor
@@ -142,32 +131,30 @@ ColumnLayout
         spacing: 5 * guiApp.scaleFactor
         visible: !app.nodeMode
 
-        Text
-        {
+        Text {
             Layout.alignment: Qt.AlignLeft
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
 
-            text: qsTr( "Node connection status ")
+            text: qsTr("Node connection status ")
             font: mainFont.dapFont.regular14
             color: currTheme.white
         }
 
-        Item{Layout.fillWidth: true}
+        Item {
+            Layout.fillWidth: true
+        }
 
-        DapImageLoader
-        {
+        DapImageLoader {
             id: notifyState
             Layout.preferredHeight: 8 * guiApp.scaleFactor
             Layout.preferredWidth: 8 * guiApp.scaleFactor
             innerWidth: 8 * guiApp.scaleFactor
             innerHeight: 8 * guiApp.scaleFactor
-            source: dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png":
-                                                      pathResources + pathTheme + "/icons/other/indicator_error.png"
+            source: dapNotifyController.isConnected ? pathResources + pathTheme + "/icons/other/indicator_online.png" : pathResources + pathTheme + "/icons/other/indicator_error.png"
         }
 
-        Text
-        {
+        Text {
             Layout.alignment: Qt.AlignRight
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
@@ -177,8 +164,7 @@ ColumnLayout
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.rightMargin: 16 * guiApp.scaleFactor
         Layout.fillWidth: true
@@ -187,21 +173,17 @@ ColumnLayout
         color: currTheme.secondaryBackground
     }
 
-    function getStatusNodeText(type)
-    {
-        if(type !== 0 && type !== 1)
-        {
-            return qsTr("Update the node")
+    function getStatusNodeText(type) {
+        if (type !== 0 && type !== 1) {
+            return qsTr("Update the node");
         }
-        return ""
+        return "";
     }
 
-    function isVisibleStatusNode(type)
-    {
-        if(type !== 0 && type !== 1)
-        {
-            return true
+    function isVisibleStatusNode(type) {
+        if (type !== 0 && type !== 1) {
+            return true;
         }
-        return false
+        return false;
     }
 }
