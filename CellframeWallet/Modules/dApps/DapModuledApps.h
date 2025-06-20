@@ -134,7 +134,7 @@ private:
     QString m_dappsFolder;
     QString m_dappsDownloadFolder;
     QString m_filePrefix;
-    const QString m_repoPlugins = "https://dapps.cellframe.net";
+    const QString m_repoPlugins = "http://dapps.cellframe.net";
 
     DapModulesController * m_modulesCtrl;
 

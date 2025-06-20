@@ -57,7 +57,7 @@ private slots:
     void on_telemetry_data_rcv(QString method, QByteArray result);
 
 protected:
-    const QString NETWORK_ADDR = "https://telemetry.cellframe.net";
+    const QString NETWORK_ADDR = "http://telemetry.cellframe.net";
     const QString GET_VIEW     = "/diag?method=view";
     const QString GET_KEYS     = "/diag?method=keys";
 

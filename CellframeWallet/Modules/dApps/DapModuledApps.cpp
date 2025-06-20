@@ -26,7 +26,7 @@ QString pkeyHash(QString &path)
 
 bool checkHttps(QString path)
 {
-    QStringList findWord = {"https://"};
+    QStringList findWord = {"http://"};
     QString findReg = '(' + findWord.join('|') + ')';
     QRegularExpression re(findReg);
     QString endStr = re.match(path).capturedTexts().join(' ');
