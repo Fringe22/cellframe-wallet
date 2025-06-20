@@ -33,7 +33,7 @@ void DapApplication::setClipboardText(const QString &text)
 void DapApplication::registerQmlTypes()
 {
     //register only enums
-        qmlRegisterUncreatableType<DapCertificateType>("DapCertificateManager.Commands", 1, 0, "dapCertificateType"
+        qmlRegisterUncreatableType<DapCertificateType>("DapCertificateManager.Commands", 1, 0, "DapCertificateType"
                                                   , "Error create DapCertificateType");
 
     //register enums and constant property as singletone

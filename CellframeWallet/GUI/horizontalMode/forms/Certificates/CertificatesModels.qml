@@ -175,7 +175,7 @@ Item {
         model: certificates
 
         property string findString: ""
-        property int accessKeyTypeIndex: dapCertificateType.Public  //from DapCertificateType::accessKeyType
+        property int accessKeyTypeIndex: DapCertificateType.Public  //from DapCertificateType::accessKeyType
 
         function update() {
             print("FindDelegateModel update", findString, accessKeyTypeIndex);
@@ -184,13 +184,13 @@ Item {
                 var fstr = findString.toLocaleLowerCase();
 
                 predicate = function (obj) {
-                    return obj.completeBaseName.toLowerCase().indexOf(fstr) >= 0 && (obj.accessKeyType === accessKeyTypeIndex || accessKeyTypeIndex === dapCertificateType.Both);
+                    return obj.completeBaseName.toLowerCase().indexOf(fstr) >= 0 && (obj.accessKeyType === accessKeyTypeIndex || accessKeyTypeIndex === DapCertificateType.Both);
                 };
                 renew();
                 return;
             } else {
                 //find only by accessKeyTypeIndex
-                if (accessKeyTypeIndex === dapCertificateType.Both)
+                if (accessKeyTypeIndex === DapCertificateType.Both)
                     predicate = function (obj) {
                         return true;
                     };

@@ -22,17 +22,17 @@ CertificatesActionsButtonList {
         switch (index) {
         case 0      //"public"
         :
-            models.certificatesFind.accessKeyTypeIndex = dapCertificateType.Public;
+            models.certificatesFind.accessKeyTypeIndex = DapCertificateType.Public;
             models.certificatesFind.update();
             break;
         case 1      //"private"
         :
-            models.certificatesFind.accessKeyTypeIndex = dapCertificateType.PublicAndPrivate;
+            models.certificatesFind.accessKeyTypeIndex = DapCertificateType.PublicAndPrivate;
             models.certificatesFind.update();
             break;
         case 2      //"both"
         :
-            models.certificatesFind.accessKeyTypeIndex = dapCertificateType.Both;
+            models.certificatesFind.accessKeyTypeIndex = DapCertificateType.Both;
             models.certificatesFind.update();
             break;
         default:

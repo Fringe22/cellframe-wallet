@@ -30,7 +30,7 @@ Page {
             //infoTitleTextVisible: models.certificates.isSelected
             Component.onCompleted: {
                 models.certificatesFind.delegate = delegateComponent;
-                models.certificatesFind.accessKeyTypeIndex = dapCertificateType.Public;           //default open access type is public
+                models.certificatesFind.accessKeyTypeIndex = DapCertificateType.Public;           //default open access type is public
                 models.certificatesFind.update();
                 model = models.certificatesFind;  //original
             }
