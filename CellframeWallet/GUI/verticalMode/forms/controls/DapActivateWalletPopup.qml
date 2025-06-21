@@ -284,6 +284,11 @@ DapBottomScreen{
         visible = false
         dapBottomPopup.hide()
     }
+    function pop(){
+        isOpen = false
+        visible = false
+        dapBottomPopup.pop()
+    }
 
     function show(name_wallet, expired){
         isExpired = expired
@@ -312,7 +317,8 @@ DapBottomScreen{
                             qsTr("Wallet activated"),
                             pathResources + pathTheme + "/icons/other/icon_walletUnlocked.svg")
 
-                hide()
+                // hide()
+                pop()
             }
             else
             {

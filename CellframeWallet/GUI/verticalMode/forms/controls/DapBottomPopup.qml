@@ -119,7 +119,10 @@ Item{
 
     function pop()
     {
-        stack.pop()
+        if(stack.lastIndex)
+            stack.pop()
+        else
+            hide()
     }
 
     function showActivateWallet(walletName, expires)

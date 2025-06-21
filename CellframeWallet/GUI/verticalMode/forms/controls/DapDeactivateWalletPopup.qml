@@ -73,6 +73,10 @@ DapBottomScreen{
         visible = false
         dapBottomPopup.hide()
     }
+    function pop(){
+        visible = false
+        dapBottomPopup.pop()
+    }
 
     function show(name_wallet){
         textError.visible = false
@@ -97,7 +101,8 @@ DapBottomScreen{
                             qsTr("Wallet deactivated"),
                             pathResources + pathTheme + "/icons/other/icon_walletLocked.svg")
 
-                hide()
+                // hide()
+                pop()
             }else{
                 textError.visible = true
                 deactivatingSignal(nameWallet, false)

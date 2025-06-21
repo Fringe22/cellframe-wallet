@@ -29,6 +29,11 @@
 #include "registry.h"
 #endif
 
+#ifdef Q_OS_MACOS
+#include <QProcess>
+#include <sys/signal.h>
+#endif
+
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
 
@@ -80,7 +85,7 @@ int main(int argc, char *argv[])
 
     std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
 
-#ifndef Q_OS_ANDROID
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if (!SingleApplicationTest(DAP_BRAND)) {
         return 1;
     }
@@ -105,9 +110,30 @@ int main(int argc, char *argv[])
     return result;
 }
 
-#ifndef Q_OS_ANDROID
+
 bool SingleApplicationTest(const QString &appName)
 {
+#ifdef Q_OS_MACOS
+    // On macOS, check if another instance of our app is running
+    QProcess ps;
+    ps.start("pgrep", QStringList() << appName);
+    if (ps.waitForFinished(1000)) {
+        QString output = QString::fromLocal8Bit(ps.readAllStandardOutput()).trimmed();
+        if (!output.isEmpty()) {
+            QStringList pids = output.split('\n');
+            QString currentPid = QString::number(QApplication::applicationPid());
+            for (const QString &pid : pids) {
+                if (pid.trimmed() != currentPid) {
+                    qDebug() << "Found another instance with PID:" << pid.trimmed();
+                    QMessageBox::warning(nullptr, QObject::tr("Warning"),
+                                         QObject::tr("The application '%1' is already running.").arg(appName));
+                    return false;
+                }
+            }
+        }
+    }
+    return true; // No other instance found
+#else
     static QSystemSemaphore semaphore("<" + appName + " uniq semaphore id>", 1);
     semaphore.acquire();
 
@@ -133,6 +159,7 @@ bool SingleApplicationTest(const QString &appName)
     }
 
     return true;
+#endif
 }
 #endif
 
@@ -142,7 +169,7 @@ void createDapLogger()
     auto *dapLogger = new DapLogger(QApplication::instance(), "GUI", 10, TypeLogCleaning::FULL_FILE_SIZE, Dap::WalletDefines::WalletStorage::LOG_PATH);
     QString logPath = dapLogger->getPathToFile();
 
-#if defined(QT_DEBUG) && defined(ANDROID)
+#if defined(QT_DEBUG) && defined(Q_OS_ANDROID)
     auto *logHandlerGui = new DapLogHandler(logPath, QApplication::instance());
     QObject::connect(logHandlerGui, &DapLogHandler::logChanged, [logHandlerGui]() {
         for (const QString &msg : logHandlerGui->request()) {
