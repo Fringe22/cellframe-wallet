@@ -590,7 +590,8 @@ DapRectangleLitAndShaded
 
                     id: textInputStakeValue
 
-                    width: 171 * guiApp.scaleFactor
+                    Layout.minimumWidth: 171 * guiApp.scaleFactor
+                    Layout.maximumWidth: 171 * guiApp.scaleFactor
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     text: "10.0"

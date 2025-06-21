@@ -19,6 +19,8 @@
 #include "MasterNodeCommand/DapNodeDelStage.h"
 #include "MasterNodeCommand/DapUpdateStakeData.h"
 #include "DapMasterNodeKeys.h"
+#include "models/generic/DapGenericModel.h"
+#include "models/masterNode/MasterNodeItemStruct.h"
 
 class DapModuleMasterNode : public DapAbstractModule
 {
@@ -28,43 +30,6 @@ class DapModuleMasterNode : public DapAbstractModule
         QUEUE,
         MEMPOOL,
         CHECK
-    };
-
-    struct MasterNodeValidator
-    {
-        bool availabilityOrder;
-        bool nodePresence;
-        QString nodeWeight;
-        QString nodeStatus;
-        QString blocksSigned;
-        QString totalRewards;
-        QString networksBlocks;
-    };
-
-    struct MasterNodeVPN
-    {
-    };
-
-    struct MasterNodeDEX
-    {
-    };
-
-    struct MasterNodeInfo
-    {
-        bool isMaster = false;
-        bool isRegNode = false;
-        bool isOfline = false;
-        QString publicKey = "";
-        QString nodeAddress = "";
-        QString nodeIP = "";
-        QString nodePort = "";
-        QString stakeAmount = "";
-        QString stakeHash = "";
-        QString walletName= "";
-        QString walletAddr = "";
-        MasterNodeValidator validator;
-        MasterNodeVPN vpn;
-        MasterNodeDEX dex;
     };
 
     Q_OBJECT
@@ -98,8 +63,12 @@ public:
     QString currentNetwork() const { return m_currentNetwork;}
     void setCurrentNetwork(const QString& networkName);
 
+    Q_PROPERTY(int currentIndexModel READ currentIndexModel WRITE setCurrentIndexModel NOTIFY currentIndexModelChanged)
+    int currentIndexModel() {return m_currentIndexModel; }
+    void setCurrentIndexModel(int index) { m_currentIndexModel = index; emit currentIndexModelChanged();}
+
     Q_PROPERTY(QString currentWalletName READ currentWalletName NOTIFY currentWalletNameChanged)
-    QString currentWalletName() const { return m_masterNodeInfo[m_currentNetwork].isMaster ? m_masterNodeInfo[m_currentNetwork].walletName : QString();}
+    QString currentWalletName() const;
 
     Q_PROPERTY(int creationStage READ creationStage NOTIFY creationStageChanged)
     int creationStage() const;
@@ -109,14 +78,8 @@ public:
 
     Q_INVOKABLE int startMasterNode(const QVariantMap& value);
 
-    Q_PROPERTY(QString networksList READ networksList NOTIFY networksListChanged)
-    QString networksList() const;
-
-    Q_PROPERTY(QVariantMap masterNodeData READ masterNodeData NOTIFY masterNodeDataChanged)
-    QVariantMap masterNodeData() const;
-
-    Q_PROPERTY(QVariantMap validatorData READ validatorData NOTIFY validatorDataChanged)
-    QVariantMap validatorData() const;
+    // Q_PROPERTY(QString networksList READ networksList NOTIFY networksListChanged)
+    // QString networksList() const;
 
     Q_INVOKABLE bool tryGetInfoCertificate(const QString& filePath, const QString &type = Dap::CategoryCert::USER_CERT);
     Q_INVOKABLE void clearCertificate();
@@ -190,6 +153,8 @@ signals:
     void fullStageListUpdate();
     void isStartRegistrationChanged();
     void registrationCenceled();
+
+    void currentIndexModelChanged();
 private slots:
     void respondCreateCertificate(const QVariant &rcvData);
     void networkListUpdateSlot();
@@ -219,6 +184,7 @@ private:
     void saveMasterNodeBase();
     void loadMasterNodeBase();
     void clearMasterNodeBase();
+    void removeNetworkFromStorage(const QString& network);
 
     void createCertificate();
     void getInfoCertificate();
@@ -233,7 +199,6 @@ private:
 
     void tryRestartNode();
 
-    void addNetwork(const QString &net);
     bool checkTokenName() const;
 
     void finishRegistration();
@@ -250,6 +215,14 @@ private:
 
     void updateStakeNode();
     void setStageCallback(DapAbstractMasterNodeCommand* stage);
+
+    void updateModel();
+    void updateModelByNetwork(const QString& network);
+    void updateItemCurrentModel(const QString& item, const QString& value);
+
+    MasterNodeItem getNewItem(const QString& network);
+    int getIndexByNetwork(const QString& network);
+    QString getNetworkByIndex(int index);
 private:
     DapModulesController  *m_modulesCtrl;
     DapStakeDelegate* m_stakeDelegate = nullptr;
@@ -259,9 +232,10 @@ private:
     DapNodeDelStage* m_nodeDelStage = nullptr;
     DapUpdateStakeData* m_updateStakeData = nullptr;
 
-    QString m_currentNetwork = "";
+    DapGenericModel<MasterNodeItem>* m_masterNodeModel = nullptr;
 
-    QList<QVariantMap> m_startedMasterNodeList;
+    QString m_currentNetwork = "";
+    int m_currentIndexModel = 0;
 
     QVariantMap m_currentStartMaster;
     QMap<QString, QVariantMap> m_masterNodes;
@@ -290,7 +264,6 @@ private:
                                                              {"subzero", qMakePair(QString("mtCELL"), QString("tCELL"))}};
 
 
-    QMap<QString, MasterNodeInfo> m_masterNodeInfo;
     QList<QPair<LaunchStage, int>> m_currentFullStages;
 
     const QList<QPair<LaunchStage, int>> PATTERN_STAGE = {{LaunchStage::CHECK_PUBLIC_KEY, 0},

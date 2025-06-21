@@ -11,6 +11,7 @@ import "Networks"
 import "../logic"
 import "controls"
 import "Dashboard/Components"
+import "MasterNode"
 
 Rectangle {
     id: mainWindow
@@ -52,6 +53,7 @@ Rectangle {
     property alias walletDeactivatePopup: walletDeactivatePopup
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
+    property alias removeMasterNodePopup: removeMasterNodePopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
@@ -185,6 +187,13 @@ Rectangle {
 
     DapRemoveOrderPopup {
         id: removeOrderPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapRemoveMasterNodePopup {
+        id: removeMasterNodePopup
         anchors.fill: parent
         visible: false
         z: 10
