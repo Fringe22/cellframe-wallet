@@ -41,7 +41,7 @@ Item {
         }
 
         width: 328 * guiApp.scaleFactor
-        height: isMigrate ? 180 * guiApp.scaleFactor + migrateMsg.height + 16 * guiApp.scaleFactor : 180 * guiApp.scaleFactor
+        height: (isMigrate ? 180 * guiApp.scaleFactor + migrateMsg.height + 16 * guiApp.scaleFactor : 180 * guiApp.scaleFactor) + buttonDelete.height
         // height: 280
         color: currTheme.popup
         radius: currTheme.popupRadius
@@ -152,6 +152,7 @@ Item {
             }
 
             DapButton {
+                id: buttonDelete
                 Layout.leftMargin: 24 * guiApp.scaleFactor
                 Layout.rightMargin: 24 * guiApp.scaleFactor
                 Layout.bottomMargin: 24 * guiApp.scaleFactor

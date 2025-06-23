@@ -42,8 +42,17 @@ PACK()
     OUT_DIR=$3
     ARCH=$(dpkg --print-architecture)
     source "${HERE}/../version.mk"
-    PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64.exe"
-    PACKAGE_NAME_SIGNED="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-signed.exe"
+
+    if [ "${BUILD_TYPE}" = "rwd" ]; then
+         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-rwd.exe"
+         PACKAGE_NAME_SIGNED="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-rwd-signed.exe"
+    elif [ "${BUILD_TYPE}" = "debug" ]; then
+         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-debug.exe"
+         PACKAGE_NAME_SIGNED="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-debug-signed.exe"
+    else
+         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64.exe"
+         PACKAGE_NAME_SIGNED="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_amd64-signed.exe"
+    fi
 
     makensis ${DIST_DIR}/build.nsi
     mv ${DIST_DIR}/*installer.exe ${OUT_DIR}/${PACKAGE_NAME}

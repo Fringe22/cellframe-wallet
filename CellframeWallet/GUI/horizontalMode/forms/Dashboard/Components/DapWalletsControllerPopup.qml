@@ -150,7 +150,7 @@ Item {
                             DapBigText {
                                 fullText: walletName
                                 textFont: mainFont.dapFont.regular14
-                                textColor: isNodeWallet ? currTheme.gray : currTheme.white
+                                textColor: isNodeWallet ? currTheme.gray : isMigrate ? currTheme.orange : currTheme.white
                                 anchors.fill: parent
                                 verticalAlign: Text.AlignVCenter
                                 horizontalAlign: Text.AlignLeft

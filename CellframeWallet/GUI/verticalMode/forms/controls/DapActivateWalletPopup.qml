@@ -311,13 +311,7 @@ DapBottomScreen{
                 framePass.border.width = 0
                 textError.visible = false
                 activatingSignal(nameWallet, true)
-
-                mainWindow.infoItem.showInfo(
-                            171 * guiApp.scaleFactor,0,
-                            qsTr("Wallet activated"),
-                            pathResources + pathTheme + "/icons/other/icon_walletUnlocked.svg")
-
-                // hide()
+                mainWindow.showInfoNotification("Wallet activated", "icon_walletUnlocked.svg")
                 pop()
             }
             else

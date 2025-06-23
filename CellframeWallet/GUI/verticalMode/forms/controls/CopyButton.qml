@@ -35,11 +35,7 @@ Item
         onClicked:
         {
 //            print("CopyButton onClicked")
-            mainWindow.infoItem.showInfo(
-                        0,0,
-                        popupText,
-                        pathResources + pathTheme + "/icons/other/Verified.svg")
-
+            mainWindow.showInfoNotification(popupText, "Verified.svg")
             copyClicked()
         }
     }

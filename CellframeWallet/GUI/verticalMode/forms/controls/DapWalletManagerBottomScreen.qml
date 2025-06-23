@@ -83,14 +83,14 @@ DapBottomScreen {
                                 DapBigText {
                                     fullText: walletName
                                     textFont: mainFont.dapFont.regular14
-                                    textColor: isNodeWallet ? currTheme.gray : currTheme.white
+                                    textColor: isNodeWallet ? currTheme.gray : isMigrate ? currTheme.orange : currTheme.white
                                     verticalAlign: Text.AlignVCenter
                                     width: parent.width - 60 * guiApp.scaleFactor
                                     height: 20 * guiApp.scaleFactor
                                 }
 
                                 Text {
-                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Migrated wallet") : qsTr("App wallet"))
+                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Imported wallet") : qsTr("App wallet"))
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -129,7 +129,7 @@ DapBottomScreen {
                                 DapCustomToolTip {
                                     id: nodeToolTip
                                     bottomRect.visible: false
-                                    contentText: qsTr("The wallet belongs to the node")
+                                    contentText: isMigrate ? qsTr("Imported from node") : qsTr("The wallet belongs to the node")
                                     visible: nodeWalletArea.containsMouse
                                 }
 
@@ -181,9 +181,15 @@ DapBottomScreen {
                                 enabled: !isNodeWallet && statusProtected !== "non-Active" // Hide for node wallets and locked wallets
 
                                 onClicked: {
+                                    
+                                    if (isNodeWallet) {
+                                        console.log("Delete wallet: Cannot delete node wallet:", walletName);
+                                        return;
+                                    }
+
                                     // Save current scroll position before wallet operation
                                     savedScrollPosition = walletsListView.contentY;
-                                    
+
                                     console.log("Delete wallet:", walletName);
                                     var component = Qt.createComponent(pathForms + "/controls/DapRemoveWalletBottomScreen.qml");
                                     var removeScreen = component.createObject(dapBottomPopup, {
