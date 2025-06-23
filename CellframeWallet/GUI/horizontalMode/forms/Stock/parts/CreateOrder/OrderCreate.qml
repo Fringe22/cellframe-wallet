@@ -147,26 +147,6 @@ Page
                 }
             }
 
-            Connections
-            {
-                target: dexModule
-
-                function onCurrentTokenPairChanged()
-                {
-                    buySellSwitcher.setSelected("first")
-                    setBalanceText(dexModule.token2)
-                    fields.price.textValue = "0.0"
-                    fields.updateTokensField()
-                    fields.updateForms()
-                }
-
-                function onCurrantBalanceChanged()
-                {
-                    buySellSwitcher.setSelected("first")
-                    setBalanceText(dexModule.token2)
-                }
-            }
-
             RowLayout
             {
                 Layout.fillWidth: true
@@ -317,6 +297,16 @@ Page
     Connections
     {
         target: dexModule
+
+        function onCurrentTokenPairChanged()
+        {
+            buySellSwitcher.setSelected("first")
+            setBalanceText(dexModule.token2)
+            fields.price.textValue = "0.0"
+            fields.updateTokensField()
+            fields.updateForms()
+        }
+
         function onCurrentBalanceChanged()
         {
             if (isSell)
@@ -325,6 +315,7 @@ Page
             }
             else
             {
+                // buySellSwitcher.setSelected("first")
                 setBalanceText(dexModule.token2)
             }
         }

@@ -40,9 +40,9 @@ PACK()
     source "${HERE}/../version.mk"
     
     if [ "${BUILD_TYPE}" = "rwd" ]; then
-         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}-rwd_${ARCH}.deb"
+         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_${ARCH}-rwd.deb"
     elif [ "${BUILD_TYPE}" = "debug" ]; then
-         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}-debug_${ARCH}.deb"
+         PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_${ARCH}-debug.deb"
     else
          PACKAGE_NAME="cellframe-wallet_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}_${ARCH}.deb"
     fi
