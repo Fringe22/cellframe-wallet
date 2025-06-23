@@ -161,7 +161,6 @@ bool SingleApplicationTest(const QString &appName)
     return true;
 #endif
 }
-#endif
 
 void createDapLogger()
 {
