@@ -78,12 +78,7 @@ DapBottomScreen {
 
                 onClicked:{
                     dAppsModule.deactivatePlugin(model.name)
-
-                    mainWindow.infoItem.showInfo(
-                                0,0,
-                                qsTr("dApp deleted"),
-                                pathResources + pathTheme + "/icons/other/check_icon.png")
-
+                    mainWindow.showInfoNotification("dApp deleted", "check_icon.png")
                     dapBottomPopup.hide()
                 }
             }
@@ -104,27 +99,13 @@ DapBottomScreen {
                     if(model && model.status === "1")
                     {
                         dAppsModule.deactivatePlugin(model.name)
-
-                        mainWindow.infoItem.showInfo(
-                                    185 * guiApp.scaleFactor,0,
-                                    qsTr("dApp deactivated"),
-                                    pathResources + pathTheme + "/icons/other/check_icon.png")
-
+                        mainWindow.showInfoNotification("dApp deactivated", "check_icon.png")
                         dapBottomPopup.hide()
                     }
                     else
                     {
-
                         dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDapp.qml")
-
                         dAppsModule.activatePlugin(model.name)
-
-//                        mainWindow.infoItem.showInfo(
-//                                    185,0,
-//                                    "dApp deactivated",
-//                                    "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
-
-//                        dapBottomPopup.hide()
                     }
                 }
             }

@@ -77,13 +77,18 @@ set(IOS_RESOURCES
     "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets"
 )
 
+# Add iOS-specific source files
+set(IOS_SOURCES
+    "${CMAKE_SOURCE_DIR}/os/ios/IOSDocumentPicker.mm"
+)
+
 # Set the proper resource location for Asset Catalog
 set_source_files_properties("${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets" PROPERTIES 
     MACOSX_PACKAGE_LOCATION "Resources"
 )
 
-# Add resources to target
-target_sources(${PROJECT_NAME} PRIVATE ${IOS_RESOURCES})
+# Add resources and sources to target
+target_sources(${PROJECT_NAME} PRIVATE ${IOS_RESOURCES} ${IOS_SOURCES})
 
 # OpenSSL configuration
 

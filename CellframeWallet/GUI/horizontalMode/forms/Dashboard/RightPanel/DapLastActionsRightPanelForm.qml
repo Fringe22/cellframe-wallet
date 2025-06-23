@@ -6,9 +6,8 @@ import "../../../"
 import "../../controls"
 import qmlclipboard 1.0
 
-DapRectangleLitAndShaded
-{
-    id:control
+DapRectangleLitAndShaded {
+    id: control
 
     property alias dapLastActionsView: lastActionsView
 
@@ -17,24 +16,20 @@ DapRectangleLitAndShaded
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    QMLClipboard{
+    QMLClipboard {
         id: clipboard
     }
 
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
             visible: txExplorerModule.dataIsLoad
 
-            Text
-            {
+            Text {
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
@@ -44,26 +39,27 @@ DapRectangleLitAndShaded
                 text: qsTr("Last actions")
             }
 
-            DapUpdateButton
-            {
+            DapUpdateButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.rightMargin: 8 * guiApp.scaleFactor
                 onClickUpdate: {
-                    txExplorerModule.updateHistory()
-                    console.log("Update history")
+                    txExplorerModule.updateHistory();
+                    console.log("Update history");
                 }
             }
         }
 
-        ColumnLayout{
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignHCenter
             spacing: 16 * guiApp.scaleFactor
             visible: !txExplorerModule.dataIsLoad
 
-            Item{Layout.fillHeight: true}
+            Item {
+                Layout.fillHeight: true
+            }
 
             DapLoadIndicator {
                 Layout.alignment: Qt.AlignHCenter
@@ -75,20 +71,19 @@ DapRectangleLitAndShaded
                 running: !txExplorerModule.dataIsLoad
             }
 
-
-            Text
-            {
+            Text {
                 Layout.alignment: Qt.AlignHCenter
 
                 font: mainFont.dapFont.medium16
                 color: currTheme.white
                 text: qsTr("Last Actions data loading...")
             }
-            Item{Layout.fillHeight: true}
+            Item {
+                Layout.fillHeight: true
+            }
         }
 
-        ListView
-        {
+        ListView {
             id: lastActionsView
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -108,20 +103,17 @@ DapRectangleLitAndShaded
 
                 height: 67 * guiApp.scaleFactor
 
-                RowLayout
-                {
+                RowLayout {
                     anchors.fill: parent
                     anchors.rightMargin: 16 * guiApp.scaleFactor
                     anchors.leftMargin: 16 * guiApp.scaleFactor
                     spacing: 12 * guiApp.scaleFactor
 
-                    Item
-                    {
+                    Item {
                         Layout.fillHeight: true
                         Layout.fillWidth: true
 
-                        Text
-                        {
+                        Text {
                             text: network
                             color: currTheme.white
                             font: mainFont.dapFont.regular11
@@ -131,22 +123,10 @@ DapRectangleLitAndShaded
                             anchors.topMargin: 7 * guiApp.scaleFactor
                         }
 
-                        Text
-                        {
+                        Text {
                             id: statusText
                             text: tx_status === "ACCEPTED" || tx_status === "PROCESSING" ? status : "Declined"
-                            color: text === "Sent"      ? currTheme.orange :
-                                   text === "Pending"   ? currTheme.darkYellow :
-                                   text === "Error"     ||
-                                   text === "Declined"  ? currTheme.red :
-                                   text === "Received"  ? currTheme.lightGreen :
-                                   text === "Queued"    ? currTheme.textColorLightBlue :
-                                   text === "Exchange"  ? currTheme.coral :
-                                   text === "Poll Create"  ? currTheme.yellowHistoryStatus :
-                                   text === "Poll Vote" ? currTheme.yellowHistoryStatus :
-                                   text === "Vote"      ? currTheme.crayola :
-                                   text === "Unknown"   ? currTheme.mainButtonColorNormal0 :
-                                                          currTheme.white
+                            color: text === "Sent" ? currTheme.orange : text === "Pending" ? currTheme.darkYellow : text === "Error" || text === "Declined" ? currTheme.red : text === "Received" ? currTheme.lightGreen : text === "Queued" ? currTheme.textColorLightBlue : text === "Exchange" ? currTheme.coral : text === "Poll Create" ? currTheme.yellowHistoryStatus : text === "Poll Vote" ? currTheme.yellowHistoryStatus : text === "Vote" ? currTheme.crayola : text === "Unknown" ? currTheme.mainButtonColorNormal0 : currTheme.white
 
                             font: mainFont.dapFont.regular12
                             anchors.left: parent.left
@@ -154,8 +134,7 @@ DapRectangleLitAndShaded
                             anchors.topMargin: 24 * guiApp.scaleFactor
                         }
 
-                        Text
-                        {
+                        Text {
                             id: timestamp
                             text: qsTr("Timestamp:")
                             color: currTheme.gray
@@ -165,8 +144,7 @@ DapRectangleLitAndShaded
                             anchors.topMargin: 42 * guiApp.scaleFactor
                         }
 
-                        Text
-                        {
+                        Text {
                             text: time
                             color: currTheme.white
                             font: mainFont.dapFont.regular11
@@ -175,12 +153,11 @@ DapRectangleLitAndShaded
                             anchors.leftMargin: 4 * guiApp.scaleFactor
                         }
 
-                        DapBigText
-                        {
+                        DapBigText {
                             id: x_text
                             visible: x_value !== ""
 
-                            property string sign: x_direction === "to"? "- " : "+ "
+                            property string sign: x_direction === "to" ? "- " : "+ "
                             width: 160 * guiApp.scaleFactor
                             height: 20 * guiApp.scaleFactor
                             horizontalAlign: Qt.AlignRight
@@ -200,14 +177,13 @@ DapRectangleLitAndShaded
                             anchors.top: val.bottom
                             anchors.topMargin: 2 * guiApp.scaleFactor
                             onCopyClicked: {
-                                clipboard.setText(x_value)
+                                clipboard.setText(x_value);
                             }
                         }
 
-                        DapBigText
-                        {
-                            property string sign: direction === "to"? "- " : "+ "
+                        DapBigText {
                             id: val
+                            property string sign: direction === "to" ? "- " : "+ "
                             width: 160 * guiApp.scaleFactor
                             height: !x_text.visible ? 20 * guiApp.scaleFactor : 14 * guiApp.scaleFactor
                             horizontalAlign: Qt.AlignRight
@@ -227,40 +203,37 @@ DapRectangleLitAndShaded
                             anchors.top: parent.top
                             anchors.topMargin: !x_text.visible ? 13 * guiApp.scaleFactor : 5 * guiApp.scaleFactor
                             onCopyClicked: {
-                                clipboard.setText(value)
+                                clipboard.setText(value);
                             }
                         }
 
-                        DapTextWithList
-                        {
-                            ListModel{
+                        DapTextWithList {
+                            ListModel {
                                 id: model_tooltip
-                                Component.onCompleted:
-                                {
-                                    append ({
-                                                name: qsTr("Network fee: "),
-                                                number: fee_net ,
-                                                token_name: fee_token
-                                            })
-                                    append ({
-                                                name: qsTr("Validator fee: "),
-                                                number: fee_validator,
-                                                token_name: fee_token
-                                            })
-                                    append ({
-                                                name: qsTr("Total fee: "),
-                                                number: fee,
-                                                token_name: fee_token
-                                            })
-                                    if(m_value !== "0.0" && m_value !== "")
-                                    {
-                                        var str = m_direction === "from" ? "+" : "-"
-                                        str += " "+ m_value
-                                        append ({
-                                                    name: m_direction === "from" ? qsTr("Deposited: ") : qsTr("Burning: "),
-                                                    number: str,
-                                                    token_name: m_token
-                                                })
+                                Component.onCompleted: {
+                                    append({
+                                        name: qsTr("Network fee: "),
+                                        number: fee_net,
+                                        token_name: fee_token
+                                    });
+                                    append({
+                                        name: qsTr("Validator fee: "),
+                                        number: fee_validator,
+                                        token_name: fee_token
+                                    });
+                                    append({
+                                        name: qsTr("Total fee: "),
+                                        number: fee,
+                                        token_name: fee_token
+                                    });
+                                    if (m_value !== "0.0" && m_value !== "") {
+                                        var str = m_direction === "from" ? "+" : "-";
+                                        str += " " + m_value;
+                                        append({
+                                            name: m_direction === "from" ? qsTr("Deposited: ") : qsTr("Burning: "),
+                                            number: str,
+                                            token_name: m_token
+                                        });
                                     }
                                 }
                             }
@@ -281,56 +254,44 @@ DapRectangleLitAndShaded
                         }
                     }
 
-                    DapToolTipInfo{
-                        property string normalIcon: statusText.text === "Queued" ? pathResources + pathTheme + "/icons/other/delete_button.svg"
-                                                                                 : pathResources + pathTheme + "/icons/other/browser.svg"
+                    DapToolTipInfo {
+                        id: explorerIcon
+                        property string normalIcon: statusText.text === "Queued" ? pathResources + pathTheme + "/icons/other/delete_button.svg" : pathResources + pathTheme + "/icons/other/browser.svg"
 
-                        property string hoverIcon: statusText.text === "Queued" ? pathResources + pathTheme + "/icons/other/delete_button_hover.svg"
-                                                                                : pathResources + pathTheme + "/icons/other/browser_hover.svg"
+                        property string hoverIcon: statusText.text === "Queued" ? pathResources + pathTheme + "/icons/other/delete_button_hover.svg" : pathResources + pathTheme + "/icons/other/browser_hover.svg"
 
                         property string disabledIcon: pathResources + pathTheme + "/icons/other/browser_disabled.svg"
-
-                        id: explorerIcon
                         Layout.preferredHeight: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor
                         Layout.preferredWidth: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor
                         contentText: statusText.text === "Queued" ? qsTr("Remove") : qsTr("Explorer")
 
                         toolTip.width: text.implicitWidth + 16 * guiApp.scaleFactor
-                        toolTip.x: -toolTip.width/2 + 8 * guiApp.scaleFactor
+                        toolTip.x: -toolTip.width / 2 + 8 * guiApp.scaleFactor
                         scaleFactor: guiApp.scaleFactor
 
-                        enabled: statusText.text === "Queued" ? true : tx_status === "DECLINED" || tx_status === "PROCESSING" ? false :
-                                  network !== "private"?
-                                  true : false
+                        enabled: statusText.text === "Queued" ? true : tx_status === "DECLINED" || tx_status === "PROCESSING" ? false : network !== "private" ? true : false
 
-                        indicatorSrcNormal: statusText.text === "Queued" ? normalIcon : tx_status === "DECLINED"  || tx_status === "PROCESSING" ? disabledIcon :
-                                                network !== "private"?
-                                                normalIcon : disabledIcon
+                        indicatorSrcNormal: statusText.text === "Queued" ? normalIcon : tx_status === "DECLINED" || tx_status === "PROCESSING" ? disabledIcon : network !== "private" ? normalIcon : disabledIcon
 
-                        indicatorSrcHover: statusText.text === "Queued" ? hoverIcon : tx_status === "DECLINED"   || tx_status === "PROCESSING" ? disabledIcon :
-                                                network !== "private"?
-                                                hoverIcon : disabledIcon
+                        indicatorSrcHover: statusText.text === "Queued" ? hoverIcon : tx_status === "DECLINED" || tx_status === "PROCESSING" ? disabledIcon : network !== "private" ? hoverIcon : disabledIcon
 
-                        onClicked: 
-                        {
-                            if(statusText.text === "Queued")
-                            {
-                                var transaction = {"network": network,
-                                                   "wallet_address": wallet_addr,
-                                                   "queueHash": queue_hash}
+                        onClicked: {
+                            if (statusText.text === "Queued") {
+                                var transaction = {
+                                    "network": network,
+                                    "wallet_address": wallet_addr,
+                                    "queueHash": queue_hash
+                                };
 
-                                    txExplorerModule.tryRemoveTransactions(transaction)
-                            }
-                            else
-                            {
-                                Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash)
+                                txExplorerModule.tryRemoveTransactions(transaction);
+                            } else {
+                                Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash);
                             }
                         }
                     }
                 }
 
-                Rectangle
-                {
+                Rectangle {
                     width: parent.width
                     height: 1 * guiApp.scaleFactor
                     color: currTheme.mainBackground
@@ -340,28 +301,26 @@ DapRectangleLitAndShaded
         }
     }
 
-    Component.onCompleted:
-    {
-        modelHistory.setLastActions(true)
+    Component.onCompleted: {
+        modelHistory.setLastActions(true);
     }
 
-    function getStatusName(tx_status, status)
-    {
-//        return "TEST"
-        var st = "TST"
+    function getStatusName(tx_status, status) {
+        //        return "TEST"
+        var st = "TST";
 
         if (tx_status !== "ACCEPTED")
-            st = qsTr("Declined")
+            st = qsTr("Declined");
         if (status === "Sent")
-            st = qsTr("Sent")
+            st = qsTr("Sent");
         if (status === "Error")
-            st = qsTr("Error")
+            st = qsTr("Error");
         if (status === "Declined")
-            st = qsTr("Declined")
+            st = qsTr("Declined");
         if (status === "Received")
-            st = qsTr("Received")
+            st = qsTr("Received");
 
-        console.log("getStatusName", tx_status, status, st)
-        return st
+        console.log("getStatusName", tx_status, status, st);
+        return st;
     }
 }
