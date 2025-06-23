@@ -165,14 +165,14 @@ Item {
                                 DapBigText {
                                     fullText: walletName
                                     textFont: mainFont.dapFont.regular14
-                                    textColor: isNodeWallet ? currTheme.gray : currTheme.white
+                                    textColor: isNodeWallet ? currTheme.gray : isMigrate ? currTheme.orange : currTheme.white
                                     verticalAlign: Text.AlignVCenter
                                     width: 200 * guiApp.scaleFactor
                                     height: 20 * guiApp.scaleFactor
                                 }
 
                                 Text {
-                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Migrated wallet") : qsTr("App wallet"))
+                                    text: isNodeWallet ? qsTr("Node wallet") : isMigrate ? qsTr("Imported wallet") : qsTr("App wallet")
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -225,7 +225,7 @@ Item {
 
                             DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: isNodeWallet ? qsTr("Node wallet cannot be exported") : qsTr("Wallet migrated from node")
+                                contentText: isNodeWallet ? qsTr("Node wallet cannot be exported") : qsTr("Imported from node")
                                 visible: nodeWalletArea.containsMouse
                             }
                             MouseArea {
