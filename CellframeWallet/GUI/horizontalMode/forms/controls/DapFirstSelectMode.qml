@@ -52,9 +52,11 @@ Item{
         Behavior on opacity {NumberAnimation{duration: 200}}
 
         width: 417 * guiApp.scaleFactor
-        height: notWorkTexts.visible ?  app.nodeMode === 1 ? 410 * guiApp.scaleFactor + notWorkTexts.height
-                                                           : 322 * guiApp.scaleFactor + notWorkTexts.height
-                                     : 316 * guiApp.scaleFactor
+        // height: notWorkTexts.visible ?  app.nodeMode === 1 ? 410 * guiApp.scaleFactor + notWorkTexts.height
+        //                                                    : 322 * guiApp.scaleFactor + notWorkTexts.height
+        //                                                    : 316 * guiApp.scaleFactor
+
+        height: layout.implicitHeight
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -64,7 +66,9 @@ Item{
 
         ColumnLayout {
             id: layout
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.centerIn: parent
             anchors.leftMargin: 32 * guiApp.scaleFactor
             anchors.rightMargin: 32 * guiApp.scaleFactor
             spacing: 0
@@ -201,28 +205,20 @@ Item{
                 radius: currTheme.frameRadius
                 shadowColor: currTheme.shadowColor
                 lightColor: currTheme.reflectionLight
-                height: 270 * guiApp.scaleFactor
+                height: notWorkText.implicitHeight + 32 * guiApp.scaleFactor
 
                 contentData:
                 Text
                 {
+                    id: notWorkText
                     anchors.fill: parent
                     anchors.margins: 16 * guiApp.scaleFactor
                     font: mainFont.dapFont.medium11
                     wrapMode: Text.WordWrap
                     color: currTheme.gray
                     layer.enabled: true
-                    anchors.bottomMargin: OS_WIN_FLAG ? 14 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
 
                     text: {
-                        qsTr("• Limited functionality of Web 3 API\n") +
-                        qsTr("    - Sending conditional, JSON, and regular transactions does not work\n") +
-                        qsTr("    - Creating vote and sending votes does not work\n") +
-                        qsTr("    - Purchase of DEX orders does not work\n") +
-                        qsTr("    - Staker and validator order creation commands do not work\n") +
-                        qsTr("    - Commands for hold and take stake do not work\n") +
-                        qsTr("• Limited functionality of DEX tab\n") +
-                        qsTr("    - Create and purchase orders does not work\n") +
                         qsTr("• Master Node tab is not supported\n") +
                         qsTr("• Certificates tab is not supported\n") +
                         qsTr("• dApps tab is not supported\n") +

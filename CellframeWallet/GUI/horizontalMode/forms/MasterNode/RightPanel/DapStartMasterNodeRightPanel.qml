@@ -14,6 +14,7 @@ DapRectangleLitAndShaded
     id: root
 
     property string certificateLogic: "newCertificate"
+    property string certificateTextLogic: qsTr("Create new certificate")
     property bool isUpload: false
     property var messageRectColor: currTheme.orange
 
@@ -135,6 +136,7 @@ DapRectangleLitAndShaded
                 onCurrentIndexChanged:
                 {
                     certificateLogic = typeCreateCerificateModel.get(currentIndex).techName
+                    certificateTextLogic = typeCreateCerificateModel.get(currentIndex).name
                 }
             }
 
@@ -147,7 +149,7 @@ DapRectangleLitAndShaded
                 Text
                 {
                     color: currTheme.white
-                    text: certificateLogic === "existingCertificate" ? qsTr("Select existing certificate") : qsTr("Create new certificate")
+                    text: certificateTextLogic
                     font: mainFont.dapFont.regular12
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
@@ -809,6 +811,3 @@ DapRectangleLitAndShaded
         textError.text = message
     }
 }
-
-
-

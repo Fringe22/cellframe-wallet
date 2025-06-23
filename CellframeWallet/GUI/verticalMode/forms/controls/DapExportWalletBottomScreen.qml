@@ -54,12 +54,13 @@ DapBottomScreen {
                 width: walletsListView.width
 
                 Rectangle {
+                    id: background
                     anchors.fill: parent
                     anchors.leftMargin: 16 * guiApp.scaleFactor
                     anchors.rightMargin: 16 * guiApp.scaleFactor
                     anchors.topMargin: 6 * guiApp.scaleFactor
                     anchors.bottomMargin: 6 * guiApp.scaleFactor
-                    color: walletMouseArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
+                    color: isNodeWallet ? currTheme.secondaryBackground : walletMouseArea.containsMouse || nameWallet.isHover ? currTheme.rowHover : currTheme.secondaryBackground
                     radius: 8 * guiApp.scaleFactor
                     border.width: 1
                     border.color: currTheme.border
@@ -69,20 +70,22 @@ DapBottomScreen {
                         anchors.fill: parent
                         hoverEnabled: true
                         onClicked: {
-                            console.log("DapExportWalletBottomScreen: Wallet selected:", walletName);
-                            console.log("DapExportWalletBottomScreen: Wallet isNodeWallet:", isNodeWallet);
-                            console.log("DapExportWalletBottomScreen: Wallet isMigrate:", isMigrate);
+                            if (isNodeWallet) {
+                                console.log("DapExportWalletBottomScreen: Cannot export node wallet:", walletName);
+                                return;
+                            }
+
                             selectedWalletName = walletName;
 
                             // Use platform-specific export method
                             if (Qt.platform.os === "android") {
-                                console.log("DapExportWalletBottomScreen: Using Android Intent for wallet:", selectedWalletName);
                                 walletModule.exportWallet(selectedWalletName, "android_intent");
                                 dapBottomPopup.hide();
+                            } else if (Qt.platform.os === "ios") {
+                                walletModule.exportWallet(selectedWalletName, "ios_picker");
+                                dapBottomPopup.hide();
                             } else {
-                                console.log("DapExportWalletBottomScreen: Opening FileDialog for wallet:", selectedWalletName);
                                 exportFileDialog.selectedFile = exportFileDialog.currentFolder + "/" + selectedWalletName + ".dwallet";
-                                console.log("DapExportWalletBottomScreen: Setting suggested filename:", exportFileDialog.selectedFile);
                                 exportFileDialog.open();
                             }
                         }
@@ -100,21 +103,27 @@ DapBottomScreen {
                         Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.leftMargin: 8 * guiApp.scaleFactor
+                            Layout.rightMargin: 16 * guiApp.scaleFactor
 
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.left: parent.left
-                                spacing: 2 * guiApp.scaleFactor
+                            ColumnLayout {
+                                anchors.fill: parent
+                                spacing: 2
 
-                                Text {
-                                    text: walletName
-                                    font: mainFont.dapFont.regular14
-                                    color: isMigrate || isNodeWallet ? currTheme.gray : currTheme.white
-                                    verticalAlignment: Text.AlignVCenter
+                                // Wallet name
+                                DapBigText {
+                                    id: nameWallet
+                                    Layout.fillWidth: true
+                                    fullText: walletName
+                                    textFont: mainFont.dapFont.regular14
+                                    textColor: isNodeWallet ? currTheme.gray : isMigrate ? currTheme.orange : currTheme.white
+                                    horizontalAlign: Text.AlignLeft
+                                    verticalAlign: Text.AlignVCenter
+                                    Layout.preferredHeight: 20 * guiApp.scaleFactor
                                 }
 
                                 Text {
-                                    text: isMigrate || isNodeWallet ? qsTr("Node wallet") : qsTr("App wallet")
+                                    text: isNodeWallet ? qsTr("Node wallet") : isMigrate ? qsTr("Imported wallet") : qsTr("App wallet")
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -156,7 +165,7 @@ DapBottomScreen {
                             DapCustomToolTip {
                                 id: infoToolTip
                                 bottomRect.visible: false
-                                contentText: qsTr("The wallet belongs to the node")
+                                contentText: isMigrate ? qsTr("Imported from node") : qsTr("The wallet belongs to the node")
                                 visible: infoArea.containsMouse
                             }
 

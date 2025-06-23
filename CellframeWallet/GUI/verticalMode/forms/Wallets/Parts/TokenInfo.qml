@@ -83,10 +83,7 @@ DapBottomScreen{
                 onClicked:
                 {
                     clipboard.setText(addressWallet.text)
-                    mainWindow.infoItem.showInfo(
-                                0,0,
-                                qsTr("Address copied"),
-                                pathResources + pathTheme + "/icons/other/check_icon.png")
+                    mainWindow.showInfoNotification("Address copied", "check_icon.png")
 //                    dialog.close()
 //                    signalAccept(true)
                 }

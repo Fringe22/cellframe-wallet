@@ -20,7 +20,7 @@ class DapModuleWallet;
  * This class handles all wallet-related operations including: 
  * - Exporting wallets to files
  * - Importing wallets from files
- * - Cross-platform file handling (Android Content URI support)
+ * - Cross-platform file handling (Android Content URI, iOS Document Picker support)
  */
 class DWalletController : public QObject
 {
@@ -49,6 +49,24 @@ public:
     QString copyContentUriToTempFile(const QString& contentUri);
 #endif
 
+#ifdef Q_OS_IOS
+    // iOS-specific methods for UIDocumentPickerViewController
+    void exportWalletWithIOSPicker(const QString& walletName);
+    void importWalletWithIOSPicker();
+    
+    // iOS file operations
+    bool copyFileToIOSUrl(const QString& sourcePath, const QString& destinationUrl);
+    QString copyIOSUrlToTempFile(const QString& fileUrl);
+#endif
+
+public slots:
+    // iOS-specific methods (called from native iOS code via QMetaObject::invokeMethod)
+#ifdef Q_OS_IOS
+    void handleIOSExportResult(const QString& walletName, const QString& fileUrl);
+    void handleIOSImportResult(const QString& fileUrl);
+    void handleIOSImportError(const QString& error);
+#endif
+
 signals:
     // Signals to communicate results back to module
     void operationSuccess(const QString& message);
@@ -70,6 +88,10 @@ private:
     DapModuleWallet* m_walletModule;
     
 #ifdef Q_OS_ANDROID
+    QString m_currentExportWallet;
+#endif
+
+#ifdef Q_OS_IOS
     QString m_currentExportWallet;
 #endif
 };
