@@ -24,6 +24,8 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
         stage->setStageComplatedCallback([this](){ stageComplated(); });
         stage->setNewDataCallback([this](const QString& key, const QVariant& data){
             m_currentStartMaster.insert(key, data);
+            QString network = m_currentStartMaster.value(MasterNode::NETWORK_KEY).toString();
+            updateModelByNetwork(network);
             saveCurrentRegistration();
         });
         stage->setStopCreationCallback([this](int code, const QString& message){ tryStopCreationMasterNode(code, message); });
@@ -982,6 +984,8 @@ void DapModuleMasterNode::respondCreateCertificate(const QVariant &rcvData)
         {
             hash = hash.trimmed();
             m_currentStartMaster.insert(MasterNode::CERT_HASH_KEY, hash);
+            QString network = m_currentStartMaster.value(MasterNode::NETWORK_KEY).toString();
+            updateModelByNetwork(network);
             saveCurrentRegistration();
             stageComplated();
             return;
@@ -1057,6 +1061,8 @@ void DapModuleMasterNode::respondNetworkStatus(const QVariant &rcvData)
         {
             qInfo() << "-----The address of the node was received.------";
             m_currentStartMaster.insert(MasterNode::NODE_ADDR_KEY, replyObj[MasterNode::NODE_ADDR_KEY].toString());
+            QString network = m_currentStartMaster.value(MasterNode::NETWORK_KEY).toString();
+            updateModelByNetwork(network);
             saveCurrentRegistration();
             m_isNetworkStatusRequest = false;
             getNodeLIst();
