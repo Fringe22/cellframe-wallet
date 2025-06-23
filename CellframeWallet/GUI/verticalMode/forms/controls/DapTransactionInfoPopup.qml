@@ -96,6 +96,7 @@ DapBottomScreen {
                                     onClicked: {
                                         if (itemData.copyButton === true) {
                                             mainWindow.showInfoNotification(qsTr("Copied"), "check_icon.png");
+                                            clipboard.setText(itemData.info);
                                         }
                                     }
                                 }
@@ -134,7 +135,7 @@ DapBottomScreen {
                                     onClicked: {
                                         mainWindow.showInfoNotification(qsTr("Copied"), "check_icon.png");
 
-                                        clipboard.setText(itemData.info || "");
+                                        clipboard.setText(itemData.info);
                                     }
                                 }
                             }
