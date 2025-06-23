@@ -478,7 +478,7 @@ void DapModuledApps::setStatusProcessing(bool status)
         connect(m_pDownloadManager.data(), &DownloadManager::downloadProgress, this, &DapModuledApps::onDownloadProgress);
         connect(m_pDownloadManager.data(), &DownloadManager::isAborted, this, &DapModuledApps::onAborted);
 
-        if(m_statusInit)
+        if(statusInit())
             updateListdApps();
     }
     else

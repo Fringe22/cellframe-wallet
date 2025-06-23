@@ -46,7 +46,7 @@ private slots:
     virtual void slotUpdateData(){}
     virtual void slotReinit(){}
 
-public:
+private:
     bool m_statusProcessing{false};
     bool m_statusInit{false};
     bool m_dataIsLoad{false};
