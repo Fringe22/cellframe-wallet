@@ -1301,7 +1301,7 @@ void DapModuleMasterNode::finishRegistration()
     }
     m_masterNodes.insert(network, m_currentStartMaster);
     m_currentStartMaster.clear();
-
+    emit currentIndexModelChanged();
     saveMasterNodeBase();
 
     clearCurrentRegistration();

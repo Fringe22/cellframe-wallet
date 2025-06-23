@@ -78,9 +78,6 @@ public:
 
     Q_INVOKABLE int startMasterNode(const QVariantMap& value);
 
-    // Q_PROPERTY(QString networksList READ networksList NOTIFY networksListChanged)
-    // QString networksList() const;
-
     Q_INVOKABLE bool tryGetInfoCertificate(const QString& filePath, const QString &type = Dap::CategoryCert::USER_CERT);
     Q_INVOKABLE void clearCertificate();
 
