@@ -222,7 +222,6 @@ DapBottomScreen {
     Connections {
         target: walletModule
         function onListWalletChanged() {
-            console.log("Wallet list changed in manager");
             // Restore scroll position after list update
             Qt.callLater(function() {
                 if (walletsListView.contentHeight > walletsListView.height) {
