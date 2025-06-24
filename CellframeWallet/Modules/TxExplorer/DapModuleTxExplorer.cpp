@@ -308,6 +308,11 @@ void DapModuleTxExplorer::cleareData() {
     }
 }
 
+void DapModuleTxExplorer::slotDataIsLoadReset()
+{
+    setDataIsLoad(false);
+}
+
 void DapModuleTxExplorer::slotFiltrNetworkAccept() {
     const QString currentNet =
         s_serviceCtrl->getDataManager()->getCurrentNetwork();
