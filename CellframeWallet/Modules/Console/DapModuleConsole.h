@@ -39,6 +39,8 @@ private:
     QString m_currentInputCommand;
     QVariantList model;
 
+    const QString HISTORY_FILE_NAME = "/cmd_history.ini";
+
 signals:
     void ModeChanged();
     void sigHistoryExecutedCmdReceived(const QVariant &commandData);
