@@ -612,7 +612,7 @@ Page
                             anchors.left: parent.left
                             anchors.leftMargin: 3 * guiApp.scaleFactor
                             font: mainFont.dapFont.medium12
-                            color: currTheme.inputActive
+                            color: currTheme.white
                             verticalAlignment: Text.AlignVCenter
                         }
                         Image

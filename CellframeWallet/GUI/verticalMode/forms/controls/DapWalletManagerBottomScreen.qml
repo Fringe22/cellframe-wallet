@@ -45,7 +45,7 @@ DapBottomScreen {
             }
 
             delegate: Item {
-                height: 100 * guiApp.scaleFactor
+                height: 104 * guiApp.scaleFactor
                 width: walletsListView.width
 
                 Rectangle {
@@ -56,8 +56,8 @@ DapBottomScreen {
                     anchors.bottomMargin: 6 * guiApp.scaleFactor
                     color: currTheme.secondaryBackground
                     radius: 8 * guiApp.scaleFactor
-                    border.width: 1
-                    border.color: currTheme.border
+                    // border.width: 1
+                    // border.color: currTheme.border
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -141,6 +141,7 @@ DapBottomScreen {
                         // Action buttons row
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.bottomMargin: 4 * guiApp.scaleFactor
                             spacing: 8 * guiApp.scaleFactor
 
                             // Lock/Unlock button (only show if wallet has protection status)

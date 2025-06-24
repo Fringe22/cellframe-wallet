@@ -42,15 +42,15 @@ Rectangle {
         DapImageRender {
             Layout.alignment: Qt.AlignVCenter
             source: iconSource
-            sourceSize.width: 14 * guiApp.scaleFactor
-            sourceSize.height: 14 * guiApp.scaleFactor
+            sourceSize.width: 20 * guiApp.scaleFactor
+            sourceSize.height: 20 * guiApp.scaleFactor
             visible: iconSource !== ""
         }
 
         Text {
             Layout.alignment: Qt.AlignVCenter
             text: iconButton.text
-            font: mainFont.dapFont.medium10
+            font: mainFont.dapFont.medium12
             color: (isDeleteButton && mouseArea.containsMouse) ? currTheme.white : textColor
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

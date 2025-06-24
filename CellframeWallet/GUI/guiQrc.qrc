@@ -249,9 +249,6 @@
         <file>verticalMode/Resources/BlackTheme/Illustratons/Wallet.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/wallet_illustration.png</file>
         <file>verticalMode/Resources/BlackTheme/cellframe-logo-dashboard.svg</file>
-        <file>verticalMode/Resources/theme/Black.qml</file>
-        <file>verticalMode/Resources/theme/Dark.qml</file>
-        <file>verticalMode/Resources/theme/Light.qml</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_cs.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_cs.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_nl.qm</file>
@@ -677,9 +674,6 @@
         <file>horizontalMode/Resources/BlackTheme/Illustratons/wallet_illustration.svg</file>
         <file>horizontalMode/Resources/BlackTheme/cellframe-logo-dashboard.svg</file>
         <file>horizontalMode/Resources/BlackTheme/only-logo-dashboard.svg</file>
-        <file>horizontalMode/Resources/theme/Black.qml</file>
-        <file>horizontalMode/Resources/theme/Dark.qml</file>
-        <file>horizontalMode/Resources/theme/Light.qml</file>
         <file>horizontalMode/Resources/Translations/Translation_cs.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_cs.ts</file>
         <file>horizontalMode/Resources/Translations/Translation_nl.qm</file>
@@ -703,6 +697,10 @@
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
+    </qresource>
+    <qresource prefix="/themes">
+        <file>themes/DarkTheme/DarkTheme.qml</file>
+        <file>themes/DarkGrayTheme/DarkGrayTheme.qml</file>
     </qresource>
     <qresource prefix="/otherQrc">
         <file>otherQrc/english_words.txt</file>
