@@ -175,6 +175,7 @@ void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
 
         m_tokensPair.append(std::move(tmpPair));
     }
+    netList.sort();
     m_netListModel->setStringList(std::move(netList));
     if(m_currentPair.displayText.isEmpty() && !m_tokensPair.isEmpty())
     {
