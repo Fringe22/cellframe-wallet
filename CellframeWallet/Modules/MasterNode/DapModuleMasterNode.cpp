@@ -5,6 +5,7 @@
 #include "DataManager/DapDataManager.h"
 #include "CellframeNode.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "DapWalletPathDefines.h"
 
 Q_DECLARE_METATYPE(QList<int>)
 
@@ -657,9 +658,10 @@ void DapModuleMasterNode::moveWallet(const QString& path)
     {
         qDebug() << "[DapModuleMasterNode] [moveWallet] We are trying to move the wallet.";
         m_walletMovedKeyRequest = true;
-
-        DapTaskRunner::run("DapMoveWalletCommand", QStringList() << wallet.first
-                                                                 << wallet.second, this, &DapModuleMasterNode::respondMoveWalletCommand);
+        QVariantMap request = {{Dap::KeysParam::WALLET_NAME, wallet.first}
+                               ,{Dap::KeysParam::PATH_WALLETS_FROM, wallet.second}
+                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_PATH}};
+        DapTaskRunner::run("DapMoveWalletCommand", request, this, &DapModuleMasterNode::respondMoveWalletCommand);
     }
     else
     {
