@@ -22,7 +22,7 @@ void DapUpdateConfigStage::updateConfigForCancel(const QVariantMap& masterNodeIn
 {
     QString network = masterNodeInfo.value(MasterNode::NETWORK_KEY).toString();
     int nodesCount = allMasterNode.size();
-    if(nodesCount == 0 || (nodesCount == 1 && allMasterNode.contains(network)))
+    if(nodesCount == 0)
     {
         setConfigValue("cellframe-node", "mempool", "auto_proc", "false");
         setConfigValue("cellframe-node", "server", "enabled", "false");
