@@ -596,33 +596,38 @@ Rectangle {
                     height: 60 * guiApp.scaleFactor
                     clip: true
 
-                    Image {
-                        width: 24 * guiApp.scaleFactor
-                        height: 22 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                    }
+                    RowLayout
+                    {
+                        anchors.fill: parent
 
-                    Image {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
-                        sourceSize: Qt.size(109 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
-                        opacity: mainRowLayout.isCompact ? 0.0 : 1.0
+                        Image {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+                            Layout.leftMargin: 18 * guiApp.scaleFactor
+                            mipmap: true
+                            source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                            sourceSize: Qt.size(35 * guiApp.scaleFactor, 35 * guiApp.scaleFactor)
+                            opacity: mainRowLayout.isCompact ? 0.0 : 1.0
 
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 150
+                                }
                             }
                         }
+
+                        Text
+                        {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+                            Layout.rightMargin: 24 * guiApp.scaleFactor
+                            text: "CELLFRAME"
+                            verticalAlignment: Qt.AlignLeft
+                            font: mainFont.dapFont.medium16
+                            color: currTheme.white
+                        }
                     }
+
+
+
 
                     DapCustomToolTip {
                         id: toolTip

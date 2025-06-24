@@ -27,7 +27,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
   setOrganizationName("Cellframe Network");
   setOrganizationDomain("cellframe.net");
   setApplicationName(DAP_BRAND);
-  setWindowIcon(QIcon(":/icons/appIcons/icon_linux.ico"));
+  setWindowIcon(QIcon(":/icons/appIcons/icon_linux.png"));
 
   QString lang = ConfigDataManger()
                      .getSettings()
