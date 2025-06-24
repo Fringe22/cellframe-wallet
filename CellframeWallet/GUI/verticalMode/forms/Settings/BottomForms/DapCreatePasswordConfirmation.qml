@@ -30,7 +30,7 @@ DapBottomScreen {
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
 
-            text: qsTr("When restoring a wallet originally created without a password, no password will be requested")
+            text: qsTr("When restoring a wallet originally created without a password, \nno password will be requested")
             font: mainFont.dapFont.regular14
             color: currTheme.white
         }
