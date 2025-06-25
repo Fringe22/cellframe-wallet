@@ -192,6 +192,12 @@ bool DapModuleTxExplorer::updateModelBySaves()
             return false;
         }
 
+        auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getCurrentWalletInfo();
+        if(walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            return true;
+        }
+
         updateModel(wallet);
 
         return true;
@@ -302,15 +308,17 @@ void DapModuleTxExplorer::cleareData() {
     m_timerRequest->stop();
     isSendReqeust = false;
     updateHistory();
-    if (!updateModelBySaves()) {
-        m_historyModel->clear();
+    m_historyModel->clear();
+    if (!updateModelBySaves()) {       
         setStatusInit(false);
     }
 }
 
 void DapModuleTxExplorer::slotDataIsLoadReset()
 {
-    setDataIsLoad(false);
+    const auto &walletInfo = getWalletManager()->getCurrentWalletInfo();
+    bool isLoad = walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY;
+    setDataIsLoad(isLoad);
 }
 
 void DapModuleTxExplorer::slotFiltrNetworkAccept() {

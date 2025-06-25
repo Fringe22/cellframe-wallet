@@ -57,7 +57,7 @@ void DapAbstractModule::setStatusProcessing(bool status)
     emit statusProcessingChanged();
 }
 
-void DapAbstractModule::setDataIsLoad(const bool &isLoad)
+void DapAbstractModule::setDataIsLoad(bool isLoad)
 {
     if(m_dataIsLoad != isLoad)
     {

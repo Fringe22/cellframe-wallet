@@ -25,7 +25,7 @@ public:
     bool statusProcessing();
     virtual void setStatusProcessing(bool status);
     const bool getDataIsLoad(){return m_dataIsLoad;}
-    void setDataIsLoad(const bool &isLoad);
+    void setDataIsLoad(bool isLoad);
 
     //QML
     void setName(QString name);
