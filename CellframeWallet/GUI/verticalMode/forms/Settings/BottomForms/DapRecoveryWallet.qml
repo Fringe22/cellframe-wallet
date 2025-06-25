@@ -11,7 +11,8 @@ import "../../controls"
 DapBottomScreen{
     //property string words
     property string recovery_hash
-    property int fieldsNumber: logicMainApp.is12Words ? 12 : 24
+    property string recoveryType: logicMainApp.walletRecoveryType === qsTr("24 words") || logicMainApp.walletRecoveryType === qsTr("12 words") ? qsTr("Words") : logicMainApp.walletRecoveryType
+    property int fieldsNumber: logicMainApp.walletRecoveryType === qsTr("12 words") ? 12 : 24
 
     heightForm: 563 * guiApp.scaleFactor
     header.text: logicMainApp.walletRecoveryType
@@ -81,7 +82,7 @@ DapBottomScreen{
                                 contextMenuEnabled: true
 
                                 onTextChanged: {
-                                    if (logicMainApp.walletRecoveryType === "Words") {
+                                    if (recoveryType === "Words") {
                                         if (text !== wordsModel[index]) {
                                             if (walletHashManager.updateWord(text, index, logicMainApp.password)) {
                                                 if (!logicMainApp.restoreWalletMode) {
@@ -104,7 +105,7 @@ DapBottomScreen{
 
                                 DapContextMenu{
                                     onCustomPaste: {
-                                        if (logicMainApp.walletRecoveryType === "Words") {
+                                        if (recoveryType === "Words") {
                                             var words = clipboard.getText().split(" ")
                                             if (words.length === 1) {
                                                 parent.paste()
@@ -118,7 +119,7 @@ DapBottomScreen{
                                 Keys.onPressed: function(event) {
                                     if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
                                         event.accepted = true
-                                        if (logicMainApp.walletRecoveryType === "Words") {
+                                        if (recoveryType === "Words") {
                                             var words = clipboard.getText().split(" ")
                                             if (words.length === 1) {
                                                 paste()
@@ -200,12 +201,7 @@ DapBottomScreen{
                     indicatorInnerSize: width
                     onCheckedChanged:
                     {
-                        actionButton.enabled =
-                                checkBoxWarning1.checked &&
-                                checkBoxWarning2.checked
-
-                        if (!actionButton.enabled)
-                            nextButton.enabled = false
+                        handleCheckboxState(checkBoxWarning1)
                     }
                 }
 
@@ -214,7 +210,7 @@ DapBottomScreen{
                     id: textWarning1
                     Layout.fillWidth: true
                     Layout.bottomMargin: 5 * guiApp.scaleFactor
-                    text: logicMainApp.walletRecoveryType === qsTr("24 words") ?
+                    text: recoveryType === qsTr("Words") ?
                               qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation") :
                               qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
                     wrapMode: Text.WordWrap
@@ -243,12 +239,7 @@ DapBottomScreen{
                     indicatorInnerSize: width
                     onCheckedChanged:
                     {
-                        actionButton.enabled =
-                                checkBoxWarning1.checked &&
-                                checkBoxWarning2.checked
-
-                        if (!actionButton.enabled)
-                            nextButton.enabled = false
+                        handleCheckboxState(checkBoxWarning2)
                     }
                 }
 
@@ -257,7 +248,7 @@ DapBottomScreen{
                     id: textWarning2
                     Layout.fillWidth: true
                     Layout.bottomMargin: 5 * guiApp.scaleFactor
-                    text: logicMainApp.walletRecoveryType === qsTr("24 words") ?
+                    text: recoveryType === qsTr("Words") ?
                               qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it") :
                               qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
                     wrapMode: Text.WordWrap
@@ -298,7 +289,7 @@ DapBottomScreen{
                     nextButton.enabled = true
                     nextButton.visible = true
 
-                    if (logicMainApp.walletRecoveryType === qsTr("24 words"))
+                    if (recoveryType === qsTr("Words"))
                     {
                         if (!logicMainApp.restoreWalletMode)
                         {
@@ -310,8 +301,7 @@ DapBottomScreen{
                         }
                         else
                         {
-                            buttonNext.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
-                            //words = getWords()
+                            nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
                         }
                     }
                     else
@@ -333,7 +323,7 @@ DapBottomScreen{
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 132 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignCenter
-                textButton: logicMainApp.restoreWalletMode && logicMainApp.walletRecoveryType !== qsTr("24 words") ?
+                textButton: logicMainApp.restoreWalletMode && recoveryType !== qsTr("Words") ?
                                 qsTr("Import wallet") : qsTr("Create wallet")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
@@ -424,14 +414,22 @@ DapBottomScreen{
         }
     }
 
-    function getWords()
-    {
-        var words = "";
-        for(var i = 0; i < wordsModel.length; i++)
-        {
-            words += wordsModel[i] + " "
+    function handleCheckboxState(checkbox) {
+        if (!checkbox.checked) {
+            actionButton.enabled = false
+            nextButton.enabled = false
+        } else if (checkBoxWarning1.checked && checkBoxWarning2.checked) {
+            // Check if all fields are filled
+            var allFieldsFilled = true
+            for (var i = 0; i < fieldsNumber; i++) {
+                var field = wordsGrid.children[i].children[0]
+                if (!field.text || field.text.trim() === "") {
+                    allFieldsFilled = false
+                    break
+                }
+            }
+            actionButton.enabled = allFieldsFilled
         }
-        return words
     }
 
     Connections
@@ -488,11 +486,11 @@ DapBottomScreen{
 
     Component.onCompleted: {
 
-        actionButton.enabled = false
+        actionButton.enabled = logicMainApp.restoreWalletMode
         nextButton.enabled = false
         recovery_hash = ""
 
-        if(logicMainApp.walletRecoveryType === qsTr("24 words"))
+        if(recoveryType === qsTr("Words"))
         {
             if (!logicMainApp.restoreWalletMode)
             {
@@ -501,7 +499,6 @@ DapBottomScreen{
                 textTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
                 walletHashManager.generateNewWords(logicMainApp.walletPass)
-                //words = getWords()
             }
             else
             {
@@ -512,7 +509,6 @@ DapBottomScreen{
                 walletHashManager.clearWords()
             }
 
-            //wordsText.visible = true
             backupFileNameText.visible = false
         }
         else
@@ -532,7 +528,6 @@ DapBottomScreen{
                 textTopMessage.text =
                     qsTr("Click the 'Load' button and select the previously saved backup file.")
             }
-            //wordsText.visible = false
 //            backupFileName.visible = true
         }
     }

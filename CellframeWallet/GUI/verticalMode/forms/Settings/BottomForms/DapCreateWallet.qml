@@ -37,6 +37,7 @@ DapBottomScreen{
     {
         id: recoveryModel
         ListElement{ name: qsTr("24 words")}
+        ListElement{ name: qsTr("12 words")}
        // { "Export to file" or "Backup file" }
     }
 
