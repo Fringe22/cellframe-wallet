@@ -46,6 +46,11 @@ DapRectangleLitAndShaded
 
     function handleCheckboxState(checkbox) {
         checkbox.isChecked = !checkbox.isChecked
+
+        if (logicWallet.walletRecoveryType !== "Words") {
+            actionButton.enabled = checkBox1.isChecked && checkBox2.isChecked
+        }
+
         if (!checkbox.isChecked) {
             actionButton.enabled = false
             nextButton.enabled = false
@@ -144,6 +149,7 @@ DapRectangleLitAndShaded
         }
 
         ScrollView {
+            visible: logicWallet.walletRecoveryType === "Words"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true

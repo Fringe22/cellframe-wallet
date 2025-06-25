@@ -42,6 +42,7 @@ DapBottomScreen{
 
 
         ScrollView {
+            visible: recoveryType === "Words"
             Layout.fillWidth: true
             Layout.maximumHeight: 100 * guiApp.scaleFactor
             Layout.topMargin: 32 * guiApp.scaleFactor
