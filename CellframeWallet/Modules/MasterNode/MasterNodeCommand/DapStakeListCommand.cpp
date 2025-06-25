@@ -1,8 +1,13 @@
 #include "DapStakeListCommand.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "node_globals/NodeGlobals.h"
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include "CommandKeys.h"
 
-DapStakeListCommand::DapStakeListCommand(DapServiceController *serviceController)
-    :DapAbstractMasterNodeCommand(serviceController)
+DapStakeListCommand::DapStakeListCommand()
+    :DapAbstractMasterNodeCommand()
 {
 }
 
@@ -51,7 +56,7 @@ void DapStakeListCommand::respondListKeys(const QVariant &rcvData)
     }
 
     auto keys = result["keys"].toArray();
-    for(const auto& itemValue: keys)
+    for(const auto& itemValue: std::as_const(keys))
     {
         auto item = itemValue.toObject();
         QString nodeAddr;

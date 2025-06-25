@@ -1,7 +1,6 @@
 #include "DapAbstractMasterNodeCommand.h"
 
-DapAbstractMasterNodeCommand::DapAbstractMasterNodeCommand(DapServiceController *serviceController)
-    :m_serviceController(serviceController)
+DapAbstractMasterNodeCommand::DapAbstractMasterNodeCommand()
 {}
 
 DapAbstractMasterNodeCommand::~DapAbstractMasterNodeCommand()

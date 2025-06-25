@@ -2,7 +2,7 @@
 
 #include <QObject>
 #include <functional>
-#include "DapServiceController.h"
+#include <QVariantMap>
 
 class DapAbstractMasterNodeCommand : public QObject
 {
@@ -13,7 +13,7 @@ public:
     using StopCreationCallback = std::function<void(int, const QString&)>;
     using Callback = std::function<void()>;
 
-    DapAbstractMasterNodeCommand(DapServiceController *serviceController);
+    DapAbstractMasterNodeCommand();
     ~DapAbstractMasterNodeCommand();
     virtual void cencelRegistration();
 
@@ -34,8 +34,6 @@ protected:
     void updateMasterNodeData(const QString& network, const QString& paramName, const QVariant& value);
     void saveData();
 protected:
-    DapServiceController* m_serviceController = nullptr;
-
     QVariantMap m_masterNodeInfo;
 
     NewDataCallback m_newDataCallback = nullptr;

@@ -1,8 +1,9 @@
 #include "DapUpdateStakeData.h"
 #include "../DapMasterNodeKeys.h"
+#include <QJsonObject>
 
-DapUpdateStakeData::DapUpdateStakeData(DapServiceController *serviceController)
-:DapStakeListCommand(serviceController)
+DapUpdateStakeData::DapUpdateStakeData()
+:DapStakeListCommand()
 {}
 
 void DapUpdateStakeData::tryUpdateStakeData(const QMap<QString, QVariantMap>& nodes)

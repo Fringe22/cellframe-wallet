@@ -7,7 +7,7 @@ class DapUpdateStakeData : public DapStakeListCommand
 {
     Q_OBJECT
 public:
-    DapUpdateStakeData(DapServiceController *serviceController);
+    DapUpdateStakeData();
 
     void tryUpdateStakeData(const QMap<QString, QVariantMap>& nodes);
 

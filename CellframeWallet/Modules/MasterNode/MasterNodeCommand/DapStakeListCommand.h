@@ -7,7 +7,7 @@ class DapStakeListCommand : public DapAbstractMasterNodeCommand
 {
     Q_OBJECT
 public:
-    DapStakeListCommand(DapServiceController *serviceController);
+    DapStakeListCommand();
     ~DapStakeListCommand();
 
     void getListKeys(const QString& network, const QString& nodeAddr);

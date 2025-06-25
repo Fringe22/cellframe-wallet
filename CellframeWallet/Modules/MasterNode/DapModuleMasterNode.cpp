@@ -11,12 +11,13 @@ Q_DECLARE_METATYPE(QList<int>)
 
 DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     : DapAbstractModule(parent)
-    , m_stakeDelegate(new DapStakeDelegate(s_serviceCtrl))
+    , m_stakeDelegate(new DapStakeDelegate())
     , m_modulesCtrl(parent)
-    , m_srvStakeInvalidate(new DapSrvStakeInvalidateStage(s_serviceCtrl))
-    , m_waitingPermission(new DapWaitingPermission(s_serviceCtrl))
-    , m_updateConfig(new DapUpdateConfigStage(s_serviceCtrl))
-    , m_nodeDelStage(new DapNodeDelStage(s_serviceCtrl))
+    , m_srvStakeInvalidate(new DapSrvStakeInvalidateStage())
+    , m_waitingPermission(new DapWaitingPermission())
+    , m_updateConfig(new DapUpdateConfigStage())
+    , m_nodeDelStage(new DapNodeDelStage())
+    , m_checkNetworkInfo(new DapCheckInfoNode(s_serviceCtrl))
     , m_masterNodeModel(new DapGenericModel<MasterNodeItem>())
 {
     auto setStageCallback = [this](DapAbstractMasterNodeCommand* stage)
@@ -82,7 +83,7 @@ void DapModuleMasterNode::updateStakeNode()
     {
         return;
     }
-    m_updateStakeData = new DapUpdateStakeData(s_serviceCtrl);
+    m_updateStakeData = new DapUpdateStakeData();
     setStageCallback(m_updateStakeData);
     connect(m_updateStakeData, &DapAbstractMasterNodeCommand::finished, this, [this]
     {
@@ -1408,6 +1409,9 @@ int DapModuleMasterNode::getCurrentStage()
 
 void DapModuleMasterNode::cencelRegistration()
 {
+    auto netinfo  = s_serviceCtrl->getDataManager()->getNetworkManager()->getNetsInfo();
+    m_checkNetworkInfo->checkInfo(netinfo);
+    return;
     if(!m_currentNetwork.isEmpty() && m_masterNodes.contains(m_currentNetwork))
     {
         m_currentStartMaster = m_masterNodes.value(m_currentNetwork);

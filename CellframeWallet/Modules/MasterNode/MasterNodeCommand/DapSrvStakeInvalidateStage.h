@@ -2,12 +2,13 @@
 
 #include <QObject>
 #include "DapAbstractMasterNodeCommand.h"
+#include <QTimer>
 
 class DapSrvStakeInvalidateStage : public DapAbstractMasterNodeCommand
 {
     Q_OBJECT
 public:
-    DapSrvStakeInvalidateStage(DapServiceController *serviceController);
+    DapSrvStakeInvalidateStage();
 
     void stakeInvalidate(const QVariantMap& masterNodeInfo);
     void checkStakeInvalidate(const QVariantMap& masterNodeInfo);

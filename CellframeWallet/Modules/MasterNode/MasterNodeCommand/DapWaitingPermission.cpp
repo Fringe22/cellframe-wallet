@@ -1,8 +1,9 @@
 #include "DapWaitingPermission.h"
 #include "../DapMasterNodeKeys.h"
+#include <QJsonObject>
 
-DapWaitingPermission::DapWaitingPermission(DapServiceController *serviceController)
-    :DapStakeListCommand(serviceController)
+DapWaitingPermission::DapWaitingPermission()
+    :DapStakeListCommand()
     , m_listKeysTimer(new QTimer())
 {
     connect(m_listKeysTimer, &QTimer::timeout, this, &DapWaitingPermission::getListKeysRequest);

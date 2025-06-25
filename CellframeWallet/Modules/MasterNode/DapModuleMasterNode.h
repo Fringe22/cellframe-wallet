@@ -18,6 +18,7 @@
 #include "MasterNodeCommand/DapUpdateConfigStage.h"
 #include "MasterNodeCommand/DapNodeDelStage.h"
 #include "MasterNodeCommand/DapUpdateStakeData.h"
+#include "MasterNodeCommand/DapCheckInfoNode.h"
 #include "DapMasterNodeKeys.h"
 #include "models/generic/DapGenericModel.h"
 #include "models/masterNode/MasterNodeItemStruct.h"
@@ -228,8 +229,10 @@ private:
     DapUpdateConfigStage* m_updateConfig = nullptr;
     DapNodeDelStage* m_nodeDelStage = nullptr;
     DapUpdateStakeData* m_updateStakeData = nullptr;
+    DapCheckInfoNode* m_checkNetworkInfo = nullptr;
 
     DapGenericModel<MasterNodeItem>* m_masterNodeModel = nullptr;
+
 
     QString m_currentNetwork = "";
     int m_currentIndexModel = 0;

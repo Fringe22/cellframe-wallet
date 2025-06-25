@@ -2,8 +2,8 @@
 #include "CellframeNode.h"
 #include "../DapMasterNodeKeys.h"
 
-DapUpdateConfigStage::DapUpdateConfigStage(DapServiceController *serviceController)
-:DapAbstractMasterNodeCommand(serviceController)
+DapUpdateConfigStage::DapUpdateConfigStage()
+:DapAbstractMasterNodeCommand()
 {}
 
 void DapUpdateConfigStage::updateConfigForRegistration(const QVariantMap& masterNodeInfo)
