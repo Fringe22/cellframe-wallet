@@ -1284,8 +1284,13 @@ QPair<QString, QString> DapModuleMasterNode::parsePath(const QString& filePath, 
     qDebug() << "[DapModuleMasterNode] Selected file: " << filePath;
 
     QString tmpFilePath = filePath;
-    tmpFilePath.remove(QRegularExpression("^file:///?"));
+#if defined(Q_OS_WIN)
+    tmpFilePath.remove("file:///");
+#else
+    tmpFilePath.remove("file://");
+#endif
     QRegularExpression regular;
+
     if(isCert)
     {
         regular = QRegularExpression(R"(\/([a-zA-Z0-9.-_][^\/]+).dcert)");
