@@ -259,12 +259,6 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_ru.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
-        <file>verticalMode/Resources/CellframeWallet.icns</file>
-        <file>verticalMode/Resources/CellframeWallet.ico</file>
-        <file>verticalMode/Resources/CellframeWallet_2.icns</file>
-        <file>verticalMode/Resources/CellframeWallet_3.icns</file>
-        <file>verticalMode/Resources/icon.ico</file>
-        <file>verticalMode/Resources/icon_win32.ico</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
     </qresource>

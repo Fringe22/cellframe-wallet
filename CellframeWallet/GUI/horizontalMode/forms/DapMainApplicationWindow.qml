@@ -596,37 +596,14 @@ Rectangle {
                     height: 60 * guiApp.scaleFactor
                     clip: true
 
-                    RowLayout
-                    {
-                        anchors.fill: parent
-
-                        Image {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-                            Layout.leftMargin: 18 * guiApp.scaleFactor
-                            mipmap: true
-                            source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
-                            sourceSize: Qt.size(30 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
-                            opacity: mainRowLayout.isCompact ? 0.0 : 1.0
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: 150
-                                }
-                            }
-                        }
-
-                        Text
-                        {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-                            text: "CFWallet"
-                            verticalAlignment: Qt.AlignLeft
-                            font: mainFont.dapFont.medium16
-                            color: currTheme.white
-                        }
-                        Item{Layout.fillWidth: true}
+                    Image {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 21
+                        mipmap: true
+                        source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                        sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
-
-
 
 
                     DapCustomToolTip {
