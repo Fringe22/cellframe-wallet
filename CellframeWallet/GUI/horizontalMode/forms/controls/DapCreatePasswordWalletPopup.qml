@@ -153,7 +153,7 @@ Item
 
                     onTextChanged:
                     {
-                        if(textInputPasswordConfirmWallet.text == textInputPasswordWallet.text)
+                        if(textInputPasswordConfirmWallet.text === textInputPasswordWallet.text)
                             text.length < 4 ? continueBtn.enabled = false : continueBtn.enabled = true
                         else
                             continueBtn.enabled = false

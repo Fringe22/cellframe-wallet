@@ -7,24 +7,22 @@ import "qrc:/widgets"
 import "../../../controls"
 import "../../"
 
-ColumnLayout
-{
+ColumnLayout {
     id: area
     property alias walletView: walletListView
     spacing: 0
 
-    QMLClipboard{
+    QMLClipboard {
         id: clipboard
     }
 
-    HeaderSection{
+    HeaderSection {
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         text: qsTr("Choose a wallet")
     }
 
-    ButtonGroup
-    {
+    ButtonGroup {
         id: buttonGroup
     }
 
@@ -42,14 +40,15 @@ ColumnLayout
         spacing: 0
 
         Behavior on Layout.preferredHeight {
-            NumberAnimation{duration: 200}
+            NumberAnimation {
+                duration: 200
+            }
         }
 
         delegate: walletComponent
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.fillWidth: true
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.rightMargin: 16 * guiApp.scaleFactor
@@ -58,45 +57,37 @@ ColumnLayout
         color: currTheme.secondaryBackground
     }
 
-    Component
-    {
+    Component {
         id: walletComponent
-        Item
-        {
+        Item {
             width: walletListView.width
             height: 64 * guiApp.scaleFactor
 
-            MouseArea
-            {
+            MouseArea {
                 anchors.fill: parent
-                onClicked:
-                {
+                onClicked: {
                     radioBut.clicked();
-                    comboBoxCurrentNetwork.popupVisible = false
-                    comboBoxCurrentNetwork.popup.visible = false
+                    comboBoxCurrentNetwork.popupVisible = false;
+                    comboBoxCurrentNetwork.popup.visible = false;
                 }
             }
 
-            RowLayout
-            {
+            RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 14 * guiApp.scaleFactor
                 anchors.rightMargin: 4 * guiApp.scaleFactor
                 spacing: 0
 
-                ColumnLayout
-                {
+                ColumnLayout {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     spacing: 8 * guiApp.scaleFactor
 
-                    RowLayout
-                    {
+                    RowLayout {
                         Layout.fillWidth: true
                         spacing: 0
 
-                        DapSmartText
-                        {
+                        DapSmartText {
                             id: nameText
                             Layout.alignment: Qt.AlignLeft
                             Layout.maximumWidth: 150 * guiApp.scaleFactor
@@ -111,21 +102,18 @@ ColumnLayout
                             verticalAlignment: Text.AlignVCenter
                             font: mainFont.dapFont.regular13
                             color: currTheme.gray
-                            text: statusProtected === "" ? qsTr(" (Standard)")
-                                                         : qsTr(" (Protected)")
+                            text: statusProtected === "" ? qsTr(" (Standard)") : qsTr(" (Protected)")
                         }
                     }
 
-                    RowLayout
-                    {
+                    RowLayout {
                         id: addrLayout
                         Layout.maximumWidth: 107 * guiApp.scaleFactor
                         spacing: 10 * guiApp.scaleFactor
 
                         visible: statusProtected === "Active" || statusProtected === ""
 
-                        Text
-                        {
+                        Text {
                             id: textMetworkAddress
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignLeft
@@ -135,58 +123,87 @@ ColumnLayout
                             horizontalAlignment: Qt.AlignLeft
                             verticalAlignment: Qt.AlignVCenter
 
-                            MouseArea{
+                            MouseArea {
                                 id: addrArea
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 onClicked: {
-                                    networkAddressCopyButton.copyClicked()
+                                    networkAddressCopyButton.copyClicked();
                                 }
                             }
 
                             Component.onCompleted: updateAddress()
 
-                            Connections
-                            {
+                            Connections {
                                 target: walletModule
-                                function onCurrentNetworkChanged()
-                                {
-                                    textMetworkAddress.updateAddress()
+                                function onCurrentNetworkChanged() {
+                                    textMetworkAddress.updateAddress();
                                 }
                             }
 
-                            function updateAddress()
-                            {
-                                var addr = ""
-                                addr = walletModule.getAddressWallet(walletModule.currentNetworkName, walletName)
-                                textMetworkAddress.text = addr
+                            function updateAddress() {
+                                var addr = "";
+                                addr = walletModule.getAddressWallet(walletModule.currentNetworkName, walletName);
+                                textMetworkAddress.text = addr;
                             }
                         }
 
-
-                        CopyButton
-                        {
+                        CopyButton {
                             id: networkAddressCopyButton
                             Layout.alignment: Qt.AlignLeft
                             popupText: qsTr("Address copied")
-                            onCopyClicked:
-                                clipboard.setText(textMetworkAddress.text)
+                            onCopyClicked: clipboard.setText(textMetworkAddress.text)
                         }
                     }
                 }
 
-                Item{
+                Item {
                     Layout.fillWidth: true
                 }
 
-                RowLayout
-                {
+                RowLayout {
                     Layout.fillHeight: true
                     Layout.rightMargin: 4 * guiApp.scaleFactor
                     spacing: 3 * guiApp.scaleFactor
 
-                    Rectangle
-                    {
+                    // Create password icon for standard wallets
+                    Rectangle {
+                        id: createPasswordIcon
+                        Layout.alignment: Qt.AlignRight
+                        Layout.rightMargin: 8 * guiApp.scaleFactor
+                        width: 24 * guiApp.scaleFactor
+                        height: 24 * guiApp.scaleFactor
+                        radius: 4
+                        color: createPasswordArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
+                        visible: statusProtected === ""
+
+                        Image {
+                            anchors.centerIn: parent
+                            source: createPasswordArea.containsMouse ? pathResources + pathTheme + "/icons/other/add_pass_hover.svg"
+                                                                     : pathResources + pathTheme + "/icons/other/add_pass.svg"
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                            mipmap: true
+                        }
+
+                        DapCustomToolTip {
+                            bottomRect.visible: false
+                            visible: createPasswordArea.containsMouse
+                            contentText: qsTr("Add password")
+                        }
+
+                        MouseArea {
+                            id: createPasswordArea
+                            hoverEnabled: true
+                            anchors.fill: parent
+
+                            onClicked: {
+                                console.log("Create password clicked for wallet:", walletName);
+                                dapBottomPopup.showCreatePassword(walletName);
+                            }
+                        }
+                    }
+
+                    Rectangle {
                         id: protectIcon
                         Layout.alignment: Qt.AlignRight
                         Layout.rightMargin: 8 * guiApp.scaleFactor
@@ -196,43 +213,35 @@ ColumnLayout
                         color: protectArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
                         visible: statusProtected !== ""
 
-                        Image
-                        {
+                        Image {
                             anchors.centerIn: parent
-                            source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-                                                                     : pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                            source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
                             mipmap: true
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                         }
 
-                        DapCustomToolTip
-                        {
+                        DapCustomToolTip {
                             bottomRect.visible: false
                             visible: protectArea.containsMouse
                             contentText: statusProtected === "non-Active" ? qsTr("Unlock wallet") : qsTr("Deactivate wallet")
                         }
 
-                        MouseArea
-                        {
+                        MouseArea {
                             id: protectArea
                             hoverEnabled: true
                             anchors.fill: parent
 
-                            onClicked:
-                            {
-                                if(statusProtected === "non-Active")
-                                {
-                                    dapBottomPopup.showActivateWallet(walletName, false)
-                                }
-                                else
-                                {
-                                    dapBottomPopup.showDeactivateWallet(walletName)
+                            onClicked: {
+                                if (statusProtected === "non-Active") {
+                                    dapBottomPopup.showActivateWallet(walletName, false);
+                                } else {
+                                    dapBottomPopup.showDeactivateWallet(walletName);
                                 }
                             }
                         }
                     }
 
-                    DapRadioButton
-                    {
+                    DapRadioButton {
                         id: radioBut
 
                         ButtonGroup.group: buttonGroup
@@ -244,18 +253,17 @@ ColumnLayout
                         spaceIndicatorText: 0
                         checked: walletName === walletModule.currentWalletName ? true : false
 
-                        onClicked:
-                        {
-                            comboBoxCurrentNetwork.popupVisible = false
-                            comboBoxCurrentNetwork.popup.visible = false
-                            if(walletModule.currentWalletName !== walletName) walletModule.setCurrentWallet(walletName)
+                        onClicked: {
+                            comboBoxCurrentNetwork.popupVisible = false;
+                            comboBoxCurrentNetwork.popup.visible = false;
+                            if (walletModule.currentWalletName !== walletName)
+                                walletModule.setCurrentWallet(walletName);
                         }
                     }
                 }
             }
 
-            Rectangle
-            {
+            Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
