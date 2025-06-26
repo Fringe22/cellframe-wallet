@@ -186,6 +186,23 @@ Item
                         var pair = modelTokenPair.getFirstItem()
                         dexModule.setCurrentTokenPair(pair, comboboxNetwork.displayText)
                     }
+
+                    function onCurrentNetworkChanged()
+                    {
+                        if( dexModule.networkPair !== comboboxNetwork.displayText)
+                        {
+                            comboboxNetwork.displayText = dexModule.networkPair
+
+                            for(var i = 0; i < comboboxNetwork.model.count; i++)
+                            {
+                                if(dexModule.networkPair === comboboxNetwork.model.get(i).name)
+                                {
+                                    comboboxNetwork.setCurrentIndex(i)
+                                    return
+                                }
+                            }
+                        }
+                    }
                 }
 
                 DapLoadingPanel
