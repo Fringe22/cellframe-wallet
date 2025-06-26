@@ -14,10 +14,8 @@ import "qrc:/themes/themes/DarkGrayTheme"
 ApplicationWindow {
     id: rootWindow
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
-    property string pathForms: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms"
-                                                               : "qrc:/mode/vertical/verticalMode/forms"
-    property string pathResources: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/"
-                                                                   : "qrc:/mode/vertical/verticalMode/Resources/"
+    property string pathForms: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms" : "qrc:/mode/vertical/verticalMode/forms"
+    property string pathResources: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/" : "qrc:/mode/vertical/verticalMode/Resources/"
 
     property string pathTheme: isBlackTheme ? "BlackTheme" : "LightTheme" //todo: accets folder
     property var currTheme: darkGrayTheme
@@ -168,11 +166,10 @@ ApplicationWindow {
 
             loadScreen.source = guiApp.guiMode === "horizontal" ? "qrc:/otherQrc/otherQrc/Splash-screen.svg" : "qrc:/otherQrc/otherQrc/Splash-screen mob.svg";
 
-            if(!isMobile)
-            {
-                var screen = Screen
-                x = screen.width / 2 - width / 2
-                y = screen.height / 2 - height / 2
+            if (!isMobile) {
+                var screen = Screen;
+                x = screen.width / 2 - width / 2;
+                y = screen.height / 2 - height / 2;
             }
 
             loaderItem.switchInterface(guiApp.guiMode);
@@ -261,6 +258,7 @@ ApplicationWindow {
 
     onClosing: {
         console.log("App is closing");
+        iFaceLoader.source = "";
         Qt.quit();
     }
 }

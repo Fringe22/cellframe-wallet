@@ -12,6 +12,9 @@ DapBottomScreen {
     header.text: qsTr("Wallet Manager")
     backButton.visible: true
 
+    // Property to store scroll position
+    property real savedScrollPosition: 0
+
     dataItem: ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: 16 * guiApp.scaleFactor
@@ -155,6 +158,9 @@ DapBottomScreen {
                                 isLockButton: true
 
                                 onClicked: {
+                                    // Save current scroll position before wallet operation
+                                    savedScrollPosition = walletsListView.contentY;
+                                    
                                     if (statusProtected === "non-Active") {
                                         console.log("Unlock wallet:", walletName);
                                         dapBottomPopup.showActivateWallet(walletName, false);
@@ -176,10 +182,14 @@ DapBottomScreen {
                                 enabled: !isNodeWallet && statusProtected !== "non-Active" // Hide for node wallets and locked wallets
 
                                 onClicked: {
+                                    
                                     if (isNodeWallet) {
                                         console.log("Delete wallet: Cannot delete node wallet:", walletName);
                                         return;
                                     }
+
+                                    // Save current scroll position before wallet operation
+                                    savedScrollPosition = walletsListView.contentY;
 
                                     console.log("Delete wallet:", walletName);
                                     var component = Qt.createComponent(pathForms + "/controls/DapRemoveWalletBottomScreen.qml");
@@ -213,7 +223,18 @@ DapBottomScreen {
     Connections {
         target: walletModule
         function onListWalletChanged() {
-            console.log("Wallet list changed in manager");
+            // Restore scroll position after list update
+            Qt.callLater(function() {
+                if (walletsListView.contentHeight > walletsListView.height) {
+                    // Ensure scroll position is within valid bounds
+                    var maxScrollPosition = walletsListView.contentHeight - walletsListView.height;
+                    var restoredPosition = Math.max(0, Math.min(savedScrollPosition, maxScrollPosition));
+                    walletsListView.contentY = restoredPosition;
+                } else {
+                    // If content fits in view, reset to top
+                    walletsListView.contentY = 0;
+                }
+            });
         }
 
         function onSigWalletRemove(walletName) {

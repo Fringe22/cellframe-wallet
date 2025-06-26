@@ -99,6 +99,8 @@
         <file>verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapCreateWalletDone.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapRecoveryWallet.qml</file>
+        <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordConfirmation.qml</file>
+        <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordForm.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ChooseWallet.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ConfigRemoteAddress.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
@@ -257,6 +259,14 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_ru.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
+        <file>verticalMode/Resources/CellframeWallet.icns</file>
+        <file>verticalMode/Resources/CellframeWallet.ico</file>
+        <file>verticalMode/Resources/CellframeWallet_2.icns</file>
+        <file>verticalMode/Resources/CellframeWallet_3.icns</file>
+        <file>verticalMode/Resources/icon.ico</file>
+        <file>verticalMode/Resources/icon_win32.ico</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
