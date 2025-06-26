@@ -1,3 +1,4 @@
+
 #include <QApplication>
 #include <QGuiApplication>
 #include <QQuickStyle>
@@ -33,6 +34,11 @@
 
 #ifdef Q_OS_WIN
 #include "registry.h"
+#endif
+
+#ifdef Q_OS_MACOS
+#include <QProcess>
+#include <sys/signal.h>
 #endif
 
 extern "C" {
@@ -80,14 +86,14 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain("cellframe.net");
     QCoreApplication::setApplicationName(DAP_BRAND);
 
-// #ifdef QT_DEBUG
-//     qputenv("QML_IMPORT_TRACE", "1");
-// #endif
+    // #ifdef QT_DEBUG
+    //     qputenv("QML_IMPORT_TRACE", "1");
+    // #endif
 
     // Use smart pointers with explicit reset() for controlled cleanup before std::exit()
     std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
 
-#ifndef Q_OS_ANDROID
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if (!SingleApplicationTest(DAP_BRAND)) {
         guiApp.reset(); // Clean exit case
         return 1;
@@ -96,11 +102,12 @@ int main(int argc, char *argv[])
 
     createDapLogger();
     dap_events_init(1, 0);
-    
+
     // Set HTTP client parameters before any usage
     dap_client_http_set_params(20000, 60000, 8192); // 20s connect, 60s read timeout, 8KB streaming threshold
-    
+
     dap_events_start();
+
 
     ConfigDataManger().migrateNativeToFile();
     std::unique_ptr<DapApplication> mainApp = std::make_unique<DapApplication>();
@@ -111,7 +118,7 @@ int main(int argc, char *argv[])
 
     // Register shutdown handlers BEFORE running the application
     ShutdownManager* shutdownManager = ShutdownManager::instance();
-    
+
     // Setup shutdown checker for HTTP client integration (dependency injection)
     CellframeNodeHttpClient::setShutdownChecker([shutdownManager]() {
         return shutdownManager->isShuttingDown();
@@ -128,7 +135,7 @@ int main(int argc, char *argv[])
                 mainApp->stopServices();
                 mainApp->clearData();
             }
-            
+
             // Controlled cleanup to avoid PCRE2 segfault
             try {
                 mainApp.reset();
@@ -136,26 +143,46 @@ int main(int argc, char *argv[])
             } catch (...) {
                 // Ignore cleanup exceptions - we're exiting anyway
             }
-            
+
             qInfo() << "[Shutdown] Application stopped successfully";
             std::exit(0);
         },
         3000 // 3 seconds timeout
-    );
+        );
 
 
     int result = guiApp->exec();
-    
+
     // Start graceful shutdown process
     shutdownManager->initiateShutdown(result);
-    
+
     // This should never be reached (std::exit called in shutdown handler)
     return result;
 }
 
-#ifndef Q_OS_ANDROID
 bool SingleApplicationTest(const QString &appName)
 {
+#ifdef Q_OS_MACOS
+    // On macOS, check if another instance of our app is running
+    QProcess ps;
+    ps.start("pgrep", QStringList() << appName);
+    if (ps.waitForFinished(1000)) {
+        QString output = QString::fromLocal8Bit(ps.readAllStandardOutput()).trimmed();
+        if (!output.isEmpty()) {
+            QStringList pids = output.split('\n');
+            QString currentPid = QString::number(QApplication::applicationPid());
+            for (const QString &pid : pids) {
+                if (pid.trimmed() != currentPid) {
+                    qDebug() << "Found another instance with PID:" << pid.trimmed();
+                    QMessageBox::warning(nullptr, QObject::tr("Warning"),
+                                         QObject::tr("The application '%1' is already running.").arg(appName));
+                    return false;
+                }
+            }
+        }
+    }
+    return true; // No other instance found
+#else
     static QSystemSemaphore semaphore("<" + appName + " uniq semaphore id>", 1);
     semaphore.acquire();
 
@@ -181,8 +208,8 @@ bool SingleApplicationTest(const QString &appName)
     }
 
     return true;
-}
 #endif
+}
 
 void createDapLogger()
 {
@@ -190,14 +217,14 @@ void createDapLogger()
     auto *dapLogger = new DapLogger(QApplication::instance(), "GUI", 10, TypeLogCleaning::FULL_FILE_SIZE, Dap::WalletDefines::WalletStorage::LOG_PATH);
     QString logPath = dapLogger->getPathToFile();
 
-#if defined(QT_DEBUG) && defined(ANDROID)
+#if defined(QT_DEBUG) && defined(Q_OS_ANDROID)
     auto *logHandlerGui = new DapLogHandler(logPath, QApplication::instance());
     QObject::connect(logHandlerGui, &DapLogHandler::logChanged, [logHandlerGui]() {
         for (const QString &msg : logHandlerGui->request()) {
 #ifdef ANDROID
             __android_log_print(ANDROID_LOG_DEBUG, DAP_BRAND "*** Gui ***", "%s\n", qPrintable(msg));
 #else
-                std::cout << ":=== Srv ===" << qPrintable(msg) << "\n";
+            std::cout << ":=== Srv ===" << qPrintable(msg) << "\n";
 #endif
         }
     });
@@ -211,7 +238,7 @@ void createDapLogger()
 #ifdef ANDROID
             __android_log_print(ANDROID_LOG_DEBUG, DAP_BRAND "=== Srv ===", "%s\n", qPrintable(msg));
 #else
-                std::cout << "=== Srv ===" << qPrintable(msg) << "\n";
+            std::cout << "=== Srv ===" << qPrintable(msg) << "\n";
 #endif
         }
     });

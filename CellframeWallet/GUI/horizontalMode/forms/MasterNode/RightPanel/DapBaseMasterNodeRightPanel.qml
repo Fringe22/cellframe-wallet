@@ -51,8 +51,8 @@ Rectangle
             nameFilters: ["Wallets (*.dwallet)"]
             onAccepted:
             {
-                console.log("Wallet: ", fileUrl)
-                nodeMasterModule.moveWallet(fileUrl)
+                console.log("Wallet: ", selectedFile)
+                nodeMasterModule.moveWallet(selectedFile)
             }
         }
 
@@ -77,8 +77,8 @@ Rectangle
             nameFilters: ["Certifiacates (*.dcert)"]
             onAccepted:
             {
-                console.log("Certifiacate: ", fileUrl)
-                nodeMasterModule.moveCertificate(fileUrl)
+                console.log("Certifiacate: ", selectedFile)
+                nodeMasterModule.moveCertificate(selectedFile)
             }
         }
 
@@ -199,6 +199,3 @@ Rectangle
 
     }
 }
-
-
-
