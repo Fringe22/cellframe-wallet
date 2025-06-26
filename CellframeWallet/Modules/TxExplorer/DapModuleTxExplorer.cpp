@@ -58,6 +58,24 @@ void DapModuleTxExplorer::initConnect() {
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this,
             &DapModuleTxExplorer::walletInfoChangedSlot);
+    connect(walletManager, &DapWalletsManager::walletStatusChanged, this, [this] (const QString& walletName)
+            {
+                auto walletManager = getWalletManager();
+                QString currentWallet = walletManager->getCurrentWallet().second;
+                if(walletName != currentWallet)
+                {
+                    return;
+                }
+                QString status = walletManager->getCurrentWalletInfo().status;
+                if(status == Dap::WalletStatus::NON_ACTIVE_KEY || status == Dap::WalletStatus::INVALID_KEY)
+                {
+                    m_historyModel->clear();
+                }
+                else
+                {
+                    updateModelBySaves();
+                }
+            });
 
     DapTransactionQueueController *controller =
         DapTransactionQueueController::getTransactionController();
