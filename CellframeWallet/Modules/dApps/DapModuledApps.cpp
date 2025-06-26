@@ -1,4 +1,4 @@
-s#include "DapModuledApps.h"
+#include "DapModuledApps.h"
 #include <sys/stat.h>
 #include "DapWalletPathDefines.h"
 #include <QDebug>

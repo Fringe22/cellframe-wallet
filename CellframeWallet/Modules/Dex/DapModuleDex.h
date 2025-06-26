@@ -215,4 +215,3 @@ private:
 };
 
 #endif // DAPMODULEDEX_H
-s
