@@ -605,7 +605,7 @@ Rectangle {
                             Layout.leftMargin: 18 * guiApp.scaleFactor
                             mipmap: true
                             source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
-                            sourceSize: Qt.size(35 * guiApp.scaleFactor, 35 * guiApp.scaleFactor)
+                            sourceSize: Qt.size(30 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
                             opacity: mainRowLayout.isCompact ? 0.0 : 1.0
 
                             Behavior on opacity {
@@ -618,12 +618,12 @@ Rectangle {
                         Text
                         {
                             Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-                            Layout.rightMargin: 24 * guiApp.scaleFactor
-                            text: "CELLFRAME"
+                            text: "CFWallet"
                             verticalAlignment: Qt.AlignLeft
                             font: mainFont.dapFont.medium16
                             color: currTheme.white
                         }
+                        Item{Layout.fillWidth: true}
                     }
 
 
