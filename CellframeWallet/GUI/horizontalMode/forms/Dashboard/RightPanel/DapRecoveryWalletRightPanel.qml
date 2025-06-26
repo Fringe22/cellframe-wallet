@@ -74,8 +74,6 @@ DapRecoveryWalletRightPanelForm
 
         if (logicWallet.walletRecoveryType === "Words")
         {
-            dapTextMethod.text = qsTr("Recovery method: 24 words")
-
             if (!logicWallet.restoreWalletMode)
                 dapButtonAction.textButton = qsTr("Copy")
             else

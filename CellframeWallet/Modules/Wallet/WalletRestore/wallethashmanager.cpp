@@ -158,6 +158,8 @@ bool WalletHashManager::pasteWordsFromClipboard(QString pass) // only mulptiple 
     allWords = allWords.simplified();
     auto newWords = allWords.split(" ");
 
+    clipboard->clear();
+
     if (newWords.size() >= words_number) {
         newWords = newWords.mid(0, words_number);
         

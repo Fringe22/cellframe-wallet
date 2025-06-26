@@ -130,16 +130,14 @@ DapRectangleLitAndShaded
 
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 60 * guiApp.scaleFactor
-            Layout.margins: 16 * guiApp.scaleFactor
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.preferredHeight: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
 
             Text
             {
                 id: textTopMessage
                 anchors.fill: parent
-
-                verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 color: currTheme.lightGreen
                 wrapMode: Text.WordWrap
@@ -148,10 +146,18 @@ DapRectangleLitAndShaded
             }
         }
 
+        Item {
+            id: topMargin
+            Layout.fillWidth: true
+            height: 20 * guiApp.scaleFactor
+            anchors.top: textTopMessage.bottom
+        }
+
         ScrollView {
             visible: logicWallet.walletRecoveryType === "Words"
+            Layout.preferredHeight: 298 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.top: topMargin.bottom
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -165,8 +171,6 @@ DapRectangleLitAndShaded
                 Grid {
                     id: wordsGrid
 
-                    Layout.topMargin: 4 * guiApp.scaleFactor
-                    Layout.bottomMargin: 20 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
                     Layout.fillWidth: true
                     Layout.leftMargin: 16 * guiApp.scaleFactor
@@ -183,7 +187,7 @@ DapRectangleLitAndShaded
 
                         Item {
                             width: 155 * guiApp.scaleFactor
-                            height: 43 * guiApp.scaleFactor
+                            height: 42 * guiApp.scaleFactor
 
                             DapTextField {
                                 anchors.fill: parent
@@ -226,7 +230,13 @@ DapRectangleLitAndShaded
                                             if (words.length === 1) {
                                                 parent.paste()
                                             } else {
-                                                dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                if (logicWallet.restoreWalletMode) {
+                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                }
+                                                else {
+                                                    dapButtonAction.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password) && checkBox1.isChecked && checkBox2.isChecked
+                                                    dapButtonNext.enabled = false
+                                                }
                                             }
                                         }
                                     }
@@ -240,7 +250,13 @@ DapRectangleLitAndShaded
                                             if (words.length === 1) {
                                                 paste()
                                             } else {
-                                                dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                if (logicWallet.restoreWalletMode) {
+                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                }
+                                                else {
+                                                    dapButtonAction.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password) && checkBox1.isChecked && checkBox2.isChecked
+                                                    dapButtonNext.enabled = false
+                                                }
                                             }
                                         }
                                     }
@@ -255,6 +271,28 @@ DapRectangleLitAndShaded
                                 color: currTheme.lightGreen
                                 font.family: "Quicksand"
                                 font.pixelSize: 12
+                            }
+
+                            Image
+                            {
+                                id: clearFieldButton
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.rightMargin: 8 * guiApp.scaleFactor
+                                sourceSize.width: 18 * guiApp.scaleFactor
+                                sourceSize.height: 18 * guiApp.scaleFactor
+                                source: pathResources + pathTheme + "/icons/other/x_mark.svg"
+
+                                MouseArea{
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        walletHashManager.updateWord("", index, walletInfo.password)
+                                        dapButtonNext.enabled = false
+                                        if (!logicWallet.restoreWalletMode) {
+                                            dapButtonAction.enabled = false
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -288,13 +326,49 @@ DapRectangleLitAndShaded
             Layout.alignment: Qt.AlignBottom
 //            Layout.topMargin: 20
             Layout.fillWidth: true
-            height: 262 * guiApp.scaleFactor
+            //height: 262 * guiApp.scaleFactor
             spacing: 20 * guiApp.scaleFactor
+
+            Item {
+                Layout.topMargin: 8 * guiApp.scaleFactor
+                Layout.alignment: Qt.AlignHCenter
+                width: 90 * guiApp.scaleFactor
+                height: 28 * guiApp.scaleFactor
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Clear input")
+                    color: currTheme.white
+                    font.family: "Quicksand"
+                    font.pixelSize: 12
+                }
+
+                Image {
+                    anchors.right: parent.right
+                    sourceSize.width: 28 * guiApp.scaleFactor
+                    sourceSize.height: 28 * guiApp.scaleFactor
+                    source: pathResources + pathTheme + "/icons/other/clear.svg"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        for (var i = 0; i < fieldsNumber; i++) {
+                            walletHashManager.updateWord("", i, walletInfo.password)
+                        }
+                        dapButtonNext.enabled = false
+                        if (!logicWallet.restoreWalletMode) {
+                            dapButtonAction.enabled = false
+                        }
+                    }
+                }
+            }
 
             ColumnLayout{
                 id: acceptedLayout
                 Layout.fillWidth: true
-                height: 165 * guiApp.scaleFactor
+                //height: 165 * guiApp.scaleFactor
                 Layout.rightMargin: 16 * guiApp.scaleFactor
                 spacing: 0
 
@@ -385,6 +459,7 @@ DapRectangleLitAndShaded
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.leftMargin: 36 * guiApp.scaleFactor
                 Layout.rightMargin: 35 * guiApp.scaleFactor
                 spacing: 14 * guiApp.scaleFactor

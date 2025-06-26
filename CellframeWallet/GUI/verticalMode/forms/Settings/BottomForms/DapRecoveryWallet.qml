@@ -30,7 +30,7 @@ DapBottomScreen{
         {
             id: textTopMessage
             Layout.fillWidth: true
-            Layout.topMargin: 26 * guiApp.scaleFactor
+            Layout.topMargin: logicMainApp.restoreWalletMode ? 10 * guiApp.scaleFactor : 26 * guiApp.scaleFactor
             Layout.leftMargin: 33 * guiApp.scaleFactor
             Layout.rightMargin: 33 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
@@ -40,12 +40,17 @@ DapBottomScreen{
             font: mainFont.dapFont.regular14
         }
 
-
         ScrollView {
             visible: recoveryType === "Words"
             Layout.fillWidth: true
-            Layout.maximumHeight: 100 * guiApp.scaleFactor
-            Layout.topMargin: 32 * guiApp.scaleFactor
+            Layout.fillHeight: false
+            Layout.preferredHeight: logicMainApp.restoreWalletMode ? Math.ceil(fieldsNumber / 2) * (42 + 8) * guiApp.scaleFactor :
+                Math.min(
+                    Math.ceil(fieldsNumber / 2) * (42 + 8) * guiApp.scaleFactor,
+                    140 * guiApp.scaleFactor
+                )
+            Layout.maximumHeight: logicMainApp.restoreWalletMode ? 300 * guiApp.scaleFactor : 140 * guiApp.scaleFactor
+            Layout.topMargin: logicMainApp.restoreWalletMode ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -62,14 +67,13 @@ DapBottomScreen{
                     columns: 2
                     columnSpacing: 8 * guiApp.scaleFactor
                     rowSpacing: 8 * guiApp.scaleFactor
-                    //Layout.preferredHeight: Math.ceil(fieldsNumber / 2) * (43 + 8) * guiApp.scaleFactor
-                    Layout.preferredHeight: 258
+                    Layout.preferredHeight: Math.ceil(fieldsNumber / 2) * (42 + 8) * guiApp.scaleFactor
 
                     Repeater {
                         model: fieldsNumber
                         Item {
                             width: 167 * guiApp.scaleFactor
-                            height: 43 * guiApp.scaleFactor
+                            height: 42 * guiApp.scaleFactor
                             DapTextField {
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
@@ -111,7 +115,13 @@ DapBottomScreen{
                                             if (words.length === 1) {
                                                 parent.paste()
                                             } else {
-                                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                                if (logicMainApp.restoreWalletMode) {
+                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                                }
+                                                else {
+                                                    actionButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password) && checkBoxWarning1.checked && checkBoxWarning2.checked
+                                                    nextButton.enabled = false
+                                                }
                                             }
                                         }
                                     }
@@ -125,8 +135,46 @@ DapBottomScreen{
                                             if (words.length === 1) {
                                                 paste()
                                             } else {
-                                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                                if (logicMainApp.restoreWalletMode) {
+                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                                }
+                                                else {
+                                                    actionButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password) && checkBoxWarning1.checked && checkBoxWarning2.checked
+                                                    nextButton.enabled = false
+                                                }
                                             }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                z: 1
+                                x: 8 * guiApp.scaleFactor
+                                y: 4 * guiApp.scaleFactor
+                                text: (index + 1).toString()
+                                color: currTheme.lightGreen
+                                font.family: "Quicksand"
+                                font.pixelSize: 12
+                            }
+
+                            Image
+                            {
+                                id: clearFieldButton
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.rightMargin: 8 * guiApp.scaleFactor
+                                sourceSize.width: 18 * guiApp.scaleFactor
+                                sourceSize.height: 18 * guiApp.scaleFactor
+                                source: pathResources + pathTheme + "/icons/other/x_mark.svg"
+
+                                MouseArea{
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        walletHashManager.updateWord("", index, logicMainApp.password)
+                                        nextButton.enabled = false
+                                        if (!logicMainApp.restoreWalletMode) {
+                                            actionButton.enabled = false
                                         }
                                     }
                                 }
@@ -151,16 +199,52 @@ DapBottomScreen{
             font: mainFont.dapFont.regular14
         }
 
+        Item {
+                Layout.topMargin: 8 * guiApp.scaleFactor
+                Layout.alignment: Qt.AlignHCenter
+                width: 90 * guiApp.scaleFactor
+                height: 28 * guiApp.scaleFactor
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Clear input")
+                    color: currTheme.white
+                    font.family: "Quicksand"
+                    font.pixelSize: 12
+                }
+
+                Image {
+                    anchors.right: parent.right
+                    sourceSize.width: 28 * guiApp.scaleFactor
+                    sourceSize.height: 28 * guiApp.scaleFactor
+                    source: pathResources + pathTheme + "/icons/other/clear.svg"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        for (var i = 0; i < fieldsNumber; i++) {
+                            walletHashManager.updateWord("", i, logicMainApp.password)
+                        }
+                        nextButton.enabled = false
+                        if (!logicMainApp.restoreWalletMode) {
+                            actionButton.enabled = false
+                        }
+                    }
+                }
+            }
 
         Text
         {
             id: textBottomMessage
+            visible: !logicMainApp.restoreWalletMode
             Layout.fillWidth: true
-            Layout.minimumHeight: 48 * guiApp.scaleFactor
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.leftMargin: 32 * guiApp.scaleFactor
             Layout.rightMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 30 * guiApp.scaleFactor
+            Layout.topMargin: 16 * guiApp.scaleFactor
             color: currTheme.lightGreen
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
@@ -168,16 +252,14 @@ DapBottomScreen{
             font: mainFont.dapFont.regular14
         }
 
-        //Item{ Layout.fillHeight: true}
-
         ColumnLayout
         {
             id: checkBoxBlock
-            Layout.topMargin: 32 * guiApp.scaleFactor
+            Layout.topMargin: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.leftMargin: -16 * guiApp.scaleFactor
-            Layout.minimumHeight: 150 * guiApp.scaleFactor
-            Layout.maximumHeight: 150 * guiApp.scaleFactor
+            // Layout.minimumHeight: 150 * guiApp.scaleFactor
+            // Layout.maximumHeight: 150 * guiApp.scaleFactor
             spacing: 0
             visible: !logicMainApp.restoreWalletMode
 
@@ -189,7 +271,7 @@ DapBottomScreen{
 
             RowLayout
             {
-                Layout.topMargin: 32 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
 
                 DapCheckBox
@@ -228,7 +310,7 @@ DapBottomScreen{
             RowLayout
             {
                 Layout.fillWidth: true
-                Layout.topMargin: 20 * guiApp.scaleFactor
+                Layout.topMargin: 10 * guiApp.scaleFactor
 
                 DapCheckBox
                 {
@@ -267,13 +349,14 @@ DapBottomScreen{
         }
 
         // Item{
-        //     height: 83 * guiApp.scaleFactor
+        //     Layout.fillHeight: !logicMainApp.restoreWalletMode
+        //     Layout.preferredHeight: logicMainApp.restoreWalletMode ? 0 : undefined
         // }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 14 * guiApp.scaleFactor
-            Layout.bottomMargin: 48 * guiApp.scaleFactor
+            Layout.bottomMargin: logicMainApp.restoreWalletMode ? 20 * guiApp.scaleFactor : 28 * guiApp.scaleFactor
 
             DapButton
             {
@@ -302,7 +385,26 @@ DapBottomScreen{
                         }
                         else
                         {
-                            nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
+                            var words = clipboard.getText().split(" ")
+                            if (words.length === 1) {
+                                // If single word, paste into current field
+                                var currentField = null
+                                // Find the focused TextField
+                                for (var i = 0; i < wordsGrid.children.length; i++) {
+                                    var field = wordsGrid.children[i]
+                                    if (field && field.children[0] && field.children[0].focus) {
+                                        currentField = field.children[0]
+                                        break
+                                    }
+                                }
+                                if (currentField) {
+                                    currentField.paste()
+                                }
+                            }
+                            else {
+                                // If multiple words, use pasteWordsFromClipboard
+                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
+                            }
                         }
                     }
                     else
