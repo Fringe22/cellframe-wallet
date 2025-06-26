@@ -1,7 +1,7 @@
 import QtQuick
-import QtQuick.Controls 2.2
+import QtQuick.Controls
 import DapCertificateManager.Commands 1.0
-import QtQuick.Layouts 1.2
+import QtQuick.Layouts
 import "qrc:/widgets"
 import "parts"
 import "../../"

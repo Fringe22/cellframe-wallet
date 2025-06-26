@@ -11,11 +11,12 @@
 
 #include "Modules/DapModulesController.h"
 #include "DapServiceController.h"
-#include "mobile/QMLClipboard.h"
 #include "Autocomplete/CommandHelperController.h"
 
 #include "CellframeNodeQmlWrapper.h"
 #include "node_globals/NodeGlobals.h"
+#include "ShutdownManager.h"
+#include "CellframeNodeHttpClient.h"
 
 #ifdef Q_OS_ANDROID
 #include <QtCore>
@@ -46,6 +47,7 @@ public:
     Q_INVOKABLE bool getDontShowNodeModeFlag(){return m_dontShowNodeModeFlag;}
 
     void setGuiApp(DapGuiApplication *guiApp);
+    void stopServices(); // Stop all background services before shutdown
     void clearData();
     void setCountRestart(int count) { m_countRestart = count; }
 private:

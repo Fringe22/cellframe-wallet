@@ -31,7 +31,7 @@ DapVersionController::DapVersionController(QObject *parent) : QObject()
     m_latest_url = "latest.universal";
 #endif
 
-    m_domain = QString("http://pub.cellframe.net");
+    m_domain = QString("https://pub.cellframe.net");
     m_httpPath =
         QString("/%1/%2/%3/%4").arg(os_name, DAP_BRAND_LO, branch, m_latest_url);
     m_urlPath = QString(m_domain + m_httpPath);
@@ -89,10 +89,25 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
 
 void DapVersionController::checkActualVersion()
 {
-    QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, m_domain},
-                           {Dap::KeysParam::PATH, m_httpPath}};
-    DapTaskRunner::run("DapCheckUrlByHttplib", request, this,
-                       &DapVersionController::lastVersionRespond);
+    QString domain = m_domain;
+    QString path = m_httpPath;
+
+    if (domain.startsWith("https://"))
+    {
+        domain.remove(0, 8);
+    }
+    else if (domain.startsWith("http://"))
+    {
+        domain.remove(0, 7);
+    }
+
+    QVariantMap request = {
+        {Dap::KeysParam::DOMAIN_NAME, domain},
+        {Dap::KeysParam::PATH, path}};
+
+    qDebug() << "[DapVersionController] Checking version with domain:" << domain << "path:" << path;
+
+    DapTaskRunner::run("DapCheckUrlWithHttpClient", request, this, &DapVersionController::lastVersionRespond);
 }
 
 bool DapVersionController::compareVersion()

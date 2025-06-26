@@ -1,7 +1,7 @@
-import QtQuick 2.12
+import QtQuick
 import QtQml
-import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.3
+import QtQuick.Controls
+import QtQuick.Layouts
 import "qrc:/widgets"
 import "../DapPairComboBox"
 import "../../../controls"

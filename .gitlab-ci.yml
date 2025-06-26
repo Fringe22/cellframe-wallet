@@ -143,4 +143,3 @@ any:simulator_ios:
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.zip 
 
 
-    

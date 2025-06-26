@@ -1,4 +1,4 @@
-import QtQuick 2.0
+import QtQuick
 import DapCertificateManager.Commands 1.0
 import "parts"
 import "models"

@@ -1,5 +1,6 @@
 #include "DapGuiApplication.h"
 #include "ConfigData/ConfigDataManger.h"
+#include "mobile/QMLClipboard.h"
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 const QString CURRENT_OS = "linux";
@@ -22,7 +23,9 @@ const int OS_WIN_FLAG = 0;
 #endif
 
 DapGuiApplication::DapGuiApplication(int &argc, char **argv)
-    : QApplication(argc, argv), translator(new QMLTranslator(&m_engine, this))
+    : QApplication(argc, argv)
+    , translator(new QMLTranslator(&m_engine, this))
+    , m_engineDeinitialized(false)
 {
   setOrganizationName("Cellframe Network");
   setOrganizationDomain("cellframe.net");
@@ -43,6 +46,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
   context->setContextProperty("translator", translator);
   context->setContextProperty("CURRENT_OS", QVariant::fromValue(CURRENT_OS));
   context->setContextProperty("OS_WIN_FLAG", QVariant::fromValue(OS_WIN_FLAG));
+  context->setContextProperty("pt", 1);
 
   // Safe Area margins for mobile devices - top only for header
 #if defined(Q_OS_IOS)
@@ -52,9 +56,17 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
 #else
   context->setContextProperty("SAFE_AREA_TOP", QVariant::fromValue(0));
 #endif
+
+  qmlRegisterType<QMLClipboard>("qmlclipboard", 1,0, "QMLClipboard");
 }
 
-DapGuiApplication::~DapGuiApplication() { deinitEngine(); }
+DapGuiApplication::~DapGuiApplication()
+{
+    deinitEngine();
+    
+    // Ensure all pending events are processed before destruction
+    QCoreApplication::processEvents();
+}
 
 QQmlApplicationEngine *DapGuiApplication::qmlEngine() { return &m_engine; }
 
@@ -66,49 +78,59 @@ void DapGuiApplication::reloadEngine()
 
 void DapGuiApplication::deinitEngine()
 {
-  if (!qmlEngine())
-  {
-    qWarning() << "[DapGuiApplication] deinitEngine() called with null engine.";
-    return;
-  }
+    try {
+        if (!qmlEngine()) {
+            qWarning() << "[DapGuiApplication] deinitEngine() called with null engine.";
+            return;
+        }
 
-  // Avoid multiple deinit calls
-  static bool alreadyDeinitialized = false;
-  if (alreadyDeinitialized)
-  {
-    qDebug() << "[DapGuiApplication] deinitEngine() called more than once, "
-                "skipping.";
-    return;
-  }
-  alreadyDeinitialized = true;
+        // Avoid multiple deinit calls
+        if (m_engineDeinitialized) {
+            return;
+        }
+        m_engineDeinitialized = true;
 
-  QObject::disconnect(qmlEngine(), &QQmlApplicationEngine::objectCreated, this,
-                      nullptr);
+        // Disconnect all signals from the engine
+        QObject::disconnect(qmlEngine(), nullptr, nullptr, nullptr);
 
-  const auto rootObjects = qmlEngine()->rootObjects();
-  for (QObject *obj : rootObjects)
-  {
-    if (QWindow *window = qobject_cast<QWindow *>(obj))
-    {
-      if (window->isVisible())
-      {
-        window->hide(); // smoother shutdown
-      }
-      window->close();
-      window->deleteLater(); // deferred deletion
+        // Get root objects before cleanup
+        const auto rootObjects = qmlEngine()->rootObjects();
+        
+        // Close and hide all windows properly
+        for (QObject *obj : rootObjects) {
+            if (QWindow *window = qobject_cast<QWindow *>(obj)) {
+                // Stop any animations/timers in the window
+                window->setProperty("visible", false);
+                if (window->isVisible()) {
+                    window->hide();
+                }
+                window->close();
+                window->deleteLater();
+            } else {
+                obj->deleteLater();
+            }
+        }
+
+        // Process events to handle deleteLater
+        QCoreApplication::processEvents();
+
+        // Engine cleanup with proper render thread stop
+        if (qmlEngine()) {
+            // Clear all cached components
+            qmlEngine()->clearComponentCache();
+            
+            // Force garbage collection
+            qmlEngine()->collectGarbage();
+            
+            // Process events again to let render threads finish
+            QCoreApplication::processEvents();
+        }
+        
+    } catch (const std::exception& e) {
+        qCritical() << "[DapGuiApplication] Exception in deinitEngine():" << e.what();
+    } catch (...) {
+        qCritical() << "[DapGuiApplication] Unknown exception in deinitEngine()";
     }
-    else
-    {
-      obj->deleteLater();
-    }
-  }
-
-  // Schedule engine cleanup AFTER events are done
-  QTimer::singleShot(0, qmlEngine(), [this]()
-                     {
-    qDebug() << "[DapGuiApplication] Cleaning up engine.";
-    qmlEngine()->clearComponentCache();
-    alreadyDeinitialized = false; });
 }
 
 void DapGuiApplication::initEngine()
@@ -302,3 +324,4 @@ void DapGuiApplication::resetScaleFactor()
   m_scaleFactor = m_scaleFactorBase;
   emit scaleFactorChanged();
 }
+

@@ -1,5 +1,10 @@
 #include "DapDappsNetworkManager.h"
-#include "httplib.h"
+#include "HttpClient.h"
+#include <QUrl>
+#include <QEventLoop>
+#include <QTimer>
+#include <QDebug>
+#include <QRegularExpression>
 
 DapDappsNetworkManager::DapDappsNetworkManager(QString path, QString pathPlugins, QWidget *parent)
     : QWidget{parent}, m_path(std::move(path)), m_pathPlugins(std::move(pathPlugins)), m_reconnectTimer(new QTimer(this))
@@ -15,102 +20,107 @@ DapDappsNetworkManager::~DapDappsNetworkManager()
 
 void DapDappsNetworkManager::downloadFile(QString name)
 {
+    qDebug() << "downloadFile called with name:" << name;
+    
     QString url = m_path + name;
     m_fileName = name;
     QString path = m_pathPlugins + m_fileName;
-    m_file = new QFile(path);
+    m_file = nullptr; // Will be managed by HttpClient
+
+    qDebug() << "Download URL:" << url;
+    qDebug() << "Local file path:" << path;
 
     quint64 data = 0;
     m_bytesReceived = 0;
     m_cancelDownload = false;
 
-    if (m_file->exists()) {
+    // Check if file exists for resume capability
+    QFileInfo existingFile(path);
+    bool shouldResume = false;
+    if (existingFile.exists()) {
         if (m_reload) {
-            m_file->remove();
-            delete m_file;
-            m_file = new QFile(path);
+            // Remove file for fresh download
+            QFile::remove(path);
             m_reload = false;
+            qDebug() << "Removed existing file for fresh download";
         } else {
-            QFileInfo fileInfo(*m_file);
-            data = fileInfo.size();
+            // Use existing file size for resume
+            data = existingFile.size();
             m_bytesReceived = data;
+            shouldResume = true;
+            qDebug() << "File exists, resuming download from" << data << "bytes";
         }
+    } else {
+        qDebug() << "File does not exist, starting fresh download";
     }
 
-    QString dAppUrlName = "/wallet/"+name;
+    QString dAppUrlName = "/wallet/" + name;
+    qDebug() << "HTTP path:" << dAppUrlName;
 
-    (void)QtConcurrent::run([this, dAppUrlName, path]()
-    {
-        if (s_wait_http_req.exchange(true))
-            return;
+    if (s_wait_http_req.exchange(true)) {
+        qDebug() << "Another HTTP request is in progress, aborting";
+        return;
+    }
 
-        httplib::Client cli(m_path.toStdString().c_str());
-        cli.enable_server_certificate_verification(false);
-        cli.set_connection_timeout(5, 0);  // 5 sec timeout connect
-        cli.set_read_timeout(10, 0);       // 10 sec timeout ready read
+    qDebug() << "HTTP request lock acquired, proceeding with download";
 
-        m_file->open(QIODevice::ReadWrite | QIODevice::Append);
+    // Parse URL to extract host and port
+    QUrl urlObj(m_path);
+    QString host = urlObj.host();
+    int port = urlObj.port(80); // Default to 80 if no port specified
 
-        auto last_activity = std::chrono::steady_clock::now();
+    qDebug() << "Connecting to host:" << host << "port:" << port;
 
-        quint64 _load = m_bytesReceived;
-        quint64 _total = 0;
+    HttpClient cli(host, port);
+    cli.setAutoRedirect(false);   // Manual redirect handling
 
-        auto resHead = cli.Head(dAppUrlName.toStdString().c_str());
-        if (resHead && resHead->status == 200) {
-            auto it = resHead->headers.find("Content-Length");
-            if (it != resHead->headers.end()) {
-                _total = std::stoull(it->second);
+    // Track download completion
+    auto downloadCompleted = std::make_shared<bool>(false);
+
+    qDebug() << "Starting HttpClient downloadFile with path:" << dAppUrlName << "localPath:" << path << "shouldResume:" << shouldResume;
+
+    // Use the new downloadFile method with streaming support
+    cli.downloadFile(dAppUrlName, path, QMap<QString, QString>(),
+        // Progress callback - called for each chunk received
+        [this, downloadCompleted, path](size_t downloaded, size_t total) {
+            if (m_cancelDownload) {
+                qDebug() << "Download cancelled, ignoring progress";
+                return;
             }
-        }
-
-        auto res = cli.Get(dAppUrlName.toStdString().c_str(), [this, &last_activity, &_load, &_total](const char *data, size_t data_length) {
-            if (m_cancelDownload) return false; //abort
-
-            auto now = std::chrono::steady_clock::now();
-            auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - last_activity).count();
-
-            if (elapsed > 5) {
-                qWarning() << "Connection timeout: No data received for 5 seconds";
-                return false;
-            }
-
-            last_activity = now;
-
-            if (m_file->isOpen()) {
-                m_file->write(data, data_length);
-            }
-
-            _load += data_length;
-            emit sigDownloadProgress(_load, _total, m_fileName, "Connected");
-
-            return true;
-        });
-        if (res && res->status == 200) {
-            if (!m_cancelDownload) {
-                m_file->flush();
-                m_file->close();
+            
+            qDebug() << "Download progress:" << downloaded << "/" << total << "bytes";
+            
+            // Update progress
+            emit sigDownloadProgress(downloaded, total, m_fileName, "Connected");
+            
+            // Check for completion - when we have total size and received all data
+            if (total > 0 && downloaded >= total && !*downloadCompleted) {
+                *downloadCompleted = true;
+                qDebug() << "Download completed, emitting sigDownloadCompleted for:" << path;
                 emit sigDownloadCompleted(path);
+                s_wait_http_req = false;
             }
-        } else {
-            qWarning() << "dApp download failed: " << (res ? res->status : -1);
-
-            if(m_reload)
-            {
+        },
+        // Error callback - only for real errors
+        [this](int errorCode, const QString &errorMsg) {
+            qWarning() << "Download error - errorCode:" << errorCode << "errorMsg:" << errorMsg;
+            
+            if (m_reload) {
+                qDebug() << "Reloading after error";
+                emit sigReload();
+            } else if (!m_cancelDownload) {
+                qDebug() << "Emitting error progress and reload signal";
+                emit sigDownloadProgress(0, 0, m_fileName, "Error. Reconnecting");
                 emit sigReload();
             }
-            else if(!m_cancelDownload)
-            {
-                emit sigDownloadProgress(_load, _total, m_fileName, "Error. Reconnecting");
-                emit sigReload();
-            }
-        }
-        mtx.lock();
-        if(m_file) delete m_file;
-        mtx.unlock();
-
-        s_wait_http_req = false;
-    });
+            
+            s_wait_http_req = false;
+            qDebug() << "Download error handling completed";
+        },
+        shouldResume // Resume download if file exists and not reloading
+    );
+    
+    qDebug() << "HttpClient.downloadFile call completed, waiting for callbacks...";
 }
 
 void DapDappsNetworkManager::cancelDownload(bool ok, bool reload)
@@ -150,34 +160,63 @@ void DapDappsNetworkManager::onReload()
 
 void DapDappsNetworkManager::fetchPluginsList()
 {
-    httplib::Client cli(m_path.toStdString().c_str());
-    cli.enable_server_certificate_verification(false); // Disable ssl verify
-    cli.set_follow_location(true);  // Auto redirect
-    cli.set_keep_alive(false);  // Disable keep-alive
-    cli.set_tcp_nodelay(true);  // Disable delay send pack
+    // Parse URL to extract host and port
+    QUrl urlObj(m_path);
+    QString host = urlObj.host();
+    int port = urlObj.port(80); // Default to 80 if no port specified
 
-    cli.set_connection_timeout(10, 0);
-    cli.set_read_timeout(10, 0);
-    cli.set_write_timeout(10, 0);
+    HttpClient cli(host, port);
+    cli.setAutoRedirect(true);  // Auto redirect
 
-    httplib::Result res = cli.Get(QString("/wallet/").toStdString());
+    QEventLoop eventLoop;
+    bool requestCompleted = false;
+    bool requestSuccess = false;
+    QString responseBody;
 
-    if (res && res->status == 200) {
-        QString response = QString::fromStdString(res->body);
-        QRegularExpression rw("[\\w+|\\s+]{,}.zip");
-        int lastPos = 0;
+    qDebug() << "Fetching plugins list from:" << host << ":" << port << "/wallet/";
 
-        while (true) {
-            QRegularExpressionMatch match = rw.match(response, lastPos);
-            if (!match.hasMatch()) break;
+    cli.Get("/wallet/", QMap<QString, QString>(),
+        [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+            Q_UNUSED(headers)
+            
+            if (statusCode == 200 && data && dataSize > 0) {
+                responseBody = QString::fromUtf8(static_cast<const char*>(data), dataSize);
+                requestSuccess = true;
+                qDebug() << "Received response body size:" << dataSize << "bytes";
+                qDebug() << "Response preview:" << responseBody.left(500); // Show first 500 chars
+            } else {
+                qWarning() << "Failed to fetch plugin list. Status code:" << statusCode;
+            }
+            
+            requestCompleted = true;
+            eventLoop.quit();
+        },
+        [&](int errorCode, const QString &errorMsg) {
+            qWarning() << "Failed to fetch plugin list. Error:" << errorCode << errorMsg;
+            requestCompleted = true;
+            eventLoop.quit();
+        });
 
-            lastPos = match.capturedEnd();
-            m_bufferFiles.append(match.captured(0));
+    eventLoop.exec();
+
+    if (requestSuccess) {
+        // Look for .zip files in HTML content - improved regex pattern
+        QRegularExpression zipRegex(R"([a-zA-Z0-9_\-\.]+\.zip)");
+        QRegularExpressionMatchIterator iterator = zipRegex.globalMatch(responseBody);
+        
+        m_bufferFiles.clear();
+        while (iterator.hasNext()) {
+            QRegularExpressionMatch match = iterator.next();
+            QString zipFile = match.captured(0);
+            if (!m_bufferFiles.contains(zipFile)) {
+                m_bufferFiles.append(zipFile);
+                qDebug() << "Found plugin file:" << zipFile;
+            }
         }
-        m_bufferFiles.removeDuplicates();
+        
+        qDebug() << "Total found plugins:" << m_bufferFiles.size();
         emit sigPluginsListFetched();
     } else {
-        qWarning() << "Failed to fetch plugin list. Code:  " << (res ? res->status : -1 ) << ". Error: " << QString::fromStdString(httplib::to_string(res.error()));
+        qWarning() << "Failed to fetch plugins list - no valid response";
     }
-
 }
