@@ -31,7 +31,7 @@ DapVersionController::DapVersionController(QObject *parent) : QObject()
     m_latest_url = "latest.universal";
 #endif
 
-    m_domain = QString("https://pub.cellframe.net");
+    m_domain = QString("http://pub.cellframe.net");
     m_httpPath =
         QString("/%1/%2/%3/%4").arg(os_name, DAP_BRAND_LO, branch, m_latest_url);
     m_urlPath = QString(m_domain + m_httpPath);
