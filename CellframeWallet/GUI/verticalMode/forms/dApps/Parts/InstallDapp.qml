@@ -85,12 +85,7 @@ DapBottomScreen {
         }
 
         function onSigActivated(){
-
-            mainWindow.infoItem.showInfo(
-                        185,0,
-                        qsTr("dApp activated"),
-                        pathResources + pathTheme + "/icons/other/check_icon.png")
-
+            mainWindow.showInfoNotification("dApp activated", "check_icon.png")
             dapBottomPopup.hide()
 
         }

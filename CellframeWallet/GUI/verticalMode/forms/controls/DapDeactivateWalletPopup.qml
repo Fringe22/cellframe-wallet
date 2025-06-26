@@ -91,12 +91,7 @@ DapBottomScreen{
             {
                 textError.visible = false
                 deactivatingSignal(nameWallet, true)
-
-                mainWindow.infoItem.showInfo(
-                            191 * guiApp.scaleFactor,0,
-                            qsTr("Wallet deactivated"),
-                            pathResources + pathTheme + "/icons/other/icon_walletLocked.svg")
-
+                mainWindow.showInfoNotification("Wallet deactivated", "icon_walletLocked.svg")
                 hide()
             }else{
                 textError.visible = true

@@ -114,6 +114,7 @@ signals:
     void isReadyDataPairChanged();
     void orderHistoryChanged();
     void txListChanged();
+    void currentNetworkChanged();
 
     void dexNetListChanged();
     void networkFilterChanged(const QString& network);
