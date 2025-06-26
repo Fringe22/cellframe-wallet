@@ -18,10 +18,6 @@ DapRectangleLitAndShaded
         id: clipboard
     }
 
-    property alias checkBox1: checkBox1
-    property alias checkBox2: checkBox2
-    property alias acceptedLayout: acceptedLayout
-
     property int fieldsNumber: logicWallet.is12Words ? 12 : 24
 
     property alias dapButtonClose: itemButtonClose
@@ -30,9 +26,6 @@ DapRectangleLitAndShaded
     property alias dapButtonNext: nextButton
 
     property alias dapTextMethod: textMethod
-
-    property alias dapWarningText1: warningText1
-    property alias dapWarningText2: warningText2
 
     property alias dapWordsGrid: wordsGrid
     property alias dapBackupFileName: backupFileName
@@ -178,7 +171,7 @@ DapRectangleLitAndShaded
 
                     columns: 2
                     columnSpacing: 8 * guiApp.scaleFactor
-                    rowSpacing: 10 * guiApp.scaleFactor
+                    rowSpacing: 8 * guiApp.scaleFactor
 
                     visible: true
 
@@ -200,6 +193,8 @@ DapRectangleLitAndShaded
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
+
+                                readOnly: !logicWallet.restoreWalletMode
 
                                 onTextChanged: {
                                     if (logicWallet.walletRecoveryType === "Words") {
@@ -282,6 +277,7 @@ DapRectangleLitAndShaded
                                 sourceSize.width: 18 * guiApp.scaleFactor
                                 sourceSize.height: 18 * guiApp.scaleFactor
                                 source: pathResources + pathTheme + "/icons/other/x_mark.svg"
+                                visible: logicWallet.restoreWalletMode
 
                                 MouseArea{
                                     anchors.fill: parent
@@ -324,16 +320,15 @@ DapRectangleLitAndShaded
         ColumnLayout{
             id: bottomPlace
             Layout.alignment: Qt.AlignBottom
-//            Layout.topMargin: 20
             Layout.fillWidth: true
-            //height: 262 * guiApp.scaleFactor
-            spacing: 20 * guiApp.scaleFactor
+            spacing: 16 * guiApp.scaleFactor
 
             Item {
                 Layout.topMargin: 8 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 width: 90 * guiApp.scaleFactor
                 height: 28 * guiApp.scaleFactor
+                visible: logicWallet.restoreWalletMode
 
                 Text {
                     anchors.left: parent.left
@@ -365,101 +360,10 @@ DapRectangleLitAndShaded
                 }
             }
 
-            ColumnLayout{
-                id: acceptedLayout
-                Layout.fillWidth: true
-                //height: 165 * guiApp.scaleFactor
-                Layout.rightMargin: 16 * guiApp.scaleFactor
-                spacing: 0
-
-                Rectangle{
-                    Layout.fillWidth: true
-                    height: 1 * guiApp.scaleFactor
-                    color: currTheme.mainBackground
-                }
-
-                RowLayout{
-                    Layout.topMargin: 16 * guiApp.scaleFactor
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 40 * guiApp.scaleFactor
-                    spacing: 0
-
-                    Image
-                    {
-                        id: checkBox1
-                        Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: -10 * guiApp.scaleFactor
-                        sourceSize.width: 50 * guiApp.scaleFactor
-                        sourceSize.height: 50 * guiApp.scaleFactor
-                        property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
-
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked: handleCheckboxState(checkBox1)
-                        }
-                    }
-
-                    Text
-                    {
-                        id: warningText1
-                        Layout.fillWidth: true
-                        font: mainFont.dapFont.regular14
-                        color: currTheme.white
-                        text: ""
-                        wrapMode: Text.WordWrap
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked: handleCheckboxState(checkBox1)
-                        }
-                    }
-                }
-
-                RowLayout{
-                    Layout.topMargin: 16 * guiApp.scaleFactor
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 60 * guiApp.scaleFactor
-                    spacing: 0
-
-                    Image
-                    {
-                        id: checkBox2
-                        Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: -10 * guiApp.scaleFactor
-                        sourceSize.width: 50 * guiApp.scaleFactor
-                        sourceSize.height: 50 * guiApp.scaleFactor
-                        property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
-
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked: handleCheckboxState(checkBox2)
-                        }
-                    }
-
-                    Text
-                    {
-                        id: warningText2
-                        Layout.fillWidth: true
-                        font: mainFont.dapFont.regular14
-                        color: currTheme.white
-                        text: ""
-                        wrapMode: Text.WordWrap
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked: handleCheckboxState(checkBox2)
-                        }
-                    }
-                }
-            }
-
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96 * guiApp.scaleFactor
-                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.leftMargin: 36 * guiApp.scaleFactor
                 Layout.rightMargin: 35 * guiApp.scaleFactor
                 spacing: 14 * guiApp.scaleFactor
@@ -469,7 +373,6 @@ DapRectangleLitAndShaded
                     id: actionButton
 
                     Layout.bottomMargin: 40 * guiApp.scaleFactor
-                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
 
                     implicitHeight: 36 * guiApp.scaleFactor
@@ -489,7 +392,6 @@ DapRectangleLitAndShaded
                     enabled: false
 
                     Layout.bottomMargin: 40 * guiApp.scaleFactor
-                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
 
                     implicitHeight: 36 * guiApp.scaleFactor

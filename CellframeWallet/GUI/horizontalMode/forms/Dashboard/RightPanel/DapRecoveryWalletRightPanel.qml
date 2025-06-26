@@ -66,7 +66,7 @@ DapRecoveryWalletRightPanelForm
 
         if(logicWallet.restoreWalletMode)
         {
-            acceptedLayout.visible = false
+            //acceptedLayout.visible = false
             dapButtonAction.enabled = true
         }
 
@@ -81,9 +81,6 @@ DapRecoveryWalletRightPanelForm
 
             dapWordsGrid.visible = true
             dapBackupFileName.visible = false
-
-            dapWarningText1.text = qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation")
-            dapWarningText2.text = qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it")
         }
         if (logicWallet.walletRecoveryType === "File")
         {
@@ -96,11 +93,7 @@ DapRecoveryWalletRightPanelForm
 
             dapWordsGrid.visible = false
             dapBackupFileName.visible = true
-
-            dapWarningText1.text = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
-            dapWarningText2.text = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
         }
-
 
         if (logicWallet.walletRecoveryType === "Words")
         {
@@ -108,7 +101,7 @@ DapRecoveryWalletRightPanelForm
             {
                 dapTextTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
-                walletHashManager.generateNewWords(walletInfo.password)
+                walletHashManager.generateNewWords(walletInfo.password, logicWallet.is12Words ? 12 : 24)
             }
             else
             {

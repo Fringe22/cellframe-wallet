@@ -6,8 +6,6 @@
 #include <QGuiApplication>
 #include <QDebug>
 
-constexpr int words_number{24};
-
 WalletHashManager::WalletHashManager(QObject *parent) : QObject(parent),
                                                         cryptographicHash(QCryptographicHash::Sha256),
                                                         clipboard(QGuiApplication::clipboard())
@@ -33,9 +31,10 @@ void WalletHashManager::setWalletVersion(int version)
     }
 }
 
-void WalletHashManager::generateNewWords(QString pass)
+void WalletHashManager::generateNewWords(QString pass, int wordsNumber)
 {
-    currentWords = randomWords.getRandomWords(words_number);
+    words_number = wordsNumber;
+    currentWords = randomWords.getRandomWords(wordsNumber);
     getHashForWords(pass);
 }
 

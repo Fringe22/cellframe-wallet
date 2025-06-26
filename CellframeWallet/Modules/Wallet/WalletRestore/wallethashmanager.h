@@ -36,7 +36,7 @@ signals:
 
 // 24 words
 public slots:
-    void generateNewWords(QString password);
+    void generateNewWords(QString password, int wordsNumber);
     void getHashForWords(QString password);
     void clearWords();
     void copyWordsToClipboard();
@@ -70,6 +70,7 @@ private:
     QByteArray currentData;
 
     int m_walletVersion{2}; // Default to version 2
+    int words_number{24};
 };
 
 #endif // WALLETHASHMANAGER_H

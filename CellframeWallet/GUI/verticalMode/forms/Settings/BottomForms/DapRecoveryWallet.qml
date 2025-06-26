@@ -30,7 +30,7 @@ DapBottomScreen{
         {
             id: textTopMessage
             Layout.fillWidth: true
-            Layout.topMargin: logicMainApp.restoreWalletMode ? 10 * guiApp.scaleFactor : 26 * guiApp.scaleFactor
+            Layout.topMargin: 24 * guiApp.scaleFactor
             Layout.leftMargin: 33 * guiApp.scaleFactor
             Layout.rightMargin: 33 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
@@ -44,13 +44,8 @@ DapBottomScreen{
             visible: recoveryType === "Words"
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.preferredHeight: logicMainApp.restoreWalletMode ? Math.ceil(fieldsNumber / 2) * (42 + 8) * guiApp.scaleFactor :
-                Math.min(
-                    Math.ceil(fieldsNumber / 2) * (42 + 8) * guiApp.scaleFactor,
-                    140 * guiApp.scaleFactor
-                )
-            Layout.maximumHeight: logicMainApp.restoreWalletMode ? 300 * guiApp.scaleFactor : 140 * guiApp.scaleFactor
-            Layout.topMargin: logicMainApp.restoreWalletMode ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
+            Layout.maximumHeight: 300 * guiApp.scaleFactor
+            Layout.topMargin: 24 * guiApp.scaleFactor
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -59,7 +54,7 @@ DapBottomScreen{
 
             ColumnLayout {
                 width: parent.width
-                spacing: 16 * guiApp.scaleFactor
+                // spacing: 16 * guiApp.scaleFactor
 
                 GridLayout {
                     id: wordsGrid
@@ -74,6 +69,7 @@ DapBottomScreen{
                         Item {
                             width: 167 * guiApp.scaleFactor
                             height: 42 * guiApp.scaleFactor
+
                             DapTextField {
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
@@ -85,6 +81,7 @@ DapBottomScreen{
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
+                                readOnly: !logicMainApp.restoreWalletMode
 
                                 onTextChanged: {
                                     if (recoveryType === "Words") {
@@ -167,6 +164,7 @@ DapBottomScreen{
                                 sourceSize.width: 18 * guiApp.scaleFactor
                                 sourceSize.height: 18 * guiApp.scaleFactor
                                 source: pathResources + pathTheme + "/icons/other/x_mark.svg"
+                                visible: logicMainApp.restoreWalletMode
 
                                 MouseArea{
                                     anchors.fill: parent
@@ -200,40 +198,41 @@ DapBottomScreen{
         }
 
         Item {
-                Layout.topMargin: 8 * guiApp.scaleFactor
-                Layout.alignment: Qt.AlignHCenter
-                width: 90 * guiApp.scaleFactor
-                height: 28 * guiApp.scaleFactor
+            Layout.topMargin: 8 * guiApp.scaleFactor
+            Layout.alignment: Qt.AlignHCenter
+            width: 90 * guiApp.scaleFactor
+            height: 28 * guiApp.scaleFactor
+            visible: logicMainApp.restoreWalletMode
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Clear input")
-                    color: currTheme.white
-                    font.family: "Quicksand"
-                    font.pixelSize: 12
-                }
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Clear input")
+                color: currTheme.white
+                font.family: "Quicksand"
+                font.pixelSize: 12
+            }
 
-                Image {
-                    anchors.right: parent.right
-                    sourceSize.width: 28 * guiApp.scaleFactor
-                    sourceSize.height: 28 * guiApp.scaleFactor
-                    source: pathResources + pathTheme + "/icons/other/clear.svg"
-                }
+            Image {
+                anchors.right: parent.right
+                sourceSize.width: 28 * guiApp.scaleFactor
+                sourceSize.height: 28 * guiApp.scaleFactor
+                source: pathResources + pathTheme + "/icons/other/clear.svg"
+            }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        for (var i = 0; i < fieldsNumber; i++) {
-                            walletHashManager.updateWord("", i, logicMainApp.password)
-                        }
-                        nextButton.enabled = false
-                        if (!logicMainApp.restoreWalletMode) {
-                            actionButton.enabled = false
-                        }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    for (var i = 0; i < fieldsNumber; i++) {
+                        walletHashManager.updateWord("", i, logicMainApp.password)
+                    }
+                    nextButton.enabled = false
+                    if (!logicMainApp.restoreWalletMode) {
+                        actionButton.enabled = false
                     }
                 }
             }
+        }
 
         Text
         {
@@ -244,7 +243,7 @@ DapBottomScreen{
             Layout.leftMargin: 32 * guiApp.scaleFactor
             Layout.rightMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: visible ? 8 * guiApp.scaleFactor : 0
             color: currTheme.lightGreen
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
@@ -252,111 +251,11 @@ DapBottomScreen{
             font: mainFont.dapFont.regular14
         }
 
-        ColumnLayout
-        {
-            id: checkBoxBlock
-            Layout.topMargin: 16 * guiApp.scaleFactor
-            Layout.fillWidth: true
-            Layout.leftMargin: -16 * guiApp.scaleFactor
-            // Layout.minimumHeight: 150 * guiApp.scaleFactor
-            // Layout.maximumHeight: 150 * guiApp.scaleFactor
-            spacing: 0
-            visible: !logicMainApp.restoreWalletMode
-
-            Rectangle{
-                Layout.fillWidth: true
-                height: 1
-                color: currTheme.secondaryBackground
-            }
-
-            RowLayout
-            {
-                Layout.topMargin: 16 * guiApp.scaleFactor
-                Layout.fillWidth: true
-
-                DapCheckBox
-                {
-                    id: checkBoxWarning1
-                    Layout.minimumWidth: 46 * guiApp.scaleFactor
-                    Layout.minimumHeight: 46 * guiApp.scaleFactor
-                    width: 46 * guiApp.scaleFactor
-                    height: 46 * guiApp.scaleFactor
-                    indicatorInnerSize: width
-                    onCheckedChanged:
-                    {
-                        handleCheckboxState(checkBoxWarning1)
-                    }
-                }
-
-                Text
-                {
-                    id: textWarning1
-                    Layout.fillWidth: true
-                    Layout.bottomMargin: 5 * guiApp.scaleFactor
-                    text: recoveryType === qsTr("Words") ?
-                              qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation") :
-                              qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
-                    wrapMode: Text.WordWrap
-                    color: currTheme.white
-                    font: mainFont.dapFont.regular14
-                    verticalAlignment: Text.AlignVCenter
-                    MouseArea{
-                        anchors.fill: parent
-                        onClicked: checkBoxWarning1.checked = !checkBoxWarning1.checked
-                    }
-                }
-            }
-
-            RowLayout
-            {
-                Layout.fillWidth: true
-                Layout.topMargin: 10 * guiApp.scaleFactor
-
-                DapCheckBox
-                {
-                    id: checkBoxWarning2
-                    Layout.minimumWidth: 46 * guiApp.scaleFactor
-                    Layout.minimumHeight: 46 * guiApp.scaleFactor
-                    width: 46 * guiApp.scaleFactor
-                    height: 46 * guiApp.scaleFactor
-                    indicatorInnerSize: width
-                    onCheckedChanged:
-                    {
-                        handleCheckboxState(checkBoxWarning2)
-                    }
-                }
-
-                Text
-                {
-                    id: textWarning2
-                    Layout.fillWidth: true
-                    Layout.bottomMargin: 5 * guiApp.scaleFactor
-                    text: recoveryType === qsTr("Words") ?
-                              qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it") :
-                              qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
-                    wrapMode: Text.WordWrap
-                    color: currTheme.white
-                    font: mainFont.dapFont.regular14
-                    verticalAlignment: Text.AlignVCenter
-
-                    MouseArea{
-                        anchors.fill: parent
-                        onClicked: checkBoxWarning2.checked = !checkBoxWarning2.checked
-                    }
-                }
-
-            }
-        }
-
-        // Item{
-        //     Layout.fillHeight: !logicMainApp.restoreWalletMode
-        //     Layout.preferredHeight: logicMainApp.restoreWalletMode ? 0 : undefined
-        // }
-
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 14 * guiApp.scaleFactor
-            Layout.bottomMargin: logicMainApp.restoreWalletMode ? 20 * guiApp.scaleFactor : 28 * guiApp.scaleFactor
+            Layout.bottomMargin: 48 * guiApp.scaleFactor
+            Layout.topMargin: visible ? (textBottomMessage.visible ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor) : 0
 
             DapButton
             {
@@ -601,7 +500,7 @@ DapBottomScreen{
                 textTopMessage.color = "#79FFFA"
                 textTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
-                walletHashManager.generateNewWords(logicMainApp.walletPass)
+                walletHashManager.generateNewWords(logicMainApp.walletPass, logicMainApp.is12Words ? 12 : 24)
             }
             else
             {
