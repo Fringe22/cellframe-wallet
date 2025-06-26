@@ -37,7 +37,6 @@ set_target_properties(Cellframe-Wallet PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
     QT_QML_MODULE_RESOURCE_PREFIX "/"
 )
-
 # Set up installation
 set(INSTALL_BUNDLE_DIR "/Applications")
 #install(TARGETS Cellframe-Wallet
