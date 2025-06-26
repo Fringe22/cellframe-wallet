@@ -18,7 +18,7 @@ Unicode true
 !define MUI_UNICON "icon_win32.ico"
 
 !define NODE_NAME		"cellframe-node"
-!define EXE_NAME		"${APP_NAME}.exe"
+!define EXE_NAME		"${APP_EXE_NAME}.exe"
 !define PUBLISHER		"Cellframe Network"
 
 !define UNINSTALL_PATH "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
@@ -34,7 +34,7 @@ BrandingText "${APP_NAME} by ${PUBLISHER}"
 Var CommonDocuments
 Var ConfigPath
 
-VIAddVersionKey "ProductName"		"${APP_NAME}"
+VIAddVersionKey "ProductName"		"Cellframe Wallet"
 VIAddVersionKey "CompanyName"		"${PUBLISHER}"
 VIAddVersionKey "LegalCopyright"	"${PUBLISHER} 2022"
 VIAddVersionKey "FileDescription"	"Cellframe Wallet Application"
@@ -115,18 +115,18 @@ Section "${APP_NAME}" CORE
 	Sleep 1000
 	
 	# Copy main files
-	File "${APP_NAME}.exe"
+	File "${APP_EXE_NAME}.exe"
 	File "icon_win32.ico"
 	#File "*.dll"
 		
 	# Standart installation proce
-	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayName" "${APP_NAME} ${APP_VER}"
+	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayName" "Cellframe Wallet ${APP_VER}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayVersion" "${APP_VERSION}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "Publisher" "${PUBLISHER}"
 	WriteRegStr HKLM "${UNINSTALL_PATH}" "DisplayIcon" "$INSTDIR\icon_win32.ico"
 	WriteUninstaller "$INSTDIR\Uninstall.exe"
-	CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${EXE_NAME}" "" "$INSTDIR\icon_win32.ico"
+	CreateShortCut "$DESKTOP\Cellframe Wallet.lnk" "$INSTDIR\${EXE_NAME}" "" "$INSTDIR\icon_win32.ico"
 SectionEnd
 
 Function un.onInit
@@ -138,14 +138,14 @@ Section "Uninstall"
 	!insertmacro killAll
 
 	Sleep 2000
-	Delete "$INSTDIR\${APP_NAME}.exe"
-	IfFileExists "$INSTDIR\${APP_NAME}.exe" 0 +3
+	Delete "$INSTDIR\${APP_EXE_NAME}.exe"
+	IfFileExists "$INSTDIR\${APP_EXE_NAME}.exe" 0 +3
 	    Sleep 2000
-	    Delete "$INSTDIR\${APP_NAME}.exe"
+	    Delete "$INSTDIR\${APP_EXE_NAME}.exe"
 
 	Delete "$INSTDIR\Uninstall.exe"
 	Delete "$INSTDIR\icon_win32.ico"
-	Delete "$DESKTOP\${APP_NAME}.lnk"
+	Delete "$DESKTOP\Cellframe Wallet.lnk"
 	DeleteRegKey HKLM "${UNINSTALL_PATH}"
 	RMDir "$INSTDIR"
 SectionEnd

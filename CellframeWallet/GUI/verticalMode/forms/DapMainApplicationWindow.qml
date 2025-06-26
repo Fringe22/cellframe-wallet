@@ -109,7 +109,28 @@ Page {
 
             //        contentHeight: 56
 
-            background: Item {
+            background:
+            Item {
+                anchors.fill: parent
+                Rectangle {
+                    id: headerRect
+                    Rectangle {
+                        width: parent.width
+                        height: 30 * guiApp.scaleFactor
+                        anchors.top: parent.top
+                        color: currTheme.mainBackground
+                    }
+                    anchors.fill: parent
+                    color: currTheme.mainBackground
+                    radius: 30
+
+                    border.width: 1
+                    border.color: currTheme.border
+                }
+            }
+
+
+            Item {
                 id: contentItem
                 anchors.fill: parent
                 z: 1

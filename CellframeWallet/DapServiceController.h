@@ -46,6 +46,10 @@ public:
     void updateModulesData() {emit sigUpdateData();}
 
     void configureService();
+    
+    /// Force stop all background operations in all commands immediately (called during shutdown)
+    void forceStopAllCommands();
+
 private slots:
     void registerCommand();
 

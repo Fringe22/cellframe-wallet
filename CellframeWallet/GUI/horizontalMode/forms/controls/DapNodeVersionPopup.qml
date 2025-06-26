@@ -115,9 +115,11 @@ DapMessagePopup {
                     loops: Animation.Infinite
                     running: true
 
-                    onStopped: {
-                        loadImage.rotation = 0;
-                    }
+                    onStarted: loadImage.rotation = 0;
+
+                    // onStopped: {
+                    //     loadImage.rotation = 0;
+                    // }
                 }
             }
 

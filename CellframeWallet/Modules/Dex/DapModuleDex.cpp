@@ -176,10 +176,22 @@ void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
         m_tokensPair.append(std::move(tmpPair));
     }
     netList.sort();
+    bool isNetChanged = !m_currentPair.network.isEmpty() && !netList.contains(m_currentPair.network);
+    if(isNetChanged)
+    {
+        m_currentPair.reset();
+        m_currentPair.network.clear();
+    }
+
     m_netListModel->setStringList(std::move(netList));
     if(m_currentPair.displayText.isEmpty() && !m_tokensPair.isEmpty())
     {
         setCurrentTokenPair(m_tokensPair.first().displayText, m_tokensPair.first().network);
+        if(isNetChanged)
+        {
+            m_tokenPairsProxyModel->setNetworkFilter(m_currentPair.network);
+            emit currentNetworkChanged();
+        }
     }
     updateTokenModels();
 

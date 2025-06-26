@@ -811,6 +811,3 @@ DapRectangleLitAndShaded
         textError.text = message
     }
 }
-
-
-
