@@ -7,6 +7,12 @@ import "qrc:/widgets"
 import "../../controls"
 
 Item {
+    anchors.fill: parent
+    id:controlWallets
+
+    property var dapWallets: []
+    // Property to store scroll position
+    property real savedScrollPosition: 0
     property var walletListBuff
     property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible || removeWalletPopup.visible) : false
     property int minAnimDuration: 100
@@ -231,6 +237,9 @@ Item {
                                 anchors.fill: parent
 
                                 onClicked: {
+                                    // Save current scroll position before wallet operation
+                                    savedScrollPosition = walletsListView.contentY;
+                                    
                                     if (statusProtected === "non-Active") {
                                         mainWindow.walletActivatePopup.show(walletName, false);
                                     } else {
@@ -269,6 +278,9 @@ Item {
                                 hoverEnabled: true
 
                                 onClicked: {
+                                    // Save current scroll position before wallet operation
+                                    savedScrollPosition = walletsListView.contentY;
+                                    
                                     if (!removeIcon.isProtected) {
                                         walletsFrame.opacity = 0.0;
                                         mainWindow.removeWalletPopup.show(walletName, isMigrate);
@@ -309,6 +321,26 @@ Item {
             if (walletModelList.count === 0) {
                 hide();
             }
+        }
+    }
+
+    // Connections for wallet operations to restore scroll position
+    Connections {
+        target: walletModule
+        function onListWalletChanged() {
+            console.log("Wallet list changed in horizontal popup");
+            // Restore scroll position after list update
+            Qt.callLater(function() {
+                if (walletsListView.contentHeight > walletsListView.height) {
+                    // Ensure scroll position is within valid bounds
+                    var maxScrollPosition = walletsListView.contentHeight - walletsListView.height;
+                    var restoredPosition = Math.max(0, Math.min(savedScrollPosition, maxScrollPosition));
+                    walletsListView.contentY = restoredPosition;
+                } else {
+                    // If content fits in view, reset to top
+                    walletsListView.contentY = 0;
+                }
+            });
         }
     }
 

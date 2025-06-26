@@ -9,6 +9,8 @@ DapRectangleLitAndShaded {
     property alias messageText: textMessage.text
     property alias doneButton: buttonDone
     property alias messageImage: imageMessage.source
+    property alias headerTextElement: textHeader
+    property alias bodyTextElement: textMessage
 
     property string iconOk: pathResources + pathTheme + "/icons/other/check_icon.png"
     property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"

@@ -247,6 +247,10 @@ DapBottomScreen{
 
             onClicked:
             {
+                // Remove focus from all text inputs
+                textInputAmountPayment.focus = false
+                textInputRecipientWalletAddress.focus = false
+                
                 console.log("balance:", tokenData.datoshi)
                 console.log("amount:", textInputAmountPayment.text)
                 console.log("wallet address:", textInputRecipientWalletAddress.text.length)
