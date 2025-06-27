@@ -8,7 +8,7 @@ import "../../controls"
 
 DapBottomScreen {
     id: root
-    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */   300 * guiApp.scaleFactor
+    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */    300 * guiApp.scaleFactor
     ListModel {
         id: signatureTypeWallet
         ListElement {
@@ -232,7 +232,7 @@ DapBottomScreen {
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
                 defaultText: qsTr("Standard")
-                onCurrentIndexChanged: /* no call*/   form.updateY()
+                onCurrentIndexChanged: /* no call*/    form.updateY()
             }
         }
 
