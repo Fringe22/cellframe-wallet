@@ -264,6 +264,7 @@
         <file>verticalMode/Resources/CellframeWallet_3.icns</file>
         <file>verticalMode/Resources/icon.ico</file>
         <file>verticalMode/Resources/icon_win32.ico</file>
+        <file>verticalMode/forms/controls/DapAwareSeedPhrase.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
@@ -690,6 +691,7 @@
         <file>horizontalMode/Resources/icon.ico</file>
         <file>horizontalMode/Resources/icon_win32.ico</file>
         <file>horizontalMode/Resources/ui_menu_light.png</file>
+        <file>horizontalMode/forms/controls/DapAwareSeedPhrase.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.ico</file>

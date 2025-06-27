@@ -2,6 +2,8 @@ import QtQuick 2.4
 import Qt.labs.platform 1.0
 import qmlclipboard 1.0
 
+import "../../controls"
+
 DapRecoveryWalletRightPanelForm
 {
     QMLClipboard {
@@ -81,6 +83,9 @@ DapRecoveryWalletRightPanelForm
 
             dapWordsGrid.visible = true
             dapBackupFileName.visible = false
+
+            warning1 = qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation")
+            warning2 = qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it")
         }
         if (logicWallet.walletRecoveryType === "File")
         {
@@ -93,6 +98,9 @@ DapRecoveryWalletRightPanelForm
 
             dapWordsGrid.visible = false
             dapBackupFileName.visible = true
+
+            warning1 = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
+            warning2 = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
         }
 
         if (logicWallet.walletRecoveryType === "Words")
@@ -126,8 +134,14 @@ DapRecoveryWalletRightPanelForm
         }
     }
 
-    dapButtonNext.onClicked:
-    {
+    DapAwareSeedPhrase{
+        id: awareSeedPhrasePopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    function createWalletFunc() {
         console.log("Create new wallet " + walletInfo.name);
         console.log(walletInfo.signature_type);
 //        print("hash = ", walletInfo.recovery_hash)
@@ -145,6 +159,16 @@ DapRecoveryWalletRightPanelForm
                    walletInfo.password]
 
         walletModule.createWallet(argsRequest);
+}
+
+    dapButtonNext.onClicked:
+    {
+        if (logicWallet.restoreWalletMode) {
+            createWalletFunc()
+        }
+        else {
+            awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
+        }
     }
 
     dapButtonAction.onClicked:

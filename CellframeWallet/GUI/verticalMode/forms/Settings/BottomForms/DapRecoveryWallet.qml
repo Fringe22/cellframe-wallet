@@ -44,7 +44,7 @@ DapBottomScreen{
             visible: recoveryType === "Words"
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.maximumHeight: 300 * guiApp.scaleFactor
+            Layout.maximumHeight: logicMainApp.restoreWalletMode ? 309 * guiApp.scaleFactor : 241 * guiApp.scaleFactor
             Layout.topMargin: 24 * guiApp.scaleFactor
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
@@ -202,7 +202,7 @@ DapBottomScreen{
             Layout.alignment: Qt.AlignHCenter
             width: 90 * guiApp.scaleFactor
             height: 28 * guiApp.scaleFactor
-            visible: logicMainApp.restoreWalletMode
+            visible: recoveryType === "Words"
 
             Text {
                 anchors.left: parent.left
@@ -270,7 +270,6 @@ DapBottomScreen{
 
                 onClicked: {
                     nextButton.enabled = true
-                    nextButton.visible = true
 
                     if (recoveryType === qsTr("Words"))
                     {
@@ -319,6 +318,7 @@ DapBottomScreen{
                     }
                 }
             }
+
             DapButton
             {
                 id: nextButton
@@ -331,28 +331,21 @@ DapBottomScreen{
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
                 enabled: false
+                property string warning1: recoveryType === qsTr("Words") ?
+                              qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation") :
+                              qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
+
+                property string warning2: recoveryType === qsTr("Words") ?
+                              qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it") :
+                              qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
 
                 onClicked: {
-
-                    var argsRequest;
-                    if(logicMainApp.password === "")
-                    {
-                        argsRequest = [logicMainApp.walletName,
-                                           logicMainApp.walletSign,
-                                           recovery_hash,
-                                           logicMainApp.walletStorageLocation]
+                    if (logicMainApp.restoreWalletMode) {
+                        createWalletFunc()
                     }
-                    else
-                    {
-                        argsRequest = [logicMainApp.walletName,
-                                           logicMainApp.walletSign,
-                                           recovery_hash,
-                                           logicMainApp.walletStorageLocation,
-                                           logicMainApp.walletPass]
+                    else {
+                        awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
                     }
-
-
-                    walletModule.createWallet(argsRequest);
                 }
             }
         }
@@ -434,6 +427,34 @@ DapBottomScreen{
         }
     }
 
+    DapAwareSeedPhrase {
+        id: awareSeedPhrasePopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    function createWalletFunc() {
+        var argsRequest;
+        if(logicMainApp.password === "")
+        {
+            argsRequest = [logicMainApp.walletName,
+                               logicMainApp.walletSign,
+                               recovery_hash,
+                               logicMainApp.walletStorageLocation]
+        }
+        else
+        {
+            argsRequest = [logicMainApp.walletName,
+                               logicMainApp.walletSign,
+                               recovery_hash,
+                               logicMainApp.walletStorageLocation,
+                               logicMainApp.walletPass]
+        }
+
+        walletModule.createWallet(argsRequest);
+    }
+
     Connections
     {
         target: walletHashManager
@@ -488,7 +509,7 @@ DapBottomScreen{
 
     Component.onCompleted: {
 
-        actionButton.enabled = logicMainApp.restoreWalletMode
+        actionButton.enabled = true
         nextButton.enabled = false
         recovery_hash = ""
 

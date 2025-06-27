@@ -18,6 +18,9 @@ DapRectangleLitAndShaded
         id: clipboard
     }
 
+    property string warning1
+    property string warning2
+
     property int fieldsNumber: logicWallet.is12Words ? 12 : 24
 
     property alias dapButtonClose: itemButtonClose
@@ -36,30 +39,6 @@ DapRectangleLitAndShaded
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
-
-    function handleCheckboxState(checkbox) {
-        checkbox.isChecked = !checkbox.isChecked
-
-        if (logicWallet.walletRecoveryType !== "Words") {
-            actionButton.enabled = checkBox1.isChecked && checkBox2.isChecked
-        }
-
-        if (!checkbox.isChecked) {
-            actionButton.enabled = false
-            nextButton.enabled = false
-        } else if (checkBox1.isChecked && checkBox2.isChecked) {
-            // Check if all fields are filled
-            var allFieldsFilled = true
-            for (var i = 0; i < fieldsNumber; i++) {
-                var field = wordsGrid.children[i].children[0]
-                if (!field.text || field.text.trim() === "") {
-                    allFieldsFilled = false
-                    break
-                }
-            }
-            actionButton.enabled = allFieldsFilled
-        }
-    }
 
     contentData:
     ColumnLayout
@@ -328,7 +307,7 @@ DapRectangleLitAndShaded
                 Layout.alignment: Qt.AlignHCenter
                 width: 90 * guiApp.scaleFactor
                 height: 28 * guiApp.scaleFactor
-                visible: logicWallet.restoreWalletMode
+                visible: logicWallet.walletRecoveryType === "Words"
 
                 Text {
                     anchors.left: parent.left
@@ -382,7 +361,7 @@ DapRectangleLitAndShaded
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
 
-                    enabled: checkBox1.isChecked && checkBox2.isChecked
+                    enabled: true
                 }
 
                 DapButton
