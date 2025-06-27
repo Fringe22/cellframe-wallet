@@ -10,8 +10,6 @@ DapRectangleLitAndShaded {
     id: root
     property var safeBufferDetails: bufferDetails && bufferDetails.count > 0 ? bufferDetails.get(0) : null
 
-    id: root
-
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
