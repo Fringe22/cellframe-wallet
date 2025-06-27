@@ -36,7 +36,7 @@ build_bundle() {
     fi
     
     echo "Copying app with proper permissions"
-    cp -Rf "${BUILD_DIR}/cellframe-wallet.app" "${DIST_DIR}/${APP_NAME}"
+    cp -Rf "${BUILD_DIR}/Cellframe-Wallet.app" "${DIST_DIR}/${APP_NAME}"
     chmod -R 755 "${DIST_DIR}/${APP_NAME}"
     
     echo "Running macdeployqt with code signing using $OSX_SIGNING_IDENTITY"

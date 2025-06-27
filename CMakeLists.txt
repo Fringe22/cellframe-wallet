@@ -124,6 +124,15 @@ qt_add_executable(Cellframe-Wallet
     ${SOURCES}
     ${HEADERS}
 )
+
+# Set bundle properties for macOS
+if(APPLE)
+    set_target_properties(Cellframe-Wallet PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_EXECUTABLE_NAME "Cellframe-Wallet"
+        OUTPUT_NAME "Cellframe-Wallet"
+    )
+endif()
 qt_import_qml_plugins(Cellframe-Wallet)
 
 target_include_directories(Cellframe-Wallet PRIVATE

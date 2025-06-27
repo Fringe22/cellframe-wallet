@@ -35,8 +35,16 @@ set_target_properties(Cellframe-Wallet PROPERTIES
     MACOSX_BUNDLE_BUNDLE_NAME ${BRAND}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
     MACOSX_BUNDLE_BUNDLE_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
+    MACOSX_BUNDLE_EXECUTABLE_NAME "Cellframe-Wallet"
+    OUTPUT_NAME "Cellframe-Wallet"
     QT_QML_MODULE_RESOURCE_PREFIX "/"
 )
+
+# Ensure proper bundle structure
+set_target_properties(Cellframe-Wallet PROPERTIES
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/os/macos/Info.plist"
+)
+
 # Set up installation
 set(INSTALL_BUNDLE_DIR "/Applications")
 #install(TARGETS Cellframe-Wallet
