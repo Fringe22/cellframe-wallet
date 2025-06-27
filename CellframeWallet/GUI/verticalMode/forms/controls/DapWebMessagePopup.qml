@@ -173,7 +173,7 @@ Popup {
             fontButton: mainFont.dapFont.regular14
             horizontalAligmentText: Text.AlignHCenter
             onClicked: {
-                dapServiceControlle.webConnectRespond(false, indexUser)
+                dapServiceController.webConnectRespond(false, indexUser)
                 eventMessage("Denied")
             }
         }

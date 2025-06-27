@@ -37,7 +37,6 @@ set_target_properties(Cellframe-Wallet PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
     QT_QML_MODULE_RESOURCE_PREFIX "/"
 )
-
 # Set up installation
 set(INSTALL_BUNDLE_DIR "/Applications")
 #install(TARGETS Cellframe-Wallet
@@ -71,6 +70,11 @@ if (DEFINED ENV{MAC_SSL})
     message(STATUS "Using custom OpenSSL from ${OPENSSL_ROOT_DIR}")
 else()
     message(WARNING "MAC_SSL is not defined, using system OpenSSL")
+
+    set(OPENSSL_ROOT_DIR "/opt/homebrew/opt/openssl@3")
+    set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
+    set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/lib/libcrypto.dylib")
+    set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/lib/libssl.dylib")
 
     find_package(OpenSSL REQUIRED)
     if(NOT OpenSSL_FOUND)

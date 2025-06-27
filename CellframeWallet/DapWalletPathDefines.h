@@ -1,7 +1,7 @@
 #ifndef DAPWALLETPATHDEFINES_H
 #define DAPWALLETPATHDEFINES_H
 
-#include "DapPathDefines.h"
+#include "Helpers/DapPathDefines.h"
 
 namespace Dap
 {

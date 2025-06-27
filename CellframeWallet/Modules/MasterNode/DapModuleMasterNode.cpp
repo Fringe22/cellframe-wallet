@@ -2,9 +2,10 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "../DapTypes/DapCoin.h"
-#include "DapDataManager.h"
+#include "DataManager/DapDataManager.h"
 #include "CellframeNode.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "DapWalletPathDefines.h"
 
 Q_DECLARE_METATYPE(QList<int>)
 
@@ -657,9 +658,10 @@ void DapModuleMasterNode::moveWallet(const QString& path)
     {
         qDebug() << "[DapModuleMasterNode] [moveWallet] We are trying to move the wallet.";
         m_walletMovedKeyRequest = true;
-
-        DapTaskRunner::run("DapMoveWalletCommand", QStringList() << wallet.first
-                                                                 << wallet.second, this, &DapModuleMasterNode::respondMoveWalletCommand);
+        QVariantMap request = {{Dap::KeysParam::WALLET_NAME, wallet.first}
+                               ,{Dap::KeysParam::PATH_WALLETS_FROM, wallet.second}
+                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_PATH}};
+        DapTaskRunner::run("DapMoveWalletCommand", request, this, &DapModuleMasterNode::respondMoveWalletCommand);
     }
     else
     {
@@ -1282,8 +1284,13 @@ QPair<QString, QString> DapModuleMasterNode::parsePath(const QString& filePath, 
     qDebug() << "[DapModuleMasterNode] Selected file: " << filePath;
 
     QString tmpFilePath = filePath;
+#if defined(Q_OS_WIN)
+    tmpFilePath.remove("file:///");
+#else
     tmpFilePath.remove("file://");
+#endif
     QRegularExpression regular;
+
     if(isCert)
     {
         regular = QRegularExpression(R"(\/([a-zA-Z0-9.-_][^\/]+).dcert)");

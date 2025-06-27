@@ -1,7 +1,6 @@
 #include "DapVersionController.h"
-#include "CommandKeys.h"
-#include "DapPathDefines.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/CommandKeys.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -21,8 +20,11 @@ DapVersionController::DapVersionController(QObject *parent) : QObject()
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     os_name = "linux";
     m_latest_url = "latest.amd64";
-#elif defined Q_OS_MAC
+#elif defined Q_OS_MACOS
     os_name = "macos";
+    m_latest_url = "latest.universal";
+#elif defined Q_OS_IOS
+    os_name = "ios";
     m_latest_url = "latest.universal";
 #elif defined Q_OS_ANDROID
     os_name = "android";
@@ -87,10 +89,25 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
 
 void DapVersionController::checkActualVersion()
 {
-    QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, m_domain},
-                           {Dap::KeysParam::PATH, m_httpPath}};
-    DapTaskRunner::run("DapCheckUrlByHttplib", request, this,
-                       &DapVersionController::lastVersionRespond);
+    QString domain = m_domain;
+    QString path = m_httpPath;
+
+    if (domain.startsWith("https://"))
+    {
+        domain.remove(0, 8);
+    }
+    else if (domain.startsWith("http://"))
+    {
+        domain.remove(0, 7);
+    }
+
+    QVariantMap request = {
+        {Dap::KeysParam::DOMAIN_NAME, domain},
+        {Dap::KeysParam::PATH, path}};
+
+    qDebug() << "[DapVersionController] Checking version with domain:" << domain << "path:" << path;
+
+    DapTaskRunner::run("DapCheckUrlWithHttpClient", request, this, &DapVersionController::lastVersionRespond);
 }
 
 bool DapVersionController::compareVersion()

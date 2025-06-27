@@ -1,4 +1,3 @@
-
 CMakeCache.txt
 CMakeFiles
 CMakeScripts
@@ -21,3 +20,6 @@ node_build
 build*
 .vscode/*
 .cursor/*
+.locals/*
+utils/hooks/**/__pycache__/
+.mcp/*

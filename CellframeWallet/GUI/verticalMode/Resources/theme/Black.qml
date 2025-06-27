@@ -40,9 +40,11 @@ QtObject {
     readonly property color lightGreen                    : "#CAFC33"
     readonly property color neon                          : "#79FFFA"
     readonly property color lime                          : "#DBFF71"
-    readonly property color сrayola                       : "#87DCE7"
+    readonly property color crayola                       : "#87DCE7"
     readonly property color coral                         : "#10E3C1"
+    readonly property color textColorLightBlue            : "#79FFFA"
 
+    readonly property color yellowHistoryStatus           : "#FEFE22"
 
     //Params
     readonly property real frameRadius                    : 12

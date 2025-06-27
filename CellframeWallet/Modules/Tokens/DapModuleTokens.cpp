@@ -1,5 +1,5 @@
 #include "DapModuleTokens.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 DapModuleTokens::DapModuleTokens(DapModulesController *parent)
     : DapAbstractModule(parent)

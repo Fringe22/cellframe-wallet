@@ -14,12 +14,13 @@
 #include "../../Models/DapInfoWalletModel.h"
 
 #include "WalletRestore/wallethashmanager.h"
-#include "WalletInfo.h"
-#include "CommandKeys.h"
-#include "WalletsManager/DapWalletsManagerBase.h"
-#include "DapDataManager.h"
+#include "DataManager/WalletInfo.h"
+#include "Helpers/CommandKeys.h"
+#include "DataManager/WalletsManager/DapWalletsManagerBase.h"
+#include "DataManager/DapDataManager.h"
 
 class DapWalletsManagerBase;
+class DWalletController;
 
 class DapModuleWallet : public DapAbstractModule
 {
@@ -67,6 +68,14 @@ public:
     Q_INVOKABLE void activateOrDeactivateWallet(const QString& walletName,
                                                 const QString& target, const QString& pass = "", const QString& ttl = "");
     Q_INVOKABLE bool isConteinListWallets(const QString& walletName);
+
+    // Wallet export/import methods - now use controller
+    Q_INVOKABLE QVariantMap exportWallet(const QString &walletName, const QString &exportPath);
+    Q_INVOKABLE QVariantMap importWallet(const QString &importPath);
+
+    // Public access to wallet manager for controller
+    DapWalletsManager* getWalletManager() const;
+
 private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
 
@@ -95,8 +104,14 @@ signals:
     void duplicateWalletsAppeared(const QVariantList& wallets);
 
     void rcvActivateOrDeactivateReply(const QVariant& rcvData);
+    
+    void walletOperationSuccess(const QString& message);
+    void walletOperationError(const QString& error);
+
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
+    void rcvCreateWallet(const QVariant &rcvData);
+    void rcvRemoveWallet(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
 
@@ -115,13 +130,11 @@ private slots:
     void checkCurrentNetwork();
 
     void rcvActivateOrDeActivateNode(const QVariant &rcvData);
-    void rcvCreateWallet(const QVariant &rcvData);
-    void rcvRemoveWallet(const QVariant &rcvData);
+
 private:
     const QStringList& getNetworkList() const;
     const QPair<int,QString>& getCurrentWallet() const;
     void setCurrentWallet(const QPair<int,QString>& wallet);
-    DapWalletsManager *getWalletManager() const;
 
 protected:
     DapTokensWalletModel* m_tokenModel = nullptr;
@@ -134,6 +147,7 @@ protected:
 
 private:
     WalletHashManager *m_walletHashManager;
+    DWalletController *m_walletController;
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
     QString m_currentNetworkName = "";

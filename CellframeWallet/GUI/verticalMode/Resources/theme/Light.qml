@@ -23,6 +23,7 @@ QtObject {
     readonly property color placeHolderTextColor   : "#C7C6CE" // OK
 
     readonly property color borderColor            : "#666E7D" // OK
+    readonly property color yellowHistoryStatus           : "#FEFE22"
 
     readonly property int radiusRectangle          : 20
     readonly property int radiusButton             : 50

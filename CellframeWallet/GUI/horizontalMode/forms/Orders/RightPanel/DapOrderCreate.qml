@@ -233,15 +233,19 @@ DapRectangleLitAndShaded {
                         anchors.bottomMargin: 20 * guiApp.scaleFactor
                         defaultPlaceholderText: "0.0"
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                        inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
                         borderWidth: 1 * guiApp.scaleFactor
                         borderRadius: 4 * guiApp.scaleFactor
-                        placeholderColor: currTheme.gray
+                        placeholderColor: currTheme.white
 
                         selectByMouse: true
                         DapContextMenu{}
+                        
+                        Keys.onReturnPressed: focus = false
+                        Keys.onEnterPressed: focus = false
                     }
                 }
 
@@ -285,15 +289,19 @@ DapRectangleLitAndShaded {
                         Layout.maximumHeight: 40 * guiApp.scaleFactor
                         defaultPlaceholderText: "0.0"
                         regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                        inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignRight
 
                         borderWidth: 1 * guiApp.scaleFactor
                         borderRadius: 4 * guiApp.scaleFactor
-                        placeholderColor: currTheme.gray
+                        placeholderColor: currTheme.white
 
                         selectByMouse: true
                         DapContextMenu{}
+                        
+                        Keys.onReturnPressed: focus = false
+                        Keys.onEnterPressed: focus = false
                     }
 
                     Rectangle

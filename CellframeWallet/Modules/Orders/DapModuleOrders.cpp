@@ -1,6 +1,6 @@
 #include "DapModuleOrders.h"
-#include "DapDataManager.h"
-#include "Factory/DapTaskRunner.h"
+#include "DataManager/DapDataManager.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -60,7 +60,7 @@ void DapModuleOrders::getOrdersList()
 
 void DapModuleOrders::rcvXchangeOrderList(const QVariant &rcvData)
 {
-    if(buffDexOrders != rcvData.toByteArray() || !m_statusInit)
+    if(buffDexOrders != rcvData.toByteArray() || !statusInit())
     {
         s_statusModel.first = false;
         buffDexOrders = rcvData.toByteArray();
@@ -82,7 +82,7 @@ void DapModuleOrders::rcvCreateStakeOrder(const QVariant &rcvData)
 
 void DapModuleOrders::rcvOrdersList(const QVariant &rcvData)
 {
-    if(buffVPNOrders != rcvData.toByteArray() || !m_statusInit)
+    if(buffVPNOrders != rcvData.toByteArray() || !statusInit())
     {
         s_statusModel.second = false;
         buffVPNOrders = rcvData.toByteArray();
@@ -92,19 +92,6 @@ void DapModuleOrders::rcvOrdersList(const QVariant &rcvData)
 
 void DapModuleOrders::initConnect()
 {
-    connect(s_serviceCtrl, &DapServiceController::ordersListReceived,
-            this, &DapModuleOrders::rcvOrdersList,
-            Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::rcvXchangeOrderList,
-            this, &DapModuleOrders::rcvXchangeOrderList,
-            Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::createdVPNOrder,
-            this, &DapModuleOrders::rcvCreateVPNOrder,
-            Qt::QueuedConnection);
-    connect(s_serviceCtrl, &DapServiceController::createdStakeOrder,
-            this, &DapModuleOrders::rcvCreateStakeOrder,
-            Qt::QueuedConnection);
-
     connect(m_timerUpdateOrders, &QTimer::timeout,
             this, &DapModuleOrders::slotUpdateOrders,
             Qt::QueuedConnection);
@@ -113,7 +100,7 @@ void DapModuleOrders::initConnect()
 void DapModuleOrders::setStatusProcessing(bool status)
 {
     DapAbstractModule::setStatusProcessing(status);
-    qDebug()<<"m_statusProcessing" << m_statusProcessing;
+    qDebug()<<"m_statusProcessing" << statusProcessing();
     if(status)
     {
         if(s_statusModel.first && s_statusModel.second && s_ordersModel->size())
