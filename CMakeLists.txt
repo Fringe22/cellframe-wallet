@@ -15,7 +15,7 @@ if(NOT IOS)
     endif()
 
     if(NOT DEFINED TEST_GROUPS)
-        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes)")
+        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes,HttpClient)")
     endif()
 
     set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
@@ -26,6 +26,14 @@ include(cellframe-sdk/cmake/ReadMKFile.cmake)
 ReadVariables(version.mk)
 
 project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH} LANGUAGES CXX C)
+
+# Enable testing with CTest
+# include(CTest)
+# enable_testing()
+
+# # Add option for running tests
+# option(BUILD_TESTING "Build the testing tree" ON)
+# option(ENABLE_REGRESS_TESTS "Enable regression tests" ON)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -71,8 +79,8 @@ endif()
 
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
-set(BRAND "Cellframe-Wallet")
-set(BRAND_LO "cellframe-wallet")
+set(BRAND "Cellframe Wallet")
+set(BRAND_LO "cellframe wallet")
 
 set(CELLFRAME_NO_OPTIMIZATION OFF)
 
@@ -91,7 +99,6 @@ add_definitions(
     -DDAP_BRAND_LO="${BRAND_LO}"
     -DMIN_NODE_VERSION="5.3-361"
     -DMAX_NODE_VERSION="5.3-361"
-    -DCPPHTTPLIB_OPENSSL_SUPPORT
 )
 
 # Recursively find all source files
@@ -216,6 +223,19 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     sdk-interface
     ${OPENSSL_LIBRARIES}
 )
+
+# Add a custom target to run the tests at the very end of the build
+# add_custom_target(run_all_tests ALL
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "================== RUNNING REGRESSION TESTS ================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     COMMAND ${CMAKE_BINARY_DIR}/cellframe-ui-sdk/cellframenode/httpclient/http_client_test
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "=================== ALL TESTS COMPLETED ====================="
+#     COMMAND ${CMAKE_COMMAND} -E echo "============================================================="
+#     DEPENDS Cellframe-Wallet
+#     COMMENT "Running all regression tests after full build..."
+# )
 
 add_custom_target(build_all ALL
     DEPENDS Cellframe-Wallet

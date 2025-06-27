@@ -1,7 +1,7 @@
-import QtQuick 2.12
+import QtQuick
 import QtQml
-import QtQuick.Controls 2.12
-import QtQuick.Layouts 1.3
+import QtQuick.Controls
+import QtQuick.Layouts
 import "qrc:/widgets"
 import "../DapPairComboBox"
 import "../../../controls"
@@ -185,6 +185,23 @@ Item
                         comboboxNetwork.displayText = network
                         var pair = modelTokenPair.getFirstItem()
                         dexModule.setCurrentTokenPair(pair, comboboxNetwork.displayText)
+                    }
+
+                    function onCurrentNetworkChanged()
+                    {
+                        if( dexModule.networkPair !== comboboxNetwork.displayText)
+                        {
+                            comboboxNetwork.displayText = dexModule.networkPair
+
+                            for(var i = 0; i < comboboxNetwork.model.count; i++)
+                            {
+                                if(dexModule.networkPair === comboboxNetwork.model.get(i).name)
+                                {
+                                    comboboxNetwork.setCurrentIndex(i)
+                                    return
+                                }
+                            }
+                        }
                     }
                 }
 

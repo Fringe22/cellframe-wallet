@@ -5,16 +5,19 @@
 #include <QtMath>
 #include <QtConcurrent/QtConcurrent>
 #include <QMutex>
+#include <QEventLoop>
+#include <QTimer>
 
 #include "DiagtoolConnectCotroller.h"
-#include "httplib.h"
+#include "HttpClient.h"
 
 class AbstractDiagnostic : public QObject
 {
     Q_OBJECT
     void initJsonTmpl();
+
 public:
-    explicit AbstractDiagnostic(QObject * parent = nullptr);
+    explicit AbstractDiagnostic(QObject *parent = nullptr);
     ~AbstractDiagnostic();
 
     QString get_uptime_string(long sec);
@@ -24,7 +27,7 @@ public:
 
     const QJsonDocument get_list_keys(QJsonArray &listNoMacInfo);
     const QJsonDocument get_list_data(QJsonArray &listNoMacInfo);
-    QJsonDocument get_full_info(){return s_full_info;}
+    QJsonDocument get_full_info() { return s_full_info; }
     QJsonDocument get_list_nodes();
     QJsonDocument read_data();
 
@@ -32,12 +35,12 @@ public:
     bool check_contains(QJsonArray array, QString item, QString flag);
     void changeDataSending(bool flagSendData);
 
-    bool getConnectDiagStatus(){return m_diagConnectCtrl->getConncetState();}
+    bool getConnectDiagStatus() { return m_diagConnectCtrl->getConncetState(); }
     void update_full_data();
     void send_http_request(QString method);
 
 private:
-    QJsonObject get_diagnostic_data_item(const QJsonDocument& jsonDoc);
+    QJsonObject get_diagnostic_data_item(const QJsonDocument &jsonDoc);
     QElapsedTimer *s_elapsed_timer;
     QString s_uptime{"00:00:00"};
 
@@ -58,11 +61,11 @@ private slots:
 
 protected:
     const QString NETWORK_ADDR = "https://telemetry.cellframe.net";
-    const QString GET_VIEW     = "/diag?method=view";
-    const QString GET_KEYS     = "/diag?method=keys";
+    const QString GET_VIEW = "/diag?method=view";
+    const QString GET_KEYS = "/diag?method=keys";
 
-    QJsonDocument* m_jsonListNode;
-    QJsonDocument* m_jsonData;
+    QJsonDocument *m_jsonListNode;
+    QJsonDocument *m_jsonData;
 
 signals:
     void data_updated(QJsonDocument);
