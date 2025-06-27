@@ -58,6 +58,24 @@ void DapModuleTxExplorer::initConnect() {
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this,
             &DapModuleTxExplorer::walletInfoChangedSlot);
+    connect(walletManager, &DapWalletsManager::walletStatusChanged, this, [this] (const QString& walletName)
+            {
+                auto walletManager = getWalletManager();
+                QString currentWallet = walletManager->getCurrentWallet().second;
+                if(walletName != currentWallet)
+                {
+                    return;
+                }
+                QString status = walletManager->getCurrentWalletInfo().status;
+                if(status == Dap::WalletStatus::NON_ACTIVE_KEY || status == Dap::WalletStatus::INVALID_KEY)
+                {
+                    m_historyModel->clear();
+                }
+                else
+                {
+                    updateModelBySaves();
+                }
+            });
 
     DapTransactionQueueController *controller =
         DapTransactionQueueController::getTransactionController();
@@ -192,6 +210,12 @@ bool DapModuleTxExplorer::updateModelBySaves()
             return false;
         }
 
+        auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getCurrentWalletInfo();
+        if(walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            return true;
+        }
+
         updateModel(wallet);
 
         return true;
@@ -302,10 +326,17 @@ void DapModuleTxExplorer::cleareData() {
     m_timerRequest->stop();
     isSendReqeust = false;
     updateHistory();
-    if (!updateModelBySaves()) {
-        m_historyModel->clear();
+    m_historyModel->clear();
+    if (!updateModelBySaves()) {       
         setStatusInit(false);
     }
+}
+
+void DapModuleTxExplorer::slotDataIsLoadReset()
+{
+    const auto &walletInfo = getWalletManager()->getCurrentWalletInfo();
+    bool isLoad = walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY;
+    setDataIsLoad(isLoad);
 }
 
 void DapModuleTxExplorer::slotFiltrNetworkAccept() {
@@ -321,25 +352,31 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept() {
 void DapModuleTxExplorer::slotHistoryUpdate() { updateHistory(); }
 
 void DapModuleTxExplorer::updateHistory() {
-    if (isSendReqeust) {
+    if (isSendReqeust)
+    {
         return;
     }
     QString currantWalletName =
         s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-    if (m_lastWalletName != currantWalletName) {
+    if (m_lastWalletName != currantWalletName)
+    {
         m_lastWalletName = currantWalletName;
     }
-    if (m_lastWalletName.isEmpty()) {
+    if (m_lastWalletName.isEmpty())
+    {
         return;
     }
     const auto &walletInfo =
         getWalletManager()->getWalletsInfo().value(m_lastWalletName);
     if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY ||
-        walletInfo.walletInfo.isEmpty()) {
+        walletInfo.walletInfo.isEmpty())
+    {
+        setDataIsLoad(true);
         return;
     }
     QString network = getNewLastNetwork();
-    if (network.isEmpty()) {
+    if (network.isEmpty())
+    {
         qDebug() << QString("[DapModuleTxExplorer] The history survey for wallet "
                             "%1 is completed")
                         .arg(m_lastWalletName);
@@ -349,7 +386,8 @@ void DapModuleTxExplorer::updateHistory() {
     }
 
     QString walletAddr = walletInfo.walletInfo.value(network).address;
-    if (walletAddr.isEmpty()) {
+    if (walletAddr.isEmpty())
+    {
         qWarning() << QString("[DapModuleTxExplorer] Wallet address not found. "
                               "wallet: %1 network: %2")
                           .arg(m_lastWalletName)
@@ -360,7 +398,8 @@ void DapModuleTxExplorer::updateHistory() {
     QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
                            ? Dap::NodeMode::LOCAL_MODE
                            : Dap::NodeMode::REMOTE_MODE;
-    if (m_timerRequest->isActive()) {
+    if (m_timerRequest->isActive())
+    {
         m_timerRequest->stop();
     }
 
