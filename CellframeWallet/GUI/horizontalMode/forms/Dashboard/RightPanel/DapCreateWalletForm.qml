@@ -5,7 +5,8 @@ import "qrc:/widgets"
 import "../../../"
 import "../../controls"
 
-DapRectangleLitAndShaded {
+DapRectangleLitAndShaded
+{
     property alias dapTextHeader: textHeader
     property alias dapButtonClose: itemButtonClose
     property alias dapTextInputNameWallet: textInputNameWallet
@@ -87,7 +88,6 @@ DapRectangleLitAndShaded {
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
-
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.leftMargin: 28 * guiApp.scaleFactor
@@ -330,6 +330,7 @@ DapRectangleLitAndShaded {
                     height: 30 * guiApp.scaleFactor
                     Layout.topMargin: frameWalletPassword.visible ? 0 : 13 * guiApp.scaleFactor
                     Layout.fillWidth: true
+
                     Text {
                         id: textRecoveryMethod
                         color: currTheme.white
@@ -448,6 +449,7 @@ DapRectangleLitAndShaded {
                     color: currTheme.mainBackground
                     height: 30
                     visible: app.nodeMode !== 2
+
                     Text {
                         color: currTheme.white
                         text: qsTr("Wallet storage location")
@@ -457,12 +459,14 @@ DapRectangleLitAndShaded {
                         anchors.left: parent.left
                         anchors.leftMargin: 16
                     }
-
-                    DapToolTipInfo {
+                    DapToolTipInfo{
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n" + "belong to the Celframe Wallet application.\n\n" + "Node - the ownership rights of the created wallet\n" + "belong to node")
+                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n"+
+                                          "belong to the Celframe Wallet application.\n\n"+
+                                          "Node - the ownership rights of the created wallet\n"+
+                                          "belong to node")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
@@ -513,6 +517,7 @@ DapRectangleLitAndShaded {
                     height: 30 * guiApp.scaleFactor
                     Layout.topMargin: 13 * guiApp.scaleFactor
                     Layout.fillWidth: true
+
                     Text {
                         color: currTheme.white
                         text: qsTr("Reminder")

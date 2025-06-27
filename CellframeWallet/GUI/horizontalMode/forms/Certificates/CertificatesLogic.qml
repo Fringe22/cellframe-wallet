@@ -5,8 +5,6 @@ import DapCertificateManager.Commands 1.0
 Item {
     id: root
 
-    //сигнализирует о выполнении запроса когда запущен реквест
-//    property bool requestRunning: false
 
     Component.onCompleted: {
         certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
@@ -152,8 +150,7 @@ Item {
 
                     break;
 
-                    //пока что неиспользуемый сценарий
-                case DapCertificateCommands.UpdateCertificateList:    //уведомление только если изменяется папка сертификатов вручную
+                case DapCertificateCommands.UpdateCertificateList:  
                     if (!Array.isArray(result.data)) {
                         console.error("result.data not array")
                         return
@@ -184,8 +181,6 @@ Item {
         certificatesModule.requestCommand(createCertRequest)
     }
 
-
-    //получение информации о сертификате
     function dumpCertificate(index){
         var cert = models.certificates.get(index)
         console.info("FLOWPOINT dumpCertificate, index", index)

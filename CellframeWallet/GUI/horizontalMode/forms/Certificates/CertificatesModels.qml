@@ -65,7 +65,6 @@ Item {
 
     ListModel {
         id: createCertificateOptional
-        //вообще эти ключи нужно вынести в общее перечисление
         //creation_date default key
         ListElement {
             placeHolderText: qsTr("Domain")

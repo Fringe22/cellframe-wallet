@@ -120,11 +120,6 @@ DapRightPanelWithRightAndLeftElements {
                     title.color: currTheme.gray
                 }
                 DetailsText {
-                    title.text: qsTr("Status")
-                    content.text: safeBufferDetails ? safeBufferDetails.status : ""
-                    title.color: currTheme.gray
-                }
-                DetailsText {
                     title.text: qsTr("Sell Token")
                     content.text: safeBufferDetails ? safeBufferDetails.sellToken : ""
                     title.color: currTheme.gray
@@ -144,6 +139,21 @@ DapRightPanelWithRightAndLeftElements {
                     content.text: safeBufferDetails ? safeBufferDetails.unixTime : ""
                     title.color: currTheme.gray
                 }
+                // DetailsText {
+                //     title.text: qsTr("Total")
+                //     content.text: bufferDetails.get(0).total
+                //     title.color: currTheme.gray
+                // }
+                // DetailsText {
+                //     title.text: qsTr("Trigger condition")
+                //     content.text: bufferDetails.get(0).triggerCondition
+                //     title.color: currTheme.gray
+                // }
+                // DetailsText {
+                //     title.text: qsTr("Status")
+                //     content.text: bufferDetails.get(0).status
+                //     title.color: currTheme.gray
+                // }
                 Item {
                     height: 10 * guiApp.scaleFactor
                 }
@@ -151,4 +161,3 @@ DapRightPanelWithRightAndLeftElements {
         }
     }
 }   //root
-

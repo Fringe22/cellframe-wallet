@@ -59,6 +59,7 @@ Item {
                 //     label.text: qsTr("Date")
                 //     label.anchors.leftMargin: 16
                 // }
+
                 HeaderLabel {
                     Layout.preferredWidth: 102 * guiApp.scaleFactor
                     label.text: qsTr("Pair")

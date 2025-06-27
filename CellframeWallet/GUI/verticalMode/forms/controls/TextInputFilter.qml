@@ -28,7 +28,7 @@ Item {
         //console.log("TextInputFiltering.filter:", text, validTextLength)
 
         if (!blockInputTimer.running){
-            if (validTextLength) {            //минимум символов для поиска адресов 3
+            if (validTextLength) { 
                 pObj.awaitingValidText = text
                 waitInputTimer.restart()
             }
@@ -53,7 +53,7 @@ Item {
         id: waitInputTimer
         interval: 1000
         onTriggered: {
-           awaitingFinished(pObj.awaitingValidText)  //возможно неверный объект
+           awaitingFinished(pObj.awaitingValidText)
         }
     }
 
