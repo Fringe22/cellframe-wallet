@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>Cellframe Wallet</string>
+	<string>Cellframe-Wallet</string>
 	<key>CFBundleName</key>
 	<string>@BRAND@</string>
 	<key>CFBundleDisplayName</key>
