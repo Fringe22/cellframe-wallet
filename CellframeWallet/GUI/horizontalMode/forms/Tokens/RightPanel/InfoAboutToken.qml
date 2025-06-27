@@ -7,9 +7,8 @@ import "qrc:/widgets"
 import "../parts"
 
 
-DapRightPanelWithRightAndLeftElements
+DapRectangleLitAndShaded
 {
-    property alias detailsModel: logicToken.detailsModel
     property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
 
     id: root

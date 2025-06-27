@@ -6,7 +6,7 @@ import "qrc:/widgets"
 import "../parts"
 import "../../../../controls"
 
-DapRightPanelWithRightAndLeftElements {
+DapRectangleLitAndShaded {
     id: root
     property var safeBufferDetails: bufferDetails && bufferDetails.count > 0 ? bufferDetails.get(0) : null
 
