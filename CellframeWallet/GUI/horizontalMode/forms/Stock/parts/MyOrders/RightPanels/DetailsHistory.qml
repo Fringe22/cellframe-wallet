@@ -6,46 +6,39 @@ import "qrc:/widgets"
 import "../parts"
 import "../../../../controls"
 
-DapRightPanelWithRightAndLeftElements
-{
-    property var safeBufferDetails: bufferDetails && bufferDetails.count > 0 ? bufferDetails.get(0) : null
-
+DapRightPanelWithRightAndLeftElements {
     id: root
+    property var safeBufferDetails: bufferDetails && bufferDetails.count > 0 ? bufferDetails.get(0) : null
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
 
-            HeaderButtonForRightPanels{
+            HeaderButtonForRightPanels {
+                id: itemButtonClose
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-
-                id: itemButtonClose
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
+                hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
                 onClicked: logic.closedDetails()
             }
 
-            Text
-            {
+            Text {
                 id: textHeader
                 text: qsTr("Order details")
                 verticalAlignment: Qt.AlignLeft
@@ -66,12 +59,9 @@ DapRightPanelWithRightAndLeftElements
             Layout.rightMargin: 16 * guiApp.scaleFactor
             clip: true
 
-//            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+            //            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
 
-
-            contentData:
-            ColumnLayout
-            {
+            contentData: ColumnLayout {
                 spacing: 16 * guiApp.scaleFactor
 
                 DetailsText {
@@ -119,28 +109,46 @@ DapRightPanelWithRightAndLeftElements
                     content.text: safeBufferDetails ? safeBufferDetails.amount : ""
                     title.color: currTheme.gray
                 }
-                // DetailsText {
-                //     title.text: qsTr("Total")
-                //     content.text: bufferDetails.get(0).total
-                //     title.color: currTheme.gray
-                // }
-                // DetailsText {
-                //     title.text: qsTr("Trigger condition")
-                //     content.text: bufferDetails.get(0).triggerCondition
-                //     title.color: currTheme.gray
-                // }
-                // DetailsText {
-                //     title.text: qsTr("Status")
-                //     content.text: bufferDetails.get(0).status
-                //     title.color: currTheme.gray
-                // }
-                Item{
+                DetailsText {
+                    title.text: qsTr("Network")
+                    content.text: safeBufferDetails ? safeBufferDetails.network : ""
+                    title.color: currTheme.gray
+                }
+                DetailsText {
+                    title.text: qsTr("Order Hash")
+                    content.text: safeBufferDetails ? safeBufferDetails.hash : ""
+                    title.color: currTheme.gray
+                }
+                DetailsText {
+                    title.text: qsTr("Status")
+                    content.text: safeBufferDetails ? safeBufferDetails.status : ""
+                    title.color: currTheme.gray
+                }
+                DetailsText {
+                    title.text: qsTr("Sell Token")
+                    content.text: safeBufferDetails ? safeBufferDetails.sellToken : ""
+                    title.color: currTheme.gray
+                }
+                DetailsText {
+                    title.text: qsTr("Buy Token")
+                    content.text: safeBufferDetails ? safeBufferDetails.buyToken : ""
+                    title.color: currTheme.gray
+                }
+                DetailsText {
+                    title.text: qsTr("Amount (Datoshi)")
+                    content.text: safeBufferDetails ? safeBufferDetails.amountDatoshi : ""
+                    title.color: currTheme.gray
+                }
+                DetailsText {
+                    title.text: qsTr("Created Unix Time")
+                    content.text: safeBufferDetails ? safeBufferDetails.unixTime : ""
+                    title.color: currTheme.gray
+                }
+                Item {
                     height: 10 * guiApp.scaleFactor
                 }
             }
         }
     }
 }   //root
-
-
 
