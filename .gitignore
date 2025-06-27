@@ -23,3 +23,6 @@ build*
 .locals/*
 utils/hooks/**/__pycache__/
 .mcp/*
+.context/*
+slc
+.cursorrules
