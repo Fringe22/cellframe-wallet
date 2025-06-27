@@ -214,7 +214,7 @@ bool SingleApplicationTest(const QString &appName)
 void createDapLogger()
 {
     dap_log_set_external_output(LOGGER_OUTPUT_STDOUT, nullptr);
-    auto *dapLogger = new DapLogger(QApplication::instance(), "GUI", 10, TypeLogCleaning::FULL_FILE_SIZE, Dap::WalletDefines::WalletStorage::LOG_PATH);
+    auto *dapLogger = new DapLogger(QApplication::instance(), "GUI", 10, TypeLogCleaning::FULL_FILE_SIZE, Dap::WalletDefines::WalletStorage::LOG_PATH, DAP_BRAND);
     QString logPath = dapLogger->getPathToFile();
 
 #if defined(QT_DEBUG) && defined(Q_OS_ANDROID)
@@ -231,7 +231,7 @@ void createDapLogger()
 #endif
 
 #ifdef QT_DEBUG
-    logPath = DapLogger::currentLogFilePath(DAP_BRAND, "GUI");
+            logPath = DapLogger::currentLogFilePath(DAP_BRAND, "GUI");
     auto *serviceLogHandler = new DapLogHandler(logPath, QApplication::instance());
     QObject::connect(serviceLogHandler, &DapLogHandler::logChanged, [serviceLogHandler]() {
         for (const QString &msg : serviceLogHandler->request()) {
