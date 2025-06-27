@@ -54,6 +54,25 @@ void DapModuleTxExplorer::initConnect()
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedSlot);
 
+    connect(walletManager, &DapWalletsManager::walletStatusChanged, this, [this] (const QString& walletName)
+            {
+                auto walletManager = getWalletManager();
+                QString currentWallet = walletManager->getCurrentWallet().second;
+                if(walletName != currentWallet)
+                {
+                    return;
+                }
+                QString status = walletManager->getCurrentWalletInfo().status;
+                if(status == Dap::WalletStatus::NON_ACTIVE_KEY || status == Dap::WalletStatus::INVALID_KEY)
+                {
+                    m_historyModel->clear();
+                }
+                else
+                {
+                    updateModelBySaves();
+                }
+            });
+
     DapTransactionQueueController *controller = DapTransactionQueueController::getTransactionController();
     connect(controller, &DapTransactionQueueController::queueUpdated, this,
             [this] (const QString& addr)
@@ -189,6 +208,12 @@ bool DapModuleTxExplorer::updateModelBySaves()
             return false;
         }
 
+        auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getCurrentWalletInfo();
+        if(walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            return true;
+        }
+
         updateModel(wallet);
 
         return true;
@@ -299,10 +324,17 @@ void DapModuleTxExplorer::cleareData()
     m_lastNetworkName.clear();
     isSendReqeust = false;
     updateHistory();
-    if (!updateModelBySaves()) {
-        m_historyModel->clear();
+    m_historyModel->clear();
+    if (!updateModelBySaves()) {       
         setStatusInit(false);
     }
+}
+
+void DapModuleTxExplorer::slotDataIsLoadReset()
+{
+    const auto &walletInfo = getWalletManager()->getCurrentWalletInfo();
+    bool isLoad = walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY;
+    setDataIsLoad(isLoad);
 }
 
 void DapModuleTxExplorer::slotFiltrNetworkAccept()

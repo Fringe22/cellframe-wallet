@@ -33,7 +33,7 @@ signals:
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
-    void slotDataIsLoadReset(){setDataIsLoad(false);}
+    void slotDataIsLoadReset();
     void slotFiltrNetworkAccept();
 protected:
     bool updateModelBySaves();
