@@ -419,6 +419,7 @@ DapRectangleLitAndShaded
                         anchors.fill: parent
 
                         DapRadioButton {
+                            id: walletVersion1
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("Version 1 (Legacy)")
                             checked: walletHashManager.walletVersion === 1
@@ -430,6 +431,7 @@ DapRectangleLitAndShaded
                         }
 
                         DapRadioButton {
+                            id: walletVersion2
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("Version 2 (Enhanced Security)")
                             checked: walletHashManager.walletVersion === 2
@@ -609,7 +611,7 @@ DapRectangleLitAndShaded
                     textInputPasswordWallet.text = "";
                     textInputPasswordConfirmWallet.text = "";
                     // Reset wallet version to most secure option (Version 2)
-                    walletHashManager.setWalletVersion(2);
+                    walletHashManager.walletVersion = 2
                 }
             }
         }
