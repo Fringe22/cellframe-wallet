@@ -1,15 +1,15 @@
-import QtQuick 2.4
-import QtQml 2.12
+import QtQuick
+import QtQml
 import Qt.labs.settings 1.0
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQuick.Controls
+import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
-import "logic"
+import "../Logic"
+import "../../Tokens/parts"
 
-DapRightPanelWithRightAndLeftElements
+DapRectangleLitAndShaded
 {
-    property alias detailsModel: logicOrderInfo.detailsModel
     property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
 
     id: root

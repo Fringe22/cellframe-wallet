@@ -79,8 +79,8 @@ endif()
 
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
-set(BRAND "Cellframe Wallet")
-set(BRAND_LO "cellframe wallet")
+set(BRAND "Cellframe-Wallet")
+set(BRAND_LO "cellframe-wallet")
 
 set(CELLFRAME_NO_OPTIMIZATION OFF)
 

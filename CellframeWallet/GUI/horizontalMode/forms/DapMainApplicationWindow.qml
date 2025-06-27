@@ -227,8 +227,7 @@ Rectangle {
         z: 9
     }
 
-    DapTransactionInfoPopup
-    {
+    DapTransactionInfoPopup {
         id: transactionInfoPopup
     }
 
@@ -465,7 +464,8 @@ Rectangle {
                 name: qsTr("Diagnostics"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                page: pathForms + "/UnderConstructions.qml"
+                // page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
             });
 
             append({
@@ -842,15 +842,9 @@ Rectangle {
         return widthStr;
     }
 
-    function showInfoNotification(text, icon)
-    {
-        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text)
-        mainWindow.infoItem.showInfo(
-            widthWindow,0,
-            mainWindow.width*0.5,
-            8 * guiApp.scaleFactor,
-            text,
-            pathResources + pathTheme + "/icons/other/" + icon)
+    function showInfoNotification(text, icon) {
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text);
+        mainWindow.infoItem.showInfo(widthWindow, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 
     function updateTabsForNodeMode() {
@@ -897,15 +891,11 @@ Rectangle {
         function onRcvWebConenctRequest(site, index) {
             logicMainApp.rcvWebConnectRequest(site, index);
         }
-        function onWebTransactionSuccessSignal(isSuccess)
-        {
-            if(isSuccess)
-            {
-                showInfoNotification("Success", "check_icon.png")
-            }
-            else
-            {
-                showInfoNotification("Cancelled", "no_icon.png")
+        function onWebTransactionSuccessSignal(isSuccess) {
+            if (isSuccess) {
+                showInfoNotification("Success", "check_icon.png");
+            } else {
+                showInfoNotification("Cancelled", "no_icon.png");
             }
         }
     }
@@ -939,14 +929,11 @@ Rectangle {
         }
     }
 
-    Connections
-    {
+    Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data)
-        {
-            transactionInfoPopup.transactionData = data
-            transactionInfoPopup.visible = true
-
+        function onSendTransactionDataToUI(data) {
+            transactionInfoPopup.transactionData = data;
+            transactionInfoPopup.visible = true;
         }
     }
 
