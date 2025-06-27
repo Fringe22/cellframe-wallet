@@ -464,8 +464,8 @@ Rectangle {
                 name: qsTr("Diagnostics"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: pathForms + "/UnderConstructions.qml"
-                // page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                // page: pathForms + "/UnderConstructions.qml"
             });
 
             append({
