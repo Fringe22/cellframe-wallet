@@ -19,45 +19,59 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::QuickControls2
 )
 
-# Set bundle properties
-set(MACOSX_BUNDLE_ICON_FILE icon_macos.icns)
+# Set up icon file
 set(app_icon_macos "${CMAKE_SOURCE_DIR}/CellframeWallet/GUI/appIcons/icon_macos.icns")
-set_source_files_properties(${app_icon_macos} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+if(EXISTS ${app_icon_macos})
+    set_source_files_properties(${app_icon_macos} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+    target_sources(Cellframe-Wallet PRIVATE ${app_icon_macos})
+    set(MACOSX_BUNDLE_ICON_FILE icon_macos.icns)
+else()
+    message(WARNING "Icon file not found: ${app_icon_macos}")
+    set(MACOSX_BUNDLE_ICON_FILE "")
+endif()
 
-# Add icon to target sources
-target_sources(Cellframe-Wallet PRIVATE ${app_icon_macos})
-
-# Create plugins directory
+# Configure bundle properties - это ключевая часть!
 set_target_properties(Cellframe-Wallet PROPERTIES
+    # Bundle identification
     MACOSX_BUNDLE TRUE
-    MACOSX_BUNDLE_ICON_FILE ${MACOSX_BUNDLE_ICON_FILE}
     MACOSX_BUNDLE_GUI_IDENTIFIER com.cellframe.wallet
-    MACOSX_BUNDLE_BUNDLE_NAME ${BRAND}
+    MACOSX_BUNDLE_BUNDLE_NAME "Cellframe Wallet"
+    MACOSX_BUNDLE_DISPLAY_NAME "Cellframe Wallet"
+    
+    # Bundle executable
+    MACOSX_BUNDLE_EXECUTABLE_NAME Cellframe-Wallet
+    OUTPUT_NAME Cellframe-Wallet
+    
+    # Version information
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
     MACOSX_BUNDLE_BUNDLE_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
-    MACOSX_BUNDLE_EXECUTABLE_NAME "Cellframe-Wallet"
-    OUTPUT_NAME "Cellframe-Wallet"
-    QT_QML_MODULE_RESOURCE_PREFIX "/"
+    MACOSX_BUNDLE_LONG_VERSION_STRING ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
+    
+    # Icon
+    MACOSX_BUNDLE_ICON_FILE ${MACOSX_BUNDLE_ICON_FILE}
+    
+    # Info.plist
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/os/macos/Info.plist.in"
+    
+    # Bundle category
+    MACOSX_BUNDLE_CATEGORY_TYPE public.app-category.finance
+    
+    # Runtime settings  
+    INSTALL_RPATH "@executable_path/../Frameworks"
+    BUILD_WITH_INSTALL_RPATH TRUE
 )
 
-# Ensure proper bundle structure
-set_target_properties(Cellframe-Wallet PROPERTIES
-    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/os/macos/Info.plist"
+# Create qt.conf file to help with plugin loading
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qt.conf" 
+"[Paths]
+Plugins = PlugIns
+")
+
+# Add qt.conf to Resources
+set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/qt.conf" PROPERTIES
+    MACOSX_PACKAGE_LOCATION "Resources"
 )
-
-# Set up installation
-set(INSTALL_BUNDLE_DIR "/Applications")
-#install(TARGETS Cellframe-Wallet
-#    BUNDLE DESTINATION ${INSTALL_BUNDLE_DIR}
-#)
-
-# Ensure QML modules are properly included
-if(Qt6_FOUND)
-    qt6_import_qml_plugins(Cellframe-Wallet)
-    set_target_properties(Cellframe-Wallet PROPERTIES
-        QT_QMLIMPORTER_PATH "${CMAKE_SOURCE_DIR}"
-    )
-endif()
+target_sources(Cellframe-Wallet PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/qt.conf")
 
 if (DEFINED ENV{MAC_SSL})
     set(OPENSSL_ROOT_DIR "$ENV{MAC_SSL}/")
@@ -100,24 +114,40 @@ else()
     target_include_directories(Cellframe-Wallet PUBLIC ${OPENSSL_INCLUDE_DIR})
 endif()
 
-
-# Add QML resources
-qt_add_resources(SOURCES
-    CellframeWallet/GUI/horizontalQrc.qrc
-    CellframeWallet/GUI/verticalQrc.qrc
-    CellframeWallet/GUI/iconsQrc.qrc
-    cellframe-ui-sdk/ui/chain/wallet/libdap-qt-ui-chain-wallet.qrc
-    dap-ui-sdk/qml/libdap-qt-ui-qml.qrc
-)
-
-# Add QML import paths
-qt_add_qml_module(Cellframe-Wallet-qml
-    URI CellframeWallet
-    VERSION 1.0
-)
-
 # Set Qt plugin paths
 set_target_properties(Cellframe-Wallet PROPERTIES
     QT_QML_IMPORT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/GUI"
     QT_PLUGIN_PATH "${CMAKE_CURRENT_BINARY_DIR}/plugins"
+)
+
+# Ensure QML modules are properly included
+if(Qt6_FOUND)
+    qt6_import_qml_plugins(Cellframe-Wallet)
+endif()
+
+# Post-build commands to ensure proper bundle structure and permissions
+add_custom_command(TARGET Cellframe-Wallet POST_BUILD
+    COMMENT "Setting up macOS bundle structure and permissions"
+    
+    # Ensure the MacOS directory exists and has correct permissions
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>/Contents/MacOS"
+    COMMAND chmod 755 "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>/Contents/MacOS"
+    
+    # Ensure the executable has correct permissions
+    COMMAND chmod +x "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>/Contents/MacOS/Cellframe-Wallet"
+    
+    # Ensure the Resources directory exists
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>/Contents/Resources"
+    
+    # Verify Info.plist exists and is readable
+    COMMAND test -f "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>/Contents/Info.plist" || (echo "ERROR: Info.plist not found" && false)
+    
+    # Set bundle directory permissions
+    COMMAND chmod -R 755 "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>"
+    COMMAND chmod 644 "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>/Contents/Info.plist"
+    
+    # Print bundle structure for debugging
+    COMMAND echo "=== Bundle structure ==="
+    COMMAND find "$<TARGET_BUNDLE_DIR:Cellframe-Wallet>" -type f -exec ls -la {} + || true
+    COMMAND echo "========================="
 )

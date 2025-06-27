@@ -120,17 +120,16 @@ qt_add_resources(SOURCES
 )
 
 # Define the executable with all sources
-qt_add_executable(Cellframe-Wallet
-    ${SOURCES}
-    ${HEADERS}
-)
-
-# Set bundle properties for macOS
+# Use MACOSX_BUNDLE on macOS to create proper app bundle
 if(APPLE)
-    set_target_properties(Cellframe-Wallet PROPERTIES
-        MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_EXECUTABLE_NAME "Cellframe-Wallet"
-        OUTPUT_NAME "Cellframe-Wallet"
+    qt_add_executable(Cellframe-Wallet MACOSX_BUNDLE
+        ${SOURCES}
+        ${HEADERS}
+    )
+else()
+    qt_add_executable(Cellframe-Wallet
+        ${SOURCES}
+        ${HEADERS}
     )
 endif()
 qt_import_qml_plugins(Cellframe-Wallet)
