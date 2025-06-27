@@ -121,22 +121,22 @@ DapRectangleLitAndShaded {
                 }
                 DetailsText {
                     title.text: qsTr("Sell Token")
-                    content.text: safeBufferDetails ? safeBufferDetails.sellToken : ""
+                    content.text: safeBufferDetails ? safeBufferDetails.tokenSell : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Buy Token")
-                    content.text: safeBufferDetails ? safeBufferDetails.buyToken : ""
+                    content.text: safeBufferDetails ? safeBufferDetails.tokenBuy : ""
                     title.color: currTheme.gray
                 }
-                DetailsText {
-                    title.text: qsTr("Amount (Datoshi)")
-                    content.text: safeBufferDetails ? safeBufferDetails.amountDatoshi : ""
-                    title.color: currTheme.gray
-                }
+                // DetailsText {
+                //     title.text: qsTr("Amount (Datoshi)")
+                //     content.text: safeBufferDetails ? safeBufferDetails.amountDatoshi : ""
+                //     title.color: currTheme.gray
+                // }
                 DetailsText {
                     title.text: qsTr("Created Unix Time")
-                    content.text: safeBufferDetails ? safeBufferDetails.unixTime : ""
+                    content.text: safeBufferDetails ? safeBufferDetails.unixDate : ""
                     title.color: currTheme.gray
                 }
                 // DetailsText {

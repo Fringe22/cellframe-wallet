@@ -133,7 +133,8 @@ QtObject {
                                              tokenBuyOrigin: data.tokenBuyOrigin,
                                              hash: data.hash,
                                              available: data.available,
-                                             limit: data.limit})
+                                             limit: data.limit,
+                                             unixDate: data.unixDate})
 
 
             if(bufferDetails.count && checkingBufferDetails.count > 0)
