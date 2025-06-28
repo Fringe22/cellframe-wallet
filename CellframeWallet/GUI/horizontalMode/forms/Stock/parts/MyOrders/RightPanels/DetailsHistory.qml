@@ -118,6 +118,7 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("Order Hash")
                     content.text: safeBufferDetails ? safeBufferDetails.hash : ""
                     title.color: currTheme.gray
+                    copyButton.visible: true
                 }
                 DetailsText {
                     title.text: qsTr("Sell Token")
