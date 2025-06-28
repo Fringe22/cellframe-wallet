@@ -50,7 +50,7 @@ Item
         Behavior on opacity {NumberAnimation{duration: 200}}
 
         width: 298 * guiApp.scaleFactor
-        height: 230 * guiApp.scaleFactor
+        height: 260 * guiApp.scaleFactor
 
         color: currTheme.popup
         radius: currTheme.popupRadius
@@ -66,6 +66,19 @@ Item
             // anchors.topMargin: 32 * guiApp.scaleFactor
             anchors.bottomMargin: 32 * guiApp.scaleFactor
             spacing: 0
+
+            // Header
+            Text
+            {
+                Layout.fillWidth: true
+                Layout.topMargin: 24 * guiApp.scaleFactor
+                Layout.leftMargin: 32 * guiApp.scaleFactor
+                Layout.rightMargin: 32 * guiApp.scaleFactor
+                font: mainFont.dapFont.medium16
+                color: currTheme.white
+                text: qsTr("Confirm Creation")
+                horizontalAlignment: Text.AlignHCenter
+            }
 
             ColumnLayout{
                 id: acceptedLayout

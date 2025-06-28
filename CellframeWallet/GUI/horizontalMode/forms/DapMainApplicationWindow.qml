@@ -56,6 +56,7 @@ Rectangle {
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
+    property alias awareSeedPhrasePopup: awareSeedPhrasePopup
 
     property var vpnClientTokenModel: []
 
@@ -225,6 +226,13 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 9
+    }
+
+    DapAwareSeedPhrase {
+        id: awareSeedPhrasePopup
+        anchors.fill: parent
+        visible: false
+        z: 10
     }
 
     DapTransactionInfoPopup {

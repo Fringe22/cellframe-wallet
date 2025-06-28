@@ -6,6 +6,8 @@ import "../../controls"
 
 DapRecoveryWalletRightPanelForm
 {
+    property var awareSeedPhrasePopup: parent.parent.parent.awareSeedPhrasePopup
+    
     QMLClipboard {
         id: clipboard
     }
@@ -134,13 +136,6 @@ DapRecoveryWalletRightPanelForm
         }
     }
 
-    DapAwareSeedPhrase{
-        id: awareSeedPhrasePopup
-        anchors.fill: parent
-        visible: false
-        z: 10
-    }
-
     function createWalletFunc() {
         console.log("Create new wallet " + walletInfo.name);
         console.log(walletInfo.signature_type);
@@ -159,7 +154,7 @@ DapRecoveryWalletRightPanelForm
                    walletInfo.password]
 
         walletModule.createWallet(argsRequest);
-}
+    }
 
     dapButtonNext.onClicked:
     {
@@ -167,7 +162,7 @@ DapRecoveryWalletRightPanelForm
             createWalletFunc()
         }
         else {
-            awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
+            mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
         }
     }
 
