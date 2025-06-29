@@ -103,7 +103,7 @@ PACK_OSX() {
     source "${HERE}/../version.mk"
     VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
 
-    BRAND="Cellframe Wallet"
+    BRAND=Cellframe-Wallet
     BRAND_LO=cellframe-wallet
     APP_NAME="${BRAND}.app"
     VOLUME_NAME="${BRAND}"
