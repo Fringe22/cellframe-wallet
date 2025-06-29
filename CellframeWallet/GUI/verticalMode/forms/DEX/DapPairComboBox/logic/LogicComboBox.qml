@@ -12,13 +12,13 @@ Item {
         id: waitInputTimer
         interval: 100
         onTriggered: {
-           awaitingFinished(awaitingValidText)  //возможно неверный объект
+           awaitingFinished(awaitingValidText)
         }
     }
 
     function filter(text){
         validTextLength = text.length >= 0
-        if (validTextLength) {            //минимум символов для поиска адресов 0
+        if (validTextLength) {
             awaitingValidText = text
             waitInputTimer.restart()
         }

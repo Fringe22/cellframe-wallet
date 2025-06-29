@@ -1,6 +1,6 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -77,6 +77,7 @@ DapRectangleLitAndShaded
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
                     height: 30 * guiApp.scaleFactor
+
                     Text {
                         id: textNameWallet
                         color: currTheme.white
@@ -88,6 +89,7 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
+
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.leftMargin: 28 * guiApp.scaleFactor
@@ -110,6 +112,7 @@ DapRectangleLitAndShaded
                         bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
 
                         selectByMouse: true
+
                         DapContextMenu {}
                     }
                 }
@@ -120,6 +123,7 @@ DapRectangleLitAndShaded
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     //            Layout.topMargin: 20
+
                     Text {
                         id: textChooseSignatureType
                         color: currTheme.white
@@ -154,6 +158,7 @@ DapRectangleLitAndShaded
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
+
                     Text {
                         id: textTypeWallet
                         color: currTheme.white
@@ -196,6 +201,7 @@ DapRectangleLitAndShaded
                             spaceIndicatorText: 3 * guiApp.scaleFactor
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
+
                             onClicked: {
                                 logicWallet.walletType = "Standard";
                                 frameWalletPassword.visible = false;
@@ -212,6 +218,7 @@ DapRectangleLitAndShaded
                             spaceIndicatorText: 3 * guiApp.scaleFactor
                             implicitHeight: indicatorInnerSize
                             fontRadioButton: mainFont.dapFont.regular16
+
                             onClicked: {
                                 logicWallet.walletType = "Protected";
                                 frameWalletPassword.visible = true;
@@ -227,6 +234,7 @@ DapRectangleLitAndShaded
                     Layout.fillWidth: true
                     visible: false
                     Layout.topMargin: 13 * guiApp.scaleFactor
+
                     Text {
                         id: textWalletPassword
                         color: currTheme.white
@@ -242,7 +250,8 @@ DapRectangleLitAndShaded
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet") : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
+                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet")
+                                                                    : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
@@ -275,14 +284,12 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
-                        DapContextMenu {
-                            isActiveCopy: false
-                        }
+                        DapContextMenu{isActiveCopy: false}
                     }
                 }
 
@@ -313,14 +320,12 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
-                        DapContextMenu {
-                            isActiveCopy: false
-                        }
+                        DapContextMenu{isActiveCopy: false}
                     }
                 }
 
@@ -387,6 +392,7 @@ DapRectangleLitAndShaded
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     Layout.topMargin: 13 * guiApp.scaleFactor
+
                     Text {
                         color: currTheme.white
                         text: qsTr("Wallet Version")
@@ -461,6 +467,7 @@ DapRectangleLitAndShaded
                         anchors.left: parent.left
                         anchors.leftMargin: 16
                     }
+
                     DapToolTipInfo{
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
@@ -481,7 +488,9 @@ DapRectangleLitAndShaded
                     Layout.leftMargin: 23
                     Layout.topMargin: 13
                     visible: app.nodeMode !== 2
-                    ColumnLayout {
+
+                    ColumnLayout
+                    {
                         id: columnChooseStorageLocation
                         spacing: 10
                         anchors.fill: parent
@@ -545,7 +554,8 @@ DapRectangleLitAndShaded
                         sourceSize.width: 46 * guiApp.scaleFactor
                         sourceSize.height: 46 * guiApp.scaleFactor
                         property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png" : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
+                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea {
                             anchors.fill: parent
@@ -558,7 +568,8 @@ DapRectangleLitAndShaded
                         Layout.fillWidth: true
                         font: mainFont.dapFont.regular14
                         color: currTheme.white
-                        text: logicWallet.restoreWalletMode ? qsTr("I understand that if I enter my\npassword incorrectly, I will not be\nable to restore my wallet") : qsTr("I understand that if I lose my\npassword, I will not be able to restore \nmy wallet")
+                        text: logicWallet.restoreWalletMode ? qsTr("I understand that if I enter my\npassword incorrectly, I will not be\nable to restore my wallet")
+                                                            : qsTr("I understand that if I lose my\npassword, I will not be able to restore \nmy wallet")
                         wrapMode: Text.WordWrap
                         MouseArea {
                             anchors.fill: parent

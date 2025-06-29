@@ -9,6 +9,7 @@ import "../../History/logic"
 DapLastActionsRightPanelForm
 {
     property int lastHistoryLength: 0
+
     ListModel{id: newModelLastActions}
     ListModel{id: temporaryModel}
     ListModel{id: previousModel}

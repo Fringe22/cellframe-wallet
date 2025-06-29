@@ -597,31 +597,12 @@ Rectangle {
                     clip: true
 
                     Image {
-                        width: 24 * guiApp.scaleFactor
-                        height: 22 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                    }
-
-                    Image {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 21
                         mipmap: true
-                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
-                        sourceSize: Qt.size(109 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
-                        opacity: mainRowLayout.isCompact ? 0.0 : 1.0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
-                            }
-                        }
+                        source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                        sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
 
                     DapCustomToolTip {
