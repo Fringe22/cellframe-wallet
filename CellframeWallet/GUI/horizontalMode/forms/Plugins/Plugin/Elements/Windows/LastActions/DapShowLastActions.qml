@@ -16,17 +16,10 @@ Rectangle {
         id: dapModelWallets
     }
 
-<<<<<<< HEAD
     ListModel
     {
         id: modelLastActions
     }
-=======
-    // ListModel
-    // {
-    //     id: modelLastActions
-    // }
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
     ListModel
     {
         id: temporaryModel
@@ -129,11 +122,7 @@ Rectangle {
 
     Component.onCompleted:
     {
-<<<<<<< HEAD
         modelLastActions.clear()
-=======
-        // modelLastActions.clear()
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
     }
 
     InnerShadow {

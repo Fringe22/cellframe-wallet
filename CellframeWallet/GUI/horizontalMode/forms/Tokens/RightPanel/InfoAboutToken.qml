@@ -6,57 +6,42 @@ import "../../controls"
 import "qrc:/widgets"
 import "../parts"
 
-
-<<<<<<< HEAD
-DapRightPanelWithRightAndLeftElements
-{
-    property alias detailsModel: logicToken.detailsModel
-=======
-DapRectangleLitAndShaded
-{
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
-    property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
-
+DapRectangleLitAndShaded {
     id: root
+    property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
 
-            HeaderButtonForRightPanels{
+            HeaderButtonForRightPanels {
+                id: itemButtonClose
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-
-                id: itemButtonClose
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
-                onClicked:
-                {
-                    logicTokens.unselectToken()
-                    navigator.clear()
+                hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
+                onClicked: {
+                    logicTokens.unselectToken();
+                    navigator.clear();
                 }
             }
 
-            Text
-            {
+            Text {
                 id: textHeader
                 text: qsTr("Info about token")
                 verticalAlignment: Qt.AlignLeft
@@ -72,16 +57,13 @@ DapRectangleLitAndShaded
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-//            Layout.topMargin: 12
-//            Layout.leftMargin: 16
+            //            Layout.topMargin: 12
+            //            Layout.leftMargin: 16
             clip: true
 
-//            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+            //            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
 
-
-            contentData:
-            ColumnLayout
-            {
+            contentData: ColumnLayout {
                 spacing: 16 * guiApp.scaleFactor
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -142,7 +124,7 @@ DapRectangleLitAndShaded
                     title.color: currTheme.gray
                 }
 
-                Rectangle{
+                Rectangle {
                     Layout.leftMargin: -16 * guiApp.scaleFactor
                     Layout.rightMargin: -16 * guiApp.scaleFactor
                     Layout.fillWidth: true
@@ -152,8 +134,8 @@ DapRectangleLitAndShaded
                     Text {
                         anchors.fill: parent
                         anchors.leftMargin: 16 * guiApp.scaleFactor
-//                        Layout.leftMargin: 16
-//                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                        //                        Layout.leftMargin: 16
+                        //                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignVCenter
                         font: mainFont.dapFont.medium12
@@ -162,12 +144,11 @@ DapRectangleLitAndShaded
                     }
                 }
 
-
                 //signs
-                Repeater{
+                Repeater {
                     model: safeDetailsModel && safeDetailsModel.signatures ? safeDetailsModel.signatures : []
 
-                    ColumnLayout{
+                    ColumnLayout {
                         spacing: 16 * guiApp.scaleFactor
 
                         DetailsText {
@@ -186,7 +167,7 @@ DapRectangleLitAndShaded
                             content: model.sign_size
                             title.color: currTheme.gray
                         }
-                        Rectangle{
+                        Rectangle {
                             Layout.leftMargin: -16 * guiApp.scaleFactor
                             Layout.rightMargin: -16 * guiApp.scaleFactor
                             Layout.fillWidth: true
@@ -196,14 +177,12 @@ DapRectangleLitAndShaded
                     }
                 }
 
-
-                Item{
+                Item {
                     height: 10 * guiApp.scaleFactor
                 }
             }
         }
-        DapButton
-        {
+        DapButton {
             enabled: false
             implicitWidth: 163 * guiApp.scaleFactor
             implicitHeight: 36 * guiApp.scaleFactor
@@ -211,11 +190,8 @@ DapRectangleLitAndShaded
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             textButton: qsTr("Emission")
             fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText:Qt.AlignCenter
+            horizontalAligmentText: Qt.AlignCenter
             onClicked: navigator.emission()
         }
     }
 }
-
-
-

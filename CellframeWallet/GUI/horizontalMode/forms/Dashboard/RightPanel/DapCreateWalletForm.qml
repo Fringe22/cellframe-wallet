@@ -22,25 +22,6 @@ DapRectangleLitAndShaded
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-<<<<<<< HEAD
-    contentData:
-
-    ColumnLayout{
-
-        anchors.fill: parent
-
-        Item
-        {
-            Layout.fillWidth: true
-            height: 42 * guiApp.scaleFactor
-
-            HeaderButtonForRightPanels{
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 16 * guiApp.scaleFactor
-
-                id: itemButtonClose
-=======
     contentData: ColumnLayout {
 
         anchors.fill: parent
@@ -54,25 +35,16 @@ DapRectangleLitAndShaded
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-<<<<<<< HEAD
-                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
-            }
-
-            Text
-            {
-=======
                 hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
             }
 
             Text {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                 id: textHeader
                 text: logicWallet.restoreWalletMode ? qsTr("Restore wallet") : qsTr("Create new wallet")
                 verticalAlignment: Qt.AlignLeft
@@ -85,12 +57,7 @@ DapRectangleLitAndShaded
             }
         }
 
-<<<<<<< HEAD
-        ScrollView
-        {
-=======
         ScrollView {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
             id: scrollView
 
             Layout.fillHeight: true
@@ -100,33 +67,18 @@ DapRectangleLitAndShaded
             ScrollBar.vertical.policy: ScrollBar.AlwaysOn
             clip: true
 
-<<<<<<< HEAD
-            contentData:
-            ColumnLayout
-            {
-=======
             contentData: ColumnLayout {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                 id: column
                 width: Math.max(implicitWidth, scrollView.availableWidth)
                 spacing: 0
 
-<<<<<<< HEAD
-                Rectangle
-                {
-=======
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameNameWallet
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
                     height: 30 * guiApp.scaleFactor
-<<<<<<< HEAD
-                    Text
-                    {
-=======
+
                     Text {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textNameWallet
                         color: currTheme.white
                         text: qsTr("Name of wallet")
@@ -137,25 +89,15 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
                 }
-<<<<<<< HEAD
 
-                Rectangle
-                {
-=======
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     Layout.fillWidth: true
                     Layout.leftMargin: 28 * guiApp.scaleFactor
                     Layout.rightMargin: 28 * guiApp.scaleFactor
                     height: 69 * guiApp.scaleFactor
                     color: "transparent"
 
-<<<<<<< HEAD
-                    DapTextField
-                    {
-=======
                     DapTextField {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textInputNameWallet
                         anchors.verticalCenter: parent.verticalCenter
                         defaultPlaceholderText: qsTr("Input name of wallet")
@@ -170,32 +112,19 @@ DapRectangleLitAndShaded
                         bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
 
                         selectByMouse: true
-<<<<<<< HEAD
-                        DapContextMenu{}
-                    }
-                }
 
-                Rectangle
-                {
-=======
                         DapContextMenu {}
                     }
                 }
 
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameChooseSignatureType
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
-<<<<<<< HEAD
-        //            Layout.topMargin: 20
-                    Text
-                    {
-=======
                     //            Layout.topMargin: 20
+
                     Text {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textChooseSignatureType
                         color: currTheme.white
                         text: qsTr("Choose signature type")
@@ -207,18 +136,6 @@ DapRectangleLitAndShaded
                     }
                 }
 
-<<<<<<< HEAD
-                Rectangle
-                {
-                    id: frameSignatureType
-                    height: 60 * guiApp.scaleFactor
-        //            width: 350
-                    color: "transparent"
-                    Layout.fillWidth: true
-
-                    DapCertificatesComboBox
-                    {
-=======
                 Rectangle {
                     id: frameSignatureType
                     height: 60 * guiApp.scaleFactor
@@ -227,7 +144,6 @@ DapRectangleLitAndShaded
                     Layout.fillWidth: true
 
                     DapCertificatesComboBox {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: comboBoxSignatureTypeWallet
                         anchors.fill: parent
                         anchors.margins: 10 * guiApp.scaleFactor
@@ -237,22 +153,13 @@ DapRectangleLitAndShaded
                     }
                 }
 
-<<<<<<< HEAD
-                Rectangle
-                {
-=======
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameTypeWallet
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
-<<<<<<< HEAD
-                    Text
-                    {
-=======
+
                     Text {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textTypeWallet
                         color: currTheme.white
                         text: qsTr("Type of wallet")
@@ -263,11 +170,7 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
 
-<<<<<<< HEAD
-                    DapToolTipInfo{
-=======
                     DapToolTipInfo {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
@@ -276,12 +179,7 @@ DapRectangleLitAndShaded
                     }
                 }
 
-<<<<<<< HEAD
-                Rectangle
-                {
-=======
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameChooseTypeWallet
                     height: columnChooseTypeWallet.implicitHeight
                     color: "transparent"
@@ -289,22 +187,12 @@ DapRectangleLitAndShaded
                     Layout.leftMargin: 23 * guiApp.scaleFactor
                     Layout.topMargin: 13 * guiApp.scaleFactor
 
-<<<<<<< HEAD
-                    ColumnLayout
-                    {
-=======
                     ColumnLayout {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: columnChooseTypeWallet
                         spacing: 10 * guiApp.scaleFactor
                         anchors.fill: parent
 
-<<<<<<< HEAD
-                        DapRadioButton
-                        {
-=======
                         DapRadioButton {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                             id: buttonSelectionStandart
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("Standard")
@@ -313,19 +201,7 @@ DapRectangleLitAndShaded
                             spaceIndicatorText: 3 * guiApp.scaleFactor
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
-<<<<<<< HEAD
-                            onClicked:
-                            {
-                                logicWallet.walletType = "Standard"
-                                frameWalletPassword.visible = false
-                                textInputPasswordWallet.text = ""
-                                textInputPasswordConfirmWallet.text = ""
-                            }
-                        }
 
-                        DapRadioButton
-                        {
-=======
                             onClicked: {
                                 logicWallet.walletType = "Standard";
                                 frameWalletPassword.visible = false;
@@ -335,7 +211,6 @@ DapRectangleLitAndShaded
                         }
 
                         DapRadioButton {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                             id: buttonSelectionProtected
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("Protected")
@@ -343,38 +218,24 @@ DapRectangleLitAndShaded
                             spaceIndicatorText: 3 * guiApp.scaleFactor
                             implicitHeight: indicatorInnerSize
                             fontRadioButton: mainFont.dapFont.regular16
-<<<<<<< HEAD
-                            onClicked:{
-                                logicWallet.walletType = "Protected"
-                                frameWalletPassword.visible = true
-=======
+
                             onClicked: {
                                 logicWallet.walletType = "Protected";
                                 frameWalletPassword.visible = true;
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                             }
                         }
                     }
                 }
 
-<<<<<<< HEAD
-                Rectangle
-                {
-=======
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameWalletPassword
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     visible: false
                     Layout.topMargin: 13 * guiApp.scaleFactor
-<<<<<<< HEAD
-                    Text
-                    {
-=======
+
                     Text {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textWalletPassword
                         color: currTheme.white
                         text: qsTr("Wallet password")
@@ -385,32 +246,17 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
 
-<<<<<<< HEAD
-                    DapToolTipInfo{
-                        anchors.right: parent.right
-                        anchors.rightMargin: 16 * guiApp.scaleFactor
-                        anchors.verticalCenter: parent.verticalCenter
-                        contentText: !logicWallet.restoreWalletMode? qsTr("Remember the password for further activation of the wallet"):
-                                    qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
-                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
-
-                    }
-                }
-
-                Rectangle
-                {
-=======
                     DapToolTipInfo {
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet") : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
+                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet")
+                                                                    : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
 
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     Layout.fillWidth: true
                     Layout.leftMargin: 28 * guiApp.scaleFactor
                     Layout.rightMargin: 36 * guiApp.scaleFactor
@@ -418,12 +264,7 @@ DapRectangleLitAndShaded
                     color: "transparent"
                     visible: frameWalletPassword.visible
 
-<<<<<<< HEAD
-                    DapTextField
-                    {
-=======
                     DapTextField {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textInputPasswordWallet
                         defaultPlaceholderText: qsTr("Password")
 
@@ -443,7 +284,6 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-<<<<<<< HEAD
                         indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
                         indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
@@ -453,22 +293,7 @@ DapRectangleLitAndShaded
                     }
                 }
 
-                Rectangle
-                {
-=======
-                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
-                        indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
-                        selectByMouse: true
-                        DapContextMenu {
-                            isActiveCopy: false
-                        }
-                    }
-                }
-
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     Layout.fillWidth: true
                     Layout.leftMargin: 28 * guiApp.scaleFactor
                     Layout.rightMargin: 36 * guiApp.scaleFactor
@@ -476,12 +301,7 @@ DapRectangleLitAndShaded
                     color: "transparent"
                     visible: frameWalletPassword.visible
 
-<<<<<<< HEAD
-                    DapTextField
-                    {
-=======
                     DapTextField {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textInputPasswordConfirmWallet
                         defaultPlaceholderText: qsTr("Password (Confirmation)")
                         font: mainFont.dapFont.regular16
@@ -500,7 +320,6 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-<<<<<<< HEAD
                         indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
                         indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
@@ -510,34 +329,14 @@ DapRectangleLitAndShaded
                     }
                 }
 
-                Rectangle
-                {
-=======
-                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
-                        indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
-                        selectByMouse: true
-                        DapContextMenu {
-                            isActiveCopy: false
-                        }
-                    }
-                }
-
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameRecoveryMethod
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.topMargin: frameWalletPassword.visible ? 0 : 13 * guiApp.scaleFactor
                     Layout.fillWidth: true
-<<<<<<< HEAD
-                    Text
-                    {
-=======
 
                     Text {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: textRecoveryMethod
                         color: currTheme.white
                         text: qsTr("Recovery method")
@@ -549,40 +348,21 @@ DapRectangleLitAndShaded
                     }
                 }
 
-<<<<<<< HEAD
-                Rectangle
-                {
-=======
                 Rectangle {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     id: frameChooseRecoveryMethod
                     height: columnChooseRecoveryMethod.implicitHeight
                     color: "transparent"
                     Layout.fillWidth: true
-<<<<<<< HEAD
-        //            Layout.margins: 15
-                    Layout.leftMargin: 23 * guiApp.scaleFactor
-                    Layout.topMargin: 13 * guiApp.scaleFactor
-
-                    ColumnLayout
-                    {
-=======
                     //            Layout.margins: 15
                     Layout.leftMargin: 23 * guiApp.scaleFactor
                     Layout.topMargin: 13 * guiApp.scaleFactor
 
                     ColumnLayout {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                         id: columnChooseRecoveryMethod
                         spacing: 10 * guiApp.scaleFactor
                         anchors.fill: parent
 
-<<<<<<< HEAD
-                        DapRadioButton
-                        {
-=======
                         DapRadioButton {
->>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                             id: buttonSelectionWords
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("24 words")

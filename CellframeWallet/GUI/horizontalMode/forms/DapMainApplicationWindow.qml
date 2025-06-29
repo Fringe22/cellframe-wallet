@@ -605,7 +605,6 @@ Rectangle {
                         sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
 
-
                     DapCustomToolTip {
                         id: toolTip
                         visible: area.containsMouse ? true : false
