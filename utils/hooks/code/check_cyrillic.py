@@ -11,7 +11,7 @@ IGNORED_EXTENSIONS = {
     # Images
     '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp', '.ico',
     # Archives
-    '.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.xz'
+    '.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.xz', '.ts'
 }
 
 def should_ignore_file(filepath):
@@ -43,19 +43,64 @@ def file_has_cyrillic(filepath):
                 for lineno, line in enumerate(f, 1):
                     # Skip lines that contain Cyrillic only within quotes or code strings
                     if CYRILLIC_PATTERN.search(line):
-                        # Check if Cyrillic is within quotes or code strings
+                        # Check if Cyrillic is within quotes, code strings, or regular expressions
                         in_quotes = False
                         in_code_string = False
+                        in_regex = False
+                        quote_char = None
+                        
                         for i, char in enumerate(line):
+                            # Handle quotes
                             if char in '"\'':
-                                in_quotes = not in_quotes
+                                if not in_quotes:
+                                    in_quotes = True
+                                    quote_char = char
+                                elif char == quote_char:
+                                    in_quotes = False
+                                    quote_char = None
+                            
+                            # Handle code strings (square brackets)
                             elif char == '[' and not in_quotes:
                                 in_code_string = True
                             elif char == ']' and not in_quotes:
                                 in_code_string = False
+                            
+                            # Handle regular expressions
+                            # Look for patterns like QRegularExpression, re.compile, etc.
+                            elif not in_quotes and not in_code_string:
+                                # Check if we're in a regex context
+                                line_lower = line.lower()
+                                
+                                # Common regex patterns
+                                regex_patterns = [
+                                    'qregularexpression',
+                                    're.compile',
+                                    're.match',
+                                    're.search',
+                                    're.findall',
+                                    're.sub',
+                                    're.split',
+                                    'pattern',
+                                    'regex',
+                                    'regular expression'
+                                ]
+                                
+                                # Check if any regex pattern is present in the line
+                                for pattern in regex_patterns:
+                                    if pattern in line_lower:
+                                        in_regex = True
+                                        break
+                                
+                                # Also check for literal regex patterns like "[А-Яа-я]+"
+                                if re.search(r'\[[^\]]*[А-Яа-я][^\]]*\]', line):
+                                    in_regex = True
+                                
+                                # Check for regex delimiters
+                                if re.search(r'/[^/]*[А-Яа-я][^/]*/', line):
+                                    in_regex = True
                         
-                        # Only report if Cyrillic is not within quotes or code strings
-                        if not in_quotes and not in_code_string:
+                        # Only report if Cyrillic is not within quotes, code strings, or regex
+                        if not in_quotes and not in_code_string and not in_regex:
                             details.append((lineno, line.rstrip()))
             # If we successfully read the file, break the encoding loop
             break

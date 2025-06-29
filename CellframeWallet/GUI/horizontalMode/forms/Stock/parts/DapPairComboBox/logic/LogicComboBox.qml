@@ -12,13 +12,21 @@ Item {
         id: waitInputTimer
         interval: 100
         onTriggered: {
+<<<<<<< HEAD
            awaitingFinished(awaitingValidText)  //возможно неверный объект
+=======
+           awaitingFinished(awaitingValidText)
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
         }
     }
 
     function filter(text){
         validTextLength = text.length >= 0
+<<<<<<< HEAD
         if (validTextLength) {            //минимум символов для поиска адресов 0
+=======
+        if (validTextLength) { 
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
             awaitingValidText = text
             waitInputTimer.restart()
         }

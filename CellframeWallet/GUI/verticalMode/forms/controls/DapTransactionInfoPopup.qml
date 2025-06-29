@@ -195,6 +195,16 @@ DapBottomScreen {
     }
 
     Connections {
+        target: dapServiceController
+
+        function onWebTransactionSuccessSignal(isSuccess)
+        {
+            dapBottomPopup.hide();
+        }
+    }
+
+
+    Connections {
         target: walletModule
         function onSigTxCreate(aResult) {
             logicMainApp.commandResult = aResult;

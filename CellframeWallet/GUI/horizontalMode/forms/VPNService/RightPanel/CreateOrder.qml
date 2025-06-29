@@ -215,7 +215,10 @@ Page {
                 DapCustomComboBox {
                     id: comboBoxUnit
 
+<<<<<<< HEAD
                     // TODO откуда брать список
+=======
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     model: ListModel {
                         ListElement { unit: qsTr("hours") }
                         ListElement { unit: qsTr("days") }
@@ -284,7 +287,10 @@ Page {
                 DapCustomComboBox {
                     id: comboBoxPrice
 
+<<<<<<< HEAD
                     // TODO откуда брать список
+=======
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
                     model: ListModel {
                         id: unitsModel
 

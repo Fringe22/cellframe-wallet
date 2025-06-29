@@ -17,6 +17,7 @@ public:
         UnknownCommand = 0,                //return by default and in error case
         GetSertificateList,
         CreateCertificate,
+<<<<<<< HEAD
         DumpCertifiacate,                  //получение информации о сертификате
         ImportCertificate,
         ExportPublicCertificateToFile,
@@ -24,6 +25,15 @@ public:
         AddSignatureToCertificate,      //WARNING нереализовано
         DeleteCertificate,
         UpdateCertificateList,           //уведомление только если изменяется папка сертификатов вручную
+=======
+        DumpCertifiacate,      
+        ImportCertificate,
+        ExportPublicCertificateToFile,
+        ExportPublicCertificateToMempool,
+        AddSignatureToCertificate, 
+        DeleteCertificate,
+        UpdateCertificateList,
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
         PkeyShow,
         MoveCertificate
     };
@@ -40,8 +50,11 @@ private:
     QString m_pathCert;
     QString m_filePrefix;
 
+<<<<<<< HEAD
 //public slots:
 
+=======
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
 signals:
     void signalImportFinished(QVariant status);
 };

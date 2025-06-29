@@ -1,6 +1,12 @@
+<<<<<<< HEAD
 import QtQuick 2.12
 import QtQml
 import QtQuick.Controls 2.12
+=======
+import QtQuick
+import QtQml
+import QtQuick.Controls
+>>>>>>> 34cd880df66518edb9d40fa91c43f47e712dcfd8
 
 QtObject
 {

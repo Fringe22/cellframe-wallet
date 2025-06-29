@@ -264,7 +264,6 @@
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
-        <file>horizontalMode/forms/Certificates/parts/CreateCertificateModel.qml</file>
         <file>horizontalMode/forms/Certificates/parts/FindDelegateModel.qml</file>
         <file>horizontalMode/forms/Certificates/parts/SearchInputBox.qml</file>
         <file>horizontalMode/forms/Certificates/parts/TextInputFilter.qml</file>
