@@ -13,6 +13,7 @@ import "qrc:/themes/themes/DarkGrayTheme"
 
 ApplicationWindow {
     id: rootWindow
+    property bool isClosed: false
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
     property string pathForms: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms" : "qrc:/mode/vertical/verticalMode/forms"
     property string pathResources: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/" : "qrc:/mode/vertical/verticalMode/Resources/"
@@ -257,8 +258,24 @@ ApplicationWindow {
     }
 
     onClosing: {
-        console.log("App is closing");
-        iFaceLoader.source = "";
-        Qt.quit();
+        closeApp();
+    }
+
+    Connections
+    {
+        target: guiApp
+        onCloseApp: function() {
+           closeApp();
+        }
+    }
+
+    function closeApp()
+    {
+        if(!isClosed) {
+            console.log("App is closing");
+            iFaceLoader.source = "";
+            isClosed = true;
+            // Qt.quit() removed - let ShutdownManager handle application exit
+        }
     }
 }
