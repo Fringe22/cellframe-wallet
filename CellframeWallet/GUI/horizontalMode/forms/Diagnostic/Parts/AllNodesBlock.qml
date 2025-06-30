@@ -6,62 +6,66 @@ import "../../controls"
 
 ColumnLayout {
 
-    property string filtr:""
+    property string filtr: ""
     anchors.fill: parent
 
     spacing: 0
 
-    ListModel{id: nodeListModel}
+    ListModel {
+        id: nodeListModel
+    }
 
-    function updateModel(data){
+    function updateModel(data) {
         var obj;
 
-        if(data)
-            obj = JSON.parse(data)
-        else if(diagnosticsModule.nodeList)
-            obj = JSON.parse(diagnosticsModule.nodeList)
+        if (data)
+            obj = JSON.parse(data);
+        else if (diagnosticsModule.nodeList)
+            obj = JSON.parse(diagnosticsModule.nodeList);
 
-        nodeListModel.clear()
-        nodeListModel.append(obj)
+        nodeListModel.clear();
+        nodeListModel.append(obj);
     }
 
     Component.onCompleted: updateModel()
 
-    Connections{
+    Connections {
         target: diagnosticsModule
-        function onNodeListChanged(){
-            updateModel()
-            if(filtr != "")
-                diagnosticsModule.searchAllNodes(filtr)
+        function onNodeListChanged() {
+            updateModel();
+            if (filtr != "")
+                diagnosticsModule.searchAllNodes(filtr);
         }
-        function onFiltrAllNodesDone(data){
-            updateModel(data)
+        function onFiltrAllNodesDone(data) {
+            updateModel(data);
         }
     }
 
-    RowLayout{
+    RowLayout {
         id: header
         Layout.leftMargin: 16 * guiApp.scaleFactor
         Layout.fillWidth: true
         Layout.preferredHeight: 42 * guiApp.scaleFactor
         spacing: 0
 
-        Text{
+        Text {
             font: mainFont.dapFont.bold14
             color: currTheme.white
             text: qsTr("Available nodes ")
             verticalAlignment: Text.AlignVCenter
         }
-        Text{
+        Text {
             font: mainFont.dapFont.bold14
             color: currTheme.gray
-            text: "("+(diagnosticsModule? diagnosticsModule.allNodesCount : 0)+")"
+            text: "(" + (diagnosticsModule ? diagnosticsModule.allNodesCount : 0) + ")"
             verticalAlignment: Text.AlignVCenter
         }
-        Item{Layout.fillWidth: true}
+        Item {
+            Layout.fillWidth: true
+        }
     }
 
-    RowLayout{
+    RowLayout {
         id: rowLay
         Layout.fillWidth: true
         spacing: 10 * guiApp.scaleFactor
@@ -70,8 +74,7 @@ ColumnLayout {
         Layout.rightMargin: 16 * guiApp.scaleFactor
 
         // Frame icon search
-        Image
-        {
+        Image {
             id: frameIconSearch
 
             mipmap: true
@@ -79,7 +82,7 @@ ColumnLayout {
             source: pathResources + pathTheme + "/icons/other/search.svg"
         }
 
-        SearchInputBox{
+        SearchInputBox {
             Layout.fillWidth: true
             height: 30 * guiApp.scaleFactor
 
@@ -91,18 +94,17 @@ ColumnLayout {
 
             placeholderText: qsTr("Search node by mac address")
 
-
             onEditingFinished: {
-                filtering.clear()
-                diagnosticsModule.searchAllNodes(text)
-                filtr = text
+                filtering.clear();
+                diagnosticsModule.searchAllNodes(text);
+                filtr = text;
             }
 
             filtering.waitInputInterval: 100
             filtering.minimumSymbol: 0
             filtering.onAwaitingFinished: {
-                diagnosticsModule.searchAllNodes(text)
-                filtr = text
+                diagnosticsModule.searchAllNodes(text);
+                filtr = text;
             }
         }
     }
@@ -115,7 +117,7 @@ ColumnLayout {
         color: currTheme.gray
     }
 
-    ListView{
+    ListView {
         id: view
         Layout.topMargin: 20 * guiApp.scaleFactor
         Layout.fillHeight: true
@@ -126,21 +128,21 @@ ColumnLayout {
             active: true
         }
 
-        delegate:Item{
+        delegate: Item {
             width: view.width
             height: 50 * guiApp.scaleFactor
 
-            Rectangle{
+            Rectangle {
                 anchors.fill: parent
-                color: area.containsMouse? currTheme.rowHover:"transparent"
+                color: area.containsMouse ? currTheme.rowHover : "transparent"
             }
 
-            MouseArea{
+            MouseArea {
                 id: area
                 anchors.fill: parent
                 hoverEnabled: true
 
-                MouseArea{
+                MouseArea {
                     id: childArea
                     width: rectImg.width
                     height: rectImg.height
@@ -148,11 +150,10 @@ ColumnLayout {
                     y: rectImg.y
                     hoverEnabled: true
                     onClicked: diagnosticsModule.addNodeToList(mac)
-
                 }
             }
 
-            Rectangle{
+            Rectangle {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -160,7 +161,7 @@ ColumnLayout {
                 color: currTheme.mainBackground
             }
 
-            Text{
+            Text {
                 anchors.fill: parent
                 anchors.leftMargin: 16 * guiApp.scaleFactor
                 font: mainFont.dapFont.regular14
@@ -170,7 +171,7 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignLeft
             }
 
-            Rectangle{
+            Rectangle {
                 id: rectImg
                 visible: area.containsMouse
                 width: 32 * guiApp.scaleFactor
@@ -178,13 +179,11 @@ ColumnLayout {
                 anchors.right: parent.right
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
-                color: childArea.containsMouse ? currTheme.lime
-                                               : currTheme.mainBackground
+                color: childArea.containsMouse ? currTheme.lime : currTheme.mainBackground
                 radius: 4
 
-                Image{
-                    source: childArea.containsMouse ? pathResources + pathTheme + "/icons/other/icon_arrow_hover.svg"
-                                                    : pathResources + pathTheme + "/icons/other/icon_arrow.svg"
+                Image {
+                    source: childArea.containsMouse ? pathResources + pathTheme + "/icons/other/icon_arrow_hover.svg" : pathResources + pathTheme + "/icons/other/icon_arrow.svg"
                     mipmap: true
                     anchors.centerIn: parent
                 }

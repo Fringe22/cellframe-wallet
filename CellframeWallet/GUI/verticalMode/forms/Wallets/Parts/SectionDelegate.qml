@@ -30,7 +30,7 @@ RowLayout{
         DropShadow {
             anchors.fill: itemRect
             source: itemRect
-            color: currTheme.mainBlockShadowDrop
+            color: currTheme.reflectionLight
             horizontalOffset: 1
             verticalOffset: 1
             radius: 0
@@ -46,7 +46,7 @@ RowLayout{
             samples: 10
             horizontalOffset: 3
             verticalOffset: 3
-            color: currTheme.shadowMain
+            color: currTheme.shadowColor
             opacity: 0.33
             source: itemRect
         }

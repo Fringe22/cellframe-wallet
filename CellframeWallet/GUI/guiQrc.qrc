@@ -246,16 +246,11 @@
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/Loader.gif</file>
-        <file>verticalMode/Resources/BlackTheme/icons/WalletLogo.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/comingsoon_illustration.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/illustration_vpn-service.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/lock_illustration.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/Wallet.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/wallet_illustration.png</file>
-        <file>verticalMode/Resources/BlackTheme/cellframe-logo-dashboard.svg</file>
-        <file>verticalMode/Resources/theme/Black.qml</file>
-        <file>verticalMode/Resources/theme/Dark.qml</file>
-        <file>verticalMode/Resources/theme/Light.qml</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_cs.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_cs.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_nl.qm</file>
@@ -266,19 +261,11 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_ru.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
-        <file>verticalMode/Resources/CellframeWallet.icns</file>
-        <file>verticalMode/Resources/CellframeWallet.ico</file>
-        <file>verticalMode/Resources/CellframeWallet_2.icns</file>
-        <file>verticalMode/Resources/CellframeWallet_3.icns</file>
-        <file>verticalMode/Resources/icon.ico</file>
-        <file>verticalMode/Resources/icon_win32.ico</file>
-        <file>verticalMode/forms/controls/DapAwareSeedPhrase.qml</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
-        <file>horizontalMode/forms/Certificates/parts/CreateCertificateModel.qml</file>
         <file>horizontalMode/forms/Certificates/parts/FindDelegateModel.qml</file>
         <file>horizontalMode/forms/Certificates/parts/SearchInputBox.qml</file>
         <file>horizontalMode/forms/Certificates/parts/TextInputFilter.qml</file>
@@ -684,11 +671,6 @@
         <file>horizontalMode/Resources/BlackTheme/Illustratons/lock_illustration.svg</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/wallet_illustration.png</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/wallet_illustration.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/cellframe-logo-dashboard.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/only-logo-dashboard.svg</file>
-        <file>horizontalMode/Resources/theme/Black.qml</file>
-        <file>horizontalMode/Resources/theme/Dark.qml</file>
-        <file>horizontalMode/Resources/theme/Light.qml</file>
         <file>horizontalMode/Resources/Translations/Translation_cs.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_cs.ts</file>
         <file>horizontalMode/Resources/Translations/Translation_nl.qm</file>
@@ -699,20 +681,19 @@
         <file>horizontalMode/Resources/Translations/Translation_ru.ts</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
-        <file>horizontalMode/Resources/CellframeDashboard.icns</file>
-        <file>horizontalMode/Resources/CellframeWallet.icns</file>
-        <file>horizontalMode/Resources/icon.ico</file>
-        <file>horizontalMode/Resources/icon_win32.ico</file>
-        <file>horizontalMode/Resources/ui_menu_light.png</file>
-        <file>horizontalMode/forms/controls/DapAwareSeedPhrase.qml</file>
+        <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
     </qresource>
     <qresource prefix="/icons">
-        <file>appIcons/icon_linux.ico</file>
+        <file>appIcons/icon_linux.png</file>
         <file>appIcons/icon_macos.icns</file>
         <file>appIcons/icon_win32.ico</file>
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
+    </qresource>
+    <qresource prefix="/themes">
+        <file>themes/DarkTheme/DarkTheme.qml</file>
+        <file>themes/DarkGrayTheme/DarkGrayTheme.qml</file>
     </qresource>
     <qresource prefix="/otherQrc">
         <file>otherQrc/english_words.txt</file>
