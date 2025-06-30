@@ -26,8 +26,8 @@ ColumnLayout
         Layout.fillHeight: true
         font: mainFont.dapFont.regular12
         color: currTheme.white
-        Layout.maximumWidth: 138 * guiApp.scaleFactor
-        Layout.minimumWidth: 138 * guiApp.scaleFactor
+        Layout.maximumWidth: 300 * guiApp.scaleFactor
+        Layout.minimumWidth: 300 * guiApp.scaleFactor
     }
 
 
@@ -41,8 +41,8 @@ ColumnLayout
 
             Layout.alignment: Qt.AlignRight
             Layout.fillHeight: true
-            Layout.maximumWidth: copyButton.visible ? 290 * guiApp.scaleFactor : 318 * guiApp.scaleFactor
-            Layout.minimumWidth: copyButton.visible ? 290 * guiApp.scaleFactor : 318 * guiApp.scaleFactor
+            Layout.maximumWidth: copyButton.visible ? 290 * guiApp.scaleFactor : 310 * guiApp.scaleFactor
+            Layout.minimumWidth: copyButton.visible ? 290 * guiApp.scaleFactor : 310 * guiApp.scaleFactor
             id: content
 
             font: mainFont.dapFont.regular13
@@ -119,7 +119,7 @@ ColumnLayout
 
         DapCopyButton{
             id: copyButton
-            Layout.leftMargin: 6 * guiApp.scaleFactor
+            Layout.rightMargin: 8 * guiApp.scaleFactor
             visible: false
             popupText: qsTr("Address copied")
             onCopyClicked:
