@@ -3,6 +3,7 @@
         <file>verticalMode/forms/controls/CopyButton.qml</file>
         <file>verticalMode/forms/controls/CopyPopup.qml</file>
         <file>verticalMode/forms/controls/DapActivateWalletPopup.qml</file>
+        <file>verticalMode/forms/controls/DapAwareSeedPhrase.qml</file>
         <file>verticalMode/forms/controls/DapBottomPopup.qml</file>
         <file>verticalMode/forms/controls/DapBottomScreen.qml</file>
         <file>verticalMode/forms/controls/DapContextMenu.qml</file>
@@ -293,6 +294,7 @@
         <file>horizontalMode/forms/controls/CustomDropShadow.qml</file>
         <file>horizontalMode/forms/controls/CustomInnerShadow.qml</file>
         <file>horizontalMode/forms/controls/DapActivateWalletPopup.qml</file>
+        <file>horizontalMode/forms/controls/DapAwareSeedPhrase.qml</file>
         <file>horizontalMode/forms/controls/DapCertificatesComboBox.qml</file>
         <file>horizontalMode/forms/controls/DapContextMenu.qml</file>
         <file>horizontalMode/forms/controls/DapCreatePasswordWalletPopup.qml</file>

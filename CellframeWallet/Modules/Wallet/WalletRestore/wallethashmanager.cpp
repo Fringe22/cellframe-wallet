@@ -157,6 +157,20 @@ bool WalletHashManager::pasteWordsFromClipboard(QString pass) // only mulptiple 
     allWords = allWords.simplified();
     auto newWords = allWords.split(" ");
 
+    for (int i = 0; i < newWords.size(); ++i) {
+        QString cleaned;
+        for (QChar ch : newWords[i]) {
+            if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+                cleaned.append(ch.toLower());
+            }
+        }
+        newWords[i] = cleaned;
+    }
+    for (int i = newWords.size() - 1; i >= 0; --i) {
+        if (newWords[i].isEmpty())
+            newWords.removeAt(i);
+    }
+
     clipboard->clear();
 
     if (newWords.size() >= words_number) {

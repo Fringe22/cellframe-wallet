@@ -70,7 +70,7 @@ DapRectangleLitAndShaded
             Text
             {
                 id: textHeader
-                text: qsTr("New wallet")
+                text: logicWallet.restoreWalletMode ? qsTr("Restore wallet") : qsTr("New wallet")
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -164,6 +164,8 @@ DapRectangleLitAndShaded
                             DapTextField {
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
+                                leftPadding: 20 * guiApp.scaleFactor
+                                rightPadding: logicWallet.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
                                 font: mainFont.dapFont.regular16
                                 color: currTheme.placeHolderTextColor
                                 backgroundColor: currTheme.mainBackground
@@ -172,6 +174,7 @@ DapRectangleLitAndShaded
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
+                                regExpValidator: /[a-z\_\-]+/
 
                                 readOnly: !logicWallet.restoreWalletMode
 
@@ -307,7 +310,7 @@ DapRectangleLitAndShaded
                 Layout.alignment: Qt.AlignHCenter
                 width: 90 * guiApp.scaleFactor
                 height: 28 * guiApp.scaleFactor
-                visible: logicWallet.walletRecoveryType === "Words"
+                visible: logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode
 
                 Text {
                     anchors.left: parent.left
@@ -343,9 +346,9 @@ DapRectangleLitAndShaded
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96 * guiApp.scaleFactor
-                Layout.leftMargin: 36 * guiApp.scaleFactor
-                Layout.rightMargin: 35 * guiApp.scaleFactor
-                spacing: 14 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                spacing: 8 * guiApp.scaleFactor
 
                 DapButton
                 {
@@ -355,7 +358,7 @@ DapRectangleLitAndShaded
                     Layout.alignment: Qt.AlignHCenter
 
                     implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 132 * guiApp.scaleFactor
+                    implicitWidth: 155 * guiApp.scaleFactor
                     checkable: true
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -374,7 +377,7 @@ DapRectangleLitAndShaded
                     Layout.alignment: Qt.AlignHCenter
 
                     implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 132 * guiApp.scaleFactor
+                    implicitWidth: 155 * guiApp.scaleFactor
                     textButton: qsTr("Next")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0

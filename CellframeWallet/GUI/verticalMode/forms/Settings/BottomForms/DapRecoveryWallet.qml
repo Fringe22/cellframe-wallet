@@ -73,6 +73,8 @@ DapBottomScreen{
                             DapTextField {
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
+                                leftPadding: 20 * guiApp.scaleFactor
+                                rightPadding: logicMainApp.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
                                 font: mainFont.dapFont.regular16
                                 color: currTheme.white
                                 backgroundColor: currTheme.secondaryBackground
@@ -81,6 +83,8 @@ DapBottomScreen{
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
+                                regExpValidator: /[a-z\_\-]+/
+
                                 readOnly: !logicMainApp.restoreWalletMode
 
                                 onTextChanged: {
@@ -202,7 +206,7 @@ DapBottomScreen{
             Layout.alignment: Qt.AlignHCenter
             width: 90 * guiApp.scaleFactor
             height: 28 * guiApp.scaleFactor
-            visible: recoveryType === "Words"
+            visible: recoveryType === "Words" && logicMainApp.restoreWalletMode
 
             Text {
                 anchors.left: parent.left
