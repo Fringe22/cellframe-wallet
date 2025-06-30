@@ -107,7 +107,7 @@ ColumnLayout {
                     try {
                         Qt.openUrlExternally(settingsModule.getUrlUpload());
                     } catch (error) {
-                        console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error);
+                        console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error);
                     }
                 }
             }

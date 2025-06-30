@@ -11,6 +11,7 @@ import "Networks"
 import "../logic"
 import "controls"
 import "Dashboard/Components"
+import "MasterNode"
 
 Rectangle {
     id: mainWindow
@@ -52,6 +53,7 @@ Rectangle {
     property alias walletDeactivatePopup: walletDeactivatePopup
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
+    property alias removeMasterNodePopup: removeMasterNodePopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
@@ -133,7 +135,7 @@ Rectangle {
                 try {
                     Qt.openUrlExternally(settingsModule.getUrlUpload());
                 } catch (error) {
-                    console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error);
+                    console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error);
                 }
             }
         }
@@ -185,6 +187,13 @@ Rectangle {
 
     DapRemoveOrderPopup {
         id: removeOrderPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapRemoveMasterNodePopup {
+        id: removeMasterNodePopup
         anchors.fill: parent
         visible: false
         z: 10
@@ -970,10 +979,10 @@ Rectangle {
 
             messagePopupUpdateNode.height = 220 * guiApp.scaleFactor;
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
-            var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>";
+            var header = "<font color='" + currTheme.crayola + "'>" + qsTr("Node new version is available") + "</font>";
             var curVer = settingsModule.nodeVersion;
             var maxVer = settingsModule.getMaxNodeVersion();
-            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
+            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {
