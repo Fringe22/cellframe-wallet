@@ -107,7 +107,7 @@ ColumnLayout {
                     try {
                         Qt.openUrlExternally(settingsModule.getUrlUpload());
                     } catch (error) {
-                        console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error);
+                        console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error);
                     }
                 }
             }
@@ -160,7 +160,7 @@ ColumnLayout {
             verticalAlignment: Text.AlignVCenter
             text: dapNotifyController.isConnected ? qsTr("Online") : qsTr("Offline")
             font: mainFont.dapFont.regular14
-            color: dapNotifyController.isConnected ? currTheme.green : currTheme.red
+            color: dapNotifyController.isConnected ? currTheme.lime : currTheme.red
         }
     }
 

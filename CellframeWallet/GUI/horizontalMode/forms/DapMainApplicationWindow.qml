@@ -11,6 +11,7 @@ import "Networks"
 import "../logic"
 import "controls"
 import "Dashboard/Components"
+import "MasterNode"
 
 Rectangle {
     id: mainWindow
@@ -52,6 +53,7 @@ Rectangle {
     property alias walletDeactivatePopup: walletDeactivatePopup
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
+    property alias removeMasterNodePopup: removeMasterNodePopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
@@ -185,6 +187,13 @@ Rectangle {
 
     DapRemoveOrderPopup {
         id: removeOrderPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapRemoveMasterNodePopup {
+        id: removeMasterNodePopup
         anchors.fill: parent
         visible: false
         z: 10
@@ -464,8 +473,8 @@ Rectangle {
                 name: qsTr("Diagnostics"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: pathForms + "/UnderConstructions.qml"
-                // page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                // page: pathForms + "/UnderConstructions.qml"
             });
 
             append({
@@ -597,31 +606,12 @@ Rectangle {
                     clip: true
 
                     Image {
-                        width: 24 * guiApp.scaleFactor
-                        height: 22 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                    }
-
-                    Image {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 21
                         mipmap: true
-                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
-                        sourceSize: Qt.size(109 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
-                        opacity: mainRowLayout.isCompact ? 0.0 : 1.0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
-                            }
-                        }
+                        source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                        sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
 
                     DapCustomToolTip {
