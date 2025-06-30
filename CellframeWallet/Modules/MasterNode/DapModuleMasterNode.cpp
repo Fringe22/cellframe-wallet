@@ -276,7 +276,10 @@ int DapModuleMasterNode::startMasterNode(const QVariantMap& value)
     /// 1 - the previous wizard has not been created yet
     /// 2 - The certificate name is not specified correctly
     /// 3 - The certificate name is not appropriate.
-    /// 4 -
+    /// 4 - The wallet name is not specified.
+    /// 5 - This wallet name was not found in the list of wallets.
+    /// 6 - You need to unlock your wallet.
+    /// 7 - The wallet must belong to the node.
 
     QString certName = value[MasterNode::CERT_NAME_KEY].toString();
 
@@ -298,6 +301,28 @@ int DapModuleMasterNode::startMasterNode(const QVariantMap& value)
         {
             return 3;
         }
+    }
+
+    auto& walletsInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletsInfo();
+    QString walletName = value[MasterNode::WALLET_NAME_KEY].toString();
+    if(walletName.isEmpty())
+    {
+        return 4;
+    }
+
+    if(!walletsInfo.contains(walletName))
+    {
+        return 5;
+    }
+
+    if(walletsInfo.value(walletName).status == Dap::WalletStatus::NON_ACTIVE_KEY)
+    {
+        return 6;
+    }
+
+    if(!walletsInfo.value(walletName).isNodeWallet)
+    {
+        return 7;
     }
 
     bool isExistCert = value[MasterNode::CERT_LOGIC_KEY].toString() == "existingCertificate";

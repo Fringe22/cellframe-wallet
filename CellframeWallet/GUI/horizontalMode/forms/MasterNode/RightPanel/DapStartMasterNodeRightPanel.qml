@@ -731,19 +731,29 @@ DapRectangleLitAndShaded
                         switch(startInfo) {
                             case 1:
                                 message = qsTr("The previous master node has not been registered yet.")
-                                updateErrorField(message)
                                 break
                             case 2:
                                 message = qsTr("The certificate name is not specified correctly")
-                                updateErrorField(message)
                                 break
                             case 3:
                                 message = qsTr("There is no path to the certificate.")
-                                updateErrorField(message)
                                 break
+                            case 4:
+                                message = qsTr("The wallet name is not specified.")
+                                break
+                            case 5:
+                                message = qsTr("This wallet name was not found in the list of wallets.")
+                                break
+                            case 6:
+                                message = qsTr("You need to unlock your wallet.")
+                                break                                
+                            case 7:
+                                message = qsTr("The wallet must belong to the node.")
+                                break                                                                                            
                             default:
                                 break
                         }
+                        updateErrorField(message)
                     }
                 }
             }
