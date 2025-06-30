@@ -74,7 +74,7 @@ Item {
             color: currTheme.mainBackground
             radius: 30
             border.width: 1 * guiApp.scaleFactor
-            border.color: currTheme.border
+            border.color: currTheme.reflectionLight
             Rectangle {
                 width: 30 * guiApp.scaleFactor
                 height: 30 * guiApp.scaleFactor

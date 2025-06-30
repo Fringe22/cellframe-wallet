@@ -160,7 +160,7 @@ ColumnLayout {
             verticalAlignment: Text.AlignVCenter
             text: dapNotifyController.isConnected ? qsTr("Online") : qsTr("Offline")
             font: mainFont.dapFont.regular14
-            color: dapNotifyController.isConnected ? currTheme.green : currTheme.red
+            color: dapNotifyController.isConnected ? currTheme.lime : currTheme.red
         }
     }
 

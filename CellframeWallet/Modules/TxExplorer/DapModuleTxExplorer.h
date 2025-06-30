@@ -35,7 +35,7 @@ signals:
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
-    void slotDataIsLoadReset(){setDataIsLoad(false);}
+    void slotDataIsLoadReset();
     void slotFiltrNetworkAccept();
 protected:
     bool updateModelBySaves();
@@ -55,7 +55,7 @@ private:
     HistoryList getFullList(const QString& walletName);
 protected:
     QTimer *m_timerHistoryUpdate = nullptr;
-    QTimer *m_timerRequest = nullptr;
+    QTimer *m_alarmHistoryRequest = nullptr;
     DapHistoryProxyModel *m_historyProxyModel = nullptr;
     // DapHistoryModel *m_historyModel = nullptr;
     DapGenericModel<HistoryItem> *m_historyModel = nullptr;
@@ -68,6 +68,6 @@ protected:
     QMap<QString, HistorySaves> m_listsWallets;
 
     const int TIME_OUT_HISTORY_UPDATE = 60000;
-    const int TIME_OUT_HISTORY_REQUEST = 30000;
+    const int TIME_OUT_ALARM_HISTORY = 30000;
 };
 #endif // DAPMODULETXEXPLORER_H

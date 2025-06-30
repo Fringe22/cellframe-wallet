@@ -166,6 +166,9 @@ int DapNetworkModel::add(const NetworkInfo& a_item)
         DapNetworkModel::Item item;
         item = a_item;
         m_items->append(item);
+        std::sort(m_items->begin(), m_items->end(), [](const DapNetworkModel::Item& a, const DapNetworkModel::Item& b) {
+            return a.networkName.toLower() < b.networkName.toLower();
+        });
         emit sigSizeChanged (index + 1);
     }
 

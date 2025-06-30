@@ -76,18 +76,19 @@ Item{
             }
         }
 
-        Item
+        ColumnLayout
         {
             anchors.fill: parent
             anchors.leftMargin: 34 * guiApp.scaleFactor
             anchors.rightMargin: 34 * guiApp.scaleFactor
+            anchors.topMargin: 50 * guiApp.scaleFactor
+            anchors.bottomMargin: 48 * guiApp.scaleFactor
+            spacing: 12 * guiApp.scaleFactor
 
             DapImageLoader
             {
                 id: imageMessage
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: parent.top
-                anchors.topMargin: 50 * guiApp.scaleFactor
+                Layout.alignment: Qt.AlignHCenter
                 innerWidth: 88 * guiApp.scaleFactor
                 innerHeight: 88 * guiApp.scaleFactor
             }
@@ -95,34 +96,31 @@ Item{
             Text
             {
                 id: textHeader
-                width: parent.width
-                anchors.top: parent.top
-                anchors.topMargin: 150 * guiApp.scaleFactor
-                anchors.horizontalCenter: parent.horizontalCenter
+                Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 color: currTheme.white
                 font: mainFont.dapFont.medium27
+                wrapMode: Text.WordWrap
             }
 
             Text
             {
                 id: textMessage
-                width: parent.width
-                anchors.top: parent.top
-                anchors.topMargin: 200 * guiApp.scaleFactor
-                anchors.horizontalCenter: parent.horizontalCenter
+                Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 color: currTheme.white
                 font: mainFont.dapFont.medium14
             }
 
+            Item {
+                Layout.fillHeight: true
+            }
+
             DapButton
             {
                 id: buttonDone
-                anchors.top: parent.top
-                anchors.topMargin: 317 * guiApp.scaleFactor
-                anchors.horizontalCenter: parent.horizontalCenter
+                Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 132 * guiApp.scaleFactor
                 textButton: qsTr("Done")

@@ -30,9 +30,9 @@ DapBottomScreen {
             Layout.fillWidth: true
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
-            fullText: "'" + walletNameToDelete + "'"
+            fullText: walletNameToDelete
             textFont: mainFont.dapFont.regular16
-            textColor: currTheme.white
+            textColor: currTheme.orange
             horizontalAlign: Text.AlignHCenter
             verticalAlign: Text.AlignVCenter
             Layout.preferredHeight: 40 * guiApp.scaleFactor

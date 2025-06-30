@@ -236,8 +236,7 @@ Rectangle {
         z: 9
     }
 
-    DapTransactionInfoPopup
-    {
+    DapTransactionInfoPopup {
         id: transactionInfoPopup
     }
 
@@ -475,6 +474,7 @@ Rectangle {
                 bttnIco: "icon_settings.svg",
                 showTab: true,
                 page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                // page: pathForms + "/UnderConstructions.qml"
             });
 
             append({
@@ -606,31 +606,12 @@ Rectangle {
                     clip: true
 
                     Image {
-                        width: 24 * guiApp.scaleFactor
-                        height: 22 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                    }
-
-                    Image {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 21
                         mipmap: true
-                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
-                        sourceSize: Qt.size(109 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
-                        opacity: mainRowLayout.isCompact ? 0.0 : 1.0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
-                            }
-                        }
+                        source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                        sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
 
                     DapCustomToolTip {
@@ -851,15 +832,9 @@ Rectangle {
         return widthStr;
     }
 
-    function showInfoNotification(text, icon)
-    {
-        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text)
-        mainWindow.infoItem.showInfo(
-            widthWindow,0,
-            mainWindow.width*0.5,
-            8 * guiApp.scaleFactor,
-            text,
-            pathResources + pathTheme + "/icons/other/" + icon)
+    function showInfoNotification(text, icon) {
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text);
+        mainWindow.infoItem.showInfo(widthWindow, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 
     function updateTabsForNodeMode() {
@@ -906,15 +881,11 @@ Rectangle {
         function onRcvWebConenctRequest(site, index) {
             logicMainApp.rcvWebConnectRequest(site, index);
         }
-        function onWebTransactionSuccessSignal(isSuccess)
-        {
-            if(isSuccess)
-            {
-                showInfoNotification("Success", "check_icon.png")
-            }
-            else
-            {
-                showInfoNotification("Cancelled", "no_icon.png")
+        function onWebTransactionSuccessSignal(isSuccess) {
+            if (isSuccess) {
+                showInfoNotification("Success", "check_icon.png");
+            } else {
+                showInfoNotification("Cancelled", "no_icon.png");
             }
         }
     }
@@ -948,14 +919,11 @@ Rectangle {
         }
     }
 
-    Connections
-    {
+    Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data)
-        {
-            transactionInfoPopup.transactionData = data
-            transactionInfoPopup.visible = true
-
+        function onSendTransactionDataToUI(data) {
+            transactionInfoPopup.transactionData = data;
+            transactionInfoPopup.visible = true;
         }
     }
 
