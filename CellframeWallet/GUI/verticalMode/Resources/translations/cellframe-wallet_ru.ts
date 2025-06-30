@@ -2665,7 +2665,7 @@ with your wallet</source>
     <name>TokenPanel</name>
     <message>
         <location filename="../../forms/DEX/TokenPanel.qml" line="167"/>
-        <source>24h Hight</source>
+        <source>24h High</source>
         <translation>24ч высота</translation>
     </message>
     <message>
