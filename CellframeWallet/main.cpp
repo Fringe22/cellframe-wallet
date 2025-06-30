@@ -1,4 +1,3 @@
-
 #include <QApplication>
 #include <QGuiApplication>
 #include <QQuickStyle>
@@ -44,6 +43,8 @@
 extern "C" {
 #include "dap_client_http.h"
 }
+
+static DapGuiApplication* g_guiApp = nullptr;
 
 bool SingleApplicationTest(const QString &appName);
 void createDapLogger();
@@ -92,6 +93,20 @@ int main(int argc, char *argv[])
 
     // Use smart pointers with explicit reset() for controlled cleanup before std::exit()
     std::unique_ptr<DapGuiApplication> guiApp = std::make_unique<DapGuiApplication>(argc, argv);
+
+    // Set global pointer for signal handling
+    g_guiApp = guiApp.get();
+
+    // Connect to QApplication::aboutToQuit signal
+    QObject::connect(guiApp.get(), &QApplication::aboutToQuit, []() {
+        qInfo() << "[SignalHandler] QApplication::aboutToQuit received";
+        if (g_guiApp) {
+            emit g_guiApp->closeApp();
+            QThread::msleep(500);
+            QCoreApplication::processEvents();
+        }
+
+    });
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     if (!SingleApplicationTest(DAP_BRAND)) {
@@ -153,10 +168,12 @@ int main(int argc, char *argv[])
 
     int result = guiApp->exec();
 
-    // Start graceful shutdown process
-    shutdownManager->initiateShutdown(result);
-
-    // This should never be reached (std::exit called in shutdown handler)
+    // Start graceful shutdown after application loop ends
+    if (shutdownManager) {
+        qInfo() << "Starting graceful shutdown from main()";
+        shutdownManager->initiateShutdown(result);
+    }
+    
     return result;
 }
 
