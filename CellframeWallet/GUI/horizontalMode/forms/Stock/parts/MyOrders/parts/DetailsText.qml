@@ -4,6 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
+import qmlclipboard
 
 ColumnLayout
 {
@@ -15,9 +16,9 @@ ColumnLayout
     Layout.fillWidth: true
     spacing: 8 * guiApp.scaleFactor
 
-    // QMLClipboard{
-    //     id: clipboard
-    // }
+    QMLClipboard{
+        id: clipboard
+    }
 
 
     Text {
@@ -121,9 +122,12 @@ ColumnLayout
             id: copyButton
             Layout.rightMargin: 8 * guiApp.scaleFactor
             visible: false
-            popupText: qsTr("Address copied")
+            popupText: qsTr("Copied")
             onCopyClicked:
+            {
                 clipboard.setText(content.text)
+            }
+
         }
     }
 }
