@@ -83,7 +83,7 @@ DapBottomScreen{
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
-                                regExpValidator: /[a-z\_\-]+/
+                                regExpValidator: /^[A-Za-z]+(-[A-Za-z]+)*$/
 
                                 readOnly: !logicMainApp.restoreWalletMode
 

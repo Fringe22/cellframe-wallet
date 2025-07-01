@@ -121,9 +121,12 @@ bool WalletHashManager::updateWord(const QString& word, int index, const QString
         return false;
     }
 
+    // Convert word to lowercase
+    QString lowerWord = word.toLower();
+
     // Only update if the word actually changed
-    if (currentWords[index] != word) {
-        currentWords[index] = word;
+    if (currentWords[index] != lowerWord) {
+        currentWords[index] = lowerWord;
         context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
     }
 
