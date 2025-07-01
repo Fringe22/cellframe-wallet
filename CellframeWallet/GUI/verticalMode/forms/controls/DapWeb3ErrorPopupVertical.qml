@@ -81,7 +81,7 @@ Popup {
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            text: qsTr("The port on which the Web3 API server is running is occupied. If you have Cellframe Wallet running, please turn it off.")
+            text: qsTr("The port on which the Web3 API server is running is occupied. If you have Cellframe Dashboard running, please turn it off.")
         }
 
         RowLayout {
