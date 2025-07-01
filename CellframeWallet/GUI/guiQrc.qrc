@@ -38,6 +38,7 @@
         <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
         <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
+        <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
         <file>verticalMode/forms/dApps/Parts/DapProgressBar.qml</file>
@@ -48,7 +49,6 @@
         <file>verticalMode/forms/dApps/RightPanel/DapAppsDownloadRightPanel.qml</file>
         <file>verticalMode/forms/dApps/DapAppsScreen.qml</file>
         <file>verticalMode/forms/dApps/DapAppsTab.qml</file>
-        <file>verticalMode/forms/dApps/DapDappsTopPanel.qml</file>
         <file>verticalMode/forms/DEX/Chart/CandleChart.qml</file>
         <file>verticalMode/forms/DEX/Chart/ChartPage.qml</file>
         <file>verticalMode/forms/DEX/Chart/ChartTextBlock.qml</file>
@@ -679,6 +679,7 @@
         <file>horizontalMode/Resources/Translations/Translation_zh.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
         <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
+        <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
