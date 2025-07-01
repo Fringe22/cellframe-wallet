@@ -60,6 +60,7 @@ Rectangle {
     property alias exportWalletPopup: exportWalletPopup
 
     property var vpnClientTokenModel: []
+    property bool showWeb3ErrorPopup: true
 
     signal showPopupUpdateNode
     signal closeCustomPopups
@@ -143,6 +144,19 @@ Rectangle {
 
     DapWebMessagePopup {
         id: webPopup
+    }
+
+    DapWeb3ErrorPopup {
+        id: web3ErrorPopup
+        // anchors.fill: parent
+        visible: false
+        z: 10
+
+        onSignalAccept: function (accept) {
+            if (accept) {
+                showWeb3ErrorPopup = false;
+            }
+        }
     }
 
     DapPopupInfo {
@@ -756,8 +770,8 @@ Rectangle {
         interval: 2000
         repeat: false
         onTriggered: {
-            settingsModule.checkNodeVersion();
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
+            settingsModule.checkNodeVersion();
         }
     }
 
@@ -790,18 +804,18 @@ Rectangle {
             console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
 
             if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
-                console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
+                // console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
                 logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
             } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
                 // Show popup only for manual check when no updates available
                 if (jsonDocument.isManualCheck) {
-                    console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
+                    // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
                 } else {
-                    console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
                 }
             } else {
-                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
             }
         }
 
@@ -886,6 +900,12 @@ Rectangle {
                 showInfoNotification("Success", "check_icon.png");
             } else {
                 showInfoNotification("Cancelled", "no_icon.png");
+            }
+        }
+        function onWeb3ServerStartError(errorMessage) {
+            console.log("Web3 server start error:", errorMessage);
+            if (showWeb3ErrorPopup) {
+                web3ErrorPopup.smartOpen();
             }
         }
     }
