@@ -14,6 +14,7 @@ Popup {
     property string infoText: ""
     property int commonHeight: 20 * guiApp.scaleFactor
     property int yShift: 50 * guiApp.scaleFactor
+    property alias textComponent: textItem
 
     property real startY: -popup.parent.y - height
     property real stopY: -popup.parent.y + yShift
@@ -135,21 +136,23 @@ Popup {
 
         Text
         {
-//            Layout.alignment: Qt.AlignRight
             id: textItem
             height: commonHeight
+            Layout.leftMargin: 8 * guiApp.scaleFactor
+            Layout.rightMargin: 8 * guiApp.scaleFactor
             font: mainFont.dapFont.medium14
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
             text: infoText
+            elide: Text.ElideRight
         }
     }
 
     function showInfo(width, height, text, image)
     {
-        console.log("showInfo",
-            popup.x, popup.y, startY, stopY,
-            popup.parent.x, popup.parent.y)
+        // console.log("showInfo",
+        //     popup.x, popup.y, startY, stopY,
+        //     popup.parent.x, popup.parent.y)
 
         if(height)
             rectItem.height = height

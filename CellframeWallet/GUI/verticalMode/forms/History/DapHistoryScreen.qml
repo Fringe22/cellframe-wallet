@@ -209,7 +209,7 @@ Page
                 DropShadow {
                     anchors.fill: itemRect
                     source: itemRect
-                    color: currTheme.mainBlockShadowDrop
+                    color: currTheme.reflectionLight
                     horizontalOffset: 1
                     verticalOffset: 1
                     radius: 0
@@ -225,7 +225,7 @@ Page
                     samples: 10
                     horizontalOffset: 3
                     verticalOffset: 3
-                    color: currTheme.shadowMain
+                    color: currTheme.shadowColor
                     opacity: 0.33
                     source: itemRect
                 }
@@ -251,7 +251,7 @@ Page
 
         Item{
             width: listViewHistory.width
-            height: 50 * guiApp.scaleFactor
+            height: 70 * guiApp.scaleFactor
 
             Rectangle
             {
@@ -289,6 +289,13 @@ Page
                             text: logicExplorer.getStatusName(tx_status, status)
                             color: logicExplorer.getStatusColor(tx_status, status)
                             font: mainFont.dapFont.regular12
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Timestamp: ") + time
+                            color: currTheme.gray
+                            font: mainFont.dapFont.regular11
                         }
                     }
 

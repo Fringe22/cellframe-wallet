@@ -51,8 +51,8 @@ Rectangle
             nameFilters: ["Wallets (*.dwallet)"]
             onAccepted:
             {
-                console.log("Wallet: ", fileUrl)
-                nodeMasterModule.moveWallet(fileUrl)
+                console.log("Wallet: ", selectedFile)
+                nodeMasterModule.moveWallet(selectedFile)
             }
         }
 
@@ -77,8 +77,8 @@ Rectangle
             nameFilters: ["Certifiacates (*.dcert)"]
             onAccepted:
             {
-                console.log("Certifiacate: ", fileUrl)
-                nodeMasterModule.moveCertificate(fileUrl)
+                console.log("Certifiacate: ", selectedFile)
+                nodeMasterModule.moveCertificate(selectedFile)
             }
         }
 
@@ -170,18 +170,18 @@ Rectangle
         {
             implicitHeight: 36 * guiApp.scaleFactor
             Layout.fillWidth: true
-            textButton: qsTr("Delete all data")
+            textButton: qsTr("Delete Master node")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14
-            visible: false
-            defaultColorNormal0: "red"
-            defaultColorNormal1: "red"
-            defaultColorHovered0: "gray"
-            defaultColorHovered1: "gray"
+            visible: isMasterNode
+            defaultColorNormal0: currTheme.red
+            defaultColorNormal1: currTheme.red
+            defaultColorHovered0: currTheme.redHover
+            defaultColorHovered1: currTheme.redHover
             onClicked:
             {
-                nodeMasterModule.cleareMasterNodeData()
+                mainWindow.removeMasterNodePopup.show(modelMasterNode.getObject(nodeMasterModule.currentIndexModel));
             }
         }
 
@@ -199,6 +199,3 @@ Rectangle
 
     }
 }
-
-
-

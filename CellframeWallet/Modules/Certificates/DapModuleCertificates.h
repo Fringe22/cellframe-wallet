@@ -17,13 +17,13 @@ public:
         UnknownCommand = 0,                //return by default and in error case
         GetSertificateList,
         CreateCertificate,
-        DumpCertifiacate,                  //получение информации о сертификате
+        DumpCertifiacate,      
         ImportCertificate,
         ExportPublicCertificateToFile,
         ExportPublicCertificateToMempool,
-        AddSignatureToCertificate,      //WARNING нереализовано
+        AddSignatureToCertificate, 
         DeleteCertificate,
-        UpdateCertificateList,           //уведомление только если изменяется папка сертификатов вручную
+        UpdateCertificateList,
         PkeyShow,
         MoveCertificate
     };
@@ -39,8 +39,6 @@ signals:
 private:
     QString m_pathCert;
     QString m_filePrefix;
-
-//public slots:
 
 signals:
     void signalImportFinished(QVariant status);

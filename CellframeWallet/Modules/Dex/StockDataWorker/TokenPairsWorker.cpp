@@ -1,197 +1,180 @@
 #include "TokenPairsWorker.h"
 
-#include <QJsonDocument>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
+
 
 #include <QDebug>
 
-TokenPairsWorker::TokenPairsWorker(QQmlContext *cont, QObject *parent) :
-    QObject(parent),
-    context(cont)
-{
-    sendCurrentPairModel();
+TokenPairsWorker::TokenPairsWorker(QQmlContext *cont, QObject *parent)
+    : QObject(parent), context(cont) {
+  sendCurrentPairModel();
 }
 
-void TokenPairsWorker::setPairModel(const QByteArray &json)
-{
-    QJsonDocument doc = QJsonDocument::fromJson(json);
+void TokenPairsWorker::setPairModel(const QByteArray &json) {
+  QJsonDocument doc = QJsonDocument::fromJson(json);
 
-    if (!doc.isArray())
-        return;
+  if (!doc.isArray())
+    return;
 
-    pairModel.clear();
+  pairModel.clear();
 
-    QJsonArray pairArray = doc.array();
+  QJsonArray pairArray = doc.array();
 
-    for(auto i = 0; i < pairArray.size(); i++)
-    {
-        /// TODO: Causes redundancy of logs but there may be a need in the future
-//        qDebug() << i << pairArray.at(i)["token1"].toString()
-//                 << pairArray.at(i)["token2"].toString()
-//                 << pairArray.at(i)["network"].toString()
-//                 << pairArray.at(i)["rate"].toString()
-//                 << pairArray.at(i)["rate"].toString().toDouble()
-//                 << pairArray.at(i)["change"].toString();
-
-        QString tokenBuy = pairArray.at(i)["token1"].toString(); // token1
-        QString tokenSell = pairArray.at(i)["token2"].toString(); // token2
-        QString network = pairArray.at(i)["network"].toString();
-        double price = pairArray.at(i)["rate"].toString().toDouble();
-        QString priceText = pairArray.at(i)["rate"].toString();
-        QString change = pairArray.at(i)["change"].toString();
-
-
-        pairModel.append(
-            TokenPairInfo{tokenBuy, tokenSell, network, price, priceText, change});
-
-        if (m_tokenBuy == tokenBuy &&
-            m_tokenSell == tokenSell &&
-            m_tokenNetwork == network)
-        {
-            m_currentPairIndex = i;
-        }
+  int pairArraySize = pairArray.size(); // Store size to prevent race conditions
+  for (auto i = 0; i < pairArraySize; i++) {
+    // Additional bounds check in case array was modified during iteration
+    if (i >= pairArray.size()) {
+      break;
     }
+    /// TODO: Causes redundancy of logs but there may be a need in the future
+    //        qDebug() << i << pairArray.at(i)["token1"].toString()
+    //                 << pairArray.at(i)["token2"].toString()
+    //                 << pairArray.at(i)["network"].toString()
+    //                 << pairArray.at(i)["rate"].toString()
+    //                 << pairArray.at(i)["rate"].toString().toDouble()
+    //                 << pairArray.at(i)["change"].toString();
 
-    if (m_tokenBuy == "-" &&
-        m_tokenSell == "-" &&
-        m_tokenNetwork == "-")
-    {
-        if (pairModel.size() > 0)
-        {
-            m_tokenBuy = pairModel.first().tokenBuy;
-            m_tokenSell = pairModel.first().tokenSell;
-            m_tokenNetwork = pairModel.first().network;
-            m_tokenPrice = pairModel.first().price;
-            m_tokenPriceText = pairModel.first().priceText;
+    QString tokenBuy = pairArray.at(i)["token1"].toString();  // token1
+    QString tokenSell = pairArray.at(i)["token2"].toString(); // token2
+    QString network = pairArray.at(i)["network"].toString();
+    double price = pairArray.at(i)["rate"].toString().toDouble();
+    QString priceText = pairArray.at(i)["rate"].toString();
+    QString change = pairArray.at(i)["change"].toString();
 
-            m_currentPairIndex = 0;
-        }
+    pairModel.append(
+        TokenPairInfo{tokenBuy, tokenSell, network, price, priceText, change});
+
+    if (m_tokenBuy == tokenBuy && m_tokenSell == tokenSell &&
+        m_tokenNetwork == network) {
+      m_currentPairIndex = i;
     }
+  }
 
-    if (pairModel.size() == 0)
-    {
-        m_tokenBuy = "-";
-        m_tokenSell = "-";
-        m_tokenNetwork = "-";
-        m_tokenPrice = 0.0;
-        m_tokenPriceText = "0.0";
+  if (m_tokenBuy == "-" && m_tokenSell == "-" && m_tokenNetwork == "-") {
+    if (pairModel.size() > 0) {
+      m_tokenBuy = pairModel.first().tokenBuy;
+      m_tokenSell = pairModel.first().tokenSell;
+      m_tokenNetwork = pairModel.first().network;
+      m_tokenPrice = pairModel.first().price;
+      m_tokenPriceText = pairModel.first().priceText;
 
-        m_currentPairIndex = 0;
+      m_currentPairIndex = 0;
     }
+  }
 
-    qDebug() << "current token pair:"
-             << m_tokenBuy
-             << m_tokenSell
-             << m_tokenNetwork
-             << m_tokenPrice
-             << m_tokenPriceText;
+  if (pairModel.size() == 0) {
+    m_tokenBuy = "-";
+    m_tokenSell = "-";
+    m_tokenNetwork = "-";
+    m_tokenPrice = 0.0;
+    m_tokenPriceText = "0.0";
 
-    qDebug() << "m_currentPairIndex"
-             << m_currentPairIndex;
+    m_currentPairIndex = 0;
+  }
 
-    emit setTokenPair(m_tokenBuy, m_tokenSell, m_tokenNetwork);
+  qDebug() << "current token pair:" << m_tokenBuy << m_tokenSell
+           << m_tokenNetwork << m_tokenPrice << m_tokenPriceText;
 
-    sendCurrentPairModel();
+  qDebug() << "m_currentPairIndex" << m_currentPairIndex;
 
-    emit currentPairIndexChanged(m_currentPairIndex);
+  emit setTokenPair(m_tokenBuy, m_tokenSell, m_tokenNetwork);
 
-    emit pairModelUpdated();
+  sendCurrentPairModel();
 
-/*
-            if(dapPairModel.count > 0)
-            {
-                token1Name = dapPairModel.get(currentIndexPair).token1
-                token2Name = dapPairModel.get(currentIndexPair).token2
-                tokenNetwork = dapPairModel.get(currentIndexPair).network
+  emit currentPairIndexChanged(m_currentPairIndex);
 
-                stockDataWorker.setTokenPair(token1Name, token2Name, tokenNetwork)
+  emit pairModelUpdated();
 
-                dapPairModel.clear()
-                dapPairModel.append(jsonDocument)
+  /*
+              if(dapPairModel.count > 0)
+              {
+                  token1Name = dapPairModel.get(currentIndexPair).token1
+                  token2Name = dapPairModel.get(currentIndexPair).token2
+                  tokenNetwork = dapPairModel.get(currentIndexPair).network
 
-                for(var i = 0; i < dapPairModel.count; i++)
-                {
-                    var token1New = dapPairModel.get(i).token1
-                    var token2New = dapPairModel.get(i).token2
-                    var networkNew = dapPairModel.get(i).network
+                  stockDataWorker.setTokenPair(token1Name, token2Name,
+     tokenNetwork)
 
-                    if (token1Name === token1New &&
-                        token2Name === token2New &&
-                        tokenNetwork === networkNew)
-                    {
-                        currentIndexPair = i
-                        modelPairsUpdated()
-                        return
-                    }
-                }
-            }
-            else
-            {
-                dapPairModel.clear()
-                dapPairModel.append(jsonDocument)
-                currentIndexPair = 0
+                  dapPairModel.clear()
+                  dapPairModel.append(jsonDocument)
 
-                if(dapPairModel.count > 0)
-                {
-                    token1Name = dapPairModel.get(currentIndexPair).token1
-                    token2Name = dapPairModel.get(currentIndexPair).token2
-                    tokenNetwork = dapPairModel.get(currentIndexPair).network
-                }
-                else
-                {
-                    token1Name = ""
-                    token2Name = ""
-                    tokenNetwork = ""
-                }
+                  for(var i = 0; i < dapPairModel.count; i++)
+                  {
+                      var token1New = dapPairModel.get(i).token1
+                      var token2New = dapPairModel.get(i).token2
+                      var networkNew = dapPairModel.get(i).network
 
-                stockDataWorker.setTokenPair(token1Name, token2Name, tokenNetwork)
+                      if (token1Name === token1New &&
+                          token2Name === token2New &&
+                          tokenNetwork === networkNew)
+                      {
+                          currentIndexPair = i
+                          modelPairsUpdated()
+                          return
+                      }
+                  }
+              }
+              else
+              {
+                  dapPairModel.clear()
+                  dapPairModel.append(jsonDocument)
+                  currentIndexPair = 0
 
-                modelPairsUpdated()
-            }
-*/
+                  if(dapPairModel.count > 0)
+                  {
+                      token1Name = dapPairModel.get(currentIndexPair).token1
+                      token2Name = dapPairModel.get(currentIndexPair).token2
+                      tokenNetwork = dapPairModel.get(currentIndexPair).network
+                  }
+                  else
+                  {
+                      token1Name = ""
+                      token2Name = ""
+                      tokenNetwork = ""
+                  }
 
+                  stockDataWorker.setTokenPair(token1Name, token2Name,
+     tokenNetwork)
+
+                  modelPairsUpdated()
+              }
+  */
 }
 
-void TokenPairsWorker::setCurrentPairIndex(int index)
-{
-//    if (m_currentPairIndex == index)
-//        return;
+void TokenPairsWorker::setCurrentPairIndex(int index) {
+  //    if (m_currentPairIndex == index)
+  //        return;
 
-    m_currentPairIndex = index;
+  m_currentPairIndex = index;
 
-    for (auto i = 0; i < pairModel.size(); ++i)
-        if (i == m_currentPairIndex)
-        {
-            m_tokenBuy = pairModel.at(i).tokenBuy;
-            m_tokenSell = pairModel.at(i).tokenSell;
-            m_tokenNetwork = pairModel.at(i).network;
-            m_tokenPrice = pairModel.at(i).price;
-            m_tokenPriceText = pairModel.at(i).priceText;
+  for (auto i = 0; i < pairModel.size(); ++i)
+    if (i == m_currentPairIndex) {
+      m_tokenBuy = pairModel.at(i).tokenBuy;
+      m_tokenSell = pairModel.at(i).tokenSell;
+      m_tokenNetwork = pairModel.at(i).network;
+      m_tokenPrice = pairModel.at(i).price;
+      m_tokenPriceText = pairModel.at(i).priceText;
 
-            break;
-        }
+      break;
+    }
 
-    qDebug() << "TokenPairsWorker::setCurrentPairIndex"
-             << m_tokenBuy
-             << m_tokenSell
-             << m_tokenNetwork
-             << m_tokenPrice
-             << m_tokenPriceText;
+  qDebug() << "TokenPairsWorker::setCurrentPairIndex" << m_tokenBuy
+           << m_tokenSell << m_tokenNetwork << m_tokenPrice << m_tokenPriceText;
 
-    emit setTokenPair(m_tokenBuy, m_tokenSell, m_tokenNetwork);
+  emit setTokenPair(m_tokenBuy, m_tokenSell, m_tokenNetwork);
 
-    emit currentPairIndexChanged(m_currentPairIndex);
+  emit currentPairIndexChanged(m_currentPairIndex);
 }
 
-void TokenPairsWorker::sendCurrentPairModel()
-{
-    model.clear();
+void TokenPairsWorker::sendCurrentPairModel() {
+  model.clear();
 
-    for (auto i = 0; i < pairModel.size(); ++i)
-        model << QVariant::fromValue(pairModel.at(i));
+  for (auto i = 0; i < pairModel.size(); ++i)
+    model << QVariant::fromValue(pairModel.at(i));
 
-    qDebug() << "TokenPairsWorker::sendCurrentPairModel" << model.size();
+  qDebug() << "TokenPairsWorker::sendCurrentPairModel" << model.size();
 
-    context->setContextProperty("dapPairModel", model);
+  context->setContextProperty("dapPairModel", model);
 }

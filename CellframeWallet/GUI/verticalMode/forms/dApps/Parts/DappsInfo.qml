@@ -10,7 +10,7 @@ import "qrc:/widgets"
 
 DapBottomScreen {
 
-    property var model: selectedDapps.get(0)
+    property var model: selectedDapps && selectedDapps.count > 0 ? selectedDapps.get(0) : null
 
     heightForm: 330 * guiApp.scaleFactor
     header.text: qsTr("dApp info")
@@ -25,22 +25,22 @@ DapBottomScreen {
 
         TextDetailsTx {
             title.text: qsTr("Name")
-            content.text: model.name
+            content.text: model ? model.name : ""
             title.color: currTheme.gray
         }
         TextDetailsTx {
             title.text: qsTr("Verified")
-            content.text: model.verifed === "0" ? "No" : "Yes"
+            content.text: model ? (model.verifed === "0" ? "No" : "Yes") : ""
             title.color: currTheme.gray
         }
         TextDetailsTx {
             title.text: qsTr("Status")
-            content.text: model.status === "1" ? "Active" : "Inactive"
+            content.text: model ? (model.status === "1" ? "Active" : "Inactive") : ""
             title.color: currTheme.gray
         }
         TextDetailsTx {
             title.text: qsTr("Path")
-            content.text: model.urlPath
+            content.text: model ? model.urlPath : ""
             title.color: currTheme.gray
             copyButton.visible: true
 //            copyButton.popupText: "Path copied"
@@ -63,7 +63,7 @@ DapBottomScreen {
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
 
-                enabled: model.urlPath.indexOf("https://")
+                enabled: model && model.urlPath.indexOf("https://")
 
                 textButton: qsTr("Delete dApp")
 
@@ -78,12 +78,7 @@ DapBottomScreen {
 
                 onClicked:{
                     dAppsModule.deactivatePlugin(model.name)
-
-                    mainWindow.infoItem.showInfo(
-                                0,0,
-                                qsTr("dApp deleted"),
-                                pathResources + pathTheme + "/icons/other/check_icon.png")
-
+                    mainWindow.showInfoNotification("dApp deleted", "check_icon.png")
                     dapBottomPopup.hide()
                 }
             }
@@ -94,37 +89,23 @@ DapBottomScreen {
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
 
-                textButton: model.status === "1" ? qsTr("Deactivate dApp") : qsTr("Activate dApp")
+                textButton: model && model.status === "1" ? qsTr("Deactivate dApp") : qsTr("Activate dApp")
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked:{
-                    if(model.status === "1")
+                    if(model && model.status === "1")
                     {
                         dAppsModule.deactivatePlugin(model.name)
-
-                        mainWindow.infoItem.showInfo(
-                                    185 * guiApp.scaleFactor,0,
-                                    qsTr("dApp deactivated"),
-                                    pathResources + pathTheme + "/icons/other/check_icon.png")
-
+                        mainWindow.showInfoNotification("dApp deactivated", "check_icon.png")
                         dapBottomPopup.hide()
                     }
                     else
                     {
-
                         dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDapp.qml")
-
                         dAppsModule.activatePlugin(model.name)
-
-//                        mainWindow.infoItem.showInfo(
-//                                    185,0,
-//                                    "dApp deactivated",
-//                                    "qrc:/verticalMode/Resources/" + pathTheme + "/icons/other/check_icon.png")
-
-//                        dapBottomPopup.hide()
                     }
                 }
             }

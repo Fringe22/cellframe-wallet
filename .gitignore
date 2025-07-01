@@ -1,4 +1,3 @@
-
 CMakeCache.txt
 CMakeFiles
 CMakeScripts
@@ -18,5 +17,12 @@ moc_*
 qrc_*
 rcc/*
 node_build
-build
+build*
 .vscode/*
+.cursor/*
+.locals/*
+utils/hooks/**/__pycache__/
+.mcp/*
+.context/*
+slc
+.cursorrules

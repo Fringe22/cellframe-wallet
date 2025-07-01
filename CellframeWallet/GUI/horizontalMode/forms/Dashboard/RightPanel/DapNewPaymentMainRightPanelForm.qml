@@ -6,8 +6,7 @@ import "qrc:/widgets"
 import "../../../"
 import "../../controls"
 
-DapRectangleLitAndShaded
-{
+DapRectangleLitAndShaded {
     property alias dapButtonClose: itemButtonClose
 
     /// @param dapButtonSend Send funds button.
@@ -50,47 +49,40 @@ DapRectangleLitAndShaded
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    Component.onCompleted:
-    {
-        updateWindow()
+    Component.onCompleted: {
+        updateWindow();
     }
 
-    DapFeePopup
-    {
+    DapFeePopup {
         id: walletMessagePopup
         dapButtonCancel.visible: true
         fee2Layout.visible: false
         height: 258 * guiApp.scaleFactor
     }
 
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
 
-            HeaderButtonForRightPanels{
+            HeaderButtonForRightPanels {
+                id: itemButtonClose
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-
-                id: itemButtonClose
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
+                hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
             }
 
-            Text
-            {
+            Text {
                 id: textHeader
                 text: qsTr("New payment")
                 verticalAlignment: Qt.AlignLeft
@@ -104,14 +96,12 @@ DapRectangleLitAndShaded
         }
 
         // Sender wallet
-        Rectangle
-        {
+        Rectangle {
             id: frameSenderWallet
             Layout.fillWidth: true
             color: currTheme.mainBackground
             height: 30 * guiApp.scaleFactor
-            Text
-            {
+            Text {
                 id: textFrameSenderWallet
                 color: currTheme.white
                 text: qsTr("From")
@@ -123,8 +113,7 @@ DapRectangleLitAndShaded
             }
         }
 
-        ColumnLayout
-        {
+        ColumnLayout {
             id: frameSenderWalletAddress
 
             Layout.fillWidth: true
@@ -132,15 +121,13 @@ DapRectangleLitAndShaded
             Layout.margins: 10 * guiApp.scaleFactor
             Layout.leftMargin: 16 * guiApp.scaleFactor
 
-            Rectangle
-            {
+            Rectangle {
                 id: frameSignatureType
                 height: 42 * guiApp.scaleFactor
                 color: "transparent"
                 Layout.fillWidth: true
 
-                DapCustomComboBox
-                {
+                DapCustomComboBox {
                     id: comboboxNetwork
 
                     anchors.centerIn: parent
@@ -153,19 +140,17 @@ DapRectangleLitAndShaded
                     model: walletModelInfo
                     defaultText: qsTr("Networks")
 
-                    onCurrentDisplayTextChanged:
-                    {
-                        walletModule.setWalletTokenModel(dapComboboxNetwork.displayText)
-                        frameInputAmountPayment.percentIsSelected = false
-                        textInputAmountPayment.text = ""
-                        feeController.resetFeeData()
-                        updateWindow()
+                    onCurrentDisplayTextChanged: {
+                        walletModule.setWalletTokenModel(dapComboboxNetwork.displayText);
+                        frameInputAmountPayment.percentIsSelected = false;
+                        textInputAmountPayment.text = "";
+                        feeController.resetFeeData();
+                        updateWindow();
                     }
                 }
             }
 
-            RowLayout
-            {
+            RowLayout {
                 id: chainGroup
 
                 Layout.fillWidth: true
@@ -173,8 +158,7 @@ DapRectangleLitAndShaded
                 Layout.maximumHeight: 40 * guiApp.scaleFactor
                 visible: false
 
-                Text
-                {
+                Text {
                     Layout.fillWidth: true
                     color: currTheme.white
                     text: qsTr("Chain:")
@@ -182,14 +166,12 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                 }
 
-                Rectangle
-                {
+                Rectangle {
                     width: 200 * guiApp.scaleFactor
                     height: 40 * guiApp.scaleFactor
                     color: "transparent"
 
-                    DapCustomComboBox
-                    {
+                    DapCustomComboBox {
                         id: comboboxChain
 
                         anchors.centerIn: parent
@@ -202,20 +184,18 @@ DapRectangleLitAndShaded
         }
 
         // Amount payment
-        Rectangle
-        {
+        Rectangle {
             id: frameAmountPayment
             Layout.fillWidth: true
             color: currTheme.mainBackground
             height: 30 * guiApp.scaleFactor
 
-            RowLayout{
+            RowLayout {
                 anchors.fill: parent
                 spacing: 0
 
-                Text
-                {
-                    Layout.alignment:  Qt.AlignLeft | Qt.AlignVCenter
+                Text {
+                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                     Layout.leftMargin: 16 * guiApp.scaleFactor
 
                     color: currTheme.white
@@ -224,46 +204,40 @@ DapRectangleLitAndShaded
                     horizontalAlignment: Text.AlignLeft
                 }
 
-                RowLayout{
-                    Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     Layout.maximumWidth: 150 * guiApp.scaleFactor
                     spacing: 0
 
-                    Text
-                    {
-                        Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
+                    Text {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         color: currTheme.gray
                         text: qsTr("Balance: ")
                         font: mainFont.dapFont.medium12
                         horizontalAlignment: Text.AlignLeft
                     }
 
-                    DapBigText
-                    {
+                    DapBigText {
                         id: balance
                         textElement.horizontalAlignment: Text.AlignRight
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         Layout.rightMargin: 16 * guiApp.scaleFactor
                         textFont: mainFont.dapFont.medium12
                         textColor: currTheme.white
 
-                        Component.onCompleted:
-                        {
-                            fullText = walletTokensModel.get(dapComboBoxToken.displayText).value + " " + dapComboBoxToken.displayText
+                        Component.onCompleted: {
+                            fullText = walletTokensModel.get(dapComboBoxToken.displayText).value + " " + dapComboBoxToken.displayText;
                         }
                     }
-
                 }
             }
         }
 
-        ColumnLayout
-        {
-            property bool percentIsSelected: false
-
+        ColumnLayout {
             id: frameInputAmountPayment
+            property bool percentIsSelected: false
             Layout.fillWidth: true
             Layout.margins: 10 * guiApp.scaleFactor
 
@@ -273,53 +247,50 @@ DapRectangleLitAndShaded
 
             spacing: 10 * guiApp.scaleFactor
 
-            RowLayout
-            {
+            RowLayout {
                 id: frameAmountField
                 Layout.fillWidth: true
                 Layout.margins: 0
 
-                DapTextField
-                {
+                DapTextField {
+                    id: textInputAmountPayment
                     property string realAmount: "0.00"
                     property string abtAmount: "0.00"
-
-                    id: textInputAmountPayment
                     Layout.fillWidth: true
                     width: 171 * guiApp.scaleFactor
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     defaultPlaceholderText: "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                    inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignRight
                     borderWidth: 1 * guiApp.scaleFactor
                     borderRadius: 4 * guiApp.scaleFactor
                     selectByMouse: true
 
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
+
                     onTextChanged: {
-                        if(frameInputAmountPayment.percentIsSelected)
-                            frameInputAmountPayment.percentIsSelected = false
-                        else
-                        {
-                            resetPercent()
+                        if (frameInputAmountPayment.percentIsSelected)
+                            frameInputAmountPayment.percentIsSelected = false;
+                        else {
+                            resetPercent();
                         }
                     }
 
-
-                    DapContextMenu{}
+                    DapContextMenu {}
                 }
 
-                Rectangle
-                {
+                Rectangle {
                     id: frameSenderWalletToken
                     color: "transparent"
                     height: 42 * guiApp.scaleFactor
                     width: 125 * guiApp.scaleFactor
                     Layout.leftMargin: 5 * guiApp.scaleFactor
                     Layout.rightMargin: 0
-                    DapCustomComboBox
-                    {
+                    DapCustomComboBox {
                         id: comboboxToken
                         anchors.fill: parent
 
@@ -330,21 +301,18 @@ DapRectangleLitAndShaded
                         font: mainFont.dapFont.regular16
 
                         onCurrentTextChanged: {
-                            frameInputAmountPayment.percentIsSelected = false
-                            textInputAmountPayment.text = ""
+                            frameInputAmountPayment.percentIsSelected = false;
+                            textInputAmountPayment.text = "";
                         }
                     }
                 }
-
             }
 
-            RowLayout
-            {
+            RowLayout {
                 Layout.fillWidth: true
                 Layout.rightMargin: 20 * guiApp.scaleFactor
 
-                DapButton
-                {
+                DapButton {
                     id: button25
                     Layout.fillWidth: true
                     implicitHeight: 26 * guiApp.scaleFactor
@@ -353,36 +321,34 @@ DapRectangleLitAndShaded
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium12
                     selected: false
-                    onClicked:
-                    {
-                        if(selected)
-                        {
-                            textInputAmountPayment.text = ""
-                            selected = false
-                            return
+                    onClicked: {
+                        if (selected) {
+                            textInputAmountPayment.text = "";
+                            selected = false;
+                            return;
                         }
 
-                        button25.selected = true
-                        button50.selected = false
-                        button75.selected = false
-                        button100.selected = false
+                        button25.selected = true;
+                        button50.selected = false;
+                        button75.selected = false;
+                        button100.selected = false;
 
                         var data = {
-                        "network"      : dapComboboxNetwork.displayText,
-                        "percent"      : "0.25",
-                        "send_ticker"  : dapComboBoxToken.displayText,
-                        "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                            "network": dapComboboxNetwork.displayText,
+                            "percent": "0.25",
+                            "send_ticker": dapComboBoxToken.displayText,
+                            "wallet_name": walletInfo.name,
+                            "validator_fee": dapFeeController.currentValue
+                        };
 
                         var res = walletModule.calculatePrecentAmount(data);
-                        frameInputAmountPayment.percentIsSelected = true
-                        textInputAmountPayment.text = res
-                        textInputAmountPayment.cursorPosition = 0
+                        frameInputAmountPayment.percentIsSelected = true;
+                        textInputAmountPayment.text = res;
+                        textInputAmountPayment.cursorPosition = 0;
                     }
                 }
 
-                DapButton
-                {
+                DapButton {
                     id: button50
                     Layout.fillWidth: true
                     implicitHeight: 26 * guiApp.scaleFactor
@@ -391,35 +357,33 @@ DapRectangleLitAndShaded
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium12
                     selected: false
-                    onClicked:
-                    {
-                        if(selected)
-                        {
-                            textInputAmountPayment.text = ""
-                            selected = false
-                            return
+                    onClicked: {
+                        if (selected) {
+                            textInputAmountPayment.text = "";
+                            selected = false;
+                            return;
                         }
-                        button25.selected = false
-                        button50.selected = true
-                        button75.selected = false
-                        button100.selected = false
+                        button25.selected = false;
+                        button50.selected = true;
+                        button75.selected = false;
+                        button100.selected = false;
 
                         var data = {
-                        "network"      : dapComboboxNetwork.displayText,
-                        "percent"      : "0.5",
-                        "send_ticker"   : dapComboBoxToken.displayText,
-                        "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                            "network": dapComboboxNetwork.displayText,
+                            "percent": "0.5",
+                            "send_ticker": dapComboBoxToken.displayText,
+                            "wallet_name": walletInfo.name,
+                            "validator_fee": dapFeeController.currentValue
+                        };
 
                         var res = walletModule.calculatePrecentAmount(data);
-                        frameInputAmountPayment.percentIsSelected = true
-                        textInputAmountPayment.text = res
-                        textInputAmountPayment.cursorPosition = 0
+                        frameInputAmountPayment.percentIsSelected = true;
+                        textInputAmountPayment.text = res;
+                        textInputAmountPayment.cursorPosition = 0;
                     }
                 }
 
-                DapButton
-                {
+                DapButton {
                     id: button75
                     Layout.fillWidth: true
                     implicitHeight: 26 * guiApp.scaleFactor
@@ -428,35 +392,33 @@ DapRectangleLitAndShaded
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium12
                     selected: false
-                    onClicked:
-                    {
-                        if(selected)
-                        {
-                            textInputAmountPayment.text = ""
-                            selected = false
-                            return
+                    onClicked: {
+                        if (selected) {
+                            textInputAmountPayment.text = "";
+                            selected = false;
+                            return;
                         }
-                        button25.selected = false
-                        button50.selected = false
-                        button75.selected = true
-                        button100.selected = false
+                        button25.selected = false;
+                        button50.selected = false;
+                        button75.selected = true;
+                        button100.selected = false;
 
                         var data = {
-                        "network"      : dapComboboxNetwork.displayText,
-                        "percent"      : "0.75",
-                        "send_ticker"   : dapComboBoxToken.displayText,
-                        "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                            "network": dapComboboxNetwork.displayText,
+                            "percent": "0.75",
+                            "send_ticker": dapComboBoxToken.displayText,
+                            "wallet_name": walletInfo.name,
+                            "validator_fee": valueToFloat(dapFeeController.currentValue)
+                        };
 
                         var res = walletModule.calculatePrecentAmount(data);
-                        frameInputAmountPayment.percentIsSelected = true
-                        textInputAmountPayment.text = res
-                        textInputAmountPayment.cursorPosition = 0
+                        frameInputAmountPayment.percentIsSelected = true;
+                        textInputAmountPayment.text = res;
+                        textInputAmountPayment.cursorPosition = 0;
                     }
                 }
 
-                DapButton
-                {
+                DapButton {
                     id: button100
                     Layout.fillWidth: true
                     implicitHeight: 26 * guiApp.scaleFactor
@@ -465,36 +427,35 @@ DapRectangleLitAndShaded
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium12
                     selected: false
-                    onClicked:
-                    {
-                        if(selected)
-                        {
-                            textInputAmountPayment.text = ""
-                            selected = false
-                            return
+                    onClicked: {
+                        if (selected) {
+                            textInputAmountPayment.text = "";
+                            selected = false;
+                            return;
                         }
 
-                        button25.selected = false
-                        button50.selected = false
-                        button75.selected = false
-                        button100.selected = true
+                        button25.selected = false;
+                        button50.selected = false;
+                        button75.selected = false;
+                        button100.selected = true;
 
                         var data = {
-                        "network"      : dapComboboxNetwork.displayText,
-                        "percent"      : "1.0",
-                        "send_ticker"   : dapComboBoxToken.displayText,
-                        "wallet_name"  : walletInfo.name,
-                        "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                            "network": dapComboboxNetwork.displayText,
+                            "percent": "1.0",
+                            "send_ticker": dapComboBoxToken.displayText,
+                            "wallet_name": walletInfo.name,
+                            "validator_fee": valueToFloat(dapFeeController.currentValue)
+                        };
 
                         var res = walletModule.calculatePrecentAmount(data);
-                        frameInputAmountPayment.percentIsSelected = true
-                        textInputAmountPayment.text = res
-                        textInputAmountPayment.cursorPosition = 0
+                        frameInputAmountPayment.percentIsSelected = true;
+                        textInputAmountPayment.text = res;
+                        textInputAmountPayment.cursorPosition = 0;
                     }
                 }
             }
 
-            Text{
+            Text {
                 id: warnMtoken
                 Layout.fillWidth: true
                 height: 32 * guiApp.scaleFactor
@@ -505,19 +466,16 @@ DapRectangleLitAndShaded
                 wrapMode: Text.WordWrap
                 color: "#FFCD44"
             }
-
         }
 
         // Recipient wallet
-        Rectangle
-        {
+        Rectangle {
             id: frameRecipientWallet
             Layout.topMargin: 10 * guiApp.scaleFactor
             Layout.fillWidth: true
             color: currTheme.mainBackground
             height: 30 * guiApp.scaleFactor
-            Text
-            {
+            Text {
                 id: textRecipientWallet
                 color: currTheme.white
                 text: qsTr("To")
@@ -529,8 +487,7 @@ DapRectangleLitAndShaded
             }
         }
 
-        Rectangle
-        {
+        Rectangle {
             id: frameRecipientWalletAddress
             Layout.fillWidth: true
             Layout.leftMargin: 28 * guiApp.scaleFactor
@@ -539,8 +496,7 @@ DapRectangleLitAndShaded
             color: "transparent"
             Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
 
-            DapTextField
-            {
+            DapTextField {
                 id: textInputRecipientWalletAddress
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.fill: parent
@@ -556,15 +512,13 @@ DapRectangleLitAndShaded
                 bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
 
                 selectByMouse: true
-                DapContextMenu{}
+                DapContextMenu {}
             }
         }
 
-        DapFeeComponent
-        {
-            property string medianStr: ""
-
+        DapFeeComponent {
             id: feeController
+            property string medianStr: ""
 
             Layout.fillWidth: true
             Layout.topMargin: 20 * guiApp.scaleFactor
@@ -573,89 +527,70 @@ DapRectangleLitAndShaded
             editable: false
 
             onValueChange: {
-
-                if(button25.selected ||
-                   button50.selected ||
-                   button75.selected ||
-                   button100.selected)
-                {
-                    var selectedPercent = button25.selected ? "0.25" :
-                                          button50.selected ? "0.5"  :
-                                          button75.selected ? "0.75" : "1.0"
+                if (button25.selected || button50.selected || button75.selected || button100.selected) {
+                    var selectedPercent = button25.selected ? "0.25" : button50.selected ? "0.5" : button75.selected ? "0.75" : "1.0";
 
                     var data = {
-                    "network"       : dapComboboxNetwork.displayText,
-                    "percent"       : selectedPercent,
-                    "send_ticker"   : dapComboBoxToken.displayText,
-                    "wallet_name"   : walletInfo.name,
-                    "validator_fee" : valueToFloat(dapFeeController.currentValue)}
+                        "network": dapComboboxNetwork.displayText,
+                        "percent": selectedPercent,
+                        "send_ticker": dapComboBoxToken.displayText,
+                        "wallet_name": walletInfo.name,
+                        "validator_fee": dapFeeController.currentValue
+                    };
 
                     var res = walletModule.calculatePrecentAmount(data);
-                    frameInputAmountPayment.percentIsSelected = true
-                    textInputAmountPayment.text = res
-                    textInputAmountPayment.cursorPosition = 0
+                    frameInputAmountPayment.percentIsSelected = true;
+                    textInputAmountPayment.text = res;
+                    textInputAmountPayment.cursorPosition = 0;
                 }
             }
 
-            function resetFeeData()
-            {
-                valueName = ""
-                minimalValue = ""
-                maximumValue = ""
-                medianStr = ""
+            function resetFeeData() {
+                valueName = "";
+                minimalValue = "";
+                maximumValue = "";
+                medianStr = "";
             }
 
-
-            function getFeeData()
-            {
-                var resFee = walletModule.getFee(dapComboboxNetwork.displayText)
-                if(resFee.validator_fee !== "" && resFee.network_fee !== "" && resFee.fee_ticker !== "")
-                {
-                    valueName = resFee.fee_ticker
-                    minimalValue = resFee.min_validator_fee
-                    maximumValue = resFee.max_validator_fee
-                    var new_median = resFee.validator_fee
-                    if(new_median !== feeController.medianStr)
-                    {
-                        if(feeController.medianStr !== "")
-                        {
-                            notifyAboutChange(new_median)
+            function getFeeData() {
+                var resFee = walletModule.getFee(dapComboboxNetwork.displayText);
+                if (resFee.validator_fee !== "" && resFee.network_fee !== "" && resFee.fee_ticker !== "") {
+                    valueName = resFee.fee_ticker;
+                    minimalValue = resFee.min_validator_fee;
+                    maximumValue = resFee.max_validator_fee;
+                    var new_median = resFee.validator_fee;
+                    if (new_median !== feeController.medianStr) {
+                        if (feeController.medianStr !== "") {
+                            notifyAboutChange(new_median);
+                        } else {
+                            init(generateRanges(new_median));
                         }
-                        else
-                        {
-                            init(generateRanges(new_median))
-                        }
-                        feeController.medianStr = new_median
+                        feeController.medianStr = new_median;
                     }
-                    showNetFeePopup = !(resFee.network_fee === "0.0")
+                    showNetFeePopup = !(resFee.network_fee === "0.0");
                 }
             }
 
-            function notifyAboutChange(new_median)
-            {
-                var new_ranges = generateRanges(new_median)
-                feeController.rangeValues = new_ranges
-                initStates()
-                dapTextNotEnoughTokensWarning.text =
-                        qsTr("Validator fee was been changed. New median data: %1")
-                .arg(new_median)
+            function notifyAboutChange(new_median) {
+                var new_ranges = generateRanges(new_median);
+                feeController.rangeValues = new_ranges;
+                initStates();
+                dapTextNotEnoughTokensWarning.text = qsTr("Validator fee was been changed. New median data: %1").arg(new_median);
             }
 
-            function generateRanges(median_str)
-            {
+            function generateRanges(median_str) {
                 var median = valueToFloat(median_str);
                 return {
                     "veryLow": 0,
-                    "low": median/2,
+                    "low": median / 2,
                     "middle": median,
                     "high": median * 1.5,
                     "veryHigh": median * 2
-                }
+                };
             }
         }
 
-        Text
-        {
+        Text {
             id: textNotEnoughTokensWarning
 
             Layout.fillWidth: true
@@ -673,7 +608,7 @@ DapRectangleLitAndShaded
             visible: false
         }
 
-        Item{
+        Item {
             Layout.fillHeight: true
         }
 
@@ -691,8 +626,7 @@ DapRectangleLitAndShaded
         }
 
         // Button "Send"
-        DapButton
-        {
+        DapButton {
             id: buttonSend
 
             implicitHeight: 36 * guiApp.scaleFactor
@@ -707,8 +641,7 @@ DapRectangleLitAndShaded
             fontButton: mainFont.dapFont.medium14
             textButton: ""
 
-            Text
-            {
+            Text {
                 anchors.fill: parent
                 anchors.leftMargin: 6 * guiApp.scaleFactor
                 anchors.rightMargin: 6 * guiApp.scaleFactor
@@ -718,72 +651,58 @@ DapRectangleLitAndShaded
                 font: mainFont.dapFont.medium14
                 color: currTheme.white
 
-                text: textInputAmountPayment.text === "" ? qsTr("Send") + " 0 " + comboboxToken.displayText
-                                                         : qsTr("Send") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
+                text: textInputAmountPayment.text === "" ? qsTr("Send") + " 0 " + comboboxToken.displayText : qsTr("Send") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
 
                 elide: Text.ElideMiddle
-
             }
         }
     }
 
-    function updateWindow()
-    {
-        if (walletModelInfo.count <= dapComboboxNetwork.currentIndex)
-        {
-            console.warn("walletModelInfo.count <= dapComboboxNetwork.currentIndex")
-        }
-        else
-        {
-            console.log("dapComboboxNetwork.onCurrentIndexChanged")
+    function updateWindow() {
+        if (walletModelInfo.count <= dapComboboxNetwork.currentIndex) {
+            console.warn("walletModelInfo.count <= dapComboboxNetwork.currentIndex");
+        } else {
+            console.log("dapComboboxNetwork.onCurrentIndexChanged");
 
-            if (walletTokensModel.count === 0)
-            {
-                frameAmountPayment.visible = false
-                frameInputAmountPayment.visible = false
-                frameRecipientWallet.visible = false
-                frameRecipientWalletAddress.visible = false
-                textNotEnoughTokensWarning.visible = false
-                buttonSend.visible = false
-            }
-            else
-            {
-                frameAmountPayment.visible = true
-                frameInputAmountPayment.visible = true
-                frameRecipientWallet.visible = true
-                frameRecipientWalletAddress.visible = true
-                textNotEnoughTokensWarning.visible = true
-                buttonSend.visible = true
+            if (walletTokensModel.count === 0) {
+                frameAmountPayment.visible = false;
+                frameInputAmountPayment.visible = false;
+                frameRecipientWallet.visible = false;
+                frameRecipientWalletAddress.visible = false;
+                textNotEnoughTokensWarning.visible = false;
+                buttonSend.visible = false;
+            } else {
+                frameAmountPayment.visible = true;
+                frameInputAmountPayment.visible = true;
+                frameRecipientWallet.visible = true;
+                frameRecipientWalletAddress.visible = true;
+                textNotEnoughTokensWarning.visible = true;
+                buttonSend.visible = true;
             }
 
-            if(comboboxNetwork.displayText !== "")
-            {
-                feeController.getFeeData()
+            if (comboboxNetwork.displayText !== "") {
+                feeController.getFeeData();
             }
 
-            balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value
-                                 + " " + dapComboBoxToken.displayText
-
+            balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value + " " + dapComboBoxToken.displayText;
         }
     }
 
-    function valueToFloat(value)
-    {
+    function valueToFloat(value) {
         let result;
         result = parseFloat(value);
 
         if (Number.isInteger(value)) {
-            result = value.toFixed(1)
+            result = value.toFixed(1);
         }
 
-        return result
+        return result;
     }
 
-    function resetPercent()
-    {
-        button25.selected = false
-        button50.selected = false
-        button75.selected = false
-        button100.selected = false
+    function resetPercent() {
+        button25.selected = false;
+        button50.selected = false;
+        button75.selected = false;
+        button100.selected = false;
     }
 }

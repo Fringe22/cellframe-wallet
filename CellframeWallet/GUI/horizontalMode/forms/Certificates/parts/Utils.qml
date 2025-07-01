@@ -6,7 +6,7 @@ Item {
     //litle beatifuler visual json,
     function beatifulerJSON(json, message){
         console.log( (typeof message != 'undefined' ? message + ', ' : "")
-                    , ':',  JSON.stringify(json, null, '    ') )               //невыводит на больших массивах данных
+                    , ':',  JSON.stringify(json, null, '    ') )  
     }
 
     function beatifulerJSONKeys(json, message){

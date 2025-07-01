@@ -10,7 +10,7 @@ import "../controls"
 import "logic"
 
 DapBottomScreen{
-    property var model: selectedTX.get(0)
+    property var model: selectedTX && selectedTX.count > 0 ? selectedTX.get(0) : null
 
     heightForm: 492 * guiApp.scaleFactor
     header.text: qsTr("Transaction details")
@@ -32,12 +32,13 @@ DapBottomScreen{
         TextDetailsTx {
             Layout.topMargin: 16 * guiApp.scaleFactor
             title.text: qsTr("Network")
-            content.text: model.network
+            content.text: model ? model.network : ""
             title.color: currTheme.gray
         }
         TextDetailsTx {
             title.text: qsTr("Hash")
-            content.text: model.tx_hash
+            content.text: model ? model.tx_hash : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
             copyButton.visible: true
             copyButton.popupText: qsTr("Hash copied")
@@ -46,8 +47,8 @@ DapBottomScreen{
 
             title.text: qsTr("State")
             title.color: currTheme.gray
-            content.text: logicExplorer.getTxStatusName(model.tx_status)
-            content.color: logicExplorer.getTxStatusColor(model.tx_status)
+            content.text: model ? logicExplorer.getTxStatusName(model.tx_status) : ""
+            content.color: model ? logicExplorer.getTxStatusColor(model.tx_status) : currTheme.white
 //            content.text: model.tx_status
 //            content.color: model.tx_status === "DECLINED" ?
 //                                   currTheme.textColorRed :
@@ -55,46 +56,54 @@ DapBottomScreen{
         }
         TextDetailsTx {
             title.text: qsTr("Value")
-            content.text: model.value + " " + model.token
+            content.text: model ? (model.value + " " + model.token) : ""
             title.color: currTheme.gray
         }
         TextDetailsTx {
-            visible: model.fee !== ""
+            visible: model && model.fee !== ""
             title.text: qsTr("Fee")
-            content.text: model.fee + " " + model.fee_token
+            content.text: model ? (model.fee + " " + model.fee_token) : ""
             title.color: currTheme.gray
         }
 
         TextDetailsTx {
             title.text: qsTr("From")
-            content.text: model.status === "Sent" ? model.wallet_name : model.address
+            content.text: model ? (model.status === "Sent" || model.status === "Queued" ? model.wallet_name : model.address) : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
-            copyButton.visible: model.direction === "to" ? false : model.address.length === 104 ? true : false
+            copyButton.visible: model ? (model.direction === "to" ? false : model.address.length === 104 ? true : false) : false
         }
         TextDetailsTx {
             title.text: qsTr("To")
-            content.text: model.status === "Sent" ? model.address : model.wallet_name
+            content.text: model ? (model.status === "Sent" || model.status === "Queued" ? model.address : model.wallet_name) : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
-            copyButton.visible: model.direction === "to" && model.address !== "null" ? true : false
+            copyButton.visible: model ? (model.direction === "to" && model.address !== "null" ? true : false) : false
         }
         TextDetailsTx {
             title.text: qsTr("Date")
-            content.text: model.date
+            content.text: model ? model.date : ""
+            title.color: currTheme.gray
+        }
+        TextDetailsTx {
+            title.text: qsTr("Time")
+            content.text: model ? model.time : ""
             title.color: currTheme.gray
         }
         TextDetailsTx {
             title.text: qsTr("Status")
             title.color: currTheme.gray
-            content.text:
-                logicExplorer.getStatusName(model.tx_status, model.status)
-            content.color:
-                logicExplorer.getStatusColor(model.tx_status, model.status)
+            content.text: model ?
+                logicExplorer.getStatusName(model.tx_status, model.status) : ""
+            content.color: model ?
+                logicExplorer.getStatusColor(model.tx_status, model.status) : currTheme.white
 
         }
         TextDetailsTx {
-            visible: model.atom !== ""
+            visible: model && model.atom !== ""
             title.text: qsTr("Atom")
-            content.text: model.atom
+            content.text: model ? model.atom : ""
+            content.elide: Text.ElideMiddle
             title.color: currTheme.gray
             copyButton.visible: true
             copyButton.popupText: qsTr("Atom copied")

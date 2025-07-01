@@ -101,12 +101,20 @@ PACK_OSX() {
     OUT_DIR=$3
 
     source "${HERE}/../version.mk"
-    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}-${VERSION_PATCH}"
+    VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
 
     BRAND=Cellframe-Wallet
+    BRAND_LO=cellframe-wallet
     APP_NAME="${BRAND}.app"
-    DMG_NAME="${BRAND}-${VERSION}.dmg"
     VOLUME_NAME="${BRAND}"
+
+    if [ "${BUILD_TYPE}" = "rwd" ]; then
+         DMG_NAME="${BRAND_LO}_${VERSION}_universal-rwd.dmg"
+    elif [ "${BUILD_TYPE}" = "debug" ]; then
+         DMG_NAME="${BRAND_LO}_${VERSION}_universal-debug.dmg"
+    else
+         DMG_NAME="${BRAND_LO}_${VERSION}_universal.dmg"
+    fi
 
     build_bundle "$DIST_DIR" "$BUILD_DIR"
     build_dmg "$DIST_DIR" "$OUT_DIR"

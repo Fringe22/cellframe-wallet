@@ -38,7 +38,7 @@ ColumnLayout
 
         onTextChanged: {
             setAddress.enabled = app.getRPCAddress()  !== inputRpcAddress.text &&
-                                 inputRpcAddress.text !== "rpc.cellframe.net"
+                                 inputRpcAddress.text !== "dev.rpc.cellframe.net"
         }
 
         DapContextMenu{}
@@ -78,10 +78,7 @@ ColumnLayout
             resetAddress.enabled = inputRpcAddress.text !== ""
             enabled = app.getRPCAddress() !== inputRpcAddress.text
 
-            mainWindow.infoItem.showInfo(
-                                        235 * guiApp.scaleFactor, 0,
-                                        qsTr("Address setting successful"),
-                                        pathResources + pathTheme + "/icons/other/Verified.svg")
+            mainWindow.showInfoNotification("Address setting successful", "Verified.svg")
         }
 
         DapCustomToolTip{
@@ -122,11 +119,7 @@ ColumnLayout
             inputRpcAddress.text = app.getRPCAddress()
             resetAddress.enabled = inputRpcAddress.text !== ""
 
-            mainWindow.infoItem.showInfo(
-                                        230 * guiApp.scaleFactor, 0,
-                                        qsTr("Address reset successful"),
-                                        pathResources + pathTheme + "/icons/other/Verified.svg")
-
+            mainWindow.showInfoNotification("Address reset successful", "Verified.svg")
         }
 
         DapCustomToolTip{

@@ -22,9 +22,15 @@ Page {
 
     ListModel {
         id: regionOrder
-        ListElement { region: qsTr("Europe, France") }
-        ListElement { region: "123123" }
-        ListElement { region: "123123123" }
+        ListElement {
+            region: qsTr("Europe, France")
+        }
+        ListElement {
+            region: "123123"
+        }
+        ListElement {
+            region: "123123123"
+        }
     }
 
     ColumnLayout {
@@ -32,58 +38,52 @@ Page {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
-            height: 42 
+            height: 42
 
-            HeaderButtonForRightPanels{
+            HeaderButtonForRightPanels {
+                id: itemButtonClose
                 anchors.left: parent.left
                 anchors.right: textHeader.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.topMargin: 10 
-                anchors.bottomMargin: 7 
-                anchors.leftMargin: 21 
-                anchors.rightMargin: 13 
+                anchors.topMargin: 10
+                anchors.bottomMargin: 7
+                anchors.leftMargin: 21
+                anchors.rightMargin: 13
+                height: 20
+                width: 20
+                heightImage: 20
+                widthImage: 20
 
-                id: itemButtonClose
-                height: 20 
-                width: 20 
-                heightImage: 20 
-                widthImage: 20 
-
-                normalImage: "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross.svg"
-                hoverImage:  "qrc:/horizontalMode/Resources/"+pathTheme+"/icons/other/cross_hover.svg"
+                normalImage: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/cross.svg"
+                hoverImage: "qrc:/horizontalMode/Resources/" + pathTheme + "/icons/other/cross_hover.svg"
                 onClicked: dapRightPanel.pop()
             }
 
-            Text
-            {
+            Text {
                 id: textHeader
                 text: qsTr("Create new order")
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.topMargin: 12 
-                anchors.bottomMargin: 8 
-                anchors.leftMargin: 52 
+                anchors.topMargin: 12
+                anchors.bottomMargin: 8
+                anchors.leftMargin: 52
 
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
             }
-
         }
 
-        Rectangle
-        {
-            id:frameNameOrder
+        Rectangle {
+            id: frameNameOrder
             color: currTheme.mainBackground
             Layout.fillWidth: true
-            height: 30 
-            Text
-            {
+            height: 30
+            Text {
                 id: textNameOrder
                 color: currTheme.white
                 text: qsTr("Name of order")
@@ -91,50 +91,42 @@ Page {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 17 
-                anchors.topMargin: 20 
-                anchors.bottomMargin: 5 
+                anchors.leftMargin: 17
+                anchors.topMargin: 20
+                anchors.bottomMargin: 5
             }
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameInputNameOrder
-            height: 60 
+            height: 60
             color: "transparent"
             Layout.fillWidth: true
-            TextField
-            {
+            TextField {
                 id: textInputNameOrder
                 placeholderText: qsTr("Title, only you can see")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
-                anchors.margins: 10 
-                anchors.leftMargin: 29 
+                anchors.margins: 10
+                anchors.leftMargin: 29
 
                 regExpValidator: /[0-9A-Za-z\.\-]+/
-                style:
-                    TextFieldStyle
-                    {
-                        textColor: currTheme.white
-                        placeholderTextColor: currTheme.white
-                        background:
-                            Rectangle
-                            {
-                                border.width: 0
-                                color: currTheme.secondaryBackground
-                            }
+                style: TextFieldStyle {
+                    textColor: currTheme.white
+                    placeholderTextColor: currTheme.white
+                    background: Rectangle {
+                        border.width: 0
+                        color: currTheme.secondaryBackground
                     }
+                }
             }
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameRegion
             color: currTheme.mainBackground
-            height: 30 
+            height: 30
             Layout.fillWidth: true
-            Text
-            {
+            Text {
                 id: textRegion
                 color: currTheme.white
                 text: qsTr("Region")
@@ -142,16 +134,15 @@ Page {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 21 
-                anchors.topMargin: 16 
-                anchors.bottomMargin: 7 
+                anchors.leftMargin: 21
+                anchors.topMargin: 16
+                anchors.bottomMargin: 7
             }
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameSelectRegion
-            height: 60 
-    //            width: 350 
+            height: 60
+            //            width: 350
             color: "transparent"
             Layout.fillWidth: true
 
@@ -161,8 +152,8 @@ Page {
 
                 anchors.centerIn: parent
                 anchors.fill: parent
-                anchors.margins: 10 
-                anchors.leftMargin: 15 
+                anchors.margins: 10
+                anchors.leftMargin: 15
 
                 font: mainFont.dapFont.regular16
 
@@ -170,20 +161,17 @@ Page {
 
                 mainTextRole: "region"
 
-                onCurrentIndexChanged:
-                {
-                    dapRegionOrder = comboBoxRegion.currentIndex.toString()
+                onCurrentIndexChanged: {
+                    dapRegionOrder = comboBoxRegion.currentIndex.toString();
                 }
             }
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameUnits
             color: currTheme.mainBackground
-            height: 30 
+            height: 30
             Layout.fillWidth: true
-            Text
-            {
+            Text {
                 id: textUnits
                 color: currTheme.white
                 text: qsTr("Units")
@@ -191,35 +179,38 @@ Page {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 22 
-                anchors.topMargin: 16 
-                anchors.bottomMargin: 7 
+                anchors.leftMargin: 22
+                anchors.topMargin: 16
+                anchors.bottomMargin: 7
             }
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameSelectUnits
-            height: 68 
-    //            width: 350 
+            height: 68
+            //            width: 350
             color: "transparent"
             Layout.fillWidth: true
 
-            Item
-            {
-                id:boxUnits
+            Item {
+                id: boxUnits
                 anchors.right: parent.right
-                anchors.rightMargin: 5 
+                anchors.rightMargin: 5
                 width: comboBoxUnit.widthPopupComboBoxNormal
                 height: parent.height
 
                 DapCustomComboBox {
                     id: comboBoxUnit
 
-                    // TODO откуда брать список
                     model: ListModel {
-                        ListElement { unit: qsTr("hours") }
-                        ListElement { unit: qsTr("days") }
-                        ListElement { unit: qsTr("seconds") }
+                        ListElement {
+                            unit: qsTr("hours")
+                        }
+                        ListElement {
+                            unit: qsTr("days")
+                        }
+                        ListElement {
+                            unit: qsTr("seconds")
+                        }
                     }
 
                     x: sidePaddingNormal
@@ -228,9 +219,8 @@ Page {
 
                     mainTextRole: "unit"
 
-                    onCurrentIndexChanged:
-                    {
-                        dapUnitOrder = comboBoxUnit.currentIndex.toString()
+                    onCurrentIndexChanged: {
+                        dapUnitOrder = comboBoxUnit.currentIndex.toString();
                     }
                 }
             }
@@ -240,20 +230,17 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: boxUnits.left
                 anchors.left: parent.left
-                anchors.margins: 25 
+                anchors.margins: 25
                 from: 0
                 to: 2147483647
             }
-
         }
-        Rectangle
-        {
+        Rectangle {
             id: framePrice
             color: currTheme.mainBackground
-            height: 30 
+            height: 30
             Layout.fillWidth: true
-            Text
-            {
+            Text {
                 id: textPrice
                 color: currTheme.white
                 text: qsTr("Price")
@@ -261,36 +248,43 @@ Page {
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
-                anchors.leftMargin: 22 
-                anchors.topMargin: 16 
-                anchors.bottomMargin: 7 
+                anchors.leftMargin: 22
+                anchors.topMargin: 16
+                anchors.bottomMargin: 7
             }
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameSelectPrice
-            height: 68 
-    //            width: 350 
+            height: 68
+            //            width: 350
             color: "transparent"
             Layout.fillWidth: true
 
             Item {
-                id:boxPrice
+                id: boxPrice
                 anchors.right: parent.right
-                anchors.rightMargin: 5 
+                anchors.rightMargin: 5
                 width: comboBoxPrice.widthPopupComboBoxNormal
                 height: parent.height
 
                 DapCustomComboBox {
                     id: comboBoxPrice
 
-                    // TODO откуда брать список
                     model: ListModel {
                         id: unitsModel
 
-                        ListElement { token: "KLVN"; decimals: 7 }
-                        ListElement { token: "BTC"; decimals: 2 }
-                        ListElement { token: "ETH"; decimals: 4 }
+                        ListElement {
+                            token: "KLVN"
+                            decimals: 7
+                        }
+                        ListElement {
+                            token: "BTC"
+                            decimals: 2
+                        }
+                        ListElement {
+                            token: "ETH"
+                            decimals: 4
+                        }
                     }
 
                     x: sidePaddingNormal
@@ -300,9 +294,8 @@ Page {
 
                     mainTextRole: "token"
 
-                    onCurrentIndexChanged:
-                    {
-                        dapPriceOrder = comboBoxPrice.currentIndex.toString()
+                    onCurrentIndexChanged: {
+                        dapPriceOrder = comboBoxPrice.currentIndex.toString();
                     }
                 }
             }
@@ -312,52 +305,46 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: boxPrice.left
                 anchors.left: parent.left
-                anchors.margins: 25 
+                anchors.margins: 25
                 from: 0
                 to: 65535.0
                 decimals: unitsModel.get(comboBoxPrice.currentIndex).decimals
             }
         }
 
-        DapButton
-        {
+        DapButton {
             id: buttonCreate
-            implicitHeight: 36 
-            implicitWidth: 132 
-            Layout.topMargin: 58 
+            implicitHeight: 36
+            implicitWidth: 132
+            Layout.topMargin: 58
             Layout.alignment: Qt.AlignHCenter
             textButton: qsTr("Create")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.regular16
 
-            onClicked:
-            {
-                if (dapTextInputNameOrder.text == "")
-                {
-                    dapOrderNameWarning.visible = true
-                    console.warn("Empty order name")
-                }
-                else
-                {
-                    dapOrderNameWarning.visible = false
-                    console.log("Create new order "+dapTextInputNameOrder.text);
-                    console.log("Region "+dapRegionOrder);
-                    console.log("Unit "+dapUnitOrder);
-                    console.log("Price "+dapPriceOrder);
-                    console.log("Network "+dapServiceController.CurrentNetwork)
+            onClicked: {
+                if (dapTextInputNameOrder.text == "") {
+                    dapOrderNameWarning.visible = true;
+                    console.warn("Empty order name");
+                } else {
+                    dapOrderNameWarning.visible = false;
+                    console.log("Create new order " + dapTextInputNameOrder.text);
+                    console.log("Region " + dapRegionOrder);
+                    console.log("Unit " + dapUnitOrder);
+                    console.log("Price " + dapPriceOrder);
+                    console.log("Network " + dapServiceController.CurrentNetwork);
                 }
             }
         }
 
-        Text
-        {
+        Text {
             id: textOrderNameWarning
-            Layout.minimumHeight: 60 
-            Layout.maximumHeight: 60 
-            Layout.margins: 0 
+            Layout.minimumHeight: 60
+            Layout.maximumHeight: 60
+            Layout.margins: 0
             Layout.alignment: Qt.AlignHCenter
-            Layout.maximumWidth: parent.width - 50 
+            Layout.maximumWidth: parent.width - 50
             color: "#79FFFA"
             text: qsTr("Enter the order name using Latin letters, dotes, dashes and / or numbers.")
             font: mainFont.dapFont.regular14
@@ -366,8 +353,7 @@ Page {
             wrapMode: Text.WordWrap
             visible: false
         }
-        Rectangle
-        {
+        Rectangle {
             id: frameBottom
             Layout.fillWidth: true
             Layout.fillHeight: true

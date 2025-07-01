@@ -5,82 +5,76 @@ import QtQuick.Layouts 1.3
 import qmlclipboard 1.0
 import "qrc:/widgets"
 
-Item{
+Item {
     property alias clipboard: clipboard
     property alias closeButton: closeButton
     property alias backButton: backButton
     property alias header: header
     property Item dataItem
-//    property int heightForm
+    //    property int heightForm
     property alias heightForm: root.height
     property alias form: root
 
     property real shift: 0
-    signal animationStopped()
+    signal animationStopped
 
-    signal closedClicked()
+    signal closedClicked
 
-    onHeightChanged:
-    {
-        anim.enabled = false
-        root.y = height + shift
-        anim.enabled = true
+    onHeightChanged: {
+        anim.enabled = false;
+        root.y = height + shift;
+        anim.enabled = true;
     }
 
     Page {
         id: root
         hoverEnabled: true
 
-        signal updateY()
+        signal updateY
 
-        onUpdateY:
-        {
-            anim.enabled = false
-            shift = - height
-            y = parent.height + shift
-            anim.enabled = true
+        onUpdateY: {
+            anim.enabled = false;
+            shift = -height;
+            y = parent.height + shift;
+            anim.enabled = true;
         }
 
-//        y: 0
+        //        y: 0
         y: parent.height + shift
         width: parent.width
-//        height: heightForm
+        //        height: heightForm
 
-        Behavior on y{
+        Behavior on y {
             id: anim
-            NumberAnimation{
+            NumberAnimation {
                 duration: 200
             }
         }
 
-        onYChanged:
-        {
-            if(parent.height - height === y)
-            {
-                animationStopped()
+        onYChanged: {
+            if (parent.height - height === y) {
+                animationStopped();
             }
         }
 
-        QMLClipboard{
+        QMLClipboard {
             id: clipboard
         }
 
-        Component.onCompleted:
-        {
-            shift = - height
-            y = parent.height + shift
+        Component.onCompleted: {
+            shift = -height;
+            y = parent.height + shift;
         }
-        Component.onDestruction:
-        {
-            shift = 0
-            y = parent.height + shift
+        Component.onDestruction: {
+            shift = 0;
+            y = parent.height + shift;
         }
 
         background: Rectangle {
             color: currTheme.mainBackground
             radius: 30
             border.width: 1 * guiApp.scaleFactor
-            border.color: currTheme.border
+            border.color: currTheme.reflectionLight
             Rectangle {
                 width: 30 * guiApp.scaleFactor
                 height: 30 * guiApp.scaleFactor
@@ -107,18 +101,17 @@ Item{
             anchors.right: parent.right
             anchors.margins: 16 * guiApp.scaleFactor
 
-            source: area.containsMouse? pathResources + pathTheme + "/icons/new/cross_hover.svg" :
-                                        pathResources + pathTheme + "/icons/new/cross.svg"
+            source: area.containsMouse ? pathResources + pathTheme + "/icons/new/cross_hover.svg" : pathResources + pathTheme + "/icons/new/cross.svg"
 
-            sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
+            sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
 
-            MouseArea{
+            MouseArea {
                 id: area
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    closedClicked()
-                    dapBottomPopup.hide()
+                    closedClicked();
+                    dapBottomPopup.hide();
                 }
             }
         }
@@ -130,12 +123,11 @@ Item{
             anchors.margins: 16 * guiApp.scaleFactor
             visible: false
 
-            source: areaBack.containsMouse? pathResources + pathTheme + "/icons/new/back_hover.svg" :
-                                            pathResources + pathTheme + "/icons/new/back.svg"
+            source: areaBack.containsMouse ? pathResources + pathTheme + "/icons/new/back_hover.svg" : pathResources + pathTheme + "/icons/new/back.svg"
 
-            sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
+            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
 
-            MouseArea{
+            MouseArea {
                 id: areaBack
                 anchors.fill: parent
                 hoverEnabled: true
@@ -143,12 +135,12 @@ Item{
             }
         }
 
-        Text{
+        Text {
             id: header
             anchors.left: backButton.right
             anchors.right: closeButton.left
             anchors.top: parent.top
-//            anchors.horizontalCenter: parent.horizontalCenter
+            //            anchors.horizontalCenter: parent.horizontalCenter
             anchors.topMargin: 16 * guiApp.scaleFactor
             height: 18 * guiApp.scaleFactor
             font: mainFont.dapFont.bold14
@@ -157,7 +149,7 @@ Item{
             horizontalAlignment: Text.AlignHCenter
         }
 
-        Item{
+        Item {
             anchors.fill: parent
             anchors.topMargin: 34 * guiApp.scaleFactor
 

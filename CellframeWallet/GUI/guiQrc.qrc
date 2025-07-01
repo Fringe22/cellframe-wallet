@@ -8,6 +8,8 @@
         <file>verticalMode/forms/controls/DapContextMenu.qml</file>
         <file>verticalMode/forms/controls/DapDeactivateWalletPopup.qml</file>
         <file>verticalMode/forms/controls/DapDoneScreen.qml</file>
+        <file>verticalMode/forms/controls/DapExportWalletBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapIconButton.qml</file>
         <file>verticalMode/forms/controls/DapLoadIndicator.qml</file>
         <file>verticalMode/forms/controls/DapLoadingBottomForm.qml</file>
         <file>verticalMode/forms/controls/DapMainButtonsMenu.qml</file>
@@ -16,6 +18,7 @@
         <file>verticalMode/forms/controls/DapMessagePopup.qml</file>
         <file>verticalMode/forms/controls/DapPage.qml</file>
         <file>verticalMode/forms/controls/DapPageElement.qml</file>
+        <file>verticalMode/forms/controls/DapRemoveWalletBottomScreen.qml</file>
         <file>verticalMode/forms/controls/DapRightPanelDone.qml</file>
         <file>verticalMode/forms/controls/DapScreenPage.qml</file>
         <file>verticalMode/forms/controls/DapSearchTopPanel.qml</file>
@@ -31,7 +34,11 @@
         <file>verticalMode/forms/controls/TextInputFilter.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocks.qml</file>
         <file>verticalMode/forms/controls/TwoTextBlocksStretch.qml</file>
+        <file>verticalMode/forms/controls/DapWalletManagerBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
+        <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
+        <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
         <file>verticalMode/forms/dApps/Parts/DapProgressBar.qml</file>
@@ -42,7 +49,6 @@
         <file>verticalMode/forms/dApps/RightPanel/DapAppsDownloadRightPanel.qml</file>
         <file>verticalMode/forms/dApps/DapAppsScreen.qml</file>
         <file>verticalMode/forms/dApps/DapAppsTab.qml</file>
-        <file>verticalMode/forms/dApps/DapDappsTopPanel.qml</file>
         <file>verticalMode/forms/DEX/Chart/CandleChart.qml</file>
         <file>verticalMode/forms/DEX/Chart/ChartPage.qml</file>
         <file>verticalMode/forms/DEX/Chart/ChartTextBlock.qml</file>
@@ -93,6 +99,8 @@
         <file>verticalMode/forms/Settings/BottomForms/DapCreateWallet.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapCreateWalletDone.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapRecoveryWallet.qml</file>
+        <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordConfirmation.qml</file>
+        <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordForm.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ChooseWallet.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ConfigRemoteAddress.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
@@ -236,16 +244,11 @@
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/Loader.gif</file>
-        <file>verticalMode/Resources/BlackTheme/icons/WalletLogo.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/comingsoon_illustration.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/illustration_vpn-service.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/lock_illustration.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/Wallet.svg</file>
         <file>verticalMode/Resources/BlackTheme/Illustratons/wallet_illustration.png</file>
-        <file>verticalMode/Resources/BlackTheme/cellframe-logo-dashboard.svg</file>
-        <file>verticalMode/Resources/theme/Black.qml</file>
-        <file>verticalMode/Resources/theme/Dark.qml</file>
-        <file>verticalMode/Resources/theme/Light.qml</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_cs.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_cs.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_nl.qm</file>
@@ -256,16 +259,11 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_ru.ts</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.qm</file>
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
-        <file>verticalMode/Resources/CellframeWallet.icns</file>
-        <file>verticalMode/Resources/CellframeWallet.ico</file>
-        <file>verticalMode/Resources/CellframeWallet_2.icns</file>
-        <file>verticalMode/Resources/CellframeWallet_3.icns</file>
-        <file>verticalMode/Resources/icon.ico</file>
-        <file>verticalMode/Resources/icon_win32.ico</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
-        <file>horizontalMode/forms/Certificates/parts/CreateCertificateModel.qml</file>
         <file>horizontalMode/forms/Certificates/parts/FindDelegateModel.qml</file>
         <file>horizontalMode/forms/Certificates/parts/SearchInputBox.qml</file>
         <file>horizontalMode/forms/Certificates/parts/TextInputFilter.qml</file>
@@ -309,15 +307,14 @@
         <file>horizontalMode/forms/controls/DapPage.qml</file>
         <file>horizontalMode/forms/controls/DapPageElement.qml</file>
         <file>horizontalMode/forms/controls/DapRemoveOrderPopup.qml</file>
-        <file>horizontalMode/forms/controls/DapRemoveWalletPopup.qml</file>
         <file>horizontalMode/forms/controls/DapRightPanelDone.qml</file>
         <file>horizontalMode/forms/controls/DapScreenPage.qml</file>
         <file>horizontalMode/forms/controls/DapSearchTopPanel.qml</file>
         <file>horizontalMode/forms/controls/DapTopPanel.qml</file>
+        <file>horizontalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>horizontalMode/forms/controls/DapTryCreatePasswordWalletPopup.qml</file>
         <file>horizontalMode/forms/controls/DapUpdateButton.qml</file>
         <file>horizontalMode/forms/controls/DapVersionPopup.qml</file>
-        <file>horizontalMode/forms/controls/DapWalletsControllerPopup.qml</file>
         <file>horizontalMode/forms/controls/DapWalletsDuplicatePopup.qml</file>
         <file>horizontalMode/forms/controls/DapWebMessagePopup.qml</file>
         <file>horizontalMode/forms/controls/HeaderButtonForRightPanels.qml</file>
@@ -348,6 +345,10 @@
         <file>horizontalMode/forms/Dashboard/DapDashboardTab.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTopPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardWalletsShowScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapWalletSettingsPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapExportWalletPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapRemoveWalletPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapWalletsControllerPopup.qml</file>
         <file>horizontalMode/forms/Diagnostic/Parts/AllNodesBlock.qml</file>
         <file>horizontalMode/forms/Diagnostic/Parts/PopupInfoPanel.qml</file>
         <file>horizontalMode/forms/Diagnostic/Parts/ProgressBarDiagnostic.qml</file>
@@ -384,6 +385,7 @@
         <file>horizontalMode/forms/MasterNode/DapMainMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeTab.qml</file>
+        <file>horizontalMode/forms/MasterNode/DapRemoveMasterNodePopup.qml</file>
         <file>horizontalMode/forms/Networks/logic/LogicNetworks.qml</file>
         <file>horizontalMode/forms/Networks/parts/DapInfoButton.qml</file>
         <file>horizontalMode/forms/Networks/parts/DapInfoContent.qml</file>
@@ -666,11 +668,6 @@
         <file>horizontalMode/Resources/BlackTheme/Illustratons/lock_illustration.svg</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/wallet_illustration.png</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/wallet_illustration.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/cellframe-logo-dashboard.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/only-logo-dashboard.svg</file>
-        <file>horizontalMode/Resources/theme/Black.qml</file>
-        <file>horizontalMode/Resources/theme/Dark.qml</file>
-        <file>horizontalMode/Resources/theme/Light.qml</file>
         <file>horizontalMode/Resources/Translations/Translation_cs.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_cs.ts</file>
         <file>horizontalMode/Resources/Translations/Translation_nl.qm</file>
@@ -681,19 +678,20 @@
         <file>horizontalMode/Resources/Translations/Translation_ru.ts</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
-        <file>horizontalMode/Resources/CellframeDashboard.icns</file>
-        <file>horizontalMode/Resources/CellframeWallet.icns</file>
-        <file>horizontalMode/Resources/icon.ico</file>
-        <file>horizontalMode/Resources/icon_win32.ico</file>
-        <file>horizontalMode/Resources/ui_menu_light.png</file>
+        <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
+        <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
     </qresource>
     <qresource prefix="/icons">
-        <file>appIcons/icon_linux.ico</file>
+        <file>appIcons/icon_linux.png</file>
         <file>appIcons/icon_macos.icns</file>
         <file>appIcons/icon_win32.ico</file>
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
+    </qresource>
+    <qresource prefix="/themes">
+        <file>themes/DarkTheme/DarkTheme.qml</file>
+        <file>themes/DarkGrayTheme/DarkGrayTheme.qml</file>
     </qresource>
     <qresource prefix="/otherQrc">
         <file>otherQrc/english_words.txt</file>

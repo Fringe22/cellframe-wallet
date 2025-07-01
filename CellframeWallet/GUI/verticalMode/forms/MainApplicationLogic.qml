@@ -5,7 +5,7 @@ QtObject {
 
     property string currentPage:""
 
-
+    property var transactionData: ({})
     property var  currentWalletIndex: -1
     property var  prevIndex: -1
     property var  activePlugin: ""
@@ -418,18 +418,18 @@ QtObject {
         }
     }
 
-    function rcvNewVersion(currVer, lastVer, isHasUpdate, url)
+    function rcvNewVersion(currVer, data)
     {
-        lastVersion = lastVer
-        hasUpdate = isHasUpdate
-        urlDownload = url
+        lastVersion = data.lastVersion
+        hasUpdate = data.hasUpdate
+        urlDownload = data.url
 
         messagePopupVersion.dapButtonCancel.visible = true
         messagePopupVersion.dapButtonOk.textButton = "Update"
         messagePopupVersion.dapButtonCancel.textButton = "Cancel"
 
         messagePopupVersion.smartOpen(qsTr("Wallet update"), qsTr("Current version - ") + currVer +"\n"+
-                                                   qsTr("Last version - ") + lastVer +"\n" +
+                                                   qsTr("Last version - ") + lastVersion +"\n" +
                                                    qsTr("Go to website to download?"))
     }
 

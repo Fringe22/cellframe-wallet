@@ -9,125 +9,110 @@ import "../controls"
 import "RightPanel"
 import "MenuBlocks"
 
-DapPage
-{
+DapPage {
+    id: settingsTab
     ///@detalis Path to the right panel of node settings.
     readonly property string nodeSettingsPanel: pathForms + "/Settings/NodeSettings/NodeBlock.qml"
     ///@detalis Path to the right panel of requests.
     readonly property string requestsPanel: pathForms + "/Settings/RightPanel/DapRequestsRightPanel.qml"
-
-    id: settingsTab
-//    property int dapIndexCurrentWallet: -1
+    //    property int dapIndexCurrentWallet: -1
     property alias dapSettingsScreen: settingsScreen
 
-    Timer{id:timer}
+    Timer {
+        id: timer
+    }
 
     QtObject {
         id: navigator
 
         function openNodeSettings() {
-            dapRightPanelFrame.frame.visible = true
-            dapRightPanel.push(nodeSettingsPanel)
+            dapRightPanelFrame.frame.visible = true;
+            dapRightPanel.push(nodeSettingsPanel);
         }
 
         function openRequests() {
-            dapRightPanelFrame.frame.visible = true
-            dapRightPanel.push(requestsPanel)
+            dapRightPanelFrame.frame.visible = true;
+            dapRightPanel.push(requestsPanel);
         }
 
         function popPage() {
-            dapRightPanel.clear()
-            dapRightPanel.push(dapExtensionsBlock)
-            dapRightPanelFrame.frame.visible = false
-        }
-
-        function openWalletsController() {
-            walletsControllerPopup.show(removeWalletPopup)
+            dapRightPanel.clear();
+            dapRightPanel.push(dapExtensionsBlock);
+            dapRightPanelFrame.frame.visible = false;
         }
     }
 
-    dapHeader.initialItem: DapSettingsTopPanel { id:topPanel }
+    dapHeader.initialItem: DapSettingsTopPanel {
+        id: topPanel
+    }
 
     dapScreen.initialItem: DapSettingsScreen {
         id: settingsScreen
 
-        onNodeSettingsSignal:
-        {
-            dapRightPanel.pop()
-            navigator.openNodeSettings()
+        onNodeSettingsSignal: {
+            dapRightPanel.pop();
+            navigator.openNodeSettings();
         }
 
-        onSwitchMenuTab:
-        {
+        onSwitchMenuTab: {
             for (var i = 0; i < modelMenuTab.count; ++i)
-                if (modelMenuTab.get(i).tag === tag)
-                {
-                    modelMenuTab.setProperty(i, "showTab", state)
-                    break
+                if (modelMenuTab.get(i).tag === tag) {
+                    modelMenuTab.setProperty(i, "showTab", state);
+                    break;
                 }
-            menuTabChanged()
+            menuTabChanged();
         }
 
-        onSwitchAppsTab:
-        {
+        onSwitchAppsTab: {
             for (var i = 0; i < modelMenuTab.count; ++i)
-                if (modelMenuTab.get(i).tag === tag && modelMenuTab.get(i).name === name)
-                {
-                    modelMenuTab.setProperty(i, "showTab", state)
-                    break
+                if (modelMenuTab.get(i).tag === tag && modelMenuTab.get(i).name === name) {
+                    modelMenuTab.setProperty(i, "showTab", state);
+                    break;
                 }
 
-            menuTabChanged()
+            menuTabChanged();
         }
     }
 
-    dapRightPanel.initialItem: DapExtensionsBlock{id:dapExtensionsBlock}
+    dapRightPanel.initialItem: DapExtensionsBlock {
+        id: dapExtensionsBlock
+    }
     dapRightPanelFrame.visible: true
     dapRightPanelFrame.frame.visible: false
 
-    DapMessagePopup
-    {
+    DapMessagePopup {
         id: clearMessagePopup
         dapButtonCancel.visible: true
-        onSignalAccept: function(accept)
-        {
-            if(accept)
-                settingsModule.clearNodeData()
+        onSignalAccept: function (accept) {
+            if (accept)
+                settingsModule.clearNodeData();
         }
     }
 
-    Connections
-    {
+    Connections {
         target: settingsModule
 
-        function onSigVersionInfo(versionResult)
-        {
-            var jsonDocument = JSON.parse(versionResult)
+        function onSigVersionInfo(versionResult) {
+            var jsonDocument = JSON.parse(versionResult);
 
-            if(settingsModule.guiRequest)
-            {
-                if(jsonDocument.message === "Service not found")
-                {
-                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", qsTr("Service not found"))
-                }
-                else if(!jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
-                    logicMainApp.rcvReplyVersion()
-                else if(jsonDocument.message !== "" && jsonDocument.hasUpdate)
-                {
-                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), settingsModule.walletVersion, jsonDocument.lastVersion, "")
-                }
-                else if(jsonDocument.message !== "")
-                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", jsonDocument.message)
+            if (settingsModule.guiRequest) {
+                // Only show popups for manual checks or when there's an actual update
+                var shouldShowPopup = jsonDocument.isManualCheck || jsonDocument.hasUpdate;
+
+                if (jsonDocument.message === "Service not found" && shouldShowPopup) {
+                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", qsTr("Service not found"));
+                } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
+                    if (jsonDocument.isManualCheck) {
+                        logicMainApp.rcvReplyVersion();
+                    }
+                } else if (jsonDocument.message !== "" && jsonDocument.hasUpdate) {
+                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), settingsModule.walletVersion, jsonDocument.lastVersion, "");
+                } else if (jsonDocument.message !== "" && shouldShowPopup)
+                    messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", jsonDocument.message);
             }
         }
-        function onSigNodeDataRemoved()
-        {
-            mainWindow.infoItem.showInfo(
-                        guiApp.scaleFactor * 200,0,
-                        mainWindow.width*0.5,
-                        guiApp.scaleFactor * 8,
-                        qsTr("Node data cleared"),
-                        pathResources + pathTheme + "/icons/other/check_icon.png")
+        function onSigNodeDataRemoved() {
+            mainWindow.infoItem.showInfo(guiApp.scaleFactor * 200, 0, mainWindow.width * 0.5, guiApp.scaleFactor * 8, qsTr("Node data cleared"), pathResources + pathTheme + "/icons/other/check_icon.png");
         }
     }
 }

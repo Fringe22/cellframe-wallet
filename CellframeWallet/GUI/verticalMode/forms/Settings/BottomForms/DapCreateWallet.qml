@@ -6,111 +6,118 @@ import QtQuick.Layouts 1.3
 import "qrc:/widgets"
 import "../../controls"
 
-DapBottomScreen{
+DapBottomScreen {
     id: root
-    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */ 300 * guiApp.scaleFactor
-    ListModel
-    {
+    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */    300 * guiApp.scaleFactor
+    ListModel {
         id: signatureTypeWallet
-        ListElement
-        {
+        ListElement {
             name: "Dilithium"
             sign: "sig_dil"
             secondname: qsTr("Recommended")
         }
-        ListElement
-        {
+        ListElement {
             name: "Falcon"
             sign: "sig_falcon"
             secondname: ""
         }
     }
 
-    ListModel
-    {
+    ListModel {
         id: typeWallet
-        ListElement{ name: qsTr("Standard")}
-        ListElement{ name: qsTr("Protected")}
+        ListElement {
+            name: qsTr("Standard")
+        }
+        ListElement {
+            name: qsTr("Protected")
+        }
     }
 
-    ListModel
-    {
+    ListModel {
         id: recoveryModel
-        ListElement{ name: qsTr("24 words")}
-       // { "Export to file" or "Backup file" }
+        ListElement {
+            name: qsTr("24 words")
+        }
+        // { "Export to file" or "Backup file" }
     }
 
-    ListModel
-    {
+    ListModel {
         id: versionModel
 
-        ListElement{ name: qsTr("Version 1 (Legacy)")}
-        ListElement{ name: qsTr("Version 2 (Enhanced Security)")}
+        ListElement {
+            name: qsTr("Version 1 (Legacy)")
+        }
+        ListElement {
+            name: qsTr("Version 2 (Enhanced Security)")
+        }
     }
 
-    ListModel
-    {
+    ListModel {
         id: pathModel
-        ListElement{ name: qsTr("Wallet")}
-        ListElement{ name: qsTr("Node")}
+        ListElement {
+            name: qsTr("Wallet")
+        }
+        ListElement {
+            name: qsTr("Node")
+        }
     }
 
-    closeButton.sourceSize: Qt.size(20 * guiApp.scaleFactor,20 * guiApp.scaleFactor)
-    heightForm:
-    {
-        var defHeight = 548 * guiApp.scaleFactor
-        if(comboBoxTypeWallet.displayText === qsTr("Protected"))
-        {
-            defHeight += 81 * guiApp.scaleFactor
+    closeButton.sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
+    heightForm: {
+        var defHeight = 548 * guiApp.scaleFactor;
+        if (comboBoxTypeWallet.displayText === qsTr("Protected")) {
+            defHeight += 81 * guiApp.scaleFactor;
         }
-        if(app.nodeMode !== 2)
-        {
-            defHeight += 81 * guiApp.scaleFactor
+        if (app.nodeMode !== 2) {
+            defHeight += 81 * guiApp.scaleFactor;
         }
 
-        return defHeight
+        return defHeight;
     }
 
     header.text: logicMainApp.restoreWalletMode ? qsTr("Restore a wallet") : qsTr("Create wallet")
 
-    Component.onCompleted:
-    {
-        logicMainApp.walletPass = ""
-        logicMainApp.walletType = ""
-        logicMainApp.walletRecoveryHash = ""
-        logicMainApp.walletSign = ""
-        logicMainApp.walletName = ""
-        logicMainApp.walletRecoveryType = qsTr("24 words")
+    Component.onCompleted: {
+        logicMainApp.walletPass = "";
+        logicMainApp.walletType = "";
+        logicMainApp.walletRecoveryHash = "";
+        logicMainApp.walletSign = "";
+        logicMainApp.walletName = "";
+        logicMainApp.walletRecoveryType = qsTr("24 words");
 
-        if(logicMainApp.restoreWalletMode)
-        {
+        // Reset wallet version to most secure option (Version 2)
+        walletHashManager.setWalletVersion(2);
+
+        if (logicMainApp.restoreWalletMode) {
             // Add bliss and picnic signature only for restore mode
-            signatureTypeWallet.append(
-                        { name : "Bliss",
-                            sign: "sig_bliss",
-                            secondname: qsTr("Depricated") })
-            signatureTypeWallet.append(
-                        { name : "Picnic",
-                            sign: "sig_picnic",
-                            secondname: qsTr("Depricated") })
+            signatureTypeWallet.append({
+                name: "Bliss",
+                sign: "sig_bliss",
+                secondname: qsTr("Deprecated")
+            });
+            signatureTypeWallet.append({
+                name: "Picnic",
+                sign: "sig_picnic",
+                secondname: qsTr("Deprecated")
+            });
 
-            recoveryModel.append({ name: qsTr("Backup file")})
-        }
-        else
-        {
-            recoveryModel.append({ name: qsTr("Export to file")})
+            recoveryModel.append({
+                name: qsTr("Backup file")
+            });
+        } else {
+            recoveryModel.append({
+                name: qsTr("Export to file")
+            });
         }
     }
 
-    dataItem:
-    ColumnLayout{
+    dataItem: ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 0
 
-        Text
-        {
+        Text {
             Layout.topMargin: 4 * guiApp.scaleFactor
             Layout.minimumHeight: 15 * guiApp.scaleFactor
             Layout.maximumHeight: 15 * guiApp.scaleFactor
@@ -119,8 +126,7 @@ DapBottomScreen{
             color: currTheme.gray
         }
 
-        DapTextField
-        {
+        DapTextField {
             id: textInputNameWallet
             Layout.fillWidth: true
             Layout.topMargin: 6 * guiApp.scaleFactor
@@ -173,8 +179,7 @@ DapBottomScreen{
             // }
         }
 
-        Text
-        {
+        Text {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.minimumHeight: 15 * guiApp.scaleFactor
             Layout.maximumHeight: 15 * guiApp.scaleFactor
@@ -183,18 +188,16 @@ DapBottomScreen{
             color: currTheme.gray
         }
 
-        Rectangle
-        {
+        Rectangle {
             z: comboBoxSignatureTypeWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
             Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             Layout.fillWidth: true
-            DefaultComboBox
-            {
-                z: 100
+            DefaultComboBox {
                 id: comboBoxSignatureTypeWallet
+                z: 100
                 model: signatureTypeWallet
                 leftMarginText: 8 * guiApp.scaleFactor
                 rightMarginIndicator: 4 * guiApp.scaleFactor
@@ -204,8 +207,7 @@ DapBottomScreen{
             }
         }
 
-        Text
-        {
+        Text {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.minimumHeight: 15 * guiApp.scaleFactor
             Layout.maximumHeight: 15 * guiApp.scaleFactor
@@ -214,30 +216,27 @@ DapBottomScreen{
             color: currTheme.gray
         }
 
-        Rectangle
-        {
+        Rectangle {
             z: comboBoxTypeWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
             Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             Layout.fillWidth: true
-            DefaultComboBox
-            {
-                z: 100
+            DefaultComboBox {
                 id: comboBoxTypeWallet
+                z: 100
                 model: typeWallet
                 leftMarginText: 8 * guiApp.scaleFactor
                 rightMarginIndicator: 4 * guiApp.scaleFactor
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
                 defaultText: qsTr("Standard")
-                onCurrentIndexChanged: /* no call*/ form.updateY()
+                onCurrentIndexChanged: /* no call*/    form.updateY()
             }
         }
 
-        Text
-        {
+        Text {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.minimumHeight: 15 * guiApp.scaleFactor
             Layout.maximumHeight: 15 * guiApp.scaleFactor
@@ -247,8 +246,7 @@ DapBottomScreen{
             visible: comboBoxTypeWallet.displayText === qsTr("Protected")
         }
 
-        Rectangle
-        {
+        Rectangle {
             Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.minimumHeight: 40 * guiApp.scaleFactor
@@ -256,8 +254,7 @@ DapBottomScreen{
             color: currTheme.secondaryBackground
             visible: comboBoxTypeWallet.displayText === qsTr("Protected")
 
-            DapTextField
-            {
+            DapTextField {
                 id: textInputPasswordWallet
                 echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                 anchors.verticalCenter: parent.verticalCenter
@@ -267,17 +264,16 @@ DapBottomScreen{
                 anchors.fill: parent
                 anchors.rightMargin: 16 * guiApp.scaleFactor + indicator.width + 5 * guiApp.scaleFactor
                 regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
-                indicator.sourceSize: Qt.size(24,24)
-                indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
+                indicator.sourceSize: Qt.size(24, 24)
+                indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width / 2 + 2 * guiApp.scaleFactor)
                 indicatorVisible: true
-                indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                 indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                 selectByMouse: true
                 isActiveCopy: false
                 contextMenuEnabled: true
-
 
                 // onUpdateFeild:
                 // {
@@ -297,8 +293,7 @@ DapBottomScreen{
             }
         }
 
-        Text
-        {
+        Text {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.minimumHeight: 15 * guiApp.scaleFactor
             Layout.maximumHeight: 15 * guiApp.scaleFactor
@@ -307,18 +302,16 @@ DapBottomScreen{
             color: currTheme.gray
         }
 
-        Rectangle
-        {
+        Rectangle {
             Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.maximumHeight: 40 * guiApp.scaleFactor
             color: "transparent"
             Layout.fillWidth: true
             z: recoveryTypeWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
-            DefaultComboBox
-            {
-                z: 100
+            DefaultComboBox {
                 id: recoveryTypeWallet
+                z: 100
                 model: recoveryModel
                 leftMarginText: 8 * guiApp.scaleFactor
                 rightMarginIndicator: 4 * guiApp.scaleFactor
@@ -348,8 +341,8 @@ DapBottomScreen{
             z: walletVersionCombo.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
 
             DefaultComboBox {
-                z: 100
                 id: walletVersionCombo
+                z: 100
                 model: versionModel
                 leftMarginText: 8 * guiApp.scaleFactor
                 rightMarginIndicator: 4 * guiApp.scaleFactor
@@ -362,8 +355,7 @@ DapBottomScreen{
             }
         }
 
-        Text
-        {
+        Text {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.minimumHeight: 15 * guiApp.scaleFactor
             Layout.maximumHeight: 15 * guiApp.scaleFactor
@@ -373,8 +365,7 @@ DapBottomScreen{
             visible: app.nodeMode !== 2
         }
 
-        Rectangle
-        {
+        Rectangle {
             Layout.topMargin: 6 * guiApp.scaleFactor
             Layout.minimumHeight: 40 * guiApp.scaleFactor
             Layout.maximumHeight: 40 * guiApp.scaleFactor
@@ -382,10 +373,9 @@ DapBottomScreen{
             Layout.fillWidth: true
             visible: app.nodeMode !== 2
             z: pathWallet.popupVisible ? 100 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
-            DefaultComboBox
-            {
-                z: 100
+            DefaultComboBox {
                 id: pathWallet
+                z: 100
                 model: pathModel
                 leftMarginText: 8 * guiApp.scaleFactor
                 rightMarginIndicator: 4 * guiApp.scaleFactor
@@ -396,8 +386,7 @@ DapBottomScreen{
             }
         }
 
-        Text
-        {
+        Text {
             id: textError
             Layout.topMargin: 10 * guiApp.scaleFactor
             Layout.fillWidth: true
@@ -414,9 +403,11 @@ DapBottomScreen{
             visible: text.length
         }
 
-        Item{Layout.fillHeight: true}
+        Item {
+            Layout.fillHeight: true
+        }
 
-        DapButton{
+        DapButton {
             Layout.fillWidth: true
             Layout.leftMargin: 122 * guiApp.scaleFactor
             Layout.rightMargin: 122 * guiApp.scaleFactor
@@ -428,37 +419,28 @@ DapBottomScreen{
             fontButton: mainFont.dapFont.medium14
             horizontalAligmentText: Text.AlignHCenter
 
-            onClicked:
-            {
-                if (textInputNameWallet.text === "")
-                {
-                    textError.text =
-                        qsTr("Enter the wallet name using Latin letters, numbers and underscore.")
-                    console.warn("Empty wallet name")
-                }
-                else
-                if(comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.length < 4)
-                {
-                    textError.text =
-                        qsTr("Wallet password must contain at least 4 characters")
-                    console.warn("Invalid password")
-                }
-                else
-                {
-                    textError.text = ""
+            onClicked: {
+                if (textInputNameWallet.text === "") {
+                    textError.text = qsTr("Enter the wallet name using Latin letters, numbers and underscore.");
+                    console.warn("Empty wallet name");
+                } else if (comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.length < 4) {
+                    textError.text = qsTr("Wallet password must contain at least 4 characters");
+                    console.warn("Invalid password");
+                } else {
+                    textError.text = "";
 
-                    var password = comboBoxTypeWallet.displayText === qsTr("Protected") ? textInputPasswordWallet.text : ""
-                    logicMainApp.walletPass =  password
-                    logicMainApp.walletType = comboBoxTypeWallet.displayText
-                    logicMainApp.walletRecoveryHash = ""
-                    logicMainApp.walletRecoveryType = recoveryTypeWallet.displayText
-                    logicMainApp.walletSign = signatureTypeWallet.get(comboBoxSignatureTypeWallet.currentIndex).sign
-                    logicMainApp.walletName = textInputNameWallet.text
-                    logicMainApp.walletStorageLocation = pathWallet.displayText
+                    var password = comboBoxTypeWallet.displayText === qsTr("Protected") ? textInputPasswordWallet.text : "";
+                    logicMainApp.walletPass = password;
+                    logicMainApp.walletType = comboBoxTypeWallet.displayText;
+                    logicMainApp.walletRecoveryHash = "";
+                    logicMainApp.walletRecoveryType = recoveryTypeWallet.displayText;
+                    logicMainApp.walletSign = signatureTypeWallet.get(comboBoxSignatureTypeWallet.currentIndex).sign;
+                    logicMainApp.walletName = textInputNameWallet.text;
+                    logicMainApp.walletStorageLocation = pathWallet.displayText;
 
-                    console.log("walletRecoveryType", logicMainApp.walletRecoveryType)
+                    console.log("walletRecoveryType", logicMainApp.walletRecoveryType);
                     console.log("walletSign", logicMainApp.walletSign);
-                    dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapRecoveryWallet.qml")
+                    dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapRecoveryWallet.qml");
                 }
             }
         }

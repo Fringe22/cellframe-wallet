@@ -1,16 +1,15 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
-#include "DataManager/DapDataManager.h"
-#include "TransactionQueue/DapQueueTransactionChooser.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "DapDataManager.h"
+#include "Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"
+#include "DapTransactionRunner.h"
 
 DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
     :DapAbstractMasterNodeCommand(serviceController)
     , m_checkStakeTimer(new QTimer())
 {
-    connect(m_serviceController, &DapServiceController::srvStakeDelegateCreated, this, &DapStakeDelegate::respondStakeDelegate);
     connect(m_checkStakeTimer, &QTimer::timeout, this, &DapStakeDelegate::checkStake);
 }
 
@@ -67,7 +66,14 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                         };
     auto walletInfo = m_serviceController->getDataManager()->getWalletManager()->getWalletInfo(m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString());
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
+    // DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
+    
+    DapTransactionRunner::run(
+        {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"},
+        request,
+        this,
+        &DapStakeDelegate::respondStakeDelegate
+    );
 }
 
 void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)
@@ -88,7 +94,7 @@ void DapStakeDelegate::checkStake()
     {
         QVariantMap request = {
                                 {Dap::KeysParam::HASH_QUEUE_KEY, m_masterNodeInfo.value(MasterNode::QUEUE_HASH_KEY).toString()}
-                               ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
+                               ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_ADDR_KEY).toString()}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
 
@@ -218,9 +224,13 @@ void DapStakeDelegate::respondMempoolCheck(const QVariant &rcvData)
         stageComplated();
         m_masterNodeInfo.clear();
     }
+    else if(source == "mempool")
+    {
+        qDebug() << "[DapModuleMasterNode] srv stake is currently in mempool, we'll try to check it out in a while.";
+        QTimer::singleShot(2000, this, &DapStakeDelegate::mempoolCheck);
+    }
     else
     {
-        qDebug() << "[DapModuleMasterNode] The transaction is in the mempool";
         stopCreationMasterNode(6, "The transaction may have failed.");
     }
 }
@@ -246,9 +256,9 @@ void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
         stakeHash = resultObj["tx_hash"].toString();
         addDataMasterNodeInfo(MasterNode::STAKE_HASH_KEY, stakeHash);
     }
-    if(resultObj.contains("idQueue"))
+    if(resultObj.contains("queueHash"))
     {
-        queueHash = resultObj["idQueue"].toString();
+        queueHash = resultObj["queueHash"].toString();
         addDataMasterNodeInfo(MasterNode::QUEUE_HASH_KEY, queueHash);
     }
 

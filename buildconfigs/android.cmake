@@ -47,14 +47,25 @@ message(STATUS "QT_NO_STANDARD_PROJECT_SETUP: ${QT_NO_STANDARD_PROJECT_SETUP}")
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
 ReadVariables(version.mk)
 
-# Calculate version code (MMMmmpp format)
-math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+# Calculate version code - compact approach
+# Format: MMmmppp (Major*1000 + Minor*100 + Patch)
+# Examples: 4.0.32 = 4032, 4.1.5 = 4105, 5.2.156 = 5256
+math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 1000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
+
+# For large patch numbers use extended scheme
+if(VERSION_PATCH GREATER 99)
+    # For large patch numbers: MMmmpppp
+    math(EXPR ANDROID_VERSION_CODE "${VERSION_MAJOR} * 100000 + ${VERSION_MINOR} * 1000 + ${VERSION_PATCH}")
+    message(STATUS "Using extended version code format for large patch number")
+endif()
 
 # Set Android version information
-set(ANDROID_VERSION_CODE ${VERSION_CODE})
 set(ANDROID_VERSION_NAME "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
 
-option(QT_USE_TARGET_ANDROID_BUILD_DIR "Use target Android build directory" ON)
+# Set Qt Android properties directly
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_VERSION_CODE ${ANDROID_VERSION_CODE})
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_VERSION_NAME ${ANDROID_VERSION_NAME})
+
 # Determine Android build directory
 if(NOT QT_USE_TARGET_ANDROID_BUILD_DIR)
     set(ANDROID_BUILD_DIR "${CMAKE_BINARY_DIR}/android-build")
@@ -64,11 +75,18 @@ endif()
 
 message(STATUS "Final ANDROID_BUILD_DIR: ${ANDROID_BUILD_DIR}")
 
+# Configure AndroidManifest.xml with version information
 configure_file(
     "${CMAKE_SOURCE_DIR}/os/android/AndroidManifest.xml"
     "${ANDROID_BUILD_DIR}/AndroidManifest.xml"
     @ONLY
 )
+
+# Tell Qt to use source directory, but configured manifest will be used during build
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/os/android")
+
+# Use the configured AndroidManifest.xml instead of the source one
+set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_MANIFEST_FILE_PATH "${ANDROID_BUILD_DIR}/AndroidManifest.xml")
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE QT_DISABLE_ANDROID_DEBUG)
 
@@ -90,7 +108,7 @@ foreach(ABI ${ANDROID_ABIS})
     set(ABI_TARGET_DIR "${ANDROID_LIBS_BASE_DIR}/${ABI}")
     set(LIBSSL "${ABI_LIB_DIR}/libssl_3.so")
     set(LIBCRYPTO "${ABI_LIB_DIR}/libcrypto_3.so")
-    message(STATUS ${LIBSS}, ${LIBCRYPTO})
+    message(STATUS "Checking libraries: ${LIBSSL}, ${LIBCRYPTO}")
     # Create directory
     file(MAKE_DIRECTORY "${ABI_TARGET_DIR}")
 
@@ -113,8 +131,6 @@ foreach(ABI ${ANDROID_ABIS})
         message(FATAL_ERROR "OpenSSL 3 libraries for ${ABI} not found.")
     endif()
 endforeach()
-
-set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/os/android")
 
 # Link only the required .so files for the current ABI
 set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libcrypto_3.so")

@@ -50,8 +50,8 @@ public:
     int getNodeUpdateType(){return static_cast<int>(m_nodeUpdateType);}
     void setNodeUpdateType(int type);
 
-    Q_INVOKABLE void checkVersion();
-    Q_INVOKABLE void guiVersionRequest();
+    Q_INVOKABLE void checkNodeVersion();
+    Q_INVOKABLE void checkGuiVersion(bool isManual = false);
 
     Q_INVOKABLE void clearNodeData();
 
@@ -128,6 +128,8 @@ private:
 
     const QString SETTINGS_NODE_ENABLE_KEY = "nodeEnable";
 
+    bool m_isManualCheck{false};
+    bool m_guiVersionAutoChecked{false};
 };
 
 #endif // DAPMODULESETTINGS_H

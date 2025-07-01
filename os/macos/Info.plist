@@ -9,7 +9,7 @@
 	<key>CFBundleGetInfoString</key>
 	<string>Created by Qt/QMake</string>
 	<key>CFBundleIconFile</key>
-	<string>CellframeWallet.icns</string>
+	<string>icon_macos.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.demlabs.Cellframe-Wallet</string>
 	<key>CFBundlePackageType</key>

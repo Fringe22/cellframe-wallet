@@ -6,48 +6,42 @@ import "../../controls"
 import "qrc:/widgets"
 import "../parts"
 
-
 DapRectangleLitAndShaded {
     id: root
+    property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
 
-            HeaderButtonForRightPanels{
+            HeaderButtonForRightPanels {
+                id: itemButtonClose
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-
-                id: itemButtonClose
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-                hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
-                onClicked:
-                {
-                    logicTokens.unselectToken()
-                    navigator.clear()
+                hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
+                onClicked: {
+                    logicTokens.unselectToken();
+                    navigator.clear();
                 }
             }
 
-            Text
-            {
+            Text {
                 id: textHeader
                 text: qsTr("Info about token")
                 verticalAlignment: Qt.AlignLeft
@@ -63,16 +57,13 @@ DapRectangleLitAndShaded {
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-//            Layout.topMargin: 12
-//            Layout.leftMargin: 16
+            //            Layout.topMargin: 12
+            //            Layout.leftMargin: 16
             clip: true
 
-//            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+            //            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
 
-
-            contentData:
-            ColumnLayout
-            {
+            contentData: ColumnLayout {
                 spacing: 16 * guiApp.scaleFactor
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -81,59 +72,59 @@ DapRectangleLitAndShaded {
 
                 DetailsText {
                     title.text: qsTr("Name")
-                    content: detailsModel.get(0).name
+                    content: safeDetailsModel ? safeDetailsModel.name : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Auth signs")
-                    content: detailsModel.get(0).auth_signs
+                    content: safeDetailsModel ? safeDetailsModel.auth_signs : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Type")
-                    content: detailsModel.get(0).type
+                    content: safeDetailsModel ? safeDetailsModel.type : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Flags")
-                    content: detailsModel.get(0).flags
+                    content: safeDetailsModel ? safeDetailsModel.flags : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Decimals")
-                    content: detailsModel.get(0).decimals
+                    content: safeDetailsModel ? safeDetailsModel.decimals : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Current supply")
-                    content: mathWorker.balanceToCoins(detailsModel.get(0).current_supply)
+                    content: safeDetailsModel ? mathWorker.balanceToCoins(safeDetailsModel.current_supply) : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Total supply")
-                    content: mathWorker.balanceToCoins(detailsModel.get(0).total_supply)
+                    content: safeDetailsModel ? mathWorker.balanceToCoins(safeDetailsModel.total_supply) : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Total emissions")
-                    content: detailsModel.get(0).total_emissions
+                    content: safeDetailsModel ? safeDetailsModel.total_emissions : ""
                     title.color: currTheme.gray
                 }
 
                 DetailsText {
-                    visible: detailsModel.get(0).tsd.tsd_ticker_from !== ""
+                    visible: safeDetailsModel && safeDetailsModel.tsd && safeDetailsModel.tsd.tsd_ticker_from !== ""
                     title.text: qsTr("Ticker from")
-                    content: detailsModel.get(0).tsd.tsd_ticker_from
+                    content: safeDetailsModel.tsd.tsd_ticker_from
                     title.color: currTheme.gray
                 }
                 DetailsText {
-                    visible: detailsModel.get(0).tsd.tsd_rate !== ""
+                    visible: safeDetailsModel && safeDetailsModel.tsd && safeDetailsModel.tsd.tsd_rate !== ""
                     title.text: qsTr("Ticker rate")
-                    content: detailsModel.get(0).tsd.tsd_rate
+                    content: safeDetailsModel.tsd.tsd_rate
                     title.color: currTheme.gray
                 }
 
-                Rectangle{
+                Rectangle {
                     Layout.leftMargin: -16 * guiApp.scaleFactor
                     Layout.rightMargin: -16 * guiApp.scaleFactor
                     Layout.fillWidth: true
@@ -143,8 +134,8 @@ DapRectangleLitAndShaded {
                     Text {
                         anchors.fill: parent
                         anchors.leftMargin: 16 * guiApp.scaleFactor
-//                        Layout.leftMargin: 16
-//                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                        //                        Layout.leftMargin: 16
+                        //                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignVCenter
                         font: mainFont.dapFont.medium12
@@ -153,12 +144,11 @@ DapRectangleLitAndShaded {
                     }
                 }
 
-
                 //signs
-                Repeater{
-                    model: detailsModel.get(0).signatures
+                Repeater {
+                    model: safeDetailsModel && safeDetailsModel.signatures ? safeDetailsModel.signatures : []
 
-                    ColumnLayout{
+                    ColumnLayout {
                         spacing: 16 * guiApp.scaleFactor
 
                         DetailsText {
@@ -177,7 +167,7 @@ DapRectangleLitAndShaded {
                             content: model.sign_size
                             title.color: currTheme.gray
                         }
-                        Rectangle{
+                        Rectangle {
                             Layout.leftMargin: -16 * guiApp.scaleFactor
                             Layout.rightMargin: -16 * guiApp.scaleFactor
                             Layout.fillWidth: true
@@ -187,14 +177,12 @@ DapRectangleLitAndShaded {
                     }
                 }
 
-
-                Item{
+                Item {
                     height: 10 * guiApp.scaleFactor
                 }
             }
         }
-        DapButton
-        {
+        DapButton {
             enabled: false
             implicitWidth: 163 * guiApp.scaleFactor
             implicitHeight: 36 * guiApp.scaleFactor
@@ -202,11 +190,8 @@ DapRectangleLitAndShaded {
             Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
             textButton: qsTr("Emission")
             fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText:Qt.AlignCenter
+            horizontalAligmentText: Qt.AlignCenter
             onClicked: navigator.emission()
         }
     }
 }
-
-
-

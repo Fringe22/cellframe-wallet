@@ -1,13 +1,17 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.12
-import "../../controls"
+import QtQml
+import Qt.labs.settings 1.0
+import QtQuick.Controls
+import QtQuick.Layouts
 import "qrc:/widgets"
+import "../../controls"
+import "../Logic"
 import "../../Tokens/parts"
 
+DapRectangleLitAndShaded
+{
+    property var safeDetailsModel: detailsModel && detailsModel.count > 0 ? detailsModel.get(0) : null
 
-DapRectangleLitAndShaded {
     id: root
 
     color: currTheme.secondaryBackground
@@ -95,72 +99,72 @@ DapRectangleLitAndShaded {
 
             DetailsText {
                 title.text: qsTr("Order Type")
-                content: detailsModel.get(0).srv_uid
+                content: safeDetailsModel ? safeDetailsModel.srv_uid : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Date copied")
                 title.text: qsTr("Created")
-                content: detailsModel.get(0).created
+                content: safeDetailsModel ? safeDetailsModel.created : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Hash copied")
                 title.text: qsTr("Hash")
-                content: detailsModel.get(0).hash
+                content: safeDetailsModel ? safeDetailsModel.hash : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Network")
-                content: detailsModel.get(0).network
+                content: safeDetailsModel ? safeDetailsModel.network : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Version")
-                content: detailsModel.get(0).version
+                content: safeDetailsModel ? safeDetailsModel.version : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Direction")
-                content: detailsModel.get(0).direction
+                content: safeDetailsModel ? safeDetailsModel.direction : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Units")
-                content: detailsModel.get(0).units
+                content: safeDetailsModel ? safeDetailsModel.units : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Price copied")
                 title.text: qsTr("Price")
-                content: detailsModel.get(0).price
+                content: safeDetailsModel ? safeDetailsModel.price : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Price Token")
-                content: detailsModel.get(0).price_token
+                content: safeDetailsModel ? safeDetailsModel.price_token : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Price Unit")
-                content: detailsModel.get(0).price_unit
+                content: safeDetailsModel ? safeDetailsModel.price_unit : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Location copied")
                 title.text: qsTr("Node Location")
-                content: detailsModel.get(0).node_location
+                content: safeDetailsModel ? safeDetailsModel.node_location : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Address copied")
                 title.text: qsTr("Node Address")
-                content: detailsModel.get(0).node_addr
+                content: safeDetailsModel ? safeDetailsModel.node_addr : ""
                 title.color: currTheme.gray
             }
         }
@@ -176,60 +180,60 @@ DapRectangleLitAndShaded {
 
             DetailsText {
                 title.text: qsTr("Order Type")
-                content: detailsModel.get(0).srv_uid
+                content: safeDetailsModel ? safeDetailsModel.srv_uid : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Date copied")
                 title.text: qsTr("Created")
-                content: detailsModel.get(0).created
+                content: safeDetailsModel ? safeDetailsModel.created : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Hash copied")
                 title.text: qsTr("Hash")
-                content: detailsModel.get(0).hash
+                content: safeDetailsModel ? safeDetailsModel.hash : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Network")
-                content: detailsModel.get(0).network
+                content: safeDetailsModel ? safeDetailsModel.network : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Status")
-                content: detailsModel.get(0).status
+                content: safeDetailsModel ? safeDetailsModel.status : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Amount copied")
                 title.text: qsTr("Amount")
-                content: detailsModel.get(0).amount
+                content: safeDetailsModel ? safeDetailsModel.amount : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Buy Token")
-                content: detailsModel.get(0).buyToken
+                content: safeDetailsModel ? safeDetailsModel.buyToken : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Sell Token")
-                content: detailsModel.get(0).sellToken
+                content: safeDetailsModel ? safeDetailsModel.sellToken : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 title.text: qsTr("Filled")
-                content: detailsModel.get(0).filled
+                content: safeDetailsModel ? safeDetailsModel.filled : ""
                 title.color: currTheme.gray
             }
             DetailsText {
                 copyButton.visible: true
                 copyButton.popupText: qsTr("Rate copied")
                 title.text: qsTr("Rate")
-                content: detailsModel.get(0).rate
+                content: safeDetailsModel ? safeDetailsModel.rate : ""
                 title.color: currTheme.gray
             }
         }

@@ -10,6 +10,8 @@ import "qrc:/widgets"
 import "Networks"
 import "../logic"
 import "controls"
+import "Dashboard/Components"
+import "MasterNode"
 
 Rectangle {
     id: mainWindow
@@ -34,34 +36,51 @@ Rectangle {
     readonly property string certificatesScreenPath: pathForms + "/Certificates/DapCertificateTab.qml"
     ///@detalis Path to the tokens tab.
     readonly property string tokensScreenPath: pathForms + "/Tokens/DapTokensTab.qml"
-     ///@detalis Path to the plugins tab.
+    ///@detalis Path to the plugins tab.
     readonly property string pluginsScreen: pathForms + "/Plugins/Plugin/DapApp.qml"
     ///@detalis Path to the plugins tab.
     readonly property string miniGameScreen: pathForms + "/Plugins/MiniGame/MiniGame.qml"
     ///@detalis Path to the dApps tab.
     readonly property string dAppsScreen: pathForms + "/dApps/DapAppsTab.qml"
 
-
     readonly property string ordersScreen: pathForms + "/Orders/DapOrdersTab.qml"
 
     readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
-    
+
     property alias tryCreatePasswordWalletPopup: tryCreatePasswordWalletPopup
     property alias createPasswordWalletPopup: createPasswordWalletPopup
     property alias walletActivatePopup: walletActivatePopup
     property alias walletDeactivatePopup: walletDeactivatePopup
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
+    property alias removeMasterNodePopup: removeMasterNodePopup
     property alias removeOrderPopup: removeOrderPopup
-    property alias settingsWallet:settingsWallet
+    property alias settingsWallet: settingsWallet
+    property alias walletSettingsPopup: walletSettingsPopup
+    property alias exportWalletPopup: exportWalletPopup
 
     property var vpnClientTokenModel: []
+    property bool showWeb3ErrorPopup: true
 
-    signal showPopupUpdateNode();
+    signal showPopupUpdateNode
+    signal closeCustomPopups
 
-    MainApplicationLogic{id: logicMainApp}
-    Settings
-    {
+    MainApplicationLogic {
+        id: logicMainApp
+
+        // Function to close all custom popups when background is clicked
+        function closeAllCustomPopups() {
+            if (walletSettingsPopup.visible) {
+                walletSettingsPopup.hide();
+            }
+            if (exportWalletPopup.visible) {
+                exportWalletPopup.hide();
+            }
+        }
+    }
+
+    // Background removed - will be handled by individual popups
+    Settings {
         id: settingsWallet
         property alias menuTabStates: logicMainApp.menuTabStates
         property string currentWalletName: logicMainApp.currentWalletName
@@ -69,155 +88,193 @@ Rectangle {
         property string currentLanguageName: logicMainApp.currentLanguageName
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
-        Component.onCompleted:
-        {
-//            translator.setLanguage(
-//                        modelLanguages.get(currentLanguageIndex).tag)
+        Component.onCompleted: {
+            //            translator.setLanguage(
+            //                        modelLanguages.get(currentLanguageIndex).tag)
 
-            console.log("Settings", "currentWalletName", currentWalletName)
-            console.log("Settings", "currentLanguageIndex", currentLanguageIndex)
-            console.log("Settings", "currentLanguageName", currentLanguageName)
+            console.log("Settings", "currentWalletName", currentWalletName);
+            console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
+            console.log("Settings", "currentLanguageName", currentLanguageName);
 
-            logicMainApp.currentWalletName = currentWalletName
-            logicMainApp.currentLanguageIndex = currentLanguageIndex
-//            logicMainApp.currentWalletIndex = currentWalletIndex
+            logicMainApp.currentWalletName = currentWalletName;
+            logicMainApp.currentLanguageIndex = currentLanguageIndex;
+            //            logicMainApp.currentWalletIndex = currentWalletIndex
 
         }
     }
-    Timer {id: timer}
+    Timer {
+        id: timer
+    }
 
-    ListModel {id: diagnosticDataModel}
+    ListModel {
+        id: diagnosticDataModel
+    }
 
-//    CopyPopup{id: copyPopup}
-    DapMessagePopup{ id: messagePopup}
+    //    CopyPopup{id: copyPopup}
+    DapMessagePopup {
+        id: messagePopup
+    }
 
-    DapVersionPopup
-    {
+    DapVersionPopup {
         id: messagePopupVersion
 
-        signal click()
-        onSignalAccept:function(accept)
-        {
-            if(dapButtonOk.textButton === "Update" && accept)
-                logicMainApp.updateWallet()
-            click()
+        signal click
+        onSignalAccept: function (accept) {
+            if (dapButtonOk.textButton === "Update" && accept)
+                logicMainApp.updateWallet();
+            click();
         }
     }
-    DapNodeVersionPopup
-    {
+    DapNodeVersionPopup {
         id: messagePopupUpdateNode
 
-        onSignalAccept: function(accept)
-        {
-            if(accept)
-            {
-                console.log("Try download node. url: ", settingsModule.getUrlUpload())
+        onSignalAccept: function (accept) {
+            if (accept) {
+                console.log("Try download node. url: ", settingsModule.getUrlUpload());
 
                 //TODO: It is necessary to find out the reason for the crash in the absence of a browser. This may have been fixed in QT 6.7.
-                try
-                {
+                try {
                     Qt.openUrlExternally(settingsModule.getUrlUpload());
-                }
-                catch(error)
-                {
-                    console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error)
+                } catch (error) {
+                    console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error);
                 }
             }
         }
     }
 
-    DapWebMessagePopup{
+    DapWebMessagePopup {
         id: webPopup
     }
 
-    DapPopupInfo
-    {
+    DapWeb3ErrorPopup {
+        id: web3ErrorPopup
+        // anchors.fill: parent
+        visible: false
+        z: 10
+
+        onSignalAccept: function (accept) {
+            if (accept) {
+                showWeb3ErrorPopup = false;
+            }
+        }
+    }
+
+    DapPopupInfo {
         id: popupInfo
         scaleFactor: guiApp.scaleFactor
     }
 
-    DapTryCreatePasswordWalletPopup{
+    DapTryCreatePasswordWalletPopup {
         id: tryCreatePasswordWalletPopup
         anchors.fill: parent
         visible: false
         z: 10
     }
 
-    DapCreatePasswordWalletPopup{
+    DapCreatePasswordWalletPopup {
         id: createPasswordWalletPopup
         anchors.fill: parent
         visible: false
         z: 10
     }
 
-    DapActivateWalletPopup{
+    DapActivateWalletPopup {
         id: walletActivatePopup
         anchors.fill: parent
         visible: false
         z: 10
     }
 
-    DapDeactivateWalletPopup{
+    DapDeactivateWalletPopup {
         id: walletDeactivatePopup
         anchors.fill: parent
         visible: false
         z: 10
     }
 
-    DapWalletsControllerPopup{
-        id: walletsControllerPopup
-        anchors.fill: parent
-        visible: false
-        z: 9
-    }
-
-    DapWalletsDuplicatePopup{
+    DapWalletsDuplicatePopup {
         id: walletsDuplicatePopup
         anchors.fill: parent
         visible: false
         z: 9
     }
 
-    DapRemoveWalletPopup{
-        id: removeWalletPopup
-        anchors.fill: parent
-        visible: false
-        z: 10
-    }
-
-    DapRemoveOrderPopup{
+    DapRemoveOrderPopup {
         id: removeOrderPopup
         anchors.fill: parent
         visible: false
         z: 10
     }
 
-    DapFirstSelectMode{
+    DapRemoveMasterNodePopup {
+        id: removeMasterNodePopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapFirstSelectMode {
         id: firstSelectNodeModePopup
         anchors.fill: parent
         visible: false
         z: 20
     }
 
+    DapWalletSettingsPopup {
+        id: walletSettingsPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+        exportWalletPopup: exportWalletPopup
+        walletsControllerPopup: walletsControllerPopup
+    }
+
+    DapExportWalletPopup {
+        id: exportWalletPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapRemoveWalletPopup {
+        id: removeWalletPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapWalletsControllerPopup {
+        id: walletsControllerPopup
+        anchors.fill: parent
+        visible: false
+        z: 9
+    }
+
+    DapTransactionInfoPopup {
+        id: transactionInfoPopup
+    }
+
     property alias infoItem: popupInfo
 
-    signal menuTabChanged()
+    signal menuTabChanged
     onMenuTabChanged: logicMainApp.updateMenuTabStatus()
     signal pluginsTabChanged(var auto, var removed, var name)
-    onPluginsTabChanged: function(auto, removed, name) {logicMainApp.updateAppsTabStatus(auto, removed, name)}
+    onPluginsTabChanged: function (auto, removed, name) {
+        logicMainApp.updateAppsTabStatus(auto, removed, name);
+    }
 
-    signal changeHeight()
+    signal changeHeight
     onHeightChanged: changeHeight()
 
-    signal modelWalletsUpdated()
-    signal modelOrdersUpdated()
-    signal modelPluginsUpdated()
-    signal modelTokensUpdated()
-    signal modelXchangeOrdersUpdated()
-    signal modelPairsUpdated()
-    signal modelTokenPriceHistoryUpdated()
-    signal checkWebRequest()
-    signal openRequests()
+    signal modelWalletsUpdated
+    signal modelOrdersUpdated
+    signal modelPluginsUpdated
+    signal modelTokensUpdated
+    signal modelXchangeOrdersUpdated
+    signal modelPairsUpdated
+    signal modelTokenPriceHistoryUpdated
+    signal checkWebRequest
+    signal openRequests
 
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
     // VPNOrdersController
@@ -225,218 +282,283 @@ Rectangle {
     //     id: vpnOrdersController
     // }
 
-
-
-//    signal keyPressed(var event)
-//    Keys.onPressed: keyPressed(event)
-
-
+    //    signal keyPressed(var event)
+    //    Keys.onPressed: keyPressed(event)
 
     Settings {
         id: banSettings
         property string webSites: logicMainApp.serializeWebSite()
 
         Component.onCompleted: {
-            if(webSites !== "") {
+            if (webSites !== "") {
                 dapWebSites.clear();
                 var lines = webSites.split(";");
-                for(var i = 0; i < lines.length; i++) {
+                for (var i = 0; i < lines.length; i++) {
                     var parts = lines[i].split(",");
-                    dapWebSites.append({site: parts[0], enabled: JSON.parse(parts[1])});
+                    dapWebSites.append({
+                        site: parts[0],
+                        enabled: JSON.parse(parts[1])
+                    });
                 }
             }
         }
     }
 
-
     //Models
 
-    ListModel{id: dapNetworkModel}
-    ListModel{id: dapModelOrders}
-    ListModel{id: dapModelPlugins}
-    ListModel{id: dapModelTokens}
-    ListModel{id: dapMessageBuffer}
-    ListModel{id: dapMessageLogBuffer}
-    ListModel{id: dapModelXchangeOrders}
-    ListModel{
+    ListModel {
+        id: dapNetworkModel
+    }
+    ListModel {
+        id: dapModelOrders
+    }
+    ListModel {
+        id: dapModelPlugins
+    }
+    ListModel {
+        id: dapModelTokens
+    }
+    ListModel {
+        id: dapMessageBuffer
+    }
+    ListModel {
+        id: dapMessageLogBuffer
+    }
+    ListModel {
+        id: dapModelXchangeOrders
+    }
+    ListModel {
         id: dapWebSites
 
         onCountChanged: {
-            banSettings.webSites = logicMainApp.serializeWebSite()
+            banSettings.webSites = logicMainApp.serializeWebSite();
         }
     }
 
-    ListModel{id: fakeWallet}
+    ListModel {
+        id: fakeWallet
+    }
 
-    ListModel{
-        id:themes
+    ListModel {
+        id: themes
         // Component.onCompleted:{
         //     append({name:qsTr("Dark theme"),
         //             source:darkTheme})}
     }
 
-    ListModel{id:modelAppsTabStates}
-
-    // Menu bar tab model
-    ListModel
-    {
-        id: modelMenuTabStates
-        ListElement { tag: "Tokens"
-            name: qsTr("Tokens")
-            show: true }
-        ListElement { tag: "Certificates"
-            name: qsTr("Certificates")
-            show: true }
-//        ListElement { tag: "VPN service"
-//            name: qsTr("VPN service")
-//            show: true }
-        ListElement { tag: "Console"
-            name: qsTr("Console")
-            show: true }
-        ListElement { tag: "Logs"
-            name: qsTr("Logs")
-            show: true }
-        ListElement { tag: "Master Node"
-            name: qsTr("Master Node")
-            show: true }
-        ListElement { tag: "dApps"
-            name: qsTr("dApps")
-            show: true }
-        ListElement { tag: "Diagnostics"
-            name: qsTr("Diagnostics")
-            show: true }
-        ListElement { tag: "Orders"
-            name: qsTr("Orders")
-            show: true }
+    ListModel {
+        id: modelAppsTabStates
     }
 
-    ListModel
-    {
-        id: modelMenuTab
-
-        Component.onCompleted:
-        {
-            append ({ tag: "Wallet",
-                name: qsTr("Wallet"),
-                bttnIco: "icon_wallet.svg",
-                showTab: true,
-                page: pathForms + "/Dashboard/DapDashboardTab.qml"})
-
-            append ({ tag: "DEX",
-                name: qsTr("DEX"),
-                bttnIco: "icon_exchange.svg",
-                showTab: true,
-                page: pathForms + "/Stock/DapStockTab.qml"})
-
-            append ({ tag: "TX explorer",
-                name: qsTr("TX explorer"),
-                bttnIco: "icon_history.svg",
-                showTab: true,
-                page: pathForms + "/History/DapHistoryTab.qml"})
-
-            append ({ tag: "Tokens",
-                name: qsTr("Tokens"),
-                bttnIco: "icon_tokens.svg",
-                showTab: true,
-                page: pathForms + "/Tokens/TokensTab.qml"})
-
-            append ({ tag: "Certificates",
-                name: qsTr("Certificates"),
-                bttnIco: "icon_certificates.svg",
-                showTab: true,
-                page: pathForms + "/Certificates/DapCertificateTab.qml"})
-
-            append ({ tag: "Orders",
-                name: qsTr("Orders"),
-                bttnIco: "icon_vpn_service.svg",
-                showTab: true,
-                page: pathForms + "//Orders/DapOrdersTab.qml"})
-
-            append ({ tag: "Console",
-                name: qsTr("Console"),
-                bttnIco: "icon_console.svg",
-                showTab: true,
-                page: pathForms + "/Console/DapConsoleTab.qml"})
-
-            append ({ tag: "Logs",
-                name: qsTr("Logs"),
-                bttnIco: "icon_logs.svg",
-                showTab: true,
-                page: pathForms + "/Logs/DapLogsTab.qml"})
-
-            append ({ tag: "Master Node",
-                name: qsTr("Master Node"),
-                bttnIco: "icon_master_node.svg",
-                showTab: true,
-                page: pathForms + "/MasterNode/DapMasterNodeTab.qml"})
-
-            append ({ tag: "dApps",
-                name: qsTr("dApps"),
-                bttnIco: "icon_daaps.svg",
-                showTab: true,
-                page: pathForms + "/dApps/DapAppsTab.qml"})
-
-            append ({ tag: "Diagnostics",
-                name: qsTr("Diagnostics"),
-                bttnIco: "icon_settings.svg",
-                showTab: true,
-                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"})
-
-            append ({ tag: "Settings",
-                name: qsTr("Settings"),
-                bttnIco: "icon_settings.svg",
-                showTab: true,
-                page: pathForms + "/Settings/DapSettingsTab.qml"})
-
-//        append ({ tag: "VPN client",
-//            name: qsTr("VPN client"),
-//            bttnIco: "icon_vpn_client.svg",
-//            showTab: true,
-//            page: pathForms + "/UnderConstructions.qml"})
-//        append ({ tag: "VPN service",
-//            name: qsTr("VPN service"),
-//            bttnIco: "icon_vpn_service.svg",
-//            showTab: true,
-//            page: pathForms + "/VPNService/DapVPNServiceTab.qml"})
-
-//            FOR DEBUG
-//        append ({ tag: "Plugin",
-//            name: qsTr("Plugin"),
-//            bttnIco: "icon_settings.svg",
-//            showTab: true,
-//            page: pathForms + "/Plugins/Plugin/DapApp.qml"})
-
-            logicMainApp.initTabs()
-            pluginsTabChanged(true,false,"")
-
-            updateTabsForNodeMode()
+    // Menu bar tab model
+    ListModel {
+        id: modelMenuTabStates
+        ListElement {
+            tag: "Tokens"
+            name: qsTr("Tokens")
+            show: true
+        }
+        ListElement {
+            tag: "Certificates"
+            name: qsTr("Certificates")
+            show: true
+        }
+        //        ListElement { tag: "VPN service"
+        //            name: qsTr("VPN service")
+        //            show: true }
+        ListElement {
+            tag: "Console"
+            name: qsTr("Console")
+            show: true
+        }
+        ListElement {
+            tag: "Logs"
+            name: qsTr("Logs")
+            show: true
+        }
+        ListElement {
+            tag: "Master Node"
+            name: qsTr("Master Node")
+            show: true
+        }
+        ListElement {
+            tag: "dApps"
+            name: qsTr("dApps")
+            show: true
+        }
+        ListElement {
+            tag: "Diagnostics"
+            name: qsTr("Diagnostics")
+            show: true
+        }
+        ListElement {
+            tag: "Orders"
+            name: qsTr("Orders")
+            show: true
         }
     }
 
-    ListModel
-    {
-        id: modelLanguages
-        ListElement { tag: "en"
-            name: "English"}
-        ListElement { tag: "zh"
-            name: "Chinese"}
-        ListElement { tag: "cs"
-            name: "Czech"}
-        ListElement { tag: "nl"
-            name: "Dutch"}
-        ListElement { tag: "pt"
-            name: "Portuguese"}
-        ListElement { tag: "ru"
-            name: "Russian"}
+    ListModel {
+        id: modelMenuTab
+
+        Component.onCompleted: {
+            append({
+                tag: "Wallet",
+                name: qsTr("Wallet"),
+                bttnIco: "icon_wallet.svg",
+                showTab: true,
+                page: pathForms + "/Dashboard/DapDashboardTab.qml"
+            });
+
+            append({
+                tag: "DEX",
+                name: qsTr("DEX"),
+                bttnIco: "icon_exchange.svg",
+                showTab: true,
+                page: pathForms + "/Stock/DapStockTab.qml"
+            });
+
+            append({
+                tag: "TX explorer",
+                name: qsTr("TX explorer"),
+                bttnIco: "icon_history.svg",
+                showTab: true,
+                page: pathForms + "/History/DapHistoryTab.qml"
+            });
+
+            append({
+                tag: "Tokens",
+                name: qsTr("Tokens"),
+                bttnIco: "icon_tokens.svg",
+                showTab: true,
+                page: pathForms + "/Tokens/TokensTab.qml"
+            });
+
+            append({
+                tag: "Certificates",
+                name: qsTr("Certificates"),
+                bttnIco: "icon_certificates.svg",
+                showTab: true,
+                page: pathForms + "/Certificates/DapCertificateTab.qml"
+            });
+
+            append({
+                tag: "Orders",
+                name: qsTr("Orders"),
+                bttnIco: "icon_vpn_service.svg",
+                showTab: true,
+                page: pathForms + "//Orders/DapOrdersTab.qml"
+            });
+
+            append({
+                tag: "Console",
+                name: qsTr("Console"),
+                bttnIco: "icon_console.svg",
+                showTab: true,
+                page: pathForms + "/Console/DapConsoleTab.qml"
+            });
+
+            append({
+                tag: "Logs",
+                name: qsTr("Logs"),
+                bttnIco: "icon_logs.svg",
+                showTab: true,
+                page: pathForms + "/Logs/DapLogsTab.qml"
+            });
+
+            append({
+                tag: "Master Node",
+                name: qsTr("Master Node"),
+                bttnIco: "icon_master_node.svg",
+                showTab: true,
+                page: pathForms + "/MasterNode/DapMasterNodeTab.qml"
+            });
+
+            append({
+                tag: "dApps",
+                name: qsTr("dApps"),
+                bttnIco: "icon_daaps.svg",
+                showTab: true,
+                page: pathForms + "/dApps/DapAppsTab.qml"
+            });
+
+            append({
+                tag: "Diagnostics",
+                name: qsTr("Diagnostics"),
+                bttnIco: "icon_settings.svg",
+                showTab: true,
+                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                // page: pathForms + "/UnderConstructions.qml"
+            });
+
+            append({
+                tag: "Settings",
+                name: qsTr("Settings"),
+                bttnIco: "icon_settings.svg",
+                showTab: true,
+                page: pathForms + "/Settings/DapSettingsTab.qml"
+            });
+
+            //        append ({ tag: "VPN client",
+            //            name: qsTr("VPN client"),
+            //            bttnIco: "icon_vpn_client.svg",
+            //            showTab: true,
+            //            page: pathForms + "/UnderConstructions.qml"})
+            //        append ({ tag: "VPN service",
+            //            name: qsTr("VPN service"),
+            //            bttnIco: "icon_vpn_service.svg",
+            //            showTab: true,
+            //            page: pathForms + "/VPNService/DapVPNServiceTab.qml"})
+
+            //            FOR DEBUG
+            //        append ({ tag: "Plugin",
+            //            name: qsTr("Plugin"),
+            //            bttnIco: "icon_settings.svg",
+            //            showTab: true,
+            //            page: pathForms + "/Plugins/Plugin/DapApp.qml"})
+
+            logicMainApp.initTabs();
+            pluginsTabChanged(true, false, "");
+
+            updateTabsForNodeMode();
+        }
     }
 
+    ListModel {
+        id: modelLanguages
+        ListElement {
+            tag: "en"
+            name: "English"
+        }
+        ListElement {
+            tag: "zh"
+            name: "Chinese"
+        }
+        ListElement {
+            tag: "cs"
+            name: "Czech"
+        }
+        ListElement {
+            tag: "nl"
+            name: "Dutch"
+        }
+        ListElement {
+            tag: "pt"
+            name: "Portuguese"
+        }
+        ListElement {
+            tag: "ru"
+            name: "Russian"
+        }
+    }
 
     //----------------------//
 
     anchors.fill: parent
-    color:currTheme.mainBackground
+    color: currTheme.mainBackground
 
     Item {
+        id: mainRowLayout
         // Global parameter for expand or compact mode of LeftMenuButtons
         // Set true for enable moving animation
         property bool canCompactLeftMenu: false
@@ -445,12 +567,10 @@ Rectangle {
 
         property int compactWidth: 76 * guiApp.scaleFactor
         property int expandWidth: 180 * guiApp.scaleFactor
-
-        id: mainRowLayout
         anchors {
-            left: parent.left;
-            top: parent.top;
-            right: parent.right;
+            left: parent.left
+            top: parent.top
+            right: parent.right
             bottom: networksPanel.top
         }
 
@@ -463,12 +583,15 @@ Rectangle {
             anchors.left: parent.left
             anchors.bottomMargin: 7 * guiApp.scaleFactor
 
-            Behavior on width { NumberAnimation { duration: 150 } }
+            Behavior on width {
+                NumberAnimation {
+                    duration: 150
+                }
+            }
 
             //hide bottom radius element
-            Rectangle
-            {
-                z:0
+            Rectangle {
+                z: 0
                 width: leftMenuBackGrnd.radius
                 color: currTheme.mainBackground
                 anchors.bottom: leftMenuBackGrnd.bottom
@@ -477,10 +600,10 @@ Rectangle {
             }
             //hide top radius element
             Rectangle {
-                z:0
+                z: 0
                 height: currTheme.frameRadius + 10
                 width: leftMenuBackGrnd.radius
-                anchors.top:leftMenuBackGrnd.top
+                anchors.top: leftMenuBackGrnd.top
                 anchors.right: leftMenuBackGrnd.right
                 color: currTheme.mainBackground
             }
@@ -497,53 +620,33 @@ Rectangle {
                     clip: true
 
                     Image {
-                        width: 24 * guiApp.scaleFactor
-                        height: 22 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 21
+                        mipmap: true
+                        source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                        sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
 
-                    Image {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
-                        sourceSize: Qt.size(109 * guiApp.scaleFactor,22 * guiApp.scaleFactor)
-                        opacity: mainRowLayout.isCompact ? 0.0 : 1.0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
-                            }
-                        }
-                    }
-
-                    DapCustomToolTip{
+                    DapCustomToolTip {
                         id: toolTip
-                        visible: area.containsMouse? true : false
+                        visible: area.containsMouse ? true : false
                         contentText: "https://cellframe.net"
                         textFont: mainFont.dapFont.regular14
                         onVisibleChanged: updatePos()
                         y: 45 * guiApp.scaleFactor
                     }
 
-                    MouseArea
-                    {
-                        id:area
+                    MouseArea {
+                        id: area
                         width: parent.width
                         height: parent.height
                         hoverEnabled: true
                         propagateComposedEvents: true
 
                         onClicked: Qt.openUrlExternally(toolTip.contentText)
-//                        onEntered: canCompactLeftMenu ? mainRowLayout.expandOrCompress(true) : {}
-//                        onExited: canCompactLeftMenu ? mainRowLayout.expandOrCompress(false) : {}
+                        //                        onEntered: canCompactLeftMenu ? mainRowLayout.expandOrCompress(true) : {}
+                        //                        onExited: canCompactLeftMenu ? mainRowLayout.expandOrCompress(false) : {}
                     }
                 }
 
@@ -559,9 +662,9 @@ Rectangle {
                     delegate: DapMenuButton {
                         id: menuButton
                         pathScreen: page
-                        onPushPage: function(pageUrl){
-                            if(pageUrl !== mainScreenStack.currPage)
-                                mainScreenStack.setInitialItem(pageUrl)
+                        onPushPage: function (pageUrl) {
+                            if (pageUrl !== mainScreenStack.currPage)
+                                mainScreenStack.setInitialItem(pageUrl);
                         }
                     }
                 }
@@ -577,23 +680,21 @@ Rectangle {
             anchors.right: parent.right
 
             StackView {
-                property string currPage: dashboardScreenPath
                 id: mainScreenStack
+                property string currPage: dashboardScreenPath
                 anchors.fill: parent
 
                 initialItem: dashboardScreenPath
 
-                function clearAll()
-                {
-                    mainScreenStack.clear()
-                    mainScreenStack.push(initialItem)
+                function clearAll() {
+                    mainScreenStack.clear();
+                    mainScreenStack.push(initialItem);
                 }
 
-                function setInitialItem(item)
-                {
-                    mainScreenStack.initialItem = item
-                    mainScreenStack.clearAll()
-                    currPage = item
+                function setInitialItem(item) {
+                    mainScreenStack.initialItem = item;
+                    mainScreenStack.clearAll();
+                    currPage = item;
                 }
             }
         }
@@ -606,11 +707,11 @@ Rectangle {
         }
 
         function expandOrCompress(expand) {
-            expandTimer.stop()
-            expandTimer.triggered.connect(function() {
-                mainRowLayout.isCompact = !expand
-            })
-            expandTimer.start()
+            expandTimer.stop();
+            expandTimer.triggered.connect(function () {
+                mainRowLayout.isCompact = !expand;
+            });
+            expandTimer.start();
         }
     }
 
@@ -625,13 +726,10 @@ Rectangle {
         smooth: true
     }
 
-
-    DapNetworksPanel
-    {
+    DapNetworksPanel {
         id: networksPanel
         height: 42 * guiApp.scaleFactor
     }
-
 
     DropShadow {
         anchors.fill: networksPanel
@@ -646,7 +744,6 @@ Rectangle {
         cached: true
     }
 
-
     Rectangle {
         id: whiteTopBorderNetPanel
         anchors.left: networksPanel.left
@@ -654,66 +751,85 @@ Rectangle {
         anchors.bottom: networksPanel.top
         anchors.topMargin: -2 * guiApp.scaleFactor
         height: 2 * guiApp.scaleFactor
-//        color: currTheme.reflection
+        //        color: currTheme.reflection
 
         gradient: Gradient {
-            GradientStop { position: 0.0; color: currTheme.mainBackground }
-            GradientStop { position: 1.0; color: currTheme.reflectionLight }
+            GradientStop {
+                position: 0.0
+                color: currTheme.mainBackground
+            }
+            GradientStop {
+                position: 1.0
+                color: currTheme.reflectionLight
+            }
         }
     }
 
-    Component.onCompleted:
-    {
-        if(!app.getDontShowNodeModeFlag())
-            firstSelectNodeModePopup.show()
+    Timer {
+        id: timerVersion
+        interval: 2000
+        repeat: false
+        onTriggered: {
+            settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
+            settingsModule.checkNodeVersion();
+        }
+    }
 
-//        if(app.nodeMode === 0) //local
-//            dAppsModule.getListPlugins();
+    Component.onCompleted: {
+        if (!app.getDontShowNodeModeFlag())
+            firstSelectNodeModePopup.show();
+
+        //        if(app.nodeMode === 0) //local
+        //            dAppsModule.getListPlugins();
 
         if (logicMainApp.menuTabStates)
-            logicMainApp.loadSettingsTab()
+            logicMainApp.loadSettingsTab();
+
+        timerVersion.restart();
     }
 
-    Connections
-    {
+    Connections {
         target: dapNotifyController
 
-        function onNotifySocketStateChanged(state)
-        {
-            logicMainApp.rcvStateNotify(state)
+        function onNotifySocketStateChanged(state) {
+            logicMainApp.rcvStateNotify(state);
         }
     }
 
-    Connections
-    {
+    Connections {
         target: settingsModule
 
-        function onSigVersionInfo(versionResult)
-        {
-            var jsonDocument = JSON.parse(versionResult)
+        function onSigVersionInfo(versionResult) {
+            var jsonDocument = JSON.parse(versionResult);
+            console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
 
-            if(jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
-                logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument)
-            else if(!jsonDocument.hasUpdate && jsonDocument.message === "Reply version")
-                console.log("You have the latest version installed. Current version: ", settingsModule.walletVersion)
-            else
-                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message)
-        }
-
-        function onSignalIsNeedInstallNode(isNeed, url)
-        {
-            console.log("onSignalIsNeedInstallNode", isNeed, url)
-            if(isNeed)
-            {
-                settingsModule.nodeUpdateType = 5
-                settingsModule.setNeedDownloadNode();
-                openPopupUpdateNode()
+            if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
+                // console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
+                logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
+            } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
+                // Show popup only for manual check when no updates available
+                if (jsonDocument.isManualCheck) {
+                    // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
+                    logicMainApp.rcvReplyVersion();
+                } else {
+                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                }
+            } else {
+                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
             }
         }
 
-        function onNeedNodeUpdateSignal()
-        {
-            openPopupUpdateNode()
+        function onSignalIsNeedInstallNode(isNeed, url) {
+            console.log("onSignalIsNeedInstallNode", isNeed, url);
+            if (isNeed) {
+                settingsModule.nodeUpdateType = 5;
+                settingsModule.setNeedDownloadNode();
+                openPopupUpdateNode();
+            }
+        }
+
+        function onNeedNodeUpdateSignal() {
+            openPopupUpdateNode();
         }
     }
 
@@ -721,208 +837,184 @@ Rectangle {
         id: metrics
     }
 
-    function getWidth(font, text)
-    {
-        var maxStr = ""
-        var count = text.length
-        metrics.font = font
+    function getWidth(font, text) {
+        var maxStr = "";
+        var count = text.length;
+        metrics.font = font;
 
-        var widthStr = metrics.boundingRect(text).width + 60
-        return widthStr
+        var widthStr = metrics.boundingRect(text).width + 60;
+        return widthStr;
     }
 
-    function showInfoNotification(text, icon)
-    {
-        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text)
-        mainWindow.infoItem.showInfo(
-            widthWindow,0,
-            mainWindow.width*0.5,
-            8,
-            text,
-            pathResources + pathTheme + "/icons/other/" + icon)
+    function showInfoNotification(text, icon) {
+        var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text);
+        mainWindow.infoItem.showInfo(widthWindow, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 
-    function updateTabsForNodeMode()
-    {
+    function updateTabsForNodeMode() {
         var tabsHiddenInNodeMode = ["Certificates", "Orders", "Master Node", "dApps", "Diagnostics"];
 
-        for (var j = 0; j < modelMenuTab.count; ++j)
-        {
+        for (var j = 0; j < modelMenuTab.count; ++j) {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (tabsHiddenInNodeMode.indexOf(tabTag) !== -1)
-            {
+            if (tabsHiddenInNodeMode.indexOf(tabTag) !== -1) {
                 modelMenuTab.setProperty(j, "showTab", !app.nodeMode);
-            }
-            else if (tabTag === "Console")
-            {
+            } else if (tabTag === "Console") {
                 modelMenuTab.setProperty(j, "showTab", app.nodeMode !== 2);
-            }
-            else
-            {
+            } else {
                 modelMenuTab.setProperty(j, "showTab", true);
             }
         }
         menuTabChanged();
     }
 
-    Connections
-    {
+    Connections {
         target: app
-        function onNodeModeChanged()
-        {
-            updateTabsForNodeMode()
+        function onNodeModeChanged() {
+            updateTabsForNodeMode();
         }
     }
 
-    Connections
-    {
+    Connections {
         target: txExplorerModule
 
-        function onTransactionRemoved(rcvData)
-        {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, result)
-            var icon = "check_icon.png"
-            if(result === qsTr("Nothing has been deleted."))
-            {
-                icon = "no_icon.png"
+        function onTransactionRemoved(rcvData) {
+            var jsonDocument = JSON.parse(rcvData);
+            var result = jsonDocument.result;
+            var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, result);
+            var icon = "check_icon.png";
+            if (result === qsTr("Nothing has been deleted.")) {
+                icon = "no_icon.png";
             }
-
-            mainWindow.infoItem.showInfo(
-                widthWindow,0,
-                mainWindow.width*0.5,
-                8,
-                result,
-                pathResources + pathTheme + "/icons/other/" + icon)
+            showInfoNotification(result, icon);
         }
     }
 
-    Connections
-    {
+    Connections {
         target: dapServiceController
-        function onRcvWebConenctRequest(site, index)
-        {
-            logicMainApp.rcvWebConnectRequest(site, index)
+        function onRcvWebConenctRequest(site, index) {
+            logicMainApp.rcvWebConnectRequest(site, index);
+        }
+        function onWebTransactionSuccessSignal(isSuccess) {
+            if (isSuccess) {
+                showInfoNotification("Success", "check_icon.png");
+            } else {
+                showInfoNotification("Cancelled", "no_icon.png");
+            }
+        }
+        function onWeb3ServerStartError(errorMessage) {
+            console.log("Web3 server start error:", errorMessage);
+            if (showWeb3ErrorPopup) {
+                web3ErrorPopup.smartOpen();
+            }
         }
     }
 
-    Connections
-    {
+    Connections {
         target: tokensModule
-    
-        function onSignalTokensListReceived(tokensResult)
-        {
-            console.log("TokensListReceived")
-            logicMainApp.rcvTokens(tokensResult)
+
+        function onSignalTokensListReceived(tokensResult) {
+            console.log("TokensListReceived");
+            logicMainApp.rcvTokens(tokensResult);
         }
     }
 
-
-    Connections{
+    Connections {
         target: dAppsModule
-        function onPluginsUpdated(pluginsList)
-        {
-            console.log("onRcvListPlugins")
-            console.log("Plugins count:", pluginsList.length)
-            logicMainApp.rcvPlugins(pluginsList)
+        function onPluginsUpdated(pluginsList) {
+            console.log("onRcvListPlugins");
+            console.log("Plugins count:", pluginsList.length);
+            logicMainApp.rcvPlugins(pluginsList);
 
-            modelPluginsUpdated()
-            logicMainApp.updateModelAppsTab()
+            modelPluginsUpdated();
+            logicMainApp.updateModelAppsTab();
         }
     }
 
-    Connections{
+    Connections {
         target: walletModule
-        function onDuplicateWalletsAppeared(wallets)
-        {
-            walletsDuplicatePopup.duplicateModel.append(wallets)
-            walletsDuplicatePopup.show()
+        function onDuplicateWalletsAppeared(wallets) {
+            walletsDuplicatePopup.duplicateModel.append(wallets);
+            walletsDuplicatePopup.show();
         }
     }
 
-    onShowPopupUpdateNode:
-    {
-        openPopupUpdateNode()
+    Connections {
+        target: modulesController
+        function onSendTransactionDataToUI(data) {
+            transactionInfoPopup.transactionData = data;
+            transactionInfoPopup.visible = true;
+        }
     }
 
-    function openPopupUpdateNode()
-    {
-        var type = settingsModule.nodeUpdateType
-        if(type === 1)
+    onShowPopupUpdateNode: {
+        openPopupUpdateNode();
+    }
+
+    function openPopupUpdateNode() {
+        var type = settingsModule.nodeUpdateType;
+        if (type === 1) {
+            messagePopupUpdateNode.dapButtonCancel.visible = true;
+            messagePopupUpdateNode.dapButtonOk.visible = false;
+            messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Close");
+            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.height = 210 * guiApp.scaleFactor;
+            var header = qsTr("Node latest supported version is installed");
+            var text = qsTr("You're using the most up-to-date version of node.");
+            messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
+        } else if (type === 2) {
+            messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
+            messagePopupUpdateNode.dapButtonCancel.visible = false;
+            messagePopupUpdateNode.dapButtonOk.visible = true;
+            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
+
+            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
+            var header = "<font color='" + currTheme.red + "'>" + qsTr("Current node version is unsupported") + "</font>";
+            var text = qsTr("Your current node version ") + settingsModule.nodeVersion + qsTr(" is not compatible. Please update to the latest supported version to continue.");
+            messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
+        } else if (type === 3) {
+            messagePopupUpdateNode.dapButtonOk.visible = true;
+            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade");
+
+            messagePopupUpdateNode.dapButtonCancel.visible = true;
+            messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Cancel");
+
+            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
+            var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>";
+            var text = qsTr("You're using version ") + settingsModule.nodeVersion + qsTr(", which isn't tested with this application and may cause issues. Downgrade to a compatible version?");
+            messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
+        } else if (type === 4) // Update
         {
-            messagePopupUpdateNode.dapButtonCancel.visible = true
-            messagePopupUpdateNode.dapButtonOk.visible = false
-            messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Close")
-            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            messagePopupUpdateNode.height = 210 * guiApp.scaleFactor
-            var header = qsTr("Node latest supported version is installed")
-            var text = qsTr("You’re using the most up-to-date version of node.")
-            messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
-        }
-        else if(type === 2)
+            messagePopupUpdateNode.dapButtonOk.visible = true;
+            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
+
+            messagePopupUpdateNode.dapButtonCancel.visible = true;
+            messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Cancel");
+
+            messagePopupUpdateNode.height = 220 * guiApp.scaleFactor;
+            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
+            var header = "<font color='" + currTheme.crayola + "'>" + qsTr("Node new version is available") + "</font>";
+            var curVer = settingsModule.nodeVersion;
+            var maxVer = settingsModule.getMaxNodeVersion();
+            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
+            messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
+        } else if (type === 5) //Download
         {
-            messagePopupUpdateNode.height = 235 * guiApp.scaleFactor
-            messagePopupUpdateNode.dapButtonCancel.visible = false
-            messagePopupUpdateNode.dapButtonOk.visible = true
-            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update")
+            messagePopupUpdateNode.dapButtonCancel.visible = false;
+            messagePopupUpdateNode.dapButtonOk.visible = true;
+            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
+            messagePopupUpdateNode.dapButtonOk.textButton = "Download";
 
-            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            var header = "<font color='" + currTheme.red + "'>" + qsTr("Current node version is unsupported") + "</font>"
-            var text = qsTr("Your current node version ") + settingsModule.nodeVersion + qsTr(" is not compatible. Please update to the latest supported version to continue.")
-            messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
-        }
-        else if(type === 3)
-        {
-            messagePopupUpdateNode.dapButtonOk.visible = true
-            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade")
-
-            messagePopupUpdateNode.dapButtonCancel.visible = true
-            messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Cancel")
-
-            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>"
-            var text = qsTr("You’re using version ") + settingsModule.nodeVersion + qsTr(", which isn’t tested with this application and may cause issues. Downgrade to a compatible version?")
-            messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
-        }
-        else if(type === 4) // Update
-        {
-            messagePopupUpdateNode.dapButtonOk.visible = true
-            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update")
-
-            messagePopupUpdateNode.dapButtonCancel.visible = true
-            messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonCancel.textButton = qsTr("Cancel")
-
-            messagePopupUpdateNode.height = 220 * guiApp.scaleFactor
-            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>"
-            var curVer = settingsModule.nodeVersion
-            var maxVer = settingsModule.getMaxNodeVersion()
-            var text = qsTr("You’re using version ") + curVer + qsTr(". Version ") + "<font color='"  + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!")
-            messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
-        }
-        else if(type === 5) //Download
-        {
-            messagePopupUpdateNode.dapButtonCancel.visible = false
-            messagePopupUpdateNode.dapButtonOk.visible = true
-            messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14
-            messagePopupUpdateNode.dapButtonOk.textButton = "Download"
-
-            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14
-            var header = "<font color='" + currTheme.red + "'>" + qsTr("Cellframe node is missing") + "</font>"
-            var text = qsTr("Your device is missing cellframe-node. Click \"Download\" to download the latest supported version.")
-            messagePopupUpdateNode.smartOpenVersion(header, "", "", text)
+            messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
+            var header = "<font color='" + currTheme.red + "'>" + qsTr("Cellframe node is missing") + "</font>";
+            var text = qsTr("Your device is missing cellframe-node. Click \"Download\" to download the latest supported version.");
+            messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         }
     }
 }
-
-/*##^## Designer {
-    D{i:0;autoSize:true;height:480;width:640}
- ##^##*/

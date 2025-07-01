@@ -90,7 +90,7 @@ QtObject {
                                              expiresIn: data.expiresIn})
 
 
-            if(bufferDetails.count)
+            if(bufferDetails.count && checkingBufferDetails.count > 0)
             {
                 if( bufferDetails.get(0).date === checkingBufferDetails.get(0).date &&
                     bufferDetails.get(0).pair === checkingBufferDetails.get(0).pair &&
@@ -108,7 +108,7 @@ QtObject {
                     isEqual = false
                 }
             }
-            else
+            else if(checkingBufferDetails.count > 0)
                 bufferDetails.append(checkingBufferDetails.get(0))
 
 
@@ -117,20 +117,27 @@ QtObject {
             rightPage = detailHistory
 
             checkingBufferDetails.append({date: data.date,
-                                             closedDate: data.closedDate,
                                              pair: data.pair,
                                              type: data.type,
                                              side: data.side,
-                                             averagePrice: data.averagePrice,
                                              price: data.price,
                                              filled: data.filled,
                                              amount: data.amount,
                                              total: data.total,
                                              triggerCondition: data.triggerCondition,
-                                             status: data.status})
+                                             expiresIn: data.expiresIn,
+                                             tokenBuy: data.tokenBuy,
+                                             tokenSell: data.tokenSell,
+                                             network: data.network,
+                                             tokenSellOrigin: data.tokenSellOrigin,
+                                             tokenBuyOrigin: data.tokenBuyOrigin,
+                                             hash: data.hash,
+                                             available: data.available,
+                                             limit: data.limit,
+                                             unixDate: data.unixDate})
 
 
-            if(bufferDetails.count)
+            if(bufferDetails.count && checkingBufferDetails.count > 0)
             {
                 if( bufferDetails.get(0).date === checkingBufferDetails.get(0).date &&
                     bufferDetails.get(0).closedDate === checkingBufferDetails.get(0).closedDate &&
@@ -150,7 +157,7 @@ QtObject {
                     isEqual = false
                 }
             }
-            else
+            else if(checkingBufferDetails.count > 0)
                 bufferDetails.append(checkingBufferDetails.get(0))
 
         }
@@ -158,7 +165,8 @@ QtObject {
         if(!isEqual)
         {
             bufferDetails.clear()
-            bufferDetails.append(checkingBufferDetails.get(0))
+            if(checkingBufferDetails.count > 0)
+                bufferDetails.append(checkingBufferDetails.get(0))
 
             if(rightFrame.visible){
                 rightStackView.pop()
