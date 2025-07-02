@@ -6,76 +6,75 @@ import "../controls"
 import "logic"
 
 DapPage {
-
-    property alias dapAppsModel: listModelApps
-//    property alias dapAppsScreen: dAppsScreen
+    //    property alias dapAppsScreen: dAppsScreen
 
     id: dapAppsTab
-    signal updateButtons();
 
-    AppsLogic{id: dAppsLogic}
+    property alias dapAppsModel: listModelApps
+    signal updateButtons
 
-    ListModel{id: listModelApps}
+    AppsLogic {
+        id: dAppsLogic
+    }
 
-    ListModel{id: temporaryModel}
+    ListModel {
+        id: listModelApps
+    }
 
-    dapHeader.initialItem: DapSearchTopPanel{
+    ListModel {
+        id: temporaryModel
+    }
+
+    dapHeader.initialItem: DapSearchTopPanel {
         isVisibleSearch: dAppsModule.dataIsLoad
         onFindHandler: dAppsLogic.searchElement(text)
     }
 
-    dapScreen.initialItem: DapAppsScreen{
+    dapScreen.initialItem: DapAppsScreen {
         id: dAppsScreen
-        onUpdateFiltr: function(status){
-            dAppsLogic.updateFiltrApps(status)
+        onUpdateFiltr: function (status) {
+            dAppsLogic.updateFiltrApps(status);
         }
 
-        dapDownloadPanel.reloadButton.onClicked:
-        {
+        dapDownloadPanel.reloadButton.onClicked: {
             dAppsModule.reloadDownload();
-            dAppsLogic.clearData()
+            dAppsLogic.clearData();
         }
 
-        dapDownloadPanel.canceledButton.onClicked:
-        {
+        dapDownloadPanel.canceledButton.onClicked: {
             dAppsModule.cancelDownload();
-            dAppsLogic.clearData()
+            dAppsLogic.clearData();
         }
-        dapDownloadPanel.closeButton.onClicked:
-        {
+        dapDownloadPanel.closeButton.onClicked: {
             dAppsModule.cancelDownload();
-            dAppsLogic.clearData()
+            dAppsLogic.clearData();
         }
     }
     onRightPanel: false
 
-    Connections{
+    Connections {
         target: mainWindow
-        function onModelPluginsUpdated()
-        {
-            dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr)
+        function onModelPluginsUpdated() {
+            dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr);
         }
     }
 
-    Connections{
+    Connections {
         target: dAppsModule
-        function onRcvProgressDownload(completed, error, progress, name, download, total, time, speed)
-        {
-            dAppsLogic.rcvProgressDownload(completed, error, progress, name, download, total, time, speed)
+        function onRcvProgressDownload(completed, error, progress, name, download, total, time, speed) {
+            dAppsLogic.rcvProgressDownload(completed, error, progress, name, download, total, time, speed);
         }
-        function onRcvAbort()
-        {
-            dAppsLogic.rcvAbort()
+        function onRcvAbort() {
+            dAppsLogic.rcvAbort();
         }
     }
 
-    Component.onCompleted:{
-        dAppsModule.statusProcessing = true
-        dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr)
+    Component.onCompleted: {
+        dAppsModule.statusProcessing = true;
+        dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr);
     }
 
-    Component.onDestruction:
-    {
-        dAppsModule.statusProcessing = false
+    Component.onDestruction: {
+        dAppsModule.statusProcessing = false;
     }
 }

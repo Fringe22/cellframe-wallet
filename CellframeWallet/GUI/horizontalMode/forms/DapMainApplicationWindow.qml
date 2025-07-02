@@ -11,6 +11,7 @@ import "Networks"
 import "../logic"
 import "controls"
 import "Dashboard/Components"
+import "MasterNode"
 
 Rectangle {
     id: mainWindow
@@ -52,12 +53,14 @@ Rectangle {
     property alias walletDeactivatePopup: walletDeactivatePopup
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
+    property alias removeMasterNodePopup: removeMasterNodePopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
 
     property var vpnClientTokenModel: []
+    property bool showWeb3ErrorPopup: true
 
     signal showPopupUpdateNode
     signal closeCustomPopups
@@ -133,7 +136,7 @@ Rectangle {
                 try {
                     Qt.openUrlExternally(settingsModule.getUrlUpload());
                 } catch (error) {
-                    console.log("ХХХХХ ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- ХХХХХ", error);
+                    console.log("XXXXX ---- An unforeseen situation has arisen. There are probably problems in the OS with browser settings. ----- XXXXX", error);
                 }
             }
         }
@@ -141,6 +144,19 @@ Rectangle {
 
     DapWebMessagePopup {
         id: webPopup
+    }
+
+    DapWeb3ErrorPopup {
+        id: web3ErrorPopup
+        // anchors.fill: parent
+        visible: false
+        z: 10
+
+        onSignalAccept: function (accept) {
+            if (accept) {
+                showWeb3ErrorPopup = false;
+            }
+        }
     }
 
     DapPopupInfo {
@@ -185,6 +201,13 @@ Rectangle {
 
     DapRemoveOrderPopup {
         id: removeOrderPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapRemoveMasterNodePopup {
+        id: removeMasterNodePopup
         anchors.fill: parent
         visible: false
         z: 10
@@ -464,8 +487,8 @@ Rectangle {
                 name: qsTr("Diagnostics"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: pathForms + "/UnderConstructions.qml"
-                // page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+                // page: pathForms + "/UnderConstructions.qml"
             });
 
             append({
@@ -597,31 +620,12 @@ Rectangle {
                     clip: true
 
                     Image {
-                        width: 24 * guiApp.scaleFactor
-                        height: 22 * guiApp.scaleFactor
-                        mipmap: true
-                        source: pathResources + pathTheme + "/only-logo-dashboard.svg"
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                    }
-
-                    Image {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.leftMargin: 24 * guiApp.scaleFactor
-                        anchors.topMargin: 20 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 21
                         mipmap: true
-                        source: pathResources + pathTheme + "/cellframe-logo-dashboard.svg"
-                        sourceSize: Qt.size(109 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
-                        opacity: mainRowLayout.isCompact ? 0.0 : 1.0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 150
-                            }
-                        }
+                        source: pathResources + pathTheme + "/logo-cellframe-wallet.svg"
+                        sourceSize: Qt.size(107 * guiApp.scaleFactor, 22 * guiApp.scaleFactor)
                     }
 
                     DapCustomToolTip {
@@ -766,8 +770,8 @@ Rectangle {
         interval: 2000
         repeat: false
         onTriggered: {
-            settingsModule.checkNodeVersion();
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
+            settingsModule.checkNodeVersion();
         }
     }
 
@@ -800,18 +804,18 @@ Rectangle {
             console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
 
             if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
-                console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
+                // console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
                 logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
             } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
                 // Show popup only for manual check when no updates available
                 if (jsonDocument.isManualCheck) {
-                    console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
+                    // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
                 } else {
-                    console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
                 }
             } else {
-                console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
             }
         }
 
@@ -896,6 +900,12 @@ Rectangle {
                 showInfoNotification("Success", "check_icon.png");
             } else {
                 showInfoNotification("Cancelled", "no_icon.png");
+            }
+        }
+        function onWeb3ServerStartError(errorMessage) {
+            console.log("Web3 server start error:", errorMessage);
+            if (showWeb3ErrorPopup) {
+                web3ErrorPopup.smartOpen();
             }
         }
     }
@@ -989,10 +999,10 @@ Rectangle {
 
             messagePopupUpdateNode.height = 220 * guiApp.scaleFactor;
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
-            var header = "<font color='" + currTheme.сrayola + "'>" + qsTr("Node new version is available") + "</font>";
+            var header = "<font color='" + currTheme.crayola + "'>" + qsTr("Node new version is available") + "</font>";
             var curVer = settingsModule.nodeVersion;
             var maxVer = settingsModule.getMaxNodeVersion();
-            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.сrayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
+            var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {

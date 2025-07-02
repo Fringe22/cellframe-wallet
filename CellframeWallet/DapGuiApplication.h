@@ -80,6 +80,8 @@ signals:
     void scaleFactorMinChanged();
     void scaleFactorMaxChanged();
     void isFirstStartChanged();
+
+    void closeApp();
 };
 
 #endif // DAPGUIAPPLICATION_H

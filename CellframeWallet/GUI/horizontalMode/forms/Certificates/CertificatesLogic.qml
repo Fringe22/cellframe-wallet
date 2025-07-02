@@ -5,6 +5,7 @@ import DapCertificateManager.Commands 1.0
 Item {
     id: root
 
+//    property bool requestRunning: false
 
     Component.onCompleted: {
         certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
@@ -149,8 +150,7 @@ Item {
                     }
 
                     break;
-
-                case DapCertificateCommands.UpdateCertificateList:  
+                case DapCertificateCommands.UpdateCertificateList:
                     if (!Array.isArray(result.data)) {
                         console.error("result.data not array")
                         return

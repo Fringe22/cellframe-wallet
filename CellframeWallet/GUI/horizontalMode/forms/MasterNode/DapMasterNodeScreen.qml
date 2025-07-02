@@ -21,22 +21,6 @@ Page
         color: currTheme.mainBackground
     }
 
-    ListModel { id: networkTabsModel }
-
-    state: "DEFAULT_SCREEN"
-    states: [
-        State {
-            name: "DEFAULT_SCREEN"
-            PropertyChanges { target: baseScreen; visible: true }
-            PropertyChanges { target: masterScrollView; visible: false }
-        },
-        State {
-            name: "IS_MASTER_SCREEN"
-            PropertyChanges { target: baseScreen; visible: false }
-            PropertyChanges { target: masterScrollView; visible: true }
-        }
-    ]
-
     DapRectangleLitAndShaded
     {
         anchors.fill: parent
@@ -49,7 +33,7 @@ Page
             Item
         {
             anchors.fill: parent
-            visible: networkTabsModel.count > 0
+            visible: modelMasterNode.count > 0
 
             ListView
             {
@@ -59,12 +43,8 @@ Page
                 anchors.top: parent.top
                 anchors.left: parent.left
                 orientation: ListView.Horizontal
-                model: networkTabsModel
+                model: modelMasterNode
                 interactive: false
-                onCurrentIndexChanged:
-                {
-                    tryStateChange()
-                }
 
                 delegate:
                 Item
@@ -79,7 +59,13 @@ Page
                     MouseArea
                     {
                         anchors.fill: parent
-                        onClicked: tabsView.currentIndex = index
+                        onClicked:
+                        {
+                            nodeMasterModule.currentNetwork = network
+                            nodeMasterModule.currentIndexModel = index
+                            currentIndex = index
+                            updateTokens()
+                        }
                     }
 
                     Text
@@ -93,9 +79,9 @@ Page
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
 
-                        color: tabsView.currentIndex === index ? currTheme.white : currTheme.gray
+                        color: nodeMasterModule.currentNetwork === network ? currTheme.white : currTheme.gray
                         font: mainFont.dapFont.medium14
-                        text: net
+                        text: network
 
                         Behavior on color {ColorAnimation{duration: 200}}
                     }
@@ -128,11 +114,11 @@ Page
                 {
                     anchors.top: parent.bottom
                     anchors.topMargin: -3 * guiApp.scaleFactor
-                    width: networkTabsModel.count > 0 ? tabsView.currentItem.width : 0
+                    width: modelMasterNode.count > 0 ? tabsView.currentItem.width : 0
                     height: 2 * guiApp.scaleFactor
 
                     radius: 8
-                    x: networkTabsModel.count > 0 ? tabsView.currentItem.x : 0
+                    x: modelMasterNode.count > 0 ? tabsView.currentItem.x : 0
                     z: parent.z + 1
                     color: currTheme.lime
 
@@ -149,6 +135,7 @@ Page
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
+                visible: !modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster
             }
 
             // is master node Screen
@@ -160,6 +147,7 @@ Page
                 ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
                 // ScrollBar.vertical.policy: ScrollBar.AlwaysOn
                 clip: true
+                visible: modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster
 
                 contentData:
                     ColumnLayout
@@ -181,7 +169,7 @@ Page
 
     Component.onCompleted:
     {
-        updateNetworkTabs()
+        tabsView.currentIndex = nodeMasterModule.currentIndexModel
         updateTokens()
     }
 
@@ -193,48 +181,6 @@ Page
         baseScreen.updateText()
     }
 
-    function updateNetworkTabs()
-    {
-        var arr = JSON.parse(nodeMasterModule.networksList)
-
-        networkTabsModel.clear()
-        networkTabsModel.append(arr)
-
-        var i=0
-        var indexFound = -1
-        if(nodeMasterModule.currentNetwork === "" && networkTabsModel.count)
-        {
-            for(; i<networkTabsModel.count; ++i)
-            {
-                if(networkTabsModel.get(i).isMaster)
-                {
-                    indexFound = i
-                    break
-                }
-            }
-        }
-        else if(networkTabsModel.count)
-        {
-            for(; i < networkTabsModel.count; ++i)
-            {
-                if(networkTabsModel.get(i).net === nodeMasterModule.currentNetwork)
-                {
-                    indexFound = i
-                    break
-                }
-            }
-        }
-        if(networkTabsModel.count)
-        {
-            if(indexFound <= 0) indexFound = 0
-            tabsView.currentIndex = indexFound
-        }
-        else
-        {
-            console.log("[MasterNodeScreen] Network mpdel is empty")
-        }
-    }
-
     function changeCurrentWallet(wallet)
     {
         if(wallet !== "") {
@@ -242,37 +188,23 @@ Page
             walletModule.updateWalletList()
         }
     }
+    // Binding to model count changes to update data when model is refreshed
+    property int lastModelCount: 0
 
-    function tryStateChange()
-    {
-        var currentIndex = tabsView.currentIndex
-        nodeMasterModule.currentNetwork = networkTabsModel.get(currentIndex).net
-        console.log("[MasterNodeScreen] new current network: ", nodeMasterModule.currentNetwork, ", index: ", currentIndex)
-        var state = networkTabsModel.get(currentIndex).isMaster ? "IS_MASTER_SCREEN" : "DEFAULT_SCREEN"
-        if(dapMasterNodeScreen.state !== state)
-        {
-            dapMasterNodeScreen.state = state
-        }
-    }
 
     Connections
     {
         target: nodeMasterModule
 
+        function onCurrentIndexModelChanged()
+        {
+            tabsView.currentIndex = nodeMasterModule.currentIndexModel
+        }
+
         function onCurrentNetworkChanged()
         {
             updateTokens()
             changeCurrentWallet(nodeMasterModule.currentWalletName)
-        }
-
-        function onNetworksListChanged()
-        {
-            updateNetworkTabs()
-        }
-        
-        function onMasterNodeCreated()
-        {
-            tryStateChange()
         }
     }
 }

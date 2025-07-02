@@ -117,17 +117,24 @@ QtObject {
             rightPage = detailHistory
 
             checkingBufferDetails.append({date: data.date,
-                                             closedDate: data.closedDate,
                                              pair: data.pair,
                                              type: data.type,
                                              side: data.side,
-                                             averagePrice: data.averagePrice,
                                              price: data.price,
                                              filled: data.filled,
                                              amount: data.amount,
                                              total: data.total,
                                              triggerCondition: data.triggerCondition,
-                                             status: data.status})
+                                             expiresIn: data.expiresIn,
+                                             tokenBuy: data.tokenBuy,
+                                             tokenSell: data.tokenSell,
+                                             network: data.network,
+                                             tokenSellOrigin: data.tokenSellOrigin,
+                                             tokenBuyOrigin: data.tokenBuyOrigin,
+                                             hash: data.hash,
+                                             available: data.available,
+                                             limit: data.limit,
+                                             unixDate: data.unixDate})
 
 
             if(bufferDetails.count && checkingBufferDetails.count > 0)

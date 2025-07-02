@@ -35,7 +35,7 @@ project(Cellframe-Wallet VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PAT
 # option(BUILD_TESTING "Build the testing tree" ON)
 # option(ENABLE_REGRESS_TESTS "Enable regression tests" ON)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -97,8 +97,8 @@ add_definitions(
     -DDAP_BRAND="${BRAND}"
     -DDAP_BRAND_BASE_LO="${BRAND_BASE_LO}"
     -DDAP_BRAND_LO="${BRAND_LO}"
-    -DMIN_NODE_VERSION="5.3-361"
-    -DMAX_NODE_VERSION="5.3-361"
+    -DMIN_NODE_VERSION="5.3-374"
+    -DMAX_NODE_VERSION="5.3-374"
 )
 
 # Recursively find all source files
