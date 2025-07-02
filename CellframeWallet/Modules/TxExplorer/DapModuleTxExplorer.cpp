@@ -28,7 +28,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
 
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
-    connect(walletManager, &DapWalletsManager::currentNetworkChanged, this, &DapModuleTxExplorer::slotDataIsLoadReset);
+    // connect(walletManager, &DapWalletsManager::currentNetworkChanged, this, &DapModuleTxExplorer::slotDataIsLoadReset);
     connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork, this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
 }
 
@@ -130,13 +130,15 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     if (!doc.isObject())
         return;
 
-    QString walletName = doc["walletName"].toString();
-    QString networkName = doc["networkName"].toString();
+    QJsonObject historyObject = doc.object();
+    QString walletName = historyObject.value("walletName").toString();
+    QString networkName = historyObject.value("networkName").toString();
 
     if (s_serviceCtrl->getDataManager()->getCurrentWallet().second != walletName)
     {
         return;
     }
+    setDataIsLoad(true);
 
     auto &walletData = m_listsWallets[walletName];
     auto &networkByteArray = walletData.testCash[networkName];
@@ -146,7 +148,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     }
     networkByteArray = historyByte;
 
-    QJsonArray historyArray = doc["history"].toArray();
+    QJsonArray historyArray = historyObject.value("history").toArray();
 
     HistoryList resultList;
 
