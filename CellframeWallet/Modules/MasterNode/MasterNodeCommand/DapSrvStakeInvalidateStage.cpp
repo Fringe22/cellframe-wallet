@@ -89,7 +89,7 @@ void DapSrvStakeInvalidateStage::checkStake()
     {
         QVariantMap request = {
                                 {Dap::KeysParam::HASH_QUEUE_KEY, m_masterNodeInfo.value(MasterNode::QUEUE_INVALIDATE_HASH_KEY).toString()}
-                               ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
+                               ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_ADDR_KEY).toString()}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
 
@@ -220,6 +220,11 @@ void DapSrvStakeInvalidateStage::respondMempoolCheck(const QVariant &rcvData)
         stageComplated();
         m_masterNodeInfo.clear();
     }
+    else if(source == "mempool")
+    {
+        qDebug() << "[DapModuleMasterNode] srv stake is currently in mempool, we'll try to check it out in a while.";
+        QTimer::singleShot(2000, this, &DapSrvStakeInvalidateStage::mempoolCheck);
+    }
     else
     {
         qDebug() << "[DapModuleMasterNode] The transaction is in the mempool";
@@ -248,9 +253,9 @@ void DapSrvStakeInvalidateStage::respondStakeInvalidate(const QVariant &rcvData)
         stakeHash = resultObj["tx_hash"].toString();
         addDataMasterNodeInfo(MasterNode::STAKE_INVALIDATE_HASH_KEY, stakeHash);
     }
-    if(resultObj.contains("idQueue"))
+    if(resultObj.contains("queueHash"))
     {
-        queueHash = resultObj["idQueue"].toString();
+        queueHash = resultObj["queueHash"].toString();
         addDataMasterNodeInfo(MasterNode::QUEUE_INVALIDATE_HASH_KEY, queueHash);
     }
 

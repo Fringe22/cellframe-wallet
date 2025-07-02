@@ -1,8 +1,8 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.2
-import QtQuick.Layouts 1.0
+import QtQuick 
+import QtQuick.Controls 
+import QtQuick.Layouts 
 import Qt5Compat.GraphicalEffects
-import qmlclipboard 1.0
+import qmlclipboard
 import "qrc:/widgets"
 import "../../"
 import "qrc:/"
@@ -11,12 +11,98 @@ Item
 {
     property int textMargins: 16 * guiApp.scaleFactor
     property bool baseInfoShow: true
+    property bool secondInfoShow: true
+    
+    // Property to receive master node data from parent
+    property var masterNodeData: ({})
 
     id: root
-    height: baseInfoHeader.height + baseInfoBody.height + secondInfoHeader.height + secondInfoBody.height + textMargins*6
+    height: baseInfoHeader.height + baseInfoBody.height + (secondInfoShow ? (secondInfoHeader.height + secondInfoBody.height + textMargins*2) : 0) + textMargins*4
 
     QMLClipboard{
         id: clipboard
+    }
+
+    ListModel
+    {
+        id: nodeInfoModel
+    }
+
+    function populateNodeInfoModel()
+    {
+        nodeInfoModel.clear()
+        
+        nodeInfoModel.append({
+            key: "certHash",
+            displayKey: qsTr("Public key:"),
+            value: masterNodeData.publicKey || "",
+            copy: true
+        })
+        
+        nodeInfoModel.append({
+            key: "nodeAddress",
+            displayKey: qsTr("Node address:"),
+            value: masterNodeData.nodeAddress || "",
+            copy: false
+        })
+        
+        nodeInfoModel.append({
+            key: "nodeIP",
+            displayKey: qsTr("Node IP:"),
+            value: masterNodeData.nodeIP || "",
+            copy: false
+        })
+        
+        nodeInfoModel.append({
+            key: "port",
+            displayKey: qsTr("Node port:"),
+            value: masterNodeData.nodePort || "",
+            copy: false
+        })
+        
+        nodeInfoModel.append({
+            key: "stakeValue",
+            addKey: "stakeToken",
+            displayKey: qsTr("Stake amount:"),
+            value: masterNodeData.stakeAmount || "",
+            copy: false
+        })
+        
+        nodeInfoModel.append({
+            key: "stakeHash",
+            displayKey: qsTr("Transaction hash of stake:"),
+            value: masterNodeData.stakeHash || "",
+            copy: true
+        })
+        
+        nodeInfoModel.append({
+            key: "walletName",
+            displayKey: qsTr("Wallet name:"),
+            value: masterNodeData.walletName || "",
+            copy: false
+        })
+        
+        nodeInfoModel.append({
+            key: "walletAddress",
+            displayKey: qsTr("Wallet address:"),
+            value: masterNodeData.walletAddress || "",
+            copy: true
+        })
+    }
+
+    onMasterNodeDataChanged:
+    {
+        populateNodeInfoModel()
+    }
+
+    Component.onCompleted:
+    {
+        populateNodeInfoModel()
+        // Initialize services tabs
+        if (servicesTabModel.count > 0)
+        {
+            servicesTabsView.currentIndex = 0
+        }
     }
 
     // BASE - HEADER
@@ -195,7 +281,7 @@ Item
                     height: 20 * guiApp.scaleFactor
                     anchors.top: parent.top
                     anchors.right: parent.right
-                    visible: key == "walletName" && unlockItem.statusProtected !== ""
+                    visible: key === "walletName" && unlockItem.statusProtected !== ""
 
                     Image
                     {
@@ -390,60 +476,7 @@ Item
         }
     }
 
-    ListModel
-    {
-        id: nodeInfoModel
 
-        ListElement
-        {
-            key: "certHash"
-            displayKey: qsTr("Public key:")
-            copy: true
-        }
-        ListElement
-        {
-            key: "nodeAddress"
-            displayKey: qsTr("Node address:")
-            copy: false
-        }
-        ListElement
-        {
-            key: "nodeIP"
-            displayKey: qsTr("Node IP:")
-            copy: false
-        }
-        ListElement
-        {
-            key: "port"
-            displayKey: qsTr("Node port:")
-            copy: false
-        }
-        ListElement
-        {
-            key: "stakeValue"
-            addKey: "stakeToken"
-            displayKey: qsTr("Stake amount:")
-            copy: false
-        }
-        ListElement
-        {
-            key: "stakeHash"
-            displayKey: qsTr("Transaction hash of stake:")
-            copy: true
-        }
-        ListElement
-        {
-            key: "walletName"
-            displayKey: qsTr("Wallet name:")
-            copy: false
-        }
-        ListElement
-        {
-            key: "walletAddress"
-            displayKey: qsTr("Wallet address:")
-            copy: true
-        }
-    }
 
     ListModel
     {

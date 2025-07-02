@@ -96,6 +96,7 @@ Item
                     bottomLineSpacing: 6 * guiApp.scaleFactor
                     bottomLine.anchors.leftMargin: 6 * guiApp.scaleFactor
                     bottomLine.anchors.rightMargin: 0
+                    backgroundColor: currTheme.popup
                     indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
                     indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
@@ -107,7 +108,7 @@ Item
 
                     onTextChanged:
                     {
-                        if(textInputPasswordConfirmWallet.text == textInputPasswordWallet.text)
+                        if(textInputPasswordConfirmWallet.text === textInputPasswordWallet.text)
                             text.length < 4 ? continueBtn.enabled = false : continueBtn.enabled = true
                         else
                             continueBtn.enabled = false
@@ -137,6 +138,7 @@ Item
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.topMargin: 33 * guiApp.scaleFactor
+                    backgroundColor: currTheme.popup
                     bottomLineVisible: true
                     bottomLineSpacing: 6 * guiApp.scaleFactor
                     bottomLine.anchors.leftMargin: 6 * guiApp.scaleFactor

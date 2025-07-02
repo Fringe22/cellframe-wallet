@@ -3,10 +3,6 @@
 #include <QThreadPool>
 #include <cstdlib>
 
-extern "C" {
-#include "dap_events.h"
-}
-
 // Static instance
 ShutdownManager* ShutdownManager::s_instance = nullptr;
 

@@ -50,7 +50,6 @@ bool DapAbstractModule::statusProcessing()
 {
     return m_statusProcessing;
 }
-
 void DapAbstractModule::setStatusProcessing(bool status)
 {
     m_statusProcessing = status;
