@@ -74,6 +74,8 @@ DapRecoveryWalletRightPanelForm
             dapButtonAction.enabled = true
         }
 
+        walletHashManager.setWordsNumber(logicWallet.is12Words ? 12 : 24)
+
         walletInfo.recovery_hash = ""
 
         if (logicWallet.walletRecoveryType === "Words")
@@ -111,7 +113,7 @@ DapRecoveryWalletRightPanelForm
             {
                 dapTextTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
-                walletHashManager.generateNewWords(walletInfo.password, logicWallet.is12Words ? 12 : 24)
+                walletHashManager.generateNewWords(walletInfo.password)
             }
             else
             {

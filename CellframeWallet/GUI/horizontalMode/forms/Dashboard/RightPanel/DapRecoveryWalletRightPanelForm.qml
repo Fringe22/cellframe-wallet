@@ -122,14 +122,12 @@ DapRectangleLitAndShaded
             id: topMargin
             Layout.fillWidth: true
             height: 20 * guiApp.scaleFactor
-            anchors.top: textTopMessage.bottom
         }
 
         ScrollView {
             visible: logicWallet.walletRecoveryType === "Words"
             Layout.preferredHeight: 298 * guiApp.scaleFactor
             Layout.fillWidth: true
-            anchors.top: topMargin.bottom
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -359,6 +357,7 @@ DapRectangleLitAndShaded
 
                     implicitHeight: 36 * guiApp.scaleFactor
                     implicitWidth: 155 * guiApp.scaleFactor
+                    radius: 30
                     checkable: true
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -378,6 +377,7 @@ DapRectangleLitAndShaded
 
                     implicitHeight: 36 * guiApp.scaleFactor
                     implicitWidth: 155 * guiApp.scaleFactor
+                    radius: 30
                     textButton: qsTr("Next")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0

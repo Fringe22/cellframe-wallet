@@ -119,10 +119,6 @@ DapBottomScreen{
                                                 if (logicMainApp.restoreWalletMode) {
                                                     nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
                                                 }
-                                                else {
-                                                    actionButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password) && checkBoxWarning1.checked && checkBoxWarning2.checked
-                                                    nextButton.enabled = false
-                                                }
                                             }
                                         }
                                     }
@@ -138,10 +134,6 @@ DapBottomScreen{
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
                                                     nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
-                                                }
-                                                else {
-                                                    actionButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password) && checkBoxWarning1.checked && checkBoxWarning2.checked
-                                                    nextButton.enabled = false
                                                 }
                                             }
                                         }
@@ -519,13 +511,15 @@ DapBottomScreen{
 
         if(recoveryType === qsTr("Words"))
         {
+            walletHashManager.setWordsNumber(logicMainApp.walletRecoveryType === qsTr("12 words") ? 12 : 24)
+
             if (!logicMainApp.restoreWalletMode)
             {
                 actionButton.textButton = qsTr("Copy")
                 textTopMessage.color = "#79FFFA"
                 textTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
-                walletHashManager.generateNewWords(logicMainApp.walletPass, logicMainApp.is12Words ? 12 : 24)
+                walletHashManager.generateNewWords(logicMainApp.walletPass)
             }
             else
             {

@@ -36,13 +36,14 @@ signals:
 
 // 24 words
 public slots:
-    void generateNewWords(QString password, int wordsNumber);
+    void generateNewWords(QString password);
     void getHashForWords(QString password);
     void clearWords();
     void copyWordsToClipboard();
     bool pasteWordsFromClipboard(QString password);
     bool onAllWordsFilled(QString password);
     bool updateWord(const QString& word, int index, const QString& password);
+    void setWordsNumber(int wordsNumber);
 
 // backup file
 public slots:

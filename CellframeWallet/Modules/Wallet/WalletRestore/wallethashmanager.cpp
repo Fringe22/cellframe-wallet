@@ -31,10 +31,9 @@ void WalletHashManager::setWalletVersion(int version)
     }
 }
 
-void WalletHashManager::generateNewWords(QString pass, int wordsNumber)
+void WalletHashManager::generateNewWords(QString pass)
 {
-    words_number = wordsNumber;
-    currentWords = randomWords.getRandomWords(wordsNumber);
+    currentWords = randomWords.getRandomWords(words_number);
     getHashForWords(pass);
 }
 
@@ -108,6 +107,11 @@ void WalletHashManager::copyWordsToClipboard()
     clipboard->setText(allWords);
 }
 
+void WalletHashManager::setWordsNumber(int wordsNumber)
+{
+    words_number = wordsNumber;
+}
+
 bool WalletHashManager::updateWord(const QString& word, int index, const QString& password)
 {
     // First ensure the list has the correct size
@@ -162,9 +166,12 @@ bool WalletHashManager::pasteWordsFromClipboard(QString pass) // only mulptiple 
 
     for (int i = 0; i < newWords.size(); ++i) {
         QString cleaned;
-        for (QChar ch : newWords[i]) {
+        for (int j = 0; j < newWords[i].size(); ++j) {
+            QChar ch = newWords[i][j];
             if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
                 cleaned.append(ch.toLower());
+            } else if (ch == '-' && j != 0 && j != newWords[i].size() - 1 && newWords[i][j-1].isLetter()) {
+                cleaned.append('-');
             }
         }
         newWords[i] = cleaned;
