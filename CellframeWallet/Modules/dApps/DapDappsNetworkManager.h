@@ -34,6 +34,9 @@ private slots:
     void onReload();
 
 private:
+    void processCompleteResponse(const QByteArray &responseData, class HttpClient *cli, class QTimer *timeoutTimer);
+
+private:
     QMutex mtx;
     std::atomic<bool> s_wait_http_req{false};
 

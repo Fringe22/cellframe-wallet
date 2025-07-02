@@ -31,7 +31,7 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     {
         qDebug() << "[DapModuleSettings] initDone";
         initConnect();
-        checkNodeVersion();
+        // checkNodeVersion();
         setStatusInit(true);
     });
     connect(m_guiVersionController, &DapVersionController::sigVersionInfo, this, &DapModuleSettings::guiVersionRespond);
@@ -40,7 +40,7 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         m_timerVersionCheck->stop();
         setNodeUpdateType(nodeUpdateType::NONE);
         setNodeVersion(QString());
-        checkNodeVersion();
+        // checkNodeVersion();
     });
     m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
 }
@@ -74,8 +74,11 @@ void DapModuleSettings::checkNeedDownload()
     {
         return;
     }
+
+    bool isInstalled = cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeInstalled();
+
      // && !m_modulesCtrl->getCountRestart()
-    if (!cellframe_node::getCellframeNodeInterface(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL ? "local": DapNodeMode::getRPCAddress())->nodeInstalled())
+    if (!isInstalled)
     {
         emit signalIsNeedInstallNode(true, getUrlForNodeDownload());
     }

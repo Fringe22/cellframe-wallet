@@ -18,7 +18,7 @@ Item {
 
     function filter(text){
         validTextLength = text.length >= 0
-        if (validTextLength) { 
+        if (validTextLength) {
             awaitingValidText = text
             waitInputTimer.restart()
         }
