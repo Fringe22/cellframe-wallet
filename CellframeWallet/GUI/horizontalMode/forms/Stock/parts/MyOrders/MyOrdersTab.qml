@@ -65,8 +65,10 @@ RowLayout
 
     LogicMyOrders{id: logic}
 
-    onSetCurrentMainScreen:
+    onSetCurrentMainScreen: function(screen)
+    {
         logic.changeMainPage(screen)
+    }
 
     Component.onCompleted: {
         logic.initOrdersModels()

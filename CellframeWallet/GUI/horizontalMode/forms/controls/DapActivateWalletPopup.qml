@@ -158,6 +158,7 @@ Item{
                     bottomLineSpacing: 5 * guiApp.scaleFactor
                     bottomLine.anchors.leftMargin: 8 * guiApp.scaleFactor
                     bottomLine.anchors.rightMargin: 0
+                    backgroundColor: currTheme.popup
                     indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
                     indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"

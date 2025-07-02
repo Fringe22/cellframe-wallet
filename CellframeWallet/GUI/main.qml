@@ -9,17 +9,17 @@ import QtQuick.VirtualKeyboard.Styles
 
 import "qrc:/resources/QML"
 
-import "qrc:/mode/horizontal/horizontalMode/Resources/theme/" as HorizontalTheme
-import "qrc:/mode/vertical/verticalMode/Resources/theme/" as VerticalTheme
+import "qrc:/themes/themes/DarkGrayTheme"
 
 ApplicationWindow {
     id: rootWindow
+    property bool isClosed: false
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
     property string pathForms: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms" : "qrc:/mode/vertical/verticalMode/forms"
     property string pathResources: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/" : "qrc:/mode/vertical/verticalMode/Resources/"
 
-    property string pathTheme: isBlackTheme ? "BlackTheme" : "LightTheme"
-    property var currTheme: guiApp.guiMode === "horizontal" ? isBlackTheme ? h_blackTheme : h_lightTheme : isBlackTheme ? v_blackTheme : v_lightTheme
+    property string pathTheme: isBlackTheme ? "BlackTheme" : "LightTheme" //todo: accets folder
+    property var currTheme: darkGrayTheme
     property bool isBlackTheme: true
     property alias mainFont: quicksandFonts
 
@@ -28,14 +28,14 @@ ApplicationWindow {
     property bool autoResize: true
 
     // Safe Area for mobile devices - top only for header
-    property int safeAreaTop: isMobile ? (Qt.platform.os === "ios" ? 44 : 24) : 0
+    property int safeAreaTop: isMobile ? (Qt.platform.os === "ios" ? guiApp.scaleFactor * 44 : guiApp.scaleFactor * 24) : 0
     property int safeAreaLeft: 0
     property int safeAreaRight: 0
 
     x: Screen.width / 2 - width / 2
     y: Screen.height / 2 - height / 2
 
-    color: "black"
+    color: darkGrayTheme.mainBackground
     visible: true
 
     visibility: isMobile ? ApplicationWindow.Maximized : ApplicationWindow.Windowed
@@ -52,18 +52,9 @@ ApplicationWindow {
         isMediumBold: true
     }
 
-    HorizontalTheme.Light {
-        id: h_lightTheme
-    }
-    HorizontalTheme.Black {
-        id: h_blackTheme
-    }
-
-    VerticalTheme.Light {
-        id: v_lightTheme
-    }
-    VerticalTheme.Black {
-        id: v_blackTheme
+    DarkGrayTheme
+    {
+        id: darkGrayTheme
     }
 
     Item {
@@ -155,8 +146,6 @@ ApplicationWindow {
             pathForms = guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms" : "qrc:/mode/vertical/verticalMode/forms";
 
             pathResources = guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/" : "qrc:/mode/vertical/verticalMode/Resources/";
-
-            currTheme = guiApp.guiMode === "horizontal" ? isBlackTheme ? h_blackTheme : h_lightTheme : isBlackTheme ? v_blackTheme : v_lightTheme;
 
             baseWidth = DEFAULT_WIDTH;
             baseHeight = DEFAULT_HEIGHT;
@@ -256,21 +245,37 @@ ApplicationWindow {
 
                 if (screenHeight >= 812 && screenWidth >= 375) {
                     // iPhone X and newer
-                    safeAreaTop = Math.max(47, Screen.devicePixelRatio * 20);
+                    safeAreaTop = Math.max(guiApp.scaleFactor *47, Screen.devicePixelRatio * 20);
                 } else {
                     // Older iPhones
-                    safeAreaTop = 20;
+                    safeAreaTop = guiApp.scaleFactor *20;
                 }
             } else if (Qt.platform.os === "android") {
                 // For Android with various screens
-                safeAreaTop = Math.max(24, Screen.devicePixelRatio * 8);
+                safeAreaTop = Math.max(guiApp.scaleFactor *24, Screen.devicePixelRatio * 8);
             }
         }
     }
 
     onClosing: {
-        console.log("App is closing");
-        iFaceLoader.source = "";
-        Qt.quit();
+        closeApp();
+    }
+
+    Connections
+    {
+        target: guiApp
+        onCloseApp: function() {
+           closeApp();
+        }
+    }
+
+    function closeApp()
+    {
+        if(!isClosed) {
+            console.log("App is closing");
+            iFaceLoader.source = "";
+            isClosed = true;
+            // Qt.quit() removed - let ShutdownManager handle application exit
+        }
     }
 }
