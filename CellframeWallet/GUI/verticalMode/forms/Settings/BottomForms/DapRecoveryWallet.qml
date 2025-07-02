@@ -24,20 +24,22 @@ DapBottomScreen{
         anchors.fill: parent
         anchors.margins: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
-        spacing: 0
+        spacing: 24 * guiApp.scaleFactor
 
         Text
         {
             id: textTopMessage
+            width: 278 * guiApp.scaleFactor
             Layout.fillWidth: true
-            Layout.topMargin: 24 * guiApp.scaleFactor
-            Layout.leftMargin: 33 * guiApp.scaleFactor
-            Layout.rightMargin: 33 * guiApp.scaleFactor
+            //Layout.topMargin: 24 * guiApp.scaleFactor
+            Layout.leftMargin: 49 * guiApp.scaleFactor
+            Layout.rightMargin: 48 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
             horizontalAlignment: Text.AlignHCenter
             color: currTheme.neon
             wrapMode: Text.WordWrap
-            font: mainFont.dapFont.regular14
+            font.family: "Quicksand"
+            font.pixelSize: 14
         }
 
         ScrollView {
@@ -45,7 +47,7 @@ DapBottomScreen{
             Layout.fillWidth: true
             Layout.fillHeight: false
             Layout.maximumHeight: logicMainApp.restoreWalletMode ? 309 * guiApp.scaleFactor : 241 * guiApp.scaleFactor
-            Layout.topMargin: 24 * guiApp.scaleFactor
+            //Layout.topMargin: 24 * guiApp.scaleFactor
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
@@ -75,7 +77,8 @@ DapBottomScreen{
                                 text: index < wordsModel.length ? wordsModel[index] : ""
                                 leftPadding: 20 * guiApp.scaleFactor
                                 rightPadding: logicMainApp.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
-                                font: mainFont.dapFont.regular16
+                                font.family: "Quicksand"
+                                font.pixelSize: 16
                                 color: currTheme.white
                                 backgroundColor: currTheme.secondaryBackground
                                 horizontalAlignment: Text.AlignHCenter
@@ -143,8 +146,8 @@ DapBottomScreen{
 
                             Text {
                                 z: 1
-                                x: 8 * guiApp.scaleFactor
-                                y: 4 * guiApp.scaleFactor
+                                x: 6.37 * guiApp.scaleFactor
+                                y: 5.5 * guiApp.scaleFactor
                                 text: (index + 1).toString()
                                 color: currTheme.lightGreen
                                 font.family: "Quicksand"
@@ -190,7 +193,8 @@ DapBottomScreen{
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            font: mainFont.dapFont.regular14
+            font.family: "Quicksand"
+            font.pixelSize: 14
         }
 
         Item {
@@ -244,7 +248,8 @@ DapBottomScreen{
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            font: mainFont.dapFont.regular14
+            font.family: "Quicksand"
+            font.pixelSize: 14
         }
 
         RowLayout {
@@ -265,8 +270,6 @@ DapBottomScreen{
                 fontButton: mainFont.dapFont.medium14
 
                 onClicked: {
-                    nextButton.enabled = true
-
                     if (recoveryType === qsTr("Words"))
                     {
                         if (!logicMainApp.restoreWalletMode)
@@ -276,6 +279,7 @@ DapBottomScreen{
                                 qsTr("Recovery words copied to clipboard. Keep them in a safe place before proceeding to the next step.")
 
                             walletHashManager.copyWordsToClipboard()
+                            nextButton.enabled = true
                         }
                         else
                         {
@@ -321,8 +325,7 @@ DapBottomScreen{
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 132 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignCenter
-                textButton: logicMainApp.restoreWalletMode && recoveryType !== qsTr("Words") ?
-                                qsTr("Import wallet") : qsTr("Create wallet")
+                textButton: qsTr("Next")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
@@ -526,7 +529,7 @@ DapBottomScreen{
                 actionButton.textButton = qsTr("Paste")
                 textTopMessage.color = "#6F9F00"
                 textTopMessage.text =
-                    qsTr("Copy the previously saved words to the clipboard and click the 'Paste' button.")
+                    qsTr("Copy the previously saved words to the \nclipboard and click the 'Paste' button.")
                 walletHashManager.clearWords()
             }
 

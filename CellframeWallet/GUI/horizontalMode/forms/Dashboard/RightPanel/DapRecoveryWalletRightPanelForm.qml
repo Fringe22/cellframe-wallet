@@ -92,7 +92,8 @@ DapRectangleLitAndShaded
                 id: textMethod
                 color: currTheme.white
                 text: qsTr("Recovery method: %1 words").arg(fieldsNumber)
-                font: mainFont.dapFont.medium12
+                font.family: "Quicksand"
+                font.pixelSize: 12
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
@@ -164,10 +165,11 @@ DapRectangleLitAndShaded
                                 text: index < wordsModel.length ? wordsModel[index] : ""
                                 leftPadding: 20 * guiApp.scaleFactor
                                 rightPadding: logicWallet.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
-                                font: mainFont.dapFont.regular16
+                                font.family: "Quicksand"
+                                font.pixelSize: 16
                                 color: currTheme.placeHolderTextColor
                                 backgroundColor: currTheme.mainBackground
-                                horizontalAlignment: Text.AlignHCenter
+                                horizontalAlignment: Text.AlignLeft
                                 borderWidth: 1 * guiApp.scaleFactor
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
@@ -208,10 +210,6 @@ DapRectangleLitAndShaded
                                                 if (logicWallet.restoreWalletMode) {
                                                     dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
                                                 }
-                                                else {
-                                                    dapButtonAction.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password) && checkBox1.isChecked && checkBox2.isChecked
-                                                    dapButtonNext.enabled = false
-                                                }
                                             }
                                         }
                                     }
@@ -228,10 +226,6 @@ DapRectangleLitAndShaded
                                                 if (logicWallet.restoreWalletMode) {
                                                     dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
                                                 }
-                                                else {
-                                                    dapButtonAction.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password) && checkBox1.isChecked && checkBox2.isChecked
-                                                    dapButtonNext.enabled = false
-                                                }
                                             }
                                         }
                                     }
@@ -240,8 +234,8 @@ DapRectangleLitAndShaded
 
                             Text {
                                 z: 1
-                                x: 8 * guiApp.scaleFactor
-                                y: 4 * guiApp.scaleFactor
+                                x: 6.37 * guiApp.scaleFactor
+                                y: 5.5 * guiApp.scaleFactor
                                 text: (index + 1).toString()
                                 color: currTheme.lightGreen
                                 font.family: "Quicksand"
@@ -287,14 +281,12 @@ DapRectangleLitAndShaded
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-            font: mainFont.dapFont.regular14
+            font.family: "Quicksand"
+            font.pixelSize: 14
         }
 
-        Item
-        {
-            id: frameBottom
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+        Item { 
+            Layout.preferredHeight: 16 * guiApp.scaleFactor
         }
 
         ColumnLayout{
@@ -304,7 +296,7 @@ DapRectangleLitAndShaded
             spacing: 16 * guiApp.scaleFactor
 
             Item {
-                Layout.topMargin: 8 * guiApp.scaleFactor
+                //Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 width: 90 * guiApp.scaleFactor
                 height: 28 * guiApp.scaleFactor
