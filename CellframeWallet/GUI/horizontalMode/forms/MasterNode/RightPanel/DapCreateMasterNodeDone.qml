@@ -109,7 +109,7 @@ DapRectangleLitAndShaded
                         horizontalAlignment: Text.AlignLeft
                         color: currTheme.white
                         font: mainFont.dapFont.regular13
-                        text: nodeMasterModule.getDataRegistration("stakeHash")
+                        text: modelMasterNode.getObject(nodeMasterModule.currentIndexModel).stakeHash
                         elide: Text.ElideMiddle
                         MouseArea{
                             anchors.fill: parent

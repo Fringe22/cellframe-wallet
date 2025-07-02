@@ -160,47 +160,116 @@ void DapDappsNetworkManager::onReload()
 
 void DapDappsNetworkManager::fetchPluginsList()
 {
+    qDebug() << "Fetching plugins list from:" << m_path;
+    
     // Parse URL to extract host and port
     QUrl urlObj(m_path);
     QString host = urlObj.host();
-    int port = urlObj.port(80); // Default to 80 if no port specified
+    int port = urlObj.port(80);
 
-    HttpClient cli(host, port);
-    cli.setAutoRedirect(true);  // Auto redirect
+    // Create HttpClient in heap so it lives until request completes
+    auto* cli = new HttpClient(host, port, this);
+    cli->setAutoRedirect(true);
 
-    QEventLoop eventLoop;
-    bool requestCompleted = false;
-    bool requestSuccess = false;
-    QString responseBody;
+    // Add proper headers to avoid server blocking and force non-chunked response
+    QMap<QString, QString> headers;
+    headers["User-Agent"] = "CellframeWallet/1.0 (Linux; Qt6)";
+    headers["Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+    headers["Accept-Language"] = "en-US,en;q=0.5";
+    headers["Connection"] = "close";  // Force connection close to avoid chunked encoding
+    headers["Accept-Encoding"] = "identity";  // Disable compression and chunked encoding
+    headers["Cache-Control"] = "no-cache";
+    headers["Pragma"] = "no-cache";
 
-    qDebug() << "Fetching plugins list from:" << host << ":" << port << "/wallet/";
-
-    cli.Get("/wallet/", QMap<QString, QString>(),
-        [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
-            Q_UNUSED(headers)
-            
-            if (statusCode == 200 && data && dataSize > 0) {
-                responseBody = QString::fromUtf8(static_cast<const char*>(data), dataSize);
-                requestSuccess = true;
-                qDebug() << "Received response body size:" << dataSize << "bytes";
-                qDebug() << "Response preview:" << responseBody.left(500); // Show first 500 chars
-            } else {
-                qWarning() << "Failed to fetch plugin list. Status code:" << statusCode;
+    // Create shared buffer to accumulate chunked data
+    auto accumulatedData = std::make_shared<QByteArray>();
+    auto progressCallCount = std::make_shared<int>(0);
+    auto startTime = std::make_shared<QDateTime>(QDateTime::currentDateTime());
+    auto lastProgressTime = std::make_shared<QDateTime>(QDateTime::currentDateTime());
+    
+    // Timeout timer - if no progress for 10 seconds, force completion
+    auto* timeoutTimer = new QTimer(this);
+    timeoutTimer->setSingleShot(true);
+    timeoutTimer->setInterval(10000);
+    
+    connect(timeoutTimer, &QTimer::timeout, [this, cli, accumulatedData, timeoutTimer]() {
+        qWarning() << "HTTP request timeout, processing accumulated data:" << accumulatedData->size() << "bytes";
+        processCompleteResponse(*accumulatedData, cli, timeoutTimer);
+    });
+    
+    timeoutTimer->start();
+    
+    // Check if host is valid
+    if (host.isEmpty()) {
+        qCritical() << "HTTP ERROR: Host is empty!";
+        return;
+    }
+    if (port == 0) {
+        qCritical() << "HTTP ERROR: Port is 0!";
+        return;
+    }
+    
+    cli->Get("/wallet/", headers,
+        // Success callback - may not be called in streaming mode
+        [this, cli, accumulatedData, timeoutTimer](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+            // Add any direct data to accumulated data
+            if (data && dataSize > 0) {
+                accumulatedData->append(static_cast<const char*>(data), dataSize);
             }
             
-            requestCompleted = true;
-            eventLoop.quit();
+            // Process the complete response
+            processCompleteResponse(*accumulatedData, cli, timeoutTimer);
         },
-        [&](int errorCode, const QString &errorMsg) {
-            qWarning() << "Failed to fetch plugin list. Error:" << errorCode << errorMsg;
-            requestCompleted = true;
-            eventLoop.quit();
+        // Progress callback - accumulates chunked data
+        [this, accumulatedData, progressCallCount, lastProgressTime, timeoutTimer, cli](const void *data, size_t chunkSize, size_t totalSize) {
+            (*progressCallCount)++;
+            *lastProgressTime = QDateTime::currentDateTime();
+            
+            // Reset timeout timer on each progress call
+            timeoutTimer->start();
+            
+            if (data && chunkSize > 0) {
+                accumulatedData->append(static_cast<const char*>(data), chunkSize);
+            }
+            
+            // Check if this might be the last chunk
+            if (totalSize > 0 && accumulatedData->size() >= totalSize) {
+                // Process complete data now since success callback won't be called
+                QMetaObject::invokeMethod(this, [this, accumulatedData, cli, timeoutTimer]() {
+                    processCompleteResponse(*accumulatedData, cli, timeoutTimer);
+                }, Qt::QueuedConnection);
+            } else if (chunkSize == 0) {
+                // Process complete data now since success callback won't be called  
+                QMetaObject::invokeMethod(this, [this, accumulatedData, cli, timeoutTimer]() {
+                    processCompleteResponse(*accumulatedData, cli, timeoutTimer);
+                }, Qt::QueuedConnection);
+            }
+        },
+        // Error callback - called on network/connection errors
+        [this, cli, accumulatedData, timeoutTimer](int errorCode, const QString &errorMsg) {
+            qWarning() << "HTTP request error:" << errorCode << errorMsg;
+            
+            // Try to process any accumulated data even on error
+            processCompleteResponse(*accumulatedData, cli, timeoutTimer);
         });
+    // Method returns IMMEDIATELY without waiting for response!
+}
 
-    eventLoop.exec();
-
-    if (requestSuccess) {
-        // Look for .zip files in HTML content - improved regex pattern
+void DapDappsNetworkManager::processCompleteResponse(const QByteArray &responseData, HttpClient *cli, QTimer *timeoutTimer)
+{
+    // Stop and cleanup timers
+    if (timeoutTimer) {
+        timeoutTimer->stop();
+        timeoutTimer->deleteLater();
+    }
+    
+    // Cleanup HttpClient
+    cli->deleteLater();
+    
+    if (responseData.size() > 0) {
+        QString responseBody = QString::fromUtf8(responseData);
+        
+        // Parse zip files from HTML content
         QRegularExpression zipRegex(R"([a-zA-Z0-9_\-\.]+\.zip)");
         QRegularExpressionMatchIterator iterator = zipRegex.globalMatch(responseBody);
         
@@ -210,13 +279,17 @@ void DapDappsNetworkManager::fetchPluginsList()
             QString zipFile = match.captured(0);
             if (!m_bufferFiles.contains(zipFile)) {
                 m_bufferFiles.append(zipFile);
-                qDebug() << "Found plugin file:" << zipFile;
+                qDebug() << "Found plugin:" << zipFile;
             }
         }
         
-        qDebug() << "Total found plugins:" << m_bufferFiles.size();
-        emit sigPluginsListFetched();
+        qDebug() << "Found" << m_bufferFiles.size() << "plugins";
     } else {
-        qWarning() << "Failed to fetch plugins list - no valid response";
+        qWarning() << "Empty response received";
     }
+    
+    // Always emit signal on completion
+    QMetaObject::invokeMethod(this, [this]() {
+        emit sigPluginsListFetched();
+    }, Qt::QueuedConnection);
 }

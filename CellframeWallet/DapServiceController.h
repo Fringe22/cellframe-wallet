@@ -76,6 +76,7 @@ signals:
     void nodeParamChanged();
 
     void webTransactionSuccessSignal(bool isSuccess);
+    void web3ServerStartError(QString errorMessage);
 
 ///------RCV HANDLERS SIGNALS------///
 

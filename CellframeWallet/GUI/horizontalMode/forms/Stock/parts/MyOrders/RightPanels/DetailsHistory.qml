@@ -1,7 +1,7 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.12
+import QtQuick.Layouts
+import QtQuick.Controls
 import "qrc:/widgets"
 import "../parts"
 import "../../../../controls"
@@ -118,25 +118,26 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("Order Hash")
                     content.text: safeBufferDetails ? safeBufferDetails.hash : ""
                     title.color: currTheme.gray
+                    copyButton.visible: true
                 }
                 DetailsText {
                     title.text: qsTr("Sell Token")
-                    content.text: safeBufferDetails ? safeBufferDetails.sellToken : ""
+                    content.text: safeBufferDetails ? safeBufferDetails.tokenSell : ""
                     title.color: currTheme.gray
                 }
                 DetailsText {
                     title.text: qsTr("Buy Token")
-                    content.text: safeBufferDetails ? safeBufferDetails.buyToken : ""
+                    content.text: safeBufferDetails ? safeBufferDetails.tokenBuy : ""
                     title.color: currTheme.gray
                 }
-                DetailsText {
-                    title.text: qsTr("Amount (Datoshi)")
-                    content.text: safeBufferDetails ? safeBufferDetails.amountDatoshi : ""
-                    title.color: currTheme.gray
-                }
+                // DetailsText {
+                //     title.text: qsTr("Amount (Datoshi)")
+                //     content.text: safeBufferDetails ? safeBufferDetails.amountDatoshi : ""
+                //     title.color: currTheme.gray
+                // }
                 DetailsText {
                     title.text: qsTr("Created Unix Time")
-                    content.text: safeBufferDetails ? safeBufferDetails.unixTime : ""
+                    content.text: safeBufferDetails ? safeBufferDetails.unixDate : ""
                     title.color: currTheme.gray
                 }
                 // DetailsText {

@@ -12,7 +12,7 @@ const QString DapVersionController::URL = "url";
 DapVersionController::DapVersionController(QObject *parent) : QObject()
 {
     QString os_name;
-    QString branch = "release-4.0";
+    QString branch = "master";
 
 #ifdef Q_OS_WIN
     os_name = "windows";
