@@ -22,6 +22,8 @@ Page {
     {
         modelHistory.setFilterString()
         modelHistory.setCurrentStatus("All statuses")
+        var data = ["All time", false]
+        modelHistory.setCurrentPeriod(data)
         modelHistory.setNetworkFilter(walletModule.currentNetworkName)
         modelHistory.setLastActions(true)
 
