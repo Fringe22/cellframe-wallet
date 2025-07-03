@@ -55,7 +55,7 @@ DapBottomScreen{
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
-            contentWidth: parent.width
+            contentWidth: width
             contentHeight: wordsGrid.height
 
             ColumnLayout {
@@ -64,7 +64,8 @@ DapBottomScreen{
 
                 GridLayout {
                     id: wordsGrid
-                    Layout.fillWidth: true
+                    //Layout.fillWidth: true
+                    width: parent.width
                     columns: 2
                     columnSpacing: 8 * guiApp.scaleFactor
                     rowSpacing: 8 * guiApp.scaleFactor
