@@ -389,6 +389,8 @@ Page
     Component.onCompleted:
     {
         modelHistory.setLastActions(false)
+        var data = ["All time", false]
+        modelHistory.setCurrentPeriod(data)
         modelHistory.setNetworkFilter("All")
 
         today = new Date()
