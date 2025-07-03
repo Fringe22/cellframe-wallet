@@ -6,7 +6,7 @@ import "../../controls"
 
 DapRecoveryWalletRightPanelForm
 {
-    property var awareSeedPhrasePopup: parent.parent.parent.awareSeedPhrasePopup
+    property var awareSeedPhrasePopup
     
     QMLClipboard {
         id: clipboard
@@ -64,6 +64,9 @@ DapRecoveryWalletRightPanelForm
 
     Component.onCompleted:
     {
+        awareSeedPhrasePopup = parent && parent.parent && parent.parent.parent
+            ? parent.parent.parent.awareSeedPhrasePopup
+            : null
         console.log("DapRecoveryWalletRightPanelForm Component.onCompleted")
         console.log("walletInfo.name", walletInfo.name)
 //        print("logicWallet.restorelogicMainApp.WalletMode", logicWallet.restoreWalletMode)

@@ -40,6 +40,8 @@ void WalletHashManager::generateNewWords(QString pass)
 
 void WalletHashManager::getHashForWords(QString pass)
 {
+    qDebug() << "Hash is generated for " << currentWords.size() << " words: " << currentWords.join(" ");
+
     currentHash = calculateHash(currentWords, pass);
     updateWordsModelAndHash();
 }
@@ -132,7 +134,6 @@ bool WalletHashManager::updateWord(const QString& word, int index, const QString
     lowerWord.replace(QRegularExpression("-+"), "-");
 
     currentWords[index] = lowerWord;
-    context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
 
     return onAllWordsFilled(password);
 }
@@ -190,8 +191,6 @@ bool WalletHashManager::pasteWordsFromClipboard(QString pass) // only mulptiple 
             updateWord(newWords[i], i, pass);
         }
         
-        currentHash = calculateHash(newWords, pass);
-        emit setHashString(currentHash);
         return true;
     }
 
