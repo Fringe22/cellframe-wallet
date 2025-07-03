@@ -1,4 +1,3 @@
-
 CMakeCache.txt
 CMakeFiles
 CMakeScripts
@@ -24,5 +23,6 @@ build*
 .locals/*
 utils/hooks/**/__pycache__/
 .mcp/*
-
-
+.context/*
+slc
+.cursorrules

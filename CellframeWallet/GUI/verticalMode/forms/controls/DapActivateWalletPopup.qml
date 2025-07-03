@@ -14,7 +14,8 @@ DapBottomScreen{
     property bool isExpired: false
 
     heightForm:  isExpired? 439 * guiApp.scaleFactor : 397 * guiApp.scaleFactor
-    header.text: qsTr("Activate ") + "'" + nameWallet + "'" + qsTr(" wallet")
+    header.textFormat: Text.RichText
+    header.text: qsTr("Activate ") + "<span style='color:" + currTheme.orange + "'>" + nameWallet + "</span>" + qsTr(" wallet")
     header.elide: Text.ElideMiddle
 
     id: popup
@@ -284,6 +285,11 @@ DapBottomScreen{
         visible = false
         dapBottomPopup.hide()
     }
+    function pop(){
+        isOpen = false
+        visible = false
+        dapBottomPopup.pop()
+    }
 
     function show(name_wallet, expired){
         isExpired = expired
@@ -306,13 +312,8 @@ DapBottomScreen{
                 framePass.border.width = 0
                 textError.visible = false
                 activatingSignal(nameWallet, true)
-
-                mainWindow.infoItem.showInfo(
-                            171 * guiApp.scaleFactor,0,
-                            qsTr("Wallet activated"),
-                            pathResources + pathTheme + "/icons/other/icon_walletUnlocked.svg")
-
-                hide()
+                mainWindow.showInfoNotification("Wallet activated", "icon_walletUnlocked.svg")
+                pop()
             }
             else
             {

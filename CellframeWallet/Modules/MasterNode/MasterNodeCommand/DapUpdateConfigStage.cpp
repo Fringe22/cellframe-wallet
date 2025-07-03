@@ -22,7 +22,7 @@ void DapUpdateConfigStage::updateConfigForCancel(const QVariantMap& masterNodeIn
 {
     QString network = masterNodeInfo.value(MasterNode::NETWORK_KEY).toString();
     int nodesCount = allMasterNode.size();
-    if(nodesCount == 0 || (nodesCount == 1 && allMasterNode.contains(network)))
+    if(nodesCount == 0)
     {
         setConfigValue("cellframe-node", "mempool", "auto_proc", "false");
         setConfigValue("cellframe-node", "server", "enabled", "false");
@@ -36,13 +36,10 @@ void DapUpdateConfigStage::updateConfigForCancel(const QVariantMap& masterNodeIn
 
 void DapUpdateConfigStage::setConfigValue(QString config, QString group, QString param, QString value)
 {
-    (void)QtConcurrent::run([config, group, param, value]
-    {
-        std::string std_config = config.toStdString();
-        std::string std_group  = group.toStdString();
-        std::string std_param  = param.toStdString();
-        std::string std_value  = value.toStdString();
+    std::string std_config = config.toStdString();
+    std::string std_group  = group.toStdString();
+    std::string std_param  = param.toStdString();
+    std::string std_value  = value.toStdString();
 
-        cellframe_node::getCellframeNodeInterface("local")->setConfigValue(std_config, std_group, std_param, std_value);
-    });
+    cellframe_node::getCellframeNodeInterface("local")->setConfigValue(std_config, std_group, std_param, std_value);
 }

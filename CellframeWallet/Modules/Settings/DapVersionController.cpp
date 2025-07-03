@@ -12,7 +12,7 @@ const QString DapVersionController::URL = "url";
 DapVersionController::DapVersionController(QObject *parent) : QObject()
 {
     QString os_name;
-    QString branch = "release-4.0";
+    QString branch = "master";
 
 #ifdef Q_OS_WIN
     os_name = "windows";
@@ -89,10 +89,25 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
 
 void DapVersionController::checkActualVersion()
 {
-    QVariantMap request = {{Dap::KeysParam::DOMAIN_NAME, m_domain},
-                           {Dap::KeysParam::PATH, m_httpPath}};
-    DapTaskRunner::run("DapCheckUrlByHttplib", request, this,
-                       &DapVersionController::lastVersionRespond);
+    QString domain = m_domain;
+    QString path = m_httpPath;
+
+    if (domain.startsWith("https://"))
+    {
+        domain.remove(0, 8);
+    }
+    else if (domain.startsWith("http://"))
+    {
+        domain.remove(0, 7);
+    }
+
+    QVariantMap request = {
+        {Dap::KeysParam::DOMAIN_NAME, domain},
+        {Dap::KeysParam::PATH, path}};
+
+    qDebug() << "[DapVersionController] Checking version with domain:" << domain << "path:" << path;
+
+    DapTaskRunner::run("DapCheckUrlWithHttpClient", request, this, &DapVersionController::lastVersionRespond);
 }
 
 bool DapVersionController::compareVersion()

@@ -89,7 +89,8 @@ Item{
                 Layout.rightMargin: 50 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Activate ") + "'" + nameWallet + "'" + qsTr(" wallet")
+                textFormat: Text.RichText
+                text: qsTr("Activate ") + "<span style='color:" + currTheme.orange + "'>" + nameWallet + "</span>" + qsTr(" wallet")
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
                 elide: Text.ElideMiddle
@@ -157,6 +158,7 @@ Item{
                     bottomLineSpacing: 5 * guiApp.scaleFactor
                     bottomLine.anchors.leftMargin: 8 * guiApp.scaleFactor
                     bottomLine.anchors.rightMargin: 0
+                    backgroundColor: currTheme.popup
                     indicatorTopMargin: 2 * guiApp.scaleFactor
                     indicatorVisible: true
                     indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"

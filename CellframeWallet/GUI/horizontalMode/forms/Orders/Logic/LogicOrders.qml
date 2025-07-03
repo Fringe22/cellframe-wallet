@@ -1,6 +1,6 @@
-import QtQuick 2.12
+import QtQuick
 import QtQml
-import QtQuick.Controls 2.12
+import QtQuick.Controls
 
 QtObject
 {

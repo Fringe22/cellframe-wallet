@@ -46,6 +46,10 @@ public:
     void updateModulesData() {emit sigUpdateData();}
 
     void configureService();
+    
+    /// Force stop all background operations in all commands immediately (called during shutdown)
+    void forceStopAllCommands();
+
 private slots:
     void registerCommand();
 
@@ -72,6 +76,7 @@ signals:
     void nodeParamChanged();
 
     void webTransactionSuccessSignal(bool isSuccess);
+    void web3ServerStartError(QString errorMessage);
 
 ///------RCV HANDLERS SIGNALS------///
 

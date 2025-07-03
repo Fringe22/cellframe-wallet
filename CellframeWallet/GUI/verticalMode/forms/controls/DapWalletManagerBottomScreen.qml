@@ -12,6 +12,9 @@ DapBottomScreen {
     header.text: qsTr("Wallet Manager")
     backButton.visible: true
 
+    // Property to store scroll position
+    property real savedScrollPosition: 0
+
     dataItem: ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: 16 * guiApp.scaleFactor
@@ -45,7 +48,7 @@ DapBottomScreen {
             }
 
             delegate: Item {
-                height: 100 * guiApp.scaleFactor
+                height: 104 * guiApp.scaleFactor
                 width: walletsListView.width
 
                 Rectangle {
@@ -56,8 +59,8 @@ DapBottomScreen {
                     anchors.bottomMargin: 6 * guiApp.scaleFactor
                     color: currTheme.secondaryBackground
                     radius: 8 * guiApp.scaleFactor
-                    border.width: 1
-                    border.color: currTheme.border
+                    // border.width: 1
+                    // border.color: currTheme.border
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -80,14 +83,14 @@ DapBottomScreen {
                                 DapBigText {
                                     fullText: walletName
                                     textFont: mainFont.dapFont.regular14
-                                    textColor: isNodeWallet ? currTheme.gray : currTheme.white
+                                    textColor: isNodeWallet ? currTheme.gray : isMigrate ? currTheme.orange : currTheme.white
                                     verticalAlign: Text.AlignVCenter
                                     width: parent.width - 60 * guiApp.scaleFactor
                                     height: 20 * guiApp.scaleFactor
                                 }
 
                                 Text {
-                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Migrated wallet") : qsTr("App wallet"))
+                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Imported wallet") : qsTr("App wallet"))
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -126,7 +129,7 @@ DapBottomScreen {
                                 DapCustomToolTip {
                                     id: nodeToolTip
                                     bottomRect.visible: false
-                                    contentText: qsTr("The wallet belongs to the node")
+                                    contentText: isMigrate ? qsTr("Imported from node") : qsTr("The wallet belongs to the node")
                                     visible: nodeWalletArea.containsMouse
                                 }
 
@@ -141,6 +144,7 @@ DapBottomScreen {
                         // Action buttons row
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.bottomMargin: 4 * guiApp.scaleFactor
                             spacing: 8 * guiApp.scaleFactor
 
                             // Lock/Unlock button (only show if wallet has protection status)
@@ -154,6 +158,9 @@ DapBottomScreen {
                                 isLockButton: true
 
                                 onClicked: {
+                                    // Save current scroll position before wallet operation
+                                    savedScrollPosition = walletsListView.contentY;
+                                    
                                     if (statusProtected === "non-Active") {
                                         console.log("Unlock wallet:", walletName);
                                         dapBottomPopup.showActivateWallet(walletName, false);
@@ -175,6 +182,15 @@ DapBottomScreen {
                                 enabled: !isNodeWallet && statusProtected !== "non-Active" // Hide for node wallets and locked wallets
 
                                 onClicked: {
+                                    
+                                    if (isNodeWallet) {
+                                        console.log("Delete wallet: Cannot delete node wallet:", walletName);
+                                        return;
+                                    }
+
+                                    // Save current scroll position before wallet operation
+                                    savedScrollPosition = walletsListView.contentY;
+
                                     console.log("Delete wallet:", walletName);
                                     var component = Qt.createComponent(pathForms + "/controls/DapRemoveWalletBottomScreen.qml");
                                     var removeScreen = component.createObject(dapBottomPopup, {
@@ -207,7 +223,18 @@ DapBottomScreen {
     Connections {
         target: walletModule
         function onListWalletChanged() {
-            console.log("Wallet list changed in manager");
+            // Restore scroll position after list update
+            Qt.callLater(function() {
+                if (walletsListView.contentHeight > walletsListView.height) {
+                    // Ensure scroll position is within valid bounds
+                    var maxScrollPosition = walletsListView.contentHeight - walletsListView.height;
+                    var restoredPosition = Math.max(0, Math.min(savedScrollPosition, maxScrollPosition));
+                    walletsListView.contentY = restoredPosition;
+                } else {
+                    // If content fits in view, reset to top
+                    walletsListView.contentY = 0;
+                }
+            });
         }
 
         function onSigWalletRemove(walletName) {

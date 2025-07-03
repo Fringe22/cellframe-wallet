@@ -28,8 +28,7 @@ Page
         radius: currTheme.frameRadius
         shadowColor: currTheme.shadowColor
         lightColor: currTheme.reflectionLight
-        border.color: "blue"
-        border.width: 3
+
         contentData:
             Item
         {
