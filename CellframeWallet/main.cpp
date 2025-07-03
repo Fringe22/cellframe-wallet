@@ -119,7 +119,7 @@ int main(int argc, char *argv[])
     dap_events_init(1, 0);
 
     // Set HTTP client parameters before any usage
-    dap_client_http_set_params(5000, 60000, 8192); // 5s connect, 60s read timeout, 8KB streaming threshold
+    dap_client_http_set_params(20000, 60000, 8192); // 20s connect, 60s read timeout, 8KB streaming threshold
 
     dap_events_start();
 
