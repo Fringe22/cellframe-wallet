@@ -349,7 +349,6 @@ DapRectangleLitAndShaded
 
                     implicitHeight: 36 * guiApp.scaleFactor
                     implicitWidth: 155 * guiApp.scaleFactor
-                    radius: 30
                     checkable: true
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
@@ -369,7 +368,6 @@ DapRectangleLitAndShaded
 
                     implicitHeight: 36 * guiApp.scaleFactor
                     implicitWidth: 155 * guiApp.scaleFactor
-                    radius: 30
                     textButton: qsTr("Next")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
