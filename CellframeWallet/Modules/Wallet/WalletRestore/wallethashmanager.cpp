@@ -5,6 +5,7 @@
 #include <QQmlApplicationEngine>
 #include <QGuiApplication>
 #include <QDebug>
+#include <QRegularExpression>
 
 WalletHashManager::WalletHashManager(QObject *parent) : QObject(parent),
                                                         cryptographicHash(QCryptographicHash::Sha256),
@@ -127,12 +128,11 @@ bool WalletHashManager::updateWord(const QString& word, int index, const QString
 
     // Convert word to lowercase
     QString lowerWord = word.toLower();
+    lowerWord.replace(QRegularExpression("^-+"), "");
+    lowerWord.replace(QRegularExpression("-+"), "-");
 
-    // Only update if the word actually changed
-    if (currentWords[index] != lowerWord) {
-        currentWords[index] = lowerWord;
-        context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
-    }
+    currentWords[index] = lowerWord;
+    context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
 
     return onAllWordsFilled(password);
 }

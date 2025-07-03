@@ -22,16 +22,17 @@ DapBottomScreen{
     dataItem:
     ColumnLayout{
         anchors.fill: parent
-        anchors.margins: 16 * guiApp.scaleFactor
+        // anchors.margins: 16 * guiApp.scaleFactor
+        // Layout.topMargin: 16 * guiApp.scaleFactor
         anchors.bottomMargin: 0
         spacing: 24 * guiApp.scaleFactor
 
         Text
         {
             id: textTopMessage
-            width: 278 * guiApp.scaleFactor
+            //width: 278 * guiApp.scaleFactor
             Layout.fillWidth: true
-            //Layout.topMargin: 24 * guiApp.scaleFactor
+            Layout.topMargin: 24 * guiApp.scaleFactor
             Layout.leftMargin: 49 * guiApp.scaleFactor
             Layout.rightMargin: 48 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
@@ -46,6 +47,9 @@ DapBottomScreen{
             visible: recoveryType === "Words"
             Layout.fillWidth: true
             Layout.fillHeight: false
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            Layout.bottomMargin: -16 * guiApp.scaleFactor
             Layout.maximumHeight: logicMainApp.restoreWalletMode ? 309 * guiApp.scaleFactor : 241 * guiApp.scaleFactor
             //Layout.topMargin: 24 * guiApp.scaleFactor
             clip: true
@@ -81,12 +85,12 @@ DapBottomScreen{
                                 font.pixelSize: 16
                                 color: currTheme.white
                                 backgroundColor: currTheme.secondaryBackground
-                                horizontalAlignment: Text.AlignHCenter
+                                horizontalAlignment: Text.AlignLeft
                                 borderWidth: 0 * guiApp.scaleFactor
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
-                                regExpValidator: /^[A-Za-z]+(-[A-Za-z]+)*$/
+                                regExpValidator: /[A-Za-z\-]+/
 
                                 readOnly: !logicMainApp.restoreWalletMode
 
@@ -256,7 +260,8 @@ DapBottomScreen{
             Layout.alignment: Qt.AlignHCenter
             spacing: 14 * guiApp.scaleFactor
             Layout.bottomMargin: 48 * guiApp.scaleFactor
-            Layout.topMargin: visible ? (textBottomMessage.visible ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor) : 0
+            // Layout.topMargin: textBottomMessage.visible ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
+            Layout.topMargin: -8 * guiApp.scaleFactor // 24 - 8 = 16
 
             DapButton
             {
@@ -529,7 +534,7 @@ DapBottomScreen{
                 actionButton.textButton = qsTr("Paste")
                 textTopMessage.color = "#6F9F00"
                 textTopMessage.text =
-                    qsTr("Copy the previously saved words to the \nclipboard and click the 'Paste' button.")
+                    qsTr("Copy the previously saved words to the clipboard and click the 'Paste' button.")
                 walletHashManager.clearWords()
             }
 
