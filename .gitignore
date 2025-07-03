@@ -26,3 +26,4 @@ utils/hooks/**/__pycache__/
 .context/*
 slc
 .cursorrules
+.slc*

@@ -173,7 +173,7 @@ Item
 
                         Text
                         {
-                            text:removeModel.nodeAddress
+                            text: removeModel.nodeAddress
                             color: currTheme.white
                             font: mainFont.dapFont.medium12
                             Layout.fillWidth: true
