@@ -51,3 +51,11 @@ void DapAbstractMasterNodeCommand::cencelRegistration()
 {
     m_masterNodeInfo.clear();
 }
+
+void DapAbstractMasterNodeCommand::removeData(const QString &key)
+{
+    if(m_removeDataCallback)
+    {
+        m_removeDataCallback(key);
+    }
+}

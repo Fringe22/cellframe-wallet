@@ -172,6 +172,12 @@ Page
     {
         tabsView.currentIndex = nodeMasterModule.currentIndexModel
         updateTokens()
+        nodeMasterModule.statusProcessing = true
+    }
+
+    Component.onDestruction: 
+    {
+        nodeMasterModule.statusProcessing = false
     }
 
     function updateTokens()

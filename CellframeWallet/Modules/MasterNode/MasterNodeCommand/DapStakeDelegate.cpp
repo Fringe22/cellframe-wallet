@@ -231,6 +231,8 @@ void DapStakeDelegate::respondMempoolCheck(const QVariant &rcvData)
     }
     else
     {
+        removeData(MasterNode::STAKE_HASH_KEY);
+        removeData(MasterNode::QUEUE_HASH_KEY);
         stopCreationMasterNode(6, "The transaction may have failed.");
     }
 }

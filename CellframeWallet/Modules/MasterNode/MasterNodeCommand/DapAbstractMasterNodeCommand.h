@@ -8,6 +8,7 @@ class DapAbstractMasterNodeCommand : public QObject
 {
     Q_OBJECT
 public:
+    using DataCallback = std::function<void(const QString&)>;
     using NewDataCallback = std::function<void(const QString&, const QVariant&)>;
     using UpdateDataCallback = std::function<void(const QString&, const QString&, const QVariant&)>;
     using StopCreationCallback = std::function<void(int, const QString&)>;
@@ -17,6 +18,9 @@ public:
     ~DapAbstractMasterNodeCommand();
     virtual void cencelRegistration();
 
+    void removeData(const QString& key);
+
+    void setRemoveDataCallback(DataCallback handler) { m_removeDataCallback = handler; }
     void setNewDataCallback(NewDataCallback handler) { m_newDataCallback = handler; }
     void setUpdateDataCallback(UpdateDataCallback handler) { m_updateDataCallback = handler; }
     void setStopCreationCallback(StopCreationCallback handler) { m_stopCreationCallback = handler; }
@@ -36,6 +40,7 @@ protected:
 protected:
     QVariantMap m_masterNodeInfo;
 
+    DataCallback m_removeDataCallback = nullptr;
     NewDataCallback m_newDataCallback = nullptr;
     UpdateDataCallback m_updateDataCallback = nullptr;
     StopCreationCallback m_stopCreationCallback = nullptr;
