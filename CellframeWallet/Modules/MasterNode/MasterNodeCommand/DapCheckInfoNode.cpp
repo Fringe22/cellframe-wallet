@@ -6,6 +6,7 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
     , m_serviceController(serviceController)
     , m_stakeListInfo(new DapStakeListInfo())
     , m_txHistoryInfo(new DapTxHistoryInfo())
+    , m_srvStakeCheckInfo(new DapSrvStakeCheckInfo())
 {
     connect(m_stakeListInfo, &DapStakeListInfo::nodeInfoError,
             this, &DapCheckInfoNode::onStakeListErrorReceived);
@@ -16,6 +17,11 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
             this, &DapCheckInfoNode::onTxHistoryErrorReceived);
     connect(m_txHistoryInfo, &DapTxHistoryInfo::processingFinished, 
             this, &DapCheckInfoNode::onTxHistoryProcessingFinished);
+            
+    connect(m_srvStakeCheckInfo, &DapSrvStakeCheckInfo::srvStakeCheckError,
+            this, &DapCheckInfoNode::onSrvStakeCheckErrorReceived);
+    connect(m_srvStakeCheckInfo, &DapSrvStakeCheckInfo::processingFinished, 
+            this, &DapCheckInfoNode::onSrvStakeCheckProcessingFinished);
 }
 
 DapCheckInfoNode::~DapCheckInfoNode()
@@ -29,6 +35,11 @@ DapCheckInfoNode::~DapCheckInfoNode()
     {
         delete m_txHistoryInfo;
         m_txHistoryInfo = nullptr;
+    }
+    if (m_srvStakeCheckInfo)
+    {
+        delete m_srvStakeCheckInfo;
+        m_srvStakeCheckInfo = nullptr;
     }
 }
 
@@ -74,6 +85,36 @@ void DapCheckInfoNode::checkTxHistoryInfo()
     m_txHistoryInfo->processNetworksInfo(m_netInfo);
 }
 
+void DapCheckInfoNode::checkSrvStakeInfo()
+{
+    if(m_netInfo.isEmpty())
+    {
+        qInfo() << "[DapCheckInfoNode] No extended network info available for srv stake check";
+        return;
+    }
+    
+    bool hasTxHash = false;
+    for(const auto& item: m_netInfo)
+    {
+        if(!item.txHash.isEmpty())
+        {
+            hasTxHash = true;
+            break;
+        }
+    }
+    
+    if(!hasTxHash)
+    {
+        qInfo() << "[DapCheckInfoNode] No networks with txHash found, skipping srv stake check";
+        emit finished();
+        return;
+    }
+    
+    qInfo() << QString("[DapCheckInfoNode] Starting srv stake check for %1 networks").arg(m_netInfo.size());
+    
+    m_srvStakeCheckInfo->processNetworksInfo(m_netInfo);
+}
+
 void DapCheckInfoNode::onStakeListErrorReceived(int errorNumber, const QString& message)
 {
     qWarning() << QString("[DapCheckInfoNode] Error %1: %2").arg(errorNumber).arg(message);
@@ -83,6 +124,12 @@ void DapCheckInfoNode::onStakeListErrorReceived(int errorNumber, const QString& 
 void DapCheckInfoNode::onTxHistoryErrorReceived(int errorNumber, const QString& message)
 {
     qWarning() << QString("[DapCheckInfoNode] Tx History Error %1: %2").arg(errorNumber).arg(message);
+    emit nodeInfoError(errorNumber, message);
+}
+
+void DapCheckInfoNode::onSrvStakeCheckErrorReceived(int errorNumber, const QString& message)
+{
+    qWarning() << QString("[DapCheckInfoNode] Srv Stake Check Error %1: %2").arg(errorNumber).arg(message);
     emit nodeInfoError(errorNumber, message);
 }
 
@@ -99,6 +146,23 @@ void DapCheckInfoNode::onTxHistoryProcessingFinished()
         }
     }
     addWalletName();
+    
+    // After wallet name resolution, start srv stake check
+    checkSrvStakeInfo();
+}
+
+void DapCheckInfoNode::onSrvStakeCheckProcessingFinished()
+{
+    qInfo() << QString("[DapCheckInfoNode] All srv stake check processing finished");
+    auto srvStakeResult = m_srvStakeCheckInfo->getResults();
+    for(auto& item: m_netInfo)
+    {
+        if(srvStakeResult.contains(item.networkName))
+        {
+            item.addStakeData(srvStakeResult.value(item.networkName));
+            item.isActive = true;
+        }
+    }
     emit finished();
 }
 
@@ -173,7 +237,7 @@ void DapCheckInfoNode::onStakeListProcessingFinished()
     }
     else
     {
-        qInfo() << "[DapCheckInfoNode] No networks with txHash found, finishing";
+        qInfo() << "[DapCheckInfoNode] No networks with txHash found, skipping tx history and srv stake check";
         emit finished();
     }
 }

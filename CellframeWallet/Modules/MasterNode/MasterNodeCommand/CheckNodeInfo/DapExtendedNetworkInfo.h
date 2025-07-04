@@ -47,6 +47,17 @@ struct DapExtendedNetworkInfo
     QString txSenderAddr = "";
     QString txSignType = "";
     
+    // SrvStake check fields
+    QString srvStakeAutoOnline = "";
+    QString srvStakeAutoProc = "";
+    QString srvStakeAutoUpdate = "";
+    QString srvStakeDataSigned = "";
+    QString srvStakeFoundCert = "";
+    QString srvStakeOrder = "";
+    QString srvStakeSignCorrect = "";
+    QString srvStakeSummary = "";
+    QString srvStakeVersion = "";
+    
     DapExtendedNetworkInfo(const NetworkInfo& networkInfo)
     {
         networkName = networkInfo.networkName;
@@ -173,6 +184,52 @@ struct DapExtendedNetworkInfo
         if (stakeData.contains("sign_type"))
         {
             txSignType = stakeData["sign_type"].toString();
+        }
+        
+        // SrvStake check data
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE))
+        {
+            srvStakeAutoOnline = stakeData[Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_AUTO_PROC))
+        {
+            srvStakeAutoProc = stakeData[Dap::JsonKeys::SRV_STAKE_AUTO_PROC].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE))
+        {
+            srvStakeAutoUpdate = stakeData[Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED))
+        {
+            srvStakeDataSigned = stakeData[Dap::JsonKeys::SRV_STAKE_DATA_SIGNED].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_FOUND_CERT))
+        {
+            srvStakeFoundCert = stakeData[Dap::JsonKeys::SRV_STAKE_FOUND_CERT].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_ORDER))
+        {
+            srvStakeOrder = stakeData[Dap::JsonKeys::SRV_STAKE_ORDER].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT))
+        {
+            srvStakeSignCorrect = stakeData[Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_SUMMARY))
+        {
+            srvStakeSummary = stakeData[Dap::JsonKeys::SRV_STAKE_SUMMARY].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_VERSION))
+        {
+            srvStakeVersion = stakeData[Dap::JsonKeys::SRV_STAKE_VERSION].toString();
         }
     }
 };
