@@ -40,10 +40,10 @@ public slots:
     void getHashForWords(QString password);
     void clearWords();
     void copyWordsToClipboard();
-    bool pasteWordsFromClipboard(QString password);
-    bool onAllWordsFilled(QString password);
-    bool updateWord(const QString& word, int index, const QString& password);
+    bool pasteWordsFromClipboard();
+    void updateWord(const QString& word, int index);
     void setWordsNumber(int wordsNumber);
+    void forceWordsModelUpdate();
 
 // backup file
 public slots:

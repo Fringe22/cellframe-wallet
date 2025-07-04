@@ -161,6 +161,7 @@ DapRectangleLitAndShaded
                             height: 42 * guiApp.scaleFactor
 
                             DapTextField {
+                                id: currWordField
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
                                 leftPadding: 20 * guiApp.scaleFactor
@@ -174,29 +175,25 @@ DapRectangleLitAndShaded
                                 borderRadius: 4 * guiApp.scaleFactor
                                 selectByMouse: true
                                 contextMenuEnabled: true
-                                regExpValidator: /^[A-Za-z]+(-[A-Za-z]+)*$/
+                                regExpValidator: /[A-Za-z\-]+/
 
                                 readOnly: !logicWallet.restoreWalletMode
 
                                 onTextChanged: {
-                                    if (logicWallet.walletRecoveryType === "Words") {
-                                        if (text !== wordsModel[index]) {
-                                            if (walletHashManager.updateWord(text, index, walletInfo.password)) {
-                                                if (!logicWallet.restoreWalletMode) {
-                                                    dapButtonNext.enabled = false
-                                                    dapButtonAction.enabled = checkBox1.isChecked && checkBox2.isChecked
-                                                } 
-                                                else {
-                                                    dapButtonNext.enabled = true
-                                                }
-                                            }
-                                            else {
-                                                dapButtonNext.enabled = false
-                                                if (!logicWallet.restoreWalletMode) {
-                                                    dapButtonAction.enabled = false
-                                                }
+                                    if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+
+                                        walletHashManager.updateWord(text, index)
+                                        
+                                        var allFieldsFilled = true
+                                        for (var i = 0; i < fieldsNumber; i++) {
+                                            var field = wordsGrid.children[i].children[0]
+                                            if (!field.text || field.text === "") {
+                                                allFieldsFilled = false
+                                                break
                                             }
                                         }
+
+                                        dapButtonNext.enabled = allFieldsFilled
                                     }
                                 }
 
@@ -208,7 +205,7 @@ DapRectangleLitAndShaded
                                                 parent.paste()
                                             } else {
                                                 if (logicWallet.restoreWalletMode) {
-                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard()
                                                 }
                                             }
                                         }
@@ -224,7 +221,7 @@ DapRectangleLitAndShaded
                                                 paste()
                                             } else {
                                                 if (logicWallet.restoreWalletMode) {
-                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard()
                                                 }
                                             }
                                         }
@@ -256,7 +253,8 @@ DapRectangleLitAndShaded
                                 MouseArea{
                                     anchors.fill: parent
                                     onClicked: {
-                                        walletHashManager.updateWord("", index, walletInfo.password)
+                                        walletHashManager.updateWord("", index)
+                                        walletHashManager.forceWordsModelUpdate()
                                         dapButtonNext.enabled = false
                                         if (!logicWallet.restoreWalletMode) {
                                             dapButtonAction.enabled = false
@@ -321,9 +319,7 @@ DapRectangleLitAndShaded
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
-                        for (var i = 0; i < fieldsNumber; i++) {
-                            walletHashManager.updateWord("", i, walletInfo.password)
-                        }
+                        walletHashManager.clearWords();
                         dapButtonNext.enabled = false
                         if (!logicWallet.restoreWalletMode) {
                             dapButtonAction.enabled = false

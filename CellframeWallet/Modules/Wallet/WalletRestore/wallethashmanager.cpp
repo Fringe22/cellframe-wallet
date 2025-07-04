@@ -110,12 +110,16 @@ void WalletHashManager::copyWordsToClipboard()
     clipboard->setText(allWords);
 }
 
+void WalletHashManager::forceWordsModelUpdate() {
+    context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
+}
+
 void WalletHashManager::setWordsNumber(int wordsNumber)
 {
     words_number = wordsNumber;
 }
 
-bool WalletHashManager::updateWord(const QString& word, int index, const QString& password)
+void WalletHashManager::updateWord(const QString& word, int index)
 {
     // First ensure the list has the correct size
     while (currentWords.size() < words_number) {
@@ -125,41 +129,16 @@ bool WalletHashManager::updateWord(const QString& word, int index, const QString
     if (index >= words_number || index < 0)
     {
         qWarning() << "Invalid index: " << index << " (must be between 0 and " << (words_number-1) << ")";
-        return false;
+        return;
     }
 
-    // Convert word to lowercase
-    QString lowerWord = word.toLower();
-    lowerWord.replace(QRegularExpression("^-+"), "");
-    lowerWord.replace(QRegularExpression("-+"), "-");
-
-    currentWords[index] = lowerWord;
-
-    return onAllWordsFilled(password);
+    qDebug() << "currentWords at " << index << " was updated from " << currentWords[index] << " to " << word;
+    currentWords[index] = word;
 }
 
-bool WalletHashManager::onAllWordsFilled(QString password)
+bool WalletHashManager::pasteWordsFromClipboard() // only mulptiple words
 {
-    int wordsCounter = 0;
-    for (auto& word : currentWords)
-    {
-        word = word.trimmed();
-        if (!word.isEmpty())
-            wordsCounter++;
-    }
-    if (wordsCounter != words_number)
-        return false;
-
-
-    getHashForWords(password);
-    return true;
-}
-
-bool WalletHashManager::pasteWordsFromClipboard(QString pass) // only mulptiple words
-{
-    // Clear all existing words first
-    currentWords.clear();
-    currentHash.clear();
+    clearWords();
 
     QString allWords = clipboard->text();
     allWords = allWords.simplified();
@@ -167,40 +146,34 @@ bool WalletHashManager::pasteWordsFromClipboard(QString pass) // only mulptiple 
 
     for (int i = 0; i < newWords.size(); ++i) {
         QString cleaned;
-        for (int j = 0; j < newWords[i].size(); ++j) {
-            QChar ch = newWords[i][j];
-            if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
-                cleaned.append(ch.toLower());
-            } else if (ch == '-' && j != 0 && j != newWords[i].size() - 1 && newWords[i][j-1].isLetter()) {
-                cleaned.append('-');
-            }
+        for (auto ch : newWords[i]) {
+            if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '-')
+                cleaned.append(ch);
         }
         newWords[i] = cleaned;
     }
     for (int i = newWords.size() - 1; i >= 0; --i) {
-        if (newWords[i].isEmpty())
+        if (newWords[i].isEmpty()) {
             newWords.removeAt(i);
+        }
     }
 
     clipboard->clear();
 
+    bool result = false;
     if (newWords.size() >= words_number) {
         newWords = newWords.mid(0, words_number);
-        
-        for (int i = 0; i < words_number; i++) {
-            updateWord(newWords[i], i, pass);
+        result = true;
+    }
+    else {
+        while (newWords.size() < words_number) {
+            newWords.append("");
         }
-        
-        return true;
     }
 
-    // Ensure we have exactly words_number elements
-    while (newWords.size() < words_number) {
-        newWords.append("");
-    }
-    context->setContextProperty("wordsModel", QVariant::fromValue(newWords));
     currentWords = newWords;
-    return false;
+    context->setContextProperty("wordsModel", QVariant::fromValue(currentWords));
+    return result;
 }
 
 void WalletHashManager::generateNewFile(QString pass)

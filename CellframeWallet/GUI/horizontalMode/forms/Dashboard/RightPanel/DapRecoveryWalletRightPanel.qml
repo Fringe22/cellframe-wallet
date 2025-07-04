@@ -164,6 +164,7 @@ DapRecoveryWalletRightPanelForm
     dapButtonNext.onClicked:
     {
         if (logicWallet.restoreWalletMode) {
+            walletHashManager.getHashForWords(walletInfo.password)
             createWalletFunc()
         }
         else {
@@ -206,7 +207,7 @@ DapRecoveryWalletRightPanelForm
                     }
                 } else {
                     // If multiple words, use pasteWordsFromClipboard
-                    dapButtonNext.enabled= walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                    dapButtonNext.enabled= walletHashManager.pasteWordsFromClipboard()
                 }
             }
         }

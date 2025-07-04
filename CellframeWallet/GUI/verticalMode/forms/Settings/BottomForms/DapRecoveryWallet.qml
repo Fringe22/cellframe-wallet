@@ -78,6 +78,7 @@ DapBottomScreen{
                             height: 42 * guiApp.scaleFactor
 
                             DapTextField {
+                                id: currWordField
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
                                 leftPadding: 20 * guiApp.scaleFactor
@@ -96,24 +97,20 @@ DapBottomScreen{
                                 readOnly: !logicMainApp.restoreWalletMode
 
                                 onTextChanged: {
-                                    if (recoveryType === "Words") {
-                                        if (text !== wordsModel[index]) {
-                                            if (walletHashManager.updateWord(text, index, logicMainApp.password)) {
-                                                if (!logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = false
-                                                    actionButton.enabled = checkBoxWarning1.checked && checkBoxWarning2.checked
-                                                }
-                                                else {
-                                                    nextButton.enabled = true
-                                                }
-                                            }
-                                            else {
-                                                nextButton.enabled = false
-                                                if (!logicMainApp.restoreWalletMode) {
-                                                    actionButton.enabled = false
-                                                }
+                                    if (recoveryType === "Words" && logicMainApp.restoreWalletMode) {
+
+                                        walletHashManager.updateWord(text, index)
+                                        
+                                        var allFieldsFilled = true
+                                        for (var i = 0; i < fieldsNumber; i++) {
+                                            var field = wordsGrid.children[i].children[0]
+                                            if (!field.text || field.text === "") {
+                                                allFieldsFilled = false
+                                                break
                                             }
                                         }
+
+                                        nextButton.enabled = allFieldsFilled
                                     }
                                 }
 
@@ -125,7 +122,7 @@ DapBottomScreen{
                                                 parent.paste()
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
                                                 }
                                             }
                                         }
@@ -141,7 +138,7 @@ DapBottomScreen{
                                                 paste()
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.password)
+                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
                                                 }
                                             }
                                         }
@@ -173,7 +170,8 @@ DapBottomScreen{
                                 MouseArea{
                                     anchors.fill: parent
                                     onClicked: {
-                                        walletHashManager.updateWord("", index, logicMainApp.password)
+                                        walletHashManager.updateWord("", index)
+                                        walletHashManager.forceWordsModelUpdate()
                                         nextButton.enabled = false
                                         if (!logicMainApp.restoreWalletMode) {
                                             actionButton.enabled = false
@@ -228,9 +226,7 @@ DapBottomScreen{
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
-                    for (var i = 0; i < fieldsNumber; i++) {
-                        walletHashManager.updateWord("", i, logicMainApp.password)
-                    }
+                    walletHashManager.clearWords()
                     nextButton.enabled = false
                     if (!logicMainApp.restoreWalletMode) {
                         actionButton.enabled = false
@@ -307,7 +303,7 @@ DapBottomScreen{
                             }
                             else {
                                 // If multiple words, use pasteWordsFromClipboard
-                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard(logicMainApp.walletPass)
+                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
                             }
                         }
                     }
@@ -346,6 +342,7 @@ DapBottomScreen{
 
                 onClicked: {
                     if (logicMainApp.restoreWalletMode) {
+                        walletHashManager.getHashForWords(logicMainApp.walletPass)
                         createWalletFunc()
                     }
                     else {
@@ -414,24 +411,6 @@ DapBottomScreen{
         }
     }
 
-    function handleCheckboxState(checkbox) {
-        if (!checkbox.checked) {
-            actionButton.enabled = false
-            nextButton.enabled = false
-        } else if (checkBoxWarning1.checked && checkBoxWarning2.checked) {
-            // Check if all fields are filled
-            var allFieldsFilled = true
-            for (var i = 0; i < fieldsNumber; i++) {
-                var field = wordsGrid.children[i].children[0]
-                if (!field.text || field.text.trim() === "") {
-                    allFieldsFilled = false
-                    break
-                }
-            }
-            actionButton.enabled = allFieldsFilled
-        }
-    }
-
     DapAwareSeedPhrase {
         id: awareSeedPhrasePopup
         anchors.fill: parent
@@ -441,7 +420,7 @@ DapBottomScreen{
 
     function createWalletFunc() {
         var argsRequest;
-        if(logicMainApp.password === "")
+        if(logicMainApp.walletPass === "")
         {
             argsRequest = [logicMainApp.walletName,
                                logicMainApp.walletSign,
