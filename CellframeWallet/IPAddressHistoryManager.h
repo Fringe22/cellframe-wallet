@@ -23,11 +23,12 @@ public:
     Q_INVOKABLE int getHistorySize() const;
 
     // Properties for QML
-    Q_PROPERTY(QStringList history READ getHistory NOTIFY historyChanged)
-    Q_PROPERTY(int historySize READ getHistorySize NOTIFY historyChanged)
+    Q_PROPERTY(QStringList history READ getHistory NOTIFY sigHistoryChanged)
+    Q_PROPERTY(int historySize READ getHistorySize NOTIFY sigHistoryChanged)
 
 signals:
-    void historyChanged();
+    void sigHistoryChanged();
+    void sigHistoryIsEmpty();
 
 private:
     void loadHistory();

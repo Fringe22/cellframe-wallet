@@ -56,7 +56,7 @@ ColumnLayout {
             borderRadius: 4 * guiApp.scaleFactor
             selectByMouse: true
 
-            regExpValidator: /^\S*$/
+            regExpValidator: /^[a-zA-Z0-9.-:]*$/
 
             onTextChanged: {
                 setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text && inputRpcAddress.text !== "dev.rpc.cellframe.net";
@@ -189,6 +189,13 @@ ColumnLayout {
                     }
                 }
                 ScrollBar.vertical: ScrollBar {}
+            }
+
+            Connections {
+                target: ipHistoryManager
+                function onSigHistoryIsEmpty() {
+                    historyDropdown.close()
+                }
             }
         }
     }

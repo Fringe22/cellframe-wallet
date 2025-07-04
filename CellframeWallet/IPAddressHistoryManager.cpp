@@ -47,7 +47,7 @@ void IPAddressHistoryManager::addToHistory(const QString &address)
     }
     
     saveHistory();
-    emit historyChanged();
+    emit sigHistoryChanged();
     
     qDebug() << "IPAddressHistoryManager: Added address to history:" << trimmedAddress;
 }
@@ -56,7 +56,8 @@ void IPAddressHistoryManager::clearHistory()
 {
     m_history.clear();
     saveHistory();
-    emit historyChanged();
+    emit sigHistoryChanged();
+    emit sigHistoryIsEmpty();
     qDebug() << "IPAddressHistoryManager: History cleared";
 }
 
@@ -85,9 +86,12 @@ void IPAddressHistoryManager::removeFromHistory(const QString &address)
 {
     if (m_history.removeAll(address.trimmed()) > 0) {
         saveHistory();
-        emit historyChanged();
+        emit sigHistoryChanged();
         qDebug() << "IPAddressHistoryManager: Removed address from history:" << address;
     }
+
+    if(!m_history.length())
+        emit sigHistoryIsEmpty();
 }
 
 int IPAddressHistoryManager::getHistorySize() const

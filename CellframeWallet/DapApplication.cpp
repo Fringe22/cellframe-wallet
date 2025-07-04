@@ -106,6 +106,11 @@ void DapApplication::createPaths()
 
 void DapApplication::setRPCAddress(const QString& address)
 {
+    if(address == DapNodeMode::getRPCAddress())
+    {
+        return;
+    }
+
     if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
     {
         if(address.contains("dev.rpc.cellframe.net") || address.contains("rpc.cellframe.net"))
@@ -139,6 +144,7 @@ void DapApplication::resetRPCAddress()
 
 void DapApplication::setNodeMode(const int &mode)
 {
+
     ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
     if(m_serviceController)
