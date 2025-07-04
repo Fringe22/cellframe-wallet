@@ -19,8 +19,8 @@ protected:
     virtual void errorReceived(int errorNumber, const QString& message);
     virtual void nodeNotFound();
 private slots:
-    void respondListKeys(const QVariant &rcvData);   
-private:
+    void respondListKeys(const QVariant &rcvData);
+protected:
     QString m_requiredNode;
     QString m_networkName;
 };

@@ -72,16 +72,7 @@ void DapStakeListInfo::nodeFound(const QJsonObject& nodeInfo)
         nodeData[key] = value.toString();
     }
 
-    QString nodeAddr = nodeInfo.value(Dap::JsonKeys::NODE_ADDR).toString();
-    if (!nodeAddr.isEmpty())
-    {
-        m_resultInfo[nodeAddr] = nodeData;
-        qInfo() << QString("[DapStakeListInfo] Saved node info for address: %1").arg(nodeAddr);
-    }
-    else
-    {
-        qWarning() << "[DapStakeListInfo] Node address is empty, cannot save to result info";
-    }
+    m_resultInfo[m_networkName] = nodeData;
     
     m_currentIndex++;
     processNextNode();
