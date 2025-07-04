@@ -7,6 +7,7 @@
 #include "CheckNodeInfo/DapExtendedNetworkInfo.h"
 #include "CheckNodeInfo/DapTxHistoryInfo.h"
 #include "CheckNodeInfo/DapSrvStakeCheckInfo.h"
+#include "CheckNodeInfo/DapNodeIPInfo.h"
 
 class DapCheckInfoNode : public DapAbstractMasterNodeCommand
 {
@@ -23,9 +24,12 @@ public:
     
     void checkSrvStakeInfo();
     
+    void checkNodeIPInfo();
+    
     QMap<QString, QVariantMap> getResults() const { return m_stakeListInfo->getResults(); }
     QMap<QString, QVariantMap> getTxHistoryResults() const { return m_txHistoryInfo->getResults(); }
     QMap<QString, QVariantMap> getSrvStakeCheckResults() const { return m_srvStakeCheckInfo->getResults(); }
+    QMap<QString, QVariantMap> getNodeIPResults() const { return m_nodeIPInfo->getResults(); }
 
     const QList<DapExtendedNetworkInfo>& getNetInfo() const { return m_netInfo; }
 signals:
@@ -39,6 +43,8 @@ private slots:
     void onTxHistoryProcessingFinished();
     void onSrvStakeCheckErrorReceived(int errorNumber, const QString& message);
     void onSrvStakeCheckProcessingFinished();
+    void onNodeIPErrorReceived(int errorNumber, const QString& message);
+    void onNodeIPProcessingFinished();
 private:
     void addWalletName();
 private:
@@ -46,6 +52,7 @@ private:
     DapStakeListInfo* m_stakeListInfo = nullptr;
     DapTxHistoryInfo* m_txHistoryInfo = nullptr;
     DapSrvStakeCheckInfo* m_srvStakeCheckInfo = nullptr;
+    DapNodeIPInfo* m_nodeIPInfo = nullptr;
 
     QList<DapExtendedNetworkInfo> m_netInfo;
 }; 

@@ -7,6 +7,7 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
     , m_stakeListInfo(new DapStakeListInfo())
     , m_txHistoryInfo(new DapTxHistoryInfo())
     , m_srvStakeCheckInfo(new DapSrvStakeCheckInfo())
+    , m_nodeIPInfo(new DapNodeIPInfo())
 {
     connect(m_stakeListInfo, &DapStakeListInfo::nodeInfoError,
             this, &DapCheckInfoNode::onStakeListErrorReceived);
@@ -22,6 +23,11 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
             this, &DapCheckInfoNode::onSrvStakeCheckErrorReceived);
     connect(m_srvStakeCheckInfo, &DapSrvStakeCheckInfo::processingFinished, 
             this, &DapCheckInfoNode::onSrvStakeCheckProcessingFinished);
+            
+    connect(m_nodeIPInfo, &DapNodeIPInfo::nodeIPError,
+            this, &DapCheckInfoNode::onNodeIPErrorReceived);
+    connect(m_nodeIPInfo, &DapNodeIPInfo::processingFinished, 
+            this, &DapCheckInfoNode::onNodeIPProcessingFinished);
 }
 
 DapCheckInfoNode::~DapCheckInfoNode()
@@ -40,6 +46,11 @@ DapCheckInfoNode::~DapCheckInfoNode()
     {
         delete m_srvStakeCheckInfo;
         m_srvStakeCheckInfo = nullptr;
+    }
+    if (m_nodeIPInfo)
+    {
+        delete m_nodeIPInfo;
+        m_nodeIPInfo = nullptr;
     }
 }
 
@@ -115,6 +126,36 @@ void DapCheckInfoNode::checkSrvStakeInfo()
     m_srvStakeCheckInfo->processNetworksInfo(m_netInfo);
 }
 
+void DapCheckInfoNode::checkNodeIPInfo()
+{
+    if(m_netInfo.isEmpty())
+    {
+        qInfo() << "[DapCheckInfoNode] No extended network info available for node IP check";
+        return;
+    }
+    
+    bool hasAddress = false;
+    for(const auto& item: m_netInfo)
+    {
+        if(!item.address.isEmpty())
+        {
+            hasAddress = true;
+            break;
+        }
+    }
+    
+    if(!hasAddress)
+    {
+        qInfo() << "[DapCheckInfoNode] No networks with address found, skipping node IP check";
+        emit finished();
+        return;
+    }
+    
+    qInfo() << QString("[DapCheckInfoNode] Starting node IP check for %1 networks").arg(m_netInfo.size());
+    
+    m_nodeIPInfo->processNetworksInfo(m_netInfo);
+}
+
 void DapCheckInfoNode::onStakeListErrorReceived(int errorNumber, const QString& message)
 {
     qWarning() << QString("[DapCheckInfoNode] Error %1: %2").arg(errorNumber).arg(message);
@@ -133,6 +174,12 @@ void DapCheckInfoNode::onSrvStakeCheckErrorReceived(int errorNumber, const QStri
     emit nodeInfoError(errorNumber, message);
 }
 
+void DapCheckInfoNode::onNodeIPErrorReceived(int errorNumber, const QString& message)
+{
+    qWarning() << QString("[DapCheckInfoNode] Node IP Error %1: %2").arg(errorNumber).arg(message);
+    emit nodeInfoError(errorNumber, message);
+}
+
 void DapCheckInfoNode::onTxHistoryProcessingFinished()
 {
     qInfo() << QString("[DapCheckInfoNode] All tx history processing finished");
@@ -146,8 +193,7 @@ void DapCheckInfoNode::onTxHistoryProcessingFinished()
         }
     }
     addWalletName();
-    
-    // After wallet name resolution, start srv stake check
+
     checkSrvStakeInfo();
 }
 
@@ -161,6 +207,21 @@ void DapCheckInfoNode::onSrvStakeCheckProcessingFinished()
         {
             item.addStakeData(srvStakeResult.value(item.networkName));
             item.isActive = true;
+        }
+    }
+    
+    checkNodeIPInfo();
+}
+
+void DapCheckInfoNode::onNodeIPProcessingFinished()
+{
+    qInfo() << QString("[DapCheckInfoNode] All node IP processing finished");
+    auto nodeIPResult = m_nodeIPInfo->getResults();
+    for(auto& item: m_netInfo)
+    {
+        if(nodeIPResult.contains(item.networkName))
+        {
+            item.addStakeData(nodeIPResult.value(item.networkName));
         }
     }
     emit finished();

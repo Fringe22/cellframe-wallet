@@ -12,6 +12,7 @@ struct DapExtendedNetworkInfo
     QString networkState = "";
     QString targetState = "";
     QString address = "";
+    QString nodeIp = "";
     QString activeLinksCount = "";
     QString linksCount = "";
     QString syncPercent = "";
@@ -230,6 +231,11 @@ struct DapExtendedNetworkInfo
         if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_VERSION))
         {
             srvStakeVersion = stakeData[Dap::JsonKeys::SRV_STAKE_VERSION].toString();
+        }
+
+        if (stakeData.contains(Dap::JsonKeys::NODE_IP))
+        {
+            nodeIp = stakeData[Dap::JsonKeys::NODE_IP].toString();
         }
     }
 };
