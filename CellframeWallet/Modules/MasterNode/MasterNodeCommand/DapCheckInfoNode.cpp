@@ -8,6 +8,7 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
     , m_txHistoryInfo(new DapTxHistoryInfo())
     , m_srvStakeCheckInfo(new DapSrvStakeCheckInfo())
     , m_nodeIPInfo(new DapNodeIPInfo())
+    , m_blockCountListInfo(new DapBlockCountListInfo())
 {
     connect(m_stakeListInfo, &DapStakeListInfo::nodeInfoError,
             this, &DapCheckInfoNode::onStakeListErrorReceived);
@@ -28,6 +29,11 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
             this, &DapCheckInfoNode::onNodeIPErrorReceived);
     connect(m_nodeIPInfo, &DapNodeIPInfo::processingFinished, 
             this, &DapCheckInfoNode::onNodeIPProcessingFinished);
+            
+    connect(m_blockCountListInfo, &DapBlockCountListInfo::blockCountInfoError,
+            this, &DapCheckInfoNode::onBlockCountErrorReceived);
+    connect(m_blockCountListInfo, &DapBlockCountListInfo::processingFinished, 
+            this, &DapCheckInfoNode::onBlockCountProcessingFinished);
 }
 
 DapCheckInfoNode::~DapCheckInfoNode()
@@ -51,6 +57,11 @@ DapCheckInfoNode::~DapCheckInfoNode()
     {
         delete m_nodeIPInfo;
         m_nodeIPInfo = nullptr;
+    }
+    if (m_blockCountListInfo)
+    {
+        delete m_blockCountListInfo;
+        m_blockCountListInfo = nullptr;
     }
 }
 
@@ -224,7 +235,9 @@ void DapCheckInfoNode::onNodeIPProcessingFinished()
             item.addStakeData(nodeIPResult.value(item.networkName));
         }
     }
-    emit finished();
+    
+    qInfo() << "[DapCheckInfoNode] Starting block count processing";
+    checkBlockCountInfo();
 }
 
 void DapCheckInfoNode::addWalletName()
@@ -301,5 +314,44 @@ void DapCheckInfoNode::onStakeListProcessingFinished()
         qInfo() << "[DapCheckInfoNode] No networks with txHash found, skipping tx history and srv stake check";
         emit finished();
     }
+}
+
+void DapCheckInfoNode::checkBlockCountInfo()
+{
+    if(m_netInfo.isEmpty())
+    {
+        qInfo() << "[DapCheckInfoNode] No extended network info available for block count check";
+        emit finished();
+        return;
+    }
+    
+    qInfo() << QString("[DapCheckInfoNode] Starting block count check for %1 networks")
+               .arg(m_netInfo.size());
+    
+    m_blockCountListInfo->processNetworksInfo(m_netInfo);
+}
+
+void DapCheckInfoNode::onBlockCountErrorReceived(int errorNumber, const QString& message)
+{
+    qWarning() << QString("[DapCheckInfoNode] Block Count Error %1: %2")
+                  .arg(errorNumber)
+                  .arg(message);
+    emit nodeInfoError(errorNumber, message);
+}
+
+void DapCheckInfoNode::onBlockCountProcessingFinished()
+{
+    qInfo() << QString("[DapCheckInfoNode] All block count processing finished");
+    auto blockCountResult = m_blockCountListInfo->getResults();
+    
+    for(auto& item: m_netInfo)
+    {
+        if(blockCountResult.contains(item.networkName))
+        {
+            item.addStakeData(blockCountResult.value(item.networkName));
+        }
+    }
+    
+    emit finished();
 }
 

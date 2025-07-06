@@ -33,6 +33,7 @@ struct DapExtendedNetworkInfo
     QString rewardWalletAddress = "";
     QString certName = "";
     QString nodeRole = "";
+    QString active = "";
     
     // Transaction history fields
     QString txCreated = "";
@@ -58,6 +59,9 @@ struct DapExtendedNetworkInfo
     QString srvStakeSignCorrect = "";
     QString srvStakeSummary = "";
     QString srvStakeVersion = "";
+    
+    // Block count fields
+    QString blocksCount = "";
     
     DapExtendedNetworkInfo(const NetworkInfo& networkInfo)
     {
@@ -100,7 +104,12 @@ struct DapExtendedNetworkInfo
         {
             sovereignTax = stakeData[Dap::JsonKeys::SOVEREIGN_TAX].toString();
         }
-        
+
+        if (stakeData.contains(Dap::JsonKeys::ACTIVE))
+        {
+            active = stakeData[Dap::JsonKeys::ACTIVE].toString();
+        }
+
         if (stakeData.contains(Dap::JsonKeys::STAKE_VALUE))
         {
             stakeValue = stakeData[Dap::JsonKeys::STAKE_VALUE].toString();
@@ -236,6 +245,11 @@ struct DapExtendedNetworkInfo
         if (stakeData.contains(Dap::JsonKeys::NODE_IP))
         {
             nodeIp = stakeData[Dap::JsonKeys::NODE_IP].toString();
+        }
+        
+        if (stakeData.contains(Dap::JsonKeys::BLOCKS_COUNT))
+        {
+            blocksCount = QString::number(stakeData[Dap::JsonKeys::BLOCKS_COUNT].toInt());
         }
     }
 };
