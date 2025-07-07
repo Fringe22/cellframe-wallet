@@ -10,6 +10,7 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
     , m_nodeIPInfo(new DapNodeIPInfo())
     , m_blockCountListInfo(new DapBlockCountListInfo())
     , m_blockListSignedListInfo(new DapBlockListSignedListInfo())
+    , m_srvStakeRewardInfo(new DapSrvStakeRewardInfo())
 {
     connect(m_stakeListInfo, &DapStakeListInfo::nodeInfoError,
             this, &DapCheckInfoNode::onStakeListErrorReceived);
@@ -40,6 +41,11 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
             this, &DapCheckInfoNode::onBlockListSignedProcessingFinished);
     connect(m_blockListSignedListInfo, &DapBlockListSignedListInfo::blockListSignedInfoError,
             this, &DapCheckInfoNode::onBlockListSignedErrorReceived);
+            
+    connect(m_srvStakeRewardInfo, &DapSrvStakeRewardInfo::rewardInfoError,
+            this, &DapCheckInfoNode::onSrvStakeRewardErrorReceived);
+    connect(m_srvStakeRewardInfo, &DapSrvStakeRewardInfo::processingFinished, 
+            this, &DapCheckInfoNode::onSrvStakeRewardProcessingFinished);
 }
 
 DapCheckInfoNode::~DapCheckInfoNode()
@@ -73,6 +79,11 @@ DapCheckInfoNode::~DapCheckInfoNode()
     {
         delete m_blockListSignedListInfo;
         m_blockListSignedListInfo = nullptr;
+    }
+    if (m_srvStakeRewardInfo)
+    {
+        delete m_srvStakeRewardInfo;
+        m_srvStakeRewardInfo = nullptr;
     }
 }
 
@@ -398,6 +409,39 @@ void DapCheckInfoNode::checkBlockListSignedInfo()
     m_blockListSignedListInfo->startCheckingBlockListSigned(m_netInfo);
 }
 
+void DapCheckInfoNode::checkSrvStakeRewardInfo()
+{
+    if(m_netInfo.isEmpty())
+    {
+        qInfo() << "[DapCheckInfoNode] No extended network info available for srv stake reward check";
+        emit finished();
+        return;
+    }
+    
+    // Check if we have networks with addresses
+    bool hasAddress = false;
+    for(const auto& item: m_netInfo)
+    {
+        if(!item.address.isEmpty())
+        {
+            hasAddress = true;
+            break;
+        }
+    }
+    
+    if(!hasAddress)
+    {
+        qInfo() << "[DapCheckInfoNode] No networks with address found, skipping srv stake reward check";
+        emit finished();
+        return;
+    }
+    
+    qInfo() << QString("[DapCheckInfoNode] Starting srv stake reward check for %1 networks")
+               .arg(m_netInfo.size());
+    
+    m_srvStakeRewardInfo->processNetworksInfo(m_netInfo);
+}
+
 void DapCheckInfoNode::onBlockListSignedErrorReceived(int errorNumber, const QString& message)
 {
     qWarning() << QString("[DapCheckInfoNode] Block List Signed Error %1: %2")
@@ -416,6 +460,30 @@ void DapCheckInfoNode::onBlockListSignedProcessingFinished()
         if(blockListSignedResult.contains(item.networkName))
         {
             item.addStakeData(blockListSignedResult.value(item.networkName));
+        }
+    }
+    
+    checkSrvStakeRewardInfo();
+}
+
+void DapCheckInfoNode::onSrvStakeRewardErrorReceived(int errorNumber, const QString& message)
+{
+    qWarning() << QString("[DapCheckInfoNode] Srv Stake Reward Error %1: %2")
+                  .arg(errorNumber)
+                  .arg(message);
+    emit nodeInfoError(errorNumber, message);
+}
+
+void DapCheckInfoNode::onSrvStakeRewardProcessingFinished()
+{
+    qInfo() << QString("[DapCheckInfoNode] All srv stake reward processing finished");
+    auto srvStakeRewardResult = m_srvStakeRewardInfo->getResults();
+    
+    for(auto& item: m_netInfo)
+    {
+        if(srvStakeRewardResult.contains(item.networkName))
+        {
+            item.addStakeData(srvStakeRewardResult.value(item.networkName));
         }
     }
     

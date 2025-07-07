@@ -66,6 +66,9 @@ struct DapExtendedNetworkInfo
     // Block list signed fields
     QString totalBlocks = "";
     
+    // Rewards fields
+    QString rewardsCoinsTotal = "";
+    
     DapExtendedNetworkInfo(const NetworkInfo& networkInfo)
     {
         networkName = networkInfo.networkName;
@@ -109,7 +112,10 @@ struct DapExtendedNetworkInfo
         
         // Block list signed field
         setValue(Dap::JsonKeys::TOTAL_BLOCKS, totalBlocks);
-        
+         
+        // Rewards field
+        setValue(Dap::JsonKeys::REWARDS_COINS_TOTAL, rewardsCoinsTotal);
+         
         // Wallet and certificate fields
         setValue("rewardWalletAddress", rewardWalletAddress);
         setValue("certName", certName);
