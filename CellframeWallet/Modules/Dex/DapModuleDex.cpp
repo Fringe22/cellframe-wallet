@@ -1269,7 +1269,7 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
             return item.ticker == ticker;
         });
 
-        return itemIt != infoNetwork.networkInfo.end() ? itemIt->value : QString();
+        return itemIt != infoNetwork.networkInfo.end() ? itemIt->value : QString("0.0");
     };
 
     const auto& feeInfo = s_serviceCtrl->getDataManager()->getFee(network);
