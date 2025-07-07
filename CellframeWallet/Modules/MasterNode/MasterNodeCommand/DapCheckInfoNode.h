@@ -1,79 +1,76 @@
 #pragma once
 
 #include <QObject>
+#include <QStack>
 #include "DapAbstractMasterNodeCommand.h"
 #include "DapServiceController.h"
-#include "CheckNodeInfo/DapStakeListInfo.h"
 #include "CheckNodeInfo/DapExtendedNetworkInfo.h"
-#include "CheckNodeInfo/DapTxHistoryInfo.h"
-#include "CheckNodeInfo/DapSrvStakeCheckInfo.h"
-#include "CheckNodeInfo/DapNodeIPInfo.h"
-#include "CheckNodeInfo/DapBlockCountListInfo.h"
-#include "CheckNodeInfo/DapBlockListSignedListInfo.h"
-#include "CheckNodeInfo/DapSrvStakeRewardInfo.h"
+
+class DapStakeListInfo;
+class DapTxHistoryInfo;
+class DapSrvStakeCheckInfo;
+class DapNodeIPInfo;
+class DapBlockCountListInfo;
+class DapBlockListSignedListInfo;
+class DapSrvStakeRewardInfo;
 
 class DapCheckInfoNode : public DapAbstractMasterNodeCommand
 {
     Q_OBJECT
+    
 public:
+    enum class CommandType
+    {
+        StakeList,
+        TxHistory,
+        SrvStakeCheck,
+        NodeIP,
+        BlockCount,
+        BlockListSigned,
+        SrvStakeReward
+    };
+    Q_ENUM(CommandType)
+
+    enum class StackType
+    {
+        FullData
+    };
+    Q_ENUM(StackType)
     DapCheckInfoNode(DapServiceController *serviceController);
     ~DapCheckInfoNode();
 
-    void checkInfo(const QList<NetworkInfo>& netInfo);
-
-    void checkNodeInfo(const QString& network, const QString& nodeAddr);
+    void checkInfo(const QList<NetworkInfo>& netInfo, StackType stackType = StackType::FullData);
+    void checkNodeInfo(const QString& network, const QString& nodeAddr, StackType stackType = StackType::FullData);
     
-    void checkTxHistoryInfo();
-    
-    void checkSrvStakeInfo();
-    
-    void checkNodeIPInfo();
-    
-    void checkBlockCountInfo();
-    
-    void checkBlockListSignedInfo();
-    
-    void checkSrvStakeRewardInfo();
-    
-    QMap<QString, QVariantMap> getResults() const { return m_stakeListInfo->getResults(); }
-    QMap<QString, QVariantMap> getTxHistoryResults() const { return m_txHistoryInfo->getResults(); }
-    QMap<QString, QVariantMap> getSrvStakeCheckResults() const { return m_srvStakeCheckInfo->getResults(); }
-    QMap<QString, QVariantMap> getNodeIPResults() const { return m_nodeIPInfo->getResults(); }
-    QMap<QString, QVariantMap> getBlockCountResults() const { return m_blockCountListInfo->getResults(); }
-    QMap<QString, QVariantMap> getBlockListSignedResults() const { return m_blockListSignedListInfo->getResults(); }
-    QMap<QString, QVariantMap> getSrvStakeRewardResults() const { return m_srvStakeRewardInfo->getResults(); }
-
-    const QList<DapExtendedNetworkInfo>& getNetInfo() const { return m_netInfo; }
+    static const QMap<StackType, QList<CommandType>>& getCommandStacks() { return COMMAND_STACKS; }
+    static QString commandTypeToString(CommandType type);
+    static QString stackTypeToString(StackType type);
+    const QList<DapExtendedNetworkInfo>& getNetInfo() const { return m_resultList; }
 signals:
     void nodeInfoReceived(const QJsonObject& nodeInfo);
     void nodeInfoError(int errorNumber, const QString& message);
 
 private slots:
-    void onStakeListErrorReceived(int errorNumber, const QString& message);
-    void onStakeListProcessingFinished();
-    void onTxHistoryErrorReceived(int errorNumber, const QString& message);
-    void onTxHistoryProcessingFinished();
-    void onSrvStakeCheckErrorReceived(int errorNumber, const QString& message);
-    void onSrvStakeCheckProcessingFinished();
-    void onNodeIPErrorReceived(int errorNumber, const QString& message);
-    void onNodeIPProcessingFinished();
-    void onBlockCountErrorReceived(int errorNumber, const QString& message);
-    void onBlockCountProcessingFinished();
-    void onBlockListSignedErrorReceived(int errorNumber, const QString& message);
-    void onBlockListSignedProcessingFinished();
-    void onSrvStakeRewardErrorReceived(int errorNumber, const QString& message);
-    void onSrvStakeRewardProcessingFinished();
+    void onCommandErrorReceived(int errorNumber, const QString& message);
+    void onCommandProcessingFinished();
+
 private:
     void addWalletName();
+    void startNextCommand();
+    void createCommand(CommandType type);
+    void deleteCurrentCommand();
+    void processCommandResults(CommandType type);
+    void initializeCommandStack(StackType stackType);
+    void moveUnusableNetworksToResult(CommandType type);
+
 private:
     QPointer<DapServiceController> m_serviceController = nullptr;
-    DapStakeListInfo* m_stakeListInfo = nullptr;
-    DapTxHistoryInfo* m_txHistoryInfo = nullptr;
-    DapSrvStakeCheckInfo* m_srvStakeCheckInfo = nullptr;
-    DapNodeIPInfo* m_nodeIPInfo = nullptr;
-    DapBlockCountListInfo* m_blockCountListInfo = nullptr;
-    DapBlockListSignedListInfo* m_blockListSignedListInfo = nullptr;
-    DapSrvStakeRewardInfo* m_srvStakeRewardInfo = nullptr;
+    
+    static const QMap<StackType, QList<CommandType>> COMMAND_STACKS;
+    QStack<CommandType> m_commandStack;
+    CommandType m_currentCommandType;
+    QObject* m_currentCommand = nullptr;
 
     QList<DapExtendedNetworkInfo> m_netInfo;
+    QList<DapExtendedNetworkInfo> m_resultList;
 }; 

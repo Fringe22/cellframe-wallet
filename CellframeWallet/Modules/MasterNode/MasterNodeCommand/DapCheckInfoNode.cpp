@@ -1,100 +1,50 @@
 #include "DapCheckInfoNode.h"
 #include "CheckNodeInfo/DapGetConfigData.h"
+#include "CheckNodeInfo/DapStakeListInfo.h"
+#include "CheckNodeInfo/DapTxHistoryInfo.h"
+#include "CheckNodeInfo/DapSrvStakeCheckInfo.h"
+#include "CheckNodeInfo/DapNodeIPInfo.h"
+#include "CheckNodeInfo/DapBlockCountListInfo.h"
+#include "CheckNodeInfo/DapBlockListSignedListInfo.h"
+#include "CheckNodeInfo/DapSrvStakeRewardInfo.h"
+#include <algorithm>
+#include <QMetaEnum>
+#include <QDebug>
+
+const QMap<DapCheckInfoNode::StackType, QList<DapCheckInfoNode::CommandType>> DapCheckInfoNode::COMMAND_STACKS = {
+    {DapCheckInfoNode::StackType::FullData, {
+        DapCheckInfoNode::CommandType::StakeList,
+        DapCheckInfoNode::CommandType::TxHistory,
+        DapCheckInfoNode::CommandType::SrvStakeCheck,
+        DapCheckInfoNode::CommandType::NodeIP,
+        DapCheckInfoNode::CommandType::BlockCount,
+        DapCheckInfoNode::CommandType::BlockListSigned,
+        DapCheckInfoNode::CommandType::SrvStakeReward
+    }}
+};
 
 DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
     : DapAbstractMasterNodeCommand()
     , m_serviceController(serviceController)
-    , m_stakeListInfo(new DapStakeListInfo())
-    , m_txHistoryInfo(new DapTxHistoryInfo())
-    , m_srvStakeCheckInfo(new DapSrvStakeCheckInfo())
-    , m_nodeIPInfo(new DapNodeIPInfo())
-    , m_blockCountListInfo(new DapBlockCountListInfo())
-    , m_blockListSignedListInfo(new DapBlockListSignedListInfo())
-    , m_srvStakeRewardInfo(new DapSrvStakeRewardInfo())
+    , m_currentCommand(nullptr)
 {
-    connect(m_stakeListInfo, &DapStakeListInfo::nodeInfoError,
-            this, &DapCheckInfoNode::onStakeListErrorReceived);
-    connect(m_stakeListInfo, &DapStakeListInfo::processingFinished, 
-            this, &DapCheckInfoNode::onStakeListProcessingFinished);
-            
-    connect(m_txHistoryInfo, &DapTxHistoryInfo::txHistoryError,
-            this, &DapCheckInfoNode::onTxHistoryErrorReceived);
-    connect(m_txHistoryInfo, &DapTxHistoryInfo::processingFinished, 
-            this, &DapCheckInfoNode::onTxHistoryProcessingFinished);
-            
-    connect(m_srvStakeCheckInfo, &DapSrvStakeCheckInfo::srvStakeCheckError,
-            this, &DapCheckInfoNode::onSrvStakeCheckErrorReceived);
-    connect(m_srvStakeCheckInfo, &DapSrvStakeCheckInfo::processingFinished, 
-            this, &DapCheckInfoNode::onSrvStakeCheckProcessingFinished);
-            
-    connect(m_nodeIPInfo, &DapNodeIPInfo::nodeIPError,
-            this, &DapCheckInfoNode::onNodeIPErrorReceived);
-    connect(m_nodeIPInfo, &DapNodeIPInfo::processingFinished, 
-            this, &DapCheckInfoNode::onNodeIPProcessingFinished);
-            
-    connect(m_blockCountListInfo, &DapBlockCountListInfo::blockCountInfoError,
-            this, &DapCheckInfoNode::onBlockCountErrorReceived);
-    connect(m_blockCountListInfo, &DapBlockCountListInfo::processingFinished, 
-            this, &DapCheckInfoNode::onBlockCountProcessingFinished);
-            
-    connect(m_blockListSignedListInfo, &DapBlockListSignedListInfo::processingFinished, 
-            this, &DapCheckInfoNode::onBlockListSignedProcessingFinished);
-    connect(m_blockListSignedListInfo, &DapBlockListSignedListInfo::blockListSignedInfoError,
-            this, &DapCheckInfoNode::onBlockListSignedErrorReceived);
-            
-    connect(m_srvStakeRewardInfo, &DapSrvStakeRewardInfo::rewardInfoError,
-            this, &DapCheckInfoNode::onSrvStakeRewardErrorReceived);
-    connect(m_srvStakeRewardInfo, &DapSrvStakeRewardInfo::processingFinished, 
-            this, &DapCheckInfoNode::onSrvStakeRewardProcessingFinished);
 }
 
 DapCheckInfoNode::~DapCheckInfoNode()
 {
-    if (m_stakeListInfo)
-    {
-        delete m_stakeListInfo;
-        m_stakeListInfo = nullptr;
-    }
-    if (m_txHistoryInfo)
-    {
-        delete m_txHistoryInfo;
-        m_txHistoryInfo = nullptr;
-    }
-    if (m_srvStakeCheckInfo)
-    {
-        delete m_srvStakeCheckInfo;
-        m_srvStakeCheckInfo = nullptr;
-    }
-    if (m_nodeIPInfo)
-    {
-        delete m_nodeIPInfo;
-        m_nodeIPInfo = nullptr;
-    }
-    if (m_blockCountListInfo)
-    {
-        delete m_blockCountListInfo;
-        m_blockCountListInfo = nullptr;
-    }
-    if (m_blockListSignedListInfo)
-    {
-        delete m_blockListSignedListInfo;
-        m_blockListSignedListInfo = nullptr;
-    }
-    if (m_srvStakeRewardInfo)
-    {
-        delete m_srvStakeRewardInfo;
-        m_srvStakeRewardInfo = nullptr;
-    }
+    deleteCurrentCommand();
 }
 
-void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo)
+void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo, StackType stackType)
 {
     if(netInfo.isEmpty())
     {
         emit finished();
         return;
     }
+    
     m_netInfo.clear();
+    m_resultList.clear();
     for(const auto& item: netInfo)
     {
         m_netInfo.append(item);
@@ -102,10 +52,11 @@ void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo)
 
     qInfo() << QString("[DapCheckInfoNode] Starting check for %1 networks").arg(netInfo.size());
     
-    m_stakeListInfo->processNetworksInfo(netInfo);
+    initializeCommandStack(stackType);
+    startNextCommand();
 }
 
-void DapCheckInfoNode::checkNodeInfo(const QString& network, const QString& nodeAddr)
+void DapCheckInfoNode::checkNodeInfo(const QString& network, const QString& nodeAddr, StackType stackType)
 {
     QList<NetworkInfo> singleNode;
     NetworkInfo nodeInfo;
@@ -113,153 +64,310 @@ void DapCheckInfoNode::checkNodeInfo(const QString& network, const QString& node
     nodeInfo.address = nodeAddr;
     singleNode.append(nodeInfo);
     
-    m_stakeListInfo->processNetworksInfo(singleNode);
+    m_netInfo.clear();
+    m_resultList.clear();
+    m_netInfo.append(nodeInfo);
+    
+    initializeCommandStack(stackType);
+    startNextCommand();
 }
 
-void DapCheckInfoNode::checkTxHistoryInfo()
-{
-    if(m_netInfo.isEmpty())
-    {
-        qInfo() << "[DapCheckInfoNode] No extended network info available for tx history check";
-        return;
-    }
-    
-    qInfo() << QString("[DapCheckInfoNode] Starting tx history check for %1 networks").arg(m_netInfo.size());
-    
-    m_txHistoryInfo->processNetworksInfo(m_netInfo);
-}
 
-void DapCheckInfoNode::checkSrvStakeInfo()
+
+void DapCheckInfoNode::startNextCommand()
 {
-    if(m_netInfo.isEmpty())
+    if(m_commandStack.isEmpty())
     {
-        qInfo() << "[DapCheckInfoNode] No extended network info available for srv stake check";
-        return;
-    }
-    
-    bool hasTxHash = false;
-    for(const auto& item: m_netInfo)
-    {
-        if(!item.txHash.isEmpty())
+        qInfo() << "[DapCheckInfoNode] All commands completed";
+        
+        for(const auto& item: m_netInfo)
         {
-            hasTxHash = true;
-            break;
+            m_resultList.append(item);
         }
-    }
-    
-    if(!hasTxHash)
-    {
-        qInfo() << "[DapCheckInfoNode] No networks with txHash found, skipping srv stake check";
+        m_netInfo.clear();
+        
+        qInfo() << QString("[DapCheckInfoNode] Final result contains %1 networks").arg(m_resultList.size());
         emit finished();
         return;
     }
     
-    qInfo() << QString("[DapCheckInfoNode] Starting srv stake check for %1 networks").arg(m_netInfo.size());
+    deleteCurrentCommand();
     
-    m_srvStakeCheckInfo->processNetworksInfo(m_netInfo);
-}
-
-void DapCheckInfoNode::checkNodeIPInfo()
-{
+    m_currentCommandType = m_commandStack.pop();
+    
+    QString commandName = commandTypeToString(m_currentCommandType);
+    
+    qInfo() << QString("[DapCheckInfoNode] Starting command: %1 (%2 remaining)")
+               .arg(commandName)
+               .arg(m_commandStack.size());
+    
+    moveUnusableNetworksToResult(m_currentCommandType);
+    
     if(m_netInfo.isEmpty())
     {
-        qInfo() << "[DapCheckInfoNode] No extended network info available for node IP check";
+        qInfo() << QString("[DapCheckInfoNode] No networks available for command %1, skipping").arg(commandName);
+        startNextCommand();
         return;
     }
     
-    bool hasAddress = false;
-    for(const auto& item: m_netInfo)
+    createCommand(m_currentCommandType);
+}
+
+void DapCheckInfoNode::createCommand(CommandType type)
+{
+    QString commandName = commandTypeToString(type);
+    qInfo() << QString("[DapCheckInfoNode] Creating %1 command for %2 networks")
+               .arg(commandName)
+               .arg(m_netInfo.size());
+    
+    switch(type)
     {
-        if(!item.address.isEmpty())
+        case CommandType::StakeList:
         {
-            hasAddress = true;
+            auto* cmd = new DapStakeListInfo();
+            m_currentCommand = cmd;
+            
+            connect(cmd, &DapStakeListInfo::nodeInfoError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapStakeListInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+
+            QList<NetworkInfo> netInfo;
+            for(const auto& item: m_netInfo)
+            {
+                NetworkInfo info;
+                info.networkName = item.networkName;
+                info.address = item.address;
+                netInfo.append(info);
+            }
+            cmd->processNetworksInfo(netInfo);
+            break;
+        }
+        case CommandType::TxHistory:
+        {
+            auto* cmd = new DapTxHistoryInfo();
+            m_currentCommand = cmd;
+            
+            connect(cmd, &DapTxHistoryInfo::txHistoryError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapTxHistoryInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+            
+            cmd->processNetworksInfo(m_netInfo);
+            break;
+        }
+        case CommandType::SrvStakeCheck:
+        {
+            auto* cmd = new DapSrvStakeCheckInfo();
+            m_currentCommand = cmd;
+            
+            connect(cmd, &DapSrvStakeCheckInfo::srvStakeCheckError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapSrvStakeCheckInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+            
+            cmd->processNetworksInfo(m_netInfo);
+            break;
+        }
+        case CommandType::NodeIP:
+        {
+            auto* cmd = new DapNodeIPInfo();
+            m_currentCommand = cmd;
+            
+            connect(cmd, &DapNodeIPInfo::nodeIPError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapNodeIPInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+            
+            cmd->processNetworksInfo(m_netInfo);
+            break;
+        }
+        case CommandType::BlockCount:
+        {
+            auto* cmd = new DapBlockCountListInfo();
+            m_currentCommand = cmd;
+
+            connect(cmd, &DapBlockCountListInfo::blockCountInfoError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapBlockCountListInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+
+            cmd->processNetworksInfo(m_netInfo);
+            break;
+        }
+        case CommandType::BlockListSigned:
+        {
+            auto* cmd = new DapBlockListSignedListInfo();
+            m_currentCommand = cmd;
+            
+            connect(cmd, &DapBlockListSignedListInfo::blockListSignedInfoError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapBlockListSignedListInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+
+            cmd->startCheckingBlockListSigned(m_netInfo);
+            break;
+        }
+        case CommandType::SrvStakeReward:
+        {
+            auto* cmd = new DapSrvStakeRewardInfo();
+            m_currentCommand = cmd;
+
+            connect(cmd, &DapSrvStakeRewardInfo::rewardInfoError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapSrvStakeRewardInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+
+            cmd->processNetworksInfo(m_netInfo);
             break;
         }
     }
-    
-    if(!hasAddress)
+}
+
+void DapCheckInfoNode::deleteCurrentCommand()
+{
+    if(m_currentCommand)
     {
-        qInfo() << "[DapCheckInfoNode] No networks with address found, skipping node IP check";
-        emit finished();
-        return;
+        m_currentCommand->deleteLater();
+        m_currentCommand = nullptr;
     }
+}
+
+
+
+void DapCheckInfoNode::onCommandErrorReceived(int errorNumber, const QString& message)
+{
+    QString commandName = commandTypeToString(m_currentCommandType);
     
-    qInfo() << QString("[DapCheckInfoNode] Starting node IP check for %1 networks").arg(m_netInfo.size());
+    qWarning() << QString("[DapCheckInfoNode] %1 Error %2: %3")
+                  .arg(commandName)
+                  .arg(errorNumber)
+                  .arg(message);
+    emit nodeInfoError(errorNumber, message);
+}
+
+void DapCheckInfoNode::onCommandProcessingFinished()
+{
+    QString commandName = commandTypeToString(m_currentCommandType);
     
-    m_nodeIPInfo->processNetworksInfo(m_netInfo);
-}
-
-void DapCheckInfoNode::onStakeListErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Error %1: %2").arg(errorNumber).arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onTxHistoryErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Tx History Error %1: %2").arg(errorNumber).arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onSrvStakeCheckErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Srv Stake Check Error %1: %2").arg(errorNumber).arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onNodeIPErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Node IP Error %1: %2").arg(errorNumber).arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onTxHistoryProcessingFinished()
-{
-    qInfo() << QString("[DapCheckInfoNode] All tx history processing finished");
-    auto txHistoryResult = m_txHistoryInfo->getResults();
+    qInfo() << QString("[DapCheckInfoNode] Command %1 finished, processing results").arg(commandName);
     
-    for(auto& item: m_netInfo)
+    processCommandResults(m_currentCommandType);
+    
+    qInfo() << QString("[DapCheckInfoNode] Results processed, starting next command");
+    startNextCommand();
+}
+
+void DapCheckInfoNode::processCommandResults(CommandType type)
+{
+    switch(type)
     {
-        if(txHistoryResult.contains(item.networkName))
+        case CommandType::StakeList:
         {
-            item.addStakeData(txHistoryResult.value(item.networkName));
+            auto* cmd = static_cast<DapStakeListInfo*>(m_currentCommand);
+            auto stakeResult = cmd->getResults();
+
+            for(auto& item: m_netInfo)
+            {
+                if(stakeResult.contains(item.networkName))
+                {
+                    item.addStakeData(stakeResult.value(item.networkName));
+                    item.isActive = true;
+                }
+                item.addStakeData(DapGetConfigData::getMasterNodeData(item.networkName));
+            }
+            
+            addWalletName();
+            break;
+        }
+        case CommandType::TxHistory:
+        {
+            auto* cmd = static_cast<DapTxHistoryInfo*>(m_currentCommand);
+            auto txHistoryResult = cmd->getResults();
+            
+            // Process items but keep them in m_netInfo for next commands
+            for(auto& item: m_netInfo)
+            {
+                if(txHistoryResult.contains(item.networkName))
+                {
+                    item.addStakeData(txHistoryResult.value(item.networkName));
+                }
+            }
+            addWalletName();
+            break;
+        }
+        case CommandType::SrvStakeCheck:
+        {
+            auto* cmd = static_cast<DapSrvStakeCheckInfo*>(m_currentCommand);
+            auto srvStakeResult = cmd->getResults();
+            
+            for(auto& item: m_netInfo)
+            {
+                if(srvStakeResult.contains(item.networkName))
+                {
+                    item.addStakeData(srvStakeResult.value(item.networkName));
+                    item.isActive = true;
+                }
+            }
+            break;
+        }
+        case CommandType::NodeIP:
+        {
+            auto* cmd = static_cast<DapNodeIPInfo*>(m_currentCommand);
+            auto nodeIPResult = cmd->getResults();
+            
+            for(auto& item: m_netInfo)
+            {
+                if(nodeIPResult.contains(item.networkName))
+                {
+                    item.addStakeData(nodeIPResult.value(item.networkName));
+                }
+            }
+            break;
+        }
+        case CommandType::BlockCount:
+        {
+            auto* cmd = static_cast<DapBlockCountListInfo*>(m_currentCommand);
+            auto blockCountResult = cmd->getResults();
+
+            for(auto& item: m_netInfo)
+            {
+                if(blockCountResult.contains(item.networkName))
+                {
+                    item.addStakeData(blockCountResult.value(item.networkName));
+                }
+            }
+            break;
+        }
+        case CommandType::BlockListSigned:
+        {
+            auto* cmd = static_cast<DapBlockListSignedListInfo*>(m_currentCommand);
+            auto blockListSignedResult = cmd->getResults();
+
+            for(auto& item: m_netInfo)
+            {
+                if(blockListSignedResult.contains(item.networkName))
+                {
+                    item.addStakeData(blockListSignedResult.value(item.networkName));
+                }
+            }
+            break;
+        }
+        case CommandType::SrvStakeReward:
+        {
+            auto* cmd = static_cast<DapSrvStakeRewardInfo*>(m_currentCommand);
+            auto srvStakeRewardResult = cmd->getResults();
+
+            for(auto& item: m_netInfo)
+            {
+                if(srvStakeRewardResult.contains(item.networkName))
+                {
+                    item.addStakeData(srvStakeRewardResult.value(item.networkName));
+                }
+            }
+            break;
         }
     }
-    addWalletName();
-
-    checkSrvStakeInfo();
-}
-
-void DapCheckInfoNode::onSrvStakeCheckProcessingFinished()
-{
-    qInfo() << QString("[DapCheckInfoNode] All srv stake check processing finished");
-    auto srvStakeResult = m_srvStakeCheckInfo->getResults();
-    for(auto& item: m_netInfo)
-    {
-        if(srvStakeResult.contains(item.networkName))
-        {
-            item.addStakeData(srvStakeResult.value(item.networkName));
-            item.isActive = true;
-        }
-    }
-    
-    checkNodeIPInfo();
-}
-
-void DapCheckInfoNode::onNodeIPProcessingFinished()
-{
-    qInfo() << QString("[DapCheckInfoNode] All node IP processing finished");
-    auto nodeIPResult = m_nodeIPInfo->getResults();
-    for(auto& item: m_netInfo)
-    {
-        if(nodeIPResult.contains(item.networkName))
-        {
-            item.addStakeData(nodeIPResult.value(item.networkName));
-        }
-    }
-    
-    qInfo() << "[DapCheckInfoNode] Starting block count processing";
-    checkBlockCountInfo();
 }
 
 void DapCheckInfoNode::addWalletName()
@@ -302,191 +410,106 @@ void DapCheckInfoNode::addWalletName()
     }
 }
 
-void DapCheckInfoNode::onStakeListProcessingFinished()
+void DapCheckInfoNode::initializeCommandStack(StackType stackType)
 {
-    qInfo() << QString("[DapCheckInfoNode] All nodes processing finished");
-    auto stakeResult = m_stakeListInfo->getResults();
-    for(auto& item: m_netInfo)
+    if (!COMMAND_STACKS.contains(stackType))
     {
-        if(stakeResult.contains(item.networkName))
-        {
-            item.addStakeData(stakeResult.value(item.networkName));
-            item.isActive = true;
-        }
-        item.addStakeData(DapGetConfigData::getMasterNodeData(item.networkName));
+        qWarning() << QString("[DapCheckInfoNode] Unknown stack type: %1").arg(static_cast<int>(stackType));
+        emit finished();
+        return;
     }
 
-    bool hasTxHash = false;
-    for(const auto& item: m_netInfo)
+    QList<CommandType> commandSequence = COMMAND_STACKS.value(stackType);
+    QList<CommandType> reversedSequence = commandSequence;
+    std::reverse(reversedSequence.begin(), reversedSequence.end());
+    m_commandStack = QStack<CommandType>(reversedSequence);
+    
+    QString stackName = stackTypeToString(stackType);
+    
+    qInfo() << QString("[DapCheckInfoNode] Initialized command stack '%1' with %2 commands")
+               .arg(stackName)
+               .arg(m_commandStack.size());
+}
+
+QString DapCheckInfoNode::commandTypeToString(CommandType type)
+{
+    return QMetaEnum::fromType<DapCheckInfoNode::CommandType>().valueToKey(static_cast<int>(type));
+}
+
+QString DapCheckInfoNode::stackTypeToString(StackType type)
+{
+    return QMetaEnum::fromType<DapCheckInfoNode::StackType>().valueToKey(static_cast<int>(type));
+}
+
+void DapCheckInfoNode::moveUnusableNetworksToResult(CommandType type)
+{
+    QString commandName = commandTypeToString(type);
+    int initialCount = m_netInfo.size();
+    
+    auto it = m_netInfo.begin();
+    while(it != m_netInfo.end())
     {
-        if(!item.txHash.isEmpty())
+        bool hasRequiredData = false;
+
+        switch(type)
         {
-            hasTxHash = true;
-            break;
+            case CommandType::StakeList:
+                hasRequiredData = !it->networkName.isEmpty() && !it->address.isEmpty();
+                break;
+                
+            case CommandType::TxHistory:
+                hasRequiredData = !it->networkName.isEmpty() && !it->txHash.isEmpty();
+                break;
+                
+            case CommandType::SrvStakeCheck:
+                hasRequiredData = !it->networkName.isEmpty() && !it->txHash.isEmpty();
+                break;
+                
+            case CommandType::NodeIP:
+                hasRequiredData = !it->networkName.isEmpty() && !it->address.isEmpty();
+                break;
+                
+            case CommandType::BlockCount:
+                hasRequiredData = !it->networkName.isEmpty() && !it->address.isEmpty();
+                break;
+                
+            case CommandType::BlockListSigned:
+                hasRequiredData = !it->networkName.isEmpty() && !it->pKeyHash.isEmpty();
+                break;
+                
+            case CommandType::SrvStakeReward:
+                hasRequiredData = !it->networkName.isEmpty() && !it->address.isEmpty();
+                break;
+        }
+        
+        if(hasRequiredData)
+        {
+            ++it;
+        }
+        else
+        {
+            qDebug() << QString("[DapCheckInfoNode] Moving network '%1' to result - missing required data for %2")
+                        .arg(it->networkName, commandName);
+            
+            m_resultList.append(*it);
+            it = m_netInfo.erase(it);
         }
     }
     
-    if(hasTxHash)
+    int finalCount = m_netInfo.size();
+    int movedCount = initialCount - finalCount;
+    
+    if(movedCount > 0)
     {
-        qInfo() << "[DapCheckInfoNode] Starting tx history processing";
-        checkTxHistoryInfo();
+        qInfo() << QString("[DapCheckInfoNode] Command %1: %2 networks remain for processing (%3 moved to results)")
+                   .arg(commandName)
+                   .arg(finalCount)
+                   .arg(movedCount);
     }
     else
     {
-        qInfo() << "[DapCheckInfoNode] No networks with txHash found, skipping tx history and srv stake check";
-        emit finished();
+        qDebug() << QString("[DapCheckInfoNode] All %1 networks suitable for %2")
+                    .arg(finalCount)
+                    .arg(commandName);
     }
 }
-
-void DapCheckInfoNode::checkBlockCountInfo()
-{
-    if(m_netInfo.isEmpty())
-    {
-        qInfo() << "[DapCheckInfoNode] No extended network info available for block count check";
-        emit finished();
-        return;
-    }
-    
-    qInfo() << QString("[DapCheckInfoNode] Starting block count check for %1 networks")
-               .arg(m_netInfo.size());
-    
-    m_blockCountListInfo->processNetworksInfo(m_netInfo);
-}
-
-void DapCheckInfoNode::onBlockCountErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Block Count Error %1: %2")
-                  .arg(errorNumber)
-                  .arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onBlockCountProcessingFinished()
-{
-    qInfo() << QString("[DapCheckInfoNode] All block count processing finished");
-    auto blockCountResult = m_blockCountListInfo->getResults();
-    
-    for(auto& item: m_netInfo)
-    {
-        if(blockCountResult.contains(item.networkName))
-        {
-            item.addStakeData(blockCountResult.value(item.networkName));
-        }
-    }
-    
-    checkBlockListSignedInfo();
-}
-
-void DapCheckInfoNode::checkBlockListSignedInfo()
-{
-    if(m_netInfo.isEmpty())
-    {
-        qInfo() << "[DapCheckInfoNode] No extended network info available for block list signed check";
-        emit finished();
-        return;
-    }
-    
-    bool hasPKeyHash = false;
-    for(const auto& item: m_netInfo)
-    {
-        if(!item.pKeyHash.isEmpty())
-        {
-            hasPKeyHash = true;
-            break;
-        }
-    }
-    
-    if(!hasPKeyHash)
-    {
-        qInfo() << "[DapCheckInfoNode] No networks with pKeyHash found, skipping block list signed check";
-        emit finished();
-        return;
-    }
-    
-    qInfo() << QString("[DapCheckInfoNode] Starting block list signed check for %1 networks")
-               .arg(m_netInfo.size());
-    
-    m_blockListSignedListInfo->startCheckingBlockListSigned(m_netInfo);
-}
-
-void DapCheckInfoNode::checkSrvStakeRewardInfo()
-{
-    if(m_netInfo.isEmpty())
-    {
-        qInfo() << "[DapCheckInfoNode] No extended network info available for srv stake reward check";
-        emit finished();
-        return;
-    }
-    
-    // Check if we have networks with addresses
-    bool hasAddress = false;
-    for(const auto& item: m_netInfo)
-    {
-        if(!item.address.isEmpty())
-        {
-            hasAddress = true;
-            break;
-        }
-    }
-    
-    if(!hasAddress)
-    {
-        qInfo() << "[DapCheckInfoNode] No networks with address found, skipping srv stake reward check";
-        emit finished();
-        return;
-    }
-    
-    qInfo() << QString("[DapCheckInfoNode] Starting srv stake reward check for %1 networks")
-               .arg(m_netInfo.size());
-    
-    m_srvStakeRewardInfo->processNetworksInfo(m_netInfo);
-}
-
-void DapCheckInfoNode::onBlockListSignedErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Block List Signed Error %1: %2")
-                  .arg(errorNumber)
-                  .arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onBlockListSignedProcessingFinished()
-{
-    qInfo() << QString("[DapCheckInfoNode] All block list signed processing finished");
-    auto blockListSignedResult = m_blockListSignedListInfo->getResults();
-    
-    for(auto& item: m_netInfo)
-    {
-        if(blockListSignedResult.contains(item.networkName))
-        {
-            item.addStakeData(blockListSignedResult.value(item.networkName));
-        }
-    }
-    
-    checkSrvStakeRewardInfo();
-}
-
-void DapCheckInfoNode::onSrvStakeRewardErrorReceived(int errorNumber, const QString& message)
-{
-    qWarning() << QString("[DapCheckInfoNode] Srv Stake Reward Error %1: %2")
-                  .arg(errorNumber)
-                  .arg(message);
-    emit nodeInfoError(errorNumber, message);
-}
-
-void DapCheckInfoNode::onSrvStakeRewardProcessingFinished()
-{
-    qInfo() << QString("[DapCheckInfoNode] All srv stake reward processing finished");
-    auto srvStakeRewardResult = m_srvStakeRewardInfo->getResults();
-    
-    for(auto& item: m_netInfo)
-    {
-        if(srvStakeRewardResult.contains(item.networkName))
-        {
-            item.addStakeData(srvStakeRewardResult.value(item.networkName));
-        }
-    }
-    
-    emit finished();
-}
-
