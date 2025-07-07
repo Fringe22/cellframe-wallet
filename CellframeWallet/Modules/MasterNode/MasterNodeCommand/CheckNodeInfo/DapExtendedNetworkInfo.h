@@ -63,6 +63,9 @@ struct DapExtendedNetworkInfo
     // Block count fields
     QString blocksCount = "";
     
+    // Block list signed fields
+    QString totalBlocks = "";
+    
     DapExtendedNetworkInfo(const NetworkInfo& networkInfo)
     {
         networkName = networkInfo.networkName;
@@ -80,177 +83,62 @@ struct DapExtendedNetworkInfo
     
     void addStakeData(const QVariantMap& stakeData)
     {
-        if (stakeData.contains(Dap::JsonKeys::EFFECTIVE_VALUE))
-        {
-            effectiveValue = stakeData[Dap::JsonKeys::EFFECTIVE_VALUE].toString();
-        }
+        // Helper lambda to reduce code duplication
+        auto setValue = [&](const QString& key, QString& field) {
+            if (stakeData.contains(key)) {
+                field = stakeData[key].toString();
+            }
+        };
         
-        if (stakeData.contains(Dap::JsonKeys::PKEY_HASH))
-        {
-            pKeyHash = stakeData[Dap::JsonKeys::PKEY_HASH].toString();
-        }
+        // Basic stake fields
+        setValue(Dap::JsonKeys::EFFECTIVE_VALUE, effectiveValue);
+        setValue(Dap::JsonKeys::PKEY_HASH, pKeyHash);
+        setValue(Dap::JsonKeys::RELATED_WEIGHT, relatedWeight);
+        setValue(Dap::JsonKeys::SOVEREIGN_ADDR, sovereignAddr);
+        setValue(Dap::JsonKeys::SOVEREIGN_TAX, sovereignTax);
+        setValue(Dap::JsonKeys::ACTIVE, active);
+        setValue(Dap::JsonKeys::STAKE_VALUE, stakeValue);
+        setValue(Dap::JsonKeys::TX_HASH, txHash);
+        setValue(Dap::JsonKeys::NODE_IP, nodeIp);
         
-        if (stakeData.contains(Dap::JsonKeys::RELATED_WEIGHT))
-        {
-            relatedWeight = stakeData[Dap::JsonKeys::RELATED_WEIGHT].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SOVEREIGN_ADDR))
-        {
-            sovereignAddr = stakeData[Dap::JsonKeys::SOVEREIGN_ADDR].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SOVEREIGN_TAX))
-        {
-            sovereignTax = stakeData[Dap::JsonKeys::SOVEREIGN_TAX].toString();
-        }
-
-        if (stakeData.contains(Dap::JsonKeys::ACTIVE))
-        {
-            active = stakeData[Dap::JsonKeys::ACTIVE].toString();
-        }
-
-        if (stakeData.contains(Dap::JsonKeys::STAKE_VALUE))
-        {
-            stakeValue = stakeData[Dap::JsonKeys::STAKE_VALUE].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::TX_HASH))
-        {
-            txHash = stakeData[Dap::JsonKeys::TX_HASH].toString();
-        }
-        
-        if (stakeData.contains("rewardWalletAddress"))
-        {
-            rewardWalletAddress = stakeData["rewardWalletAddress"].toString();
-        }
-        
-        if (stakeData.contains("certName"))
-        {
-            certName = stakeData["certName"].toString();
-        }
-        
-        if (stakeData.contains("nodeRole"))
-        {
-            nodeRole = stakeData["nodeRole"].toString();
-        }
-        
-        // Transaction history data
-        if (stakeData.contains("tx_created"))
-        {
-            txCreated = stakeData["tx_created"].toString();
-        }
-        
-        if (stakeData.contains("token_ticker"))
-        {
-            txTokenTicker = stakeData["token_ticker"].toString();
-        }
-        
-        if (stakeData.contains("first_transaction"))
-        {
-            txFirstTransaction = stakeData["first_transaction"].toString();
-        }
-        
-        if (stakeData.contains("ret_code_str"))
-        {
-            txRetCodeStr = stakeData["ret_code_str"].toString();
-        }
-        
-        if (stakeData.contains("ret_code"))
-        {
-            txRetCode = stakeData["ret_code"].toString();
-        }
-        
-        if (stakeData.contains("action"))
-        {
-            txAction = stakeData["action"].toString();
-        }
-        
-        if (stakeData.contains("coins"))
-        {
-            txCoins = stakeData["coins"].toString();
-        }
-        
-        if (stakeData.contains("signer_node_addr"))
-        {
-            txSignerNodeAddr = stakeData["signer_node_addr"].toString();
-        }
-        
-        if (stakeData.contains("signing_addr"))
-        {
-            txSigningAddr = stakeData["signing_addr"].toString();
-        }
-        
-        if (stakeData.contains("public_key_hash"))
-        {
-            txPublicKeyHash = stakeData["public_key_hash"].toString();
-        }
-        
-        if (stakeData.contains("sender_addr"))
-        {
-            txSenderAddr = stakeData["sender_addr"].toString();
-        }
-        
-        if (stakeData.contains("sign_type"))
-        {
-            txSignType = stakeData["sign_type"].toString();
-        }
-        
-        // SrvStake check data
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE))
-        {
-            srvStakeAutoOnline = stakeData[Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_AUTO_PROC))
-        {
-            srvStakeAutoProc = stakeData[Dap::JsonKeys::SRV_STAKE_AUTO_PROC].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE))
-        {
-            srvStakeAutoUpdate = stakeData[Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED))
-        {
-            srvStakeDataSigned = stakeData[Dap::JsonKeys::SRV_STAKE_DATA_SIGNED].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_FOUND_CERT))
-        {
-            srvStakeFoundCert = stakeData[Dap::JsonKeys::SRV_STAKE_FOUND_CERT].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_ORDER))
-        {
-            srvStakeOrder = stakeData[Dap::JsonKeys::SRV_STAKE_ORDER].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT))
-        {
-            srvStakeSignCorrect = stakeData[Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_SUMMARY))
-        {
-            srvStakeSummary = stakeData[Dap::JsonKeys::SRV_STAKE_SUMMARY].toString();
-        }
-        
-        if (stakeData.contains(Dap::JsonKeys::SRV_STAKE_VERSION))
-        {
-            srvStakeVersion = stakeData[Dap::JsonKeys::SRV_STAKE_VERSION].toString();
-        }
-
-        if (stakeData.contains(Dap::JsonKeys::NODE_IP))
-        {
-            nodeIp = stakeData[Dap::JsonKeys::NODE_IP].toString();
-        }
-        
+        // Block count field with special handling
         if (stakeData.contains(Dap::JsonKeys::BLOCKS_COUNT))
         {
             blocksCount = QString::number(stakeData[Dap::JsonKeys::BLOCKS_COUNT].toInt());
         }
+        
+        // Block list signed field
+        setValue(Dap::JsonKeys::TOTAL_BLOCKS, totalBlocks);
+        
+        // Wallet and certificate fields
+        setValue("rewardWalletAddress", rewardWalletAddress);
+        setValue("certName", certName);
+        setValue("nodeRole", nodeRole);
+        
+        // Transaction history fields
+        setValue("tx_created", txCreated);
+        setValue("token_ticker", txTokenTicker);
+        setValue("first_transaction", txFirstTransaction);
+        setValue("ret_code_str", txRetCodeStr);
+        setValue("ret_code", txRetCode);
+        setValue("action", txAction);
+        setValue("coins", txCoins);
+        setValue("signer_node_addr", txSignerNodeAddr);
+        setValue("signing_addr", txSigningAddr);
+        setValue("public_key_hash", txPublicKeyHash);
+        setValue("sender_addr", txSenderAddr);
+        setValue("sign_type", txSignType);
+        
+        // SrvStake check fields (remove duplicate processing)
+        setValue(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE, srvStakeAutoOnline);
+        setValue(Dap::JsonKeys::SRV_STAKE_AUTO_PROC, srvStakeAutoProc);
+        setValue(Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE, srvStakeAutoUpdate);
+        setValue(Dap::JsonKeys::SRV_STAKE_DATA_SIGNED, srvStakeDataSigned);
+        setValue(Dap::JsonKeys::SRV_STAKE_FOUND_CERT, srvStakeFoundCert);
+        setValue(Dap::JsonKeys::SRV_STAKE_ORDER, srvStakeOrder);
+        setValue(Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT, srvStakeSignCorrect);
+        setValue(Dap::JsonKeys::SRV_STAKE_SUMMARY, srvStakeSummary);
+        setValue(Dap::JsonKeys::SRV_STAKE_VERSION, srvStakeVersion);
     }
 };
 

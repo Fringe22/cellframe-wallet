@@ -9,6 +9,7 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
     , m_srvStakeCheckInfo(new DapSrvStakeCheckInfo())
     , m_nodeIPInfo(new DapNodeIPInfo())
     , m_blockCountListInfo(new DapBlockCountListInfo())
+    , m_blockListSignedListInfo(new DapBlockListSignedListInfo())
 {
     connect(m_stakeListInfo, &DapStakeListInfo::nodeInfoError,
             this, &DapCheckInfoNode::onStakeListErrorReceived);
@@ -34,6 +35,11 @@ DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)
             this, &DapCheckInfoNode::onBlockCountErrorReceived);
     connect(m_blockCountListInfo, &DapBlockCountListInfo::processingFinished, 
             this, &DapCheckInfoNode::onBlockCountProcessingFinished);
+            
+    connect(m_blockListSignedListInfo, &DapBlockListSignedListInfo::processingFinished, 
+            this, &DapCheckInfoNode::onBlockListSignedProcessingFinished);
+    connect(m_blockListSignedListInfo, &DapBlockListSignedListInfo::blockListSignedInfoError,
+            this, &DapCheckInfoNode::onBlockListSignedErrorReceived);
 }
 
 DapCheckInfoNode::~DapCheckInfoNode()
@@ -62,6 +68,11 @@ DapCheckInfoNode::~DapCheckInfoNode()
     {
         delete m_blockCountListInfo;
         m_blockCountListInfo = nullptr;
+    }
+    if (m_blockListSignedListInfo)
+    {
+        delete m_blockListSignedListInfo;
+        m_blockListSignedListInfo = nullptr;
     }
 }
 
@@ -349,6 +360,62 @@ void DapCheckInfoNode::onBlockCountProcessingFinished()
         if(blockCountResult.contains(item.networkName))
         {
             item.addStakeData(blockCountResult.value(item.networkName));
+        }
+    }
+    
+    checkBlockListSignedInfo();
+}
+
+void DapCheckInfoNode::checkBlockListSignedInfo()
+{
+    if(m_netInfo.isEmpty())
+    {
+        qInfo() << "[DapCheckInfoNode] No extended network info available for block list signed check";
+        emit finished();
+        return;
+    }
+    
+    bool hasPKeyHash = false;
+    for(const auto& item: m_netInfo)
+    {
+        if(!item.pKeyHash.isEmpty())
+        {
+            hasPKeyHash = true;
+            break;
+        }
+    }
+    
+    if(!hasPKeyHash)
+    {
+        qInfo() << "[DapCheckInfoNode] No networks with pKeyHash found, skipping block list signed check";
+        emit finished();
+        return;
+    }
+    
+    qInfo() << QString("[DapCheckInfoNode] Starting block list signed check for %1 networks")
+               .arg(m_netInfo.size());
+    
+    m_blockListSignedListInfo->startCheckingBlockListSigned(m_netInfo);
+}
+
+void DapCheckInfoNode::onBlockListSignedErrorReceived(int errorNumber, const QString& message)
+{
+    qWarning() << QString("[DapCheckInfoNode] Block List Signed Error %1: %2")
+                  .arg(errorNumber)
+                  .arg(message);
+    emit nodeInfoError(errorNumber, message);
+}
+
+void DapCheckInfoNode::onBlockListSignedProcessingFinished()
+{
+    qInfo() << QString("[DapCheckInfoNode] All block list signed processing finished");
+    auto blockListSignedResult = m_blockListSignedListInfo->getResults();
+    
+    for(auto& item: m_netInfo)
+    {
+        if(blockListSignedResult.contains(item.networkName))
+        {
+            item.addStakeData(blockListSignedResult.value(item.networkName));
         }
     }
     
