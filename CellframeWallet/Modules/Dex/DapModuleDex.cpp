@@ -1223,19 +1223,20 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
 {
     /// result message
     /// 0 - OK
-    /// 1 - Error, network not found
-    /// 2 - Error. It is not possible to pay the Internet fee
-    /// 3 - Error. It is not possible to pay the Validate fee
+    /// 1 - Error. Network not found
+    /// 2 - Error. The Internet and the Validate fee have different ticker
+    /// 3 - Error. It is not possible to pay fees
     /// 4 - Error. It is not possible to pay
     ///
 
-    auto resultMap = [&](int number, const QString& message = "",  const QString& firstValue = "", const QString& secondValue = "") -> QVariantMap
+    auto resultMap = [&](int number, const QString& message = "",  const QString& firstValue = "", const QString& secondValue = "", const QString& tickerName = "") -> QVariantMap
     {
         QVariantMap mapResult;
         mapResult.insert("code", number);
         mapResult.insert("firstValue", firstValue);
         mapResult.insert("secondValue", secondValue);
         mapResult.insert("message", message);
+        mapResult.insert("tickerName", tickerName);
 
         return mapResult;
     };
@@ -1259,7 +1260,7 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
     const auto& infoWallet = getWalletManager()->getWalletsInfo().value(getCurrentWallet().second);
     if(!infoWallet.walletInfo.contains(network))
     {
-        return resultMap(1, tr("Error, network not found"));
+        return resultMap(1, tr("Error. Network not found"));
     }
     const auto& infoNetwork = infoWallet.walletInfo[network];
 
@@ -1274,76 +1275,45 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
 
     const auto& feeInfo = s_serviceCtrl->getDataManager()->getFee(network);
 
-    QString netFeeTicker;
-    QString netFee;
-    if(feeInfo.netFee.contains("fee_ticker") && feeInfo.netFee.contains("fee_coins"))
-    {
-        netFeeTicker = feeInfo.netFee["fee_ticker"];
-        netFee = feeInfo.netFee["fee_coins"];
-    }
+    // Extract fee information with better error handling
+    auto extractFeeInfo = [](const QMap<QString, QString>& feeMap, const QString& tickerKey, const QString& amountKey) -> QPair<QString, QString> {
+        QString ticker = feeMap.value(tickerKey);
+        QString amount = feeMap.value(amountKey);
+        return {ticker, amount};
+    };
+
+    auto [netFeeTicker, netFee] = extractFeeInfo(feeInfo.netFee, "fee_ticker", "fee_coins");
+    auto [valFeeTicker, valFee] = extractFeeInfo(feeInfo.validatorFee, "fee_ticker", "median_fee_coins");
 
     Dap::Coin result = normalAmount;
 
-
-    if(!netFee.isEmpty() && netFee != "0.0")
+    if (netFeeTicker != valFeeTicker)
     {
-        Dap::Coin net = netFee;
-        if(netFeeTicker == tokenName)
+        return resultMap(2, tr("Error. The Internet and the Validate fee have different ticker"));
+    }
+    else
+    {
+        Dap::Coin totalFee = Dap::Coin(netFee) + Dap::Coin(valFee);
+        if (netFeeTicker == tokenName)
         {
-            result = net + result;
+            result += totalFee;
         }
         else
         {
-            QString netValue = getCoins(netFeeTicker);
-            if(!netValue.isEmpty())
+            Dap::Coin walletBalance = getCoins(netFeeTicker);
+            if (walletBalance < totalFee)
             {
-                Dap::Coin value = netValue;
-                if(value < net)
-                {
-                    return resultMap(2, tr("Error. It is not possible to pay the Internet fee"), value.toCoinsString(), net.toCoinsString());
-                }
-            }
-        }
-    }
-
-    QString valFeeTicker;
-    QString valFee;
-    if(feeInfo.validatorFee.contains("fee_ticker") && feeInfo.validatorFee.contains("median_fee_coins"))
-    {
-        valFeeTicker = feeInfo.validatorFee["fee_ticker"];
-        valFee = feeInfo.validatorFee["median_fee_coins"];
-    }
-
-    if(!valFee.isEmpty() && valFee != "0.0")
-    {
-        Dap::Coin fee = valFee;
-
-        if(valFeeTicker == tokenName)
-        {
-            result = fee + result;
-        }
-        else
-        {
-            QString netValue = getCoins(valFeeTicker);
-            if(!netValue.isEmpty())
-            {
-                Dap::Coin value = netValue;
-                if(value < fee)
-                {
-                    return resultMap(3, tr("Error. It is not possible to pay the Validate fee"), value.toCoinsString(), fee.toCoinsString());
-                }
+                return resultMap(3, tr("Error. It is not possible to pay fees"), walletBalance.toCoinsString(), totalFee.toCoinsString(), netFeeTicker);
             }
         }
     }
 
     QString currentValue = getCoins(tokenName);
-
     Dap::Coin value = currentValue;
-
     qDebug() << "value = " << value.toCoinsString() << " result = " << result.toCoinsString();
     if(value < result)
     {
-        return resultMap(4, tr("Error. It is not possible to pay"), value.toCoinsString(), result.toCoinsString());
+        return resultMap(4, tr("Error. It is not possible to pay"), value.toCoinsString(), result.toCoinsString(), tokenName);
     }
 
     return resultMap(0, "OK");
