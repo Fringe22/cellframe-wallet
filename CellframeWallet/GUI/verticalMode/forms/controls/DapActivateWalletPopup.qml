@@ -14,7 +14,8 @@ DapBottomScreen{
     property bool isExpired: false
 
     heightForm:  isExpired? 439 * guiApp.scaleFactor : 397 * guiApp.scaleFactor
-    header.text: qsTr("Activate ") + "'" + nameWallet + "'" + qsTr(" wallet")
+    header.textFormat: Text.RichText
+    header.text: qsTr("Activate ") + "<span style='color:" + currTheme.orange + "'>" + nameWallet + "</span>" + qsTr(" wallet")
     header.elide: Text.ElideMiddle
 
     id: popup

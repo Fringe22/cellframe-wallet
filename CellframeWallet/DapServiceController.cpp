@@ -108,6 +108,7 @@ void DapServiceController::run()
     m_web3Controll->setDataPathCallback([]{return Dap::WalletDefines::WalletStorage::DATA_PATH;});
 
     connect(m_web3Controll, &DapWebControllerForService::transactionsSuccessSignal, this, &DapServiceController::webTransactionSuccessSignal);
+    connect(m_web3Controll, &DapWebControll::web3ServerStartError, this, &DapServiceController::web3ServerStartError);
 
     // Channel req\rep for web 3 API
     connect(this, &DapServiceController::webConnectRespond, m_web3Controll, &DapWebControll::rcvAccept);
@@ -156,6 +157,15 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
         }
         transceiver->replyToClient(argsCopy);
     });
+}
+
+void DapServiceController::updateModulesData()
+{
+    if(m_managerController)
+    {
+        m_managerController->updateManagersByUrl();
+    }
+    emit sigUpdateData();
 }
 
 void DapServiceController::addService(const QString& name, const QString& signalName, DapAbstractCommand* commandService)

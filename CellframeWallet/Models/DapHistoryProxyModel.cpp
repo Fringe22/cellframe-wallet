@@ -1,4 +1,6 @@
 #include "DapHistoryProxyModel.h"
+#include "models/transactionHistory/HistoryItemStruct.h"
+#include "models/generic/DapGenericModel.h"
 
 DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     : QSortFilterProxyModel{parent}
@@ -44,7 +46,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     if(m_count > source_row)
         m_count = 0;
 
-    const DapHistoryModel* model = static_cast<DapHistoryModel*>(sourceModel());
+    const DapGenericModel<HistoryItem>* model = static_cast<DapGenericModel<HistoryItem>*>(sourceModel());
     if(!model)
     {
         return true;
@@ -57,7 +59,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
         return true;
     }
 
-    DapHistoryModel::Item item = model->getItem(source_row);
+    HistoryItem item = model->getItem(source_row);
     bool isNetwork = false;
     bool isPeriod = false;
     bool isLast = false;
@@ -204,7 +206,7 @@ void DapHistoryProxyModel::setFilterString(const QString& str)
     }
 }
 
-bool DapHistoryProxyModel::checkText(const DapHistoryModel::Item& item, const QString& str) const
+bool DapHistoryProxyModel::checkText(const HistoryItem& item, const QString& str) const
 {
     QString fstr = str.toLower();
 

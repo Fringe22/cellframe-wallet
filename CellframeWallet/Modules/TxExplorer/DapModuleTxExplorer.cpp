@@ -15,7 +15,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     , m_timerHistoryUpdate(new QTimer(this))
     , m_alarmHistoryRequest(new QTimer(this))
     , m_historyProxyModel(new DapHistoryProxyModel())
-    , m_historyModel(new DapHistoryModel)
+    , m_historyModel(new DapGenericModel<HistoryItem>())
 {
     m_historyProxyModel->setSourceModel(m_historyModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty( "modelHistory", m_historyProxyModel);
@@ -28,7 +28,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
 
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
-    connect(walletManager, &DapWalletsManager::currentNetworkChanged, this, &DapModuleTxExplorer::slotDataIsLoadReset);
+    // connect(walletManager, &DapWalletsManager::currentNetworkChanged, this, &DapModuleTxExplorer::slotDataIsLoadReset);
     connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork, this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
 }
 
@@ -130,13 +130,15 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     if (!doc.isObject())
         return;
 
-    QString walletName = doc["walletName"].toString();
-    QString networkName = doc["networkName"].toString();
+    QJsonObject historyObject = doc.object();
+    QString walletName = historyObject.value("walletName").toString();
+    QString networkName = historyObject.value("networkName").toString();
 
     if (s_serviceCtrl->getDataManager()->getCurrentWallet().second != walletName)
     {
         return;
     }
+    setDataIsLoad(true);
 
     auto &walletData = m_listsWallets[walletName];
     auto &networkByteArray = walletData.testCash[networkName];
@@ -146,7 +148,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     }
     networkByteArray = historyByte;
 
-    QJsonArray historyArray = doc["history"].toArray();
+    QJsonArray historyArray = historyObject.value("history").toArray();
 
     HistoryList resultList;
 
@@ -187,15 +189,16 @@ void DapModuleTxExplorer::updateModel(const QString walletName)
     DapModuleTxExplorer::HistoryList txList = getFullList(walletName);
     updateHistoryByQueue(txList, walletName);
     std::sort((txList).begin(), (txList).end(),
-              [](const DapHistoryModel::Item &a, const DapHistoryModel::Item &b) {
+              [](const HistoryItem &a, const HistoryItem &b) {
                   return a.date_to_secs > b.date_to_secs;
               });
     m_historyModel->updateModel(txList);
 
     QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
 
-    if (m_historyModel->constainsNetwork(currentNet) || m_historyProxyModel->getNetworkFiltr() == "All")
-    {
+
+    if (!m_listsWallets.value(walletName).history.value(currentNet).isEmpty() ||
+        m_historyProxyModel->getNetworkFiltr() == "All") {
         setDataIsLoad(true);
     }
 }
@@ -262,9 +265,9 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList &txList, const QStrin
     }
 }
 
-DapHistoryModel::Item DapModuleTxExplorer::getItemFromValue(const QJsonObject &value)
+HistoryItem DapModuleTxExplorer::getItemFromValue(const QJsonObject &value)
 {
-    DapHistoryModel::Item itemHistory;
+    HistoryItem itemHistory;
     itemHistory.value = value.value("value").toString();
     itemHistory.m_value = value.value("m_value").toString();
     itemHistory.m_token = value.value("m_token").toString();
@@ -339,11 +342,10 @@ void DapModuleTxExplorer::slotDataIsLoadReset()
 
 void DapModuleTxExplorer::slotFiltrNetworkAccept()
 {
-    const QString currentNet =
-        s_serviceCtrl->getDataManager()->getCurrentNetwork();
-
+    const QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
+    const QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     if (!currentNet.isEmpty() && currentNet != "" &&
-        m_historyModel->constainsNetwork(currentNet)) {
+        !m_listsWallets.value(currentWallet).history.value(currentNet).isEmpty()) {
         setDataIsLoad(true);
     }
 }

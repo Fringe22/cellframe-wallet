@@ -165,7 +165,7 @@ Item
                         Layout.fillWidth: true
                         font: mainFont.dapFont.medium12
                         color: currTheme.gray
-                        text: qsTr("24h Hight")
+                        text: qsTr("24h High")
                     }
 
                     Text

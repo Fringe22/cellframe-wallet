@@ -44,7 +44,8 @@ Item {
         highlightMoveDuration: 0
 
         headerPositioning: ListView.OverlayHeader
-        header: Rectangle {
+        header: Rectangle
+        {
             width: parent.width
             height: 30 * guiApp.scaleFactor
             color: currTheme.mainBackground
@@ -52,7 +53,10 @@ Item {
 
             RowLayout {
                 visible: !dexModule.isRegularTypePanel
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 spacing: 0
                 // HeaderLabel{
                 //     Layout.preferredWidth: 135
@@ -87,9 +91,13 @@ Item {
                 }
             }
 
-            RowLayout {
+            RowLayout
+            {
                 visible: dexModule.isRegularTypePanel
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 spacing: 0
                 HeaderLabel {
                     Layout.preferredWidth: 80 * guiApp.scaleFactor

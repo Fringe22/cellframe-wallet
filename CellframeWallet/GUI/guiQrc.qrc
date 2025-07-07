@@ -39,6 +39,7 @@
         <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
         <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
+        <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
         <file>verticalMode/forms/dApps/Parts/DapProgressBar.qml</file>
@@ -49,7 +50,6 @@
         <file>verticalMode/forms/dApps/RightPanel/DapAppsDownloadRightPanel.qml</file>
         <file>verticalMode/forms/dApps/DapAppsScreen.qml</file>
         <file>verticalMode/forms/dApps/DapAppsTab.qml</file>
-        <file>verticalMode/forms/dApps/DapDappsTopPanel.qml</file>
         <file>verticalMode/forms/DEX/Chart/CandleChart.qml</file>
         <file>verticalMode/forms/DEX/Chart/ChartPage.qml</file>
         <file>verticalMode/forms/DEX/Chart/ChartTextBlock.qml</file>
@@ -267,6 +267,7 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/IPAddressInputWithHistory.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
@@ -392,6 +393,7 @@
         <file>horizontalMode/forms/MasterNode/DapMainMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeTab.qml</file>
+        <file>horizontalMode/forms/MasterNode/DapRemoveMasterNodePopup.qml</file>
         <file>horizontalMode/forms/Networks/logic/LogicNetworks.qml</file>
         <file>horizontalMode/forms/Networks/parts/DapInfoButton.qml</file>
         <file>horizontalMode/forms/Networks/parts/DapInfoContent.qml</file>
@@ -688,6 +690,8 @@
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
         <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
+        <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
+        <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>

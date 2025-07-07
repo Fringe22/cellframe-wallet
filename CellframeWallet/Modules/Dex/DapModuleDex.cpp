@@ -414,7 +414,7 @@ DapModuleDex::PairFoundResultType DapModuleDex::isPair(const QString& token1, co
         }
     }
 
-    qDebug() << QString("isPair() The pair %1 is not found").arg(token1 + "/" + token2);
+    // qDebug() << QString("isPair() The pair %1 is not found").arg(token1 + "/" + token2);
     return DapModuleDex::PairFoundResultType::NO_PAIR;
 }
 

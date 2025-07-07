@@ -42,6 +42,9 @@ DapMessagePopup {
             hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked:
             {
+                if(isCheckLayout)
+                    rotateAnimation.stop()
+
                 root.close()
                 signalAccept(false)
             }
@@ -106,20 +109,21 @@ DapMessagePopup {
                 width: 24 * guiApp.scaleFactor
                 height: 24 * guiApp.scaleFactor
 
+                Behavior on rotation {NumberAnimation{duration: 1000}}
+
+
+
                 RotationAnimator
                 {
+                    id: rotateAnimation
                     target: loadImage
                     from: 0
                     to: 360
                     duration: 1000
                     loops: Animation.Infinite
-                    running: true
+                    running: loadImage.visible
 
-                    onStarted: loadImage.rotation = 0;
-
-                    // onStopped: {
-                    //     loadImage.rotation = 0;
-                    // }
+                    onRunningChanged: if(!running) loadImage.rotation = 0
                 }
             }
 
@@ -166,6 +170,9 @@ DapMessagePopup {
 
                 onClicked:
                 {
+                    if(isCheckLayout)
+                        rotateAnimation.stop()
+
                     root.close()
                     signalAccept(true)
                 }
@@ -189,6 +196,9 @@ DapMessagePopup {
 
                 onClicked:
                 {
+                    if(isCheckLayout)
+                        rotateAnimation.stop()
+
                     root.close()
                     signalAccept(false)
                 }
@@ -214,6 +224,8 @@ DapMessagePopup {
             content.state = "OTHER"
             otherText.text = _otherText
         }
+        if(isCheckLayout)
+            rotateAnimation.start()
 
         root.open()
     }

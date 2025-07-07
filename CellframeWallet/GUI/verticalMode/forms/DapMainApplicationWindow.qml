@@ -36,6 +36,7 @@ Page {
     property alias mainWebPopup: webPopup
 
     property bool blurBackground: false
+    property bool showWeb3ErrorPopup: true
 
     signal modelWalletsUpdated
     signal changeCurrentWallet
@@ -72,8 +73,7 @@ Page {
         id: logicMainApp
     }
 
-    Settings
-    {
+    Settings {
         id: settingsWallet
         property alias menuTabStates: logicMainApp.menuTabStates
         property string currentWalletName: logicMainApp.currentWalletName
@@ -91,8 +91,7 @@ Page {
         }
     }
 
-    Item
-    {
+    Item {
         id: headerItem
         anchors.left: parent.left
         anchors.right: parent.right
@@ -109,8 +108,7 @@ Page {
 
             //        contentHeight: 56
 
-            background:
-            Item {
+            background: Item {
                 anchors.fill: parent
                 Rectangle {
                     id: headerRect
@@ -128,7 +126,6 @@ Page {
                     border.color: currTheme.border
                 }
             }
-
 
             Item {
                 id: contentItem
@@ -360,6 +357,20 @@ Page {
         onClosed: blurBackground = false
     }
 
+    DapWeb3ErrorPopupVertical {
+        id: web3ErrorPopup
+        visible: false
+        z: 10
+
+        onSignalAccept: function (accept) {
+            if (accept) {
+                showWeb3ErrorPopup = false;
+            }
+        }
+        onOpened: blurBackground = true
+        onClosed: blurBackground = false
+    }
+
     DapMessagePopup {
         id: messagePopup
 
@@ -396,15 +407,15 @@ Page {
                 if (jsonDocument.isManualCheck) {
                     // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
-                } else {
-                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
-                }
+                } else
+                // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                {}
             } else if (versionResult.message === "Reply node version") {
                 if (logicMainApp.nodeVersion === "" || logicMainApp.nodeVersion !== versionResult.lastVersion)
                     logicMainApp.nodeVersion = versionResult.lastVersion;
-            } else {
-                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
-            }
+            } else
+            // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+            {}
         }
     }
 
@@ -415,15 +426,17 @@ Page {
             logicMainApp.rcvWebConnectRequest(rcvData);
         }
 
-        function onWebTransactionSuccessSignal(isSuccess)
-        {
-            if(isSuccess)
-            {
-                showInfoNotification("Success", "check_icon.png")
+        function onWebTransactionSuccessSignal(isSuccess) {
+            if (isSuccess) {
+                showInfoNotification("Success", "check_icon.png");
+            } else {
+                showInfoNotification("Cancelled", "no_icon.png");
             }
-            else
-            {
-                showInfoNotification("Cancelled", "no_icon.png")
+        }
+        function onWeb3ServerStartError(errorMessage) {
+            console.log("Web3 server start error:", errorMessage);
+            if (showWeb3ErrorPopup) {
+                web3ErrorPopup.smartOpen();
             }
         }
     }
@@ -440,18 +453,15 @@ Page {
         }
     }
 
-    Connections
-    {
+    Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data)
-        {
-            logicMainApp.transactionData = data
-            dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml")
+        function onSendTransactionDataToUI(data) {
+            logicMainApp.transactionData = data;
+            dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml");
         }
     }
 
-    Connections
-    {
+    Connections {
         target: walletModule
 
         function onWalletOperationSuccess(message) {
@@ -482,8 +492,7 @@ Page {
         }
     }
 
-    DapMainMenu
-    {
+    DapMainMenu {
         id: mainMenu
         //        z: 10
         anchors.left: parent.left
@@ -499,8 +508,7 @@ Page {
         z: 20
         anchors.fill: parent
         //        anchors.bottomMargin: mainMenu.height
-        onIsActiveChanged:
-            blurBackground = isActive
+        onIsActiveChanged: blurBackground = isActive
         // onClosed:
         //     blurBackground = false
     }

@@ -277,7 +277,7 @@
     <name>ChartPanel</name>
     <message>
         <location filename="../../screen/desktop/Stock/parts/Chart/ChartPanel.qml" line="120"/>
-        <source>24h Hight</source>
+        <source>24h High</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
