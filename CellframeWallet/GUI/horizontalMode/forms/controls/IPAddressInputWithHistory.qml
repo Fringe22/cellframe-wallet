@@ -73,7 +73,8 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             width: 32 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
-            visible: showHistoryButton && ipHistoryManager.historySize > 0
+            enabled: ipHistoryManager.historySize > 0
+            visible: showHistoryButton
 
             onClicked: {
                 historyDropdown.visible = !historyDropdown.visible;
