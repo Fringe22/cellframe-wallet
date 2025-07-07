@@ -94,6 +94,8 @@ private slots:
 
     void nodeInfoRcv(const QVariant& rcvData);
     void guiVersionRespond(const QVariant& rcvData);
+
+    void slotUpdateData() override;
 private:
     void setNodeVersion(const QString& ver);
     void initConnect();

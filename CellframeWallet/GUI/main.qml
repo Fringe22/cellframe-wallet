@@ -264,7 +264,7 @@ ApplicationWindow {
     Connections
     {
         target: guiApp
-        onCloseApp: function() {
+        function onCloseApp() {
            closeApp();
         }
     }
