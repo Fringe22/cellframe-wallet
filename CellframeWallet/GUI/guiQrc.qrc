@@ -264,6 +264,9 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
@@ -684,6 +687,7 @@
         <file>horizontalMode/Resources/Translations/Translation_zh.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
         <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>

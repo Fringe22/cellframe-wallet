@@ -1,8 +1,8 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
+import QtQuick
+import QtQml
+import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
-import QtQuick.Layouts 1.3
+import QtQuick.Layouts
 import Qt.labs.platform 1.0
 import "qrc:/widgets"
 import "../../controls"
@@ -44,6 +44,7 @@ DapBottomScreen{
         }
 
         ScrollView {
+            id: scrollView
             visible: recoveryType === "Words"
             Layout.fillWidth: true
             Layout.fillHeight: false
@@ -57,6 +58,28 @@ DapBottomScreen{
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
             contentWidth: width
             contentHeight: wordsGrid.height
+
+            function scrollToField(fieldIndex) {
+                var field = wordsGrid.children[fieldIndex];
+                if (field && scrollView && scrollView.contentItem) {
+                    var currentY = scrollView.contentItem.contentY;
+                    var viewHeight = scrollView.height;
+                    var fieldY = field.y;
+                    var fieldHeight = field.height;
+                    var fieldTop = fieldY;
+                    var fieldBottom = fieldY + fieldHeight;
+                    var viewTop = currentY;
+                    var viewBottom = currentY + viewHeight;
+                    var targetY = 0;
+                    if (fieldBottom > viewBottom) {
+                        targetY = currentY + (fieldBottom - viewBottom);
+                        scrollView.contentItem.contentY = Math.max(0, targetY);
+                    } else if (fieldTop < viewTop) {
+                        targetY = currentY - (viewTop - fieldTop);
+                        scrollView.contentItem.contentY = Math.max(0, targetY);
+                    }
+                }
+            }
 
             ColumnLayout {
                 width: parent.width
@@ -81,7 +104,7 @@ DapBottomScreen{
                                 id: currWordField
                                 anchors.fill: parent
                                 text: index < wordsModel.length ? wordsModel[index] : ""
-                                leftPadding: 20 * guiApp.scaleFactor
+                                leftPadding: 22 * guiApp.scaleFactor
                                 rightPadding: logicMainApp.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
                                 font.family: "Quicksand"
                                 font.pixelSize: 16
@@ -94,17 +117,26 @@ DapBottomScreen{
                                 contextMenuEnabled: true
                                 regExpValidator: /[A-Za-z\-]+/
 
+                                EnterKey.type: (index  === fieldsNumber - 1) ? Qt.EnterKeyDone : Qt.EnterKeyNext
+
                                 readOnly: !logicMainApp.restoreWalletMode
+
+                                onActiveFocusChanged: {
+                                    if (activeFocus) {
+                                        // Request scroll when field gains focus
+                                        scrollView.scrollToField(index);
+                                    }
+                                }
 
                                 onTextChanged: {
                                     if (recoveryType === "Words" && logicMainApp.restoreWalletMode) {
 
                                         walletHashManager.updateWord(text, index)
-                                        
+
                                         var allFieldsFilled = true
                                         for (var i = 0; i < fieldsNumber; i++) {
                                             var field = wordsGrid.children[i].children[0]
-                                            if (!field.text || field.text === "") {
+                                            if (!field || !field.text || field.text === "") {
                                                 allFieldsFilled = false
                                                 break
                                             }
@@ -164,11 +196,14 @@ DapBottomScreen{
                                 anchors.rightMargin: 8 * guiApp.scaleFactor
                                 sourceSize.width: 18 * guiApp.scaleFactor
                                 sourceSize.height: 18 * guiApp.scaleFactor
-                                source: pathResources + pathTheme + "/icons/other/x_mark.svg"
+                                source: areaClear.containsMouse ? pathResources + pathTheme + "/icons/other/x_mark.svg"
+                                                                : pathResources + pathTheme + "/icons/other/x_mark_white.svg"
                                 visible: logicMainApp.restoreWalletMode
 
                                 MouseArea{
+                                    id: areaClear
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     onClicked: {
                                         walletHashManager.updateWord("", index)
                                         walletHashManager.forceWordsModelUpdate()
@@ -211,19 +246,24 @@ DapBottomScreen{
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Clear input")
-                color: currTheme.white
+                color: clearAllArea.containsMouse ? currTheme.lime
+                                                  : currTheme.white
                 font.family: "Quicksand"
                 font.pixelSize: 12
             }
 
             Image {
                 anchors.right: parent.right
+                rotation: 180
                 sourceSize.width: 28 * guiApp.scaleFactor
                 sourceSize.height: 28 * guiApp.scaleFactor
-                source: pathResources + pathTheme + "/icons/other/clear.svg"
+                source: clearAllArea.containsMouse ? pathResources + pathTheme + "/icons/other/icon_reload_hover.svg"
+                                                   : pathResources + pathTheme + "/icons/other/icon_reload.svg"
             }
 
             MouseArea {
+                id: clearAllArea
+                hoverEnabled: true
                 anchors.fill: parent
                 onClicked: {
                     walletHashManager.clearWords()
@@ -276,7 +316,7 @@ DapBottomScreen{
                     {
                         if (!logicMainApp.restoreWalletMode)
                         {
-                            textBottomMessage.color = "#B3FF00"
+                            textBottomMessage.color = currTheme.lime
                             textBottomMessage.text =
                                 qsTr("Recovery words copied to clipboard. Keep them in a safe place before proceeding to the next step.")
 
@@ -454,7 +494,7 @@ DapBottomScreen{
 
         function onClipboardError()
         {
-            textBottomMessage.color = "#FF0300"
+            textBottomMessage.color = currTheme.red
             textBottomMessage.text =
                 qsTr("The clipboard does not contain 24 words.")
 
@@ -464,7 +504,7 @@ DapBottomScreen{
 
         function onFileError()
         {
-            textBottomMessage.color = "#FF0300"
+            textBottomMessage.color = currTheme.red
             if (!logicMainApp.restoreWalletMode)
                 textBottomMessage.text =
                     qsTr("File saving error.")
@@ -504,7 +544,7 @@ DapBottomScreen{
             if (!logicMainApp.restoreWalletMode)
             {
                 actionButton.textButton = qsTr("Copy")
-                textTopMessage.color = "#79FFFA"
+                textTopMessage.color = currTheme.neon
                 textTopMessage.text =
                     qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
                 walletHashManager.generateNewWords(logicMainApp.walletPass)
@@ -512,7 +552,7 @@ DapBottomScreen{
             else
             {
                 actionButton.textButton = qsTr("Paste")
-                textTopMessage.color = "#6F9F00"
+                textTopMessage.color = currTheme.green
                 textTopMessage.text =
                     qsTr("Copy the previously saved words to the clipboard and click the 'Paste' button.")
                 walletHashManager.clearWords()
@@ -527,13 +567,13 @@ DapBottomScreen{
                 actionButton.textButton = qsTr("Save")
                 textTopMessage.text =
                     qsTr("Click the 'Save' button and keep backup file in a safe place. They will be required to restore your wallet in case of loss of access to it.")
-                textTopMessage.color = "#59D2C2"
+                textTopMessage.color = currTheme.neon
                 walletHashManager.generateNewFile(logicMainApp.walletPass)
             }
             else
             {
                 actionButton.textButton = qsTr("Load")
-                textTopMessage.color = "#79FFFA"
+                textTopMessage.color = currTheme.neon
                 textTopMessage.text =
                     qsTr("Click the 'Load' button and select the previously saved backup file.")
             }
