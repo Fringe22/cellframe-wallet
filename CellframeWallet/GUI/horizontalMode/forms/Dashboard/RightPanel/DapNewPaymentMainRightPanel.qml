@@ -93,7 +93,7 @@ DapNewPaymentMainRightPanelForm
                                 "send_ticker"       : dapComboBoxToken.displayText,
                                 "wallet_from"       : walletInfo.name,
                                 "wallet_to"         : dapTextInputRecipientWalletAddress.text,
-                                "validator_fee"     : valueToFloat(dapFeeController.currentValue)}
+                                "validator_fee"     : dapFeeController.currentValue}
 
                         console.info(dataTx)
                         walletModule.sendTx(dataTx)
