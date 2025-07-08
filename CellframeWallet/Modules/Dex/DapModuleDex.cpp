@@ -1289,7 +1289,7 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
 
     if (netFeeTicker != valFeeTicker)
     {
-        return resultMap(2, tr("Error. The Internet and the Validate fee have different ticker"));
+        return resultMap(2, tr("Error. The Network and the Validate fee have different ticker"));
     }
     else
     {
