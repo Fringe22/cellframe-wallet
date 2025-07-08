@@ -44,7 +44,7 @@ DapBottomScreen{
                 "send_ticker"       : tokenData.tokenName,
                 "wallet_from"       : walletModule.currentWalletName,
                 "wallet_to"         : textInputRecipientWalletAddress.text,
-                "validator_fee"     : valueToFloat(feeStruct.validator_fee)}
+                "validator_fee"     : feeStruct.validator_fee}
 
                 console.info(dataTx)
                 walletModule.sendTx(dataTx)
@@ -306,7 +306,7 @@ DapBottomScreen{
                             "send_ticker"       : tokenData.tokenName,
                             "wallet_from"       : walletModule.currentWalletName,
                             "wallet_to"         : textInputRecipientWalletAddress.text,
-                            "validator_fee"     : valueToFloat(feeStruct.validator_fee)}
+                            "validator_fee"     : feeStruct.validator_fee}
 
                             console.info(dataTx)
                             walletModule.sendTx(dataTx)

@@ -40,6 +40,14 @@ set_target_properties(Cellframe-Wallet PROPERTIES
 
 # Set up installation
 set(INSTALL_BUNDLE_DIR "/Applications")
+
+execute_process(
+    COMMAND xcrun --sdk macosx --show-sdk-path
+    OUTPUT_VARIABLE SDK_PATH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+set(CMAKE_OSX_SYSROOT "${SDK_PATH}" CACHE STRING "macOS SDK path" FORCE)
+
 #install(TARGETS Cellframe-Wallet
 #    BUNDLE DESTINATION ${INSTALL_BUNDLE_DIR}
 #)
