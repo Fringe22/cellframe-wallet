@@ -1,0 +1,47 @@
+c:\Program Files\cellframe-node>cellframe-node-cli.exe help
+Available commands:
+
+srv_stake:                      Delegated stake service commands
+dag:                    DAG commands
+dag_poa:                        DAG PoA commands
+block:                  Create and explore blockchains
+esbocs:                 ESBOCS commands
+poll:                   Voting/poll commands
+net:                    Network commands
+net_srv:                        Network services managment
+srv_xchange:                    eXchange service commands
+poll:                   Voting/poll commands
+stake_lock:                     Stake lock service commands
+global_db:                      Work with global database
+mempool:                        Sign operations
+node:                   Work with node
+version:                        Return software version
+help:                   Description of command parameters
+?:                      Synonym for "help"
+token_update:                   Token update
+wallet:                 Wallet operations
+token_decl:                     Token declaration
+token_update_sign:                      Token update add sign to datum
+token_decl_sign:                        Token declaration add sign
+token_emit:                     Token emission
+mempool:                        Command for working with mempool
+chain_ca_pub:                   Add pubic certificate into the mempool to prepare its way to chains
+tx_create:                      Make transaction
+tx_create_json:                 Make transaction
+tx_cond_create:                 Make cond transaction
+tx_cond_remove:                 Remove cond transactions and return funds from condition outputs to wallet
+tx_cond_unspent_find:                   Find cond transactions by wallet
+tx_verify:                      Verifing transaction in mempool
+tx_history:                     Transaction history (for address or by hash)
+ledger:                 Ledger information
+token:                  Token info
+print_log:                      Print log info
+stats:                  Print statistics
+gdb_export:                     Export gdb to JSON
+gdb_import:                     Import gdb from JSON
+remove:                 Delete chain files or global database
+decree:                 Work with decree
+exec_cmd:                       Execute command on remote node
+find:                   The command searches for the specified elements by the specified attributes
+policy:                 Policy commands
+exit:                   Stop application and exit

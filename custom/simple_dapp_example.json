@@ -1,0 +1,13 @@
+{
+  "type": "composed_template",
+  "source_templates": [
+    "custom/cellframe_dapps_module.json"
+  ],
+  "composition_method": "merge",
+  "created_at": "2025-07-08T20:09:56.827238",
+  "template_info": {},
+  "project_structure": {},
+  "dependencies": {},
+  "scripts": {},
+  "configuration": {}
+}
