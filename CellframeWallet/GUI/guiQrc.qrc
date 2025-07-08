@@ -261,6 +261,7 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
+        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/IPAddressInputWithHistory.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
@@ -680,6 +681,7 @@
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
         <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
+        <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>

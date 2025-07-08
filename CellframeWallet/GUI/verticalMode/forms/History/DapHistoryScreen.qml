@@ -331,15 +331,38 @@ Page
                             width: 160 * guiApp.scaleFactor
                         }
                     }
+
+                    DapToolTipInfo{
+                        property string normalIcon:   pathResources + pathTheme + "/icons/other/browser.svg"
+                        property string hoverIcon:    pathResources + pathTheme + "/icons/other/browser_hover.svg"
+                        property string disabledIcon: pathResources + pathTheme + "/icons/other/browser_disabled.svg"
+                        id: explorerIcon
+                        Layout.preferredHeight: 18 * guiApp.scaleFactor
+                        Layout.preferredWidth: 18 * guiApp.scaleFactor
+                        contentText: qsTr("Explorer")
+
+                        toolTip.width: text.implicitWidth + 16 * guiApp.scaleFactor
+                        toolTip.x: -toolTip.width/2 + 8 * guiApp.scaleFactor
+                        scaleFactor: guiApp.scaleFactor
+
+                        enabled: tx_status === "DECLINED" || tx_status === "PROCESSING" ? false : true
+
+                        indicatorSrcNormal: tx_status === "DECLINED"  || tx_status === "PROCESSING" ? disabledIcon : normalIcon
+
+                        indicatorSrcHover: tx_status === "DECLINED"   || tx_status === "PROCESSING" ? disabledIcon : hoverIcon
+
+                        onClicked: Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash)
+
+                    }
                 }
 
                 MouseArea {
                     anchors.fill: parent
-//                    anchors.rightMargin: 50
+                    anchors.rightMargin: 40 * guiApp.scaleFactor
                     onClicked: {
-                            logicExplorer.initDetailsModel(model)
+                        logicExplorer.initDetailsModel(model)
 //                            detailsModel
-                            dapBottomPopup.show(pathForms + "/History/TxInfo.qml")
+                        dapBottomPopup.show(pathForms + "/History/TxInfo.qml")
                     }
                 }
 
@@ -366,6 +389,8 @@ Page
     Component.onCompleted:
     {
         modelHistory.setLastActions(false)
+        var data = ["All time", false]
+        modelHistory.setCurrentPeriod(data)
         modelHistory.setNetworkFilter("All")
 
         today = new Date()

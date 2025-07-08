@@ -345,7 +345,7 @@ Item
                 {
                     font: mainFont.dapFont.regular12
                     color: currTheme.gray
-                    text: qsTr("24h Hight")
+                    text: qsTr("24h High")
                     anchors.left: parent.left
                     anchors.top: parent.top
                 }

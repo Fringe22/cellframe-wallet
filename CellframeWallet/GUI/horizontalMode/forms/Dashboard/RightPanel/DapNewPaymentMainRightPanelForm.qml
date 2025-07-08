@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import DapCoinCalculator
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -51,6 +52,11 @@ DapRectangleLitAndShaded {
 
     Component.onCompleted: {
         updateWindow();
+    }
+
+    DapCoinCalculator
+    {
+        id: coinCalculator
     }
 
     DapFeePopup {
@@ -579,13 +585,12 @@ DapRectangleLitAndShaded {
             }
 
             function generateRanges(median_str) {
-                var median = valueToFloat(median_str);
                 return {
                     "veryLow": 0,
-                    "low": median / 2,
-                    "middle": median,
-                    "high": median * 1.5,
-                    "veryHigh": median * 2
+                    "low": coinCalculator.divide(median_str, "2"),
+                    "middle": median_str,
+                    "high": coinCalculator.multiply(median_str, "1.5"),
+                    "veryHigh": coinCalculator.multiply(median_str, "2")
                 };
             }
         }

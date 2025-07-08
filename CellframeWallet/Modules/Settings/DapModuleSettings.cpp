@@ -10,6 +10,8 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     , m_instMngr(new DapNodeInstallManager())
     , m_guiVersionController(new DapVersionController())
 {
+
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, &DapModuleSettings::slotUpdateData);
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
         connect(m_modulesCtrl->getAppEngine(), &QQmlApplicationEngine::objectCreated, this, [this] (QObject *object, const QUrl &url){
@@ -31,7 +33,6 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     {
         qDebug() << "[DapModuleSettings] initDone";
         initConnect();
-        // checkNodeVersion();
         setStatusInit(true);
     });
     connect(m_guiVersionController, &DapVersionController::sigVersionInfo, this, &DapModuleSettings::guiVersionRespond);
@@ -40,7 +41,6 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         m_timerVersionCheck->stop();
         setNodeUpdateType(nodeUpdateType::NONE);
         setNodeVersion(QString());
-        // checkNodeVersion();
     });
     m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
 }
@@ -51,6 +51,11 @@ DapModuleSettings::~DapModuleSettings()
     delete m_instMngr;
     delete m_timerVersionCheck;
     delete m_timerTimeoutService;
+}
+
+void DapModuleSettings::slotUpdateData()
+{
+    checkNodeVersion();
 }
 
 void DapModuleSettings::updateUrlUpdateNode()

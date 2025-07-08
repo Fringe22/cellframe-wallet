@@ -26,7 +26,7 @@ ColumnLayout
         Layout.topMargin: 20 * guiApp.scaleFactor
         Layout.bottomMargin: 10 * guiApp.scaleFactor
 
-        defaultPlaceholderText: "<ip_address:port> or <domain_name>"
+        defaultPlaceholderText: inputRpcAddress.text === "" ? "<ip_address:port> or <domain_name>" : ""
         text: app.nodeURL
         font: mainFont.dapFont.regular14
         horizontalAlignment: Text.AlignLeft

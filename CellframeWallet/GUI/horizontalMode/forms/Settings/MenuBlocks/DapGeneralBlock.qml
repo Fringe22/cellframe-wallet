@@ -8,40 +8,55 @@ import "qrc:/widgets"
 
 import "qrc:/mode/horizontal/horizontalMode/forms"
 
-ColumnLayout
-{
-    id:control
+ColumnLayout {
+    id: control
     anchors.fill: parent
 
     spacing: 0
 
-    ListModel{
+    ListModel {
         id: langModel
-        ListElement{name:"English"}
-        ListElement{name:"Chinese"}
-        ListElement{name:"Czech"}
-        ListElement{name:"Dutch"}
-        ListElement{name:"Portuguese"}
+        ListElement {
+            name: "English"
+        }
+        ListElement {
+            name: "Chinese"
+        }
+        ListElement {
+            name: "Czech"
+        }
+        ListElement {
+            name: "Dutch"
+        }
+        ListElement {
+            name: "Portuguese"
+        }
     }
-    ListModel{
+    ListModel {
         id: themeModel
-        ListElement{name:"Dark Theme"}
-        ListElement{name:"White Theme"}
+        ListElement {
+            name: "Dark Theme"
+        }
+        ListElement {
+            name: "White Theme"
+        }
     }
 
-    ListModel{
+    ListModel {
         id: selectModeModel
-        ListElement{name:"Local"}
-        ListElement{name:"Remote"}
+        ListElement {
+            name: "Local"
+        }
+        ListElement {
+            name: "Remote"
+        }
     }
 
-    Item
-    {
+    Item {
         Layout.fillWidth: true
         height: 42 * guiApp.scaleFactor
 
-        Text
-        {
+        Text {
             anchors.fill: parent
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
@@ -52,16 +67,14 @@ ColumnLayout
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
         visible: false
 
-        Text
-        {
+        Text {
             anchors.fill: parent
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
@@ -78,8 +91,7 @@ ColumnLayout
 
         visible: false
 
-        DapCustomComboBox
-        {
+        DapCustomComboBox {
             id: comboBoxCurrentLanguage
 
             model: langModel
@@ -95,22 +107,19 @@ ColumnLayout
             font: mainFont.dapFont.regular16
 
             defaultText: qsTr("Language")
-
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.fillWidth: true
         Layout.topMargin: 8 * guiApp.scaleFactor
-//        Layout.bottomMargin: 1
+        //        Layout.bottomMargin: 1
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
         visible: false
 
-        Text
-        {
+        Text {
             anchors.fill: parent
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
@@ -120,13 +129,11 @@ ColumnLayout
             text: qsTr("Theme")
         }
     }
-    ButtonGroup
-    {
+    ButtonGroup {
         id: buttonGroup
     }
 
-
-    ListView{
+    ListView {
         id: themeView
         visible: false
         Layout.fillWidth: true
@@ -136,18 +143,15 @@ ColumnLayout
 
         model: themeModel
 
-        delegate:
-        Item {
+        delegate: Item {
             width: themeView.width
             height: 50 * guiApp.scaleFactor
             onHeightChanged: themeView.contentHeight = height
 
-            RowLayout
-            {
+            RowLayout {
                 anchors.fill: parent
 
-                Text
-                {
+                Text {
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                     Layout.leftMargin: 24 * guiApp.scaleFactor
 
@@ -157,8 +161,7 @@ ColumnLayout
                     text: name
                 }
 
-                DapRadioButton
-                {
+                DapRadioButton {
                     id: radioBut
 
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -175,8 +178,7 @@ ColumnLayout
                     checked: name === "Dark Theme"
                 }
             }
-            Rectangle
-            {
+            Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
@@ -184,21 +186,19 @@ ColumnLayout
                 color: currTheme.mainBackground
             }
 
-            MouseArea{
+            MouseArea {
                 anchors.fill: parent
                 onClicked: radioBut.checked = true
             }
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
-        Text
-        {
+        Text {
             anchors.fill: parent
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
@@ -209,28 +209,23 @@ ColumnLayout
         }
     }
 
-    ListModel
-    {
+    ListModel {
         id: modeModel
-        ListElement
-        {
+        ListElement {
             name: qsTr("Local")
             description: qsTr(" - working with a local node")
         }
-        ListElement
-        {
+        ListElement {
             name: qsTr("Remote")
             description: qsTr(" - working with a remote node")
         }
-        ListElement
-        {
+        ListElement {
             name: qsTr("Light")
             description: qsTr(" – working with public RPC nodes")
         }
     }
 
-    DapSelector
-    {
+    DapSelector {
         id: nodeSwitch
         Layout.fillWidth: true
         Layout.topMargin: 12 * guiApp.scaleFactor
@@ -249,166 +244,25 @@ ColumnLayout
 
         selectorModel: modeModel
 
-        onItemSelected:
-        {
-            if(app.nodeMode !== currentIndex)
-            {
-                app.nodeMode = currentIndex
+        onItemSelected: {
+            if (app.nodeMode !== currentIndex) {
+                app.nodeMode = currentIndex;
             }
         }
     }
 
-    Rectangle
-    {
-        visible: app.nodeMode === 1
+    IPAddressInputWithHistory {
         Layout.fillWidth: true
-        height: 30 * guiApp.scaleFactor
-        color: currTheme.mainBackground
-
-        Text
-        {
-            anchors.fill: parent
-            anchors.leftMargin: 16 * guiApp.scaleFactor
-            anchors.verticalCenter: parent.verticalCenter
-            font: mainFont.dapFont.medium12
-            color: currTheme.white
-            verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Remote node address")
-        }
+        visible: app.nodeMode === 1 //Remote
     }
 
-    Item
-    {
-        visible: app.nodeMode === 1 //remote
-        height: 70 * guiApp.scaleFactor
-        Layout.fillWidth: true
-
-        DapTextField
-        {
-            id: inputRpcAddress
-            anchors.fill: parent
-            anchors.margins: 16 * guiApp.scaleFactor
-            defaultPlaceholderText: "<ip_address:port> or <domain_name>"
-            text: app.nodeURL
-            font: mainFont.dapFont.regular14
-            horizontalAlignment: Text.AlignLeft
-            borderWidth: 1 * guiApp.scaleFactor
-            borderRadius: 4 * guiApp.scaleFactor
-            selectByMouse: true
-
-            regExpValidator: /^\S*$/
-
-            onTextChanged: {
-                setAddress.enabled = app.getRPCAddress()  !== inputRpcAddress.text &&
-                                     inputRpcAddress.text !== "dev.rpc.cellframe.net"
-            }
-
-            DapContextMenu{}
-        }
-    }
-
-    RowLayout
-    {
-        Layout.fillWidth: true
-        Layout.margins: 16 * guiApp.scaleFactor
-        Layout.topMargin: 0
-        height: 40 * guiApp.scaleFactor
-        visible: app.nodeMode === 1
-        spacing: 16 * guiApp.scaleFactor
-
-        DapButton
-        {
-            id: setAddress
-
-            focus: false
-
-            Layout.fillWidth: true
-
-            Layout.minimumHeight: 26 * guiApp.scaleFactor
-            Layout.maximumHeight: 26 * guiApp.scaleFactor
-
-//            Layout.leftMargin: 16
-//            Layout.rightMargin: 16
-//            Layout.topMargin: 10
-//            Layout.bottomMargin: 20
-            enabled: app.getRPCAddress() !== inputRpcAddress.text
-
-            textButton: qsTr("Set")
-
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Text.AlignHCenter
-
-
-            onVisibleChanged:
-            {
-                if(visible)
-                    enabled = app.getRPCAddress() !== inputRpcAddress.text
-            }
-
-            onClicked:
-            {
-                app.setRPCAddress(inputRpcAddress.text)
-                resetAddress.enabled = inputRpcAddress.text !== ""
-                enabled = app.getRPCAddress() !== inputRpcAddress.text
-
-                mainWindow.infoItem.showInfo(
-                                            235 * guiApp.scaleFactor, 0,
-                                            mainWindow.width * 0.5,
-                                            8 * guiApp.scaleFactor,
-                                            qsTr("Address setting successful"),
-                                            pathResources + pathTheme + "/icons/other/check_icon.png")
-            }
-        }
-
-        DapButton
-        {
-            id: resetAddress
-
-            focus: false
-
-            Layout.fillWidth: true
-
-            Layout.minimumHeight: 26 * guiApp.scaleFactor
-            Layout.maximumHeight: 26 * guiApp.scaleFactor
-
-            enabled: app.getRPCAddress() !== ""
-
-            textButton: qsTr("Reset")
-
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Text.AlignHCenter
-
-            onVisibleChanged:
-            {
-                if(visible)
-                    enabled = app.getRPCAddress() !== ""
-            }
-
-            onClicked: {
-                app.resetRPCAddress()
-                inputRpcAddress.text = app.getRPCAddress()
-                resetAddress.enabled = inputRpcAddress.text !== ""
-
-                mainWindow.infoItem.showInfo(
-                                            230 * guiApp.scaleFactor, 0,
-                                            mainWindow.width * 0.5,
-                                            8 * guiApp.scaleFactor,
-                                            qsTr("Address reset successful"),
-                                            pathResources + pathTheme + "/icons/other/check_icon.png")
-
-            }
-        }
-    }
-
-    Rectangle
-    {
+    Rectangle {
         visible: !app.nodeMode
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
 
-        Text
-        {
+        Text {
             anchors.fill: parent
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
@@ -419,20 +273,17 @@ ColumnLayout
         }
     }
 
-    Item
-    {
+    Item {
         visible: !app.nodeMode
         height: 60 * guiApp.scaleFactor
         Layout.fillWidth: true
-        RowLayout
-        {
+        RowLayout {
             anchors.fill: parent
             anchors.verticalCenter: parent.verticalCenter
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.rightMargin: 16 * guiApp.scaleFactor
 
-            Text
-            {
+            Text {
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -440,10 +291,9 @@ ColumnLayout
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
                 verticalAlignment: Qt.AlignVCenter
-                 text: qsTr("Node service enable")
+                text: qsTr("Node service enable")
             }
-            DapSwitch
-            {
+            DapSwitch {
                 id: switchTab
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 Layout.preferredHeight: 26 * guiApp.scaleFactor
@@ -458,28 +308,22 @@ ColumnLayout
                 checked: cellframeNodeWrapper.nodeServiceLoaded
 
                 function toggle() {
-                    if(cellframeNodeWrapper.nodeServiceLoaded)
-                        cellframeNodeWrapper.disableNodeService()
+                    if (cellframeNodeWrapper.nodeServiceLoaded)
+                        cellframeNodeWrapper.disableNodeService();
                     else
-                        cellframeNodeWrapper.enableNodeService()
+                        cellframeNodeWrapper.enableNodeService();
                 }
 
-                Connections
-                {
+                Connections {
                     target: cellframeNodeWrapper
-                    function onSignalServiceLoadedChange()
-                    {
-                        if(switchTab.checked !== cellframeNodeWrapper.nodeServiceLoaded)
-                        {
-                            switchTab.checked = cellframeNodeWrapper.nodeServiceLoaded
+                    function onSignalServiceLoadedChange() {
+                        if (switchTab.checked !== cellframeNodeWrapper.nodeServiceLoaded) {
+                            switchTab.checked = cellframeNodeWrapper.nodeServiceLoaded;
 
-                            if (switchTab.state === "on" && !switchTab.checked)
-                            {
-                                switchTab.state = "off"
-                            }
-                            else if(switchTab.state === "off" && switchTab.checked)
-                            {
-                                switchTab.state = "on"
+                            if (switchTab.state === "on" && !switchTab.checked) {
+                                switchTab.state = "off";
+                            } else if (switchTab.state === "off" && switchTab.checked) {
+                                switchTab.state = "on";
                             }
                         }
                     }
@@ -488,8 +332,7 @@ ColumnLayout
         }
     }
 
-    DapButton
-    {
+    DapButton {
         id: startStopNode
 
         focus: false
@@ -506,33 +349,30 @@ ColumnLayout
 
         visible: !app.nodeMode ? switchTab.checked && (CURRENT_OS !== "macos") : false
 
-        textButton:
-        {
-            if(app.nodeMode === 0)
-                return cellframeNodeWrapper.nodeRunning ? qsTr("Stop Node") : qsTr("Start Node")
-            return ""
+        textButton: {
+            if (app.nodeMode === 0)
+                return cellframeNodeWrapper.nodeRunning ? qsTr("Stop Node") : qsTr("Start Node");
+            return "";
         }
 
         fontButton: mainFont.dapFont.medium14
         horizontalAligmentText: Text.AlignHCenter
 
         onClicked: {
-            if(cellframeNodeWrapper.nodeRunning)
-                cellframeNodeWrapper.stopNode()
+            if (cellframeNodeWrapper.nodeRunning)
+                cellframeNodeWrapper.stopNode();
             else
-                cellframeNodeWrapper.startNode()
+                cellframeNodeWrapper.startNode();
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         Layout.fillWidth: true
         height: 30 * guiApp.scaleFactor
         color: currTheme.mainBackground
         visible: false
 
-        Text
-        {
+        Text {
             anchors.fill: parent
             anchors.leftMargin: 16 * guiApp.scaleFactor
             anchors.verticalCenter: parent.verticalCenter
@@ -543,28 +383,15 @@ ColumnLayout
         }
     }
 
-    Connections
-    {
+    Connections {
         target: settingsModule
 
-        function onResultNodeRequest(messaage)
-        {
-            mainWindow.infoItem.showInfo(
-                        200 * guiApp.scaleFactor,0,
-                        mainWindow.width*0.5,
-                        8 * guiApp.scaleFactor,
-                        messaage,
-                        pathResources + pathTheme + "/icons/other/check_icon.png")
+        function onResultNodeRequest(messaage) {
+            mainWindow.infoItem.showInfo(200 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, messaage, pathResources + pathTheme + "/icons/other/check_icon.png");
         }
 
-        function errorNodeRequest(messaage)
-        {
-            mainWindow.infoItem.showInfo(
-                        200 * guiApp.scaleFactor,0,
-                        mainWindow.width*0.5,
-                        8 * guiApp.scaleFactor,
-                        messaage,
-                        pathResources + pathTheme + "/icons/other/no_icon.png")
+        function errorNodeRequest(messaage) {
+            mainWindow.infoItem.showInfo(200 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, messaage, pathResources + pathTheme + "/icons/other/no_icon.png");
         }
     }
 }

@@ -9,6 +9,7 @@
 #include "ConfigWorker/configworker.h"
 #include "CellframeNodeQmlWrapper.h"
 #include "CellframeNodeHttpClient.h"
+#include "IPAddressHistoryManager.h"
 
 using namespace Dap::WalletDefines;
 
@@ -105,9 +106,14 @@ void DapApplication::createPaths()
 
 void DapApplication::setRPCAddress(const QString& address)
 {
+    if(address == DapNodeMode::getRPCAddress())
+    {
+        return;
+    }
+
     if(DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::REMOTE)
     {
-        if(address.contains("dev.rpc.cellframe.net"))
+        if(address.contains("dev.rpc.cellframe.net") || address.contains("rpc.cellframe.net"))
         {
             qWarning() << "WARNING: An attempt to set a public address for trusted mode.";
             return;
@@ -115,6 +121,11 @@ void DapApplication::setRPCAddress(const QString& address)
 
         ConfigDataManger().getSettings()->setValue("rpc_address_remote", address);
         DapNodeMode::setRPCAddressRemote(address.toStdString());
+
+        // Add to IP address history
+        if(m_ipHistoryManager) {
+            m_ipHistoryManager->addToHistory(address);
+        }
 
         if(m_modulesController) m_modulesController->updateModulesData();
         if(m_serviceController) m_serviceController->updateModulesData();
@@ -133,6 +144,7 @@ void DapApplication::resetRPCAddress()
 
 void DapApplication::setNodeMode(const int &mode)
 {
+
     ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
     if(m_serviceController)
@@ -158,6 +170,9 @@ void DapApplication::setDontShowNodeModeFlag(bool isDontShow)
 void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
     ConfigDataManger().getSettings()->setValue("rpc_address_light", "dev.rpc.cellframe.net");
+
+        // Initialize IP address history manager
+    m_ipHistoryManager = new IPAddressHistoryManager(this);
 
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
@@ -259,6 +274,12 @@ void DapApplication::clearData()
         m_nodeWrapper = nullptr;
     }
     
+    if(m_ipHistoryManager) {
+        m_ipHistoryManager->disconnect();
+        delete m_ipHistoryManager;
+        m_ipHistoryManager = nullptr;
+    }
+    
     if(m_modulesController) {
         m_modulesController->disconnect();
         delete m_modulesController;
@@ -287,5 +308,9 @@ void DapApplication::setContextProperties()
     {
         m_engine->rootContext()->setContextProperty("dapServiceController", m_serviceController);
         m_engine->rootContext()->setContextProperty("dapNotifyController", m_serviceController->getNotifyController());
+    }
+    if(m_ipHistoryManager)
+    {
+        m_engine->rootContext()->setContextProperty("ipHistoryManager", m_ipHistoryManager);
     }
 }

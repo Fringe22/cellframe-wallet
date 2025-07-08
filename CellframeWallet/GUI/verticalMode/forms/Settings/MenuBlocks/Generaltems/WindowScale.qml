@@ -101,35 +101,4 @@ ColumnLayout
             contentText: qsTr("Reset scale")
         }
     }
-
-    DapButton
-    {
-        id: resetSize
-
-        focus: false
-
-        Layout.fillWidth: true
-
-        Layout.minimumHeight: 26 * guiApp.scaleFactor
-        Layout.maximumHeight: 26 * guiApp.scaleFactor
-
-        Layout.leftMargin: 32 * guiApp.scaleFactor
-        Layout.rightMargin: 32 * guiApp.scaleFactor
-        Layout.topMargin: 10 * guiApp.scaleFactor
-        Layout.bottomMargin: 10 * guiApp.scaleFactor
-
-        textButton: qsTr("Reset window size")
-
-        fontButton: mainFont.dapFont.medium14
-        horizontalAligmentText: Text.AlignHCenter
-
-        onClicked: {
-            window.width = window.baseWidth * guiApp.scaleFactor
-            window.height = window.baseHeight * guiApp.scaleFactor
-        }
-
-        DapCustomToolTip{
-            contentText: qsTr("Reset window size")
-        }
-    }
 }
