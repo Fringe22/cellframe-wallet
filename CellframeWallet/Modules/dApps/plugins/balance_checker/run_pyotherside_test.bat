@@ -1,0 +1,3 @@
+@echo off
+echo Running PyOtherSide test setup...
+powershell -ExecutionPolicy Bypass -File "C:\dap\cellframe-wallet\CellframeWallet\Modules\dApps\plugins\balance_checker\copy_pyotherside_test.ps1" 

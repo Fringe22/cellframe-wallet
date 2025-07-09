@@ -1,0 +1,21 @@
+{
+    "name": "Token Viewer",
+    "version": "1.0.0",
+    "description": "Плагин для просмотра и поиска токенов в сети Cellframe",
+    "author": "Cellframe Team",
+    "main": "token_viewer.qml",
+    "permissions": ["network", "storage"],
+    "cellframe_version": ">=5.0.0",
+    "category": "tokens",
+    "tags": ["tokens", "explorer", "search", "network"],
+    "license": "MIT",
+    "homepage": "https://cellframe.net",
+    "icon": "icon.png",
+    "screenshots": [
+        "screenshot1.png",
+        "screenshot2.png"
+    ],
+    "dependencies": {
+        "pyotherside": ">=1.5.0"
+    }
+} 

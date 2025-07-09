@@ -1,6 +1,7 @@
 #include "DapGuiApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "mobile/QMLClipboard.h"
+#include "Modules/dApps/pyotherside_config.h"
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 const QString CURRENT_OS = "linux";
@@ -153,6 +154,23 @@ void DapGuiApplication::initEngine()
 #else
   setGuiMode(
       ConfigDataManger().getSettings()->value("gui_mode", "").toString());
+#endif
+
+  // // Configure PyOtherSide for dApps plugins
+  // if (!PyOtherSideConfig::configurePyOtherSide(qmlEngine())) {
+  //   qWarning() << "Failed to configure PyOtherSide - dApps plugins may not work properly";
+  // }
+#ifdef Q_OS_WIN
+  // Configure PyOtherSide for Windows
+  // Set Python executable path for PyOtherSide
+  qputenv("PYTHONPATH", "C:/msys64/mingw64/lib/python3.12");
+  qputenv("PYTHONHOME", "C:/msys64/mingw64");
+  qputenv("PYTHONEXECUTABLE", "C:/msys64/mingw64/bin/python.exe");
+  
+  // Add the QML import path for PyOtherSide plugin
+  qmlEngine()->addImportPath("C:/msys64/mingw64/share/qt6/qml");
+  
+  qDebug() << "PyOtherSide paths configured for MSYS2";
 #endif
 
   QObject::connect(

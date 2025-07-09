@@ -23,8 +23,7 @@ Page {
     //    readonly property string dexPage:        pathForms + "/DEX/DEXPage.qml"
     readonly property string dexPage: pathForms + "/UnderConstructions.qml"
     readonly property string txExplorerPage: pathForms + "/History/DapHistoryTab.qml"
-    // readonly property string dAppsPage:     pathForms + "/dApps/DapAppsTab.qml"
-    readonly property string dAppsPage: pathForms + "/UnderConstructions.qml"
+    readonly property string dAppsPage: pathForms + "/dApps/DapAppsTab.qml"
     readonly property string settingsPage: pathForms + "/Settings/DapSettingsPage.qml"
 
     property alias infoItem: popupInfo

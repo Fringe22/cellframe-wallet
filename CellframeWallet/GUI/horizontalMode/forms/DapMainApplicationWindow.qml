@@ -852,7 +852,7 @@ Rectangle {
     }
 
     function updateTabsForNodeMode() {
-        var tabsHiddenInNodeMode = ["Certificates", "Orders", "Master Node", "dApps", "Diagnostics"];
+        var tabsHiddenInNodeMode = ["Certificates", "Orders", "Master Node", "Diagnostics"];
 
         for (var j = 0; j < modelMenuTab.count; ++j) {
             var tabTag = modelMenuTab.get(j).tag;
