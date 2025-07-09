@@ -156,14 +156,14 @@ void DapGuiApplication::initEngine()
       ConfigDataManger().getSettings()->value("gui_mode", "").toString());
 #endif
 
-  // // Configure PyOtherSide for dApps plugins
-  // if (!PyOtherSideConfig::configurePyOtherSide(qmlEngine())) {
-  //   qWarning() << "Failed to configure PyOtherSide - dApps plugins may not work properly";
-  // }
+  // Configure PyOtherSide for dApps plugins
+  if (!PyOtherSideConfig::configurePyOtherSide(qmlEngine())) {
+    qWarning() << "Failed to configure PyOtherSide - dApps plugins may not work properly";
+  }
 #ifdef Q_OS_WIN
-  // Configure PyOtherSide for Windows
+  // Fallback PyOtherSide configuration for Windows
   // Set Python executable path for PyOtherSide
-  qputenv("PYTHONPATH", "C:/msys64/mingw64/lib/python3.12");
+  qputenv("PYTHONPATH", "C:/msys64/mingw64/lib/python3.12;C:/msys64/mingw64/lib/python3.12/site-packages");
   qputenv("PYTHONHOME", "C:/msys64/mingw64");
   qputenv("PYTHONEXECUTABLE", "C:/msys64/mingw64/bin/python.exe");
   
