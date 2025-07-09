@@ -43,6 +43,12 @@ void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo, StackType st
         return;
     }
     
+    // Set updating state
+    if (!m_isUpdating) {
+        m_isUpdating = true;
+        emit isUpdatingChanged();
+    }
+    
     m_netInfo.clear();
     m_resultList.clear();
     for(const auto& item: netInfo)
@@ -58,6 +64,12 @@ void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo, StackType st
 
 void DapCheckInfoNode::checkNodeInfo(const QString& network, const QString& nodeAddr, StackType stackType)
 {
+    // Set updating state
+    if (!m_isUpdating) {
+        m_isUpdating = true;
+        emit isUpdatingChanged();
+    }
+    
     QList<NetworkInfo> singleNode;
     NetworkInfo nodeInfo;
     nodeInfo.networkName = network;
@@ -86,6 +98,14 @@ void DapCheckInfoNode::startNextCommand()
         }
         m_netInfo.clear();
         
+        // Reset updating state and stages
+        if (m_isUpdating) {
+            m_isUpdating = false;
+            emit isUpdatingChanged();
+        }
+        m_currentStage = m_totalStages; // Set to completed
+        emit currentStageChanged();
+        
         qInfo() << QString("[DapCheckInfoNode] Final result contains %1 networks").arg(m_resultList.size());
         emit finished();
         return;
@@ -95,10 +115,17 @@ void DapCheckInfoNode::startNextCommand()
     
     m_currentCommandType = m_commandStack.pop();
     
+    // Update current stage (stages are counted from 1)
+    m_currentStage = m_totalStages - m_commandStack.size();
+    emit currentStageChanged();
+    emit currentCommandTypeChanged();
+    
     QString commandName = commandTypeToString(m_currentCommandType);
     
-    qInfo() << QString("[DapCheckInfoNode] Starting command: %1 (%2 remaining)")
+    qInfo() << QString("[DapCheckInfoNode] Starting command: %1 (stage %2/%3, %4 remaining)")
                .arg(commandName)
+               .arg(m_currentStage)
+               .arg(m_totalStages)
                .arg(m_commandStack.size());
     
     moveUnusableNetworksToResult(m_currentCommandType);
@@ -243,6 +270,17 @@ void DapCheckInfoNode::onCommandErrorReceived(int errorNumber, const QString& me
                   .arg(commandName)
                   .arg(errorNumber)
                   .arg(message);
+    
+    // Reset updating state and stages on error
+    if (m_isUpdating) {
+        m_isUpdating = false;
+        emit isUpdatingChanged();
+    }
+    m_currentStage = 0;
+    m_totalStages = 0;
+    emit currentStageChanged();
+    emit totalStagesChanged();
+    
     emit nodeInfoError(errorNumber, message);
 }
 
@@ -415,6 +453,17 @@ void DapCheckInfoNode::initializeCommandStack(StackType stackType)
     if (!COMMAND_STACKS.contains(stackType))
     {
         qWarning() << QString("[DapCheckInfoNode] Unknown stack type: %1").arg(static_cast<int>(stackType));
+        
+        // Reset updating state and stages on error
+        if (m_isUpdating) {
+            m_isUpdating = false;
+            emit isUpdatingChanged();
+        }
+        m_currentStage = 0;
+        m_totalStages = 0;
+        emit currentStageChanged();
+        emit totalStagesChanged();
+        
         emit finished();
         return;
     }
@@ -423,6 +472,12 @@ void DapCheckInfoNode::initializeCommandStack(StackType stackType)
     QList<CommandType> reversedSequence = commandSequence;
     std::reverse(reversedSequence.begin(), reversedSequence.end());
     m_commandStack = QStack<CommandType>(reversedSequence);
+    
+    // Initialize stage tracking
+    m_totalStages = commandSequence.size();
+    m_currentStage = 0;
+    emit totalStagesChanged();
+    emit currentStageChanged();
     
     QString stackName = stackTypeToString(stackType);
     
@@ -439,6 +494,28 @@ QString DapCheckInfoNode::commandTypeToString(CommandType type)
 QString DapCheckInfoNode::stackTypeToString(StackType type)
 {
     return QMetaEnum::fromType<DapCheckInfoNode::StackType>().valueToKey(static_cast<int>(type));
+}
+
+void DapCheckInfoNode::startDataUpdate()
+{
+    if (!m_isUpdating) {
+        m_isUpdating = true;
+        emit isUpdatingChanged();
+        qInfo() << "[DapCheckInfoNode] Data update started manually";
+    }
+}
+
+void DapCheckInfoNode::stopDataUpdate()
+{
+    if (m_isUpdating) {
+        m_isUpdating = false;
+        emit isUpdatingChanged();
+        m_currentStage = 0;
+        m_totalStages = 0;
+        emit currentStageChanged();
+        emit totalStagesChanged();
+        qInfo() << "[DapCheckInfoNode] Data update stopped manually";
+    }
 }
 
 void DapCheckInfoNode::moveUnusableNetworksToResult(CommandType type)

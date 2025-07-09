@@ -56,6 +56,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     connect(m_registrationMasterNode, &DapMasterNodeRegistration::createdStakeOrder, this, &DapModuleMasterNode::createdStakeOrder);
 
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelMasterNode", m_masterNodeModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("checkInfoNode", m_checkNetworkInfo);
 
     m_dataMasterNode->loadFullStagesList();
     m_dataMasterNode->loadMasterNodeBase();
@@ -215,15 +216,13 @@ MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
     }
 
     if(!paramsNode.isEmpty())
-    {    
-        resultItem.publicKey = paramsNode.value(MasterNode::CERT_HASH_KEY).toString();
+    {
+        // resultItem.publicKey = paramsNode.value(MasterNode::CERT_HASH_KEY).toString();
         resultItem.nodeAddress = paramsNode.value(MasterNode::NODE_ADDR_KEY).toString();
         resultItem.nodeIP = paramsNode.value(MasterNode::NODE_IP_KEY).toString();
         resultItem.nodePort = paramsNode.value(MasterNode::PORT_KEY).toString();
         resultItem.stakeAmount = paramsNode.value(MasterNode::STAKE_VALUE_KEY).toString() + " " + paramsNode.value(MasterNode::STAKE_TOKEN_KEY).toString();
         resultItem.stakeHash = paramsNode.value(MasterNode::STAKE_HASH_KEY).toString();
-        // resultItem.walletName = paramsNode.value(MasterNode::WALLET_NAME_KEY).toString();
-        // resultItem.walletAddr = paramsNode.value(MasterNode::WALLET_ADDR_KEY).toString();
         
         // Additional fields for dataNodeUpdate
         resultItem.isActive = paramsNode.value(MasterNode::IS_ACTIVE_KEY).toBool();
@@ -316,6 +315,14 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
         networkData[MasterNode::REWARD_WALLET_ADDRESS_KEY] = networkData.value(MasterNode::WALLET_ADDR_KEY);
         qDebug() << "[DapModuleMasterNode] dataNodeUpdate: filled rewardWalletAddress from walletAddress for network" << networkName;
     }
+    
+    // Fill PKEY_HASH from CERT_HASH if PKEY_HASH is empty
+    if (networkData.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty() && 
+        !networkData.value(MasterNode::CERT_HASH_KEY).toString().isEmpty())
+    {
+        networkData[MasterNode::PKEY_HASH_KEY] = networkData.value(MasterNode::CERT_HASH_KEY);
+        qDebug() << "[DapModuleMasterNode] dataNodeUpdate: filled pkeyHash from certHash for network" << networkName;
+    }
 
     updateFieldIfNotEmpty(info.pKeyHash, MasterNode::PKEY_HASH_KEY);
     updateFieldIfNotEmpty(info.effectiveValue, MasterNode::STAKE_EFFECTIVE_VALUE_KEY);
@@ -336,6 +343,7 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
     updateFieldIfNotEmpty(info.rewardsCoinsTotal, MasterNode::REWARDS_COINS_TOTAL_KEY);
     updateFieldIfNotEmpty(info.txTokenTicker, MasterNode::TX_TOKEN_TICKER_KEY);
     updateFieldIfNotEmpty(info.nodeIp, MasterNode::NODE_IP_KEY);
+    updateFieldIfNotEmpty(info.nodePort, MasterNode::PORT_KEY);
     updateFieldIfNotEmpty(info.active, MasterNode::ACTIVE_KEY);
 
     // Debug output for active field
@@ -776,6 +784,60 @@ void DapModuleMasterNode::continueRegistrationNode()
     m_dataMasterNode->setErrorCode(-1);
     emit errorCreation();
     createMasterNode();
+}
+
+void DapModuleMasterNode::updateCurrentNetworkInfo()
+{
+    if(m_currentNetwork.isEmpty())
+    {
+        qWarning() << "[DapModuleMasterNode] Current network is empty, cannot update network info";
+        return;
+    }
+
+    if(!m_checkNetworkInfo)
+    {
+        qWarning() << "[DapModuleMasterNode] CheckNetworkInfo is not initialized";
+        return;
+    }
+
+    // Check if current network is a master node
+    if(!m_dataMasterNode->hasMasterNode(m_currentNetwork))
+    {
+        qWarning() << QString("[DapModuleMasterNode] Current network '%1' is not a master node, skipping update")
+                      .arg(m_currentNetwork);
+        return;
+    }
+
+    // Get all networks info
+    auto allNetworksInfo = s_serviceCtrl->getDataManager()->getNetworkManager()->getNetsInfo();
+    
+    // Filter for current network only
+    QList<NetworkInfo> currentNetworkInfo;
+    for(const auto& networkInfo : allNetworksInfo)
+    {
+        if(networkInfo.networkName == m_currentNetwork)
+        {
+            currentNetworkInfo.append(networkInfo);
+            qInfo() << QString("[DapModuleMasterNode] Found network info for '%1': address=%2, state=%3")
+                       .arg(m_currentNetwork)
+                       .arg(networkInfo.address)
+                       .arg(networkInfo.networkState);
+            break; // Only one network needed
+        }
+    }
+
+    if(currentNetworkInfo.isEmpty())
+    {
+        qWarning() << QString("[DapModuleMasterNode] No network info found for current network: %1")
+                      .arg(m_currentNetwork);
+        return;
+    }
+
+    qInfo() << QString("[DapModuleMasterNode] Starting network info update for current network: %1")
+               .arg(m_currentNetwork);
+    
+    // Start check for current network only
+    m_checkNetworkInfo->checkInfo(currentNetworkInfo);
 }
 
 QVariant DapModuleMasterNode::getDataRegistration(const QString& nameData) const

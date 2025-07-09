@@ -86,6 +86,8 @@ public:
     Q_INVOKABLE void cencelRegistration();
     Q_INVOKABLE void continueRegistrationNode();
 
+    Q_INVOKABLE void updateCurrentNetworkInfo();
+
     Q_PROPERTY(int currentStage READ getCurrentStage NOTIFY creationStageChanged)
     Q_INVOKABLE int getCurrentStage();
 

@@ -13,6 +13,7 @@ struct DapExtendedNetworkInfo
     QString targetState = "";
     QString address = "";
     QString nodeIp = "";
+    QString nodePort = "";
     QString activeLinksCount = "";
     QString linksCount = "";
     QString syncPercent = "";
@@ -103,7 +104,8 @@ struct DapExtendedNetworkInfo
         setValue(Dap::JsonKeys::STAKE_VALUE, stakeValue);
         setValue(Dap::JsonKeys::TX_HASH, txHash);
         setValue(Dap::JsonKeys::NODE_IP, nodeIp);
-        
+        setValue(Dap::JsonKeys::NODE_PORT, nodePort);
+
         // Block count field with special handling
         if (stakeData.contains(Dap::JsonKeys::BLOCKS_COUNT))
         {
@@ -134,7 +136,7 @@ struct DapExtendedNetworkInfo
         setValue("public_key_hash", txPublicKeyHash);
         setValue("sender_addr", txSenderAddr);
         setValue("sign_type", txSignType);
-        
+
         // SrvStake check fields (remove duplicate processing)
         setValue(Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE, srvStakeAutoOnline);
         setValue(Dap::JsonKeys::SRV_STAKE_AUTO_PROC, srvStakeAutoProc);

@@ -40,7 +40,7 @@ Item
         nodeInfoModel.append({
             key: "certHash",
             displayKey: qsTr("Public key:"),
-            value: masterNodeData.publicKey || "",
+            value: masterNodeData.pKeyHash || "",
             copy: true
         })
         

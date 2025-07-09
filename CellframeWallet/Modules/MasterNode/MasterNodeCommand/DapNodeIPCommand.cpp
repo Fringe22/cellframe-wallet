@@ -51,6 +51,7 @@ void DapNodeIPCommand::respondNodeIP(const QVariant &rcvData)
     QJsonObject result = replyObj["result"].toObject();
     
     QString nodeIP = "";
+    QString port = "";
     if (result.contains(m_requiredNode))
     {
         nodeIP = result[m_requiredNode].toString();
@@ -64,12 +65,17 @@ void DapNodeIPCommand::respondNodeIP(const QVariant &rcvData)
         return;
     }
 
+    if(result.contains("port"))
+    {
+        port = result["port"].toString();
+    }
+
     m_nodeIPData.clear();
     m_nodeIPData[Dap::JsonKeys::NODE_IP] = nodeIP;
 
     QJsonObject ipResult;
     ipResult[Dap::JsonKeys::NODE_IP] = nodeIP;
-    
+    ipResult[Dap::JsonKeys::NODE_PORT] = port;
     nodeIPFound(ipResult);
 }
 

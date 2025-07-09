@@ -182,7 +182,6 @@ void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, co
 {
     m_currentStartMaster[key] = value;
     
-    // Duplicate WALLET keys to REWARD keys when wallet data is set
     if (key == MasterNode::WALLET_NAME_KEY && !value.toString().isEmpty())
     {
         if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
@@ -198,6 +197,15 @@ void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, co
         {
             m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = value;
             qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletAddress to rewardWalletAddress";
+        }
+    }
+    
+    if (key == MasterNode::CERT_HASH_KEY && !value.toString().isEmpty())
+    {
+        if (m_currentStartMaster.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::PKEY_HASH_KEY] = value;
+            qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated certHash to pkeyHash";
         }
     }
     
@@ -218,7 +226,6 @@ void DapMasterNodeDataManager::addCurrentStartMasterData(const QVariantMap& data
         m_currentStartMaster[it.key()] = it.value();
     }
     
-    // Duplicate WALLET keys to REWARD keys when wallet data is set
     if (data.contains(MasterNode::WALLET_NAME_KEY) && !data.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
     {
         if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
@@ -234,6 +241,15 @@ void DapMasterNodeDataManager::addCurrentStartMasterData(const QVariantMap& data
         {
             m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = data.value(MasterNode::WALLET_ADDR_KEY);
             qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletAddress to rewardWalletAddress";
+        }
+    }
+    
+    if (data.contains(MasterNode::CERT_HASH_KEY) && !data.value(MasterNode::CERT_HASH_KEY).toString().isEmpty())
+    {
+        if (m_currentStartMaster.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::PKEY_HASH_KEY] = data.value(MasterNode::CERT_HASH_KEY);
+            qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated certHash to pkeyHash";
         }
     }
     
@@ -403,6 +419,14 @@ void DapMasterNodeDataManager::loadMasterNodeBase()
         {
             valueMap.insert(MasterNode::REWARD_WALLET_ADDRESS_KEY, valueMap.value(MasterNode::WALLET_ADDR_KEY));
             qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletAddress from walletAddress for network" << group;
+        }
+        
+        // Check if PKEY_HASH_KEY is empty and fill it from CERT_HASH_KEY
+        if (valueMap.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::CERT_HASH_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::PKEY_HASH_KEY, valueMap.value(MasterNode::CERT_HASH_KEY));
+            qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled pkeyHash from certHash for network" << group;
         }
 
         nodes.insert(group, valueMap);
