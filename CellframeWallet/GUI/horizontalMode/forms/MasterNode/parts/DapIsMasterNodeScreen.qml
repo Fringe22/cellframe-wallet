@@ -28,10 +28,15 @@ Item
         id: nodeInfoModel
     }
 
+    ListModel
+    {
+        id: validatorInfoModel
+    }
+
     function populateNodeInfoModel()
     {
         nodeInfoModel.clear()
-        
+
         nodeInfoModel.append({
             key: "certHash",
             displayKey: qsTr("Public key:"),
@@ -76,28 +81,115 @@ Item
         })
         
         nodeInfoModel.append({
-            key: "walletName",
+            key: "rewardWalletName",
             displayKey: qsTr("Wallet name:"),
-            value: masterNodeData.walletName || "",
+            value: masterNodeData.rewardWalletName || "",
             copy: false
         })
         
         nodeInfoModel.append({
-            key: "walletAddress",
+            key: "rewardWalletAddress",
             displayKey: qsTr("Wallet address:"),
-            value: masterNodeData.walletAddress || "",
+            value: masterNodeData.rewardWalletAddress || "",
             copy: true
         })
+        
+        // Add stake wallet fields if different from reward wallet
+        if (masterNodeData.stakeWalletAddress && 
+            masterNodeData.stakeWalletAddress !== "" && 
+            masterNodeData.stakeWalletAddress !== masterNodeData.rewardWalletAddress)
+        {
+            nodeInfoModel.append({
+                key: "stakeWalletName",
+                displayKey: qsTr("Stake wallet name:"),
+                value: masterNodeData.stakeWalletName || "",
+                copy: false
+            })
+            
+            nodeInfoModel.append({
+                key: "stakeWalletAddress",
+                displayKey: qsTr("Stake wallet address:"),
+                value: masterNodeData.stakeWalletAddress || "",
+                copy: true
+            })
+        }
     }
+
+    function populateValidatorInfoModel()
+    {
+        validatorInfoModel.clear()
+
+        validatorInfoModel.append({
+            key: "srvStakeOrder",
+            displayKey: qsTr("Availability of order:"),
+            value: masterNodeData.srvStakeOrder || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "nodePresence",
+            displayKey: qsTr("Node presence in list:"),
+            value: masterNodeData.nodePresence || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "relatedWeight",
+            displayKey: qsTr("Node weight:"),
+            value: masterNodeData.relatedWeight || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "nodeStatus",
+            displayKey: qsTr("Node status:"),
+            value: masterNodeData.nodeStatus || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "totalBlocks",
+            displayKey: qsTr("Blocks signed:"),
+            value: masterNodeData.totalBlocks || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "rewardsCoinsTotal",
+            displayKey: qsTr("Total Rewards:"),
+            value: (masterNodeData.rewardsCoinsTotal + " " + masterNodeData.nativeToken) || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "blocksCount",
+            displayKey: qsTr("Total Blocks in the Network:"),
+            value: masterNodeData.blocksCount || ""
+        })
+    }
+
+    ListModel
+    {
+        id: servicesTabModel
+        ListElement
+        {
+            name: "Validator"
+        }
+        // ListElement
+        // {
+        //     name: "VPN"
+        // }
+        // ListElement
+        // {
+        //     name: "DEX"
+        // }
+    }
+
 
     onMasterNodeDataChanged:
     {
         populateNodeInfoModel()
+        populateValidatorInfoModel()
     }
 
     Component.onCompleted:
     {
         populateNodeInfoModel()
+        populateValidatorInfoModel()
         // Initialize services tabs
         if (servicesTabModel.count > 0)
         {
@@ -233,14 +325,7 @@ Item
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
                 wrapMode: Text.Wrap
-                text: {
-                    var text = nodeMasterModule.getMasterNodeDataByNetwork(nodeMasterModule.currentNetwork, key)
-                    if(addKey)
-                    {
-                        text = text + " " + nodeMasterModule.getMasterNodeDataByNetwork(nodeMasterModule.currentNetwork, addKey)
-                    }
-                    return text
-                }
+                text: value
             }
 
             Item
@@ -343,8 +428,8 @@ Item
     Rectangle
     {
         id: secondInfoHeader
-        visible: false
-        height: 0// 42
+        visible: true
+        height: 42
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: baseInfoBody.bottom
@@ -414,7 +499,7 @@ Item
             {
                 anchors.top: parent.bottom
                 anchors.topMargin: -3 * guiApp.scaleFactor
-                width: servicesTabsView.currentItem.width
+                // width: servicesTabsView.currentItem.width
                 height: 2 * guiApp.scaleFactor
 
                 radius: 8
@@ -431,8 +516,8 @@ Item
     ListView
     {
         id: secondInfoBody
-        visible: false
-        height: 0//contentHeight
+        visible: true
+        height: contentHeight
         anchors.top: secondInfoHeader.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -447,7 +532,7 @@ Item
         {
             id: secondInfoItem
             width: parent.width
-            height: Math.max(keyText2.contentHeight, keyText2.contentHeight)
+            height: Math.max(keyText2.contentHeight, valueText2.contentHeight)
 
             Text
             {
@@ -458,6 +543,7 @@ Item
                 font: mainFont.dapFont.regular14
                 color: currTheme.gray
                 text: displayKey
+
                 wrapMode: Text.WordWrap
             }
 
@@ -470,69 +556,9 @@ Item
                 anchors.leftMargin: textMargins
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
-                text: nodeMasterModule.validatorData[key]
+                text: value
                 wrapMode: Text.Wrap
             }
-        }
-    }
-
-
-
-    ListModel
-    {
-        id: servicesTabModel
-        ListElement
-        {
-            name: "Validator"
-        }
-        // ListElement
-        // {
-        //     name: "VPN"
-        // }
-        // ListElement
-        // {
-        //     name: "DEX"
-        // }
-    }
-
-    ListModel
-    {
-        id: validatorInfoModel
-
-        ListElement
-        {
-            key: "availabilityOrder"
-            displayKey: qsTr("Availability of order:")
-        }
-        ListElement
-        {
-            key: "nodePresence"
-            displayKey: qsTr("Node presence in list:")
-        }
-        ListElement
-        {
-            key: "nodeWeight"
-            displayKey: qsTr("Node weight:")
-        }
-        ListElement
-        {
-            key: "nodeStatus"
-            displayKey: qsTr("Node status:")
-        }
-        ListElement
-        {
-            key: "blocksSigned"
-            displayKey: qsTr("Blocks signed:")
-        }
-        ListElement
-        {
-            key: "totalRewards"
-            displayKey: qsTr("Total Rewards:")
-        }
-        ListElement
-        {
-            key: "networksBlocks"
-            displayKey: qsTr("Total Blocks in the Network:")
         }
     }
 

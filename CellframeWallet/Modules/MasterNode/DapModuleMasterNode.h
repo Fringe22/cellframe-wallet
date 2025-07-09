@@ -127,8 +127,9 @@ private slots:
     void networkListUpdateSlot();
 
     void workNodeChanged();
-
+    void checkInfoDataSlot();
 private:
+    void dataNodeUpdate(const DapExtendedNetworkInfo& info);
     void createMasterNode();
     void stageComplated();
 
@@ -165,7 +166,6 @@ private:
 
     DapGenericModel<MasterNodeItem>* m_masterNodeModel = nullptr;
 
-
     QString m_currentNetwork = "";
     int m_currentIndexModel = 0;
 
@@ -182,6 +182,7 @@ private:
     bool m_walletMovedKeyRequest = false;
 
     bool m_isNeedStartRegistration = false;
+    bool m_isFirstShow = false;
 
     const QMap<QString, QPair<QString, QString>> m_tokens = {{"Backbone", qMakePair(QString("mCELL"), QString("CELL"))},
                                                              {"KelVPN", qMakePair(QString("mKEL"), QString("KEL"))},

@@ -46,6 +46,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
         emit masterNodeCreated();
     });
     
+    connect(m_checkNetworkInfo, &DapCheckInfoNode::finished, this, &DapModuleMasterNode::checkInfoDataSlot);
     connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
 
     connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this, &DapModuleMasterNode::workNodeChanged);
@@ -69,10 +70,10 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     }
 
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
-        {
-            qDebug() << "[DapModuleMasterNode] initDone";
-            updateStakeNode();
-        });
+            {
+                qDebug() << "[DapModuleMasterNode] initDone";
+                updateStakeNode();
+            });
 }
 
 DapModuleMasterNode::~DapModuleMasterNode()
@@ -106,11 +107,11 @@ void DapModuleMasterNode::updateStakeNode()
     m_updateStakeData = new DapUpdateStakeData();
     setStageCallback(m_updateStakeData);
     connect(m_updateStakeData, &DapAbstractMasterNodeCommand::finished, this, [this]
-    {
-        delete m_updateStakeData;
-        m_updateStakeData = nullptr;
+            {
+                delete m_updateStakeData;
+                m_updateStakeData = nullptr;
 
-    });
+            });
     m_updateStakeData->tryUpdateStakeData(m_dataMasterNode->getMasterNodes());
 }
 
@@ -221,10 +222,145 @@ MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
         resultItem.nodePort = paramsNode.value(MasterNode::PORT_KEY).toString();
         resultItem.stakeAmount = paramsNode.value(MasterNode::STAKE_VALUE_KEY).toString() + " " + paramsNode.value(MasterNode::STAKE_TOKEN_KEY).toString();
         resultItem.stakeHash = paramsNode.value(MasterNode::STAKE_HASH_KEY).toString();
-        resultItem.walletName = paramsNode.value(MasterNode::WALLET_NAME_KEY).toString();
-        resultItem.walletAddr = paramsNode.value(MasterNode::WALLET_ADDR_KEY).toString();
+        // resultItem.walletName = paramsNode.value(MasterNode::WALLET_NAME_KEY).toString();
+        // resultItem.walletAddr = paramsNode.value(MasterNode::WALLET_ADDR_KEY).toString();
+        
+        // Additional fields for dataNodeUpdate
+        resultItem.isActive = paramsNode.value(MasterNode::IS_ACTIVE_KEY).toBool();
+        resultItem.pKeyHash = paramsNode.value(MasterNode::PKEY_HASH_KEY).toString();
+        resultItem.effectiveValue = paramsNode.value(MasterNode::STAKE_EFFECTIVE_VALUE_KEY).toString();
+        resultItem.relatedWeight = paramsNode.value(MasterNode::STAKE_RELATED_WEIGHT_KEY).toString();
+        resultItem.sovereignAddr = paramsNode.value(MasterNode::SOVEREIGN_ADDR_KEY).toString();
+        resultItem.sovereignTax = paramsNode.value(MasterNode::SOVEREIGN_TAX_KEY).toString();
+        resultItem.stakeValue = paramsNode.value(MasterNode::STAKE_VALUE_KEY).toString();
+        resultItem.txHash = paramsNode.value(MasterNode::TX_HASH_KEY).toString();
+        resultItem.certName = paramsNode.value(MasterNode::CERT_NAME_KEY).toString();
+        resultItem.nodeRole = paramsNode.value(MasterNode::NODE_ROLE_KEY).toString();
+        resultItem.txSenderAddr = paramsNode.value(MasterNode::TX_SENDER_ADDR_KEY).toString();
+        resultItem.txPublicKeyHash = paramsNode.value(MasterNode::TX_PUBLIC_KEY_HASH_KEY).toString();
+        resultItem.txCoins = paramsNode.value(MasterNode::TX_COINS_KEY).toString();
+        resultItem.srvStakeOrder = paramsNode.value(MasterNode::SRV_STAKE_ORDER_KEY).toString();
+        resultItem.blocksCount = paramsNode.value(MasterNode::BLOCKS_COUNT_KEY).toString();
+        resultItem.totalBlocks = paramsNode.value(MasterNode::TOTAL_BLOCKS_KEY).toString();
+        resultItem.rewardsCoinsTotal = paramsNode.value(MasterNode::REWARDS_COINS_TOTAL_KEY).toString();
+        resultItem.txTokenTicker = paramsNode.value(MasterNode::TX_TOKEN_TICKER_KEY).toString();
+        resultItem.rewardWalletName = paramsNode.value(MasterNode::REWARD_WALLET_NAME_KEY).toString();
+        resultItem.rewardWalletAddress = paramsNode.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString();
+        resultItem.stakeWalletName = paramsNode.value(MasterNode::STAKE_WALLET_NAME_KEY).toString();
+        resultItem.stakeWalletAddress = paramsNode.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString();
+
+        resultItem.networksBlocks = paramsNode.value(MasterNode::BLOCKS_COUNT_KEY).toString();
+        resultItem.nodeStatus = paramsNode.value(MasterNode::ACTIVE_KEY).toString() == "true" ? tr("active") : tr("no active");
+        resultItem.availabilityOrder = paramsNode.value(MasterNode::SRV_STAKE_ORDER_KEY).toString();
+        resultItem.nodePresence = paramsNode.value(MasterNode::NODE_IP_KEY).toString().isEmpty() ? tr("false") : tr("true");
+        resultItem.nativeToken = paramsNode.value(MasterNode::FEE_TOKEN_KEY).toString();
     }
     return std::move(resultItem);
+}
+
+void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
+{
+    if(!m_dataMasterNode)
+    {
+        return;
+    }
+
+    QString networkName = info.networkName;
+    if(networkName.isEmpty())
+    {
+        qWarning() << "[DapModuleMasterNode][dataNodeUpdate] Network name is empty";
+        return;
+    }
+
+    // Get existing network data or create new one
+    QVariantMap networkData;
+    if(m_dataMasterNode->hasMasterNode(networkName))
+    {
+        networkData = m_dataMasterNode->getMasterNode(networkName);
+        qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Updating existing network: %1").arg(networkName);
+    }
+    else
+    {
+        qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Adding new network: %1").arg(networkName);
+    }
+
+    // Update basic network information
+    networkData[MasterNode::NETWORK_KEY] = networkName;
+    networkData[MasterNode::IS_ACTIVE_KEY] = info.isActive;
+    networkData[MasterNode::NODE_ADDR_KEY] = info.address;
+
+    // Update all other fields if they are not empty
+    auto updateFieldIfNotEmpty = [&](const QString& value, const QString& key) {
+        if(!value.isEmpty())
+        {
+            networkData[key] = value;
+        }
+    };
+    updateFieldIfNotEmpty(info.rewardWalletName, MasterNode::REWARD_WALLET_NAME_KEY);
+    updateFieldIfNotEmpty(info.rewardWalletAddress, MasterNode::REWARD_WALLET_ADDRESS_KEY);
+
+    updateFieldIfNotEmpty(info.stakeWalletName, MasterNode::STAKE_WALLET_NAME_KEY);
+    updateFieldIfNotEmpty(info.txSenderAddr, MasterNode::STAKE_WALLET_ADDRESS_KEY);
+
+    // Fill REWARD keys from WALLET keys if REWARD keys are empty
+    if (networkData.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty() && 
+        !networkData.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
+    {
+        networkData[MasterNode::REWARD_WALLET_NAME_KEY] = networkData.value(MasterNode::WALLET_NAME_KEY);
+        qDebug() << "[DapModuleMasterNode] dataNodeUpdate: filled rewardWalletName from walletName for network" << networkName;
+    }
+    
+    if (networkData.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+        !networkData.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
+    {
+        networkData[MasterNode::REWARD_WALLET_ADDRESS_KEY] = networkData.value(MasterNode::WALLET_ADDR_KEY);
+        qDebug() << "[DapModuleMasterNode] dataNodeUpdate: filled rewardWalletAddress from walletAddress for network" << networkName;
+    }
+
+    updateFieldIfNotEmpty(info.pKeyHash, MasterNode::PKEY_HASH_KEY);
+    updateFieldIfNotEmpty(info.effectiveValue, MasterNode::STAKE_EFFECTIVE_VALUE_KEY);
+    updateFieldIfNotEmpty(info.relatedWeight, MasterNode::STAKE_RELATED_WEIGHT_KEY);
+    updateFieldIfNotEmpty(info.sovereignAddr, MasterNode::SOVEREIGN_ADDR_KEY);
+    updateFieldIfNotEmpty(info.sovereignTax, MasterNode::SOVEREIGN_TAX_KEY);
+    updateFieldIfNotEmpty(info.stakeValue, MasterNode::STAKE_VALUE_KEY);
+    updateFieldIfNotEmpty(info.txHash, MasterNode::TX_HASH_KEY);
+    updateFieldIfNotEmpty(info.rewardWalletAddress, MasterNode::REWARD_WALLET_ADDRESS_KEY);
+    updateFieldIfNotEmpty(info.certName, MasterNode::CERT_NAME_KEY);
+    updateFieldIfNotEmpty(info.nodeRole, MasterNode::NODE_ROLE_KEY);
+    updateFieldIfNotEmpty(info.txSenderAddr, MasterNode::TX_SENDER_ADDR_KEY);
+    updateFieldIfNotEmpty(info.txPublicKeyHash, MasterNode::TX_PUBLIC_KEY_HASH_KEY);
+    updateFieldIfNotEmpty(info.txCoins, MasterNode::TX_COINS_KEY);
+    updateFieldIfNotEmpty(info.srvStakeOrder, MasterNode::SRV_STAKE_ORDER_KEY);
+    updateFieldIfNotEmpty(info.blocksCount, MasterNode::BLOCKS_COUNT_KEY);
+    updateFieldIfNotEmpty(info.totalBlocks, MasterNode::TOTAL_BLOCKS_KEY);
+    updateFieldIfNotEmpty(info.rewardsCoinsTotal, MasterNode::REWARDS_COINS_TOTAL_KEY);
+    updateFieldIfNotEmpty(info.txTokenTicker, MasterNode::TX_TOKEN_TICKER_KEY);
+    updateFieldIfNotEmpty(info.nodeIp, MasterNode::NODE_IP_KEY);
+    updateFieldIfNotEmpty(info.active, MasterNode::ACTIVE_KEY);
+
+    // Debug output for active field
+    qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Active value: '%1'").arg(info.active);
+
+    // Set node presence based on IP availability - consistent with getNewItem
+    networkData[MasterNode::NODE_IP_KEY] = info.nodeIp;
+
+    // Update or add the network data
+    if(m_dataMasterNode->hasMasterNode(networkName))
+    {
+        m_dataMasterNode->updateMasterNode(networkName, networkData);
+    }
+    else
+    {
+        m_dataMasterNode->addMasterNode(networkName, networkData);
+    }
+
+    // Save data to persistent storage
+    m_dataMasterNode->saveMasterNodeBase();
+
+    // Update the model to reflect changes
+    updateModelByNetwork(networkName);
+
+    qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Successfully updated network: %1").arg(networkName);
 }
 
 int DapModuleMasterNode::getIndexByNetwork(const QString &network)
@@ -316,7 +452,7 @@ QString DapModuleMasterNode::currentWalletName() const
         return QString();
     }
     const auto& itemList = m_masterNodeModel->getItems();
-    QString walletName = itemList.at(m_currentIndexModel).walletName;
+    QString walletName = itemList.at(m_currentIndexModel).rewardWalletName;
 
     return walletName;
 }
@@ -445,10 +581,23 @@ void DapModuleMasterNode::workNodeChanged()
         stageComplated();
     }
     else if(isNodeWork && m_dataMasterNode->getErrorStage() == -1 &&
-               m_isNeedStartRegistration && m_dataMasterNode->getFirstStage().first != MasterNodeTypes::LaunchStage::RESTARTING_NODE)
+             m_isNeedStartRegistration && m_dataMasterNode->getFirstStage().first != MasterNodeTypes::LaunchStage::RESTARTING_NODE)
     {
         m_isNeedStartRegistration = false;
         createMasterNode();
+    }
+}
+
+void DapModuleMasterNode::checkInfoDataSlot()
+{
+    auto info = m_checkNetworkInfo->getNetInfo();
+
+    for(const auto& item: info)
+    {
+        if(item.isActive)
+        {
+            dataNodeUpdate(item);
+        }
     }
 }
 
@@ -602,9 +751,6 @@ int DapModuleMasterNode::getCurrentStage()
 
 void DapModuleMasterNode::cencelRegistration()
 {
-    auto netinfo  = s_serviceCtrl->getDataManager()->getNetworkManager()->getNetsInfo();
-    m_checkNetworkInfo->checkInfo(netinfo);
-    return;
     if(!m_currentNetwork.isEmpty() && m_dataMasterNode->hasMasterNode(m_currentNetwork))
     {
         m_dataMasterNode->setCurrentStartMaster(m_dataMasterNode->getMasterNode(m_currentNetwork));
@@ -668,4 +814,12 @@ void DapModuleMasterNode::setStatusProcessing(bool status)
 {
     DapAbstractModule::setStatusProcessing(status);
     updateCurrentWallet();
+
+    if(!m_isFirstShow && status)
+    {
+        auto netinfo  = s_serviceCtrl->getDataManager()->getNetworkManager()->getNetsInfo();
+        m_checkNetworkInfo->checkInfo(netinfo);
+        m_isFirstShow = true;
+    }
+
 }

@@ -1,5 +1,6 @@
 #include "DapMasterNodeDataManager.h"
 #include "ConfigData/ConfigDataManger.h"
+#include "../DapMasterNodeKeys.h"
 #include <QDebug>
 
 DapMasterNodeDataManager::DapMasterNodeDataManager(QObject *parent)
@@ -180,6 +181,26 @@ void DapMasterNodeDataManager::setCurrentStartMaster(const QVariantMap& data)
 void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, const QVariant& value)
 {
     m_currentStartMaster[key] = value;
+    
+    // Duplicate WALLET keys to REWARD keys when wallet data is set
+    if (key == MasterNode::WALLET_NAME_KEY && !value.toString().isEmpty())
+    {
+        if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::REWARD_WALLET_NAME_KEY] = value;
+            qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletName to rewardWalletName";
+        }
+    }
+    
+    if (key == MasterNode::WALLET_ADDR_KEY && !value.toString().isEmpty())
+    {
+        if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = value;
+            qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletAddress to rewardWalletAddress";
+        }
+    }
+    
     emit currentStartMasterChanged();
 }
 
@@ -196,6 +217,26 @@ void DapMasterNodeDataManager::addCurrentStartMasterData(const QVariantMap& data
     {
         m_currentStartMaster[it.key()] = it.value();
     }
+    
+    // Duplicate WALLET keys to REWARD keys when wallet data is set
+    if (data.contains(MasterNode::WALLET_NAME_KEY) && !data.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
+    {
+        if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::REWARD_WALLET_NAME_KEY] = data.value(MasterNode::WALLET_NAME_KEY);
+            qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletName to rewardWalletName";
+        }
+    }
+    
+    if (data.contains(MasterNode::WALLET_ADDR_KEY) && !data.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
+    {
+        if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = data.value(MasterNode::WALLET_ADDR_KEY);
+            qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletAddress to rewardWalletAddress";
+        }
+    }
+    
     emit currentStartMasterChanged();
 }
 
@@ -348,6 +389,22 @@ void DapMasterNodeDataManager::loadMasterNodeBase()
             valueMap.insert(key, settings->value(key));
         }
 
+        // Check if REWARD_WALLET_NAME_KEY and REWARD_WALLET_ADDRESS_KEY are empty
+        // If so, fill them from WALLET_NAME_KEY and WALLET_ADDR_KEY
+        if (valueMap.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::REWARD_WALLET_NAME_KEY, valueMap.value(MasterNode::WALLET_NAME_KEY));
+            qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletName from walletName for network" << group;
+        }
+        
+        if (valueMap.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::REWARD_WALLET_ADDRESS_KEY, valueMap.value(MasterNode::WALLET_ADDR_KEY));
+            qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletAddress from walletAddress for network" << group;
+        }
+
         nodes.insert(group, valueMap);
         settings->endGroup();
     }
@@ -358,6 +415,9 @@ void DapMasterNodeDataManager::loadMasterNodeBase()
     if(!m_masterNodes.isEmpty())
     {
         qDebug() << "[DapMasterNodeDataManager] load master node. There are configured master nodes. Networks: " << m_masterNodes.keys();
+        
+        // Save data to persist the duplicated keys
+        saveMasterNodeBase();
     }
     emit masterNodesChanged();
 }

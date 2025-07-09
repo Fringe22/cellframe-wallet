@@ -161,6 +161,7 @@ Page
                         id: masterNodeScreen
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
+                        masterNodeData: modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
                     }
                 }
             }
@@ -205,12 +206,22 @@ Page
         function onCurrentIndexModelChanged()
         {
             tabsView.currentIndex = nodeMasterModule.currentIndexModel
+            // Update masterNodeData when current index changes
+            if(masterNodeScreen)
+            {
+                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            }
         }
 
         function onCurrentNetworkChanged()
         {
             updateTokens()
             changeCurrentWallet(nodeMasterModule.currentWalletName)
+            // Update masterNodeData when current network changes
+            if(masterNodeScreen)
+            {
+                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            }
         }
     }
 }
