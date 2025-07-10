@@ -14,18 +14,10 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, &DapModuleSettings::slotUpdateData);
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        connect(m_modulesCtrl->getAppEngine(), &QQmlApplicationEngine::objectCreated, this, [this] (QObject *object, const QUrl &url){
-            Q_UNUSED(object)
-            Q_UNUSED(url)
-            checkNeedDownload();
-        });
         connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
                 {
                     emit checkedUrlSignal(isReady);
                 });
-
-        checkNeedDownload();
-
         updateUrlUpdateNode();
     }
 

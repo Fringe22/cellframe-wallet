@@ -19,7 +19,9 @@ Controls.DapTopPanel {
     property var walletSettingsPopup: null
     property var exportWalletPopup: null
 
-    Controls.DapLoadingTopPanel {}
+    Controls.DapLoadingTopPanel {
+        id: loadingTopPanel
+    }
 
     RowLayout {
         id: layout

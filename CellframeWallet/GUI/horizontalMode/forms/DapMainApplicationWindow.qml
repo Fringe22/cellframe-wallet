@@ -772,6 +772,23 @@ Rectangle {
         onTriggered: {
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
             settingsModule.checkNodeVersion();
+            settingsModule.checkNeedDownload();
+        }
+    }
+
+    // Timer for checking node installation status every 5 seconds
+    Timer {
+        id: nodeInstallationCheckTimer
+        interval: 15000 // 15 seconds
+        repeat: true
+        running: false // Start stopped, will be controlled by checkNeedDownload response
+
+        onTriggered: {
+            // Call checkNeedDownload to get current status
+            if (app.nodeMode === 0) {
+                console.log("Node installation check: calling checkNeedDownload");
+                settingsModule.checkNeedDownload();
+            }
         }
     }
 
@@ -786,6 +803,12 @@ Rectangle {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+
+        // Start node installation check timer and call checkNeedDownload to determine initial state
+        if (app.nodeMode === 0) {
+            console.log("Component.onCompleted: Starting node installation check");
+            settingsModule.checkNeedDownload();
+        }
     }
 
     Connections {
@@ -793,6 +816,28 @@ Rectangle {
 
         function onNotifySocketStateChanged(state) {
             logicMainApp.rcvStateNotify(state);
+        }
+    }
+
+    Connections {
+        target: cellframeNodeWrapper
+
+        function onNodeInstalledChange() {
+            console.log("cellframeNodeWrapper: nodeInstalled changed to", cellframeNodeWrapper.nodeInstalled);
+            if (app.nodeMode === 0 && !cellframeNodeWrapper.nodeInstalled) {
+                // Node was uninstalled - show download dialog
+                console.log("Node was uninstalled, showing download dialog");
+                nodeInstallationCheckTimer.start()
+                settingsModule.nodeUpdateType = 5;
+                settingsModule.setNeedDownloadNode();
+                openPopupUpdateNode();
+            }
+            else if(app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled)
+            {
+                nodeInstallationCheckTimer.stop()
+                messagePopupUpdateNode.close()
+                settingsModule.checkNodeVersion();
+            }
         }
     }
 
@@ -811,20 +856,28 @@ Rectangle {
                 if (jsonDocument.isManualCheck) {
                     // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
-                } else {
-                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
-                }
-            } else {
-                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
-            }
+                } else
+                // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                {}
+            } else
+            // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+            {}
         }
 
         function onSignalIsNeedInstallNode(isNeed, url) {
             console.log("onSignalIsNeedInstallNode", isNeed, url);
             if (isNeed) {
-                settingsModule.nodeUpdateType = 5;
-                settingsModule.setNeedDownloadNode();
+                console.log("Node needs installation (from settingsModule)");
+                nodeInstallationCheckTimer.start()
+                settingsModule.nodeUpdateType = 5
+                settingsModule.setNeedDownloadNode()
                 openPopupUpdateNode();
+            }
+            else
+            {
+                nodeInstallationCheckTimer.stop()
+                messagePopupUpdateNode.close()
+                settingsModule.checkNodeVersion();
             }
         }
 
