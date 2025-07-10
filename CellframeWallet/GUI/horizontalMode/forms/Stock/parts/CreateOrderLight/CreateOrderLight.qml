@@ -892,24 +892,26 @@ Page
                 else
                 {
                     var message = ""
+                    var line1 = ""
+                    var line2 = ""
                     switch(walletResult.code) {
                         case 1:
-                            message = qsTr("Error, network not found")
-                            updateErrorField(true, message)
-                            break
                         case 2:
-                            message = qsTr(" There are not enough tokens available. Not enough to pay the network usage fee. Fee = %1. Current value = %2")
-                            .arg(walletResult.firstValue).arg(walletResult.secondValue)
+                            message = walletResult.message
                             updateErrorField(true, message)
                             break
                         case 3:
-                            message = qsTr(" There are not enough tokens available. Not enough to pay the fee. Fee = %1. Current value = %2")
-                            .arg(walletResult.firstValue).arg(walletResult.secondValue)
+                            line1 = formatLongString(qsTr("Fee = %1").arg(walletResult.secondValue))
+                            line2 = formatLongString(qsTr("Current value = %1").arg(walletResult.firstValue))
+                            message = qsTr("There are not enough %1 tokens available. Not enough to pay the fee.\n%2\n%3")
+                            .arg(walletResult.tickerName).arg(line1).arg(line2)
                             updateErrorField(true, message)
                             break
                         case 4:
-                            message = qsTr("There are not enough tokens available, taking into account all commissions. Necessary = %1. Available = %2.")
-                            .arg(walletResult.firstValue).arg(walletResult.secondValue)
+                            line1 = formatLongString(qsTr("Necessary = %1").arg(walletResult.secondValue))
+                            line2 = formatLongString(qsTr("Available = %1").arg(walletResult.firstValue))
+                            message = qsTr("There are not enough %1 tokens available, taking into account all commissions.\n%2\n%3")
+                            .arg(walletResult.tickerName).arg(line1).arg(line2)
                             updateErrorField(true, message)
                             break
                         default:
@@ -918,6 +920,10 @@ Page
                 }
             }
         }
+    }
+
+    function formatLongString(str) {
+        return str.replace(/(.{40})/g, "$1\n");
     }
 
     function rateRectagleTextUpdate()
