@@ -1,1 +1,1 @@
-# Python модуль для новой архитектуры dApps 
+# dApps Python package 

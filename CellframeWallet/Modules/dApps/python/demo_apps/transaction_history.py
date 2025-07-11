@@ -253,34 +253,47 @@ def get_wallets_for_history_qml() -> List[str]:
     except Exception as e:
         return [f"Ошибка: {str(e)}"]
 
-def get_transaction_history_for_qml(wallet_name: str = None, network: str = None) -> List[str]:
+def get_transaction_history_for_qml(*args, **kwargs) -> List[str]:
     """Получить историю транзакций для QML"""
     global _transaction_history
     if not _transaction_history:
         init_transaction_history()
     
     try:
+        # Отладочная информация
+        print(f"[DEBUG] get_transaction_history_for_qml called with args={args}, kwargs={kwargs}")
+        
+        # Обработка аргументов
+        wallet_name = args[0] if len(args) > 0 else kwargs.get('wallet_name', None)
+        network = args[1] if len(args) > 1 else kwargs.get('network', None)
+        
+        print(f"[DEBUG] Processed: wallet_name={wallet_name}, network={network}")
+        
         # Если выбраны "Все кошельки", передаем None
         if wallet_name == "Все кошельки":
             wallet_name = None
         
-        transactions = _transaction_history.get_transaction_history(wallet_name, network=network)
-        result = []
-        
-        for tx in transactions:
-            if "error" in tx:
-                result.append(f"Ошибка: {tx['error']}")
-            else:
-                # Формат: "🔄 TYPE: AMOUNT TOKEN (FROM -> TO) [STATUS]"
-                from_addr = tx.get("from_address", "N/A")[:8] + "..." if len(tx.get("from_address", "")) > 8 else tx.get("from_address", "N/A")
-                to_addr = tx.get("to_address", "N/A")[:8] + "..." if len(tx.get("to_address", "")) > 8 else tx.get("to_address", "N/A")
-                
-                type_icon = "📤" if tx.get("type") in ["send", "out", "outgoing"] else "📥"
-                status_icon = "✅" if tx.get("status") == "confirmed" else "⏳" if tx.get("status") == "pending" else "❓"
-                
-                result.append(f"{type_icon} {tx.get('type', 'unknown')}: {tx.get('amount', '0')} {tx.get('token', 'N/A')} ({from_addr} → {to_addr}) {status_icon}")
-        
-        return result if result else ["История транзакций пуста"]
+        try:
+            transactions = _transaction_history.get_transaction_history(wallet_name=wallet_name, network=network)
+            result = []
+            
+            for tx in transactions:
+                if "error" in tx:
+                    result.append(f"Ошибка: {tx['error']}")
+                else:
+                    # Формат: "🔄 TYPE: AMOUNT TOKEN (FROM -> TO) [STATUS]"
+                    from_addr = tx.get("from_address", "N/A")[:8] + "..." if len(tx.get("from_address", "")) > 8 else tx.get("from_address", "N/A")
+                    to_addr = tx.get("to_address", "N/A")[:8] + "..." if len(tx.get("to_address", "")) > 8 else tx.get("to_address", "N/A")
+                    
+                    type_icon = "📤" if tx.get("type") in ["send", "out", "outgoing"] else "📥"
+                    status_icon = "✅" if tx.get("status") == "confirmed" else "⏳" if tx.get("status") == "pending" else "❓"
+                    
+                    result.append(f"{type_icon} {tx.get('type', 'unknown')}: {tx.get('amount', '0')} {tx.get('token', 'N/A')} ({from_addr} → {to_addr}) {status_icon}")
+            
+            return result if result else ["История транзакций пуста"]
+        except Exception as cli_error:
+            print(f"[DEBUG] CLI Error: {cli_error}")
+            return [f"Ошибка CLI: {str(cli_error)}", "Проверьте доступность cellframe-node-cli"]
         
     except Exception as e:
         return [f"Ошибка: {str(e)}"]
@@ -401,3 +414,11 @@ def test_transaction_history() -> List[str]:
         
     except Exception as e:
         return [f"Ошибка тестирования: {str(e)}"] 
+
+def test_simple_transaction_history() -> List[str]:
+    """Простая тестовая функция без аргументов"""
+    return ["Тест transaction_history: функция работает корректно"]
+
+def test_transaction_history_with_args(wallet_name: str = None, network: str = None) -> List[str]:
+    """Тестовая функция с аргументами"""
+    return [f"Тест с аргументами: wallet={wallet_name}, network={network}"] 

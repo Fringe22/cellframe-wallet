@@ -15,6 +15,8 @@ Page {
     property var selectedWallet: null
     property var selectedNetwork: null
     property var selectedTransaction: null
+    property string dataSource: "remote" // "cli" или "remote"
+    property string remoteNodeUrl: "http://rpc.cellframe.net" // URL удаленной ноды
     
     // Цвета в стиле Cellframe
     readonly property color primaryColor: "#1A1B23"
@@ -54,14 +56,231 @@ Page {
             // Панель управления
             Rectangle {
                 Layout.fillWidth: true
-                height: 80
+                height: dataSource === "remote" ? 160 : 120
                 color: secondaryColor
                 radius: 10
                 
-                RowLayout {
+                ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 15
-                    spacing: 15
+                    spacing: 10
+                    
+                    // Поле ввода URL удаленной ноды (только для remote)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 15
+                        visible: dataSource === "remote"
+                        
+                        Text {
+                            text: "URL удаленной ноды:"
+                            font.pixelSize: 14
+                            color: textColor
+                        }
+                        
+                        TextField {
+                            id: remoteUrlField
+                            Layout.fillWidth: true
+                            text: remoteNodeUrl
+                            placeholderText: "http://rpc.cellframe.net"
+                            
+                            background: Rectangle {
+                                color: primaryColor
+                                radius: 6
+                                border.color: parent.activeFocus ? accentColor : subtextColor
+                                border.width: 1
+                            }
+                            
+                            color: textColor
+                            font.pixelSize: 14
+                            leftPadding: 10
+                            rightPadding: 10
+                            
+                            onTextChanged: {
+                                if (text !== remoteNodeUrl) {
+                                    remoteNodeUrl = text
+                                }
+                            }
+                            
+                            onEditingFinished: {
+                                console.log("Remote node URL changed to:", remoteNodeUrl)
+                                // Очищаем данные при смене URL
+                                wallets = []
+                                networks = ["Все сети"]
+                                transactions = []
+                                selectedWallet = null
+                                selectedNetwork = "Все сети"
+                                selectedTransaction = null
+                                
+                                // Перезагружаем данные с новым URL
+                                if (dataSource === "remote") {
+                                    testRemoteConnection()
+                                    loadWallets()
+                                    loadNetworks()
+                                }
+                            }
+                        }
+                        
+                        Button {
+                            text: "Тест"
+                            width: 60
+                            
+                            background: Rectangle {
+                                color: parent.pressed ? Qt.darker(successColor, 1.1) : successColor
+                                radius: 6
+                            }
+                            
+                            contentItem: Text {
+                                text: parent.text
+                                font.pixelSize: 12
+                                color: primaryColor
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            
+                            onClicked: {
+                                console.log("Testing connection to:", remoteNodeUrl)
+                                testRemoteConnection()
+                            }
+                        }
+                    }
+                    
+                    // Верхняя строка - источник данных
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 15
+                        
+                        Text {
+                            text: "Источник данных:"
+                            font.pixelSize: 14
+                            color: textColor
+                        }
+                        
+                        RowLayout {
+                            spacing: 10
+                            
+                            RadioButton {
+                                id: cliRadio
+                                text: "Локальный CLI"
+                                checked: dataSource === "cli"
+                                
+                                contentItem: Text {
+                                    text: parent.text
+                                    font.pixelSize: 14
+                                    color: textColor
+                                    leftPadding: parent.indicator.width + parent.spacing
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                
+                                indicator: Rectangle {
+                                    implicitWidth: 20
+                                    implicitHeight: 20
+                                    radius: 10
+                                    color: parent.checked ? accentColor : "transparent"
+                                    border.color: accentColor
+                                    border.width: 2
+                                    
+                                    Rectangle {
+                                        width: 10
+                                        height: 10
+                                        radius: 5
+                                        anchors.centerIn: parent
+                                        color: textColor
+                                        visible: parent.parent.checked
+                                    }
+                                }
+                                
+                                onCheckedChanged: {
+                                    if (checked) {
+                                        dataSource = "cli"
+                                        console.log("Switched to CLI source")
+                                        
+                                        // Сбрасываем выбранные элементы при смене источника
+                                        selectedWallet = null
+                                        selectedNetwork = null
+                                        transactions = []
+                                        selectedTransaction = null
+                                        
+                                        // Сбрасываем индексы ComboBox'ов
+                                        walletCombo.currentIndex = -1
+                                        networkCombo.currentIndex = -1
+                                        
+                                        // Загружаем данные для нового источника
+                                        loadWallets()
+                                        loadNetworks()
+                                    }
+                                }
+                            }
+                            
+                            RadioButton {
+                                id: remoteRadio
+                                text: "Удаленная нода"
+                                checked: dataSource === "remote"
+                                
+                                contentItem: Text {
+                                    text: parent.text
+                                    font.pixelSize: 14
+                                    color: textColor
+                                    leftPadding: parent.indicator.width + parent.spacing
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                
+                                indicator: Rectangle {
+                                    implicitWidth: 20
+                                    implicitHeight: 20
+                                    radius: 10
+                                    color: parent.checked ? accentColor : "transparent"
+                                    border.color: accentColor
+                                    border.width: 2
+                                    
+                                    Rectangle {
+                                        width: 10
+                                        height: 10
+                                        radius: 5
+                                        anchors.centerIn: parent
+                                        color: textColor
+                                        visible: parent.parent.checked
+                                    }
+                                }
+                                
+                                onCheckedChanged: {
+                                    if (checked) {
+                                        dataSource = "remote"
+                                        console.log("Switched to remote node source")
+                                        
+                                        // Сбрасываем выбранные элементы при смене источника
+                                        selectedWallet = null
+                                        selectedNetwork = null
+                                        transactions = []
+                                        selectedTransaction = null
+                                        
+                                        // Сбрасываем индексы ComboBox'ов
+                                        walletCombo.currentIndex = -1
+                                        networkCombo.currentIndex = -1
+                                        
+                                        // Тестируем соединение и загружаем данные
+                                        testRemoteConnection()
+                                        loadWallets()
+                                        loadNetworks()
+                                    }
+                                }
+                            }
+                        }
+                        
+                        // Индикатор статуса подключения
+                        Rectangle {
+                            width: 12
+                            height: 12
+                            radius: 6
+                            color: dataSource === "cli" ? successColor : (remoteNodeConnected ? successColor : errorColor)
+                            
+                            property bool remoteNodeConnected: false
+                        }
+                    }
+                    
+                    // Нижняя строка - основные элементы управления
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 15
                     
                     // Выбор кошелька
                     ColumnLayout {
@@ -99,6 +318,25 @@ Page {
                                 if (currentText !== selectedWallet) {
                                     selectedWallet = currentText
                                     loadTransactions()
+                                }
+                            }
+                            
+                            // Обновляем ComboBox при изменении модели
+                            onModelChanged: {
+                                console.log("Wallet model updated:", model)
+                                if (model && model.length > 0) {
+                                    // Проверяем, есть ли текущий selectedWallet в новой модели
+                                    if (selectedWallet && model.indexOf(selectedWallet) !== -1) {
+                                        // Сохраняем текущий выбор если он есть в новой модели
+                                        currentIndex = model.indexOf(selectedWallet)
+                                    } else {
+                                        // Если текущего выбора нет в модели, сбрасываем
+                                        currentIndex = -1
+                                        selectedWallet = null
+                                    }
+                                } else {
+                                    currentIndex = -1
+                                    selectedWallet = null
                                 }
                             }
                         }
@@ -140,6 +378,19 @@ Page {
                                 selectedNetwork = currentText
                                 loadTransactions()
                             }
+                            
+                            // Обновляем ComboBox при изменении модели
+                            onModelChanged: {
+                                if (model && model.length > 0) {
+                                    console.log("Network model updated:", model)
+                                    // Автоматически выбираем "Все сети" (первый элемент)
+                                    currentIndex = 0
+                                    selectedNetwork = model[0]
+                                } else {
+                                    currentIndex = -1
+                                    selectedNetwork = null
+                                }
+                            }
                         }
                     }
                     
@@ -163,7 +414,50 @@ Page {
                         
                         onClicked: loadTransactions()
                     }
+                    
+                    // Кнопка тестирования (отладка)
+                    Button {
+                        text: "Тест"
+                        visible: true // Можно скрыть в продакшене
+                        
+                        background: Rectangle {
+                            color: parent.pressed ? Qt.darker(warningColor, 1.1) : warningColor
+                            radius: 8
+                        }
+                        
+                        contentItem: Text {
+                            text: parent.text
+                            font.pixelSize: 14
+                            color: primaryColor
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        
+                        onClicked: testModules()
+                    }
+                    
+                    // Кнопка перезагрузки модулей (отладка)
+                    Button {
+                        text: "Перезагрузить"
+                        visible: true // Можно скрыть в продакшене
+                        
+                        background: Rectangle {
+                            color: parent.pressed ? Qt.darker(errorColor, 1.1) : errorColor
+                            radius: 8
+                        }
+                        
+                        contentItem: Text {
+                            text: parent.text
+                            font.pixelSize: 14
+                            color: primaryColor
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        
+                        onClicked: reloadModules()
+                    }
                 }
+            }
             }
             
             // Основной контент
@@ -549,21 +843,48 @@ Page {
         id: python
         
         Component.onCompleted: {
-            // Добавляем путь к модулям новой архитектуры
-            addImportPath(Qt.resolvedUrl("../../../python"))
-            addImportPath(Qt.resolvedUrl("../../../python/demo_apps"))
+            console.log("PyOtherSide: Starting initialization")
             
-            // Импортируем модули
-            importModule('cellframe_cli')
-            importModule('parsers.transaction_parser')
-            importModule('demo_apps.transaction_history')
+            // Добавляем путь к новым модулям
+            addImportPath(Qt.resolvedUrl("./python"))
             
-            // Загружаем данные при запуске
-            loadWallets()
-            loadNetworks()
+            console.log("PyOtherSide: Import paths added")
+            
+            // Импортируем модули по очереди с обработкой ошибок
+            importModule('cellframe_cli', function () {
+                console.log("PyOtherSide: cellframe_cli imported")
+            })
+            importModule('transaction_parser', function () {
+                console.log("PyOtherSide: transaction_parser imported")
+            })
+            importModule('transaction_history', function () {
+                console.log("PyOtherSide: transaction_history imported")
+                
+                // Тестируем простую функцию после импорта
+                call('transaction_history.test_simple_transaction_history', [], function(result) {
+                    console.log("PyOtherSide: Simple test result:", result)
+                })
+                
+                // Загружаем данные при запуске
+                loadWallets()
+                loadNetworks()
+                
+                // Если источник данных - удаленная нода, тестируем соединение
+                if (dataSource === "remote") {
+                    testRemoteConnection()
+                }
+            })
+            importModule('test_module', function () {
+                console.log("PyOtherSide: test_module imported")
+            })
+            importModule('remote_node_client', function () {
+                console.log("PyOtherSide: remote_node_client imported")
+            })
+            
+            console.log("PyOtherSide: Modules import initiated")
         }
         
-        onError: {
+        onError: function(traceback) {
             console.error("Python error:", traceback)
         }
     }
@@ -601,35 +922,205 @@ Page {
     
     // Функции для работы с данными
     function loadWallets() {
-        python.call('cellframe_cli.get_wallet_list', [], function(result) {
-            if (result && result.length > 0) {
-                wallets = result
-            }
-        })
+        if (dataSource === "remote") {
+            python.call('remote_node_client.get_remote_node_wallets', [remoteNodeUrl], function(result) {
+                if (result && result.length > 0) {
+                    wallets = result
+                    console.log("Loaded wallets from remote node:", remoteNodeUrl, "->", result)
+                } else {
+                    wallets = []
+                    console.log("No wallets received from remote node:", remoteNodeUrl)
+                }
+            })
+        } else {
+            python.call('cellframe_cli.get_wallet_list', [], function(result) {
+                if (result && result.length > 0) {
+                    wallets = result
+                    console.log("Loaded wallets from local CLI:", result)
+                } else {
+                    wallets = []
+                }
+            })
+        }
     }
     
     function loadNetworks() {
-        python.call('cellframe_cli.get_networks', [], function(result) {
-            if (result && result.length > 0) {
-                networks = ["Все сети"].concat(result)
-            }
-        })
+        if (dataSource === "remote") {
+            python.call('remote_node_client.get_remote_node_networks', [remoteNodeUrl], function(result) {
+                if (result && result.length > 0) {
+                    networks = ["Все сети"].concat(result)
+                    console.log("Loaded networks from remote node:", remoteNodeUrl, "->", result)
+                } else {
+                    networks = ["Все сети"]
+                    console.log("No networks received from remote node:", remoteNodeUrl)
+                }
+            })
+        } else {
+            python.call('cellframe_cli.get_networks', [], function(result) {
+                if (result && result.length > 0) {
+                    networks = ["Все сети"].concat(result)
+                    console.log("Loaded networks from local CLI:", result)
+                } else {
+                    networks = ["Все сети"]
+                }
+            })
+        }
     }
     
     function loadTransactions() {
-        if (!selectedWallet) return
+        console.log("loadTransactions called with selectedWallet:", selectedWallet, "selectedNetwork:", selectedNetwork, "dataSource:", dataSource)
+        
+        if (!selectedWallet || selectedWallet === "") {
+            console.log("No wallet selected, returning")
+            return
+        }
         
         isLoading = true
         transactions = []
         selectedTransaction = null
         
-        const network = selectedNetwork === "Все сети" ? null : selectedNetwork
+        // Обработка значений для API
+        const network = (selectedNetwork === "Все сети" || !selectedNetwork) ? "" : selectedNetwork
+        const wallet = selectedWallet || ""
         
-        python.call('demo_apps.transaction_history.get_wallet_transactions_for_qml', [selectedWallet, network], function(result) {
-            isLoading = false
-            if (result && result.length > 0) {
-                transactions = result
+        console.log("Processed values - wallet:", wallet, "network:", network)
+        
+        console.log("Calling Python function with wallet:", wallet, "network:", network, "dataSource:", dataSource)
+        
+        if (dataSource === "remote") {
+            // Используем удаленную ноду
+            python.call('remote_node_client.get_transaction_history_from_remote_node', [wallet, network, 50, 0, remoteNodeUrl], function(result) {
+                console.log("Remote node function returned:", result)
+                console.log("Result type:", typeof result, "length:", result ? result.length : "null")
+                console.log("Used URL:", remoteNodeUrl)
+                isLoading = false
+                if (result && Array.isArray(result) && result.length > 0) {
+                    transactions = result
+                    console.log("Loaded", result.length, "transactions from remote node")
+                } else {
+                    transactions = []
+                    console.log("No transactions received from remote node")
+                }
+            })
+        } else {
+            // Используем локальный CLI
+            python.call('transaction_history.get_transaction_history_for_qml', [wallet, network], function(result) {
+                console.log("CLI function returned:", result)
+                console.log("Result type:", typeof result, "length:", result ? result.length : "null")
+                isLoading = false
+                if (result && Array.isArray(result) && result.length > 0) {
+                    transactions = result
+                    console.log("Loaded", result.length, "transactions from CLI")
+                } else {
+                    transactions = []
+                    console.log("No transactions received from CLI")
+                }
+            })
+        }
+    }
+    
+    function testModules() {
+        console.log("Testing Python modules...")
+        
+        // ДИАГНОСТИКА PYOTHERSIDE ПРОБЛЕМЫ
+        console.log("🔍 Запуск диагностики PyOtherSide...")
+        python.call('remote_node_client.diagnose_pyotherside_issue', [], function(result) {
+            console.log("PyOtherSide диагностика:", JSON.stringify(result, null, 2))
+        })
+        
+        // Информация о версии модуля
+        python.call('remote_node_client.get_module_version_info', [], function(result) {
+            console.log("Версия модуля:", JSON.stringify(result, null, 2))
+        })
+        
+        // Тест модуля test_module
+        python.call('test_module.test_for_qml', [], function(result) {
+            console.log("Test module result:", result)
+        })
+        
+        // Тест статуса модулей
+        python.call('test_module.get_module_status', [], function(status) {
+            console.log("Module status:", JSON.stringify(status))
+        })
+        
+        // Тест CLI подключения
+        python.call('cellframe_cli.test_cli_connection', [], function(result) {
+            console.log("CLI connection test:", result)
+        })
+        
+        // Тест истории транзакций
+        python.call('transaction_history.test_simple_transaction_history', [], function(result) {
+            console.log("Transaction history test:", result)
+        })
+        
+        // Тест удаленной ноды
+        python.call('remote_node_client.test_remote_node_connection', [remoteNodeUrl], function(result) {
+            console.log("Remote node test:", result)
+        })
+        
+        // Тест получения кошельков и сетей от удаленной ноды (используем URL по умолчанию)
+        python.call('remote_node_client.test_remote_node_wallets_and_networks', [], function(result) {
+            console.log("Remote node wallets and networks test:", result)
+        })
+    }
+    
+    function testRemoteConnection() {
+        console.log("Testing remote node connection to:", remoteNodeUrl)
+        
+        python.call('remote_node_client.test_remote_node_connection', [remoteNodeUrl], function(result) {
+            console.log("Remote connection test result:", JSON.stringify(result))
+            // Обновляем индикатор подключения
+            if (result && typeof result === 'object' && result.success) {
+                // Можно добавить визуальную индикацию успешного подключения
+                console.log("Remote node connection successful to:", result.url)
+            } else {
+                var message = (result && result.message) ? result.message : "Unknown error"
+                console.log("Remote node connection failed:", message, "URL:", result.url || remoteNodeUrl)
             }
         })
+    }
+    
+    function reloadModules() {
+        console.log("🔄 Принудительная перезагрузка Python модулей...")
+        
+        // Перезагружаем все модули принудительно
+        python.evaluate("import importlib, sys")
+        
+        // Список модулей для перезагрузки
+        var modules = [
+            'remote_node_client',
+            'cellframe_cli', 
+            'transaction_parser',
+            'transaction_history',
+            'test_module'
+        ]
+        
+        modules.forEach(function(moduleName) {
+            console.log("🔄 Перезагружаю модуль:", moduleName)
+            
+            // Удаляем из кэша и перезагружаем
+            python.evaluate(
+                "if '" + moduleName + "' in sys.modules: " +
+                "    importlib.reload(sys.modules['" + moduleName + "']); " +
+                "    print('✅ Модуль " + moduleName + " перезагружен')"
+            )
+        })
+        
+        console.log("✅ Перезагрузка модулей завершена")
+        console.log("🔄 Перезагружаю данные...")
+        
+        // Очищаем данные
+        wallets = []
+        networks = ["Все сети"]
+        transactions = []
+        selectedWallet = null
+        selectedNetwork = "Все сети"
+        selectedTransaction = null
+        
+        // Перезагружаем данные
+        loadWallets()
+        loadNetworks()
+        
+        console.log("✅ Данные перезагружены")
     }
 } 

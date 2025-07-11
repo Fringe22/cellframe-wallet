@@ -1,1 +1,1 @@
-# Демонстрационные dApps приложения 
+# Demo Apps package 

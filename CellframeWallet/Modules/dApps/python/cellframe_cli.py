@@ -264,6 +264,10 @@ def get_network_list() -> List[str]:
     except Exception as e:
         return [f"Error: {str(e)}"]
 
+def get_networks() -> List[str]:
+    """Получить список сетей для QML (алиас для get_network_list)"""
+    return get_network_list()
+
 # Функция для тестирования
 def test_cli_connection() -> List[str]:
     """Тестовая функция для проверки соединения с CLI"""
