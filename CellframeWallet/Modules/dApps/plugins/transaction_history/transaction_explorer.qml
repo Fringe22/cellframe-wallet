@@ -13,7 +13,7 @@ Page {
     property var filteredTransactions: []
     property var networks: []
     property var wallets: []
-    property string remoteNodeUrl: "dev.rpc.cellframe.net"
+    property string remoteNodeUrl: "rpc.cellframe.net"
     property string searchQuery: ""
     property int totalTransactions: 0
     property int totalNetworks: 0
@@ -82,7 +82,7 @@ Page {
                             id: remoteUrlField
                             Layout.fillWidth: true
                             text: remoteNodeUrl
-                            placeholderText: "dev.rpc.cellframe.net"
+                            placeholderText: "rpc.cellframe.net"
                             
                             background: Rectangle {
                                 color: primaryColor
@@ -573,6 +573,11 @@ Page {
                             networks = item.networks
                             break
                         }
+                        // Alternative structure check - in case the networks are directly in the array
+                        if (Array.isArray(item)) {
+                            networks = item
+                            break
+                        }
                     }
                 }
                 totalNetworks = networks.length
@@ -599,8 +604,8 @@ Page {
                     for (let item of walletsData.result) {
                         if (Array.isArray(item)) {
                             wallets = item
-                                .filter(w => w.wallet)  // Only items with wallet property
-                                .map(w => w.wallet.replace('.dwallet', ''))  // Extract wallet name without extension
+                                .filter(w => w.Wallet)  // Only items with Wallet property
+                                .map(w => w.Wallet.replace('.dwallet', ''))  // Extract wallet name without extension
                             break
                         }
                     }
