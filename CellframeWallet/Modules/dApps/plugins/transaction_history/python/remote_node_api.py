@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+API methods module for remote Cellframe node
+Contains all API method implementations that return raw JSON responses
+"""
+
+from typing import List
+from remote_node_client_base import RemoteNodeClient
+
+class RemoteNodeAPI(RemoteNodeClient):
+    """API methods for remote Cellframe node operations"""
+    
+    def get_transaction_history(self, address: str, network: str = "Backbone", 
+                              limit: int = 50, offset: int = 0) -> str:
+        """
+        Get transaction history for specified address
+        
+        Args:
+            address: Wallet address
+            network: Network name (default "Backbone")
+            limit: Transaction limit (default 50)
+            offset: Offset (default 0)
+            
+        Returns:
+            Raw JSON response from API as string
+        """
+        # Prepare request parameters in correct format
+        # API expects parameters as single string with ";" separators
+        params = [
+            f"tx_history;-net;{network};-addr;{address};-limit;{limit};-offset;{offset};-head"
+        ]
+        
+        return self._make_request("tx_history", params)
+
+    def get_wallet_list(self) -> str:
+        """
+        Get wallet list from remote node
+        
+        Returns:
+            Raw JSON response from API as string
+        """
+        params = ["wallet;list;"]
+        return self._make_request("wallet", params)
+        
+    def get_wallet_info(self, wallet_name: str, network: str = "Backbone") -> str:
+        """
+        Get wallet information from remote node
+        
+        Args:
+            wallet_name: Wallet name
+            network: Network name
+            
+        Returns:
+            Raw JSON response from API as string
+        """
+        params = [f"wallet;info;-w;{wallet_name};-net;{network};"]
+        return self._make_request("wallet", params)
+    
+    def get_networks_list(self) -> str:
+        """
+        Get list of available networks from remote node
+        
+        Returns:
+            Raw JSON response from API as string
+        """
+        params = ["-net;list"]
+        return self._make_request("net", params)
+    
+    def test_connection(self) -> str:
+        """
+        Test connection to remote node
+        
+        Returns:
+            Raw JSON response from API as string
+        """
+        # Simple test - try to get empty transaction history
+        test_params = [
+            "tx_history;-net;Backbone;-addr;test_address;-limit;1;-offset;0"
+        ]
+        
+        return self._make_request("tx_history", test_params, "test") 
