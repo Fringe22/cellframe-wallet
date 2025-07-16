@@ -1,9 +1,9 @@
 {
-    "name": "Transaction History",
+    "name": "Transaction Explorer",
     "version": "1.0.0",
-    "description": "Плагин для просмотра истории транзакций в сети Cellframe",
+    "description": "Плагин для исследования транзакций в сети Cellframe",
     "author": "Cellframe Team",
-    "main": "transaction_history.qml",
+    "main": "transaction_explorer.qml",
     "permissions": ["network", "storage"],
     "cellframe_version": ">=5.0.0",
     "category": "transactions",

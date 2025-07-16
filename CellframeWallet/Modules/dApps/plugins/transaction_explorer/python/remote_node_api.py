@@ -80,4 +80,41 @@ class RemoteNodeAPI(RemoteNodeClient):
             "tx_history;-net;Backbone;-addr;test_address;-limit;1;-offset;0"
         ]
         
-        return self._make_request("tx_history", test_params, "test") 
+        return self._make_request("tx_history", test_params, "test")
+    
+    def get_all_transaction_history(self, network: str = "Backbone", 
+                                  limit: int = 20, offset: int = 0) -> str:
+        """
+        Get all transaction history using tx_history -all flag
+        
+        Args:
+            network: Network name (default "Backbone")
+            limit: Transaction limit (default 20)
+            offset: Offset for pagination (default 0)
+            
+        Returns:
+            Raw JSON response from API as string
+        """
+        # Prepare request parameters for tx_history -all
+        params = [
+            f"tx_history;-all;-net;{network};-limit;{limit};-offset;{offset};-head"
+        ]
+        
+        return self._make_request("tx_history", params)
+    
+    def get_transaction_count(self, network: str = "Backbone") -> str:
+        """
+        Get total transaction count using tx_history -count flag
+        
+        Args:
+            network: Network name (default "Backbone")
+            
+        Returns:
+            Raw JSON response from API as string
+        """
+        # Prepare request parameters for tx_history -count
+        params = [
+            f"tx_history;-count;-net;{network}"
+        ]
+        
+        return self._make_request("tx_history", params) 

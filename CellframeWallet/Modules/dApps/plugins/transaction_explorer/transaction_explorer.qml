@@ -19,6 +19,20 @@ Page {
     property int totalNetworks: 0
     property int totalWallets: 0
     
+    // Pagination properties
+    property int currentPage: 0
+    property int itemsPerPage: 20
+    property int totalPages: 0
+    property var paginatedTransactions: []
+    
+    // Multi-network pagination properties
+    property var networkTransactions: ({}) // {network: [transactions]}
+    property var networkOffsets: ({}) // {network: offset}
+    property var allLoadedTransactions: [] // Combined and sorted transactions from all networks
+    property int globalTotalCount: 0
+    property bool isLoadingMore: false // Flag to prevent multiple simultaneous loads
+    property int pendingPageNavigation: -1 // Page to navigate to after loading completes
+    
     // Cellframe colors
     readonly property color primaryColor: "#1A1B23"
     readonly property color secondaryColor: "#2A2D3A"
@@ -157,7 +171,8 @@ Page {
                             
                             onTextChanged: {
                                 searchQuery = text
-                                filterTransactions()
+                                currentPage = 0 // Reset to first page when searching
+                                updatePagination()
                             }
                         }
                         
@@ -181,7 +196,8 @@ Page {
                             onClicked: {
                                 searchField.text = ""
                                 searchQuery = ""
-                                filterTransactions()
+                                currentPage = 0 // Reset to first page when clearing search
+                                updatePagination()
                             }
                         }
                     }
@@ -205,7 +221,7 @@ Page {
                         spacing: 5
                         
                         Text {
-                            text: filteredTransactions.length.toString()
+                            text: (searchQuery && searchQuery.length > 0) ? filteredTransactions.length.toString() : globalTotalCount.toString()
                             font.pixelSize: 24
                             font.bold: true
                             color: accentColor
@@ -369,7 +385,7 @@ Page {
                         
                         ListView {
                             id: transactionListView
-                            model: filteredTransactions
+                            model: paginatedTransactions
                             
                             delegate: Rectangle {
                                 width: parent.width
@@ -442,7 +458,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         color: "transparent"
-                        visible: !isLoading && filteredTransactions.length === 0
+                        visible: !isLoading && paginatedTransactions.length === 0
                         
                         ColumnLayout {
                             anchors.centerIn: parent
@@ -460,6 +476,84 @@ Page {
                                 font.pixelSize: 16
                                 color: subtextColor
                                 Layout.alignment: Qt.AlignHCenter
+                            }
+                        }
+                    }
+                    
+                    // Pagination Controls
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 60
+                        color: secondaryColor
+                        radius: 10
+                        visible: !isLoading && (paginatedTransactions.length > 0 || currentPage > 0)
+                        
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 15
+                            spacing: 15
+                            
+                            // Previous Page Button
+                            Button {
+                                text: "← Previous"
+                                enabled: currentPage > 0
+                                width: 120
+                                
+                                background: Rectangle {
+                                    color: parent.enabled ? 
+                                           (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
+                                           subtextColor
+                                    radius: 6
+                                }
+                                
+                                contentItem: Text {
+                                    text: parent.text
+                                    font.pixelSize: 14
+                                    color: parent.enabled ? primaryColor : Qt.darker(subtextColor, 1.3)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                
+                                onClicked: goToPreviousPage()
+                            }
+                            
+                            // Page Info
+                            Text {
+                                text: {
+                                    const startItem = currentPage * itemsPerPage + 1
+                                    const totalCount = (searchQuery && searchQuery.length > 0) ? filteredTransactions.length : globalTotalCount
+                                    const endItem = Math.min((currentPage + 1) * itemsPerPage, totalCount)
+                                    const searchText = (searchQuery && searchQuery.length > 0) ? " (filtered)" : ""
+                                    return startItem + "-" + endItem + " transactions" + searchText + " (Page " + (currentPage + 1) + " of " + Math.max(1, totalPages) + ")"
+                                }
+                                font.pixelSize: 14
+                                color: textColor
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                            
+                            // Next Page Button
+                            Button {
+                                text: "Next →"
+                                enabled: currentPage < totalPages - 1
+                                width: 120
+                                
+                                background: Rectangle {
+                                    color: parent.enabled ? 
+                                           (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
+                                           subtextColor
+                                    radius: 6
+                                }
+                                
+                                contentItem: Text {
+                                    text: parent.text
+                                    font.pixelSize: 14
+                                    color: parent.enabled ? primaryColor : Qt.darker(subtextColor, 1.3)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                
+                                onClicked: goToNextPage()
                             }
                         }
                     }
@@ -619,51 +713,177 @@ Page {
                 totalWallets = 0
             }
             
-            loadAllTransactions()
+            loadGlobalTransactionCount()
+        })
+    }
+    
+    function loadGlobalTransactionCount() {
+        if (networks.length === 0) {
+            console.log("No networks available")
+            return
+        }
+        
+        console.log("Loading global transaction count from all networks")
+        
+        let loadedCount = 0
+        let expectedCount = networks.length
+        globalTotalCount = 0
+        
+        networks.forEach(network => {
+            python.call('remote_node_wrapper.get_transaction_count_from_remote_node', 
+                [network, "http://" + remoteNodeUrl], function(result) {
+                console.log("Transaction count response for network", network, ":", result)
+                
+                try {
+                    const countData = JSON.parse(result)
+                    console.log("Parsed count data for network", network, ":", countData)
+                    
+                    if (countData.result && Array.isArray(countData.result) && countData.result.length > 0) {
+                        const txCount = countData.result[0]["Number of transaction"]
+                        if (typeof txCount === 'number') {
+                            console.log("Adding", txCount, "transactions from network", network)
+                            globalTotalCount += txCount
+                        } else {
+                            console.warn("Transaction count is not a number for network", network, ":", txCount)
+                        }
+                    } else {
+                        console.warn("Invalid result structure for network", network, ":", countData.result)
+                    }
+                } catch (e) {
+                    console.error("Error parsing transaction count for network", network, ":", e)
+                }
+                
+                loadedCount++
+                if (loadedCount >= expectedCount) {
+                    console.log("Global transaction count loaded:", globalTotalCount)
+                    totalTransactions = globalTotalCount
+                    // Initialize network offsets
+                    initializeNetworkOffsets()
+                    // Start loading first page
+                    loadAllTransactions()
+                }
+            })
+        })
+    }
+    
+    function initializeNetworkOffsets() {
+        networkOffsets = {}
+        networkTransactions = {}
+        allLoadedTransactions = []
+        isLoadingMore = false
+        pendingPageNavigation = -1
+        
+        networks.forEach(network => {
+            networkOffsets[network] = 0
+            networkTransactions[network] = []
         })
     }
     
     function loadAllTransactions() {
-        let transactionsToLoad = []
-        let loadedCount = 0
-        let expectedCount = networks.length * wallets.length
-        
-        if (expectedCount === 0) {
-            console.log("No networks or wallets available")
+        if (networks.length === 0) {
+            console.log("No networks available")
             isLoading = false
+            isLoadingMore = false
             return
         }
         
-        console.log("Loading transactions for", networks.length, "networks and", wallets.length, "wallets")
+        if (!isLoading) {
+            isLoading = true
+        }
+        isLoadingMore = true
+        console.log("Loading transactions from all networks for pagination")
         
-        // Load transactions for each network and wallet combination
+        let loadedCount = 0
+        let expectedCount = networks.length
+        
         networks.forEach(network => {
-            wallets.forEach(wallet => {
-                python.call('remote_node_wrapper.get_transaction_history_from_remote_node', 
-                    [wallet, network, 50, 0, "http://" + remoteNodeUrl], function(result) {
-                    console.log("Transaction response for", wallet, network, ":", result)
-                    
-                    try {
-                        const txData = JSON.parse(result)
-                        if (txData.result && Array.isArray(txData.result)) {
-                            // Parse transaction data from remote node response
-                            parseTransactionHistory(txData, network)
+            const offset = networkOffsets[network] || 0
+            console.log(`Loading 20 transactions from network ${network}, offset: ${offset}`)
+            
+            python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
+                [network, 20, offset, "http://" + remoteNodeUrl], function(result) {
+                console.log("Transactions response for network", network, ":", result)
+                
+                try {
+                    const txData = JSON.parse(result)
+                    if (txData.result && Array.isArray(txData.result)) {
+                        const networkTxs = parseNetworkTransactionHistory(txData, network)
+                        console.log(`Network ${network}: parsed ${networkTxs.length} transactions, offset was ${networkOffsets[network] || 0}`)
+                        
+                        if (!networkTransactions[network]) {
+                            networkTransactions[network] = []
                         }
-                    } catch (e) {
-                        console.error("Error parsing transactions for", wallet, network, ":", e)
+                        
+                        // Avoid duplicates - check if transactions already exist
+                        const existingHashes = new Set(networkTransactions[network].map(tx => tx.hash))
+                        const newTxs = networkTxs.filter(tx => !existingHashes.has(tx.hash))
+                        
+                        networkTransactions[network] = networkTransactions[network].concat(newTxs)
+                        console.log(`Network ${network}: total cached transactions: ${networkTransactions[network].length}, added new: ${newTxs.length}`)
                     }
+                } catch (e) {
+                    console.error("Error parsing transactions for network", network, ":", e)
+                }
+                
+                loadedCount++
+                if (loadedCount >= expectedCount) {
+                    // All network requests completed
+                    combineAndSortTransactions()
+                    updatePagination()
+                    isLoading = false
+                    isLoadingMore = false
                     
-                    loadedCount++
-                    if (loadedCount >= expectedCount) {
-                        // All requests completed
-                        console.log("All transaction requests completed, total transactions:", allTransactions.length)
-                        sortTransactionsByDate()
-                        filterTransactions()
-                        isLoading = false
+                    // Handle pending navigation after loading completes
+                    if (pendingPageNavigation >= 0) {
+                        console.log(`Loading completed, navigating to pending page: ${pendingPageNavigation}`)
+                        const targetPage = pendingPageNavigation
+                        pendingPageNavigation = -1
+                        currentPage = targetPage
+                        updatePaginatedTransactions()
                     }
-                })
+                }
             })
         })
+    }
+    
+    function parseNetworkTransactionHistory(txData, network) {
+        const transactions = []
+        
+        if (!txData.result || !Array.isArray(txData.result) || txData.result.length === 0) {
+            return transactions
+        }
+        
+        // Parse transaction data structure from remote node
+        for (let resultItem of txData.result) {
+            if (Array.isArray(resultItem) && resultItem.length > 2) {
+                // Transactions start from index 2 (after address and limit)
+                for (let i = 2; i < resultItem.length; i++) {
+                    const txItem = resultItem[i]
+                    if (txItem && txItem.hash) {
+                        // Create transaction object with additional network info
+                        const transaction = {
+                            hash: txItem.hash,
+                            date: txItem.ts_created ? new Date(txItem.ts_created * 1000) : new Date(),
+                            amount: txItem.value_datoshi || "0",
+                            token: txItem.token_ticker || "UNKNOWN",
+                            type: txItem.status || "UNKNOWN",
+                            status: txItem.status || "UNKNOWN",
+                            network: network,
+                            from: txItem.addr_from || "",
+                            to: txItem.addr_to || ""
+                        }
+                        transactions.push(transaction)
+                    }
+                }
+            }
+        }
+        
+        console.log(`Parsed ${transactions.length} transactions from network ${network}`)
+        if (transactions.length > 0) {
+            console.log(`  First tx hash: ${transactions[0].hash}`)
+            console.log(`  Last tx hash: ${transactions[transactions.length - 1].hash}`)
+        }
+        return transactions
     }
     
     function parseTransactionHistory(txData, network) {
@@ -768,5 +988,171 @@ Page {
         })
         
         console.log("Filtered", filteredTransactions.length, "transactions from", allTransactions.length, "total")
+    }
+    
+    function combineAndSortTransactions() {
+        // Combine all transactions from all networks
+        allLoadedTransactions = []
+        
+        console.log("=== COMBINING TRANSACTIONS ===")
+        let expectedTotal = 0
+        networks.forEach(network => {
+            const networkOffset = networkOffsets[network] || 0
+            const expectedForNetwork = networkOffset + 20
+            expectedTotal += expectedForNetwork
+            
+            if (networkTransactions[network] && Array.isArray(networkTransactions[network])) {
+                const networkTxCount = networkTransactions[network].length
+                console.log(`Network ${network}: ${networkTxCount} transactions (expected: ${expectedForNetwork}, offset: ${networkOffset})`)
+                allLoadedTransactions = allLoadedTransactions.concat(networkTransactions[network])
+            } else {
+                console.log(`Network ${network}: no transactions (expected: ${expectedForNetwork})`)
+            }
+        })
+        
+        console.log(`Expected total from all networks: ${expectedTotal} transactions`)
+        
+        console.log(`Before sorting: ${allLoadedTransactions.length} total transactions`)
+        
+        // Remove duplicates across networks (same transaction hash)
+        const uniqueTransactions = []
+        const seenHashes = new Set()
+        
+        allLoadedTransactions.forEach(tx => {
+            if (!seenHashes.has(tx.hash)) {
+                seenHashes.add(tx.hash)
+                uniqueTransactions.push(tx)
+            }
+        })
+        
+        console.log(`After deduplication: ${uniqueTransactions.length} unique transactions`)
+        
+        // Sort by date (newest first)
+        uniqueTransactions.sort((a, b) => {
+            const dateA = new Date(a.date || 0)
+            const dateB = new Date(b.date || 0)
+            return dateB - dateA
+        })
+        
+        allLoadedTransactions = uniqueTransactions
+        console.log(`Final combined and sorted: ${allLoadedTransactions.length} transactions`)
+        console.log("=== END COMBINING ===")
+        
+        // Update allTransactions for compatibility with existing functions
+        allTransactions = allLoadedTransactions.slice()
+    }
+    
+    function updatePagination() {
+        filterTransactions()
+        
+        if (searchQuery && searchQuery.length > 0) {
+            // When searching, calculate pages based on filtered results
+            totalPages = Math.ceil(filteredTransactions.length / itemsPerPage)
+        } else {
+            // When not searching, use global count
+            totalPages = Math.ceil(globalTotalCount / itemsPerPage)
+        }
+        
+        updatePaginatedTransactions()
+    }
+    
+    function updatePaginatedTransactions() {
+        const startIndex = currentPage * itemsPerPage
+        const endIndex = startIndex + itemsPerPage
+        
+        console.log(`=== PAGINATION UPDATE ===`)
+        console.log(`Current page: ${currentPage}, Items per page: ${itemsPerPage}`)
+        console.log(`Start index: ${startIndex}, End index: ${endIndex}`)
+        
+        if (searchQuery && searchQuery.length > 0) {
+            // When searching, use filtered transactions
+            console.log(`Using filtered transactions (${filteredTransactions.length} total)`)
+            paginatedTransactions = filteredTransactions.slice(startIndex, endIndex)
+        } else {
+            // When not searching, use all loaded transactions 
+            console.log(`Using all loaded transactions (${allLoadedTransactions.length} total)`)
+            paginatedTransactions = allLoadedTransactions.slice(startIndex, endIndex)
+        }
+        
+        console.log(`Result: ${paginatedTransactions.length} transactions for current page`)
+        console.log(`=== END PAGINATION ===`)
+    }
+    
+    function goToNextPage() {
+        console.log(`=== GO TO NEXT PAGE ===`)
+        console.log(`Current page: ${currentPage}`)
+        console.log(`Search query: "${searchQuery}"`)
+        
+        if (searchQuery && searchQuery.length > 0) {
+            // When searching, just navigate through filtered results
+            const maxPage = Math.ceil(filteredTransactions.length / itemsPerPage) - 1
+            console.log(`Search mode: max page = ${maxPage}`)
+            
+            if (currentPage < maxPage) {
+                currentPage++
+                console.log(`Moving to page ${currentPage}`)
+                updatePaginatedTransactions()
+            } else {
+                console.log(`Already at last page in search mode`)
+            }
+        } else {
+            // When not searching, check if we need to load more data
+            const currentPageEndIndex = (currentPage + 1) * itemsPerPage
+            const nextPageEndIndex = (currentPage + 2) * itemsPerPage
+            console.log(`Normal mode: current page ends at index ${currentPageEndIndex}`)
+            console.log(`Next page would end at index ${nextPageEndIndex}`)
+            console.log(`Currently loaded: ${allLoadedTransactions.length} transactions`)
+            console.log(`Global total: ${globalTotalCount} transactions`)
+            
+            // Load more data if current page needs more transactions OR if we're close to running out
+            if ((currentPageEndIndex > allLoadedTransactions.length || nextPageEndIndex > allLoadedTransactions.length) && 
+                allLoadedTransactions.length < globalTotalCount && !isLoadingMore) {
+                console.log(`Need to load more data - calling loadMoreTransactionsFromNetworks()`)
+                pendingPageNavigation = currentPage + 1
+                loadMoreTransactionsFromNetworks()
+                return // Wait for loading to complete
+            }
+            
+            const maxGlobalPage = Math.ceil(globalTotalCount / itemsPerPage) - 1
+            console.log(`Max global page: ${maxGlobalPage}`)
+            
+            if (currentPage < maxGlobalPage) {
+                currentPage++
+                console.log(`Moving to page ${currentPage}`)
+                updatePaginatedTransactions()
+            } else {
+                console.log(`Already at last page globally`)
+            }
+        }
+        console.log(`=== END GO TO NEXT PAGE ===`)
+    }
+    
+    function goToPreviousPage() {
+        if (currentPage > 0) {
+            currentPage--
+            updatePaginatedTransactions()
+        }
+    }
+    
+    function loadMoreTransactionsFromNetworks() {
+        console.log("=== LOADING MORE TRANSACTIONS ===")
+        console.log(`Currently have ${allLoadedTransactions.length} transactions, need more`)
+        console.log("Current network offsets before increment:")
+        networks.forEach(network => {
+            const cached = networkTransactions[network] ? networkTransactions[network].length : 0
+            console.log(`  ${network}: offset ${networkOffsets[network] || 0}, cached: ${cached}`)
+        })
+        
+        // Increment offsets for all networks
+        networks.forEach(network => {
+            const oldOffset = networkOffsets[network] || 0
+            networkOffsets[network] = oldOffset + 20
+            console.log(`${network}: offset ${oldOffset} -> ${networkOffsets[network]}`)
+        })
+        
+        console.log(`Expected to load ${networks.length * 20} more transactions (20 per network)`)
+        console.log("Loading next batch with new offsets...")
+        // Load next batch
+        loadAllTransactions()
     }
 } 

@@ -162,4 +162,66 @@ def get_remote_node_wallet_info(wallet_name: str, network: str = "Backbone",
     except Exception as e:
         logger.error(f"Error getting wallet info: {e}")
         error_response = {"error": f"Error getting wallet info: {str(e)}"}
+        return str(error_response)
+
+
+def get_all_transaction_history_from_remote_node(network: str = "", 
+                                                limit: int = 20, offset: int = 0, 
+                                                base_url: str = "http://rpc.cellframe.net") -> str:
+    """
+    Get all transaction history from remote node using tx_history -all flag
+    
+    Args:
+        network: Network name (empty string for Backbone)
+        limit: Transaction limit (default 20 for pagination)
+        offset: Offset for pagination
+        base_url: Remote node URL
+        
+    Returns:
+        Raw JSON response as string
+    """
+    network = network or "Backbone"
+    
+    try:
+        api = RemoteNodeAPI(base_url)
+        
+        # Use tx_history -all -net network -limit limit -offset offset
+        logger.info(f"Getting all transactions for network: {network}, limit: {limit}, offset: {offset}")
+        response = api.get_all_transaction_history(network, limit, offset)
+        
+        logger.info(f"All transaction history response: {response}")
+        return response
+        
+    except Exception as e:
+        logger.error(f"Error getting all transaction history: {e}")
+        error_response = {"error": f"Error getting all transaction history: {str(e)}"}
+        return str(error_response)
+
+
+def get_transaction_count_from_remote_node(network: str = "", 
+                                         base_url: str = "http://rpc.cellframe.net") -> str:
+    """
+    Get total transaction count from remote node using tx_history -count flag
+    
+    Args:
+        network: Network name (empty string for Backbone)
+        base_url: Remote node URL
+        
+    Returns:
+        Raw JSON response as string
+    """
+    network = network or "Backbone"
+    
+    try:
+        api = RemoteNodeAPI(base_url)
+        
+        logger.info(f"Getting transaction count for network: {network}")
+        response = api.get_transaction_count(network)
+        
+        logger.info(f"Transaction count response: {response}")
+        return response
+        
+    except Exception as e:
+        logger.error(f"Error getting transaction count: {e}")
+        error_response = {"error": f"Error getting transaction count: {str(e)}"}
         return str(error_response) 
