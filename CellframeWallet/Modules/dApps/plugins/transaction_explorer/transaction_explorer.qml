@@ -433,9 +433,9 @@ Page {
                                     
                                     // Amount
                                     Text {
-                                        text: formatAmount(modelData.amount, modelData.token, modelData.type)
+                                        text: formatAmount(modelData.amount, modelData.token, modelData.type, modelData.from, modelData.to)
                                         font.pixelSize: 12
-                                        color: getAmountColor(modelData.type)
+                                        color: getAmountColor(modelData.type, modelData.from, modelData.to)
                                         Layout.preferredWidth: 150
                                         elide: Text.ElideRight
                                     }
@@ -591,6 +591,70 @@ Page {
         }
     }
     
+    // Transaction parsing helper functions
+    function extractAmountFromTransaction(txItem) {
+        if (!txItem.ITEMS || !Array.isArray(txItem.ITEMS)) {
+            return "0"
+        }
+        
+        // Look for OUT items which contain the amount
+        for (let item of txItem.ITEMS) {
+            if (item["item type"] === "OUT" && item.Coins) {
+                return item.Coins
+            }
+        }
+        return "0"
+    }
+    
+    function extractTokenFromTransaction(txItem) {
+        // First check the top-level token ticker
+        if (txItem["token ticker"] && txItem["token ticker"].trim() !== "") {
+            return txItem["token ticker"]
+        }
+        
+        if (!txItem.ITEMS || !Array.isArray(txItem.ITEMS)) {
+            return "UNKNOWN"
+        }
+        
+        // Look for IN_EMS items which contain token ticker
+        for (let item of txItem.ITEMS) {
+            if (item["item type"] === "IN_EMS" && item.ticker && item.ticker.trim() !== "") {
+                return item.ticker
+            }
+        }
+        
+        // Default to CELL if no specific token found
+        return "CELL"
+    }
+    
+    function extractFromAddressFromTransaction(txItem) {
+        if (!txItem.ITEMS || !Array.isArray(txItem.ITEMS)) {
+            return ""
+        }
+        
+        // Look for SIG items which contain sender address
+        for (let item of txItem.ITEMS) {
+            if (item["item type"] === "SIG" && item["Sender addr"]) {
+                return item["Sender addr"]
+            }
+        }
+        return ""
+    }
+    
+    function extractToAddressFromTransaction(txItem) {
+        if (!txItem.ITEMS || !Array.isArray(txItem.ITEMS)) {
+            return ""
+        }
+        
+        // Look for OUT items which contain recipient address
+        for (let item of txItem.ITEMS) {
+            if (item["item type"] === "OUT" && item.Address) {
+                return item.Address
+            }
+        }
+        return ""
+    }
+
     // Helper functions
     function getStatusColor(status) {
         switch(status.toUpperCase()) {
@@ -610,16 +674,37 @@ Page {
         }
     }
     
-    function getAmountColor(type) {
-        switch(type) {
-            case "IN": return successColor
-            case "OUT": return errorColor
-            default: return warningColor
+    function getAmountColor(type, from, to) {
+        // For new API format, determine direction by checking addresses
+        // If we have a 'to' address but no 'from', it's likely incoming
+        // If we have a 'from' address but no 'to', it's likely outgoing
+        if (to && !from) {
+            return successColor  // Incoming (green)
+        } else if (from && !to) {
+            return errorColor    // Outgoing (red)
+        } else {
+            // Fallback to status-based coloring
+            switch(type) {
+                case "IN": return successColor
+                case "OUT": return errorColor
+                case "ACCEPTED": return successColor
+                case "DECLINED": return errorColor
+                default: return warningColor
+            }
         }
     }
     
-    function formatAmount(amount, token, type) {
-        const prefix = type === "OUT" ? "-" : (type === "IN" ? "+" : "")
+    function formatAmount(amount, token, type, from, to) {
+        // Determine direction based on addresses for new API format
+        let prefix = ""
+        if (to && !from) {
+            prefix = "+"  // Incoming
+        } else if (from && !to) {
+            prefix = "-"  // Outgoing  
+        } else {
+            // Fallback to type-based detection
+            prefix = type === "OUT" ? "-" : (type === "IN" ? "+" : "")
+        }
         return prefix + (amount || "0") + " " + (token || "UNKNOWN")
     }
     
@@ -821,6 +906,9 @@ Page {
                         networkTransactions[network] = networkTransactions[network].concat(newTxs)
                         console.log(`Network ${network}: total cached transactions: ${networkTransactions[network].length}, added new: ${newTxs.length}`)
                     }
+                    else {
+                        console.error("Invalid result structure for network", network, ":", txData.result)
+                    }
                 } catch (e) {
                     console.error("Error parsing transactions for network", network, ":", e)
                 }
@@ -854,26 +942,31 @@ Page {
         }
         
         // Parse transaction data structure from remote node
+        // Fixed: Now properly handles new tx_history API format where:
+        // - Metadata objects (offset/limit) can be anywhere in the array
+        // - Network summary objects can be anywhere in the array  
+        // - Only objects with 'hash' field are actual transactions
         for (let resultItem of txData.result) {
-            if (Array.isArray(resultItem) && resultItem.length > 2) {
-                // Transactions start from index 2 (after address and limit)
-                for (let i = 2; i < resultItem.length; i++) {
-                    const txItem = resultItem[i]
-                    if (txItem && txItem.hash) {
+            if (Array.isArray(resultItem)) {
+                // Iterate through all items in the array and check each one
+                for (let item of resultItem) {
+                    // Check if this item is a transaction (has hash field)
+                    if (item && typeof item === 'object' && item.hash) {
                         // Create transaction object with additional network info
                         const transaction = {
-                            hash: txItem.hash,
-                            date: txItem.ts_created ? new Date(txItem.ts_created * 1000) : new Date(),
-                            amount: txItem.value_datoshi || "0",
-                            token: txItem.token_ticker || "UNKNOWN",
-                            type: txItem.status || "UNKNOWN",
-                            status: txItem.status || "UNKNOWN",
+                            hash: item.hash,
+                            date: item["tx created"] ? new Date(item["tx created"]) : new Date(),
+                            amount: extractAmountFromTransaction(item),
+                            token: extractTokenFromTransaction(item),
+                            type: item.status || "UNKNOWN",
+                            status: item.status || "UNKNOWN", 
                             network: network,
-                            from: txItem.addr_from || "",
-                            to: txItem.addr_to || ""
+                            from: extractFromAddressFromTransaction(item),
+                            to: extractToAddressFromTransaction(item)
                         }
                         transactions.push(transaction)
                     }
+                    // Skip non-transaction objects (offset/limit metadata, network summary, etc.)
                 }
             }
         }
@@ -893,16 +986,17 @@ Page {
         
         // Parse transaction data structure from remote node
         for (let resultItem of txData.result) {
-            if (Array.isArray(resultItem) && resultItem.length > 2) {
-                // Transactions start from index 2 (after address and limit)
-                for (let i = 2; i < resultItem.length; i++) {
-                    const txItem = resultItem[i]
-                    if (txItem && txItem.hash) {
-                        const transaction = parseTransaction(txItem, network)
+            if (Array.isArray(resultItem)) {
+                // Iterate through all items in the array and check each one
+                for (let item of resultItem) {
+                    // Check if this item is a transaction (has hash field)
+                    if (item && typeof item === 'object' && item.hash) {
+                        const transaction = parseTransaction(item, network)
                         if (transaction) {
                             allTransactions.push(transaction)
                         }
                     }
+                    // Skip non-transaction objects (offset/limit metadata, network summary, etc.)
                 }
             }
         }
@@ -910,38 +1004,17 @@ Page {
     
     function parseTransaction(txItem, network) {
         try {
-            // Parse single transaction
+            // Parse single transaction using new API format
             const tx = {
                 hash: txItem.hash || "",
                 status: txItem.status || "UNKNOWN",
-                date: txItem.tx_created || "",
+                date: txItem["tx created"] || "",
                 network: network,
-                type: "UNKNOWN",
-                amount: "0",
-                token: "UNKNOWN",
-                from: "",
-                to: ""
-            }
-            
-            // Parse transaction data
-            if (txItem.data && Array.isArray(txItem.data) && txItem.data.length > 0) {
-                const firstItem = txItem.data[0]
-                
-                if (firstItem.tx_type === "recv") {
-                    tx.type = "IN"
-                    tx.amount = firstItem.recv_coins || "0"
-                    tx.token = firstItem.token || "UNKNOWN"
-                    tx.from = firstItem.source_address || ""
-                } else if (firstItem.tx_type === "send") {
-                    tx.type = "OUT"
-                    tx.amount = firstItem.send_coins || "0"
-                    tx.token = firstItem.token || "UNKNOWN"
-                    tx.to = firstItem.destination_address || ""
-                } else {
-                    tx.type = "OTHER"
-                    tx.amount = firstItem.recv_coins || firstItem.send_coins || "0"
-                    tx.token = firstItem.token || "UNKNOWN"
-                }
+                type: txItem.status || "UNKNOWN",
+                amount: extractAmountFromTransaction(txItem),
+                token: extractTokenFromTransaction(txItem),
+                from: extractFromAddressFromTransaction(txItem),
+                to: extractToAddressFromTransaction(txItem)
             }
             
             return tx
