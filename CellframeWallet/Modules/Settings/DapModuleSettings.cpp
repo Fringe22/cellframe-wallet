@@ -84,6 +84,11 @@ void DapModuleSettings::checkNeedDownload()
     }
 }
 
+void DapModuleSettings::resetNodeVersion()
+{
+    m_nodeVersion = "";
+}
+
 void DapModuleSettings::tryCheckUrl(const QString& url)
 {
     m_instMngr->checkUpdateNode(url);

@@ -17,6 +17,7 @@ ApplicationWindow {
     readonly property bool isMobile: ["android", "ios"].includes(Qt.platform.os)
     property string pathForms: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/forms" : "qrc:/mode/vertical/verticalMode/forms"
     property string pathResources: guiApp.guiMode === "horizontal" ? "qrc:/mode/horizontal/horizontalMode/Resources/" : "qrc:/mode/vertical/verticalMode/Resources/"
+    property alias loadScreen: loadScreen
 
     property string pathTheme: isBlackTheme ? "BlackTheme" : "LightTheme" //todo: accets folder
     property var currTheme: darkGrayTheme
