@@ -13,6 +13,7 @@
 #include <QTimer>
 #include <QtConcurrent/QtConcurrent>
 #include <QMutex>
+#include <QPointer>
 
 class DapDappsNetworkManager : public QWidget
 {
@@ -34,7 +35,7 @@ private slots:
     void onReload();
 
 private:
-    void processCompleteResponse(const QByteArray &responseData, class HttpClient *cli, class QTimer *timeoutTimer);
+    void processCompleteResponse(const QByteArray &responseData, QPointer<class HttpClient> cli, QPointer<class QTimer> timeoutTimer);
 
 private:
     QMutex mtx;
