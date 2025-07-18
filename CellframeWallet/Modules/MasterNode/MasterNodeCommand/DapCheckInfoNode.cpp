@@ -59,6 +59,13 @@ void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo, StackType st
     qInfo() << QString("[DapCheckInfoNode] Starting check for %1 networks").arg(netInfo.size());
     
     initializeCommandStack(stackType);
+
+    // auto walletsManager = m_serviceController->getDataManager()->getWalletManager();
+    // walletsManager->updateAllWalletsInfo();
+    // connect(walletsManager, &DapWalletsManager::allWalletsInfoUpdated,
+    //         this, [this]{
+    //     bool a = 0;
+    // });
     startNextCommand();
 }
 
@@ -83,8 +90,6 @@ void DapCheckInfoNode::checkNodeInfo(const QString& network, const QString& node
     initializeCommandStack(stackType);
     startNextCommand();
 }
-
-
 
 void DapCheckInfoNode::startNextCommand()
 {
