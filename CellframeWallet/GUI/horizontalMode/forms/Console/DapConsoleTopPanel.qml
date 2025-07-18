@@ -8,17 +8,16 @@ import "qrc:/widgets"
 
 Controls.DapTopPanel {
 
-    Controls.DapLoadingTopPanel
-    {
+    Controls.DapLoadingTopPanel {
+        id: loadingTopPanel
     }
 
-    RowLayout
-    {
+    RowLayout {
         id: layout
         anchors.fill: parent
         spacing: 0
 
-        Text{
+        Text {
             Layout.alignment: Qt.AlignLeft
             text: qsTr("Console mode: ")
             font: mainFont.dapFont.medium14
@@ -26,11 +25,10 @@ Controls.DapTopPanel {
             Layout.leftMargin: 21 * guiApp.scaleFactor
         }
 
-        DapSelectorSwitch{
+        DapSelectorSwitch {
+            id: modeSelector
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: 6
-
-            id: modeSelector
             visible: true
 
             height: 32 * guiApp.scaleFactor
@@ -43,39 +41,38 @@ Controls.DapTopPanel {
 
             Component.onCompleted: setSelected(consoleModule.Mode ? "first" : "second")
 
-            DapCustomToolTip{
+            DapCustomToolTip {
                 contentText: qsTr("Switching between Cli or Tool mode")
-
             }
         }
-        Item{
+        Item {
             Layout.fillWidth: true
         }
 
-        Item{
+        Item {
+            id: wikiButton
             Layout.alignment: Qt.AlignRight
             Layout.fillHeight: true
             Layout.rightMargin: 24 * guiApp.scaleFactor
             width: 58 * guiApp.scaleFactor
-            id: wikiButton
 
             Item {
                 height: img.height
                 width: parent.width
                 anchors.verticalCenter: parent.verticalCenter
 
-                MouseArea{
+                MouseArea {
                     id: area
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: Qt.openUrlExternally("https://wiki.cellframe.net/02.+Learn/Software/Cellframe+Node/5.+CLI+Node+Commands")
                 }
 
-                DapCustomToolTip{
+                DapCustomToolTip {
                     contentText: "wiki.cellframe.net"
                 }
 
-                Image{
+                Image {
                     id: img
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
@@ -83,7 +80,7 @@ Controls.DapTopPanel {
                     source: pathResources + pathTheme + "/icons/other/icon_wiki.svg"
                 }
 
-                Text{
+                Text {
                     width: 28 * guiApp.scaleFactor
                     anchors.left: img.right
                     anchors.leftMargin: 6 * guiApp.scaleFactor
@@ -92,8 +89,7 @@ Controls.DapTopPanel {
                     verticalAlignment: Text.AlignVCenter
                     text: qsTr("Wiki")
                     font: mainFont.dapFont.medium14
-                    color: area.containsMouse? currTheme.orange : currTheme.white
-
+                    color: area.containsMouse ? currTheme.orange : currTheme.white
                 }
             }
         }
