@@ -166,10 +166,8 @@ Page
             DapMainMasterNodeScreen
             {
                 id: baseScreen
-                anchors.top: tabsView.bottom
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
+                anchors.fill: parent
+                anchors.topMargin: tabsView.height + (16 * guiApp.scaleFactor)
                 visible: !modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster
             }
 
