@@ -43,7 +43,7 @@ public:
     DapDataManager* getDataManager() const override {return m_managerController; }
     DapNotifyController* getNotifyController() const override {return m_dapNotifyController; }
 
-    void updateModulesData() {emit sigUpdateData();}
+    void updateModulesData();
 
     void configureService();
     

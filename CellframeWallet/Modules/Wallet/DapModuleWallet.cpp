@@ -690,6 +690,7 @@ void DapModuleWallet::checkCurrentNetwork()
     {
         return;
     }
+
     if(currentNetwork.isEmpty())
     {
         newNetwork = getSavedNetwork();
@@ -707,6 +708,11 @@ void DapModuleWallet::checkCurrentNetwork()
     if(currentNetwork != newNetwork)
     {
         setCurrentNetworkName(newNetwork);
+    }
+
+    if(!m_infoWallet->size())
+    {
+        walletInfoChangedSlot(getCurrentWalletName(),getCurrentNetworkName());
     }
 }
 

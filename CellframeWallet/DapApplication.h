@@ -17,6 +17,7 @@
 #include "node_globals/NodeGlobals.h"
 #include "ShutdownManager.h"
 #include "CellframeNodeHttpClient.h"
+#include "IPAddressHistoryManager.h"
 
 #ifdef Q_OS_ANDROID
 #include <QtCore>
@@ -67,6 +68,7 @@ private:
     DapServiceController     *m_serviceController    = nullptr;
     CellframeNodeQmlWrapper  *m_nodeWrapper          = nullptr;
     DateWorker               *dateWorker             = nullptr;
+    IPAddressHistoryManager  *m_ipHistoryManager     = nullptr;
 
     DapGuiApplication *m_guiApp = nullptr;
 

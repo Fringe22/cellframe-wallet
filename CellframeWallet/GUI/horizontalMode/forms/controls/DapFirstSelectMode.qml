@@ -171,29 +171,15 @@ Item{
                 text: qsTr("RPC node address")
             }
 
-            Item
+            IPAddressInputWithHistory
             {
+                id: inputRpcAddress
                 height: 70 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 visible: app.nodeMode === 1
-
-                DapTextField
-                {
-                    id: inputRpcAddress
-                    anchors.fill: parent
-                    anchors.margins: 16 * guiApp.scaleFactor
-                    defaultPlaceholderText: "<ip_address:port> or <domain_name>"
-                    text: app.nodeURL
-                    font: mainFont.dapFont.regular14
-                    horizontalAlignment: Text.AlignLeft
-                    borderWidth: 1 * guiApp.scaleFactor
-                    borderRadius: 4 * guiApp.scaleFactor
-                    selectByMouse: true
-
-                    regExpValidator: /^\S*$/
-
-                    DapContextMenu{}
-                }
+                showResetButton: false
+                showSetButton: false
+                header.visible: false
             }
 
             DapRectangleLitAndShaded{
@@ -290,6 +276,11 @@ Item{
                     if(checkBoxImg.checked)
                     {
                         app.setDontShowNodeModeFlag(true);
+                    }
+
+                    if(app.nodeMode === 1)
+                    {
+                        app.setRPCAddress(inputRpcAddress.text);
                     }
 
                     hide()

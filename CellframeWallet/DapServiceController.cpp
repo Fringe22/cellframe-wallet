@@ -159,6 +159,15 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
     });
 }
 
+void DapServiceController::updateModulesData()
+{
+    if(m_managerController)
+    {
+        m_managerController->updateManagersByUrl();
+    }
+    emit sigUpdateData();
+}
+
 void DapServiceController::addService(const QString& name, const QString& signalName, DapAbstractCommand* commandService)
 {
     if(m_transceivers.contains(name))
