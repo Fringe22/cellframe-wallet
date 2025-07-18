@@ -18,6 +18,8 @@ DapMessagePopup {
     property alias textMessage: otherText
     property alias titleText: title
 
+    property bool isNeedInstallNode: false
+
     id: root
 
     width: 298 * guiApp.scaleFactor
@@ -208,6 +210,8 @@ DapMessagePopup {
 
     function smartOpenVersion(_title, _currentVersion, _lastVersion, _otherText)
     {
+        if(rootWindow.loadScreen.visible)
+            return;
 
 //        console.log(_title, _currentVersion, _lastVersion, _otherText)
 
