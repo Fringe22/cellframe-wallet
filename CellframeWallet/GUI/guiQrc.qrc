@@ -103,7 +103,6 @@
         <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordConfirmation.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordForm.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ChooseWallet.qml</file>
-        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ConfigRemoteAddress.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Networks.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/NodeConnectionMode.qml</file>
