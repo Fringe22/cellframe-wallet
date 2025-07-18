@@ -1,6 +1,7 @@
 #include "DapCheckInfoNode.h"
 #include "CheckNodeInfo/DapGetConfigData.h"
 #include "CheckNodeInfo/DapStakeListInfo.h"
+#include "CheckNodeInfo/DapWalletUpdateInfo.h"
 #include "CheckNodeInfo/DapTxHistoryInfo.h"
 #include "CheckNodeInfo/DapSrvStakeCheckInfo.h"
 #include "CheckNodeInfo/DapNodeIPInfo.h"
@@ -14,6 +15,7 @@
 const QMap<DapCheckInfoNode::StackType, QList<DapCheckInfoNode::CommandType>> DapCheckInfoNode::COMMAND_STACKS = {
     {DapCheckInfoNode::StackType::FullData, {
         DapCheckInfoNode::CommandType::StakeList,
+        DapCheckInfoNode::CommandType::WalletUpdate,
         DapCheckInfoNode::CommandType::TxHistory,
         DapCheckInfoNode::CommandType::SrvStakeCheck,
         DapCheckInfoNode::CommandType::NodeIP,
@@ -60,12 +62,6 @@ void DapCheckInfoNode::checkInfo(const QList<NetworkInfo> &netInfo, StackType st
     
     initializeCommandStack(stackType);
 
-    // auto walletsManager = m_serviceController->getDataManager()->getWalletManager();
-    // walletsManager->updateAllWalletsInfo();
-    // connect(walletsManager, &DapWalletsManager::allWalletsInfoUpdated,
-    //         this, [this]{
-    //     bool a = 0;
-    // });
     startNextCommand();
 }
 
@@ -173,6 +169,19 @@ void DapCheckInfoNode::createCommand(CommandType type)
                 netInfo.append(info);
             }
             cmd->processNetworksInfo(netInfo);
+            break;
+        }
+        case CommandType::WalletUpdate:
+        {
+            auto* cmd = new DapWalletUpdateInfo(m_serviceController);
+            m_currentCommand = cmd;
+            
+            connect(cmd, &DapWalletUpdateInfo::walletUpdateError,
+                    this, &DapCheckInfoNode::onCommandErrorReceived);
+            connect(cmd, &DapWalletUpdateInfo::processingFinished,
+                    this, &DapCheckInfoNode::onCommandProcessingFinished);
+            
+            cmd->startWalletUpdate();
             break;
         }
         case CommandType::TxHistory:
@@ -320,6 +329,12 @@ void DapCheckInfoNode::processCommandResults(CommandType type)
                 item.addStakeData(DapGetConfigData::getMasterNodeData(item.networkName));
             }
             
+            // addWalletName();
+            break;
+        }
+        case CommandType::WalletUpdate:
+        {
+            qInfo() << "[DapCheckInfoNode] Wallet update stage completed";
             addWalletName();
             break;
         }
@@ -537,6 +552,10 @@ void DapCheckInfoNode::moveUnusableNetworksToResult(CommandType type)
         {
             case CommandType::StakeList:
                 hasRequiredData = !it->networkName.isEmpty() && !it->address.isEmpty();
+                break;
+                
+            case CommandType::WalletUpdate:
+                hasRequiredData = !it->networkName.isEmpty();
                 break;
                 
             case CommandType::TxHistory:

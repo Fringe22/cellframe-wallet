@@ -7,6 +7,7 @@
 #include "CheckNodeInfo/DapExtendedNetworkInfo.h"
 
 class DapStakeListInfo;
+class DapWalletUpdateInfo;
 class DapTxHistoryInfo;
 class DapSrvStakeCheckInfo;
 class DapNodeIPInfo;
@@ -27,6 +28,7 @@ public:
     enum class CommandType
     {
         StakeList,
+        WalletUpdate,
         TxHistory,
         SrvStakeCheck,
         NodeIP,
