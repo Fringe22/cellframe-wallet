@@ -189,7 +189,7 @@ def get_all_transaction_history_from_remote_node(network: str = "",
         logger.info(f"Getting all transactions for network: {network}, limit: {limit}, offset: {offset}")
         response = api.get_all_transaction_history(network, limit, offset)
         
-        logger.info(f"All transaction history response: {response}")
+        #logger.info(f"All transaction history response: {response}")
         return response
         
     except Exception as e:

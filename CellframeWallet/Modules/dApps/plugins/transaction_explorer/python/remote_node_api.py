@@ -13,7 +13,7 @@ class RemoteNodeAPI(RemoteNodeClient):
     """API methods for remote Cellframe node operations"""
     
     def get_transaction_history(self, address: str, network: str = "Backbone", 
-                              limit: int = 50, offset: int = 0) -> str:
+                              limit: int = 50, offset: int = 0, head: bool = False) -> str:
         """
         Get transaction history for specified address
         
@@ -28,8 +28,9 @@ class RemoteNodeAPI(RemoteNodeClient):
         """
         # Prepare request parameters in correct format
         # API expects parameters as single string with ";" separators
+        head_flag = ";-head" if head else ""
         params = [
-            f"tx_history;-net;{network};-addr;{address};-limit;{limit};-offset;{offset};-head"
+            f"tx_history;-net;{network};-addr;{address};-limit;{limit};-offset;{offset}{head_flag}"
         ]
         
         return self._make_request("tx_history", params)
@@ -83,7 +84,7 @@ class RemoteNodeAPI(RemoteNodeClient):
         return self._make_request("tx_history", test_params, "test")
     
     def get_all_transaction_history(self, network: str = "Backbone", 
-                                  limit: int = 20, offset: int = 0) -> str:
+                                  limit: int = 20, offset: int = 0, head: bool = False) -> str:
         """
         Get all transaction history using tx_history -all flag
         
@@ -96,8 +97,9 @@ class RemoteNodeAPI(RemoteNodeClient):
             Raw JSON response from API as string
         """
         # Prepare request parameters for tx_history -all
+        head_flag = ";-head" if head else ""
         params = [
-            f"tx_history;-all;-net;{network};-limit;{limit};-offset;{offset};-head"
+            f"tx_history;-all;-net;{network};-limit;{limit};-offset;{offset}{head_flag}"
         ]
         
         return self._make_request("tx_history", params)
