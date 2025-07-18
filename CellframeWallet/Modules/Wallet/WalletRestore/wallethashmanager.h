@@ -24,8 +24,6 @@ public:
     ~WalletHashManager();
 
     void setContext(QQmlContext *cont);
-    int walletVersion() const { return m_walletVersion; }
-    void setWalletVersion(int version);
 
 signals:
     void setHashString(const QString &hash);
@@ -36,11 +34,16 @@ signals:
 
 // 24 words
 public slots:
+    int walletVersion() const { return m_walletVersion; }
+    void setWalletVersion(int version);
     void generateNewWords(QString password);
     void getHashForWords(QString password);
     void clearWords();
     void copyWordsToClipboard();
-    void pasteWordsFromClipboard(QString password);
+    bool pasteWordsFromClipboard();
+    void updateWord(const QString& word, int index);
+    void setWordsNumber(int wordsNumber);
+    void forceWordsModelUpdate();
 
 // backup file
 public slots:
@@ -68,6 +71,7 @@ private:
     QByteArray currentData;
 
     int m_walletVersion{2}; // Default to version 2
+    int words_number{24};
 };
 
 #endif // WALLETHASHMANAGER_H

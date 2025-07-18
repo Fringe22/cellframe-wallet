@@ -26,6 +26,8 @@ MouseArea {
 
     property bool isActiveCopy: true
 
+    signal customPaste()
+
     anchors.fill: parent
     acceptedButtons: Qt.RightButton
     hoverEnabled: true
@@ -117,7 +119,11 @@ MouseArea {
             id: paste
             text: qsTr("Paste")
             onTriggered: {
-                area.parent.paste()
+                if (area.customPaste !== undefined) {
+                    area.customPaste()
+                } else {
+                    area.parent.paste()
+                }
             }
             topPadding: 8 * guiApp.scaleFactor
             bottomPadding: 8 * guiApp.scaleFactor

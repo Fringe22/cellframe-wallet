@@ -897,21 +897,24 @@ Page
                     switch(walletResult.code) {
                         case 1:
                         case 2:
-                            message = walletResult.message
+                            line1 = formatLongString(qsTr("Fee = %1").arg(walletResult.secondValue))
+                            line2 = formatLongString(qsTr("Current value = %1").arg(walletResult.firstValue))
+                            message = qsTr("There are not enough tokens available. Not enough to pay the network usage fee. \n%1\n%2")
+                            .arg(line1).arg(line2)
                             updateErrorField(true, message)
                             break
                         case 3:
                             line1 = formatLongString(qsTr("Fee = %1").arg(walletResult.secondValue))
                             line2 = formatLongString(qsTr("Current value = %1").arg(walletResult.firstValue))
-                            message = qsTr("There are not enough %1 tokens available. Not enough to pay the fee.\n%2\n%3")
-                            .arg(walletResult.tickerName).arg(line1).arg(line2)
+                            message = qsTr("There are not enough tokens available. Not enough to pay the fee. \n%1\n%2")
+                            .arg(line1).arg(line2)
                             updateErrorField(true, message)
                             break
                         case 4:
                             line1 = formatLongString(qsTr("Necessary = %1").arg(walletResult.secondValue))
                             line2 = formatLongString(qsTr("Available = %1").arg(walletResult.firstValue))
-                            message = qsTr("There are not enough %1 tokens available, taking into account all commissions.\n%2\n%3")
-                            .arg(walletResult.tickerName).arg(line1).arg(line2)
+                            message = qsTr("There are not enough tokens available, taking into account all commissions. \n%1\n%2")
+                            .arg(line1).arg(line2)
                             updateErrorField(true, message)
                             break
                         default:

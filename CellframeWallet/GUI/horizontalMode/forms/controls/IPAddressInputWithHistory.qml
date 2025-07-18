@@ -59,7 +59,13 @@ ColumnLayout {
             regExpValidator: /^[a-zA-Z0-9.-:]*$/
 
             onTextChanged: {
-                setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text && inputRpcAddress.text !== "dev.rpc.cellframe.net";
+                setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text &&
+                                     inputRpcAddress.text !== "dev.rpc.cellframe.net";
+
+                // Restore placeholder when text becomes empty
+                if (inputRpcAddress.text === "" && !inputRpcAddress.activeFocus) {
+                    inputRpcAddress.placeholderText = inputRpcAddress.defaultPlaceholderText
+                }
             }
 
             DapContextMenu {}
@@ -233,6 +239,7 @@ ColumnLayout {
                 app.setRPCAddress(inputRpcAddress.text);
                 resetAddress.enabled = inputRpcAddress.text !== "";
                 enabled = app.getRPCAddress() !== inputRpcAddress.text;
+                inputRpcAddress.focus = false
 
                 mainWindow.infoItem.showInfo(235 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Address setting successful"), pathResources + pathTheme + "/icons/other/check_icon.png");
             }
@@ -267,6 +274,7 @@ ColumnLayout {
                 app.resetRPCAddress();
                 inputRpcAddress.text = app.getRPCAddress();
                 resetAddress.enabled = inputRpcAddress.text !== "";
+                inputRpcAddress.focus = false
 
                 mainWindow.infoItem.showInfo(235 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Address reset successful"), pathResources + pathTheme + "/icons/other/check_icon.png");
             }
