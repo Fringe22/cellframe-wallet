@@ -66,13 +66,27 @@ void DapSrvStakeCheckCommand::onSrvStakeCheckReceived(const QVariant& result)
         {
             QJsonObject resultObj = resultValue.toObject();
             QVariantMap data;
-            data[Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE] = resultObj[Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE].toString();
-            data[Dap::JsonKeys::SRV_STAKE_AUTO_PROC] = resultObj[Dap::JsonKeys::SRV_STAKE_AUTO_PROC].toString();
-            data[Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE] = resultObj[Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE].toString();
-            data[Dap::JsonKeys::SRV_STAKE_DATA_SIGNED] = resultObj[Dap::JsonKeys::SRV_STAKE_DATA_SIGNED].toString();
-            data[Dap::JsonKeys::SRV_STAKE_FOUND_CERT] = resultObj[Dap::JsonKeys::SRV_STAKE_FOUND_CERT].toString();
-            data[Dap::JsonKeys::SRV_STAKE_ORDER] = resultObj[Dap::JsonKeys::SRV_STAKE_ORDER].toString();
-            data[Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT] = resultObj[Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT].toString();
+            // Convert boolean values to string representations for display
+            QJsonValue autoOnlineValue = resultObj[Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE];
+            data[Dap::JsonKeys::SRV_STAKE_AUTO_ONLINE] = autoOnlineValue.isBool() ? (autoOnlineValue.toBool() ? "true" : "false") : autoOnlineValue.toString();
+            
+            QJsonValue autoProcValue = resultObj[Dap::JsonKeys::SRV_STAKE_AUTO_PROC];
+            data[Dap::JsonKeys::SRV_STAKE_AUTO_PROC] = autoProcValue.isBool() ? (autoProcValue.toBool() ? "true" : "false") : autoProcValue.toString();
+            
+            QJsonValue autoUpdateValue = resultObj[Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE];
+            data[Dap::JsonKeys::SRV_STAKE_AUTO_UPDATE] = autoUpdateValue.isBool() ? (autoUpdateValue.toBool() ? "true" : "false") : autoUpdateValue.toString();
+            
+            QJsonValue dataSignedValue = resultObj[Dap::JsonKeys::SRV_STAKE_DATA_SIGNED];
+            data[Dap::JsonKeys::SRV_STAKE_DATA_SIGNED] = dataSignedValue.isBool() ? (dataSignedValue.toBool() ? "true" : "false") : dataSignedValue.toString();
+            
+            QJsonValue foundCertValue = resultObj[Dap::JsonKeys::SRV_STAKE_FOUND_CERT];
+            data[Dap::JsonKeys::SRV_STAKE_FOUND_CERT] = foundCertValue.isBool() ? (foundCertValue.toBool() ? "true" : "false") : foundCertValue.toString();
+            
+            QJsonValue srvStakeOrder = resultObj[Dap::JsonKeys::SRV_STAKE_ORDER];
+            data[Dap::JsonKeys::SRV_STAKE_ORDER] = srvStakeOrder.isBool() ? (srvStakeOrder.toBool() ? "true" : "false") : srvStakeOrder.toString();
+            
+            QJsonValue signCorrectValue = resultObj[Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT];
+            data[Dap::JsonKeys::SRV_STAKE_SIGN_CORRECT] = signCorrectValue.isBool() ? (signCorrectValue.toBool() ? "true" : "false") : signCorrectValue.toString();
             data[Dap::JsonKeys::SRV_STAKE_SUMMARY] = resultObj[Dap::JsonKeys::SRV_STAKE_SUMMARY].toString();
             data[Dap::JsonKeys::SRV_STAKE_VERSION] = resultObj[Dap::JsonKeys::SRV_STAKE_VERSION].toString();
 

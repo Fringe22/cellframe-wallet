@@ -122,7 +122,6 @@ Page
                     }
                 }
 
-                // Progress indicator text
                 Text
                 {
                     id: progressText
@@ -132,7 +131,7 @@ Page
                     color: currTheme.gray
                     font: mainFont.dapFont.medium12
                     text: checkInfoNode.isUpdating ? qsTr("Checking %1... %2/%3").arg(nodeMasterModule.currentNetwork).arg(checkInfoNode.currentStage).arg(checkInfoNode.totalStages) : ""
-                    visible: checkInfoNode.isUpdating  // Show always during updates
+                    visible: checkInfoNode.isUpdating 
                 }
 
                 DapUpdateButton
@@ -141,10 +140,9 @@ Page
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.rightMargin: 8 * guiApp.scaleFactor
-                    autoStart: checkInfoNode.isUpdating  // Automatic animation start during updates
-                    visible: modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster  // Show only for master nodes
+                    autoStart: checkInfoNode.isUpdating 
+                    visible: modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster || checkInfoNode.isUpdating 
                     onClickUpdate: {
-                        // Start node info checking for current network only
                         nodeMasterModule.updateCurrentNetworkInfo();
                         console.log("Update master node info for current network:", nodeMasterModule.currentNetwork);
                     }

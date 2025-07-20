@@ -68,10 +68,10 @@ void DapSrvStakeRewardInfo::rewardFound(const QJsonObject& rewardInfo)
     
     QVariantMap rewardData;
     
-    if (rewardInfo.contains(Dap::JsonKeys::REWARDS_COINS_TOTAL))
+    if (rewardInfo.contains(Dap::JsonKeys::REWARD_COINS_TOTAL))
     {
-        rewardData[Dap::JsonKeys::REWARDS_COINS_TOTAL] = 
-            rewardInfo.value(Dap::JsonKeys::REWARDS_COINS_TOTAL).toString();
+        rewardData[Dap::JsonKeys::REWARD_COINS_TOTAL] =
+            rewardInfo.value(Dap::JsonKeys::REWARD_COINS_TOTAL).toString();
     }
     
     rewardData["networkName"] = rewardInfo.value("networkName").toString();

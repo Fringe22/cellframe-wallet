@@ -116,7 +116,7 @@ struct DapExtendedNetworkInfo
         setValue(Dap::JsonKeys::TOTAL_BLOCKS, totalBlocks);
          
         // Rewards field
-        setValue(Dap::JsonKeys::REWARDS_COINS_TOTAL, rewardsCoinsTotal);
+        setValue(Dap::JsonKeys::REWARD_COINS_TOTAL, rewardsCoinsTotal);
         
         // Wallet and certificate fields
         setValue("rewardWalletAddress", rewardWalletAddress);

@@ -56,7 +56,7 @@ void DapSrvStakeRewardCommand::respondReward(const QVariant &rcvData)
         return;
     }
     
-    if (result.contains(Dap::JsonKeys::REWARDS_COINS_TOTAL) || 
+    if (result.contains(Dap::JsonKeys::REWARD_COINS_TOTAL) ||
         result.contains(Dap::JsonKeys::REWARD_LIST))
     {
         QJsonObject rewardInfo;
@@ -67,13 +67,13 @@ void DapSrvStakeRewardCommand::respondReward(const QVariant &rcvData)
         {
             rewardInfo.insert(Dap::JsonKeys::VALIDATOR_ADDR, result.value(Dap::JsonKeys::VALIDATOR_ADDR));
         }
-        if (result.contains(Dap::JsonKeys::REWARDS_COINS_TOTAL))
+        if (result.contains(Dap::JsonKeys::REWARD_COINS_TOTAL))
         {
-            rewardInfo.insert(Dap::JsonKeys::REWARDS_COINS_TOTAL, result.value(Dap::JsonKeys::REWARDS_COINS_TOTAL));
+            rewardInfo.insert(Dap::JsonKeys::REWARD_COINS_TOTAL, result.value(Dap::JsonKeys::REWARD_COINS_TOTAL));
         }
-        if (result.contains(Dap::JsonKeys::REWARDS_VALUE_TOTAL))
+        if (result.contains(Dap::JsonKeys::REWARD_VALUE_TOTAL))
         {
-            rewardInfo.insert(Dap::JsonKeys::REWARDS_VALUE_TOTAL, result.value(Dap::JsonKeys::REWARDS_VALUE_TOTAL));
+            rewardInfo.insert(Dap::JsonKeys::REWARD_VALUE_TOTAL, result.value(Dap::JsonKeys::REWARD_VALUE_TOTAL));
         }
         if (result.contains(Dap::JsonKeys::REWARD_LIST))
         {

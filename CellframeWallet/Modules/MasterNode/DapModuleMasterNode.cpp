@@ -337,7 +337,7 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
     updateFieldIfNotEmpty(info.txSenderAddr, MasterNode::TX_SENDER_ADDR_KEY);
     updateFieldIfNotEmpty(info.txPublicKeyHash, MasterNode::TX_PUBLIC_KEY_HASH_KEY);
     updateFieldIfNotEmpty(info.txCoins, MasterNode::TX_COINS_KEY);
-    updateFieldIfNotEmpty(info.srvStakeOrder, MasterNode::SRV_STAKE_ORDER_KEY);
+    updateFieldIfNotEmpty(info.txHash, MasterNode::STAKE_HASH_KEY);
     updateFieldIfNotEmpty(info.blocksCount, MasterNode::BLOCKS_COUNT_KEY);
     updateFieldIfNotEmpty(info.totalBlocks, MasterNode::TOTAL_BLOCKS_KEY);
     updateFieldIfNotEmpty(info.rewardsCoinsTotal, MasterNode::REWARDS_COINS_TOTAL_KEY);
@@ -345,6 +345,7 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
     updateFieldIfNotEmpty(info.nodeIp, MasterNode::NODE_IP_KEY);
     updateFieldIfNotEmpty(info.nodePort, MasterNode::PORT_KEY);
     updateFieldIfNotEmpty(info.active, MasterNode::ACTIVE_KEY);
+    updateFieldIfNotEmpty(info.srvStakeOrder, MasterNode::SRV_STAKE_ORDER_KEY);
 
     // Debug output for active field
     qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Active value: '%1'").arg(info.active);
