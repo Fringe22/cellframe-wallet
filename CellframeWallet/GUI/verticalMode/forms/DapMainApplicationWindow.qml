@@ -330,6 +330,7 @@ Page {
         interval: 2000
         repeat: false
         onTriggered: {
+            settingsModule.resetNodeVersion();
             settingsModule.checkNodeVersion();
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
         }

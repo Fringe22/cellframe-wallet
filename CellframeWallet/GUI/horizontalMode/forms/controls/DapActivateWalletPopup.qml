@@ -146,7 +146,7 @@ Item{
 
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
-                    regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
+                    regExpValidator: /^[!-~]+$/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
                     height: 26 * guiApp.scaleFactor

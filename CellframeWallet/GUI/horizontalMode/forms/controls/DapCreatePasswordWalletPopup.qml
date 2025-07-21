@@ -84,7 +84,7 @@ Item
 
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignLeft
-                    validator: RegularExpressionValidator { regularExpression: /[^а-яёъьА-ЯЁЪЬ\s]+/}
+                    regExpValidator: /^[!-~]+$/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
                     height: 24 * guiApp.scaleFactor
@@ -130,7 +130,7 @@ Item
                     defaultPlaceholderText: qsTr("Password (Confirmation)")
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignLeft
-                    regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
+                    regExpValidator: /^[!-~]+$/
                     echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
                     passwordChar: "•"
                     height: 24 * guiApp.scaleFactor
