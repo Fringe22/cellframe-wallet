@@ -104,6 +104,10 @@ void DapTokensWalletModel::updateAllToken(const QList<CommonWallet::WalletTokens
     {
         m_items.append(DapTokensWalletModel::Item(item));
     }
+    
+    // Sort tokens by name after population
+    sortTokensByName();
+    
     endResetModel();
 }
 
@@ -121,6 +125,10 @@ void DapTokensWalletModel::setDataFromOtherModel(const QList<DapTokensWalletMode
     beginResetModel();
     m_items.clear();
     m_items.append(items);
+    
+    // Sort tokens by name after setting data
+    sortTokensByName();
+    
     emit sizeChanged();
     endResetModel();
 }
@@ -363,5 +371,17 @@ ItemTokensBridge &ItemTokensBridge::operator =(ItemTokensBridge &&a_src)
         a_src.d = nullptr;
     }
     return *this;
+}
+
+void DapTokensWalletModel::sortTokensByName()
+{
+    if (m_items.isEmpty())
+        return;
+    
+    // Sort tokens by name in alphabetical order (case-insensitive)
+    std::sort(m_items.begin(), m_items.end(), 
+        [](const DapTokensWalletModel::Item& a, const DapTokensWalletModel::Item& b) {
+            return a.tokenName.toLower() < b.tokenName.toLower();
+        });
 }
 
