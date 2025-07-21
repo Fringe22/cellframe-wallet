@@ -70,6 +70,7 @@ Page
                                 nodeMasterModule.currentIndexModel = index
                                 currentIndex = index
                                 updateTokens()
+                                updateMasterNodeData()
                                 updateScreenVisibility()
                             }
                         }
@@ -110,11 +111,11 @@ Page
                     {
                         anchors.top: parent.bottom
                         anchors.topMargin: -3 * guiApp.scaleFactor
-                        width: modelMasterNode.count > 0 ? tabsView.currentItem.width : 0
+                        width: modelMasterNode.count > 0 && tabsView.currentItem ? tabsView.currentItem.width : 0
                         height: 2 * guiApp.scaleFactor
 
                         radius: 8
-                        x: modelMasterNode.count > 0 ? tabsView.currentItem.x : 0
+                        x: modelMasterNode.count > 0 && tabsView.currentItem ? tabsView.currentItem.x : 0
                         z: parent.z + 1
                         color: currTheme.lime
 
@@ -201,6 +202,7 @@ Page
     {
         tabsView.currentIndex = nodeMasterModule.currentIndexModel
         updateTokens()
+        updateMasterNodeData()
         updateScreenVisibility()
         nodeMasterModule.statusProcessing = true
     }
@@ -231,6 +233,19 @@ Page
         }
     }
 
+    function updateMasterNodeData()
+    {
+        if(masterNodeScreen)
+        {
+            var newData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            // Only update if data actually changed
+            if(masterNodeScreen.masterNodeData !== newData)
+            {
+                masterNodeScreen.masterNodeData = newData
+            }
+        }
+    }
+
     function changeCurrentWallet(wallet)
     {
         if(wallet !== "") {
@@ -248,10 +263,7 @@ Page
         function onCurrentIndexModelChanged()
         {
             tabsView.currentIndex = nodeMasterModule.currentIndexModel
-            if(masterNodeScreen)
-            {
-                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
-            }
+            updateMasterNodeData()
             updateScreenVisibility()
         }
 
@@ -259,50 +271,35 @@ Page
         {
             updateTokens()
             changeCurrentWallet(nodeMasterModule.currentWalletName)
-            if(masterNodeScreen)
-            {
-                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
-            }
+            updateMasterNodeData()
             updateScreenVisibility()
         }
 
         function onMasterNodeModelDataChanged()
         {
             updateTokens()
-            if(masterNodeScreen)
-            {
-                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
-            }
+            updateMasterNodeData()
             updateScreenVisibility()
         }
 
         function onMasterNodeDataChanged()
         {
             updateTokens()
-            if(masterNodeScreen)
-            {
-                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
-            }
+            updateMasterNodeData()
             updateScreenVisibility()
         }
 
         function onRegistrationNodeChanged()
         {
             updateTokens()
-            if(masterNodeScreen)
-            {
-                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
-            }
+            updateMasterNodeData()
             updateScreenVisibility()
         }
 
         function onMasterNodeChanged()
         {
             updateTokens()
-            if(masterNodeScreen)
-            {
-                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
-            }
+            updateMasterNodeData()
             updateScreenVisibility()
         }
     }

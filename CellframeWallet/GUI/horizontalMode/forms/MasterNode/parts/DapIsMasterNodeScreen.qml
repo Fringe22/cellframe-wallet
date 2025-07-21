@@ -299,7 +299,7 @@ Item
             Item
         {
             id: baseInfoItem
-            width: parent.width
+            width: parent ? parent.width : 0
             height: Math.max(keyText.contentHeight, valueText.contentHeight)
 
             Text
@@ -479,7 +479,7 @@ Item
                 Text
                 {
                     id: serviceNameTab
-                    height: parent.height
+                    height: parent ? parent.height : 0
                     anchors.right: parent.right
                     anchors.rightMargin: spacing
                     anchors.verticalCenter: parent.verticalCenter
@@ -503,7 +503,7 @@ Item
                 height: 2 * guiApp.scaleFactor
 
                 radius: 8
-                x: servicesTabsView.currentItem.x
+                x: servicesTabsView.currentItem ? servicesTabsView.currentItem.x : 0
                 color: currTheme.lime
 
                 Behavior on x {NumberAnimation{duration: 200}}
@@ -531,7 +531,7 @@ Item
             Item
         {
             id: secondInfoItem
-            width: parent.width
+            width: parent ? parent.width : 0
             height: Math.max(keyText2.contentHeight, valueText2.contentHeight)
 
             Text
