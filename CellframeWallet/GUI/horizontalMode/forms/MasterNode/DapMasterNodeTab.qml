@@ -40,11 +40,20 @@ DapPage {
 
     Component.onCompleted:
     {
+        updateRightPanelState()
+    }
+
+    function updateRightPanelState()
+    {
         if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
         {
             dapRightPanel.push(createMasterNodeDone)
         }
         else if(nodeMasterModule.creationStage > 0 && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
+        {
+            dapRightPanel.push(loaderMasterNodePanel)
+        }
+        else if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
         {
             dapRightPanel.push(loaderMasterNodePanel)
         }
@@ -65,41 +74,43 @@ DapPage {
 
         function onRegistrationNodeChanged()
         {
-            dapRightPanel.push(loaderMasterNodePanel)
+            updateRightPanelState()
         }
 
         function onCreationStageChanged()
         {
-            if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
-            {
-                dapRightPanel.push(createMasterNodeDone)
-            }
+            updateRightPanelState()
+        }
+
+        function onMasterNodeModelDataChanged()
+        {
+            updateRightPanelState()
+        }
+
+        function onMasterNodeDataChanged()
+        {
+            updateRightPanelState()
         }
 
         function onCurrentNetworkChanged()
         {
-            if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
-            {
-                dapRightPanel.push(loaderMasterNodePanel)
-            }
-            else
-            {
-                dapRightPanel.push(baseMasterNodePanel)
-            }
-
+            updateRightPanelState()
             nodeMasterModule.clearCertificate();
         }
 
         function onMasterNodeCreated()
         {
-            if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
-            {
-                dapRightPanel.push(loaderMasterNodePanel)
-            }
-            else
-            {
-                dapRightPanel.push(baseMasterNodePanel)
-            }
+            updateRightPanelState()
+        }
+
+        function onFullStageListUpdate()
+        {
+            updateRightPanelState()
+        }
+
+        function onIsStartRegistrationChanged()
+        {
+            updateRightPanelState()
         }
 
         function onCertMovedSignal(numberMessage)
