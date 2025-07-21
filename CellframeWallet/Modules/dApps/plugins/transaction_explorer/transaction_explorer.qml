@@ -25,6 +25,14 @@ Page {
     property int totalPages: 0
     property var paginatedTransactions: []
     
+    // NEW: QML ListModel for more reliable ListView updates
+    ListModel {
+        id: transactionListModel
+    }
+    
+    // NEW: UI blocking during list updates
+    property bool isUpdatingList: false
+    
     // NEW: Improved multi-network buffer architecture
     property var networkBuffers: ({}) // {network: [expanding buffer of transactions]}
     property var networkOffsets: ({}) // {network: current offset}
@@ -423,8 +431,17 @@ Page {
                         
                         ListView {
                             id: transactionListView
-                            model: paginatedTransactions
-                            enabled: !isPaginationLoading
+                            anchors.fill: parent
+                            model: transactionListModel
+                            enabled: !isPaginationLoading && !isUpdatingList
+                            
+                            onCountChanged: {
+                                console.log(`LISTVIEW: Model count changed to ${count}`)
+                            }
+                            
+                            Component.onCompleted: {
+                                console.log(`LISTVIEW: ListView completed. Initial count=${count}`)
+                            }
                             
                             delegate: Rectangle {
                                 width: ListView.view ? ListView.view.width : 200
@@ -449,12 +466,12 @@ Page {
                                         width: 60
                                         height: 25
                                         radius: 12
-                                        color: getStatusColor(modelData.status || "UNKNOWN")
+                                        color: getStatusColor(model.status || "UNKNOWN")
                                         Layout.preferredWidth: 80
                                         
                                         Text {
                                             anchors.centerIn: parent
-                                            text: getStatusText(modelData.status || "UNKNOWN")
+                                            text: getStatusText(model.status || "UNKNOWN")
                                             font.pixelSize: 10
                                             font.bold: true
                                             color: textColor
@@ -463,7 +480,7 @@ Page {
                                     
                                     // Date
                                     Text {
-                                        text: formatDate(modelData.date)
+                                        text: formatDate(model.date)
                                         font.pixelSize: 12
                                         color: textColor
                                         Layout.preferredWidth: 150
@@ -472,21 +489,54 @@ Page {
                                     
                                     // Amount
                                     Text {
-                                        text: formatAmount(modelData.amount, modelData.token, modelData.type, modelData.from, modelData.to)
+                                        text: formatAmount(model.amount, model.token, model.type, model.from, model.to)
                                         font.pixelSize: 12
-                                        color: getAmountColor(modelData.type, modelData.from, modelData.to)
+                                        color: getAmountColor(model.type, model.from, model.to)
                                         Layout.preferredWidth: 150
                                         elide: Text.ElideRight
                                     }
                                     
                                     // Hash
                                     Text {
-                                        text: formatHash(modelData.hash)
+                                        text: formatHash(model.hash)
                                         font.pixelSize: 12
                                         color: subtextColor
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
+                                }
+                            }
+                        }
+                        
+                        // List update loading overlay
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Qt.rgba(0, 0, 0, 0.1)
+                            visible: isUpdatingList
+                            z: 5
+                            
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 60
+                                height: 60
+                                radius: 30
+                                color: accentColor
+                                opacity: 0.8
+                                
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "..."
+                                    color: primaryColor
+                                    font.pixelSize: 16
+                                    font.bold: true
+                                }
+                                
+                                RotationAnimation on rotation {
+                                    duration: 500
+                                    loops: Animation.Infinite
+                                    from: 0
+                                    to: 360
+                                    running: isUpdatingList
                                 }
                             }
                         }
@@ -497,7 +547,7 @@ Page {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         color: "transparent"
-                        visible: !isLoading && paginatedTransactions.length === 0
+                        visible: !isLoading && transactionListModel.count === 0
                         
                         ColumnLayout {
                             anchors.centerIn: parent
@@ -525,7 +575,7 @@ Page {
                         height: 60
                         color: secondaryColor
                         radius: 10
-                        visible: !isLoading && (paginatedTransactions.length > 0 || currentPage > 0 || isPaginationLoading)
+                        visible: !isLoading && (transactionListModel.count > 0 || currentPage > 0 || isPaginationLoading)
                         
                         RowLayout {
                             anchors.fill: parent
@@ -535,7 +585,7 @@ Page {
                             // Previous Page Button
                             Button {
                                 text: "← Previous"
-                                enabled: currentPage > 0 && !isPaginationLoading
+                                enabled: currentPage > 0 && !isPaginationLoading && !isUpdatingList
                                 width: 120
                                 
                                 background: Rectangle {
@@ -543,7 +593,7 @@ Page {
                                            (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
                                            subtextColor
                                     radius: 6
-                                    opacity: isPaginationLoading ? 0.5 : 1.0
+                                    opacity: (isPaginationLoading || isUpdatingList) ? 0.5 : 1.0
                                 }
                                 
                                 contentItem: Text {
@@ -563,6 +613,9 @@ Page {
                                     if (isPaginationLoading) {
                                         return "Loading next page..."
                                     }
+                                    if (isUpdatingList) {
+                                        return "Updating list..."
+                                    }
                                     const startItem = currentPage * itemsPerPage + 1
                                     const totalCount = (searchQuery && searchQuery.length > 0) ? filteredTransactions.length : stableGlobalCount
                                     const endItem = Math.min((currentPage + 1) * itemsPerPage, totalCount)
@@ -570,7 +623,7 @@ Page {
                                     return startItem + "-" + endItem + " transactions" + searchText + " (Page " + (currentPage + 1) + " of " + Math.max(1, totalPages) + ")"
                                 }
                                 font.pixelSize: 14
-                                color: isPaginationLoading ? accentColor : textColor
+                                color: (isPaginationLoading || isUpdatingList) ? accentColor : textColor
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                             }
@@ -578,7 +631,7 @@ Page {
                             // Next Page Button
                             Button {
                                 text: "Next →"
-                                enabled: currentPage < totalPages - 1 && !isPaginationLoading
+                                enabled: currentPage < totalPages - 1 && !isPaginationLoading && !isUpdatingList
                                 width: 120
                                 
                                 background: Rectangle {
@@ -586,7 +639,7 @@ Page {
                                            (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
                                            subtextColor
                                     radius: 6
-                                    opacity: isPaginationLoading ? 0.5 : 1.0
+                                    opacity: (isPaginationLoading || isUpdatingList) ? 0.5 : 1.0
                                 }
                                 
                                 contentItem: Text {
@@ -932,6 +985,9 @@ Page {
     function loadDataForNextPage(targetPage) {
         console.log(`=== LOADING DATA FOR PAGE ${targetPage} ===`)
         
+        // Store target page to ensure we navigate to correct page after loading
+        const storedTargetPage = targetPage
+        
         let loadedCount = 0
         let expectedCount = networks.length
         
@@ -988,13 +1044,17 @@ Page {
                         
                         loadedCount++
                         if (loadedCount >= expectedCount) {
-                            console.log("All data loaded for next page - updating pagination and navigating")
+                            console.log(`All data loaded for page ${storedTargetPage} - updating pagination and navigating`)
                             updateGlobalPaginationFromBuffers()
                             
-                            // Now navigate to target page and clear loading state
-                            currentPage = targetPage
+                            // CRITICAL: Set currentPage BEFORE updating UI
+                            currentPage = storedTargetPage
+                            console.log(`Navigation: currentPage set to ${currentPage}`)
+                            
+                            // Clear loading state
                             isPaginationLoading = false
-                            console.log(`Navigating to page ${currentPage}`)
+                            
+                            // Update UI with new page
                             updatePaginatedTransactions()
                         }
                     })
@@ -1006,7 +1066,7 @@ Page {
                         updateGlobalPaginationFromBuffers()
                         
                         // Navigate even if there was an error and clear loading state
-                        currentPage = targetPage
+                        currentPage = storedTargetPage
                         isPaginationLoading = false
                         updatePaginatedTransactions()
                     }
@@ -1338,6 +1398,9 @@ Page {
         console.log(`DEBUG: allTransactions.length = ${allTransactions.length}`)
         console.log(`DEBUG: filteredTransactions.length = ${filteredTransactions.length}`)
         
+        // Block UI during list update
+        isUpdatingList = true
+        
         const startIndex = currentPage * itemsPerPage
         const endIndex = startIndex + itemsPerPage
         
@@ -1345,33 +1408,44 @@ Page {
         console.log(`Current page: ${currentPage}, Items per page: ${itemsPerPage}`)
         console.log(`Start index: ${startIndex}, End index: ${endIndex}`)
         
-        if (searchQuery && searchQuery.length > 0) {
-            // When searching, use filtered transactions
-            console.log(`Using filtered transactions (${filteredTransactions.length} total)`)
-            paginatedTransactions = filteredTransactions.slice(startIndex, endIndex)
-        } else {
-            // When not searching, use all loaded transactions 
-            console.log(`Using all loaded transactions (${allTransactions.length} total)`)
-            paginatedTransactions = allTransactions.slice(startIndex, endIndex)
-        }
-        
-        console.log(`Result: ${paginatedTransactions.length} transactions for current page`)
-        if (paginatedTransactions.length > 0) {
-            console.log(`First tx hash: ${paginatedTransactions[0].hash}`)
-        }
-        console.log(`DEBUG: paginatedTransactions updated, triggering QML model refresh`)
-        
-        // Force QML ListView model refresh
-        transactionListView.model = null
-        transactionListView.model = paginatedTransactions
-        
-        console.log(`=== END PAGINATION ===`)
+        // Use Qt.callLater to make list update smoother
+        Qt.callLater(function() {
+            if (searchQuery && searchQuery.length > 0) {
+                // When searching, use filtered transactions
+                console.log(`Using filtered transactions (${filteredTransactions.length} total)`)
+                transactionListModel.clear()
+                for (let i = startIndex; i < endIndex; ++i) {
+                    if (i < filteredTransactions.length) {
+                        transactionListModel.append(filteredTransactions[i])
+                    }
+                }
+            } else {
+                // When not searching, use all loaded transactions 
+                console.log(`Using all loaded transactions (${allTransactions.length} total)`)
+                transactionListModel.clear()
+                for (let i = startIndex; i < endIndex; ++i) {
+                    if (i < allTransactions.length) {
+                        transactionListModel.append(allTransactions[i])
+                    }
+                }
+            }
+            
+            console.log(`Result: ${transactionListModel.count} transactions for current page`)
+            if (transactionListModel.count > 0) {
+                console.log(`First tx hash: ${transactionListModel.get(0).hash}`)
+            }
+            
+            // Unblock UI after update
+            isUpdatingList = false
+            
+            console.log(`=== END PAGINATION ===`)
+        })
     }
     
     function goToPreviousPage() {
-        // Don't allow navigation during pagination loading
-        if (isPaginationLoading) {
-            console.log("Pagination loading in progress, ignoring previous page request")
+        // Don't allow navigation during pagination loading or list updating
+        if (isPaginationLoading || isUpdatingList) {
+            console.log("Pagination loading or list updating in progress, ignoring previous page request")
             return
         }
         
