@@ -767,6 +767,11 @@ Page {
         loadInitialData()
     }
 
+    function loadInitialData() {
+        refillCache()
+        appendMainListFromCache()
+    }
+
     function refillCache() {
         // Refill cache with new transactions
         networks.forEach(network => {
@@ -819,10 +824,8 @@ Page {
                         const txData = JSON.parse(txResult)
                         if (txData.result && Array.isArray(txData.result)) {
                             networkBuffers[network] = networkBuffers[network].concat(parseTransactions(txData, network))
-                            console.log(`refillCache: Network ${network}: parsed ${networkBuffers[network].length} transactions`)
-
+                            console.log(`refillCache: Network ${network}: parsed ${lenToRefill} transactions`)
                             networkOffsets[network] += lenToRefill
-                            console.log(`refillCache: Network ${network}: offset updated to ${networkOffsets[network]}`)
                         } catch (e) {
                             console.error("refillCache: Error parsing transactions for", network, ":", e)
                             console.log("refillCache: Raw transactions response:", txResult)
@@ -832,13 +835,8 @@ Page {
             }
         })
     }
-    
-    function loadInitialData() {
-        refillCache()
-        updateMainList()
-    }
 
-    function updateMainList() {
+    function appendMainListFromCache() {
         // sort networkBuffers by date
         networks.forEach(network => {
             networkBuffers[network].sort((a, b) => {
@@ -854,55 +852,36 @@ Page {
         const seenHashes = new Set()
 
         for (let i = 0; i < cacheSize; i++) {
-
             // take most recent transaction among all networks
-            let mostRecentTx = null
+            let mostRecentNetwork = networks[0]
             networks.forEach(network => {
-                if (networkBuffers[network][i].date > mostRecentTx.date) {
+                if (networkBuffers[network][0].date > networkBuffers[mostRecentNetwork][0].date) {
                     mostRecentTx = networkBuffers[network][i]
+                    mostRecentNetwork = network
                 }
             })
-            
+            let mostRecentTx = networkBuffers[mostRecentNetwork].shift()
+
+            if (!seenHashes.has(mostRecentTx.hash)) {
+                seenHashes.add(mostRecentTx.hash)
+                uniqueTransactions.push(mostRecentTx)
+            }
         }
 
-        uniqueTransactions.sort((a, b) => {
-    }
-    
-    function updateGlobalData() {
-        // Combine all network transactions
-        let allBufferTransactions = []
-        networks.forEach(network => {
-            if (networkBuffers[network] && Array.isArray(networkBuffers[network])) {
-                allBufferTransactions = allBufferTransactions.concat(networkBuffers[network])
-            }
-        })
-        
-        // Remove duplicates and sort by date
-        const uniqueTransactions = []
-        const seenHashes = new Set()
-        
-        allBufferTransactions.forEach(tx => {
-            if (!seenHashes.has(tx.hash)) {
-                seenHashes.add(tx.hash)
-                uniqueTransactions.push(tx)
-            }
-        })
-        
         uniqueTransactions.sort((a, b) => {
             const dateA = new Date(a.date || 0)
             const dateB = new Date(b.date || 0)
             return dateB - dateA
         })
-        
-        allTransactions = uniqueTransactions
-        updatePagination()
+
+        allTransactions.concat(uniqueTransactions)
+
+        refillCache()
     }
     
     // === NAVIGATION ===
     
     function goToNextPage() {
-        if (isOperating) return
-        
         if (searchQuery.length > 0) {
             // Search mode - simple navigation
             const maxPage = Math.ceil(filteredTransactions.length / itemsPerPage) - 1
@@ -914,176 +893,25 @@ Page {
             // Normal mode - check cache first
             const maxPage = Math.ceil(stableGlobalCount / itemsPerPage) - 1
             if (currentPage < maxPage) {
-                ensureCacheIsFresh(function() {
-                    const nextPageEnd = (currentPage + 2) * itemsPerPage
-                    
-                    if (nextPageEnd <= allTransactions.length) {
-                        currentPage++
-                        updatePaginatedTransactions()
-                    } else {
-                        isOperating = true
-                        loadMoreData(currentPage + 1)
-                    }
-                })
+                currentPage++
+                if (allTransactions.length < currentPage * itemsPerPage) {
+                    appendMainListFromCache()
+                }
+                updatePaginatedTransactions()
             }
         }
     }
     
     function goToPreviousPage() {
-        if (isOperating) return
-        
         if (currentPage > 0) {
             if (searchQuery.length > 0) {
                 currentPage--
                 updatePaginatedTransactions()
             } else {
-                ensureCacheIsFresh(function() {
-                    currentPage--
-                    updatePaginatedTransactions()
-                })
+                currentPage--
+                updatePaginatedTransactions()
             }
         }
-    }
-    
-    function loadMoreData(targetPage) {
-        let loadedCount = 0
-        let expectedCount = networks.length
-        
-        networks.forEach(network => {
-            const currentSize = networkBuffers[network] ? networkBuffers[network].length : 0
-            const offset = currentSize
-            
-            python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
-                [network, 40, offset, "http://" + remoteNodeUrl], function(result) {
-                
-                try {
-                    // Validate JSON before parsing
-                    if (!result || typeof result !== 'string' || result.trim() === '') {
-                        throw new Error("Empty response for more data")
-                    }
-                    
-                    const data = JSON.parse(result)
-                    if (data.result && Array.isArray(data.result)) {
-                        const newTxs = parseTransactions(data, network)
-                        if (!networkBuffers[network]) networkBuffers[network] = []
-                        networkBuffers[network] = networkBuffers[network].concat(newTxs)
-                        console.log(`Network ${network}: loaded ${newTxs.length} more transactions`)
-                    }
-                } catch (e) {
-                    console.error("Error loading more data for", network, ":", e)
-                    console.log("Raw response:", result)
-                }
-                
-                loadedCount++
-                if (loadedCount >= expectedCount) {
-                    updateGlobalData()
-                    currentPage = targetPage
-                    isOperating = false
-                    updatePaginatedTransactions()
-                }
-            })
-        })
-    }
-    
-    function ensureCacheIsFresh(callback) {
-        isOperating = true
-        
-        let checkedCount = 0
-        let expectedCount = networks.length
-        let needsRefresh = false
-        
-        networks.forEach(network => {
-            python.call('remote_node_wrapper.get_transaction_count_from_remote_node', 
-                [network, "http://" + remoteNodeUrl], function(result) {
-                
-                try {
-                    // Validate JSON before parsing
-                    if (!result || typeof result !== 'string' || result.trim() === '') {
-                        throw new Error("Empty cache check response")
-                    }
-                    
-                    const data = JSON.parse(result)
-                    let newCount = 0
-                    
-                    if (data.result && Array.isArray(data.result) && data.result.length > 0) {
-                        newCount = data.result[0]["Number of transaction"]
-                    }
-                    
-                    const oldCount = networkTotalCounts[network] || 0
-                    if (newCount > oldCount) {
-                        needsRefresh = true
-                        console.log(`Cache stale for ${network}: ${oldCount} -> ${newCount}`)
-                    }
-                } catch (e) {
-                    console.error("Error checking cache for", network, ":", e)
-                    console.log("Raw response:", result)
-                }
-                
-                checkedCount++
-                if (checkedCount >= expectedCount) {
-                    if (needsRefresh) {
-                        console.log("Cache refresh needed")
-                        refreshCache(callback)
-                    } else {
-                        console.log("Cache is fresh")
-                        isOperating = false
-                        callback()
-                    }
-                }
-            })
-        })
-    }
-    
-    function refreshCache(callback) {
-        let loadedCount = 0
-        let expectedCount = networks.length
-        
-        networks.forEach(network => {
-            python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
-                [network, 80, 0, "http://" + remoteNodeUrl], function(result) {
-                
-                try {
-                    // Validate JSON before parsing
-                    if (!result || typeof result !== 'string' || result.trim() === '') {
-                        throw new Error("Empty cache refresh response")
-                    }
-                    
-                    const data = JSON.parse(result)
-                    if (data.result && Array.isArray(data.result)) {
-                        networkBuffers[network] = parseTransactions(data, network)
-                        console.log(`Network ${network}: refreshed with ${networkBuffers[network].length} transactions`)
-                        
-                        // Update count
-                        python.call('remote_node_wrapper.get_transaction_count_from_remote_node', 
-                            [network, "http://" + remoteNodeUrl], function(countResult) {
-                            try {
-                                if (!countResult || typeof countResult !== 'string' || countResult.trim() === '') {
-                                    throw new Error("Empty count update response")
-                                }
-                                
-                                const countData = JSON.parse(countResult)
-                                if (countData.result && Array.isArray(countData.result) && countData.result.length > 0) {
-                                    networkTotalCounts[network] = countData.result[0]["Number of transaction"]
-                                }
-                            } catch (e) {
-                                console.error("Error updating count for", network, ":", e)
-                                console.log("Raw count response:", countResult)
-                            }
-                        })
-                    }
-                } catch (e) {
-                    console.error("Error refreshing cache for", network, ":", e)
-                    console.log("Raw response:", result)
-                }
-                
-                loadedCount++
-                if (loadedCount >= expectedCount) {
-                    updateGlobalData()
-                    isOperating = false
-                    callback()
-                }
-            })
-        })
     }
     
     // === DATA PROCESSING ===
