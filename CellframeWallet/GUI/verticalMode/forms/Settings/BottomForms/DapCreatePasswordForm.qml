@@ -51,7 +51,7 @@ DapBottomScreen {
                 defaultPlaceholderText: qsTr("Password")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
-                regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
+                regExpValidator: /^[!-~]+$/
                 selectByMouse: true
                 contextMenuEnabled: true
 
@@ -96,7 +96,7 @@ DapBottomScreen {
                 defaultPlaceholderText: qsTr("Password confirmation")
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
-                regExpValidator: /[^а-яёъьА-ЯЁЪЬ\s]+/
+                regExpValidator: /^[!-~]+$/
                 selectByMouse: true
                 contextMenuEnabled: true
 

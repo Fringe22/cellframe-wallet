@@ -24,8 +24,8 @@ DapMessagePopup {
 
     ListModel{
         id: logsModel
-        ListElement{name: qsTr("Cellframe node logs")}
-        ListElement{name: qsTr("Wallet logs")}
+        ListElement{name: qsTr("Cellframe node logs"); typeStr: "Node"}
+        ListElement{name: qsTr("Wallet logs"); typeStr: "GUI"}
 
         Component.onCompleted:
         {
@@ -276,14 +276,13 @@ DapMessagePopup {
         selectedNameFilter.index: 0
         modality: Qt.WindowModal
 
-
-        onFileChanged:
+        onAccepted:
         {
             var resultAddres = String(currentFile).replace(/file:\/\//,"");
             resultAddres = resultAddres.replace(/\.([$A-Za-z0-9]{2,4})/,"");
             resultAddres += "." + selectedNameFilter.extensions[0];
 
-            logsModule.exportLog(resultAddres, comboboxLogs.currentIndex, currentPeriod)
+            logsModule.exportLog(resultAddres, logsModel.get(comboboxLogs.currentIndex).typeStr, currentPeriod)
         }
     }
 
@@ -311,5 +310,19 @@ DapMessagePopup {
 
             root.close();
         }
+    }
+
+    function openExport()
+    {
+        var typeString = logsModule.getCurentTypeString()
+        var idx = 0;
+        for(idx; idx < logsModel.count; idx++)
+        {
+            if(logsModel.get(idx).typeStr === typeString)
+                break;
+        }
+
+        comboboxLogs.setCurrentIndex(idx)
+        open()
     }
 }

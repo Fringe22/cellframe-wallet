@@ -253,9 +253,6 @@ Rectangle {
 
     DapAwareSeedPhrase {
         id: awareSeedPhrasePopup
-        anchors.fill: parent
-        visible: false
-        z: 10
     }
 
     DapTransactionInfoPopup {

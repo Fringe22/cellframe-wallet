@@ -23,7 +23,7 @@ Controls.DapTopPanel
         fontButton: mainFont.dapFont.medium14
         horizontalAligmentText: Text.AlignHCenter
 
-        onClicked: exportPopup.open()
+        onClicked: exportPopup.openExport()
 
         Widgets.DapCustomToolTip{
             contentText: qsTr("Export failure logs to file")
