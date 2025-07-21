@@ -59,6 +59,7 @@ Rectangle {
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
+    property alias awareSeedPhrasePopup: awareSeedPhrasePopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -256,6 +257,10 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 9
+    }
+
+    DapAwareSeedPhrase {
+        id: awareSeedPhrasePopup
     }
 
     DapTransactionInfoPopup {
@@ -778,8 +783,26 @@ Rectangle {
         interval: 2000
         repeat: false
         onTriggered: {
+            settingsModule.resetNodeVersion();
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
             settingsModule.checkNodeVersion();
+            if (app.nodeMode === 0) settingsModule.checkNeedDownload();
+        }
+    }
+
+    // Timer for checking node installation status every 5 seconds
+    Timer {
+        id: nodeInstallationCheckTimer
+        interval: 15000 // 15 seconds
+        repeat: true
+        running: false // Start stopped, will be controlled by checkNeedDownload response
+
+        onTriggered: {
+            // Call checkNeedDownload to get current status
+            if (app.nodeMode === 0) {
+                console.log("Node installation check: calling checkNeedDownload");
+                settingsModule.checkNeedDownload();
+            }
         }
     }
 
@@ -805,6 +828,32 @@ Rectangle {
     }
 
     Connections {
+        target: cellframeNodeWrapper
+
+        function onNodeInstalledChange() {
+            console.log("cellframeNodeWrapper: nodeInstalled changed to", cellframeNodeWrapper.nodeInstalled);
+            if (app.nodeMode === 0 && !cellframeNodeWrapper.nodeInstalled) {
+                // Node was uninstalled - show download dialog
+                console.log("Node was uninstalled, showing download dialog");
+                nodeInstallationCheckTimer.start()
+                settingsModule.nodeUpdateType = 5;
+                settingsModule.setNeedDownloadNode();
+                openPopupUpdateNode();
+            }
+            else if(app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled)
+            {
+                if(messagePopupUpdateNode.isNeedInstallNode)
+                {
+                    nodeInstallationCheckTimer.stop()
+                    messagePopupUpdateNode.close()
+                    messagePopupUpdateNode.isNeedInstallNode = false
+                }
+                settingsModule.checkNodeVersion();
+            }
+        }
+    }
+
+    Connections {
         target: settingsModule
 
         function onSigVersionInfo(versionResult) {
@@ -819,20 +868,32 @@ Rectangle {
                 if (jsonDocument.isManualCheck) {
                     // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
-                } else {
-                    // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
-                }
-            } else {
-                // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
-            }
+                } else
+                // console.log("[DapMainApplicationWindow] Automatic check - no update, no dialog shown");
+                {}
+            } else
+            // console.log("The version value cannot be retrieved. Reply: ", jsonDocument.message);
+            {}
         }
 
         function onSignalIsNeedInstallNode(isNeed, url) {
             console.log("onSignalIsNeedInstallNode", isNeed, url);
             if (isNeed) {
-                settingsModule.nodeUpdateType = 5;
-                settingsModule.setNeedDownloadNode();
+                console.log("Node needs installation (from settingsModule)");
+                nodeInstallationCheckTimer.start()
+                settingsModule.nodeUpdateType = 5
+                settingsModule.setNeedDownloadNode()
                 openPopupUpdateNode();
+            }
+            else
+            {
+                if(messagePopupUpdateNode.isNeedInstallNode)
+                {
+                    nodeInstallationCheckTimer.stop()
+                    messagePopupUpdateNode.close()
+                    messagePopupUpdateNode.isNeedInstallNode = false
+                }
+                settingsModule.checkNodeVersion();
             }
         }
 
@@ -962,6 +1023,7 @@ Rectangle {
     function openPopupUpdateNode() {
         var type = settingsModule.nodeUpdateType;
         if (type === 1) {
+            messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonCancel.visible = true;
             messagePopupUpdateNode.dapButtonOk.visible = false;
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
@@ -972,6 +1034,7 @@ Rectangle {
             var text = qsTr("You're using the most up-to-date version of node.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 2) {
+            messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
@@ -983,6 +1046,7 @@ Rectangle {
             var text = qsTr("Your current node version ") + settingsModule.nodeVersion + qsTr(" is not compatible. Please update to the latest supported version to continue.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 3) {
+            messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade");
@@ -997,6 +1061,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 4) // Update
         {
+            messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
@@ -1014,6 +1079,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {
+            messagePopupUpdateNode.isNeedInstallNode = true
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;

@@ -23,11 +23,13 @@ public:
     Q_PROPERTY(int currentType READ currentType NOTIFY currentTypeChanged)
     Q_INVOKABLE int currentType(){return m_configLog.first;}
 
+    Q_INVOKABLE QString getCurentTypeString();
+
     Q_PROPERTY(bool flagLogUpdate READ flagLogUpdate WRITE setFlagLogUpdate NOTIFY flagLogUpdateChanged)
     Q_INVOKABLE bool flagLogUpdate();
     Q_INVOKABLE void setFlagLogUpdate(bool flag);
 
-    Q_INVOKABLE void exportLog(QString path, int type, QString period);
+    Q_INVOKABLE void exportLog(QString path, QString typeStr, QString period);
 //    Q_PROPERTY(qiunt64 posList READ posList WRITE setPosList NOTIFY posListChanged)
 //    Q_INVOKABLE quint64 posList(){return currentPos;};
 //    Q_INVOKABLE quint64 setPosList(quint64 pos){currentPos = pos;};
@@ -59,6 +61,7 @@ private:
     void readLog();
 
     QString getLogFileName(QString folder, LogType type);
+    LogType convertStringToType(QString typeStr);
 
 private:
     DapLogsReader * m_logReader;
