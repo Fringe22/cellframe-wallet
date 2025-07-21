@@ -70,6 +70,7 @@ Page
                                 nodeMasterModule.currentIndexModel = index
                                 currentIndex = index
                                 updateTokens()
+                                updateScreenVisibility()
                             }
                         }
 
@@ -159,8 +160,6 @@ Page
                 }
             }
 
-
-            // Default screen
             DapMainMasterNodeScreen
             {
                 id: baseScreen
@@ -169,7 +168,6 @@ Page
                 visible: !modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster
             }
 
-            // is master node Screen
             ScrollView
             {
                 id: masterScrollView
@@ -203,6 +201,7 @@ Page
     {
         tabsView.currentIndex = nodeMasterModule.currentIndexModel
         updateTokens()
+        updateScreenVisibility()
         nodeMasterModule.statusProcessing = true
     }
 
@@ -219,6 +218,19 @@ Page
         baseScreen.updateText()
     }
 
+    function updateScreenVisibility()
+    {
+        var currentModelObject = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+        var isMasterNode = currentModelObject ? currentModelObject.isMaster : false
+        
+        baseScreen.visible = !isMasterNode
+        masterScrollView.visible = isMasterNode
+        
+        if (updateButton) {
+            updateButton.visible = isMasterNode || (checkInfoNode && checkInfoNode.isUpdating)
+        }
+    }
+
     function changeCurrentWallet(wallet)
     {
         if(wallet !== "") {
@@ -226,7 +238,6 @@ Page
             walletModule.updateWalletList()
         }
     }
-    // Binding to model count changes to update data when model is refreshed
     property int lastModelCount: 0
 
 
@@ -237,22 +248,62 @@ Page
         function onCurrentIndexModelChanged()
         {
             tabsView.currentIndex = nodeMasterModule.currentIndexModel
-            // Update masterNodeData when current index changes
             if(masterNodeScreen)
             {
                 masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
             }
+            updateScreenVisibility()
         }
 
         function onCurrentNetworkChanged()
         {
             updateTokens()
             changeCurrentWallet(nodeMasterModule.currentWalletName)
-            // Update masterNodeData when current network changes
             if(masterNodeScreen)
             {
                 masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
             }
+            updateScreenVisibility()
+        }
+
+        function onMasterNodeModelDataChanged()
+        {
+            updateTokens()
+            if(masterNodeScreen)
+            {
+                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            }
+            updateScreenVisibility()
+        }
+
+        function onMasterNodeDataChanged()
+        {
+            updateTokens()
+            if(masterNodeScreen)
+            {
+                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            }
+            updateScreenVisibility()
+        }
+
+        function onRegistrationNodeChanged()
+        {
+            updateTokens()
+            if(masterNodeScreen)
+            {
+                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            }
+            updateScreenVisibility()
+        }
+
+        function onMasterNodeChanged()
+        {
+            updateTokens()
+            if(masterNodeScreen)
+            {
+                masterNodeScreen.masterNodeData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            }
+            updateScreenVisibility()
         }
     }
 }

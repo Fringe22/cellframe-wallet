@@ -58,6 +58,12 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelMasterNode", m_masterNodeModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("checkInfoNode", m_checkNetworkInfo);
 
+    // Connect model signals to notify QML about data changes
+    connect(m_masterNodeModel, &DapGenericModelBase::sigItemChanged, this, &DapModuleMasterNode::masterNodeModelDataChanged);
+    connect(m_masterNodeModel, &DapGenericModelBase::sigItemAdded, this, &DapModuleMasterNode::masterNodeModelDataChanged);
+    connect(m_masterNodeModel, &DapGenericModelBase::sigItemRemoved, this, &DapModuleMasterNode::masterNodeModelDataChanged);
+    connect(m_masterNodeModel, &DapGenericModelBase::sigSizeChanged, this, &DapModuleMasterNode::masterNodeModelDataChanged);
+
     m_dataMasterNode->loadFullStagesList();
     m_dataMasterNode->loadMasterNodeBase();
     m_dataMasterNode->loadStageList();
@@ -190,6 +196,7 @@ void DapModuleMasterNode::updateModelByNetwork(const QString& network)
     {
         m_masterNodeModel->add(newItem);
     }
+    emit masterNodeModelDataChanged();
 }
 
 void DapModuleMasterNode::updateItemCurrentModel(const QString &item, const QString &value)

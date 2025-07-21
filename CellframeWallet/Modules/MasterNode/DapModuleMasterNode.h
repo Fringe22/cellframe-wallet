@@ -125,6 +125,7 @@ signals:
     void registrationCenceled();
 
     void currentIndexModelChanged();
+    void masterNodeModelDataChanged(); // New signal for model data changes
 private slots:
     void networkListUpdateSlot();
 

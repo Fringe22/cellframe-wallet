@@ -15,6 +15,48 @@ Rectangle
 
     color: currTheme.mainBackground
 
+    // Handle model updates from DapModuleMasterNode
+    Connections
+    {
+        target: nodeMasterModule
+        
+        function onMasterNodeModelDataChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onCurrentNetworkChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onMasterNodeDataChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onCurrentIndexModelChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onRegistrationNodeChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onMasterNodeChanged()
+        {
+            updateMasterNodeStatus()
+        }
+    }
+
+    function updateMasterNodeStatus()
+    {
+        // Force update of isMasterNode property
+        isMasterNode = nodeMasterModule.isMasterNode
+    }
+
     ColumnLayout
     {
         anchors.fill: parent
@@ -191,7 +233,7 @@ Rectangle
 
     Component.onCompleted:
     {
-
+        updateMasterNodeStatus()
     }
 
     Component.onDestruction:
