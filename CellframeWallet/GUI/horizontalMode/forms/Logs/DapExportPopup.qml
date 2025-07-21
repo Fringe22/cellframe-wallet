@@ -276,8 +276,7 @@ DapMessagePopup {
         selectedNameFilter.index: 0
         modality: Qt.WindowModal
 
-
-        onFileChanged:
+        onAccepted:
         {
             var resultAddres = String(currentFile).replace(/file:\/\//,"");
             resultAddres = resultAddres.replace(/\.([$A-Za-z0-9]{2,4})/,"");
