@@ -50,7 +50,7 @@ Item
         Behavior on opacity {NumberAnimation{duration: 200}}
 
         width: 298 * guiApp.scaleFactor
-        height: 260 * guiApp.scaleFactor
+        height: 292 * guiApp.scaleFactor
 
         color: currTheme.secondaryBackground
         radius: currTheme.popupRadius
@@ -85,13 +85,8 @@ Item
                 Layout.fillWidth: true
                 //height: 165 * guiApp.scaleFactor
                 Layout.rightMargin: 16 * guiApp.scaleFactor
+                Layout.topMargin: 24 * guiApp.scaleFactor
                 spacing: 0
-
-                Rectangle{
-                    Layout.fillWidth: true
-                    height: 1 * guiApp.scaleFactor
-                    color: currTheme.mainBackground
-                }
 
                 RowLayout{
                     Layout.topMargin: 16 * guiApp.scaleFactor
@@ -176,6 +171,7 @@ Item
                 Layout.topMargin: 24 * guiApp.scaleFactor
                 Layout.leftMargin: 32 * guiApp.scaleFactor
                 Layout.rightMargin: 32 * guiApp.scaleFactor
+                spacing: 10
                 DapButton
                 {
                     id: cancelBtn
