@@ -3,6 +3,7 @@
         <file>verticalMode/forms/controls/CopyButton.qml</file>
         <file>verticalMode/forms/controls/CopyPopup.qml</file>
         <file>verticalMode/forms/controls/DapActivateWalletPopup.qml</file>
+        <file>verticalMode/forms/controls/DapAwareSeedPhrase.qml</file>
         <file>verticalMode/forms/controls/DapBottomPopup.qml</file>
         <file>verticalMode/forms/controls/DapBottomScreen.qml</file>
         <file>verticalMode/forms/controls/DapContextMenu.qml</file>
@@ -102,7 +103,6 @@
         <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordConfirmation.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordForm.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ChooseWallet.qml</file>
-        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ConfigRemoteAddress.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Networks.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/NodeConnectionMode.qml</file>
@@ -195,6 +195,7 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/check_icon.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/copy.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/copy_hover.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/clear.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/cross.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/cross.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/cross_hover.png</file>
@@ -241,6 +242,7 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/search.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/Verified.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/Loader.gif</file>
@@ -261,6 +263,9 @@
         <file>verticalMode/Resources/translations/cellframe-wallet_zh.ts</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/add_pass_hover.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/IPAddressInputWithHistory.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
@@ -292,6 +297,7 @@
         <file>horizontalMode/forms/controls/CustomDropShadow.qml</file>
         <file>horizontalMode/forms/controls/CustomInnerShadow.qml</file>
         <file>horizontalMode/forms/controls/DapActivateWalletPopup.qml</file>
+        <file>horizontalMode/forms/controls/DapAwareSeedPhrase.qml</file>
         <file>horizontalMode/forms/controls/DapCertificatesComboBox.qml</file>
         <file>horizontalMode/forms/controls/DapContextMenu.qml</file>
         <file>horizontalMode/forms/controls/DapCreatePasswordWalletPopup.qml</file>
@@ -582,6 +588,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/check_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/copy_hover_small.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/copy_small.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/clear.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/cross.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/cross.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/cross_hover.png</file>
@@ -664,6 +671,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_hover_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/upload_icon.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/comingsoon_illustration.png</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/illustration_vpn-service.svg</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/lock_illustration.svg</file>
@@ -680,6 +688,7 @@
         <file>horizontalMode/Resources/Translations/Translation_zh.qm</file>
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
         <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
     </qresource>
