@@ -4,18 +4,23 @@ import QtQuick.Controls
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
+import qmlclipboard 1.0
 
-DapRectangleLitAndShaded
-{
-//    dapButtonClose.normalImageButton: pathResources + pathTheme + "/back_icon.png"
-//    dapButtonClose.hoverImageButton:  pathResources + pathTheme + "/back_icon_hover.png"
+DapRectangleLitAndShaded {
+    //    dapButtonClose.normalImageButton: pathResources + pathTheme + "/back_icon.png"
+    //    dapButtonClose.hoverImageButton:  pathResources + pathTheme + "/back_icon_hover.png"
 
-//    dapButtonClose.heightImageButton: 14 
-//    dapButtonClose.widthImageButton: 13 
+    //    dapButtonClose.heightImageButton: 14
+    //    dapButtonClose.widthImageButton: 13
 
-    property alias checkBox1: checkBox1
-    property alias checkBox2: checkBox2
-    property alias acceptedLayout: acceptedLayout
+    QMLClipboard {
+        id: clipboard
+    }
+
+    property string warning1
+    property string warning2
+
+    property int fieldsNumber: logicWallet.is12Words ? 12 : 24
 
     property alias dapButtonClose: itemButtonClose
 
@@ -24,84 +29,42 @@ DapRectangleLitAndShaded
 
     property alias dapTextMethod: textMethod
 
-    property alias dapWarningText1: warningText1
-    property alias dapWarningText2: warningText2
-
     property alias dapWordsGrid: wordsGrid
     property alias dapBackupFileName: backupFileName
 
     property alias dapTextTopMessage: textTopMessage
-//    property alias dapTextBottomMessage: textBottomMessage
+    //    property alias dapTextBottomMessage: textBottomMessage
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    Shortcut {
-       context: Qt.ApplicationShortcut
-       sequence: "Ctrl+V"
-
-       onActivated: {
-            if(logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode)
-            {
-                dapButtonNext.enabled = true
-                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
-            }
-       }
-    }
-
-    Shortcut {
-       context: Qt.ApplicationShortcut
-       sequence: "Ctrl+C"
-
-       onActivated: {
-            if(logicWallet.walletRecoveryType === "Words" && !logicWallet.restoreWalletMode && actionButton.enabled)
-            {
-                dapButtonNext.enabled = true
-                walletHashManager.copyWordsToClipboard()
-
-                mainWindow.infoItem.showInfo(
-                            0,0,
-                            mainWindow.width*0.5,
-                            8 * guiApp.scaleFactor,
-                            qsTr("Words copied"),
-                            pathResources + pathTheme + "/icons/other/check_icon.png")
-            }
-       }
-    }
-
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
         //Header
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
 
-            HeaderButtonForRightPanels{
+            HeaderButtonForRightPanels {
+                id: itemButtonClose
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
-
-                id: itemButtonClose
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
 
                 normalImage: pathResources + pathTheme + "/icons/other/back.svg"
-                hoverImage:  pathResources + pathTheme + "/icons/other/back_hover.svg"
+                hoverImage: pathResources + pathTheme + "/icons/other/back_hover.svg"
             }
 
-            Text
-            {
-
+            Text {
                 id: textHeader
-                text: qsTr("New wallet")
+                text: logicWallet.restoreWalletMode ? qsTr("Restore wallet") : qsTr("New wallet")
                 verticalAlignment: Qt.AlignLeft
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -112,18 +75,17 @@ DapRectangleLitAndShaded
             }
         }
         //Body
-        Rectangle
-        {
+        Rectangle {
             id: frameMethod
             Layout.fillWidth: true
             color: currTheme.mainBackground
             height: 30 * guiApp.scaleFactor
-            Text
-            {
+            Text {
                 id: textMethod
                 color: currTheme.white
-                text: qsTr("Recovery method: 24 words")
-                font: mainFont.dapFont.medium12
+                text: qsTr("Recovery method: %1 words").arg(fieldsNumber)
+                font.family: "Quicksand"
+                font.pixelSize: 12
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
@@ -133,55 +95,204 @@ DapRectangleLitAndShaded
 
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 60 * guiApp.scaleFactor
-            Layout.margins: 16 * guiApp.scaleFactor
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.preferredHeight: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
 
-            Text
-            {
+            Text {
                 id: textTopMessage
                 anchors.fill: parent
-
-                verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignLeft
-                color: "#79FFFA"
+                horizontalAlignment: Text.AlignHCenter
+                color: currTheme.lightGreen
                 wrapMode: Text.WordWrap
-                font: mainFont.dapFont.regular14
+                font.family: "Quicksand"
+                font.pixelSize: 12
             }
         }
 
-        Grid {
-            id: wordsGrid
+        Item {
+            id: topMargin
+            Layout.fillWidth: true
+            height: 20 * guiApp.scaleFactor
+        }
 
-            Layout.topMargin: 4 * guiApp.scaleFactor
-            Layout.minimumHeight: 120 * guiApp.scaleFactor
-            Layout.maximumHeight: 120 * guiApp.scaleFactor
-            Layout.alignment: Qt.AlignHCenter
-            Layout.maximumWidth: 318 * guiApp.scaleFactor
+        ScrollView {
+            id: scrollView
+            visible: logicWallet.walletRecoveryType === "Words"
+            Layout.preferredHeight: 298 * guiApp.scaleFactor
+            Layout.fillWidth: true
+            clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+            contentWidth: parent.width
+            contentHeight: wordsGrid.height + 20 * guiApp.scaleFactor
 
-            columns: 3
-
-            columnSpacing: 50 * guiApp.scaleFactor
-//            rowSpacing: 5
-
-            horizontalItemAlignment: Grid.AlignHCenter
-            verticalItemAlignment: Grid.AlignVCenter
-            flow: Grid.TopToBottom
-
-            Repeater {
-                delegate: Text {
-                    Layout.fillWidth: true
-                    text: modelData
-                    color: currTheme.white
-                    font: mainFont.dapFont.regular12
-
+            function scrollToField(fieldIndex) {
+                var field = wordsGrid.children[fieldIndex];
+                if (field && scrollView && scrollView.contentItem) {
+                    var currentY = scrollView.contentItem.contentY;
+                    var viewHeight = scrollView.height;
+                    var fieldY = field.y;
+                    var fieldHeight = field.height;
+                    var fieldTop = fieldY;
+                    var fieldBottom = fieldY + fieldHeight;
+                    var viewTop = currentY;
+                    var viewBottom = currentY + viewHeight;
+                    var targetY = 0;
+                    if (fieldBottom > viewBottom) {
+                        targetY = currentY + (fieldBottom - viewBottom);
+                        scrollView.contentItem.contentY = Math.max(0, targetY);
+                    } else if (fieldTop < viewTop) {
+                        targetY = currentY - (viewTop - fieldTop);
+                        scrollView.contentItem.contentY = Math.max(0, targetY);
+                    }
                 }
-                model: wordsModel
+            }
+
+            ColumnLayout {
+                width: parent.width
+                spacing: 16 * guiApp.scaleFactor
+
+                Grid {
+                    id: wordsGrid
+
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
+                    Layout.rightMargin: 16 * guiApp.scaleFactor
+
+                    columns: 2
+                    columnSpacing: 8 * guiApp.scaleFactor
+                    rowSpacing: 8 * guiApp.scaleFactor
+
+                    visible: true
+
+                    Repeater {
+                        model: fieldsNumber
+
+                        Item {
+                            width: 155 * guiApp.scaleFactor
+                            height: 42 * guiApp.scaleFactor
+
+                            DapTextField {
+                                id: currWordField
+                                anchors.fill: parent
+                                text: index < wordsModel.length ? wordsModel[index] : ""
+                                leftPadding: 22 * guiApp.scaleFactor
+                                rightPadding: logicWallet.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
+                                font.family: "Quicksand"
+                                font.pixelSize: 16
+                                color: currTheme.placeHolderTextColor
+                                backgroundColor: currTheme.mainBackground
+                                horizontalAlignment: Text.AlignLeft
+                                borderWidth: 1 * guiApp.scaleFactor
+                                borderRadius: 4 * guiApp.scaleFactor
+                                selectByMouse: true
+                                contextMenuEnabled: true
+                                regExpValidator: /[A-Za-z\-]+/
+
+                                readOnly: !logicWallet.restoreWalletMode
+
+                                EnterKey.type: (index  === fieldsNumber - 1) ? Qt.EnterKeyDone : Qt.EnterKeyNext
+
+                                onActiveFocusChanged: {
+                                    if (activeFocus) {
+                                        // Request scroll when field gains focus
+                                        scrollView.scrollToField(index);
+                                    }
+                                }
+
+                                onTextChanged: {
+                                    if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                                        walletHashManager.updateWord(text, index);
+
+                                        var allFieldsFilled = true;
+                                        for (var i = 0; i < fieldsNumber; i++) {
+                                            var field = wordsGrid.children[i].children[0];
+                                            if (!field || !field.text || field.text === "") {
+                                                allFieldsFilled = false;
+                                                break;
+                                            }
+                                        }
+
+                                        dapButtonNext.enabled = allFieldsFilled;
+                                    }
+                                }
+
+                                DapContextMenu {
+                                    onCustomPaste: {
+                                        if (logicWallet.walletRecoveryType === "Words") {
+                                            var words = clipboard.getText().split(" ");
+                                            if (words.length === 1) {
+                                                parent.paste();
+                                            } else {
+                                                if (logicWallet.restoreWalletMode) {
+                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Keys.onPressed: function (event) {
+                                    if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
+                                        event.accepted = true;
+                                        if (logicWallet.walletRecoveryType === "Words") {
+                                            var words = clipboard.getText().split(" ");
+                                            if (words.length === 1) {
+                                                paste();
+                                            } else {
+                                                if (logicWallet.restoreWalletMode) {
+                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                z: 1
+                                x: 6.37 * guiApp.scaleFactor
+                                y: 5.5 * guiApp.scaleFactor
+                                text: (index + 1).toString()
+                                color: currTheme.lightGreen
+                                font.family: "Quicksand"
+                                font.pixelSize: 12
+                            }
+
+                            Image {
+                                id: clearFieldButton
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.rightMargin: 8 * guiApp.scaleFactor
+                                sourceSize.width: 18 * guiApp.scaleFactor
+                                sourceSize.height: 18 * guiApp.scaleFactor
+                                source: areaClear.containsMouse ? pathResources + pathTheme + "/icons/other/x_mark.svg"
+                                                                : pathResources + pathTheme + "/icons/other/x_mark_white.svg"
+                                visible: logicWallet.restoreWalletMode
+
+                                MouseArea {
+                                    id: areaClear
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: {
+                                        walletHashManager.updateWord("", index);
+                                        walletHashManager.forceWordsModelUpdate();
+                                        dapButtonNext.enabled = false;
+                                        if (!logicWallet.restoreWalletMode) {
+                                            dapButtonAction.enabled = false;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
-        Text
-        {
+        Text {
             id: backupFileName
             Layout.fillWidth: true
             Layout.preferredHeight: 40 * guiApp.scaleFactor
@@ -191,129 +302,55 @@ DapRectangleLitAndShaded
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-            font: mainFont.dapFont.regular14
+            font.family: "Quicksand"
+            font.pixelSize: 14
         }
 
-        Item
-        {
-            id: frameBottom
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+        Item {
+            Layout.preferredHeight: 16 * guiApp.scaleFactor
         }
 
-        ColumnLayout{
+        ColumnLayout {
             id: bottomPlace
             Layout.alignment: Qt.AlignBottom
-//            Layout.topMargin: 20
             Layout.fillWidth: true
-            height: 262 * guiApp.scaleFactor
-            spacing: 20 * guiApp.scaleFactor
+            spacing: 16 * guiApp.scaleFactor
 
-            ColumnLayout{
-                id: acceptedLayout
-                Layout.fillWidth: true
-                height: 165 * guiApp.scaleFactor
-                Layout.rightMargin: 16 * guiApp.scaleFactor
-                spacing: 0
+            Item {
+                //Layout.topMargin: 16 * guiApp.scaleFactor
+                Layout.alignment: Qt.AlignHCenter
+                width: 90 * guiApp.scaleFactor
+                height: 28 * guiApp.scaleFactor
+                visible: logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode
 
-                Rectangle{
-                    Layout.fillWidth: true
-                    height: 1 * guiApp.scaleFactor
-                    color: currTheme.mainBackground
+                Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Clear input")
+                    color: clearAllArea.containsMouse ? currTheme.lime
+                                                      : currTheme.white
+                    font.family: "Quicksand"
+                    font.pixelSize: 12
                 }
 
-                RowLayout{
-                    Layout.topMargin: 16 * guiApp.scaleFactor
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 40 * guiApp.scaleFactor
-                    spacing: 0
-
-                    Image
-                    {
-                        id: checkBox1
-                        Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: -10 * guiApp.scaleFactor
-                        sourceSize.width: 50 * guiApp.scaleFactor
-                        sourceSize.height: 50 * guiApp.scaleFactor
-                        property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
-
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox1.isChecked = !checkBox1.isChecked
-                                if (!checkBox1.isChecked)
-                                    nextButton.enabled = false
-                            }
-                        }
-                    }
-
-                    Text
-                    {
-                        id: warningText1
-                        Layout.fillWidth: true
-                        font: mainFont.dapFont.regular14
-                        color: currTheme.white
-                        text: ""
-                        wrapMode: Text.WordWrap
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox1.isChecked = !checkBox1.isChecked
-                                if (!checkBox1.isChecked)
-                                    nextButton.enabled = false
-                            }
-                        }
-                    }
+                Image {
+                    anchors.right: parent.right
+                    rotation: 180
+                    sourceSize.width: 28 * guiApp.scaleFactor
+                    sourceSize.height: 28 * guiApp.scaleFactor
+                    source: clearAllArea.containsMouse ? pathResources + pathTheme + "/icons/other/icon_reload_hover.svg"
+                                                       : pathResources + pathTheme + "/icons/other/icon_reload.svg"
                 }
 
-                RowLayout{
-                    Layout.topMargin: 16 * guiApp.scaleFactor
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 60 * guiApp.scaleFactor
-                    spacing: 0
-
-                    Image
-                    {
-                        id: checkBox2
-                        Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: -10 * guiApp.scaleFactor
-                        sourceSize.width: 50 * guiApp.scaleFactor
-                        sourceSize.height: 50 * guiApp.scaleFactor
-                        property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
-
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox2.isChecked = !checkBox2.isChecked
-                                if (!checkBox2.isChecked)
-                                    nextButton.enabled = false
-                            }
-                        }
-                    }
-
-                    Text
-                    {
-                        id: warningText2
-                        Layout.fillWidth: true
-                        font: mainFont.dapFont.regular14
-                        color: currTheme.white
-                        text: ""
-                        wrapMode: Text.WordWrap
-                        MouseArea{
-                            anchors.fill: parent
-                            onClicked:
-                            {
-                                checkBox2.isChecked = !checkBox2.isChecked
-                                if (!checkBox2.isChecked)
-                                    nextButton.enabled = false
-                            }
+                MouseArea {
+                    id: clearAllArea
+                    hoverEnabled: true
+                    anchors.fill: parent
+                    onClicked: {
+                        walletHashManager.clearWords();
+                        dapButtonNext.enabled = false;
+                        if (!logicWallet.restoreWalletMode) {
+                            dapButtonAction.enabled = false;
                         }
                     }
                 }
@@ -323,44 +360,44 @@ DapRectangleLitAndShaded
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96 * guiApp.scaleFactor
-                Layout.leftMargin: 36 * guiApp.scaleFactor
-                Layout.rightMargin: 35 * guiApp.scaleFactor
-                spacing: 14 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                spacing: 8 * guiApp.scaleFactor
 
-                DapButton
-                {
+                DapButton {
                     id: actionButton
 
                     Layout.bottomMargin: 40 * guiApp.scaleFactor
-                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
 
                     implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 132 * guiApp.scaleFactor
+                    implicitWidth: 155 * guiApp.scaleFactor
                     checkable: true
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
 
-                    enabled: checkBox1.isChecked && checkBox2.isChecked
+                    enabled: true
                 }
 
-                DapButton
-                {
+                DapButton {
                     id: nextButton
 
                     enabled: false
 
                     Layout.bottomMargin: 40 * guiApp.scaleFactor
-                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
 
                     implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 132 * guiApp.scaleFactor
+                    implicitWidth: 155 * guiApp.scaleFactor
                     textButton: qsTr("Next")
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
+
+                    onClicked: {
+                        dapWordsGrid.visible = true;
+                    }
                 }
             }
         }
