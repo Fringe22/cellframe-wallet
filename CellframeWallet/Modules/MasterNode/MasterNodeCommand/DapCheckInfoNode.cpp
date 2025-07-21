@@ -14,15 +14,25 @@
 
 const QMap<DapCheckInfoNode::StackType, QList<DapCheckInfoNode::CommandType>> DapCheckInfoNode::COMMAND_STACKS = {
     {DapCheckInfoNode::StackType::FullData, {
-        DapCheckInfoNode::CommandType::StakeList,
-        DapCheckInfoNode::CommandType::WalletUpdate,
-        DapCheckInfoNode::CommandType::TxHistory,
-        DapCheckInfoNode::CommandType::SrvStakeCheck,
-        DapCheckInfoNode::CommandType::NodeIP,
-        DapCheckInfoNode::CommandType::BlockCount,
-        DapCheckInfoNode::CommandType::BlockListSigned,
-        DapCheckInfoNode::CommandType::SrvStakeReward
-    }}
+                                                DapCheckInfoNode::CommandType::StakeList,
+                                                DapCheckInfoNode::CommandType::WalletUpdate,
+                                                DapCheckInfoNode::CommandType::TxHistory,
+                                                DapCheckInfoNode::CommandType::SrvStakeCheck,
+                                                DapCheckInfoNode::CommandType::NodeIP,
+                                                DapCheckInfoNode::CommandType::BlockCount,
+                                                DapCheckInfoNode::CommandType::BlockListSigned,
+                                                DapCheckInfoNode::CommandType::SrvStakeReward
+                                            }}
+    ,
+    {DapCheckInfoNode::StackType::Once, {
+                                                DapCheckInfoNode::CommandType::StakeList,
+                                                DapCheckInfoNode::CommandType::TxHistory,
+                                                DapCheckInfoNode::CommandType::SrvStakeCheck,
+                                                DapCheckInfoNode::CommandType::NodeIP,
+                                                DapCheckInfoNode::CommandType::BlockCount,
+                                                DapCheckInfoNode::CommandType::BlockListSigned,
+                                                DapCheckInfoNode::CommandType::SrvStakeReward
+                                        }}
 };
 
 DapCheckInfoNode::DapCheckInfoNode(DapServiceController *serviceController)

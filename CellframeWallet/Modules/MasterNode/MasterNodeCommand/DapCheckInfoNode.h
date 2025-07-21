@@ -40,7 +40,8 @@ public:
 
     enum class StackType
     {
-        FullData
+        FullData,
+        Once
     };
     Q_ENUM(StackType)
     DapCheckInfoNode(DapServiceController *serviceController);

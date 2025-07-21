@@ -17,6 +17,9 @@ DapPage {
     readonly property string baseMasterNodePanel: pathForms + "/MasterNode/RightPanel/DapBaseMasterNodeRightPanel.qml"
     readonly property string orderCreateMasterNodePanel: pathForms + "/MasterNode/RightPanel/DapCreateOrderMasterNode.qml"
 
+    // Track current right panel state to avoid unnecessary switches
+    property string currentPanelType: "unknown"
+
     Component{id: emptyRightPanel; Item{}}
 
     dapHeader.initialItem: DapSearchTopPanel{
@@ -40,26 +43,45 @@ DapPage {
 
     Component.onCompleted:
     {
+        currentPanelType = "unknown"
         updateRightPanelState()
     }
 
     function updateRightPanelState()
     {
-        if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
+        var targetPanelType = ""
+        var targetPanel = ""
+        
+        if(nodeMasterModule.isMasterNode)
         {
-            dapRightPanel.push(createMasterNodeDone)
+            targetPanelType = "base"
+            targetPanel = baseMasterNodePanel
+        }
+        else if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
+        {
+            targetPanelType = "done" 
+            targetPanel = createMasterNodeDone
         }
         else if(nodeMasterModule.creationStage > 0 && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
         {
-            dapRightPanel.push(loaderMasterNodePanel)
+            targetPanelType = "loader"
+            targetPanel = loaderMasterNodePanel
         }
         else if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
         {
-            dapRightPanel.push(loaderMasterNodePanel)
+            targetPanelType = "loader"
+            targetPanel = loaderMasterNodePanel
         }
         else
         {
-            dapRightPanel.push(baseMasterNodePanel)
+            targetPanelType = "base"
+            targetPanel = baseMasterNodePanel
+        }
+        
+        if(currentPanelType !== targetPanelType)
+        {
+            currentPanelType = targetPanelType
+            dapRightPanel.push(targetPanel)
         }
     }
 

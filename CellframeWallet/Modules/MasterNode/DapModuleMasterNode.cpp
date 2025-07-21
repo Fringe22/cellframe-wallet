@@ -254,12 +254,12 @@ MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
         resultItem.rewardWalletAddress = paramsNode.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString();
         resultItem.stakeWalletName = paramsNode.value(MasterNode::STAKE_WALLET_NAME_KEY).toString();
         resultItem.stakeWalletAddress = paramsNode.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString();
+        resultItem.nativeToken = m_tokens.value(network).second;
 
         resultItem.networksBlocks = paramsNode.value(MasterNode::BLOCKS_COUNT_KEY).toString();
         resultItem.nodeStatus = paramsNode.value(MasterNode::ACTIVE_KEY).toString() == "true" ? tr("active") : tr("no active");
         resultItem.availabilityOrder = paramsNode.value(MasterNode::SRV_STAKE_ORDER_KEY).toString();
         resultItem.nodePresence = paramsNode.value(MasterNode::NODE_IP_KEY).toString().isEmpty() ? tr("false") : tr("true");
-        resultItem.nativeToken = paramsNode.value(MasterNode::FEE_TOKEN_KEY).toString();
     }
     return std::move(resultItem);
 }
@@ -845,7 +845,7 @@ void DapModuleMasterNode::updateCurrentNetworkInfo()
                .arg(m_currentNetwork);
     
     // Start check for current network only
-    m_checkNetworkInfo->checkInfo(currentNetworkInfo);
+    m_checkNetworkInfo->checkInfo(currentNetworkInfo, DapCheckInfoNode::StackType::Once);
 }
 
 QVariant DapModuleMasterNode::getDataRegistration(const QString& nameData) const
