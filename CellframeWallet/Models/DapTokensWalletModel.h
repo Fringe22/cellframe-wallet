@@ -124,6 +124,9 @@ public:
     void updateAllToken(const QList<CommonWallet::WalletTokensInfo> &tokens);
     void addToken(const CommonWallet::WalletTokensInfo& token);
     void setDataFromOtherModel(const QList<DapTokensWalletModel::Item>& items);
+    
+    /// Sort tokens by name in alphabetical order
+    void sortTokensByName();
 
     /// find item with the same name and return it's index. otherwise returns -1
     Q_INVOKABLE int indexOf (const DapTokensWalletModel::Item &a_item) const;
