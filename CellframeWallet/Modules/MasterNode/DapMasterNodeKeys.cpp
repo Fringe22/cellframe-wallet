@@ -51,3 +51,4 @@ const QString MasterNode::REWARD_WALLET_ADDRESS_KEY = "rewardWalletAddress";
 const QString MasterNode::STAKE_WALLET_NAME_KEY = "stakeWalletName";
 const QString MasterNode::STAKE_WALLET_ADDRESS_KEY = "stakeWalletAddress";
 const QString MasterNode::NATIVE_TOKEN_KEY = "nativeToken";
+const QString MasterNode::NODE_NOT_FOUND_KEY = "nodeNotFound";

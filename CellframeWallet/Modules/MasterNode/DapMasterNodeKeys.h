@@ -54,4 +54,5 @@ static const QString REWARD_WALLET_NAME_KEY;
 static const QString STAKE_WALLET_NAME_KEY;
 static const QString STAKE_WALLET_ADDRESS_KEY;
 static const QString NATIVE_TOKEN_KEY;
+static const QString NODE_NOT_FOUND_KEY;
 };

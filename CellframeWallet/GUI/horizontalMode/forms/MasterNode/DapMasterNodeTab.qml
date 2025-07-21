@@ -6,6 +6,7 @@ import "../../"
 import "../controls"
 import "qrc:/widgets"
 import "RightPanel"
+import "."
 
 DapPage {
 

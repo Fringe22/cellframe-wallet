@@ -101,7 +101,13 @@ Page
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.leftMargin: spacing
-                            source: pathResources + pathTheme + "/icons/navigation/icon_master_node.svg"
+                            source: {
+                                if (nodeNotFound) {
+                                    return pathResources + pathTheme + "/icons/other/no_icon.svg"
+                                } else {
+                                    return pathResources + pathTheme + "/icons/navigation/icon_master_node.svg"
+                                }
+                            }
                             mipmap: true
                             visible: isMaster
                         }
@@ -192,6 +198,7 @@ Page
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
                         masterNodeData: modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+                        masterNodeNotFoundPopup: mainWindow.masterNodeNotFoundPopup
                     }
                 }
             }

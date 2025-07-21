@@ -13,8 +13,9 @@ Item
     property bool baseInfoShow: true
     property bool secondInfoShow: true
     
-    // Property to receive master node data from parent
     property var masterNodeData: ({})
+    
+    property var masterNodeNotFoundPopup: null
 
     id: root
     height: baseInfoHeader.height + baseInfoBody.height + (secondInfoShow ? (secondInfoHeader.height + secondInfoBody.height + textMargins*2) : 0) + textMargins*4
@@ -36,33 +37,48 @@ Item
     function populateNodeInfoModel()
     {
         nodeInfoModel.clear()
-
+        
+        if (masterNodeData.nodeNotFound)
+        {
+            nodeInfoModel.append({
+                key: "status",
+                displayKey: qsTr("Status:"),
+                value: qsTr("Master Node is not active"),
+                copy: false,
+                clickable: true
+            })
+        }
+        
         nodeInfoModel.append({
             key: "certHash",
             displayKey: qsTr("Public key:"),
             value: masterNodeData.pKeyHash || "",
-            copy: true
+            copy: true,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "nodeAddress",
             displayKey: qsTr("Node address:"),
             value: masterNodeData.nodeAddress || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "nodeIP",
             displayKey: qsTr("Node IP:"),
             value: masterNodeData.nodeIP || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "port",
             displayKey: qsTr("Node port:"),
             value: masterNodeData.nodePort || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
@@ -70,31 +86,34 @@ Item
             addKey: "stakeToken",
             displayKey: qsTr("Stake amount:"),
             value: masterNodeData.stakeAmount || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "stakeHash",
             displayKey: qsTr("Transaction hash of stake:"),
             value: masterNodeData.stakeHash || "",
-            copy: true
+            copy: true,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "rewardWalletName",
             displayKey: qsTr("Wallet name:"),
             value: masterNodeData.rewardWalletName || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "rewardWalletAddress",
             displayKey: qsTr("Wallet address:"),
             value: masterNodeData.rewardWalletAddress || "",
-            copy: true
+            copy: true,
+            clickable: false
         })
         
-        // Add stake wallet fields if different from reward wallet
         if (masterNodeData.stakeWalletAddress && 
             masterNodeData.stakeWalletAddress !== "" && 
             masterNodeData.stakeWalletAddress !== masterNodeData.rewardWalletAddress)
@@ -103,14 +122,16 @@ Item
                 key: "stakeWalletName",
                 displayKey: qsTr("Stake wallet name:"),
                 value: masterNodeData.stakeWalletName || "",
-                copy: false
+                copy: false,
+                clickable: false
             })
             
             nodeInfoModel.append({
                 key: "stakeWalletAddress",
                 displayKey: qsTr("Stake wallet address:"),
                 value: masterNodeData.stakeWalletAddress || "",
-                copy: true
+                copy: true,
+                clickable: false
             })
         }
     }
@@ -323,9 +344,25 @@ Item
                 anchors.leftMargin: textMargins
                 anchors.rightMargin: 8 * guiApp.scaleFactor  + rightAdditional.width
                 font: mainFont.dapFont.regular14
-                color: currTheme.white
+                color: (clickable === true) ? (valueMouseArea.containsMouse ? currTheme.orange : currTheme.lime) : currTheme.white
                 wrapMode: Text.Wrap
                 text: value
+                
+                MouseArea
+                {
+                    id: valueMouseArea
+                    anchors.fill: parent
+                    hoverEnabled: clickable === true
+                    enabled: clickable === true
+                    cursorShape: (clickable === true && enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked:
+                    {
+                        if (key === "status" && masterNodeData.nodeNotFound)
+                        {
+                            masterNodeNotFoundPopup.show(masterNodeData)
+                        }
+                    }
+                }
             }
 
             Item

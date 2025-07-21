@@ -33,6 +33,9 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
         emit currentNetworkChanged();
     });
     m_registrationMasterNode->setCenceledRegistrationCallback([this]() {
+        // m_dataMasterNode->clearCurrentStartMaster();
+        // m_dataMasterNode->clearCurrentRegistration();
+
         emit registrationNodeChanged();
         emit registrationCenceled();
     });
@@ -76,11 +79,6 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
         m_isNeedStartRegistration = true;
     }
 
-    connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
-            {
-                qDebug() << "[DapModuleMasterNode] initDone";
-                updateStakeNode();
-            });
 }
 
 DapModuleMasterNode::~DapModuleMasterNode()
@@ -103,47 +101,6 @@ void DapModuleMasterNode::cleareMasterNodeData()
     m_dataMasterNode->clearMasterNodeBase();
     m_dataMasterNode->clearCurrentRegistration();
     m_dataMasterNode->clearStageList();
-}
-
-void DapModuleMasterNode::updateStakeNode()
-{
-    if(m_updateStakeData)
-    {
-        return;
-    }
-    m_updateStakeData = new DapUpdateStakeData();
-    setStageCallback(m_updateStakeData);
-    connect(m_updateStakeData, &DapAbstractMasterNodeCommand::finished, this, [this]
-            {
-                delete m_updateStakeData;
-                m_updateStakeData = nullptr;
-
-            });
-    m_updateStakeData->tryUpdateStakeData(m_dataMasterNode->getMasterNodes());
-}
-
-void DapModuleMasterNode::setStageCallback(DapAbstractMasterNodeCommand* stage)
-{
-    stage->setStageComplatedCallback([this](){ stageComplated(); });
-    stage->setNewDataCallback([this](const QString& key, const QVariant& data){
-        m_dataMasterNode->setCurrentStartMasterValue(key, data);
-        QString network = m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString();
-        updateModelByNetwork(network);
-        m_dataMasterNode->saveCurrentRegistration();
-    });
-    // stage->setStopCreationCallback([this](int code, const QString& message){ tryStopCreationMasterNode(code, message); });
-    // stage->setUpdateDataCallback([this](const QString& network, const QString& paramName, const QVariant& value){
-    //     if(m_dataMasterNode->hasMasterNode(network))
-    //     {
-    //         QVariantMap nodeData = m_dataMasterNode->getMasterNode(network);
-    //         nodeData[paramName] = value;
-    //         m_dataMasterNode->updateMasterNode(network, nodeData);
-    //         updateModelByNetwork(network);
-    //     }
-    // });
-    // stage->setSaveDataCallback([this]{
-    //     m_dataMasterNode->saveMasterNodeBase();
-    // });
 }
 
 void DapModuleMasterNode::updateModel()
@@ -179,6 +136,12 @@ void DapModuleMasterNode::updateModel()
     if(!newItemsList.isEmpty())
     {
         m_masterNodeModel->setItems(newItemsList);
+        
+        // Auto-select optimal index only during initialization (when no network is selected)
+        if(m_currentNetwork.isEmpty())
+        {
+            selectOptimalIndex();
+        }
     }
 }
 
@@ -260,6 +223,9 @@ MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
         resultItem.nodeStatus = paramsNode.value(MasterNode::ACTIVE_KEY).toString() == "true" ? tr("active") : tr("no active");
         resultItem.availabilityOrder = paramsNode.value(MasterNode::SRV_STAKE_ORDER_KEY).toString();
         resultItem.nodePresence = paramsNode.value(MasterNode::NODE_IP_KEY).toString().isEmpty() ? tr("false") : tr("true");
+        resultItem.nodeNotFound = paramsNode.value(MasterNode::NODE_NOT_FOUND_KEY).toBool();
+        
+        qDebug() << QString("[DapModuleMasterNode][getNewItem] Network %1, nodeNotFound=%2").arg(network).arg(resultItem.nodeNotFound);
     }
     return std::move(resultItem);
 }
@@ -278,7 +244,6 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
         return;
     }
 
-    // Get existing network data or create new one
     QVariantMap networkData;
     if(m_dataMasterNode->hasMasterNode(networkName))
     {
@@ -290,12 +255,16 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
         qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Adding new network: %1").arg(networkName);
     }
 
-    // Update basic network information
     networkData[MasterNode::NETWORK_KEY] = networkName;
     networkData[MasterNode::IS_ACTIVE_KEY] = info.isActive;
     networkData[MasterNode::NODE_ADDR_KEY] = info.address;
+    
+    if(info.isActive)
+    {
+        networkData[MasterNode::NODE_NOT_FOUND_KEY] = false;
+        qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Clearing nodeNotFound for active network: %1").arg(networkName);
+    }
 
-    // Update all other fields if they are not empty
     auto updateFieldIfNotEmpty = [&](const QString& value, const QString& key) {
         if(!value.isEmpty())
         {
@@ -308,7 +277,6 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
     updateFieldIfNotEmpty(info.stakeWalletName, MasterNode::STAKE_WALLET_NAME_KEY);
     updateFieldIfNotEmpty(info.txSenderAddr, MasterNode::STAKE_WALLET_ADDRESS_KEY);
 
-    // Fill REWARD keys from WALLET keys if REWARD keys are empty
     if (networkData.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty() && 
         !networkData.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
     {
@@ -322,8 +290,7 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
         networkData[MasterNode::REWARD_WALLET_ADDRESS_KEY] = networkData.value(MasterNode::WALLET_ADDR_KEY);
         qDebug() << "[DapModuleMasterNode] dataNodeUpdate: filled rewardWalletAddress from walletAddress for network" << networkName;
     }
-    
-    // Fill PKEY_HASH from CERT_HASH if PKEY_HASH is empty
+
     if (networkData.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty() && 
         !networkData.value(MasterNode::CERT_HASH_KEY).toString().isEmpty())
     {
@@ -354,26 +321,20 @@ void DapModuleMasterNode::dataNodeUpdate(const DapExtendedNetworkInfo &info)
     updateFieldIfNotEmpty(info.active, MasterNode::ACTIVE_KEY);
     updateFieldIfNotEmpty(info.srvStakeOrder, MasterNode::SRV_STAKE_ORDER_KEY);
 
-    // Debug output for active field
     qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Active value: '%1'").arg(info.active);
 
-    // Set node presence based on IP availability - consistent with getNewItem
     networkData[MasterNode::NODE_IP_KEY] = info.nodeIp;
 
-    // Update or add the network data
     if(m_dataMasterNode->hasMasterNode(networkName))
     {
-        m_dataMasterNode->updateMasterNode(networkName, networkData);
+        m_dataMasterNode->setMasterNode(networkName, networkData);
     }
     else
     {
         m_dataMasterNode->addMasterNode(networkName, networkData);
     }
 
-    // Save data to persistent storage
     m_dataMasterNode->saveMasterNodeBase();
-
-    // Update the model to reflect changes
     updateModelByNetwork(networkName);
 
     qDebug() << QString("[DapModuleMasterNode][dataNodeUpdate] Successfully updated network: %1").arg(networkName);
@@ -434,6 +395,48 @@ void DapModuleMasterNode::updateCurrentWallet()
     }
 }
 
+void DapModuleMasterNode::selectOptimalIndex()
+{
+    if(m_masterNodeModel->isEmpty())
+    {
+        return;
+    }
+
+    const auto& itemList = m_masterNodeModel->getItems();
+    int selectedIndex = 0; // Default to first item
+    
+    // Priority 1: Find first isRegNode = true
+    for(int i = 0; i < itemList.size(); i++)
+    {
+        if(itemList.at(i).isRegNode)
+        {
+            selectedIndex = i;
+            qDebug() << QString("[DapModuleMasterNode][selectOptimalIndex] Selected index %1 (isRegNode): %2").arg(i).arg(itemList.at(i).network);
+            setCurrentIndexModel(selectedIndex);
+            setCurrentNetwork(itemList.at(selectedIndex).network);
+            return;
+        }
+    }
+    
+    // Priority 2: Find first isMaster = true
+    for(int i = 0; i < itemList.size(); i++)
+    {
+        if(itemList.at(i).isMaster)
+        {
+            selectedIndex = i;
+            qDebug() << QString("[DapModuleMasterNode][selectOptimalIndex] Selected index %1 (isMaster): %2").arg(i).arg(itemList.at(i).network);
+            setCurrentIndexModel(selectedIndex);
+            setCurrentNetwork(itemList.at(selectedIndex).network);
+            return;
+        }
+    }
+    
+    // Priority 3: Default to index 0
+    qDebug() << QString("[DapModuleMasterNode][selectOptimalIndex] Selected default index 0: %1").arg(itemList.at(0).network);
+    setCurrentIndexModel(0);
+    setCurrentNetwork(itemList.at(0).network);
+}
+
 bool DapModuleMasterNode::checkTokenName() const
 {
     return !m_currentNetwork.isEmpty() && m_tokens.contains(m_currentNetwork);
@@ -475,13 +478,11 @@ QString DapModuleMasterNode::currentWalletName() const
 
 int DapModuleMasterNode::startMasterNode(const QVariantMap& value)
 {
-    // Delegate to registration class
     return m_registrationMasterNode->startMasterNode(value, m_currentNetwork, m_certPath);
 }
 
 void DapModuleMasterNode::createMasterNode()
 {
-    // Delegate to registration class
     m_registrationMasterNode->createMasterNode();
 }
 
@@ -537,48 +538,22 @@ void DapModuleMasterNode::networkListUpdateSlot()
 {
     updateModel();
 
-    if(m_currentNetwork.isEmpty())
-    {
-        QString network;
-        if(!m_dataMasterNode->getCurrentStartMaster().isEmpty())
-        {
-            network = m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString();
-        }
-        if(network.isEmpty())
-        {
-            if(!m_dataMasterNode->getMasterNodes().isEmpty())
-            {
-                network = m_dataMasterNode->getMasterNodes().first().value(MasterNode::NETWORK_KEY).toString();
-            }
-        }
-        if(network.isEmpty())
-        {
-            if(!m_masterNodeModel->isEmpty())
-            {
-                network = getNetworkByIndex(0);
-            }
-        }
-        int currentIndex = getIndexByNetwork(network);
-        setCurrentNetwork(network);
-        setCurrentIndexModel(currentIndex);
-    }
-    else
+    // Only handle existing network validation, initialization is handled by selectOptimalIndex()
+    if(!m_currentNetwork.isEmpty())
     {
         int currentIndex = getIndexByNetwork(m_currentNetwork);
-        if( currentIndex == -1)
+        if(currentIndex == -1)
         {
-            if(!m_masterNodeModel->isEmpty())
-            {
-                QString network = getNetworkByIndex(0);
-                setCurrentNetwork(network);
-            }
+            // Current network no longer exists, let selectOptimalIndex choose a new one
+            m_currentNetwork = "";
+            // if(!m_masterNodeModel->isEmpty())
+            // {
+            //     selectOptimalIndex();
+            // }
         }
-        else
+        else if(currentIndex != m_currentIndexModel)
         {
-            if(currentIndex != m_currentIndexModel)
-            {
-                setCurrentIndexModel(currentIndex);
-            }
+            setCurrentIndexModel(currentIndex);
         }
     }
 }
@@ -613,6 +588,20 @@ void DapModuleMasterNode::checkInfoDataSlot()
         if(item.isActive)
         {
             dataNodeUpdate(item);
+        }
+        else if(!item.isActive && m_dataMasterNode->hasMasterNode(item.networkName))
+        {
+            qDebug() << QString("[DapModuleMasterNode][checkInfoDataSlot] Node %1 is inactive but exists in storage, marking as not found").arg(item.networkName);
+
+            QVariantMap networkData = m_dataMasterNode->getMasterNode(item.networkName);
+            networkData[MasterNode::NODE_NOT_FOUND_KEY] = true;
+            networkData[MasterNode::IS_ACTIVE_KEY] = false;
+            
+            qDebug() << QString("[DapModuleMasterNode][checkInfoDataSlot] Setting nodeNotFound=true for network %1").arg(item.networkName);
+
+            m_dataMasterNode->setMasterNode(item.networkName, networkData);
+            m_dataMasterNode->saveMasterNodeBase();
+            updateModelByNetwork(item.networkName);
         }
     }
 }
@@ -667,7 +656,6 @@ bool DapModuleMasterNode::isMasterNode() const
 
 void DapModuleMasterNode::finishRegistration()
 {
-    // Delegate to registration class
     m_registrationMasterNode->finishRegistration();
     emit currentIndexModelChanged();
     networkListUpdateSlot();
@@ -677,7 +665,6 @@ void DapModuleMasterNode::finishRegistration()
 
 void DapModuleMasterNode::cenceledRegistration()
 {
-    // Delegate to registration class
     m_registrationMasterNode->cenceledRegistration();
     emit registrationNodeChanged();
     emit registrationCenceled();
@@ -770,17 +757,17 @@ void DapModuleMasterNode::cencelRegistration()
     if(!m_currentNetwork.isEmpty() && m_dataMasterNode->hasMasterNode(m_currentNetwork))
     {
         m_dataMasterNode->setCurrentStartMaster(m_dataMasterNode->getMasterNode(m_currentNetwork));
+        m_dataMasterNode->saveMasterNodeBase();
         m_dataMasterNode->removeMasterNode(m_currentNetwork);
-        
+        m_dataMasterNode->saveCurrentRegistration();
         m_dataMasterNode->removeNetworkFromStorage(m_currentNetwork);
-        
+        m_dataMasterNode->saveFullStagesList();
         updateModelByNetwork(m_currentNetwork);
         emit currentIndexModelChanged();       
         emit registrationNodeChanged();
         emit currentNetworkChanged();
     }
     
-    // Delegate to registration class
     m_registrationMasterNode->cencelRegistration();
     emit isStartRegistrationChanged();
     emit registrationNodeChanged();
@@ -808,7 +795,6 @@ void DapModuleMasterNode::updateCurrentNetworkInfo()
         return;
     }
 
-    // Check if current network is a master node
     if(!m_dataMasterNode->hasMasterNode(m_currentNetwork))
     {
         qWarning() << QString("[DapModuleMasterNode] Current network '%1' is not a master node, skipping update")
@@ -816,10 +802,8 @@ void DapModuleMasterNode::updateCurrentNetworkInfo()
         return;
     }
 
-    // Get all networks info
     auto allNetworksInfo = s_serviceCtrl->getDataManager()->getNetworkManager()->getNetsInfo();
     
-    // Filter for current network only
     QList<NetworkInfo> currentNetworkInfo;
     for(const auto& networkInfo : allNetworksInfo)
     {
@@ -830,7 +814,7 @@ void DapModuleMasterNode::updateCurrentNetworkInfo()
                        .arg(m_currentNetwork)
                        .arg(networkInfo.address)
                        .arg(networkInfo.networkState);
-            break; // Only one network needed
+            break; 
         }
     }
 
@@ -844,7 +828,6 @@ void DapModuleMasterNode::updateCurrentNetworkInfo()
     qInfo() << QString("[DapModuleMasterNode] Starting network info update for current network: %1")
                .arg(m_currentNetwork);
     
-    // Start check for current network only
     m_checkNetworkInfo->checkInfo(currentNetworkInfo, DapCheckInfoNode::StackType::Once);
 }
 

@@ -791,10 +791,7 @@ void DapMasterNodeRegistration::stageComplated()
     {
         if(m_dataMasterNode->hasCurrentStartMasterKey(MasterNode::MASTER_NODE_TO_CENCEL_KEY))
         {
-            if (m_cenceledRegistrationCallback)
-            {
-                m_cenceledRegistrationCallback();
-            }
+            cenceledRegistration();
         }
         else
         {

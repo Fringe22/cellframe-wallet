@@ -386,6 +386,7 @@
         <file>horizontalMode/forms/MasterNode/DapMainMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeTab.qml</file>
+        <file>horizontalMode/forms/MasterNode/DapMasterNodeNotFoundPopup.qml</file>
         <file>horizontalMode/forms/MasterNode/DapRemoveMasterNodePopup.qml</file>
         <file>horizontalMode/forms/Networks/logic/LogicNetworks.qml</file>
         <file>horizontalMode/forms/Networks/parts/DapInfoButton.qml</file>

@@ -150,9 +150,6 @@ private:
     QString getStageString(MasterNodeTypes::LaunchStage stage) const;
     QString launchStageString(MasterNodeTypes::LaunchStage value);
 
-    void updateStakeNode();
-    void setStageCallback(DapAbstractMasterNodeCommand* stage);
-
     void updateModel();
     void updateModelByNetwork(const QString& network);
     void updateItemCurrentModel(const QString& item, const QString& value);
@@ -162,6 +159,7 @@ private:
     QString getNetworkByIndex(int index);
 
     void updateCurrentWallet();
+    void selectOptimalIndex();
 private:
     DapModulesController  *m_modulesCtrl;
     DapUpdateStakeData* m_updateStakeData = nullptr;
