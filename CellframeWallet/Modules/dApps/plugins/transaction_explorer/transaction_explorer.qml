@@ -710,6 +710,7 @@ Page {
             }
             
             loadWallets()
+            initializeBuffers()
         })
     }
     
@@ -742,8 +743,6 @@ Page {
                 wallets = []
                 totalWallets = 0
             }
-            
-            initializeBuffers()
         })
     }
     
@@ -1168,6 +1167,9 @@ Page {
                     transactionListModel.append(sourceArray[i])
                 }
             }
+            
+            // Reset scroll to top after pagination
+            transactionListView.positionViewAtBeginning()
         })
     }
     
@@ -1222,7 +1224,7 @@ Page {
         if (!dateString) return "N/A"
         try {
             const date = new Date(dateString)
-            return date.toLocaleDateString() + " " + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            return date.toLocaleDateString() + " " + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})
         } catch (e) {
             return dateString
         }
