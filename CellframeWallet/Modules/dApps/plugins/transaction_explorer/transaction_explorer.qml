@@ -19,9 +19,11 @@ Page {
     property int currentPage: 0
     property int itemsPerPage: 20
     property int totalPages: 0
+    property int cacheSize: 20
     
     // === NETWORK BUFFERS ===
     property var networkBuffers: ({})        // {network: [transactions]}
+    property var networkOffsets: ({})        // {network: offset}
     property var networkTotalCounts: ({})    // {network: count}
     property var stableGlobalCount: 0        // Stable total count
     
@@ -667,6 +669,7 @@ Page {
         networks = []
         wallets = []
         networkBuffers = {}
+        networkOffsets = {}
         networkTotalCounts = {}
         stableGlobalCount = 0
         currentPage = 0
@@ -757,75 +760,112 @@ Page {
         // Initialize network data structures
         networks.forEach(network => {
             networkBuffers[network] = []
+            networkOffsets[network] = 0
             networkTotalCounts[network] = 0
         })
         
         loadInitialData()
     }
-    
-    function loadInitialData() {
-        let loadedCount = 0
-        let expectedCount = networks.length
-        let totalCount = 0
-        
+
+    function refillCache() {
+        // Refill cache with new transactions
         networks.forEach(network => {
-            // Get transaction count
-            python.call('remote_node_wrapper.get_transaction_count_from_remote_node', 
-                [network, "http://" + remoteNodeUrl], function(result) {
-                
-                try {
-                    // Validate JSON before parsing
-                    if (!result || typeof result !== 'string' || result.trim() === '') {
-                        throw new Error("Empty count response")
-                    }
+            let lenToRefill = cacheSize - networkBuffers[network].length
+            console.log(`refillCache: Network ${network}: lenToRefill: ${lenToRefill}`)
+
+            if (lenToRefill > 0) {
+                // check if there are new transactions
+                // update number of transactions and increment offset if there are new transactions
+                python.call('remote_node_wrapper.get_transaction_count_from_remote_node', 
+                    [network, "http://" + remoteNodeUrl], function(result) {
                     
-                    const data = JSON.parse(result)
-                    if (data.result && Array.isArray(data.result) && data.result.length > 0) {
-                        const count = data.result[0]["Number of transaction"]
-                        if (typeof count === 'number') {
-                            networkTotalCounts[network] = count
-                            totalCount += count
-                            console.log(`Network ${network}: ${count} transactions`)
+                    try {
+                        // Validate JSON before parsing
+                        if (!result || typeof result !== 'string' || result.trim() === '') {
+                            throw new Error("refillCache: Empty count response")
                         }
+                        
+                        const data = JSON.parse(result)
+                        if (data.result && Array.isArray(data.result) && data.result.length > 0) {
+                            const count = data.result[0]["Number of transaction"]
+                            if (typeof count === 'number' && networkTotalCounts[network] < count) {
+                                let oldOffset = networkOffsets[network]
+                                networkOffsets[network] += count - networkTotalCounts[network]
+                                networkTotalCounts[network] = count
+
+                                console.log(`refillCache: offset was updated for network ${network}: from ${oldOffset} to ${networkOffsets[network]} transactions`)
+                            }
+                            else {
+                                console.log(`refillCache: Network ${network}: no new transactions`)
+                            }
+                        }
+                    } catch (e) {
+                        console.error("refillCache: Error parsing count for", network, ":", e)
+                        console.log("refillCache: Raw count response:", result)
+                        networkTotalCounts[network] = 0
                     }
-                } catch (e) {
-                    console.error("Error parsing count for", network, ":", e)
-                    console.log("Raw count response:", result)
-                    networkTotalCounts[network] = 0
-                }
-                
-                // Load initial transactions
+                })
+
+                // load new transactions
                 python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
-                    [network, 40, 0, "http://" + remoteNodeUrl], function(txResult) {
+                    [network, lenToRefill, networkOffsets[network], "http://" + remoteNodeUrl], function(txResult) {
                     
                     try {
                         // Validate JSON before parsing
                         if (!txResult || typeof txResult !== 'string' || txResult.trim() === '') {
                             throw new Error("Empty transactions response")
                         }
-                        
+
                         const txData = JSON.parse(txResult)
                         if (txData.result && Array.isArray(txData.result)) {
-                            networkBuffers[network] = parseTransactions(txData, network)
-                            console.log(`Network ${network}: parsed ${networkBuffers[network].length} transactions`)
+                            networkBuffers[network] = networkBuffers[network].concat(parseTransactions(txData, network))
+                            console.log(`refillCache: Network ${network}: parsed ${networkBuffers[network].length} transactions`)
+
+                            networkOffsets[network] += lenToRefill
+                            console.log(`refillCache: Network ${network}: offset updated to ${networkOffsets[network]}`)
+                        } catch (e) {
+                            console.error("refillCache: Error parsing transactions for", network, ":", e)
+                            console.log("refillCache: Raw transactions response:", txResult)
                         }
-                    } catch (e) {
-                        console.error("Error parsing transactions for", network, ":", e)
-                        console.log("Raw transactions response:", txResult)
-                        networkBuffers[network] = []
-                    }
-                    
-                    loadedCount++
-                    if (loadedCount >= expectedCount) {
-                        stableGlobalCount = totalCount
-                        console.log("All data loaded, total count:", stableGlobalCount)
-                        updateGlobalData()
-                        isLoading = false
-                        isOperating = false
                     }
                 })
+            }
+        })
+    }
+    
+    function loadInitialData() {
+        refillCache()
+        updateMainList()
+    }
+
+    function updateMainList() {
+        // sort networkBuffers by date
+        networks.forEach(network => {
+            networkBuffers[network].sort((a, b) => {
+                const dateA = new Date(a.date || 0)
+                const dateB = new Date(b.date || 0)
+                return dateB - dateA
             })
         })
+
+        // update main list, take first cacheSize transactions from each network
+        // remove duplicates and sort by date
+        const uniqueTransactions = []
+        const seenHashes = new Set()
+
+        for (let i = 0; i < cacheSize; i++) {
+
+            // take most recent transaction among all networks
+            let mostRecentTx = null
+            networks.forEach(network => {
+                if (networkBuffers[network][i].date > mostRecentTx.date) {
+                    mostRecentTx = networkBuffers[network][i]
+                }
+            })
+            
+        }
+
+        uniqueTransactions.sort((a, b) => {
     }
     
     function updateGlobalData() {
