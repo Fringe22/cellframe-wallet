@@ -44,6 +44,18 @@ DapModuleLog::~DapModuleLog()
     delete m_timerCheckLogFile;
 }
 
+DapModuleLog::LogType DapModuleLog::convertStringToType(QString typeStr)
+{
+    if(typeStr == "Node")
+        return LogType::NodeLog;
+    else if(typeStr == "GUI")
+        return LogType::GuiLog;
+    else {
+        qWarning()<<"Unknown log type. Return default - GUI";
+        return LogType::GuiLog;
+    }
+}
+
 void DapModuleLog::setStatusProcessing(bool status)
 {
     if(status)
@@ -75,14 +87,31 @@ void DapModuleLog::setFlagLogUpdate(bool flag)
     emit flagLogUpdateChanged();
 }
 
-void DapModuleLog::exportLog(QString newPath, int type, QString period)
+QString DapModuleLog::getCurentTypeString()
+{
+    QString typeString;
+    switch (m_configLog.first) {
+    case LogType::NodeLog:
+        typeString = "Node";
+        break;
+    case LogType::GuiLog:
+        typeString = "GUI";
+        break;
+    default:
+        break;
+    }
+
+    return typeString;
+}
+
+void DapModuleLog::exportLog(QString newPath, QString typeStr, QString period)
 {
 #ifdef Q_OS_WIN
     if(newPath[0] == '/' || newPath[0] == '\\' )
             newPath.remove(0,1);
 #endif
 //    qDebug()<< newPath << type << period;
-    QString originPath = getLogPath(LogType(type));
+    QString originPath = getLogPath(convertStringToType(typeStr));
     DapTaskRunner::run("DapExportLogCommand", QStringList()
                                                   <<QString(originPath)
                                                   <<QString(newPath)
