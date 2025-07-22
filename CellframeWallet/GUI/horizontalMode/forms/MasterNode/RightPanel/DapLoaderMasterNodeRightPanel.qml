@@ -315,6 +315,7 @@ DapRectangleLitAndShaded
 
         function onFullStageListUpdate()
         {
+            stepsModel.clear()
             updateModelStage()
         }
 

@@ -5,8 +5,6 @@
 #include "Modules/MasterNode/MasterNodeCommand/DapWaitingPermission.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapStakeDelegate.h"
 #include "DapCommonMethods.h"
-#include "DapServiceController.h"
-#include "DataManager/DapDataManager.h"
 #include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -22,9 +20,6 @@ DapMasterNodeRegistration::DapMasterNodeRegistration(QObject *parent)
     , m_nodeDelStage(new DapNodeDelStage())
     , m_stakeDelegate(new DapStakeDelegate())
 {
-    qDebug() << "[DapMasterNodeRegistration] Constructor called";
-    
-    // Initialize stage callbacks for all stage command objects
     auto setStageCallback = [this](DapAbstractMasterNodeCommand* stage)
     {
         stage->setStageComplatedCallback([this](){ stageComplated(); });
@@ -57,8 +52,7 @@ DapMasterNodeRegistration::DapMasterNodeRegistration(QObject *parent)
             m_dataMasterNode->removeCurrentStartMasterValue(key);
         });
     };
-    
-    // Set callbacks for all stage command objects
+
     setStageCallback(m_stakeDelegate);
     setStageCallback(m_srvStakeInvalidate);
     setStageCallback(m_waitingPermission);
@@ -69,15 +63,13 @@ DapMasterNodeRegistration::DapMasterNodeRegistration(QObject *parent)
 DapMasterNodeRegistration::~DapMasterNodeRegistration()
 {
     qDebug() << "[DapMasterNodeRegistration] Destructor called";
-    
-    // Delete stage command objects
+
     delete m_srvStakeInvalidate;
     delete m_waitingPermission;
     delete m_updateConfig;
     delete m_nodeDelStage;
     delete m_stakeDelegate;
-    
-    // m_dataMasterNode is managed by DapModuleMasterNode, don't delete it
+
 }
 
 void DapMasterNodeRegistration::setDataManager(DapMasterNodeDataManager* dataManager)

@@ -141,8 +141,6 @@ private:
     void finishRegistration();
     void cenceledRegistration();
 
-    void setFullStageList(const QList<QPair<MasterNodeTypes::LaunchStage, int>>& stages);
-
     void createDemoNode();
     //    name     path
     QPair<QString, QString> parsePath(const QString& filePath, bool isCert = true);
@@ -152,7 +150,6 @@ private:
 
     void updateModel();
     void updateModelByNetwork(const QString& network);
-    void updateItemCurrentModel(const QString& item, const QString& value);
 
     MasterNodeItem getNewItem(const QString& network);
     int getIndexByNetwork(const QString& network);

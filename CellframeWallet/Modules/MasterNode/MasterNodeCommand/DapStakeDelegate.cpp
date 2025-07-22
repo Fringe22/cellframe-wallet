@@ -1,10 +1,10 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "../DapMasterNodeKeys.h"
-#include "DapDataManager.h"
 #include "Factory/DapTaskRunner.h"
-#include "DapWalletPathDefines.h"
 #include "DapTransactionRunner.h"
+#include "DapPathDefines.h"
+#include "DapWalletPathDefines.h"
 
 DapStakeDelegate::DapStakeDelegate()
     :DapAbstractMasterNodeCommand()
@@ -56,7 +56,9 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
 
     Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
     QString feeDatoshi = fee256.toDatoshiString();
+    QString certPath = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH;
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
+                          ,{Dap::KeysParam::PATH_CERT, certPath}
                           ,{Dap::KeysParam::CERT_NAME, m_masterNodeInfo.value(MasterNode::CERT_NAME_KEY).toString()}
                           ,{Dap::KeysParam::AMOUNT, valueDatoshi}
                           ,{Dap::KeysParam::FEE, feeDatoshi}

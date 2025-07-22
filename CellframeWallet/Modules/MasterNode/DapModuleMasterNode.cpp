@@ -1,11 +1,8 @@
 #include "DapModuleMasterNode.h"
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <qqmlcontext.h>
-#include "../DapTypes/DapCoin.h"
+#include <QQmlContext>
 #include "DataManager/DapDataManager.h"
-#include "CellframeNode.h"
-#include "handlers/Factory/DapTaskRunner.h"
 #include "MasterNodeRegistration/MasterNodeTypes.h"
 
 Q_DECLARE_METATYPE(QList<int>)
@@ -33,9 +30,6 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
         emit currentNetworkChanged();
     });
     m_registrationMasterNode->setCenceledRegistrationCallback([this]() {
-        // m_dataMasterNode->clearCurrentStartMaster();
-        // m_dataMasterNode->clearCurrentRegistration();
-
         emit registrationNodeChanged();
         emit registrationCenceled();
     });
@@ -58,10 +52,11 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     connect(m_registrationMasterNode, &DapMasterNodeRegistration::walletMovedSignal, this, &DapModuleMasterNode::walletMovedSignal);
     connect(m_registrationMasterNode, &DapMasterNodeRegistration::createdStakeOrder, this, &DapModuleMasterNode::createdStakeOrder);
 
+    connect(m_dataMasterNode, &DapMasterNodeDataManager::fullStageListChanged, this, &DapModuleMasterNode::fullStageListUpdate);
+
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelMasterNode", m_masterNodeModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("checkInfoNode", m_checkNetworkInfo);
 
-    // Connect model signals to notify QML about data changes
     connect(m_masterNodeModel, &DapGenericModelBase::sigItemChanged, this, &DapModuleMasterNode::masterNodeModelDataChanged);
     connect(m_masterNodeModel, &DapGenericModelBase::sigItemAdded, this, &DapModuleMasterNode::masterNodeModelDataChanged);
     connect(m_masterNodeModel, &DapGenericModelBase::sigItemRemoved, this, &DapModuleMasterNode::masterNodeModelDataChanged);
@@ -78,7 +73,6 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     {
         m_isNeedStartRegistration = true;
     }
-
 }
 
 DapModuleMasterNode::~DapModuleMasterNode()
@@ -137,7 +131,6 @@ void DapModuleMasterNode::updateModel()
     {
         m_masterNodeModel->setItems(newItemsList);
         
-        // Auto-select optimal index only during initialization (when no network is selected)
         if(m_currentNetwork.isEmpty())
         {
             selectOptimalIndex();
@@ -162,11 +155,6 @@ void DapModuleMasterNode::updateModelByNetwork(const QString& network)
     emit masterNodeModelDataChanged();
 }
 
-void DapModuleMasterNode::updateItemCurrentModel(const QString &item, const QString &value)
-{
-
-}
-
 MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
 {
     MasterNodeItem resultItem;
@@ -187,7 +175,6 @@ MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
 
     if(!paramsNode.isEmpty())
     {
-        // resultItem.publicKey = paramsNode.value(MasterNode::CERT_HASH_KEY).toString();
         resultItem.nodeAddress = paramsNode.value(MasterNode::NODE_ADDR_KEY).toString();
         resultItem.nodeIP = paramsNode.value(MasterNode::NODE_IP_KEY).toString();
         resultItem.nodePort = paramsNode.value(MasterNode::PORT_KEY).toString();
@@ -403,9 +390,7 @@ void DapModuleMasterNode::selectOptimalIndex()
     }
 
     const auto& itemList = m_masterNodeModel->getItems();
-    int selectedIndex = 0; // Default to first item
-    
-    // Priority 1: Find first isRegNode = true
+    int selectedIndex = 0;
     for(int i = 0; i < itemList.size(); i++)
     {
         if(itemList.at(i).isRegNode)
@@ -417,8 +402,7 @@ void DapModuleMasterNode::selectOptimalIndex()
             return;
         }
     }
-    
-    // Priority 2: Find first isMaster = true
+
     for(int i = 0; i < itemList.size(); i++)
     {
         if(itemList.at(i).isMaster)
@@ -430,8 +414,7 @@ void DapModuleMasterNode::selectOptimalIndex()
             return;
         }
     }
-    
-    // Priority 3: Default to index 0
+
     qDebug() << QString("[DapModuleMasterNode][selectOptimalIndex] Selected default index 0: %1").arg(itemList.at(0).network);
     setCurrentIndexModel(0);
     setCurrentNetwork(itemList.at(0).network);
@@ -537,19 +520,12 @@ void DapModuleMasterNode::clearCertificate()
 void DapModuleMasterNode::networkListUpdateSlot()
 {
     updateModel();
-
-    // Only handle existing network validation, initialization is handled by selectOptimalIndex()
     if(!m_currentNetwork.isEmpty())
     {
         int currentIndex = getIndexByNetwork(m_currentNetwork);
         if(currentIndex == -1)
         {
-            // Current network no longer exists, let selectOptimalIndex choose a new one
             m_currentNetwork = "";
-            // if(!m_masterNodeModel->isEmpty())
-            // {
-            //     selectOptimalIndex();
-            // }
         }
         else if(currentIndex != m_currentIndexModel)
         {
@@ -845,12 +821,6 @@ QString DapModuleMasterNode::getMasterNodeCertName()
     return getMasterNodeData(MasterNode::CERT_NAME_KEY);
 }
 
-void DapModuleMasterNode::setFullStageList(const QList<QPair<MasterNodeTypes::LaunchStage, int> > &stages)
-{
-    m_dataMasterNode->setFullStageList(stages);
-    emit fullStageListUpdate();
-}
-
 QString DapModuleMasterNode::getStageString(MasterNodeTypes::LaunchStage stage) const
 {
     QMetaEnum metaEnum = QMetaEnum::fromType<MasterNodeTypes::LaunchStage>();
@@ -874,5 +844,4 @@ void DapModuleMasterNode::setStatusProcessing(bool status)
         m_checkNetworkInfo->checkInfo(netinfo);
         m_isFirstShow = true;
     }
-
 }
