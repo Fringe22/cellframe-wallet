@@ -773,6 +773,8 @@ Page {
     }
 
     function refillCache() {
+        let refillCount = 0
+
         // Refill cache with new transactions
         networks.forEach(network => {
             let lenToRefill = cacheSize - networkBuffers[network].length
@@ -793,44 +795,68 @@ Page {
                         const data = JSON.parse(result)
                         if (data.result && Array.isArray(data.result) && data.result.length > 0) {
                             const count = data.result[0]["Number of transaction"]
-                            if (typeof count === 'number' && networkTotalCounts[network] < count) {
+
+                            if (typeof count !== 'number') {
+                                throw new Error("Invalid count response: " + count)
+                            }
+
+                            console.log(`refillCache: Network ${network}: count: ${count}`)
+
+                            if (networkTotalCounts[network] === 0) {
+                                networkTotalCounts[network] = count
+                                stableGlobalCount += count
+                                networkOffsets[network] = 0
+
+                                console.log(`refillCache: Network ${network}: offset was reset to 0`)
+                                console.log(`refillCache: Network ${network}: networkTotalCounts: ${networkTotalCounts[network]}`)
+                            }
+                            else if (networkTotalCounts[network] < count) {
                                 let oldOffset = networkOffsets[network]
                                 networkOffsets[network] += count - networkTotalCounts[network]
                                 networkTotalCounts[network] = count
+                                stableGlobalCount += count
 
                                 console.log(`refillCache: offset was updated for network ${network}: from ${oldOffset} to ${networkOffsets[network]} transactions`)
                             }
                             else {
-                                console.log(`refillCache: Network ${network}: no new transactions`)
+                                console.log(`refillCache: Network ${network}: no new transactions, networkTotalCounts: ${networkTotalCounts[network]}`)
                             }
                         }
+                        
                     } catch (e) {
                         console.error("refillCache: Error parsing count for", network, ":", e)
                         console.log("refillCache: Raw count response:", result)
                         networkTotalCounts[network] = 0
                     }
-                })
 
-                // load new transactions
-                python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
-                    [network, lenToRefill, networkOffsets[network], "http://" + remoteNodeUrl], function(txResult) {
-                    
-                    try {
-                        // Validate JSON before parsing
-                        if (!txResult || typeof txResult !== 'string' || txResult.trim() === '') {
-                            throw new Error("Empty transactions response")
+                    // load new transactions
+                    python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
+                        [network, lenToRefill, networkOffsets[network], "http://" + remoteNodeUrl], function(txResult) {
+                        
+                        try {
+                            // Validate JSON before parsing
+                            if (!txResult || typeof txResult !== 'string' || txResult.trim() === '') {
+                                throw new Error("Empty transactions response")
+                            }
+
+                            const txData = JSON.parse(txResult)
+                            if (txData.result && Array.isArray(txData.result)) {
+                                networkBuffers[network] = networkBuffers[network].concat(parseTransactions(txData, network))
+                                console.log(`refillCache: Network ${network}: parsed ${lenToRefill} transactions`)
+                                networkOffsets[network] += lenToRefill
+                            }
                         }
-
-                        const txData = JSON.parse(txResult)
-                        if (txData.result && Array.isArray(txData.result)) {
-                            networkBuffers[network] = networkBuffers[network].concat(parseTransactions(txData, network))
-                            console.log(`refillCache: Network ${network}: parsed ${lenToRefill} transactions`)
-                            networkOffsets[network] += lenToRefill
-                        } catch (e) {
+                        catch (e) {
                             console.error("refillCache: Error parsing transactions for", network, ":", e)
                             console.log("refillCache: Raw transactions response:", txResult)
                         }
-                    }
+
+                        refillCount++
+                        if (refillCount >= networks.length) {
+                            isLoading = false
+                            isOperating = false
+                        }
+                    })
                 })
             }
         })
@@ -852,15 +878,34 @@ Page {
         const seenHashes = new Set()
 
         for (let i = 0; i < cacheSize; i++) {
-            // take most recent transaction among all networks
             let mostRecentNetwork = networks[0]
-            networks.forEach(network => {
-                if (networkBuffers[network][0].date > networkBuffers[mostRecentNetwork][0].date) {
-                    mostRecentTx = networkBuffers[network][i]
+            let mostRecentTx = networkBuffers[mostRecentNetwork][0]
+
+            // if mostRecentTx is undefined, find the first non-empty network buffer
+            if (mostRecentTx === undefined) {
+                for (let network of networks) {
+                    if (networkBuffers[network].length > 0) {
+                        mostRecentNetwork = network
+                        mostRecentTx = networkBuffers[mostRecentNetwork][0]
+                        break
+                    }
+                }
+                if (mostRecentTx === undefined) {
+                    break
+                }
+            }
+            
+            // find the most recent transaction among all networks
+            for (let network of networks) {
+                if (networkBuffers[network].length === 0) continue
+
+                if (networkBuffers[network][0].date > mostRecentTx.date) {
                     mostRecentNetwork = network
                 }
-            })
-            let mostRecentTx = networkBuffers[mostRecentNetwork].shift()
+            }
+
+            mostRecentTx = networkBuffers[mostRecentNetwork].shift()
+            console.log(`appendMainListFromCache: mostRecentTx: ${mostRecentTx.date}, network: ${mostRecentNetwork}`)
 
             if (!seenHashes.has(mostRecentTx.hash)) {
                 seenHashes.add(mostRecentTx.hash)
@@ -868,13 +913,17 @@ Page {
             }
         }
 
+        networks.forEach(network => {
+            console.log(`appendMainListFromCache: Network ${network}: networkBuffers: ${networkBuffers[network].length}`)
+        })
+
         uniqueTransactions.sort((a, b) => {
             const dateA = new Date(a.date || 0)
             const dateB = new Date(b.date || 0)
             return dateB - dateA
         })
 
-        allTransactions.concat(uniqueTransactions)
+        allTransactions = allTransactions.concat(uniqueTransactions)
 
         refillCache()
     }
