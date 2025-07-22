@@ -28,8 +28,7 @@ Page {
     property var stableGlobalCount: 0        // Stable total count
     
     // === UI STATES ===
-    property bool isLoading: false           // Main loading
-    property bool isOperating: false        // Any operation (navigation/cache check/loading more)
+    property bool isLoading: false           // Loading state for all operations
     
     // === COUNTERS ===
     property int totalNetworks: 0
@@ -131,7 +130,7 @@ Page {
                         Button {
                             text: "Load All"
                             width: 80
-                            enabled: !isLoading && !isOperating && python.modulesLoaded
+                            enabled: !isLoading && python.modulesLoaded
                             
                             background: Rectangle {
                                 color: parent.enabled ? 
@@ -307,15 +306,15 @@ Page {
                             width: 40
                             height: 40
                             radius: 20
-                            color: (isLoading || isOperating || !python.modulesLoaded) ? accentColor : "transparent"
-                            visible: isLoading || isOperating || !python.modulesLoaded
+                                                    color: (isLoading || !python.modulesLoaded) ? accentColor : "transparent"
+                        visible: isLoading || !python.modulesLoaded
                             anchors.horizontalCenter: parent.horizontalCenter
                             
                             Text {
                                 anchors.centerIn: parent
                                 text: {
                                     if (!python.modulesLoaded) return "⚙"
-                                    if (isLoading) return "..."
+                                    if (isLoading) return "⟳"
                                     return "⟳"
                                 }
                                 color: primaryColor
@@ -328,7 +327,7 @@ Page {
                                 loops: Animation.Infinite
                                 from: 0
                                 to: 360
-                                running: isLoading || isOperating || !python.modulesLoaded
+                                running: isLoading || !python.modulesLoaded
                             }
                         }
                         
@@ -336,12 +335,11 @@ Page {
                             text: {
                                 if (!python.modulesLoaded) return "Initializing..."
                                 if (isLoading) return "Loading..."
-                                if (isOperating) return "Working..."
                                 return ""
                             }
                             font.pixelSize: 10
                             color: accentColor
-                            visible: isLoading || isOperating || !python.modulesLoaded
+                            visible: isLoading || !python.modulesLoaded
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
                     }
@@ -395,7 +393,7 @@ Page {
                             id: transactionListView
                             anchors.fill: parent
                             model: transactionListModel
-                            enabled: !isOperating
+                            enabled: !isLoading
                             
                             delegate: Rectangle {
                                 width: ListView.view ? ListView.view.width : 200
@@ -465,7 +463,7 @@ Page {
                         Rectangle {
                             anchors.fill: parent
                             color: Qt.rgba(0, 0, 0, 0.1)
-                            visible: isOperating
+                            visible: isLoading
                             z: 5
                             
                             Rectangle {
@@ -489,7 +487,7 @@ Page {
                                     loops: Animation.Infinite
                                     from: 0
                                     to: 360
-                                    running: isOperating
+                                    running: isLoading
                                 }
                             }
                         }
@@ -529,7 +527,7 @@ Page {
                         height: 60
                         color: secondaryColor
                         radius: 10
-                        visible: !isLoading && (transactionListModel.count > 0 || currentPage > 0 || isOperating)
+                        visible: !isLoading && (transactionListModel.count > 0 || currentPage > 0)
                         
                         RowLayout {
                             anchors.fill: parent
@@ -538,7 +536,7 @@ Page {
                             
                             Button {
                                 text: "← Previous"
-                                enabled: currentPage > 0 && !isOperating
+                                enabled: currentPage > 0 && !isLoading
                                 width: 120
                                 
                                 background: Rectangle {
@@ -546,7 +544,7 @@ Page {
                                            (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
                                            subtextColor
                                     radius: 6
-                                    opacity: isOperating ? 0.5 : 1.0
+                                    opacity: isLoading ? 0.5 : 1.0
                                 }
                                 
                                 contentItem: Text {
@@ -561,8 +559,8 @@ Page {
                             }
                             
                             Text {
-                                text: {
-                                    if (isOperating) return "Working..."
+                                                            text: {
+                                if (isLoading) return "Working..."
                                     const startItem = currentPage * itemsPerPage + 1
                                     const totalCount = searchQuery.length > 0 ? filteredTransactions.length : stableGlobalCount
                                     const endItem = Math.min((currentPage + 1) * itemsPerPage, totalCount)
@@ -570,14 +568,14 @@ Page {
                                     return startItem + "-" + endItem + " transactions" + searchText + " (Page " + (currentPage + 1) + " of " + Math.max(1, totalPages) + ")"
                                 }
                                 font.pixelSize: 14
-                                color: isOperating ? accentColor : textColor
+                                color: isLoading ? accentColor : textColor
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                             }
                             
                             Button {
                                 text: "Next →"
-                                enabled: currentPage < totalPages - 1 && !isOperating
+                                enabled: currentPage < totalPages - 1 && !isLoading
                                 width: 120
                                 
                                 background: Rectangle {
@@ -585,7 +583,7 @@ Page {
                                            (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
                                            subtextColor
                                     radius: 6
-                                    opacity: isOperating ? 0.5 : 1.0
+                                    opacity: isLoading ? 0.5 : 1.0
                                 }
                                 
                                 contentItem: Text {
@@ -661,7 +659,6 @@ Page {
         }
         
         isLoading = true
-        isOperating = true
         
         // Reset all data
         allTransactions = []
@@ -753,7 +750,6 @@ Page {
         if (networks.length === 0) {
             console.log("No networks available, using fallback")
             isLoading = false
-            isOperating = false
             return
         }
         
@@ -764,15 +760,10 @@ Page {
             networkTotalCounts[network] = 0
         })
         
-        loadInitialData()
+        refillCache(true)
     }
 
-    function loadInitialData() {
-        refillCache()
-        appendMainListFromCache()
-    }
-
-    function refillCache() {
+    function refillCache(appendMainList = false) {
         let refillCount = 0
 
         // Refill cache with new transactions
@@ -854,7 +845,11 @@ Page {
                         refillCount++
                         if (refillCount >= networks.length) {
                             isLoading = false
-                            isOperating = false
+                            if (appendMainList) {
+                                appendMainListFromCache()
+                            }
+                            // appendMainListFromCache()
+                            // updatePagination()
                         }
                     })
                 })
@@ -924,8 +919,17 @@ Page {
         })
 
         allTransactions = allTransactions.concat(uniqueTransactions)
+        
+        updatePagination()
 
         refillCache()
+        
+        // const totalLoaded = allTransactions.length
+        // const cacheThreshold = (currentPage + 2) * itemsPerPage
+        
+        // if (totalLoaded < cacheThreshold && totalLoaded < stableGlobalCount) {
+        //     refillCache()
+        // }
     }
     
     // === NAVIGATION ===
@@ -943,10 +947,13 @@ Page {
             const maxPage = Math.ceil(stableGlobalCount / itemsPerPage) - 1
             if (currentPage < maxPage) {
                 currentPage++
-                if (allTransactions.length < currentPage * itemsPerPage) {
+                console.log(`goToNextPage: currentPage: ${currentPage}, allTransactions.length: ${allTransactions.length}`)
+                if (allTransactions.length < (currentPage + 1) * itemsPerPage) {
+                    isLoading = true
                     appendMainListFromCache()
+                } else {
+                    updatePaginatedTransactions()
                 }
-                updatePaginatedTransactions()
             }
         }
     }
