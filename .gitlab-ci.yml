@@ -140,6 +140,48 @@ investigate:android:environment:
       paths:
         - android_env_report.txt
       expire_in: 1 week
+
+# Test Qt6 AAB Generation
+test:android:aab:generation:
+    extends: .build
+    image: demlabs/android/any:qt6
+    rules:
+      - if: '$CI_COMMIT_REF_NAME =~ /^feature\/aab-/'
+        allow_failure: true
+    before_script: 
+      - /opt/buildtools/prepare_environment.sh amd64-linux
+    script:
+      - echo "=== QT6 AAB GENERATION TEST ===" > aab_test_report.txt
+      - echo "Date - $(date)" >> aab_test_report.txt
+      - echo "Branch - $CI_COMMIT_REF_NAME" >> aab_test_report.txt
+      - echo "" >> aab_test_report.txt
+      - echo "=== CMAKE CONFIGURATION ===" >> aab_test_report.txt
+      - mkdir test_build && cd test_build
+      - echo "Configuring CMake..." >> ../aab_test_report.txt
+      - ${ANDROID_QT_ROOT}/android_arm64_v8a/bin/qt-cmake .. -G Ninja >> ../aab_test_report.txt 2>&1 || echo "CMAKE FAILED" >> ../aab_test_report.txt
+      - echo "" >> ../aab_test_report.txt
+      - echo "=== BUILD PROCESS ===" >> ../aab_test_report.txt
+      - echo "Building project..." >> ../aab_test_report.txt
+      - cmake --build . >> ../aab_test_report.txt 2>&1 || echo "BUILD FAILED" >> ../aab_test_report.txt
+      - echo "" >> ../aab_test_report.txt
+      - echo "=== AAB TARGET TEST ===" >> ../aab_test_report.txt
+      - echo "Testing AAB target..." >> ../aab_test_report.txt
+      - cmake --build . --target aab >> ../aab_test_report.txt 2>&1 || echo "AAB TARGET FAILED" >> ../aab_test_report.txt
+      - echo "" >> ../aab_test_report.txt
+      - echo "=== SEARCH FOR AAB FILES ===" >> ../aab_test_report.txt
+      - find . -name "*.aab" >> ../aab_test_report.txt 2>&1 || echo "No AAB files found" >> ../aab_test_report.txt
+      - find . -name "*bundle*" >> ../aab_test_report.txt 2>&1 || echo "No bundle files found" >> ../aab_test_report.txt
+      - echo "" >> ../aab_test_report.txt
+      - echo "=== BUILD DIRECTORY CONTENTS ===" >> ../aab_test_report.txt
+      - ls -la android-build/ >> ../aab_test_report.txt 2>&1 || echo "No android-build directory" >> ../aab_test_report.txt
+      - echo "" >> ../aab_test_report.txt
+      - echo "=== TEST COMPLETE ===" >> ../aab_test_report.txt
+      - cd ..
+      - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ aab_test_report.txt
+    artifacts:
+      paths:
+        - aab_test_report.txt
+      expire_in: 1 week
   
 #==================DEBUG BUILDS=====================
 amd64:debug_debian:
