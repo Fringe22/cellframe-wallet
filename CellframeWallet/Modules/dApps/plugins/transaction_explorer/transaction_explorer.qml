@@ -9,11 +9,9 @@ Page {
     
     // === CORE DATA ===
     property var allTransactions: []
-    property var filteredTransactions: []
     property var networks: []
     property var wallets: []
     property string remoteNodeUrl: "rpc.cellframe.net"
-    property string searchQuery: ""
     
     // === PAGINATION ===
     property int currentPage: 0
@@ -180,12 +178,6 @@ Page {
                             font.pixelSize: 14
                             leftPadding: 10
                             rightPadding: 10
-                            
-                            onTextChanged: {
-                                searchQuery = text
-                                currentPage = 0
-                                updatePagination()
-                            }
                         }
                         
                         Button {
@@ -203,13 +195,6 @@ Page {
                                 color: primaryColor
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                            }
-                            
-                            onClicked: {
-                                searchField.text = ""
-                                searchQuery = ""
-                                currentPage = 0
-                                updatePagination()
                             }
                         }
                     }
@@ -233,12 +218,7 @@ Page {
                         spacing: 5
                         
                         Text {
-                            text: {
-                                if (searchQuery.length > 0) {
-                                    return filteredTransactions.length.toString()
-                                }
-                                return stableGlobalCount > 0 ? stableGlobalCount.toString() : "0"
-                            }
+                            text: stableGlobalCount > 0 ? stableGlobalCount.toString() : "0"
                             font.pixelSize: 24
                             font.bold: true
                             color: accentColor
@@ -460,15 +440,13 @@ Page {
                             spacing: 10
                             
                             Text {
-                                text: searchQuery.length > 0 ? "🔍" : "📊"
+                                text: "📊"
                                 font.pixelSize: 48
                                 anchors.horizontalCenter: parent.horizontalCenter
                             }
                             
                             Text {
-                                text: searchQuery.length > 0 ? 
-                                      "No transactions found for '" + searchQuery + "'" :
-                                      "Click 'Load All' to load transactions"
+                                text: "Click 'Load All' to load transactions"
                                 font.pixelSize: 16
                                 color: subtextColor
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -518,10 +496,9 @@ Page {
                                     if (isLoading) return "Working..."
                                     if (isCacheRefilling) return "Loading cache..."
                                     const startItem = currentPage * itemsPerPage + 1
-                                    const totalCount = searchQuery.length > 0 ? filteredTransactions.length : stableGlobalCount
+                                    const totalCount = stableGlobalCount
                                     const endItem = Math.min((currentPage + 1) * itemsPerPage, totalCount)
-                                    const searchText = searchQuery.length > 0 ? " (filtered)" : ""
-                                    return startItem + "-" + endItem + " transactions" + searchText + " (Page " + (currentPage + 1) + " of " + Math.max(1, totalPages) + ")"
+                                    return startItem + "-" + endItem + " transactions (Page " + (currentPage + 1) + " of " + Math.max(1, totalPages) + ")"
                                 }
                                 font.pixelSize: 14
                                 color: (isLoading || isCacheRefilling) ? accentColor : textColor
@@ -618,7 +595,6 @@ Page {
         
         // Reset all data
         allTransactions = []
-        filteredTransactions = []
         networks = []
         wallets = []
         networkBuffers = {}
@@ -626,9 +602,6 @@ Page {
         networkTotalCounts = {}
         stableGlobalCount = 0
         currentPage = 0
-        searchQuery = ""
-        
-        if (searchField) searchField.text = ""
         
         loadNetworksAndWallets()
     }
@@ -758,8 +731,29 @@ Page {
         isCacheRefilling = true
         console.log(`refillCache: ${networksNeedingRefill} networks need refilling, blocking navigation`)
         
+        // Safety timeout to unblock UI if something goes wrong (5 seconds)
+        let safetyTimer = Qt.createQmlObject(`
+            import QtQuick 2.15
+            Timer {
+                interval: 5000
+                repeat: false
+                running: true
+                onTriggered: {
+                    if (isCacheRefilling) {
+                        console.warn("refillCache: Safety timeout (5s) triggered, unblocking UI")
+                        isCacheRefilling = false
+                        if (appendMainList) {
+                            isLoading = false
+                            updatePagination()
+                        }
+                    }
+                    destroy()
+                }
+            }
+        `, transactionExplorer)
+        
         // Second pass: actually refill networks
-        networks.forEach(network => {
+        networks.forEach((network, networkIndex) => {
             let lenToRefill = cacheSize - networkBuffers[network].length
             console.log(`refillCache: Network ${network}: lenToRefill: ${lenToRefill}`)
 
@@ -845,7 +839,7 @@ Page {
                         }
 
                         refillCount++
-                        if (refillCount >= networks.length) {
+                        if (refillCount >= networksNeedingRefill) {
                             if (appendMainList) {
                                 appendMainListFromCache()
                             } else {
@@ -855,24 +849,57 @@ Page {
                         }
                     })
                 })
+            } else {
+                // Network doesn't need refilling, but we still need to increment counter
+                // for networks that were skipped
+                console.log(`refillCache: Network ${network}: skipping, no refill needed`)
             }
         })
     }
 
     function appendMainListFromCache() {
+        console.log("appendMainListFromCache: Starting...")
+        
+        // Always ensure UI is unblocked at the end
+        function ensureUnblocked() {
+            isLoading = false
+            isCacheRefilling = false
+            console.log("appendMainListFromCache: UI unblocked")
+        }
+        
+        // Early exit if no networks
+        if (networks.length === 0) {
+            console.log("appendMainListFromCache: No networks available")
+            updatePagination()
+            ensureUnblocked()
+            return
+        }
+        
         // sort networkBuffers by date
         networks.forEach(network => {
-            networkBuffers[network].sort((a, b) => {
-                const dateA = new Date(a.date || 0)
-                const dateB = new Date(b.date || 0)
-                return dateB - dateA
-            })
+            if (networkBuffers[network] && Array.isArray(networkBuffers[network])) {
+                networkBuffers[network].sort((a, b) => {
+                    const dateA = new Date(a.date || 0)
+                    const dateB = new Date(b.date || 0)
+                    return dateB - dateA
+                })
+            }
         })
 
         // update main list, take first cacheSize transactions from each network
         // remove duplicates and sort by date
         const uniqueTransactions = []
         const seenHashes = new Set()
+
+        // Log buffer status
+        let totalBufferItems = 0
+        networks.forEach(network => {
+            if (networkBuffers[network]) {
+                totalBufferItems += networkBuffers[network].length
+                console.log(`appendMainListFromCache: Network ${network}: ${networkBuffers[network].length} transactions in buffer`)
+            }
+        })
+        console.log(`appendMainListFromCache: Total buffer items: ${totalBufferItems}`)
 
         for (let i = 0; i < cacheSize; i++) {
             let mostRecentNetwork = networks[0]
@@ -922,12 +949,12 @@ Page {
 
         allTransactions = allTransactions.concat(uniqueTransactions)
         
+        console.log(`appendMainListFromCache: Added ${uniqueTransactions.length} unique transactions, total now: ${allTransactions.length}`)
+        
         updatePagination()
 
-        isLoading = false
-        
         // Unblock navigation after main list update
-        isCacheRefilling = false
+        ensureUnblocked()
 
         // Schedule background cache refill after UI update
         Qt.callLater(function() {
@@ -935,51 +962,30 @@ Page {
                 refillCache()
             }
         })
-        
-        // const totalLoaded = allTransactions.length
-        // const cacheThreshold = (currentPage + 2) * itemsPerPage
-        
-        // if (totalLoaded < cacheThreshold && totalLoaded < stableGlobalCount) {
-        //     refillCache()
-        // }
     }
     
     // === NAVIGATION ===
     
     function goToNextPage() {
-        if (searchQuery.length > 0) {
-            // Search mode - simple navigation
-            const maxPage = Math.ceil(filteredTransactions.length / itemsPerPage) - 1
-            if (currentPage < maxPage) {
-                currentPage++
+        // Normal mode - check cache first
+        const maxPage = Math.ceil(stableGlobalCount / itemsPerPage) - 1
+        if (currentPage < maxPage) {
+            currentPage++
+            console.log(`goToNextPage: currentPage: ${currentPage}, allTransactions.length: ${allTransactions.length}`)
+            if (allTransactions.length < (currentPage + 1) * itemsPerPage) {
+                isLoading = true
+                isCacheRefilling = true
+                appendMainListFromCache()
+            } else {
                 updatePaginatedTransactions()
-            }
-        } else {
-            // Normal mode - check cache first
-            const maxPage = Math.ceil(stableGlobalCount / itemsPerPage) - 1
-            if (currentPage < maxPage) {
-                currentPage++
-                console.log(`goToNextPage: currentPage: ${currentPage}, allTransactions.length: ${allTransactions.length}`)
-                if (allTransactions.length < (currentPage + 1) * itemsPerPage) {
-                    isLoading = true
-                    isCacheRefilling = true
-                    appendMainListFromCache()
-                } else {
-                    updatePaginatedTransactions()
-                }
             }
         }
     }
     
     function goToPreviousPage() {
         if (currentPage > 0) {
-            if (searchQuery.length > 0) {
-                currentPage--
-                updatePaginatedTransactions()
-            } else {
-                currentPage--
-                updatePaginatedTransactions()
-            }
+            currentPage--
+            updatePaginatedTransactions()
         }
     }
     
@@ -1069,30 +1075,8 @@ Page {
         return ""
     }
     
-    function filterTransactions() {
-        if (!searchQuery || searchQuery.length === 0) {
-            filteredTransactions = allTransactions
-            return
-        }
-        
-        const query = searchQuery.toLowerCase()
-        filteredTransactions = allTransactions.filter(tx => {
-            return (tx.hash && tx.hash.toLowerCase().includes(query)) ||
-                   (tx.network && tx.network.toLowerCase().includes(query)) ||
-                   (tx.from && tx.from.toLowerCase().includes(query)) ||
-                   (tx.to && tx.to.toLowerCase().includes(query))
-        })
-    }
-    
     function updatePagination() {
-        filterTransactions()
-        
-        if (searchQuery.length > 0) {
-            totalPages = Math.ceil(filteredTransactions.length / itemsPerPage)
-        } else {
-            totalPages = Math.ceil(stableGlobalCount / itemsPerPage)
-        }
-        
+        totalPages = Math.ceil(stableGlobalCount / itemsPerPage)
         updatePaginatedTransactions()
     }
     
@@ -1103,11 +1087,9 @@ Page {
         Qt.callLater(function() {
             transactionListModel.clear()
             
-            const sourceArray = searchQuery.length > 0 ? filteredTransactions : allTransactions
-            
             for (let i = startIndex; i < endIndex; ++i) {
-                if (i < sourceArray.length) {
-                    transactionListModel.append(sourceArray[i])
+                if (i < allTransactions.length) {
+                    transactionListModel.append(allTransactions[i])
                 }
             }
             
