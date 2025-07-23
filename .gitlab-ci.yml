@@ -89,13 +89,20 @@ any:android:aab:build:
     image: demlabs/android/any:qt6
     before_script: /opt/buildtools/prepare_environment.sh amd64-linux
     script:
-      - ./prod_build/build.sh --target android-aab release
-      - ./prod_build/pack.sh --target android-aab release --sign /opt/buildtools/sign/android/default.sh
+      - echo "🚀 Starting AAB build..." | tee /tmp/build_log.txt
+      - ./prod_build/build.sh --target android-aab release 2>&1 | tee -a /tmp/build_log.txt
+      - echo "📦 Starting AAB packaging..." | tee -a /tmp/build_log.txt
+      - ./prod_build/pack.sh --target android-aab release --sign /opt/buildtools/sign/android/default.sh 2>&1 | tee -a /tmp/build_log.txt
+      - echo "📤 Deploying AAB files..." | tee -a /tmp/build_log.txt
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.aab
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.aab --redirect-with-link android/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.aab --just-redirect
+    after_script:
+      - chmod +x dev_tools/aab_job_debug.sh
+      - ./dev_tools/aab_job_debug.sh
     artifacts:
       paths:
         - build_*/*.aab
+        - aab_job_debug_report.txt
       expire_in: 1 week
 
 # AAB Development Investigation Job
