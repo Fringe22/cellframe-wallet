@@ -178,6 +178,9 @@ Page {
                             font.pixelSize: 14
                             leftPadding: 10
                             rightPadding: 10
+
+                            onCompleted: {
+                            }
                         }
                         
                         Button {
@@ -570,6 +573,7 @@ Page {
             if (loadedModulesCount >= 3) {
                 modulesLoaded = true
                 console.log("All Python modules loaded successfully")
+                loadAllData()
             }
         }
         
@@ -579,8 +583,30 @@ Page {
     }
     
     // === MAIN FUNCTIONS ===
+
+    function parseQuery(query) {
+        // parse query, return method: "all", "transaction", "wallet", "chain", "notfound"
+        // query can be:
+        // - network name: e.g. "Backbone", "KelVPN"
+        // - chain name: e.g.
+        // - wallet address: 104 characters numbers and letters
+        // - transaction hash: e.g. "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+
+        if (query.length === 0) {
+            return "all"
+        }
+        else if (query.length === 66 && query.startsWith("0x")) {
+            return "transaction"
+        }
+        else if (query.length === 104) {
+            return "wallet"
+        }
+        else {
+            return "notfound"
+        }
+    }
     
-    function loadAllData() {
+    function loadAllData(query = "") {
         // Check if Python modules are loaded
         if (!python.modulesLoaded) {
             console.log("Python modules not loaded yet, waiting...")
@@ -603,7 +629,62 @@ Page {
         stableGlobalCount = 0
         currentPage = 0
         
-        loadNetworksAndWallets()
+        if (query.length === 0) {
+            loadNetworksAndWallets()
+        }
+        else {
+            let method = parseQuery(query)
+            if (method === "all") {
+                loadNetworksAndWallets()
+            }
+            else if (method === "transaction") {
+                loadTransaction(query)
+            }
+            else if (method === "wallet") {
+                loadWallet(query)
+            }
+            else {
+                // iterate over all networks and check their network name
+                for (let network of networks) {
+                    if (network.name === query) {
+                        loadNetwork(query)
+                        return
+                    }
+                }
+
+                isLoading = false
+                console.log("loadAllData: Invalid query:", query)
+                return
+            }
+        }
+    }
+
+    function loadTransaction(hash) {
+        // load transaction by hash
+        // iterate over all networks and find the transaction
+        // if found, update the transaction list
+
+    }
+
+    function loadWallet(address) {
+        // load wallet by address
+        // iterate over all networks and find the wallet
+        // if found, update the wallet list
+    }
+
+    function loadNetwork(networkName) {
+        // load network by name
+        // iterate over all networks and find the network
+        // if found, update the transaction list, and return true
+        // if not found, return false
+
+        python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
+            [networkName, 100, 0, "http://" + remoteNodeUrl], function(result) {
+            console.log("Transaction response received")
+            try {
+                const data = JSON.parse(result)
+            }
+        })
     }
     
     function loadNetworksAndWallets() {
@@ -792,7 +873,7 @@ Page {
                                 let diff = count - networkTotalCounts[network]
                                 networkOffsets[network] += diff
                                 networkTotalCounts[network] = count
-                                stableGlobalCount += count
+                                stableGlobalCount += diff
 
                                 console.log(`refillCache: for network ${network}: ${diff} new transactions, offset was updated from ${oldOffset} to ${networkOffsets[network]} transactions`)
                             }
