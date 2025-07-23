@@ -72,7 +72,7 @@ amd64:windows:build:
       - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe
       - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.exe --redirect-with-link windows/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
 
-# Android
+# Android APK
 any:android:build:
     extends: .build
     image: demlabs/android/any:qt6
@@ -82,6 +82,21 @@ any:android:build:
       - ./prod_build/pack.sh --target android release --sign /opt/buildtools/sign/android/default.sh
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.apk
       - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.apk --redirect-with-link android/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal --just-redirect
+
+# Android AAB (App Bundle for Google Play)
+any:android:aab:build:
+    extends: .build
+    image: demlabs/android/any:qt6
+    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    script:
+      - ./prod_build/build.sh --target android-aab release
+      - ./prod_build/pack.sh --target android-aab release --sign /opt/buildtools/sign/android/default.sh
+      - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.aab
+      - /opt/buildtools/deploy_files.sh pub_cellframe android/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.aab --redirect-with-link android/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.aab --just-redirect
+    artifacts:
+      paths:
+        - build_*/*.aab
+      expire_in: 1 week
 
 # AAB Development Investigation Job
 investigate:android:environment:
