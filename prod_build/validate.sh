@@ -15,7 +15,7 @@ containsElement () {
   return 1
 }
 
-TARGETS=(linux windows osx ios android iossimulator) 
+TARGETS=(linux windows osx ios android android-aab iossimulator) 
 BUILD_TYPES=(release debug rwd)
 
 VALIDATE_TARGET()
