@@ -34,12 +34,14 @@ echo "ANDROID_ABI_QTS: $ANDROID_ABI_QTS"
 
 # AAB-specific configuration
 echo "=== ANDROID AAB BUILD CONFIGURATION ==="
-echo "AAB Target: cmake --build . --target aab"
-echo "Expected AAB location: android-build/build/outputs/bundle/release/"
+echo "Strategy: Standard build + AAB target"
+echo "Command: cmake --build . && cmake --build . --target aab"
 
 #define CMAKE & MAKE commands for AAB build.sh script
 CMAKE=(${ANDROID_QT_ROOT}/${ANDROID_QT_VERSION}/${ANDROID_ABI_QTS%% *}/bin/qt-cmake -G Ninja -DQT_USE_TARGET_ANDROID_BUILD_DIR=OFF)
-MAKE=(cmake --build . --target aab)
+
+# Use custom MAKE that builds standard + AAB target
+MAKE=(bash -c 'cmake --build . && echo "Building AAB target..." && cmake --build . --target aab')
 
 echo "Android AAB target"
 echo "CMAKE=${CMAKE[@]}"
