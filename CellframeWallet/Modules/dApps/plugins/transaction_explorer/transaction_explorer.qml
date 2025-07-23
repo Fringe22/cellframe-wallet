@@ -29,6 +29,7 @@ Page {
     
     // === UI STATES ===
     property bool isLoading: false           // Loading state for all operations
+    property bool isCacheRefilling: false    // Cache refill state for navigation blocking
     
     // === COUNTERS ===
     property int totalNetworks: 0
@@ -297,52 +298,6 @@ Page {
                     }
                     
                     Item { Layout.fillWidth: true }
-                    
-                    // Status
-                    Column {
-                        spacing: 5
-                        
-                        Rectangle {
-                            width: 40
-                            height: 40
-                            radius: 20
-                                                    color: (isLoading || !python.modulesLoaded) ? accentColor : "transparent"
-                        visible: isLoading || !python.modulesLoaded
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            
-                            Text {
-                                anchors.centerIn: parent
-                                text: {
-                                    if (!python.modulesLoaded) return "⚙"
-                                    if (isLoading) return "⟳"
-                                    return "⟳"
-                                }
-                                color: primaryColor
-                                font.pixelSize: 16
-                                font.bold: true
-                            }
-                            
-                            RotationAnimation on rotation {
-                                duration: 1000
-                                loops: Animation.Infinite
-                                from: 0
-                                to: 360
-                                running: isLoading || !python.modulesLoaded
-                            }
-                        }
-                        
-                        Text {
-                            text: {
-                                if (!python.modulesLoaded) return "Initializing..."
-                                if (isLoading) return "Loading..."
-                                return ""
-                            }
-                            font.pixelSize: 10
-                            color: accentColor
-                            visible: isLoading || !python.modulesLoaded
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                    }
                 }
             }
             
@@ -527,7 +482,7 @@ Page {
                         height: 60
                         color: secondaryColor
                         radius: 10
-                        visible: !isLoading && (transactionListModel.count > 0 || currentPage > 0)
+                        visible: transactionListModel.count > 0 || currentPage > 0 || isLoading
                         
                         RowLayout {
                             anchors.fill: parent
@@ -536,7 +491,7 @@ Page {
                             
                             Button {
                                 text: "← Previous"
-                                enabled: currentPage > 0 && !isLoading
+                                enabled: currentPage > 0 && !isLoading && !isCacheRefilling
                                 width: 120
                                 
                                 background: Rectangle {
@@ -544,7 +499,7 @@ Page {
                                            (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
                                            subtextColor
                                     radius: 6
-                                    opacity: isLoading ? 0.5 : 1.0
+                                    opacity: (isLoading || isCacheRefilling) ? 0.5 : 1.0
                                 }
                                 
                                 contentItem: Text {
@@ -559,8 +514,9 @@ Page {
                             }
                             
                             Text {
-                                                            text: {
-                                if (isLoading) return "Working..."
+                                text: {
+                                    if (isLoading) return "Working..."
+                                    if (isCacheRefilling) return "Loading cache..."
                                     const startItem = currentPage * itemsPerPage + 1
                                     const totalCount = searchQuery.length > 0 ? filteredTransactions.length : stableGlobalCount
                                     const endItem = Math.min((currentPage + 1) * itemsPerPage, totalCount)
@@ -568,14 +524,14 @@ Page {
                                     return startItem + "-" + endItem + " transactions" + searchText + " (Page " + (currentPage + 1) + " of " + Math.max(1, totalPages) + ")"
                                 }
                                 font.pixelSize: 14
-                                color: isLoading ? accentColor : textColor
+                                color: (isLoading || isCacheRefilling) ? accentColor : textColor
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                             }
                             
                             Button {
                                 text: "Next →"
-                                enabled: currentPage < totalPages - 1 && !isLoading
+                                enabled: currentPage < totalPages - 1 && !isLoading && !isCacheRefilling
                                 width: 120
                                 
                                 background: Rectangle {
@@ -583,7 +539,7 @@ Page {
                                            (parent.pressed ? Qt.darker(accentColor, 1.1) : accentColor) : 
                                            subtextColor
                                     radius: 6
-                                    opacity: isLoading ? 0.5 : 1.0
+                                    opacity: (isLoading || isCacheRefilling) ? 0.5 : 1.0
                                 }
                                 
                                 contentItem: Text {
@@ -764,9 +720,45 @@ Page {
     }
 
     function refillCache(appendMainList = false) {
+        // Prevent multiple simultaneous refill operations
+        if (isCacheRefilling && !appendMainList) {
+            console.log("refillCache: Already refilling cache, skipping")
+            return
+        }
+        
         let refillCount = 0
+        
+        // Check if there are networks to process
+        if (networks.length === 0) {
+            console.log("refillCache: No networks available")
+            return
+        }
 
-        // Refill cache with new transactions
+        // Check how many networks need refilling before blocking UI
+        let networksNeedingRefill = 0
+        
+        // First pass: count networks that need refilling
+        networks.forEach(network => {
+            let lenToRefill = cacheSize - networkBuffers[network].length
+            if (lenToRefill > 0) {
+                networksNeedingRefill++
+            }
+        })
+        
+        // If no networks need refilling, don't block UI
+        if (networksNeedingRefill === 0) {
+            console.log("refillCache: No networks need refilling")
+            if (appendMainList) {
+                updatePagination()
+            }
+            return
+        }
+        
+        // Block navigation only when we actually need to refill
+        isCacheRefilling = true
+        console.log(`refillCache: ${networksNeedingRefill} networks need refilling, blocking navigation`)
+        
+        // Second pass: actually refill networks
         networks.forEach(network => {
             let lenToRefill = cacheSize - networkBuffers[network].length
             console.log(`refillCache: Network ${network}: lenToRefill: ${lenToRefill}`)
@@ -835,8 +827,15 @@ Page {
                             if (txData.result && Array.isArray(txData.result)) {
                                 let parsedTransactions = parseTransactions(txData, network)
                                 networkBuffers[network] = networkBuffers[network].concat(parsedTransactions)
-                                console.log(`refillCache: Network ${network}: parsed ${parsedTransactions.length} transactions`)
-                                console.log(`refillCache: Network ${network}: first, last: [${parsedTransactions[0].date}], [${parsedTransactions[parsedTransactions.length - 1].date}]`)
+                                
+                                console.log(`refillCache: Network ${network}: requested ${lenToRefill}, actually parsed ${parsedTransactions.length} transactions`)
+                                
+                                if (parsedTransactions.length > 0) {
+                                    console.log(`refillCache: Network ${network}: first, last: [${parsedTransactions[0].date}], [${parsedTransactions[parsedTransactions.length - 1].date}]`)
+                                } else {
+                                    console.log(`refillCache: Network ${network}: no transactions parsed from response`)
+                                }
+                                
                                 networkOffsets[network] += parsedTransactions.length
                             }
                         }
@@ -849,6 +848,9 @@ Page {
                         if (refillCount >= networks.length) {
                             if (appendMainList) {
                                 appendMainListFromCache()
+                            } else {
+                                // Unblock navigation when refill is complete
+                                isCacheRefilling = false
                             }
                         }
                     })
@@ -923,8 +925,16 @@ Page {
         updatePagination()
 
         isLoading = false
+        
+        // Unblock navigation after main list update
+        isCacheRefilling = false
 
-        refillCache()
+        // Schedule background cache refill after UI update
+        Qt.callLater(function() {
+            if (!isCacheRefilling) {
+                refillCache()
+            }
+        })
         
         // const totalLoaded = allTransactions.length
         // const cacheThreshold = (currentPage + 2) * itemsPerPage
@@ -952,6 +962,7 @@ Page {
                 console.log(`goToNextPage: currentPage: ${currentPage}, allTransactions.length: ${allTransactions.length}`)
                 if (allTransactions.length < (currentPage + 1) * itemsPerPage) {
                     isLoading = true
+                    isCacheRefilling = true
                     appendMainListFromCache()
                 } else {
                     updatePaginatedTransactions()
@@ -976,15 +987,20 @@ Page {
     
     function parseTransactions(txData, network) {
         const transactions = []
+        let totalItems = 0
+        let validItems = 0
         
         if (!txData.result || !Array.isArray(txData.result) || txData.result.length === 0) {
+            console.log(`parseTransactions: Network ${network}: empty or invalid result`)
             return transactions
         }
         
         for (let resultItem of txData.result) {
             if (Array.isArray(resultItem)) {
                 for (let item of resultItem) {
+                    totalItems++
                     if (item && typeof item === 'object' && item.hash) {
+                        validItems++
                         transactions.push({
                             hash: item.hash,
                             date: item["tx created"] ? new Date(item["tx created"]) : new Date(),
@@ -1001,6 +1017,7 @@ Page {
             }
         }
         
+        console.log(`parseTransactions: Network ${network}: processed ${totalItems} raw items, ${validItems} valid transactions`)
         return transactions
     }
     
