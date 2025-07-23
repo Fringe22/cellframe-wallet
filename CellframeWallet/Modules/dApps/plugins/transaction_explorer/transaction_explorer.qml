@@ -659,8 +659,6 @@ Page {
         }
         
         isLoading = true
-
-        testTransactionsTimeOrder()
         
         // Reset all data
         allTransactions = []
@@ -837,9 +835,9 @@ Page {
                             if (txData.result && Array.isArray(txData.result)) {
                                 let parsedTransactions = parseTransactions(txData, network)
                                 networkBuffers[network] = networkBuffers[network].concat(parsedTransactions)
-                                console.log(`refillCache: Network ${network}: parsed ${lenToRefill} transactions`)
+                                console.log(`refillCache: Network ${network}: parsed ${parsedTransactions.length} transactions`)
                                 console.log(`refillCache: Network ${network}: first, last: [${parsedTransactions[0].date}], [${parsedTransactions[parsedTransactions.length - 1].date}]`)
-                                networkOffsets[network] += lenToRefill
+                                networkOffsets[network] += parsedTransactions.length
                             }
                         }
                         catch (e) {
@@ -852,8 +850,6 @@ Page {
                             if (appendMainList) {
                                 appendMainListFromCache()
                             }
-                            // appendMainListFromCache()
-                            // updatePagination()
                         }
                     })
                 })
@@ -1172,60 +1168,6 @@ Page {
         } catch (e) {
             console.error("formatDate error:", e, "input:", dateInput)
             return dateInput.toString()
-        }
-    }
-
-    function testTransactionsTimeOrder() {
-        let nextTransactions = []
-        let prevTransactions = []
-
-        let currN = 0
-        let currOffset = 0
-
-        for (let i = 0; i < 10; i++) {
-            python.call('remote_node_wrapper.get_transaction_count_from_remote_node', 
-                ["Backbone", "http://" + remoteNodeUrl], function(result) {
-                    // Validate JSON before parsing
-                    if (!result || typeof result !== 'string' || result.trim() === '') {
-                        throw new Error("Empty count response")
-                    }
-                    
-                    const data = JSON.parse(result)
-                    if (data.result && Array.isArray(data.result) && data.result.length > 0) {
-                        const count = data.result[0]["Number of transaction"]
-
-                        if (currN == 0) {
-                            currN = count
-                            currOffset = 0
-                        }
-                        else if (count > currN) {
-                            currOffset += count - currN
-                            currN = count
-                        }
-                    }
-
-                    python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
-                        ["Backbone", 20, currOffset, "http://" + remoteNodeUrl], function(txResult) {
-                        // Validate JSON before parsing
-                        if (!txResult || typeof txResult !== 'string' || txResult.trim() === '') {
-                            throw new Error("Empty transactions response")
-                        }
-
-                        const txData = JSON.parse(txResult)
-                        if (txData.result && Array.isArray(txData.result)) {
-                            nextTransactions = parseTransactions(txData, "Backbone")
-                            
-                            if (prevTransactions.length > 0 && nextTransactions[0].date > prevTransactions[prevTransactions.length - 1].date) {
-                                console.log("testTransactionsTimeOrder: nextTransactions[0].date > prevTransactions[prevTransactions.length - 1].date")
-                                console.log("nextTransactions[0].date: ", nextTransactions[0].date)
-                                console.log("prevTransactions[prevTransactions.length - 1].date: ", prevTransactions[prevTransactions.length - 1].date)
-                            }
-
-                            prevTransactions = nextTransactions
-                            currOffset += 20
-                        }
-                    })
-            })
         }
     }
 }
