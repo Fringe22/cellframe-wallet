@@ -691,6 +691,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
+        <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -708,5 +709,7 @@
         <file>otherQrc/english_words.txt</file>
         <file>otherQrc/Splash-screen.svg</file>
         <file>otherQrc/Splash-screen mob.svg</file>
+        <file>otherQrc/gui_icons/minus-circle.svg</file>
+        <file>otherQrc/gui_icons/plus-circle.svg</file>
     </qresource>
 </RCC>

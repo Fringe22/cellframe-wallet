@@ -5,8 +5,7 @@ import "qrc:/widgets"
 import "../../../"
 import "../../controls"
 
-DapRectangleLitAndShaded
-{
+DapRectangleLitAndShaded {
     property alias dapTextHeader: textHeader
     property alias dapButtonClose: itemButtonClose
     property alias dapTextInputNameWallet: textInputNameWallet
@@ -16,6 +15,14 @@ DapRectangleLitAndShaded
     property alias dapSignatureTypeWalletModel: comboBoxSignatureTypeWallet.filteredModel
     property alias dapTextInputPassword: textInputPasswordWallet
     property alias dapTextInputPasswordConfirmWallet: textInputPasswordConfirmWallet
+    property alias dapMultiSignatureList: multiSignatureSection.multiSignatureList
+    property alias dapComboBoxSignatureType1: multiSignatureSection.comboBoxSignatureType1
+    property alias dapComboBoxSignatureType2: multiSignatureSection.comboBoxSignatureType2
+    property alias dapComboBoxSignatureType3: multiSignatureSection.comboBoxSignatureType3
+    property alias dapComboBoxSignatureType4: multiSignatureSection.comboBoxSignatureType4
+
+    // Export visibleSignatureCount for external access
+    property int dapVisibleSignatureCount: multiSignatureSection.visibleSignatureCount
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
@@ -118,40 +125,142 @@ DapRectangleLitAndShaded
                 }
 
                 Rectangle {
-                    id: frameChooseSignatureType
+                    id: frameAmountSignatures
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
-                    //            Layout.topMargin: 20
 
                     Text {
-                        id: textChooseSignatureType
+                        id: textAmountSignatures
                         color: currTheme.white
-                        text: qsTr("Choose signature type")
+                        text: qsTr("Amount of signatures")
                         font: mainFont.dapFont.medium12
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
+
+                    DapToolTipInfo {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        contentText: qsTr("Choose between single signature or multi signature for enhanced security.")
+                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
+                    }
                 }
 
                 Rectangle {
-                    id: frameSignatureType
-                    height: 60 * guiApp.scaleFactor
-                    //            width: 350
+                    id: frameChooseAmountSignatures
+                    height: columnChooseAmountSignatures.implicitHeight
                     color: "transparent"
                     Layout.fillWidth: true
+                    Layout.leftMargin: 23 * guiApp.scaleFactor
+                    Layout.topMargin: 13 * guiApp.scaleFactor
 
-                    DapCertificatesComboBox {
-                        id: comboBoxSignatureTypeWallet
+                    ColumnLayout {
+                        id: columnChooseAmountSignatures
+                        spacing: 10 * guiApp.scaleFactor
                         anchors.fill: parent
-                        anchors.margins: 10 * guiApp.scaleFactor
-                        anchors.leftMargin: 22 * guiApp.scaleFactor
-                        anchors.rightMargin: 18 * guiApp.scaleFactor
+
+                        DapRadioButton {
+                            id: radioButtonSingle
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Single signature")
+                            checked: true
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            fontRadioButton: mainFont.dapFont.regular16
+                            implicitHeight: indicatorInnerSize
+
+                            onClicked: {
+                                logicWallet.signatureAmount = "Single";
+                                radioButtonSingle.checked = true;
+                                radioButtonMulti.checked = false;
+                            }
+                        }
+
+                        DapRadioButton {
+                            id: radioButtonMulti
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Multi signature")
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            implicitHeight: indicatorInnerSize
+                            fontRadioButton: mainFont.dapFont.regular16
+
+                            onClicked: {
+                                logicWallet.signatureAmount = "Multi";
+                                radioButtonMulti.checked = true;
+                                radioButtonSingle.checked = false;
+                                // Initialize multi signature with 2 signatures
+                                if (dapVisibleSignatureCount < 2) {
+                                    dapVisibleSignatureCount = 2;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Single signature section - shows only when Single is selected
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 13 * guiApp.scaleFactor
+                    spacing: 0
+
+                    Rectangle {
+                        id: frameChooseSignatureType
+                        color: currTheme.mainBackground
+                        height: 30 * guiApp.scaleFactor
+                        Layout.fillWidth: true
+
+                        Text {
+                            id: textChooseSignatureType
+                            color: currTheme.white
+                            text: qsTr("Choose signature type")
+                            font: mainFont.dapFont.medium12
+                            horizontalAlignment: Text.AlignLeft
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 16 * guiApp.scaleFactor
+                        }
+
+                        DapToolTipInfo {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 16 * guiApp.scaleFactor
+                            anchors.verticalCenter: parent.verticalCenter
+                            contentText: radioButtonMulti.checked ? qsTr("Multi-signature quantum-resistant configuration")
+                                                                  : qsTr("Single-signature quantum-resistant configuration")
+                            sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
+                        }
+                    }
+
+                    Rectangle {
+                        id: frameSignatureType
+                        height: 60 * guiApp.scaleFactor
+                        color: "transparent"
+                        Layout.fillWidth: true
+                        visible: radioButtonSingle.checked
+
+                        DapCertificatesComboBox {
+                            id: comboBoxSignatureTypeWallet
+                            anchors.fill: parent
+                            anchors.margins: 10 * guiApp.scaleFactor
+                            anchors.leftMargin: 22 * guiApp.scaleFactor
+                            anchors.rightMargin: 18 * guiApp.scaleFactor
+                            isRestoreMode: logicWallet.restoreWalletMode
+                        }
+                    }
+
+                    MultiSignRightComponent {
+                        id: multiSignatureSection
+                        Layout.fillWidth: true
+                        visible: radioButtonMulti.checked
                         isRestoreMode: logicWallet.restoreWalletMode
                     }
                 }
+
+
 
                 Rectangle {
                     id: frameTypeWallet
@@ -250,8 +359,7 @@ DapRectangleLitAndShaded
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet")
-                                                                    : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
+                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet") : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
@@ -284,12 +392,14 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
-                        DapContextMenu{isActiveCopy: false}
+                        DapContextMenu {
+                            isActiveCopy: false
+                        }
                     }
                 }
 
@@ -320,12 +430,14 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
-                        DapContextMenu{isActiveCopy: false}
+                        DapContextMenu {
+                            isActiveCopy: false
+                        }
                     }
                 }
 
@@ -372,13 +484,12 @@ DapRectangleLitAndShaded
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
                             onClicked: {
-                                logicWallet.walletRecoveryType = "Words"
-                                logicWallet.is12Words = false
+                                logicWallet.walletRecoveryType = "Words";
+                                logicWallet.is12Words = false;
                             }
                         }
 
-                        DapRadioButton
-                        {
+                        DapRadioButton {
                             id: buttonSelectionWords12
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("12 words")
@@ -388,8 +499,8 @@ DapRectangleLitAndShaded
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
                             onClicked: {
-                                logicWallet.walletRecoveryType = "Words"
-                                logicWallet.is12Words = true
+                                logicWallet.walletRecoveryType = "Words";
+                                logicWallet.is12Words = true;
                             }
                         }
 
@@ -487,14 +598,11 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16
                     }
 
-                    DapToolTipInfo{
+                    DapToolTipInfo {
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n"+
-                                          "belong to the Celframe Wallet application.\n\n"+
-                                          "Node - the ownership rights of the created wallet\n"+
-                                          "belong to node")
+                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n" + "belong to the Celframe Wallet application.\n\n" + "Node - the ownership rights of the created wallet\n" + "belong to node")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
@@ -508,8 +616,7 @@ DapRectangleLitAndShaded
                     Layout.topMargin: 13
                     visible: app.nodeMode !== 2
 
-                    ColumnLayout
-                    {
+                    ColumnLayout {
                         id: columnChooseStorageLocation
                         spacing: 10
                         anchors.fill: parent
@@ -570,8 +677,7 @@ DapRectangleLitAndShaded
                         sourceSize.width: 46 * guiApp.scaleFactor
                         sourceSize.height: 46 * guiApp.scaleFactor
                         property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png" : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea {
                             anchors.fill: parent
@@ -584,8 +690,7 @@ DapRectangleLitAndShaded
                         Layout.fillWidth: true
                         font: mainFont.dapFont.regular14
                         color: currTheme.white
-                        text: logicWallet.restoreWalletMode ? qsTr("I understand that if I enter my\npassword incorrectly, I will not be\nable to restore my wallet")
-                                                            : qsTr("I understand that if I lose my\npassword, I will not be able to restore \nmy wallet")
+                        text: logicWallet.restoreWalletMode ? qsTr("I understand that if I enter my\npassword incorrectly, I will not be\nable to restore my wallet") : qsTr("I understand that if I lose my\npassword, I will not be able to restore \nmy wallet")
                         wrapMode: Text.WordWrap
                         MouseArea {
                             anchors.fill: parent
@@ -638,7 +743,10 @@ DapRectangleLitAndShaded
                     textInputPasswordWallet.text = "";
                     textInputPasswordConfirmWallet.text = "";
                     // Reset wallet version to most secure option (Version 2)
-                    walletHashManager.walletVersion = 2
+                    walletHashManager.walletVersion = 2;
+
+                    // Initialize button visibility
+                    multiSignatureSection.updateButtonVisibility();
                 }
             }
         }

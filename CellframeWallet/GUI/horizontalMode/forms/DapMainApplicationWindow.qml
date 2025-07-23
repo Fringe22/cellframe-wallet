@@ -903,7 +903,7 @@ Rectangle {
         var count = text.length;
         metrics.font = font;
 
-        var widthStr = metrics.boundingRect(text).width + 60;
+        var widthStr = metrics.boundingRect(text).width + 60 * guiApp.scaleFactor;
         return widthStr;
     }
 
