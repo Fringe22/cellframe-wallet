@@ -85,7 +85,7 @@ DapBottomScreen{
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.margins: 1 * guiApp.scaleFactor
 
-                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
+                regExpValidator: /^[!-~]+$/
 
                 indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width/2 + 2 * guiApp.scaleFactor)
 

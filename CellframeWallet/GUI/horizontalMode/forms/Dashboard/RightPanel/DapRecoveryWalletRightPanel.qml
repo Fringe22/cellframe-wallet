@@ -1,8 +1,16 @@
 import QtQuick 2.4
 import Qt.labs.platform 1.0
+import qmlclipboard 1.0
+
+import "../../controls"
 
 DapRecoveryWalletRightPanelForm
 {
+    property var awareSeedPhrasePopup
+    
+    QMLClipboard {
+        id: clipboard
+    }
 
     Connections
     {
@@ -56,22 +64,25 @@ DapRecoveryWalletRightPanelForm
 
     Component.onCompleted:
     {
+        awareSeedPhrasePopup = parent && parent.parent && parent.parent.parent
+            ? parent.parent.parent.awareSeedPhrasePopup
+            : null
         console.log("DapRecoveryWalletRightPanelForm Component.onCompleted")
         console.log("walletInfo.name", walletInfo.name)
 //        print("logicWallet.restorelogicMainApp.WalletMode", logicWallet.restoreWalletMode)
 
         if(logicWallet.restoreWalletMode)
         {
-            acceptedLayout.visible = false
+            //acceptedLayout.visible = false
             dapButtonAction.enabled = true
         }
+
+        walletHashManager.setWordsNumber(logicWallet.is12Words ? 12 : 24)
 
         walletInfo.recovery_hash = ""
 
         if (logicWallet.walletRecoveryType === "Words")
         {
-            dapTextMethod.text = qsTr("Recovery method: 24 words")
-
             if (!logicWallet.restoreWalletMode)
                 dapButtonAction.textButton = qsTr("Copy")
             else
@@ -80,8 +91,8 @@ DapRecoveryWalletRightPanelForm
             dapWordsGrid.visible = true
             dapBackupFileName.visible = false
 
-            dapWarningText1.text = qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation")
-            dapWarningText2.text = qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it")
+            warning1 = qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation")
+            warning2 = qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it")
         }
         if (logicWallet.walletRecoveryType === "File")
         {
@@ -95,10 +106,9 @@ DapRecoveryWalletRightPanelForm
             dapWordsGrid.visible = false
             dapBackupFileName.visible = true
 
-            dapWarningText1.text = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
-            dapWarningText2.text = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
+            warning1 = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation")
+            warning2 = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it")
         }
-
 
         if (logicWallet.walletRecoveryType === "Words")
         {
@@ -111,7 +121,7 @@ DapRecoveryWalletRightPanelForm
             else
             {
                 dapTextTopMessage.text =
-                    qsTr("Copy the previously saved words to the clipboard and click the 'Paste' button.")
+                    qsTr("Copy the previously saved words to the\nclipboard and click the 'Paste' button.")
                 walletHashManager.clearWords()
             }
         }
@@ -131,8 +141,7 @@ DapRecoveryWalletRightPanelForm
         }
     }
 
-    dapButtonNext.onClicked:
-    {
+    function createWalletFunc() {
         console.log("Create new wallet " + walletInfo.name);
         console.log(walletInfo.signature_type);
 //        print("hash = ", walletInfo.recovery_hash)
@@ -150,6 +159,17 @@ DapRecoveryWalletRightPanelForm
                    walletInfo.password]
 
         walletModule.createWallet(argsRequest);
+    }
+
+    dapButtonNext.onClicked:
+    {
+        if (logicWallet.restoreWalletMode) {
+            walletHashManager.getHashForWords(walletInfo.password)
+            createWalletFunc()
+        }
+        else {
+            mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
+        }
     }
 
     dapButtonAction.onClicked:
@@ -170,8 +190,25 @@ DapRecoveryWalletRightPanelForm
             }
             else
             {
-                dapButtonNext.enabled = true
-                walletHashManager.pasteWordsFromClipboard(walletInfo.password)
+                var words = clipboard.getText().split(" ")
+                if (words.length === 1) {
+                    // If single word, paste into current field
+                    var currentField = null
+                    // Find the focused TextField
+                    for (var i = 0; i < dapWordsGrid.children.length; i++) {
+                        var field = dapWordsGrid.children[i]
+                        if (field && field.children[0] && field.children[0].focus) {
+                            currentField = field.children[0]
+                            break
+                        }
+                    }
+                    if (currentField) {
+                        currentField.paste()
+                    }
+                } else {
+                    // If multiple words, use pasteWordsFromClipboard
+                    dapButtonNext.enabled= walletHashManager.pasteWordsFromClipboard()
+                }
             }
         }
 

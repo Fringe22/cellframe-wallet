@@ -48,6 +48,12 @@ ColumnLayout {
 
             onTextChanged: {
                 setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text && inputRpcAddress.text !== "dev.rpc.cellframe.net";
+
+
+                // Restore placeholder when text becomes empty
+                if (inputRpcAddress.text === "" && !inputRpcAddress.activeFocus) {
+                    inputRpcAddress.placeholderText = inputRpcAddress.defaultPlaceholderText
+                }
             }
 
             DapContextMenu {}
@@ -216,6 +222,7 @@ ColumnLayout {
                 app.setRPCAddress(inputRpcAddress.text);
                 resetAddress.enabled = inputRpcAddress.text !== "";
                 enabled = app.getRPCAddress() !== inputRpcAddress.text;
+                inputRpcAddress.focus = false
 
                 mainWindow.showInfoNotification("Address setting successful", "Verified.svg");
             }
@@ -248,6 +255,7 @@ ColumnLayout {
                 app.resetRPCAddress();
                 inputRpcAddress.text = app.getRPCAddress();
                 resetAddress.enabled = inputRpcAddress.text !== "";
+                inputRpcAddress.focus = false
 
                 mainWindow.showInfoNotification("Address reset successful", "Verified.svg");
             }

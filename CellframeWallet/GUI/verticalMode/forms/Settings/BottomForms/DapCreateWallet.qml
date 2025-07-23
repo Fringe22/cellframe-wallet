@@ -35,10 +35,9 @@ DapBottomScreen {
 
     ListModel {
         id: recoveryModel
-        ListElement {
-            name: qsTr("24 words")
-        }
-        // { "Export to file" or "Backup file" }
+        ListElement{ name: qsTr("24 words")}
+        ListElement{ name: qsTr("12 words")}
+       // { "Export to file" or "Backup file" }
     }
 
     ListModel {
@@ -66,7 +65,7 @@ DapBottomScreen {
     heightForm: {
         var defHeight = 548 * guiApp.scaleFactor;
         if (comboBoxTypeWallet.displayText === qsTr("Protected")) {
-            defHeight += 81 * guiApp.scaleFactor;
+            defHeight += 137 * guiApp.scaleFactor;
         }
         if (app.nodeMode !== 2) {
             defHeight += 81 * guiApp.scaleFactor;
@@ -86,7 +85,7 @@ DapBottomScreen {
         logicMainApp.walletRecoveryType = qsTr("24 words");
 
         // Reset wallet version to most secure option (Version 2)
-        walletHashManager.setWalletVersion(2);
+        walletHashManager.walletVersion = 2;
 
         if (logicMainApp.restoreWalletMode) {
             // Add bliss and picnic signature only for restore mode
@@ -263,7 +262,7 @@ DapBottomScreen {
                 horizontalAlignment: Text.AlignLeft
                 anchors.fill: parent
                 anchors.rightMargin: 16 * guiApp.scaleFactor + indicator.width + 5 * guiApp.scaleFactor
-                regExpValidator: /[0-9A-Za-z\_\:\(\)\?\@\{\}\%\<\>\,\.\*\;\:\'\"\[\]\/\?\"\|\\\^\&\*]+/
+                regExpValidator: /^[!-~]+$/
                 indicator.sourceSize: Qt.size(24, 24)
                 indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width / 2 + 2 * guiApp.scaleFactor)
                 indicatorVisible: true
@@ -274,22 +273,37 @@ DapBottomScreen {
                 selectByMouse: true
                 isActiveCopy: false
                 contextMenuEnabled: true
+            }
+        }
 
-                // onUpdateFeild:
-                // {
-                //     if(textInputPasswordWallet.activeFocus)
-                //     {
-                //         var delta = textInputPasswordWallet.getDelta()
-                //         if(delta)
-                //         {
-                //             form.y = root.parent.height - (heightForm + delta)
-                //         }
-                //     }
-                //     else
-                //     {
-                //         form.y = root.parent.height - heightForm
-                //     }
-                // }
+        Rectangle {
+            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.fillWidth: true
+            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.maximumHeight: 40 * guiApp.scaleFactor
+            color: currTheme.secondaryBackground
+            visible: comboBoxTypeWallet.displayText === qsTr("Protected")
+
+            DapTextField {
+                id: textInputPasswordConfirmWallet
+                echoMode: indicator.isActive ? TextInput.Normal : TextInput.Password
+                anchors.verticalCenter: parent.verticalCenter
+                defaultPlaceholderText: qsTr("Password (Confirmation)")
+                font: mainFont.dapFont.regular16
+                horizontalAlignment: Text.AlignLeft
+                anchors.fill: parent
+                anchors.rightMargin: 16 * guiApp.scaleFactor + indicator.width + 5 * guiApp.scaleFactor
+                regExpValidator: /^[!-~]+$/
+                indicator.sourceSize: Qt.size(24, 24)
+                indicator.anchors.rightMargin: -(16 * guiApp.scaleFactor + indicator.width / 2 + 2 * guiApp.scaleFactor)
+                indicatorVisible: true
+                indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
+                indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                selectByMouse: true
+                isActiveCopy: false
+                contextMenuEnabled: true
             }
         }
 
@@ -426,6 +440,10 @@ DapBottomScreen {
                 } else if (comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.length < 4) {
                     textError.text = qsTr("Wallet password must contain at least 4 characters");
                     console.warn("Invalid password");
+                } else if (comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.text !== textInputPasswordConfirmWallet.text){
+                    textError.text = qsTr("You entered two different passwords. Please try again.")
+                    console.warn("Two different passwords")
+
                 } else {
                     textError.text = "";
 
