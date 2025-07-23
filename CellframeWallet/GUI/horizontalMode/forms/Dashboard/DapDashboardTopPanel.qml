@@ -19,9 +19,8 @@ Controls.DapTopPanel {
     property var walletSettingsPopup: null
     property var exportWalletPopup: null
 
-    Controls.DapLoadingTopPanel {
-        id: loadingTopPanel
-    }
+    // Enable loading progress display for this panel
+    isShowLoadProgress: true
 
     RowLayout {
         id: layout
@@ -142,7 +141,7 @@ Controls.DapTopPanel {
         Widgets.DapButton {
             id: newPaymentButton
             Layout.rightMargin: 24 * guiApp.scaleFactor
-            enabled: statusProtected !== "non-Active"
+            enabled: statusProtected !== "non-Active" && !isLoading
 
             textButton: qsTr("Send")
 
