@@ -91,19 +91,20 @@ investigate:android:environment:
       - if: '$CI_COMMIT_REF_NAME =~ /^feature\/aab-/'
         when: manual
         allow_failure: true
-    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    before_script: 
+      - /opt/buildtools/prepare_environment.sh amd64-linux
     script:
       - echo "=== ANDROID CONTAINER INVESTIGATION ===" > android_env_report.txt
-      - echo "Date: $(date)" >> android_env_report.txt
-      - echo "Branch: $CI_COMMIT_REF_NAME" >> android_env_report.txt
+      - echo "Date - $(date)" >> android_env_report.txt
+      - echo "Branch - $CI_COMMIT_REF_NAME" >> android_env_report.txt
       - echo "" >> android_env_report.txt
       - echo "=== SYSTEM INFO ===" >> android_env_report.txt
       - uname -a >> android_env_report.txt
       - cat /etc/os-release >> android_env_report.txt
       - echo "" >> android_env_report.txt
       - echo "=== ANDROID SDK INFO ===" >> android_env_report.txt
-      - echo "ANDROID_SDK_ROOT: $ANDROID_SDK_ROOT" >> android_env_report.txt
-      - echo "ANDROID_NDK_ROOT: $ANDROID_NDK_ROOT" >> android_env_report.txt
+      - echo "ANDROID_SDK_ROOT - $ANDROID_SDK_ROOT" >> android_env_report.txt
+      - echo "ANDROID_NDK_ROOT - $ANDROID_NDK_ROOT" >> android_env_report.txt
       - ls -la $ANDROID_SDK_ROOT/ >> android_env_report.txt 2>&1 || echo "ANDROID_SDK_ROOT not accessible" >> android_env_report.txt
       - echo "" >> android_env_report.txt
       - echo "=== BUILD TOOLS ===" >> android_env_report.txt
@@ -116,11 +117,11 @@ investigate:android:environment:
       - echo "" >> android_env_report.txt
       - echo "=== JAVA INFO ===" >> android_env_report.txt
       - java -version >> android_env_report.txt 2>&1 || echo "Java not found" >> android_env_report.txt
-      - echo "JAVA_HOME: $JAVA_HOME" >> android_env_report.txt
+      - echo "JAVA_HOME - $JAVA_HOME" >> android_env_report.txt
       - echo "" >> android_env_report.txt
       - echo "=== QT INFO ===" >> android_env_report.txt
-      - echo "ANDROID_QT_ROOT: $ANDROID_QT_ROOT" >> android_env_report.txt
-      - echo "ANDROID_QT_VERSION: $ANDROID_QT_VERSION" >> android_env_report.txt
+      - echo "ANDROID_QT_ROOT - $ANDROID_QT_ROOT" >> android_env_report.txt
+      - echo "ANDROID_QT_VERSION - $ANDROID_QT_VERSION" >> android_env_report.txt
       - ls -la $ANDROID_QT_ROOT/ >> android_env_report.txt 2>&1 || echo "ANDROID_QT_ROOT not accessible" >> android_env_report.txt
       - echo "" >> android_env_report.txt
       - echo "=== CMAKE & TOOLS ===" >> android_env_report.txt
