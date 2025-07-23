@@ -89,7 +89,6 @@ investigate:android:environment:
     image: demlabs/android/any:qt6
     rules:
       - if: '$CI_COMMIT_REF_NAME =~ /^feature\/aab-/'
-        when: manual
         allow_failure: true
     before_script: 
       - /opt/buildtools/prepare_environment.sh amd64-linux
