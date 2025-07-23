@@ -12,6 +12,19 @@ Page {
     property var networks: []
     property var wallets: []
     property string remoteNodeUrl: "rpc.cellframe.net"
+
+    // === SEARCH ===
+    property string searchNetwork: ""
+    property string searchAddress: ""
+    property string searchWalletName: ""
+    property string searchTransactionHash: ""
+    //property string searchDate: ""
+    //property string searchStatus: ""
+    //property string searchAmount: ""
+    //property string searchToken: ""
+    //property string searchType: ""
+    //property string searchFrom: ""
+    //property string searchTo: ""
     
     // === PAGINATION ===
     property int currentPage: 0
@@ -179,7 +192,8 @@ Page {
                             leftPadding: 10
                             rightPadding: 10
 
-                            onCompleted: {
+                            onEditingFinished: {
+                                loadAllData(searchField.text)
                             }
                         }
                         
@@ -588,7 +602,6 @@ Page {
         // parse query, return method: "all", "transaction", "wallet", "chain", "notfound"
         // query can be:
         // - network name: e.g. "Backbone", "KelVPN"
-        // - chain name: e.g.
         // - wallet address: 104 characters numbers and letters
         // - transaction hash: e.g. "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
 
@@ -605,6 +618,13 @@ Page {
             return "notfound"
         }
     }
+
+    function clearSearch() {
+        searchNetwork = ""
+        searchAddress = ""
+        searchWalletName = ""
+        searchTransactionHash = ""
+    }
     
     function loadAllData(query = "") {
         // Check if Python modules are loaded
@@ -612,7 +632,7 @@ Page {
             console.log("Python modules not loaded yet, waiting...")
             // Retry after a short delay
             Qt.callLater(function() {
-                loadAllData()
+                loadAllData(query)
             })
             return
         }
@@ -628,63 +648,24 @@ Page {
         networkTotalCounts = {}
         stableGlobalCount = 0
         currentPage = 0
+
+        clearSearch()
         
-        if (query.length === 0) {
-            loadNetworksAndWallets()
+        let method = parseQuery(query)
+        if (method === "network") {
+            searchNetwork = query
         }
-        else {
-            let method = parseQuery(query)
-            if (method === "all") {
-                loadNetworksAndWallets()
-            }
-            else if (method === "transaction") {
-                loadTransaction(query)
-            }
-            else if (method === "wallet") {
-                loadWallet(query)
-            }
-            else {
-                // iterate over all networks and check their network name
-                for (let network of networks) {
-                    if (network.name === query) {
-                        loadNetwork(query)
-                        return
-                    }
-                }
-
-                isLoading = false
-                console.log("loadAllData: Invalid query:", query)
-                return
-            }
+        else if (method === "address") {
+            searchAddress = query
         }
-    }
+        else if (method === "wallet") {
+            searchWalletName = query
+        }
+        else if (method === "transaction") {
+            searchTransactionHash = query
+        }
 
-    function loadTransaction(hash) {
-        // load transaction by hash
-        // iterate over all networks and find the transaction
-        // if found, update the transaction list
-
-    }
-
-    function loadWallet(address) {
-        // load wallet by address
-        // iterate over all networks and find the wallet
-        // if found, update the wallet list
-    }
-
-    function loadNetwork(networkName) {
-        // load network by name
-        // iterate over all networks and find the network
-        // if found, update the transaction list, and return true
-        // if not found, return false
-
-        python.call('remote_node_wrapper.get_all_transaction_history_from_remote_node', 
-            [networkName, 100, 0, "http://" + remoteNodeUrl], function(result) {
-            console.log("Transaction response received")
-            try {
-                const data = JSON.parse(result)
-            }
-        })
+        loadNetworksAndWallets()
     }
     
     function loadNetworksAndWallets() {
@@ -778,6 +759,11 @@ Page {
         if (isCacheRefilling && !appendMainList) {
             console.log("refillCache: Already refilling cache, skipping")
             return
+        }
+        
+        // if searchNetwork is not empty, filter networks by searchNetwork
+        if (searchNetwork !== "") {
+            networks = networks.filter(network => network === searchNetwork)
         }
         
         let refillCount = 0
@@ -982,7 +968,7 @@ Page {
         })
         console.log(`appendMainListFromCache: Total buffer items: ${totalBufferItems}`)
 
-        for (let i = 0; i < cacheSize; i++) {
+        for (let i = 0; i < itemsPerPage; i++) {
             let mostRecentNetwork = networks[0]
             let mostRecentTx = networkBuffers[mostRecentNetwork][0]
 

@@ -12,14 +12,13 @@ from remote_node_client_base import RemoteNodeClient
 class RemoteNodeAPI(RemoteNodeClient):
     """API methods for remote Cellframe node operations"""
     
-    def get_transaction_history(self, address: str, network: str = "Backbone", 
+    def get_transaction_history_by_address(self, address: str, 
                               limit: int = 50, offset: int = 0, head: bool = False) -> str:
         """
         Get transaction history for specified address
         
         Args:
             address: Wallet address
-            network: Network name (default "Backbone")
             limit: Transaction limit (default 50)
             offset: Offset (default 0)
             
@@ -30,7 +29,30 @@ class RemoteNodeAPI(RemoteNodeClient):
         # API expects parameters as single string with ";" separators
         head_flag = ";-head" if head else ""
         params = [
-            f"tx_history;-net;{network};-addr;{address};-limit;{limit};-offset;{offset}{head_flag}"
+            f"tx_history;-addr;{address};-limit;{limit};-offset;{offset}{head_flag}"
+        ]
+        
+        return self._make_request("tx_history", params)
+
+    def get_transaction_history_by_wallet_name(self, wallet_name: str, network: str = "Backbone",
+                              limit: int = 50, offset: int = 0, head: bool = False) -> str:
+        """
+        Get transaction history for specified wallet name
+        
+        Args:
+            wallet_name: Wallet name
+            network: Network name (default "Backbone")
+            limit: Transaction limit (default 50)
+            offset: Offset (default 0)
+            
+        Returns:
+            Raw JSON response from API as string
+        """
+        # Prepare request parameters in correct format  
+        # API expects parameters as single string with ";" separators
+        head_flag = ";-head" if head else ""
+        params = [
+            f"tx_history;-w;{wallet_name};-net;{network};-limit;{limit};-offset;{offset}{head_flag}"
         ]
         
         return self._make_request("tx_history", params)
