@@ -602,6 +602,7 @@ Page {
         // parse query, return method: "all", "transaction", "wallet", "chain", "notfound"
         // query can be:
         // - network name: e.g. "Backbone", "KelVPN"
+        // - wallet name: e.g. "My Wallet", "123123"
         // - wallet address: 104 characters numbers and letters
         // - transaction hash: e.g. "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
 
@@ -612,10 +613,10 @@ Page {
             return "transaction"
         }
         else if (query.length === 104) {
-            return "wallet"
+            return "address"
         }
         else {
-            return "notfound"
+            return "walletOrNetwork"
         }
     }
 
@@ -624,6 +625,9 @@ Page {
         searchAddress = ""
         searchWalletName = ""
         searchTransactionHash = ""
+
+        // clear search in the search bar
+        searchField.text = ""
     }
     
     function loadAllData(query = "") {
@@ -652,23 +656,22 @@ Page {
         clearSearch()
         
         let method = parseQuery(query)
-        if (method === "network") {
-            searchNetwork = query
-        }
-        else if (method === "address") {
+        if (method === "address") {
             searchAddress = query
-        }
-        else if (method === "wallet") {
-            searchWalletName = query
+            query = ""
         }
         else if (method === "transaction") {
             searchTransactionHash = query
+            query = ""
+        }
+        else if (method === "walletOrNetwork") {
+            // do nothing
         }
 
-        loadNetworksAndWallets()
+        loadNetworksAndWallets(query)
     }
     
-    function loadNetworksAndWallets() {
+    function loadNetworksAndWallets(query = "") {
         // Load networks
         python.call('remote_node_wrapper.get_remote_node_networks', ["http://" + remoteNodeUrl], function(result) {
             console.log("Networks response received")
@@ -691,21 +694,31 @@ Page {
                         }
                     }
                 }
-                totalNetworks = networks.length
                 console.log("Networks loaded:", networks.length)
             } catch (e) {
                 console.error("Error parsing networks:", e)
                 console.log("Raw response:", result)
-                networks = ["Backbone", "KelVPN"]
-                totalNetworks = networks.length
+                networks = []
+                totalNetworks = 0
             }
+
+            if (query.length > 0) {
+                networks.forEach(network => {
+                    if (network === query) {
+                        searchNetwork = network
+                        query = ""
+                    }
+                })
+            }
+
+            totalNetworks = networks.length
             
-            loadWallets()
+            loadWallets(query)
             initializeBuffers()
         })
     }
     
-    function loadWallets() {
+    function loadWallets(query = "") {
         // Load wallets  
         python.call('remote_node_wrapper.get_remote_node_wallets', ["http://" + remoteNodeUrl], function(result) {
             console.log("Wallets response received")
@@ -734,6 +747,20 @@ Page {
                 wallets = []
                 totalWallets = 0
             }
+
+            if (query.length > 0) {
+                wallets.forEach(wallet => {
+                    if (wallet === query) {
+                        searchWalletName = wallet
+                        query = ""
+                    }
+                })
+                if (searchWalletName.length === 0) {
+                    console.log("No wallet or network found for query:", query, " using fallback")
+                    isLoading = false
+                    return
+                }
+            }
         })
     }
     
@@ -742,6 +769,14 @@ Page {
             console.log("No networks available, using fallback")
             isLoading = false
             return
+        }
+
+        if (searchNetwork.length > 0) {
+            networks = [searchNetwork]
+        }
+
+        if (searchWalletName.length > 0) {
+            wallets = [searchWalletName]
         }
         
         // Initialize network data structures
