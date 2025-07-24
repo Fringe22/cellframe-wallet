@@ -187,7 +187,12 @@ void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, co
         if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
         {
             m_currentStartMaster[MasterNode::REWARD_WALLET_NAME_KEY] = value;
-            qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletName to rewardWalletName";
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletName to rewardWalletName";
+        }
+        if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::STAKE_WALLET_NAME_KEY] = value;
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletName to stakeWalletName";
         }
     }
     
@@ -196,7 +201,12 @@ void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, co
         if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
         {
             m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = value;
-            qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletAddress to rewardWalletAddress";
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletAddress to rewardWalletAddress";
+        }
+        if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::STAKE_WALLET_ADDRESS_KEY] = value;
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated walletAddress to stakeWalletAddress";
         }
     }
     
@@ -205,7 +215,7 @@ void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, co
         if (m_currentStartMaster.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty())
         {
             m_currentStartMaster[MasterNode::PKEY_HASH_KEY] = value;
-            qDebug() << "[DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated certHash to pkeyHash";
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] setCurrentStartMasterValue: duplicated certHash to pkeyHash";
         }
     }
     
@@ -214,7 +224,7 @@ void DapMasterNodeDataManager::setCurrentStartMasterValue(const QString& key, co
 
 void DapMasterNodeDataManager::removeCurrentStartMasterValue(const QString &key)
 {
-    qDebug() << QString("The %1 value for the %2 key is being deleted").arg(m_currentStartMaster.value(key).toString(), key);
+            qDebug() << QString("[MasterNode] The %1 value for the %2 key is being deleted").arg(m_currentStartMaster.value(key).toString(), key);
     m_currentStartMaster.remove(key);
     emit currentStartMasterChanged();
 }
@@ -231,7 +241,12 @@ void DapMasterNodeDataManager::addCurrentStartMasterData(const QVariantMap& data
         if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
         {
             m_currentStartMaster[MasterNode::REWARD_WALLET_NAME_KEY] = data.value(MasterNode::WALLET_NAME_KEY);
-            qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletName to rewardWalletName";
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletName to rewardWalletName";
+        }
+        if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::STAKE_WALLET_NAME_KEY] = data.value(MasterNode::WALLET_NAME_KEY);
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletName to stakeWalletName";
         }
     }
     
@@ -240,7 +255,12 @@ void DapMasterNodeDataManager::addCurrentStartMasterData(const QVariantMap& data
         if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
         {
             m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = data.value(MasterNode::WALLET_ADDR_KEY);
-            qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletAddress to rewardWalletAddress";
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletAddress to rewardWalletAddress";
+        }
+        if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            m_currentStartMaster[MasterNode::STAKE_WALLET_ADDRESS_KEY] = data.value(MasterNode::WALLET_ADDR_KEY);
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] addCurrentStartMasterData: duplicated walletAddress to stakeWalletAddress";
         }
     }
     
@@ -249,7 +269,7 @@ void DapMasterNodeDataManager::addCurrentStartMasterData(const QVariantMap& data
         if (m_currentStartMaster.value(MasterNode::PKEY_HASH_KEY).toString().isEmpty())
         {
             m_currentStartMaster[MasterNode::PKEY_HASH_KEY] = data.value(MasterNode::CERT_HASH_KEY);
-            qDebug() << "[DapMasterNodeDataManager] addCurrentStartMasterData: duplicated certHash to pkeyHash";
+            qDebug() << "[MasterNode] [DapMasterNodeDataManager] addCurrentStartMasterData: duplicated certHash to pkeyHash";
         }
     }
     
@@ -311,8 +331,8 @@ void DapMasterNodeDataManager::saveStageList()
     ConfigDataManger().getSettings()->setValue("startStageNode", QVariant::fromValue(stageList));
     ConfigDataManger().getSettings()->setValue("startIndexNode", QVariant::fromValue(indexList));
 
-    qDebug() << "[DapMasterNodeDataManager] save start stages" << ConfigDataManger().getSettings()->allKeys();
-    qDebug() << "[DapMasterNodeDataManager] save start stages" << ConfigDataManger().getSettings()->value("startStageNode").value<QList<int>>();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] save start stages" << ConfigDataManger().getSettings()->allKeys();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] save start stages" << ConfigDataManger().getSettings()->value("startStageNode").value<QList<int>>();
 
     ConfigDataManger().getSettings()->setValue("errorStageMasterNode", QVariant::fromValue(m_errorStage));
     ConfigDataManger().getSettings()->setValue("errorMessageMasterNode", QVariant::fromValue(m_errorCode));
@@ -337,10 +357,10 @@ void DapMasterNodeDataManager::loadStageList()
         resultList.append({static_cast<MasterNodeTypes::LaunchStage>(stageList[i].toInt()), indexList[i].toInt()});
     }
 
-    qDebug() << "[DapMasterNodeDataManager] loadStageList stage size: " << resultList.size();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadStageList stage size: " << resultList.size();
     if(resultList.size())
     {
-        qDebug() << "[DapMasterNodeDataManager] loadStageList first stage " << resultList.first().first;
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadStageList first stage " << resultList.first().first;
     }
 
     m_startStage = resultList;
@@ -411,14 +431,59 @@ void DapMasterNodeDataManager::loadMasterNodeBase()
             !valueMap.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
         {
             valueMap.insert(MasterNode::REWARD_WALLET_NAME_KEY, valueMap.value(MasterNode::WALLET_NAME_KEY));
-            qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletName from walletName for network" << group;
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletName from walletName for network" << group;
         }
         
         if (valueMap.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty() && 
             !valueMap.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
         {
             valueMap.insert(MasterNode::REWARD_WALLET_ADDRESS_KEY, valueMap.value(MasterNode::WALLET_ADDR_KEY));
-            qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletAddress from walletAddress for network" << group;
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled rewardWalletAddress from walletAddress for network" << group;
+        }
+        
+        // Check if STAKE_WALLET_NAME_KEY and STAKE_WALLET_ADDRESS_KEY are empty
+        // If so, fill them from WALLET_NAME_KEY and WALLET_ADDR_KEY  
+        if (valueMap.value(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::STAKE_WALLET_NAME_KEY, valueMap.value(MasterNode::WALLET_NAME_KEY));
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled stakeWalletName from walletName for network" << group;
+        }
+        
+        if (valueMap.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::STAKE_WALLET_ADDRESS_KEY, valueMap.value(MasterNode::WALLET_ADDR_KEY));
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled stakeWalletAddress from walletAddress for network" << group;
+        }
+        
+        // Reverse duplication: from REWARD_WALLET_* to STAKE_WALLET_* and base WALLET_* if they are empty
+        if (valueMap.value(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::STAKE_WALLET_NAME_KEY, valueMap.value(MasterNode::REWARD_WALLET_NAME_KEY));
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled stakeWalletName from rewardWalletName for network" << group;
+        }
+        
+        if (valueMap.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::STAKE_WALLET_ADDRESS_KEY, valueMap.value(MasterNode::REWARD_WALLET_ADDRESS_KEY));
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled stakeWalletAddress from rewardWalletAddress for network" << group;
+        }
+        
+        if (valueMap.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::WALLET_NAME_KEY, valueMap.value(MasterNode::REWARD_WALLET_NAME_KEY));
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled walletName from rewardWalletName for network" << group;
+        }
+        
+        if (valueMap.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty() && 
+            !valueMap.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            valueMap.insert(MasterNode::WALLET_ADDR_KEY, valueMap.value(MasterNode::REWARD_WALLET_ADDRESS_KEY));
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled walletAddress from rewardWalletAddress for network" << group;
         }
         
         // Check if PKEY_HASH_KEY is empty and fill it from CERT_HASH_KEY
@@ -426,7 +491,7 @@ void DapMasterNodeDataManager::loadMasterNodeBase()
             !valueMap.value(MasterNode::CERT_HASH_KEY).toString().isEmpty())
         {
             valueMap.insert(MasterNode::PKEY_HASH_KEY, valueMap.value(MasterNode::CERT_HASH_KEY));
-            qDebug() << "[DapMasterNodeDataManager] loadMasterNodeBase: filled pkeyHash from certHash for network" << group;
+                            qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadMasterNodeBase: filled pkeyHash from certHash for network" << group;
         }
 
         nodes.insert(group, valueMap);
@@ -438,7 +503,7 @@ void DapMasterNodeDataManager::loadMasterNodeBase()
     m_masterNodes = std::move(nodes);
     if(!m_masterNodes.isEmpty())
     {
-        qDebug() << "[DapMasterNodeDataManager] load master node. There are configured master nodes. Networks: " << m_masterNodes.keys();
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] load master node. There are configured master nodes. Networks: " << m_masterNodes.keys();
         
         // Save data to persist the duplicated keys
         saveMasterNodeBase();
@@ -455,7 +520,7 @@ void DapMasterNodeDataManager::removeNetworkFromStorage(const QString& network)
 {
     if (network.isEmpty())
     {
-        qWarning() << "[DapMasterNodeDataManager] Cannot remove network from storage: network name is empty";
+        qWarning() << "[MasterNode] [DapMasterNodeDataManager] Cannot remove network from storage: network name is empty";
         return;
     }
 
@@ -470,7 +535,7 @@ void DapMasterNodeDataManager::removeNetworkFromStorage(const QString& network)
     // Also remove from memory
     m_masterNodes.remove(network);
     
-    qInfo() << "[DapMasterNodeDataManager] Removed network" << network << "from storage and memory";
+    qInfo() << "[MasterNode] [DapMasterNodeDataManager] Removed network" << network << "from storage and memory";
     emit masterNodesChanged();
 }
 
@@ -482,6 +547,85 @@ void DapMasterNodeDataManager::saveCurrentRegistration()
 void DapMasterNodeDataManager::loadCurrentRegistration()
 {
     m_currentStartMaster = ConfigDataManger().getSettings()->value("currentStartMaster").toMap();
+    
+    // Check and duplicate wallet data if needed
+    bool needSave = false;
+    
+    // Duplicate WALLET_NAME_KEY to REWARD_WALLET_NAME_KEY if empty
+    if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::REWARD_WALLET_NAME_KEY] = m_currentStartMaster.value(MasterNode::WALLET_NAME_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled rewardWalletName from walletName";
+        needSave = true;
+    }
+    
+    // Duplicate WALLET_ADDR_KEY to REWARD_WALLET_ADDRESS_KEY if empty
+    if (m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::REWARD_WALLET_ADDRESS_KEY] = m_currentStartMaster.value(MasterNode::WALLET_ADDR_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled rewardWalletAddress from walletAddress";
+        needSave = true;
+    }
+    
+    // Duplicate WALLET_NAME_KEY to STAKE_WALLET_NAME_KEY if empty
+    if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::STAKE_WALLET_NAME_KEY] = m_currentStartMaster.value(MasterNode::WALLET_NAME_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled stakeWalletName from walletName";
+        needSave = true;
+    }
+    
+    // Duplicate WALLET_ADDR_KEY to STAKE_WALLET_ADDRESS_KEY if empty
+    if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::STAKE_WALLET_ADDRESS_KEY] = m_currentStartMaster.value(MasterNode::WALLET_ADDR_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled stakeWalletAddress from walletAddress";
+        needSave = true;
+    }
+    
+    // Reverse duplication: from REWARD_WALLET_* to STAKE_WALLET_* and base WALLET_* if they are empty
+    if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::STAKE_WALLET_NAME_KEY] = m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled stakeWalletName from rewardWalletName";
+        needSave = true;
+    }
+    
+    if (m_currentStartMaster.value(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::STAKE_WALLET_ADDRESS_KEY] = m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled stakeWalletAddress from rewardWalletAddress";
+        needSave = true;
+    }
+    
+    if (m_currentStartMaster.value(MasterNode::WALLET_NAME_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::WALLET_NAME_KEY] = m_currentStartMaster.value(MasterNode::REWARD_WALLET_NAME_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled walletName from rewardWalletName";
+        needSave = true;
+    }
+    
+    if (m_currentStartMaster.value(MasterNode::WALLET_ADDR_KEY).toString().isEmpty() && 
+        !m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+    {
+        m_currentStartMaster[MasterNode::WALLET_ADDR_KEY] = m_currentStartMaster.value(MasterNode::REWARD_WALLET_ADDRESS_KEY);
+        qDebug() << "[MasterNode] [DapMasterNodeDataManager] loadCurrentRegistration: filled walletAddress from rewardWalletAddress";
+        needSave = true;
+    }
+    
+    // Save changes if any duplication was performed
+    if (needSave)
+    {
+        saveCurrentRegistration();
+    }
+    
     emit currentStartMasterChanged();
 }
 
@@ -563,15 +707,15 @@ void DapMasterNodeDataManager::saveFullStagesList()
     ConfigDataManger().getSettings()->setValue("currentFullStagesStageNode", QVariant::fromValue(stageList));
     ConfigDataManger().getSettings()->setValue("currentFullStagesIndexNode", QVariant::fromValue(indexList));
 
-    qDebug() << "[DapMasterNodeDataManager] save fullStages" << ConfigDataManger().getSettings()->allKeys();
-    qDebug() << "[DapMasterNodeDataManager] save fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] save fullStages" << ConfigDataManger().getSettings()->allKeys();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] save fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
 }
 
 void DapMasterNodeDataManager::loadFullStagesList()
 {
     QList<QPair<MasterNodeTypes::LaunchStage, int>> resultList;
-    qDebug() << "[DapMasterNodeDataManager] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
-    qDebug() << "[DapMasterNodeDataManager] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").value<QList<int>>();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesStageNode").value<QList<int>>();
+    qDebug() << "[MasterNode] [DapMasterNodeDataManager] load fullStages" << ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").value<QList<int>>();
     QVariantList stageList = ConfigDataManger().getSettings()->value("currentFullStagesStageNode").toList();
     QVariantList indexList = ConfigDataManger().getSettings()->value("currentFullStagesIndexNode").toList();
 

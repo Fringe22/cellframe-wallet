@@ -1,9 +1,12 @@
 #include "DapMasterNodeRegistration.h"
+#include "Modules/DapModulesController.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapNodeDelStage.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapSrvStakeInvalidateStage.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapUpdateConfigStage.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapWaitingPermission.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapStakeDelegate.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapNodeStopStage.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapNodeStartStage.h"
 #include "DapCommonMethods.h"
 #include <QDebug>
 #include <QJsonDocument>
@@ -19,6 +22,8 @@ DapMasterNodeRegistration::DapMasterNodeRegistration(QObject *parent)
     , m_updateConfig(new DapUpdateConfigStage())
     , m_nodeDelStage(new DapNodeDelStage())
     , m_stakeDelegate(new DapStakeDelegate())
+    , m_nodeStopStage(new DapNodeStopStage())
+    , m_nodeStartStage(new DapNodeStartStage())
 {
     auto setStageCallback = [this](DapAbstractMasterNodeCommand* stage)
     {
@@ -58,6 +63,8 @@ DapMasterNodeRegistration::DapMasterNodeRegistration(QObject *parent)
     setStageCallback(m_waitingPermission);
     setStageCallback(m_updateConfig);
     setStageCallback(m_nodeDelStage);
+    setStageCallback(m_nodeStopStage);
+    setStageCallback(m_nodeStartStage);
 }
 
 DapMasterNodeRegistration::~DapMasterNodeRegistration()
@@ -69,6 +76,8 @@ DapMasterNodeRegistration::~DapMasterNodeRegistration()
     delete m_updateConfig;
     delete m_nodeDelStage;
     delete m_stakeDelegate;
+    delete m_nodeStopStage;
+    delete m_nodeStartStage;
 
 }
 
@@ -82,6 +91,19 @@ void DapMasterNodeRegistration::setDataManager(DapMasterNodeDataManager* dataMan
     else
     {
         qWarning() << "[DapMasterNodeRegistration] Attempted to set null data manager";
+    }
+}
+
+void DapMasterNodeRegistration::setModulesController(DapModulesController* modulesController)
+{
+    if (modulesController != nullptr)
+    {
+        m_modulesController = modulesController;
+        qDebug() << "[DapMasterNodeRegistration] Modules controller set successfully";
+    }
+    else
+    {
+        qWarning() << "[DapMasterNodeRegistration] Attempted to set null modules controller";
     }
 }
 
@@ -127,6 +149,38 @@ int DapMasterNodeRegistration::startMasterNode(const QVariantMap& value, const Q
     {
         m_dataMasterNode->setCurrentStartMasterValue(MasterNode::CERT_PATH_KEY, certPath);
     }
+    
+    // Duplicate wallet name and address to reward and stake wallet keys if they are empty
+    QString walletName = m_dataMasterNode->getCurrentStartMasterValue(MasterNode::WALLET_NAME_KEY).toString();
+    QString walletAddress = m_dataMasterNode->getCurrentStartMasterValue(MasterNode::WALLET_ADDR_KEY).toString();
+    
+    if (!walletName.isEmpty())
+    {
+        if (m_dataMasterNode->getCurrentStartMasterValue(MasterNode::REWARD_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            m_dataMasterNode->setCurrentStartMasterValue(MasterNode::REWARD_WALLET_NAME_KEY, walletName);
+            qInfo() << "[MasterNode] [DapMasterNodeRegistration] startMasterNode: duplicated walletName to rewardWalletName";
+        }
+        if (m_dataMasterNode->getCurrentStartMasterValue(MasterNode::STAKE_WALLET_NAME_KEY).toString().isEmpty())
+        {
+            m_dataMasterNode->setCurrentStartMasterValue(MasterNode::STAKE_WALLET_NAME_KEY, walletName);
+            qInfo() << "[MasterNode] [DapMasterNodeRegistration] startMasterNode: duplicated walletName to stakeWalletName";
+        }
+    }
+    
+    if (!walletAddress.isEmpty())
+    {
+        if (m_dataMasterNode->getCurrentStartMasterValue(MasterNode::REWARD_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            m_dataMasterNode->setCurrentStartMasterValue(MasterNode::REWARD_WALLET_ADDRESS_KEY, walletAddress);
+            qInfo() << "[MasterNode] [DapMasterNodeRegistration] startMasterNode: duplicated walletAddress to rewardWalletAddress";
+        }
+        if (m_dataMasterNode->getCurrentStartMasterValue(MasterNode::STAKE_WALLET_ADDRESS_KEY).toString().isEmpty())
+        {
+            m_dataMasterNode->setCurrentStartMasterValue(MasterNode::STAKE_WALLET_ADDRESS_KEY, walletAddress);
+            qInfo() << "[MasterNode] [DapMasterNodeRegistration] startMasterNode: duplicated walletAddress to stakeWalletAddress";
+        }
+    }
 
     // TODO: if you need to make a fake dashboard for testing.
     // createDemoNode();
@@ -157,7 +211,7 @@ void DapMasterNodeRegistration::createMasterNode()
     }
 
     auto stage = m_dataMasterNode->getFirstStage().first;
-    qInfo() << "[Master node] Start stage: " << launchStageString(stage);
+    qInfo() << "[MasterNode] Start stage: " << launchStageString(stage);
 
     switch(stage)
     {
@@ -184,18 +238,38 @@ void DapMasterNodeRegistration::createMasterNode()
     case MasterNodeTypes::LaunchStage::RESTARTING_NODE:
         tryRestartNode();
         break;
+    case MasterNodeTypes::LaunchStage::STOP_NODE:
+        m_nodeStopStage->stopNodeAndWait(m_modulesController);
+        break;
+    case MasterNodeTypes::LaunchStage::START_NODE:
+        m_nodeStartStage->startNodeAndWait(m_modulesController);
+        break;
     case MasterNodeTypes::LaunchStage::ADDINNG_NODE_DATA:
         addNode();
         break;
     case MasterNodeTypes::LaunchStage::SENDING_STAKE:
-    {
+    {       
         if(m_dataMasterNode->hasCurrentStartMasterKey(MasterNode::QUEUE_HASH_KEY))
         {
             m_stakeDelegate->tryCheckStakeDelegate(m_dataMasterNode->getCurrentStartMaster());
         }
         else
         {
-            m_stakeDelegate->stakeDelegate(m_dataMasterNode->getCurrentStartMaster());
+            if(!m_statusProcessingCallback)
+            {
+                tryStopCreationMasterNode(8, "Callback problem and we are calling the error failed to create a transaction.");
+            }
+            else
+            {
+                if(!m_statusProcessingCallback())
+                {
+                    tryStopCreationMasterNode(8, "The master node tab is not active yet and we are calling the error failed to create a transaction.");
+                }
+                else
+                {
+                    m_stakeDelegate->stakeDelegate(m_dataMasterNode->getCurrentStartMaster());
+                }
+            }
         }
     }
         break;
@@ -206,7 +280,28 @@ void DapMasterNodeRegistration::createMasterNode()
         createStakeOrder();
         break;
     case MasterNodeTypes::LaunchStage::BACK_STAKE:
-        m_srvStakeInvalidate->stakeInvalidate(m_dataMasterNode->getCurrentStartMaster());
+        if(m_dataMasterNode->hasCurrentStartMasterKey(MasterNode::QUEUE_INVALIDATE_HASH_KEY))
+        {
+            m_srvStakeInvalidate->checkStakeInvalidate(m_dataMasterNode->getCurrentStartMaster());
+        }
+        else
+        {
+            if(!m_statusProcessingCallback)
+            {
+                tryStopCreationMasterNode(8, "Callback problem and we are calling the error failed to create a transaction.");
+            }
+            else
+            {
+                if(!m_statusProcessingCallback())
+                {
+                    tryStopCreationMasterNode(8, "The master node tab is not active yet and we are calling the error failed to create a transaction.");
+                }
+                else
+                {
+                    m_srvStakeInvalidate->stakeInvalidate(m_dataMasterNode->getCurrentStartMaster());
+                }
+            }
+        }
         break;
     case MasterNodeTypes::LaunchStage::ORDER_REMOVE:
         // createStakeOrder();
@@ -406,6 +501,11 @@ bool DapMasterNodeRegistration::tryGetInfoCertificate(const QString& filePath, c
 
 void DapMasterNodeRegistration::tryRestartNode()
 {
+    if(m_modulesController)
+    {
+        connect(m_modulesController, &DapModulesController::nodeWorkingChanged, this, &DapMasterNodeRegistration::workNodeChanged);
+    }
+
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     DapTaskRunner::run("DapNodeRestart", request);
@@ -439,7 +539,7 @@ void DapMasterNodeRegistration::respondCreatedStakeOrder(const QVariant &rcvData
 
     if(replyObj["success"].toBool())
     {
-        qInfo() << "-------A commission payment order has been created.-----";
+        qInfo() << "[MasterNode] A commission payment order has been created";
         if(fromMasterNode)
         {
             emit createdStakeOrder(true);
@@ -475,7 +575,7 @@ void DapMasterNodeRegistration::respondCreateCertificate(const QVariant &rcvData
 
     if(!replyObj.contains("command"))
     {
-        qDebug() << "Unexpected response from the service. There is no command block.";
+        qDebug() << "[MasterNode] Unexpected response from the service. There is no command block";
         return;
     }
     int command = replyObj["command"].toInt();
@@ -616,7 +716,7 @@ void DapMasterNodeRegistration::addedNode(const QVariant &rcvData)
         QString result = resultObject.value(Dap::JsonKeys::RESULT_KEY).toString();
         if(result == "successfully")
         {
-            qInfo() << "----The node has been added.-----";
+            qInfo() << "[MasterNode] The node has been added";
             getInfoNode();
             return;
         }
@@ -639,14 +739,14 @@ void DapMasterNodeRegistration::respondNetworkStatus(const QVariant &rcvData)
         if(!replyObj.contains("name") || !replyObj.contains(MasterNode::NODE_ADDR_KEY))
         {
             tryStopCreationMasterNode( 2, "Other problems. Contact customer support.");
-            qWarning() << "The data of the net info team has changed" << replyObj;
+            qWarning() << "[MasterNode] The data of the net info team has changed" << replyObj;
             return;
         }
 
         QString network = replyObj["name"].toString();
         if(network == m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString())
         {
-            qInfo() << "-----The address of the node was received.------";
+            qInfo() << "[MasterNode] The address of the node was received";
             m_dataMasterNode->setCurrentStartMasterValue(MasterNode::NODE_ADDR_KEY, replyObj[MasterNode::NODE_ADDR_KEY].toString());
             QString network = m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString();
             if (m_updateModelCallback)
@@ -681,7 +781,7 @@ void DapMasterNodeRegistration::respondNodeListCommand(const QVariant &rcvData)
         if(replyObj.contains("error"))
         {
             auto error = replyObj["error"].toString();
-            qInfo() << "The list of nodes has not been received. Message:" << error;
+            qInfo() << "[MasterNode] The list of nodes has not been received. Message:" << error;
             tryStopCreationMasterNode(15, "The list of nodes has not been received.");
             return;
         }
@@ -720,12 +820,12 @@ void DapMasterNodeRegistration::respondMoveWalletCommand(const QVariant &rcvData
         if(replyObj.contains("error"))
         {
             emit walletMovedSignal(0);
-            qInfo() << "There were problems when transferring the wallet.";
+            qInfo() << "[MasterNode] There were problems when transferring the wallet";
         }
         else if(replyObj.contains("result"))
         {
             emit walletMovedSignal(1);
-            qInfo() << "It was possible to transfer the wallet.";
+            qInfo() << "[MasterNode] It was possible to transfer the wallet";
         }
     }
 }
@@ -770,14 +870,11 @@ void DapMasterNodeRegistration::stageComplated()
     }
     else
     {
-        qWarning() << "Unexpectedly, the stage stack is empty";
+        qWarning() << "[MasterNode] Unexpectedly, the stage stack is empty";
         return;
     }
 
-    if (m_createMasterNodeCallback)
-    {
-        m_createMasterNodeCallback();
-    }
+    createMasterNode();
 
     if(m_dataMasterNode->isStartStageEmpty())
     {
@@ -828,10 +925,12 @@ void DapMasterNodeRegistration::tryStopCreationMasterNode(int code, const QStrin
     /// 15 - The list of nodes has not been received.
     /// 16 - Your node was not found in the list.
     /// 17 - I couldn't add a node.
-    
     /// 18 - I couldn't deleted a node.
     /// 19 - There was a problem with the return of tokens.
     /// 20 - No stake invalidate hash found in the mempool.
+    /// 21 - Node stop timeout - failed to stop node within 30 seconds.
+    /// 22 - Node start timeout - failed to start node within 30 seconds.
+    /// 23 - Failed to access application instance or node wrapper.
     qDebug() << "[DapMasterNodeRegistration] The node registration operation was interrupted. " << message;
 
     if(!m_dataMasterNode->isStartStageEmpty())
@@ -852,10 +951,6 @@ void DapMasterNodeRegistration::setUpdateModelCallback(std::function<void(const 
     m_updateModelCallback = callback;
 }
 
-void DapMasterNodeRegistration::setCreateMasterNodeCallback(std::function<void()> callback)
-{
-    m_createMasterNodeCallback = callback;
-}
 
 void DapMasterNodeRegistration::setFinishRegistrationCallback(std::function<void()> callback)
 {
@@ -880,6 +975,11 @@ void DapMasterNodeRegistration::setCreationStageChangedCallback(std::function<vo
 void DapMasterNodeRegistration::setMasterNodeCreatedCallback(std::function<void()> callback)
 {
     m_masterNodeCreatedCallback = callback;
+}
+
+void DapMasterNodeRegistration::setStatusProcessingCallback(std::function<bool()> callback)
+{
+    m_statusProcessingCallback = callback;
 }
 
 void DapMasterNodeRegistration::cenceledRegistration()
@@ -946,7 +1046,9 @@ void DapMasterNodeRegistration::cencelRegistration()
         }
         if(!newStages.isEmpty())
         {
-            newStages.append({MasterNodeTypes::RESTARTING_NODE, count});
+            newStages.append({MasterNodeTypes::STOP_NODE, count});
+            count++;
+            newStages.append({MasterNodeTypes::START_NODE, count});
         }
         else
         {
@@ -998,5 +1100,25 @@ void DapMasterNodeRegistration::finishRegistration()
     }
     
     qInfo() << "[DapMasterNodeRegistration] Master Node created!!!!!!!!!!!";
+}
+
+void DapMasterNodeRegistration::workNodeChanged()
+{
+    if(m_dataMasterNode->isStartStageEmpty())
+    {
+        return;
+    }
+
+    bool isNodeWork = m_modulesController->isNodeWorking();
+
+    if(isNodeWork && m_dataMasterNode->getFirstStage().first == MasterNodeTypes::LaunchStage::RESTARTING_NODE)
+    {
+        stageComplated();
+    }
+    else if(isNodeWork && m_dataMasterNode->getErrorStage() == -1 &&
+             !m_dataMasterNode->isStartStageEmpty() && m_dataMasterNode->getFirstStage().first != MasterNodeTypes::LaunchStage::RESTARTING_NODE)
+    {
+        createMasterNode();
+    }
 }
 

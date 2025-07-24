@@ -28,7 +28,7 @@ void DapBlockListSignedListCommand::respondBlockListSigned(const QVariant& rcvDa
     
     if(replyObj.contains("error"))
     {
-        qWarning() << "[DapBlockListSignedListCommand] [respondBlockListSigned] Error message. " << replyObj["error"].toString();
+        qWarning() << "[MasterNode] [DapBlockListSignedListCommand] Error message: " << replyObj["error"].toString();
         errorReceived(14, "[respondBlockListSigned]" + replyObj["error"].toString());
         return;
     }
@@ -45,7 +45,7 @@ void DapBlockListSignedListCommand::respondBlockListSigned(const QVariant& rcvDa
     
     if(networkName != m_networkName)
     {
-        qDebug() << "[DapBlockListSignedListCommand] result network: " << networkName << "\tcurrent network: " << m_networkName;
+        qDebug() << "[MasterNode] [DapBlockListSignedListCommand] result network: " << networkName << "\tcurrent network: " << m_networkName;
         return;
     }
     
@@ -64,5 +64,5 @@ void DapBlockListSignedListCommand::errorReceived(int errorNumber, const QString
 
 void DapBlockListSignedListCommand::blockListSignedNotFound()
 {
-    qInfo() << QString("Block list signed for network %1 was not found.").arg(m_networkName);
+    qInfo() << QString("[MasterNode] Block list signed for network %1 was not found").arg(m_networkName);
 } 

@@ -49,12 +49,12 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
     Dap::Coin value256 = stakeValue;
     QString valueDatoshi = value256.toDatoshiString();
 
-    Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
-    QString feeDatoshi = fee256.toDatoshiString();
+    // Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
+    // QString feeDatoshi = fee256.toDatoshiString();
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                             ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}
-                            ,{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
-                            ,{Dap::KeysParam::FEE, feeDatoshi}
+                            ,{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::STAKE_WALLET_NAME_KEY).toString()}
+                            // ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::AMOUNT, valueDatoshi}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
@@ -112,7 +112,7 @@ void DapSrvStakeInvalidateStage::respondCheckStakeDelegate(const QVariant &rcvDa
     QJsonObject replyObj = replyDoc.object();
     if(!replyObj.contains("result"))
     {
-        qWarning() << "[DapModuleMasterNode] Error in the data";
+        qWarning() << "[MasterNode] [DapSrvStakeInvalidateStage] Error in the data";
         return;
     }
     auto resultObject = replyObj["result"].toObject();
@@ -121,7 +121,7 @@ void DapSrvStakeInvalidateStage::respondCheckStakeDelegate(const QVariant &rcvDa
     {
         if(!resultObject.contains(name))
         {
-            qWarning() << QString("[respondCheckStakeDelegate]The \"%1\" element was not found.").arg(name);
+                         qWarning() << QString("[MasterNode] [DapSrvStakeInvalidateStage] The \"%1\" element was not found").arg(name);
             buff = "";
             return;
         }
@@ -134,7 +134,7 @@ void DapSrvStakeInvalidateStage::respondCheckStakeDelegate(const QVariant &rcvDa
 
     if(m_masterNodeInfo.contains(MasterNode::QUEUE_INVALIDATE_HASH_KEY) && m_masterNodeInfo[MasterNode::QUEUE_INVALIDATE_HASH_KEY].toString() != queueHash)
     {
-        qDebug() << "[DapStakeDelegate][respondCheckStakeDelegate]The response came from another request.";
+        qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] The response came from another request";
         return;
     }
 
@@ -150,12 +150,12 @@ void DapSrvStakeInvalidateStage::respondCheckStakeDelegate(const QVariant &rcvDa
         m_checkStakeTimer->stop();
         if(!m_masterNodeInfo.contains(MasterNode::STAKE_INVALIDATE_HASH_KEY))
         {
-            qDebug() << "It looks like the transaction was rejected.";
+            qDebug() << "[MasterNode] It looks like the transaction was rejected";
             stopCreationMasterNode(10, "It looks like the transaction was rejected.");
         }
         else
         {
-            qInfo() << "We are looking for information about the transaction. By hash: " << m_masterNodeInfo[MasterNode::STAKE_INVALIDATE_HASH_KEY].toString();
+            qInfo() << "[MasterNode] We are looking for information about the transaction. By hash: " << m_masterNodeInfo[MasterNode::STAKE_INVALIDATE_HASH_KEY].toString();
             mempoolCheck();
         }
     }
@@ -185,12 +185,12 @@ void DapSrvStakeInvalidateStage::respondMempoolCheck(const QVariant &rcvData)
     QJsonObject replyObj = replyDoc.object();
     QJsonObject result = replyObj["result"].toObject();
 
-    if(!result.contains("hash") || !result.contains("net"))
+    if(!result.contains("datum_hash") || !result.contains("net"))
     {
-        qWarning() << "[DapModuleMasterNode] Incorrect data.";
+        qWarning() << "[MasterNode] [DapSrvStakeInvalidateStage] Incorrect data";
         return;
     }
-    QString hash = result["hash"].toString();
+    QString hash = result["datum_hash"].toString();
 
     if(m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString() != hash)
     {
@@ -222,12 +222,12 @@ void DapSrvStakeInvalidateStage::respondMempoolCheck(const QVariant &rcvData)
     }
     else if(source == "mempool")
     {
-        qDebug() << "[DapModuleMasterNode] srv stake is currently in mempool, we'll try to check it out in a while.";
+                    qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] srv stake is currently in mempool, we'll try to check it out in a while";
         QTimer::singleShot(2000, this, &DapSrvStakeInvalidateStage::mempoolCheck);
     }
     else
     {
-        qDebug() << "[DapModuleMasterNode] The transaction is in the mempool";
+                    qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] The transaction is in the mempool";
         stopCreationMasterNode(6, "The transaction may have failed.");
     }
 }
@@ -240,7 +240,7 @@ void DapSrvStakeInvalidateStage::respondStakeInvalidate(const QVariant &rcvData)
     if(replyObj.contains("error"))
     {
         auto error = replyObj["error"].toString();
-        qInfo() << "The transaction was not created. Message:" << error;
+        qInfo() << "[MasterNode] The transaction was not created. Message:" << error;
         stopCreationMasterNode(8, "The transaction was not created.");
         return;
     }
@@ -266,7 +266,7 @@ void DapSrvStakeInvalidateStage::respondStakeInvalidate(const QVariant &rcvData)
     }
     else
     {
-        qDebug() << "[DapStakeDelegate] [pespondStakeDelegate]There was a problem with the detention of tokens, we need to make another attempt.";
+        qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] There was a problem with the detention of tokens, we need to make another attempt";
         stopCreationMasterNode(19, "There was a problem with the return of tokens.");
     }
 }

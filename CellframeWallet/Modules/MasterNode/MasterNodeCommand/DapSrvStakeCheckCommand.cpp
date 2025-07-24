@@ -128,5 +128,5 @@ void DapSrvStakeCheckCommand::errorReceived(int errorNumber, const QString& mess
 
 void DapSrvStakeCheckCommand::srvStakeCheckNotFound()
 {
-    qInfo() << QString("SrvStake check data not found for network %1").arg(m_networkName);
+    qInfo() << QString("[MasterNode] SrvStake check data not found for network %1").arg(m_networkName);
 } 

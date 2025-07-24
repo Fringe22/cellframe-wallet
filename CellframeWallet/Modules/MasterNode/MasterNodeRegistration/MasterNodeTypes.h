@@ -21,7 +21,9 @@ public:
         ORDER_REMOVE,
         BACK_CONFIG,
         BACK_STAKE,
-        NODE_REMOVE
+        NODE_REMOVE,
+        STOP_NODE,
+        START_NODE
     };
     Q_ENUM(LaunchStage)
 

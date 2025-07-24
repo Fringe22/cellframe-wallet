@@ -45,12 +45,12 @@ void DapWaitingPermission::nodeFound(const QJsonObject& nodeInfo)
     }
     else
     {
-        qWarning() << "[DapWaitingPermission] Unexpected problem, key -pKey hash- was not found.";
+        qWarning() << "[MasterNode] [DapWaitingPermission] Unexpected problem, key -pKey hash- was not found";
     }
 
     if(pKey == curPKey)
     {
-        qInfo() << "-------The node has been added to the list.-----";
+        qInfo() << "[MasterNode] The node has been added to the list";
         m_listKeysTimer->stop();
         stageComplated();
         return;

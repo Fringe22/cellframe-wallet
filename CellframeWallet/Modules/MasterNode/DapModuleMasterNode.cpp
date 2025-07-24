@@ -16,12 +16,10 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     , m_registrationMasterNode(new DapMasterNodeRegistration())
 {
     m_registrationMasterNode->setDataManager(m_dataMasterNode);
+    m_registrationMasterNode->setModulesController(m_modulesCtrl);
     
     m_registrationMasterNode->setUpdateModelCallback([this](const QString& network) {
         updateModelByNetwork(network);
-    });
-    m_registrationMasterNode->setCreateMasterNodeCallback([this]() {
-        createMasterNode();
     });
     m_registrationMasterNode->setFinishRegistrationCallback([this]() {
         emit currentIndexModelChanged();
@@ -42,11 +40,12 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     m_registrationMasterNode->setMasterNodeCreatedCallback([this]() {
         emit masterNodeCreated();
     });
+    m_registrationMasterNode->setStatusProcessingCallback([this]() {
+        return statusProcessing();
+    });
     
     connect(m_checkNetworkInfo, &DapCheckInfoNode::finished, this, &DapModuleMasterNode::checkInfoDataSlot);
     connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
-
-    connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this, &DapModuleMasterNode::workNodeChanged);
 
     connect(m_registrationMasterNode, &DapMasterNodeRegistration::certMovedSignal, this, &DapModuleMasterNode::certMovedSignal);
     connect(m_registrationMasterNode, &DapMasterNodeRegistration::walletMovedSignal, this, &DapModuleMasterNode::walletMovedSignal);
@@ -67,12 +66,14 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     m_dataMasterNode->loadStageList();
     m_dataMasterNode->loadCurrentRegistration();
 
-    updateModel();
-
-    if(getIsRegistrationNode())
     {
-        m_isNeedStartRegistration = true;
+        if(!m_dataMasterNode->getFullStageList().isEmpty())
+        {
+            m_registrationMasterNode->createMasterNode();
+        }
     }
+
+    updateModel();
 }
 
 DapModuleMasterNode::~DapModuleMasterNode()
@@ -464,11 +465,6 @@ int DapModuleMasterNode::startMasterNode(const QVariantMap& value)
     return m_registrationMasterNode->startMasterNode(value, m_currentNetwork, m_certPath);
 }
 
-void DapModuleMasterNode::createMasterNode()
-{
-    m_registrationMasterNode->createMasterNode();
-}
-
 int DapModuleMasterNode::creationStage() const
 {
     if(m_dataMasterNode->isStartStageEmpty())
@@ -476,39 +472,6 @@ int DapModuleMasterNode::creationStage() const
         return -1;
     }
     return static_cast<int>(m_dataMasterNode->getFirstStage().first);
-}
-
-void DapModuleMasterNode::stageComplated()
-{
-    if(!m_dataMasterNode->isStartStageEmpty())
-    {
-        m_dataMasterNode->removeFirstStage();
-        m_dataMasterNode->saveStageList();
-    }
-    else
-    {
-        qWarning() << "Unexpectedly, the stage stack is empty";
-        return;
-    }
-
-    createMasterNode();
-
-    if(m_dataMasterNode->isStartStageEmpty())
-    {
-        if(m_dataMasterNode->hasCurrentStartMasterKey(MasterNode::MASTER_NODE_TO_CENCEL_KEY))
-        {
-            cenceledRegistration();
-        }
-        else
-        {
-            finishRegistration();
-            emit masterNodeCreated();
-        }
-    }
-    else
-    {
-        emit creationStageChanged();
-    }
 }
 
 void DapModuleMasterNode::clearCertificate()
@@ -531,27 +494,6 @@ void DapModuleMasterNode::networkListUpdateSlot()
         {
             setCurrentIndexModel(currentIndex);
         }
-    }
-}
-
-void DapModuleMasterNode::workNodeChanged()
-{
-    if(m_dataMasterNode->isStartStageEmpty())
-    {
-        return;
-    }
-
-    bool isNodeWork = m_modulesCtrl->isNodeWorking();
-
-    if(isNodeWork && m_dataMasterNode->getFirstStage().first == MasterNodeTypes::LaunchStage::RESTARTING_NODE)
-    {
-        stageComplated();
-    }
-    else if(isNodeWork && m_dataMasterNode->getErrorStage() == -1 &&
-             m_isNeedStartRegistration && m_dataMasterNode->getFirstStage().first != MasterNodeTypes::LaunchStage::RESTARTING_NODE)
-    {
-        m_isNeedStartRegistration = false;
-        createMasterNode();
     }
 }
 
@@ -754,7 +696,7 @@ void DapModuleMasterNode::continueRegistrationNode()
     m_dataMasterNode->setErrorStage(-1);
     m_dataMasterNode->setErrorCode(-1);
     emit errorCreation();
-    createMasterNode();
+    m_registrationMasterNode->createMasterNode();
 }
 
 void DapModuleMasterNode::updateCurrentNetworkInfo()

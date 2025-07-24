@@ -19,6 +19,9 @@ class DapWaitingPermission;
 class DapUpdateConfigStage;
 class DapNodeDelStage;
 class DapStakeDelegate;
+class DapNodeStopStage;
+class DapNodeStartStage;
+class DapModulesController;
 
 class DapMasterNodeRegistration : public QObject
 {
@@ -30,6 +33,8 @@ public:
     
     // Set data manager pointer
     void setDataManager(DapMasterNodeDataManager* dataManager);
+
+    void setModulesController(DapModulesController* modulesController);
     
     // Main registration methods
     int startMasterNode(const QVariantMap& value, const QString& currentNetwork, const QString& certPath = "");
@@ -46,12 +51,12 @@ public:
     
     // Callback setters
     void setUpdateModelCallback(std::function<void(const QString&)> callback);
-    void setCreateMasterNodeCallback(std::function<void()> callback);
     void setFinishRegistrationCallback(std::function<void()> callback);
     void setCenceledRegistrationCallback(std::function<void()> callback);
     void setErrorCreationCallback(std::function<void(int)> callback);
     void setCreationStageChangedCallback(std::function<void()> callback);
     void setMasterNodeCreatedCallback(std::function<void()> callback);
+    void setStatusProcessingCallback(std::function<bool()> callback);
 
 
     void createStakeOrderForMasterNode(const QString& fee, const QString& certName);
@@ -68,6 +73,7 @@ private slots:
     void respondMoveWalletCommand(const QVariant &rcvData);
     void respondNetworkStatus(const QVariant &rcvData);
     void respondNodeListCommand(const QVariant &rcvData);
+    void workNodeChanged();
 
 private:
     // Certificate and wallet management methods
@@ -92,8 +98,8 @@ private:
     QPair<QString, QString> parsePath(const QString& filePath, bool isCert = true);
     QString launchStageString(MasterNodeTypes::LaunchStage value);
     
-    // Data manager as pointer to shared instance
     DapMasterNodeDataManager* m_dataMasterNode = nullptr;
+    DapModulesController* m_modulesController = nullptr;
     
     // Stage command objects
     DapSrvStakeInvalidateStage* m_srvStakeInvalidate = nullptr;
@@ -101,15 +107,17 @@ private:
     DapUpdateConfigStage* m_updateConfig = nullptr;
     DapNodeDelStage* m_nodeDelStage = nullptr;
     DapStakeDelegate* m_stakeDelegate = nullptr;
+    DapNodeStopStage* m_nodeStopStage = nullptr;
+    DapNodeStartStage* m_nodeStartStage = nullptr;
     
     // Callbacks to DapModuleMasterNode
     std::function<void(const QString&)> m_updateModelCallback;
-    std::function<void()> m_createMasterNodeCallback;
     std::function<void()> m_finishRegistrationCallback;
     std::function<void()> m_cenceledRegistrationCallback;
     std::function<void(int)> m_errorCreationCallback;
     std::function<void()> m_creationStageChangedCallback;
     std::function<void()> m_masterNodeCreatedCallback;
+    std::function<bool()> m_statusProcessingCallback;
     
     // Private member variables
     QString m_certPath;
@@ -122,10 +130,12 @@ private:
 
     const QList<QPair<MasterNodeTypes::LaunchStage, int>> PATTERN_STAGE = {{MasterNodeTypes::CHECK_PUBLIC_KEY, 0},
                                                                            {MasterNodeTypes::UPDATE_CONFIG, 1},
-                                                                           {MasterNodeTypes::RESTARTING_NODE, 2},
-                                                                           {MasterNodeTypes::ADDINNG_NODE_DATA, 3},
-                                                                           {MasterNodeTypes::SENDING_STAKE, 4},
-                                                                           {MasterNodeTypes::SEND_FORM, 5},
-                                                                           {MasterNodeTypes::ORDER_VALIDATOR, 6},
-                                                                           {MasterNodeTypes::RESTARTING_NODE, 7}};
+                                                                           {MasterNodeTypes::STOP_NODE, 2},
+                                                                           {MasterNodeTypes::START_NODE, 3},
+                                                                           {MasterNodeTypes::ADDINNG_NODE_DATA, 4},
+                                                                           {MasterNodeTypes::SENDING_STAKE, 5},
+                                                                           {MasterNodeTypes::SEND_FORM, 6},
+                                                                           {MasterNodeTypes::ORDER_VALIDATOR, 7},
+                                                                           {MasterNodeTypes::STOP_NODE, 8},
+                                                                           {MasterNodeTypes::START_NODE, 9}};
 };

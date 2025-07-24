@@ -32,7 +32,7 @@ void DapTxHistoryCommand::respondTxHistory(const QVariant &rcvData)
     
     if(replyObj.contains("error"))
     {
-        qWarning() << "[DapTxHistoryCommand] [respondTxHistory] Error message. " << replyObj["error"].toString();
+        qWarning() << "[MasterNode] [DapTxHistoryCommand] Error message: " << replyObj["error"].toString();
         errorReceived(100, "[respondTxHistory]" + replyObj["error"].toString());
         return;
     }
@@ -50,7 +50,7 @@ void DapTxHistoryCommand::respondTxHistory(const QVariant &rcvData)
 
 void DapTxHistoryCommand::txHistoryNotFound()
 {
-    qInfo() << QString("Transaction history for txHash %1 was not found.").arg(m_requiredTxHash);
+    qInfo() << QString("[MasterNode] Transaction history for txHash %1 was not found").arg(m_requiredTxHash);
 }
 
 void DapTxHistoryCommand::txHistoryFound(const QJsonObject& txHistory)

@@ -34,7 +34,7 @@ void DapSrvStakeRewardCommand::respondReward(const QVariant &rcvData)
     
     if (replyObj.contains("error"))
     {
-        qWarning() << "[DapSrvStakeRewardCommand] [respondReward] Error message. " << replyObj["error"].toString();
+        qWarning() << "[MasterNode] [DapSrvStakeRewardCommand] Error message: " << replyObj["error"].toString();
         errorReceived(14, "[respondReward] " + replyObj["error"].toString());
         return;
     }
@@ -52,7 +52,7 @@ void DapSrvStakeRewardCommand::respondReward(const QVariant &rcvData)
     
     if (networkName != m_networkName || nodeAddr != m_nodeAddr)
     {
-        qDebug() << "[DapSrvStakeRewardCommand] Network or node address mismatch";
+        qDebug() << "[MasterNode] [DapSrvStakeRewardCommand] Network or node address mismatch";
         return;
     }
     
@@ -100,5 +100,5 @@ void DapSrvStakeRewardCommand::errorReceived(int errorNumber, const QString& mes
 
 void DapSrvStakeRewardCommand::rewardNotFound()
 {
-    qInfo() << QString("The reward info for node %1 was not found.").arg(m_nodeAddr);
+    qInfo() << QString("[MasterNode] The reward info for node %1 was not found").arg(m_nodeAddr);
 } 

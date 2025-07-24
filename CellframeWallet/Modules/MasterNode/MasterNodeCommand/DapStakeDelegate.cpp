@@ -57,7 +57,7 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
     Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
     QString feeDatoshi = fee256.toDatoshiString();
     QString certPath = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH;
-    QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
+    QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::STAKE_WALLET_NAME_KEY).toString()}
                           ,{Dap::KeysParam::PATH_CERT, certPath}
                           ,{Dap::KeysParam::CERT_NAME, m_masterNodeInfo.value(MasterNode::CERT_NAME_KEY).toString()}
                           ,{Dap::KeysParam::AMOUNT, valueDatoshi}
@@ -118,7 +118,7 @@ void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
     QJsonObject replyObj = replyDoc.object();
     if(!replyObj.contains("result"))
     {
-        qWarning() << "[DapModuleMasterNode] Error in the data";
+        qWarning() << "[MasterNode] [DapStakeDelegate] Error in the data";
         return;
     }
     auto resultObject = replyObj["result"].toObject();
@@ -127,7 +127,7 @@ void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
     {
         if(!resultObject.contains(name))
         {
-            qWarning() << QString("[respondCheckStakeDelegate]The \"%1\" element was not found.").arg(name);
+                         qWarning() << QString("[MasterNode] [DapStakeDelegate] The \"%1\" element was not found").arg(name);
             buff = "";
             return;
         }
@@ -140,7 +140,7 @@ void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
 
     if(m_masterNodeInfo.contains(MasterNode::QUEUE_HASH_KEY) && m_masterNodeInfo[MasterNode::QUEUE_HASH_KEY].toString() != queueHash)
     {
-        qDebug() << "[DapStakeDelegate][respondCheckStakeDelegate]The response came from another request.";
+        qDebug() << "[MasterNode] [DapStakeDelegate] The response came from another request";
         return;
     }
 
@@ -156,12 +156,12 @@ void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
         m_checkStakeTimer->stop();
         if(!m_masterNodeInfo.contains(MasterNode::STAKE_HASH_KEY))
         {
-            qDebug() << "It looks like the transaction was rejected.";
+            qDebug() << "[MasterNode] It looks like the transaction was rejected";
             stopCreationMasterNode(10, "It looks like the transaction was rejected.");
         }
         else
         {
-            qInfo() << "We are looking for information about the transaction. By hash: " << m_masterNodeInfo[MasterNode::STAKE_HASH_KEY].toString();
+            qInfo() << "[MasterNode] We are looking for information about the transaction. By hash: " << m_masterNodeInfo[MasterNode::STAKE_HASH_KEY].toString();
             mempoolCheck();
         }
     }
@@ -191,12 +191,12 @@ void DapStakeDelegate::respondMempoolCheck(const QVariant &rcvData)
     QJsonObject replyObj = replyDoc.object();
     QJsonObject result = replyObj["result"].toObject();
 
-    if(!result.contains("hash") || !result.contains("net"))
+    if(!result.contains("datum_hash") || !result.contains("net"))
     {
-        qWarning() << "[DapModuleMasterNode] Incorrect data.";
+        qWarning() << "[MasterNode] [DapStakeDelegate] Incorrect data";
         return;
     }
-    QString hash = result["hash"].toString();
+    QString hash = result["datum_hash"].toString();
 
     if(m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString() != hash)
     {
@@ -228,7 +228,7 @@ void DapStakeDelegate::respondMempoolCheck(const QVariant &rcvData)
     }
     else if(source == "mempool")
     {
-        qDebug() << "[DapModuleMasterNode] srv stake is currently in mempool, we'll try to check it out in a while.";
+                    qDebug() << "[MasterNode] [DapStakeDelegate] srv stake is currently in mempool, we'll try to check it out in a while";
         QTimer::singleShot(2000, this, &DapStakeDelegate::mempoolCheck);
     }
     else
@@ -247,7 +247,7 @@ void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
     if(replyObj.contains("error"))
     {
         auto error = replyObj["error"].toString();
-        qInfo() << "The transaction was not created. Message:" << error;
+        qInfo() << "[MasterNode] The transaction was not created. Message:" << error;
         stopCreationMasterNode(8, "The transaction was not created.");
         return;
     }
@@ -273,7 +273,7 @@ void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
     }
     else
     {
-        qDebug() << "[DapStakeDelegate] [pespondStakeDelegate]There was a problem with the detention of tokens, we need to make another attempt.";
+        qDebug() << "[MasterNode] [DapStakeDelegate] There was a problem with the detention of tokens, we need to make another attempt";
         stopCreationMasterNode(9, "There was a problem with the detention of tokens, we need to make another attempt.");
     }
 }

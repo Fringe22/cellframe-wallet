@@ -31,7 +31,7 @@ void DapBlockCountListCommand::respondBlockCount(const QVariant &rcvData)
     
     if(replyObj.contains("error"))
     {
-        qWarning() << "[DapBlockCountListCommand] [respondBlockCount] Error message. " << replyObj["error"].toString();
+        qWarning() << "[MasterNode] [DapBlockCountListCommand] Error message: " << replyObj["error"].toString();
         errorReceived(14, "[respondBlockCount]" + replyObj["error"].toString());
         return;
     }
@@ -48,7 +48,7 @@ void DapBlockCountListCommand::respondBlockCount(const QVariant &rcvData)
     
     if(networkName != m_networkName)
     {
-        qDebug() << "[DapBlockCountListCommand] result network: " << networkName << "\tcurrent network: " << m_networkName;
+        qDebug() << "[MasterNode] [DapBlockCountListCommand] result network: " << networkName << "\tcurrent network: " << m_networkName;
         return;
     }
     
@@ -57,7 +57,7 @@ void DapBlockCountListCommand::respondBlockCount(const QVariant &rcvData)
 
 void DapBlockCountListCommand::blockCountNotFound()
 {
-    qInfo() << QString("Block count for network %1 was not found.").arg(m_networkName);
+    qInfo() << QString("[MasterNode] Block count for network %1 was not found").arg(m_networkName);
 }
 
 void DapBlockCountListCommand::blockCountFound(const QJsonObject& blockCountInfo)

@@ -81,7 +81,7 @@ void DapNodeIPCommand::respondNodeIP(const QVariant &rcvData)
 
 void DapNodeIPCommand::nodeIPNotFound()
 {
-    qInfo() << QString("The node IP for address %1 was not found.").arg(m_requiredNode);
+    qInfo() << QString("[MasterNode] The node IP for address %1 was not found").arg(m_requiredNode);
 }
 
 void DapNodeIPCommand::nodeIPFound(const QJsonObject& nodeInfo)

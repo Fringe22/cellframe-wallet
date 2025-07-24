@@ -125,16 +125,13 @@ signals:
     void registrationCenceled();
 
     void currentIndexModelChanged();
-    void masterNodeModelDataChanged(); // New signal for model data changes
+    void masterNodeModelDataChanged();
 private slots:
     void networkListUpdateSlot();
-
-    void workNodeChanged();
     void checkInfoDataSlot();
 private:
     void dataNodeUpdate(const DapExtendedNetworkInfo& info);
     void createMasterNode();
-    void stageComplated();
 
     bool checkTokenName() const;
 
@@ -179,7 +176,6 @@ private:
     bool m_certMovedKeyRequest = false;
     bool m_walletMovedKeyRequest = false;
 
-    bool m_isNeedStartRegistration = false;
     bool m_isFirstShow = false;
 
     const QMap<QString, QPair<QString, QString>> m_tokens = {{"Backbone", qMakePair(QString("mCELL"), QString("CELL"))},
