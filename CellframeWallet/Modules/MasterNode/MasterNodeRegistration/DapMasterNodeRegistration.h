@@ -55,7 +55,6 @@ public:
     void setCenceledRegistrationCallback(std::function<void()> callback);
     void setErrorCreationCallback(std::function<void(int)> callback);
     void setCreationStageChangedCallback(std::function<void()> callback);
-    void setMasterNodeCreatedCallback(std::function<void()> callback);
     void setStatusProcessingCallback(std::function<bool()> callback);
 
 
@@ -116,7 +115,6 @@ private:
     std::function<void()> m_cenceledRegistrationCallback;
     std::function<void(int)> m_errorCreationCallback;
     std::function<void()> m_creationStageChangedCallback;
-    std::function<void()> m_masterNodeCreatedCallback;
     std::function<bool()> m_statusProcessingCallback;
     
     // Private member variables

@@ -1,20 +1,21 @@
 #pragma once
 
-#include <QObject>
-#include "DapAbstractMasterNodeCommand.h"
 #include <QTimer>
+#include "Modules/MasterNode/MasterNodeCommand/DapAbstractMasterNodeCommand.h"
 
-class DapSrvStakeInvalidateStage : public DapAbstractMasterNodeCommand
+class DapStakeDelegate : public DapAbstractMasterNodeCommand
 {
     Q_OBJECT
 public:
-    DapSrvStakeInvalidateStage();
+    DapStakeDelegate();
+    ~DapStakeDelegate();
 
-    void stakeInvalidate(const QVariantMap& masterNodeInfo);
-    void checkStakeInvalidate(const QVariantMap& masterNodeInfo);
+    void stakeDelegate(const QVariantMap& masterNodeInfo);
+    void tryCheckStakeDelegate(const QVariantMap& masterNodeInfo);
+
     void cencelRegistration() override;
 private slots:
-    void respondStakeInvalidate(const QVariant &rcvData);
+    void respondStakeDelegate(const QVariant &rcvData);
     void respondCheckStakeDelegate(const QVariant &rcvData);
     void respondMempoolCheck(const QVariant &rcvData);
 

@@ -1,5 +1,5 @@
 #include "DapUpdateStakeData.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include <QJsonObject>
 
 DapUpdateStakeData::DapUpdateStakeData()

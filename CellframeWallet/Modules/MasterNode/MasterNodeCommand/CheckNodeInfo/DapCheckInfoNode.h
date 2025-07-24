@@ -2,9 +2,9 @@
 
 #include <QObject>
 #include <QStack>
-#include "DapAbstractMasterNodeCommand.h"
+#include "../DapAbstractMasterNodeCommand.h"
 #include "DapServiceController.h"
-#include "CheckNodeInfo/DapExtendedNetworkInfo.h"
+#include "DapExtendedNetworkInfo.h"
 
 class DapStakeListInfo;
 class DapWalletUpdateInfo;

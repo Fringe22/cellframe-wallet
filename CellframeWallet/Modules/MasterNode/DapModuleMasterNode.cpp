@@ -26,6 +26,7 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
         networkListUpdateSlot();
         emit registrationNodeChanged();
         emit currentNetworkChanged();
+        emit masterNodeCreated();
     });
     m_registrationMasterNode->setCenceledRegistrationCallback([this]() {
         emit registrationNodeChanged();
@@ -36,9 +37,6 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     });
     m_registrationMasterNode->setCreationStageChangedCallback([this]() {
         emit creationStageChanged();
-    });
-    m_registrationMasterNode->setMasterNodeCreatedCallback([this]() {
-        emit masterNodeCreated();
     });
     m_registrationMasterNode->setStatusProcessingCallback([this]() {
         return statusProcessing();

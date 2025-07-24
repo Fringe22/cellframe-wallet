@@ -1,6 +1,6 @@
 #include "DapSrvStakeInvalidateStage.h"
 #include "../DapTypes/DapCoin.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "DapDataManager.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"

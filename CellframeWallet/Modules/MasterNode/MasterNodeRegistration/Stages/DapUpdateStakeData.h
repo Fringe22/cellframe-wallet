@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QObject>
-#include "DapStakeListCommand.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapStakeListCommand.h"
 
 class DapUpdateStakeData : public DapStakeListCommand
 {

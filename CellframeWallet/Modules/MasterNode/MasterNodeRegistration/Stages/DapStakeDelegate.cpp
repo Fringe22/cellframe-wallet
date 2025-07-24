@@ -1,6 +1,6 @@
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapTransactionRunner.h"
 #include "DapPathDefines.h"

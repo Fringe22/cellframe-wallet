@@ -3,7 +3,7 @@
 #include <QObject>
 #include <QTimer>
 #include <QPointer>
-#include "DapAbstractMasterNodeCommand.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapAbstractMasterNodeCommand.h"
 
 class CellframeNodeQmlWrapper;
 class DapModulesController;

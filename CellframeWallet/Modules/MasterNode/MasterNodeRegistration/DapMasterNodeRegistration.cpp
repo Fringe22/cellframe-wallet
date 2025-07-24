@@ -1,12 +1,12 @@
 #include "DapMasterNodeRegistration.h"
 #include "Modules/DapModulesController.h"
-#include "Modules/MasterNode/MasterNodeCommand/DapNodeDelStage.h"
-#include "Modules/MasterNode/MasterNodeCommand/DapSrvStakeInvalidateStage.h"
-#include "Modules/MasterNode/MasterNodeCommand/DapUpdateConfigStage.h"
+#include "Stages/DapNodeDelStage.h"
+#include "Stages/DapSrvStakeInvalidateStage.h"
+#include "Stages/DapUpdateConfigStage.h"
 #include "Modules/MasterNode/MasterNodeCommand/DapWaitingPermission.h"
-#include "Modules/MasterNode/MasterNodeCommand/DapStakeDelegate.h"
-#include "Modules/MasterNode/MasterNodeCommand/DapNodeStopStage.h"
-#include "Modules/MasterNode/MasterNodeCommand/DapNodeStartStage.h"
+#include "Stages/DapStakeDelegate.h"
+#include "Stages/DapNodeStopStage.h"
+#include "Stages/DapNodeStartStage.h"
 #include "DapCommonMethods.h"
 #include <QDebug>
 #include <QJsonDocument>
@@ -884,14 +884,7 @@ void DapMasterNodeRegistration::stageComplated()
         }
         else
         {
-            if (m_finishRegistrationCallback)
-            {
-                m_finishRegistrationCallback();
-            }
-            if (m_masterNodeCreatedCallback)
-            {
-                m_masterNodeCreatedCallback();
-            }
+            finishRegistration();
         }
     }
     else
@@ -970,11 +963,6 @@ void DapMasterNodeRegistration::setErrorCreationCallback(std::function<void(int)
 void DapMasterNodeRegistration::setCreationStageChangedCallback(std::function<void()> callback)
 {
     m_creationStageChangedCallback = callback;
-}
-
-void DapMasterNodeRegistration::setMasterNodeCreatedCallback(std::function<void()> callback)
-{
-    m_masterNodeCreatedCallback = callback;
 }
 
 void DapMasterNodeRegistration::setStatusProcessingCallback(std::function<bool()> callback)

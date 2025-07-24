@@ -1,6 +1,6 @@
 #include "DapUpdateConfigStage.h"
 #include "CellframeNode.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 
 DapUpdateConfigStage::DapUpdateConfigStage()
 :DapAbstractMasterNodeCommand()

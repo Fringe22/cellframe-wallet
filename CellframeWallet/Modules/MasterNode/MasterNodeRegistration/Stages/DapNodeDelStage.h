@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QObject>
-#include "DapAbstractMasterNodeCommand.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapAbstractMasterNodeCommand.h"
 
 class DapNodeDelStage : public DapAbstractMasterNodeCommand
 {

@@ -1,5 +1,5 @@
 #include "DapNodeDelStage.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "CommandKeys.h"
 #include "node_globals/NodeGlobals.h"

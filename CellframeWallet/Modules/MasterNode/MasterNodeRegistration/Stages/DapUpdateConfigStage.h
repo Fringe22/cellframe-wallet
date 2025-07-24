@@ -3,7 +3,7 @@
 #include <QObject>
 #include <QtConcurrent/QtConcurrent>
 
-#include "DapAbstractMasterNodeCommand.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapAbstractMasterNodeCommand.h"
 
 class DapUpdateConfigStage : public DapAbstractMasterNodeCommand
 {
