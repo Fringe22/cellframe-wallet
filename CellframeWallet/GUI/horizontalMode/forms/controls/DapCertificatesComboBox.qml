@@ -59,7 +59,7 @@ DapCustomComboBox {
 
     backgroundColorShow: currTheme.secondaryBackground
     font: mainFont.dapFont.regular16
-    defaultText: qsTr("all signature")
+    defaultText: qsTr("All signatures")
 
     onCurrentIndexChanged: {
         selectedSignature = currentIndex < 0 ? "" : model.get(currentIndex).sign;
