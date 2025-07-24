@@ -33,16 +33,11 @@ DapCustomComboBox {
             sign: "sig_sphincs",
             secondName: ""
         },
-        {
-            name: "Shipovnik",
-            sign: "sig_shipovnik",
-            secondName: ""
-        },
-        {
-            name: "Tesla",
-            sign: "sig_tesla",
-            secondName: "Deprecated"
-        },
+        // {
+        //     name: "Shipovnik",
+        //     sign: "sig_shipovnik",
+        //     secondName: ""
+        // },
         {
             name: "Bliss",
             sign: "sig_bliss",
@@ -69,7 +64,7 @@ DapCustomComboBox {
         for (var i = 0; i < certList.length; ++i) {
             // For create mode: show only fresh algorithms (first 4)
             // For restore mode: show all algorithms including deprecated
-            if (!isRestoreMode && i >= 4)
+            if (!isRestoreMode && i >= 3)
                 break;
             sigModel.append({
                 "name": certList[i].name,
