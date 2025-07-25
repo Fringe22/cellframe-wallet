@@ -14,20 +14,6 @@ DapBottomScreen {
     property string signatureAmount: "Single"
 
     ListModel {
-        id: signatureTypeWallet
-        ListElement {
-            name: "Dilithium"
-            sign: "sig_dil"
-            secondname: qsTr("Recommended")
-        }
-        ListElement {
-            name: "Falcon"
-            sign: "sig_falcon"
-            secondname: ""
-        }
-    }
-
-    ListModel {
         id: typeWallet
         ListElement {
             name: qsTr("Standard")
@@ -45,7 +31,9 @@ DapBottomScreen {
         ListElement {
             name: qsTr("12 words")
         }
-        // { "Export to file" or "Backup file" }
+        ListElement {
+            name: qsTr("Backup file")
+        }
     }
 
     ListModel {
@@ -94,28 +82,6 @@ DapBottomScreen {
 
         // Reset wallet version to most secure option (Version 2)
         walletHashManager.walletVersion = 2;
-
-        if (logicMainApp.restoreWalletMode) {
-            // Add bliss and picnic signature only for restore mode
-            signatureTypeWallet.append({
-                name: "Bliss",
-                sign: "sig_bliss",
-                secondname: qsTr("Deprecated")
-            });
-            signatureTypeWallet.append({
-                name: "Picnic",
-                sign: "sig_picnic",
-                secondname: qsTr("Deprecated")
-            });
-
-            recoveryModel.append({
-                name: qsTr("Backup file")
-            });
-        } else {
-            recoveryModel.append({
-                name: qsTr("Export to file")
-            });
-        }
     }
 
     dataItem:
@@ -279,12 +245,9 @@ DapBottomScreen {
                     color: "transparent"
                     Layout.fillWidth: true
                     visible: signatureAmount === "Single"
-                    DefaultComboBox {
+                    DapCertificatesComboBox {
                         id: comboBoxSignatureTypeWallet
                         z: 100
-                        model: signatureTypeWallet
-                        leftMarginText: 8 * guiApp.scaleFactor
-                        rightMarginIndicator: 4 * guiApp.scaleFactor
                         anchors.fill: parent
                         font: mainFont.dapFont.regular16
                         defaultText: qsTr("All signatures")
@@ -512,6 +475,7 @@ DapBottomScreen {
                     Layout.rightMargin: 122 * guiApp.scaleFactor
                     Layout.minimumHeight: 36 * guiApp.scaleFactor
                     Layout.maximumHeight: 36 * guiApp.scaleFactor
+                    Layout.topMargin: 40 * guiApp.scaleFactor
                     Layout.bottomMargin: 48 * guiApp.scaleFactor
                     textButton: qsTr("Next")
                     implicitHeight: 36 * guiApp.scaleFactor

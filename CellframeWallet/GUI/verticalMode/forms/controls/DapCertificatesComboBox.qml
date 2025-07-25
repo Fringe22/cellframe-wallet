@@ -11,6 +11,14 @@ DefaultComboBox {
     property bool isRestoreMode: false
     property alias filteredModel: sigModel
 
+    height: 40 * guiApp.scaleFactor
+    model: sigModel
+    leftMarginText: 8 * guiApp.scaleFactor
+    rightMarginIndicator: 4 * guiApp.scaleFactor
+
+    font: mainFont.dapFont.regular16
+    defaultText: qsTr("All signatures")
+
     ListModel {
         id: sigModel
     }
@@ -47,13 +55,6 @@ DefaultComboBox {
             secondName: "Deprecated"
         }
     ]
-    height: 42 * guiApp.scaleFactor
-    model: sigModel
-    leftMarginText: 8 * guiApp.scaleFactor
-    rightMarginIndicator: 4 * guiApp.scaleFactor
-
-    font: mainFont.dapFont.regular16
-    defaultText: qsTr("All signatures")
 
     onCurrentIndexChanged: {
         selectedSignature = currentIndex < 0 ? "" : model.get(currentIndex).sign;
