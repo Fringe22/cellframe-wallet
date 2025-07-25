@@ -945,7 +945,7 @@ void DapMasterNodeRegistration::setUpdateModelCallback(std::function<void(const 
 }
 
 
-void DapMasterNodeRegistration::setFinishRegistrationCallback(std::function<void()> callback)
+void DapMasterNodeRegistration::setFinishRegistrationCallback(std::function<void (const QString &)> callback)
 {
     m_finishRegistrationCallback = callback;
 }
@@ -1084,7 +1084,7 @@ void DapMasterNodeRegistration::finishRegistration()
     
     if (m_finishRegistrationCallback)
     {
-        m_finishRegistrationCallback();
+        m_finishRegistrationCallback(network);
     }
     
     qInfo() << "[DapMasterNodeRegistration] Master Node created!!!!!!!!!!!";

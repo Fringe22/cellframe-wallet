@@ -21,12 +21,15 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     m_registrationMasterNode->setUpdateModelCallback([this](const QString& network) {
         updateModelByNetwork(network);
     });
-    m_registrationMasterNode->setFinishRegistrationCallback([this]() {
-        emit currentIndexModelChanged();
-        networkListUpdateSlot();
+    m_registrationMasterNode->setFinishRegistrationCallback([this](const QString& network) {
+        updateModelByNetwork(network);
         emit registrationNodeChanged();
-        emit currentNetworkChanged();
         emit masterNodeCreated();
+        if(currentNetwork() != network)
+        {
+            setCurrentNetwork(network);
+        }
+        updateCurrentNetworkInfo();
     });
     m_registrationMasterNode->setCenceledRegistrationCallback([this]() {
         emit registrationNodeChanged();
@@ -209,7 +212,7 @@ MasterNodeItem DapModuleMasterNode::getNewItem(const QString &network)
         resultItem.nodeStatus = paramsNode.value(MasterNode::ACTIVE_KEY).toString() == "true" ? tr("active") : tr("no active");
         resultItem.availabilityOrder = paramsNode.value(MasterNode::SRV_STAKE_ORDER_KEY).toString();
         resultItem.nodePresence = paramsNode.value(MasterNode::NODE_IP_KEY).toString().isEmpty() ? tr("false") : tr("true");
-        resultItem.nodeNotFound = paramsNode.value(MasterNode::NODE_NOT_FOUND_KEY).toBool();
+        resultItem.nodeNotFound = paramsNode.contains(MasterNode::NODE_NOT_FOUND_KEY) ? paramsNode.value(MasterNode::NODE_NOT_FOUND_KEY).toBool() : false;
         
         qDebug() << QString("[DapModuleMasterNode][getNewItem] Network %1, nodeNotFound=%2").arg(network).arg(resultItem.nodeNotFound);
     }

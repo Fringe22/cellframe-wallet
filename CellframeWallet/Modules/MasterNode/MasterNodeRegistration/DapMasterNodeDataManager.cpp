@@ -331,9 +331,6 @@ void DapMasterNodeDataManager::saveStageList()
     ConfigDataManger().getSettings()->setValue("startStageNode", QVariant::fromValue(stageList));
     ConfigDataManger().getSettings()->setValue("startIndexNode", QVariant::fromValue(indexList));
 
-    qDebug() << "[MasterNode] [DapMasterNodeDataManager] save start stages" << ConfigDataManger().getSettings()->allKeys();
-    qDebug() << "[MasterNode] [DapMasterNodeDataManager] save start stages" << ConfigDataManger().getSettings()->value("startStageNode").value<QList<int>>();
-
     ConfigDataManger().getSettings()->setValue("errorStageMasterNode", QVariant::fromValue(m_errorStage));
     ConfigDataManger().getSettings()->setValue("errorMessageMasterNode", QVariant::fromValue(m_errorCode));
 }

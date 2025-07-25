@@ -51,7 +51,7 @@ public:
     
     // Callback setters
     void setUpdateModelCallback(std::function<void(const QString&)> callback);
-    void setFinishRegistrationCallback(std::function<void()> callback);
+    void setFinishRegistrationCallback(std::function<void(const QString&)> callback);
     void setCenceledRegistrationCallback(std::function<void()> callback);
     void setErrorCreationCallback(std::function<void(int)> callback);
     void setCreationStageChangedCallback(std::function<void()> callback);
@@ -111,7 +111,7 @@ private:
     
     // Callbacks to DapModuleMasterNode
     std::function<void(const QString&)> m_updateModelCallback;
-    std::function<void()> m_finishRegistrationCallback;
+    std::function<void(const QString&)> m_finishRegistrationCallback;
     std::function<void()> m_cenceledRegistrationCallback;
     std::function<void(int)> m_errorCreationCallback;
     std::function<void()> m_creationStageChangedCallback;
