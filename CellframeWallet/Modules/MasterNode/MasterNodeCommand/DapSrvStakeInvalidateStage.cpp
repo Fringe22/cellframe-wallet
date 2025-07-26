@@ -185,12 +185,12 @@ void DapSrvStakeInvalidateStage::respondMempoolCheck(const QVariant &rcvData)
     QJsonObject replyObj = replyDoc.object();
     QJsonObject result = replyObj["result"].toObject();
 
-    if(!result.contains("datum_hash") || !result.contains("net"))
+    if(!(result.contains("datum_hash") || result.contains("hash")) || !result.contains("net"))
     {
         qWarning() << "[DapModuleMasterNode] Incorrect data.";
         return;
     }
-    QString hash = result["datum_hash"].toString();
+    QString hash = result.contains("datum_hash") ? result.value("datum_hash").toString() : result.value("hash").toString();
 
     if(m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString() != hash)
     {
