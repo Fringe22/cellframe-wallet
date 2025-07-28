@@ -164,6 +164,10 @@ Page {
             Layout.rightMargin: -24 * guiApp.scaleFactor
 
             model: modelOrders
+
+            onCurrentIndexChanged: {
+                console.log("Orders GridView currentIndex changed to:", currentIndex)
+            }
         }
     }
 }

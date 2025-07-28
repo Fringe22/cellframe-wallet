@@ -23,6 +23,30 @@ GridView {
     clip: true
     currentIndex: -1
     focus: true
+    
+    // Disable highlight following current item
+    highlightFollowsCurrentItem: false
+
+        // Save and restore scroll position
+    property bool skipScrollUpdate: false
+    
+    onContentYChanged: {
+        if (!skipScrollUpdate) {
+            ordersModule.currentScrollPosition = contentY;
+        }
+    }
+
+    // Restore scroll position when module changes
+    Connections {
+        target: ordersModule
+        function onCurrentScrollPositionChanged(scrollPosition) {
+            if (Math.abs(contentY - scrollPosition) > 1.0) {
+                skipScrollUpdate = true;
+                contentY = scrollPosition;
+                skipScrollUpdate = false;
+            }
+        }
+    }
 
     //TODO: scrolling is hidden behind the right border
     ScrollBar.vertical: ScrollBar {

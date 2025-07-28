@@ -166,6 +166,15 @@ void DapModuleOrders::setCurrentTab(int tabIndex)
     }
 }
 
+void DapModuleOrders::setCurrentScrollPosition(qreal scrollPosition)
+{
+    if (qAbs(m_currentScrollPosition - scrollPosition) > 0.1)
+    {
+        m_currentScrollPosition = scrollPosition;
+        emit currentScrollPositionChanged(m_currentScrollPosition);
+    }
+}
+
 void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
 {
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
@@ -255,20 +264,33 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
 
 void DapModuleOrders::updateOrdersModel()
 {
+    // Save current scroll position before clearing the model
+    qreal savedScrollPosition = m_currentScrollPosition;
+
     //TODO: set current tab and sort items
 
-    s_ordersModel->clear();
+    QList<DapOrdersModel::Item> filteredItems;
 
     for (auto i = 0; i < m_ordersModel.size(); ++i)
     {
         const DapOrdersModel::Item &item = m_ordersModel.getItem(i);
 
         if(m_currentTab == VPN && item.srv_uid == "VPN")
-            s_ordersModel->add(item);
+            filteredItems.append(item);
         else if (m_currentTab == DEX && item.srv_uid == "DEX")
-            s_ordersModel->add(item);
+            filteredItems.append(item);
         else if (m_currentTab == Stake && item.srv_uid == "Stake")
-            s_ordersModel->add(item);
+            filteredItems.append(item);
+    }
+
+    s_ordersModel->replaceAll(filteredItems);
+
+    // Restore scroll position
+    if (savedScrollPosition > 0.0)
+    {
+        // Set saved scroll position
+        // GridView will automatically adjust the position if it goes beyond the boundaries
+        setCurrentScrollPosition(savedScrollPosition);
     }
 }
 

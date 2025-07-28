@@ -317,6 +317,8 @@ public:
     Q_INVOKABLE bool isEmpty() const;
     /// remove all users
     Q_INVOKABLE void clear();
+    /// replace all items with new list (single model update)
+    Q_INVOKABLE void replaceAll(const QList<DapOrdersModel::Item> &items);
     /// get item by index
     Q_INVOKABLE QVariant get(int a_index);
     /// get item by index
