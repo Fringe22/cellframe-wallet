@@ -89,8 +89,10 @@ void DapModuleDex::onInit()
 void DapModuleDex::currentWalletChangedSlot()
 {
     setWalletInfoIsLoad(false);
+    requestTXList();
     updateBalance();
     updateDexTokenModel();
+    m_proxyModel->tryUpdateFilter();
 }
 
 void DapModuleDex::walletInfoChangedSlot(const QString &walletName, const QString &networkName)
@@ -305,6 +307,7 @@ void DapModuleDex::respondTxList(const QVariant &rcvData)
         m_txListsforWallet[walletName].clear();
     }
     m_txListsforWallet.insert(walletName, result);
+    m_proxyModel->tryUpdateFilter();
     emit txListChanged();
 }
 
@@ -865,6 +868,7 @@ void DapModuleDex::setStatusProcessing(bool status)
 {
     if(status)
     {
+        requestTXList();
         requestHistoryTokenPairs();
         requestTokenPairs();
         requestCurrentTokenPairs();
@@ -1016,10 +1020,8 @@ void DapModuleDex::requestTXList()
         qDebug() << "[DapModuleDex] No networks or wallet addresses were found.";
         return;
     }
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {
-                             {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                            ,{Dap::KeysParam::WALLET_ADDRESSES, networkAddresses}
+                             {Dap::KeysParam::WALLET_ADDRESSES, networkAddresses}
                             ,{Dap::KeysParam::WALLET_NAME, getWalletManager()->getCurrentWallet().second}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
