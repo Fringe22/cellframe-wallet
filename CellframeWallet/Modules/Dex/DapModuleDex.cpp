@@ -78,6 +78,17 @@ void DapModuleDex::onInit()
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleDex::walletInfoChangedSlot);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleDex::currentWalletChangedSlot);
 
+    connect(walletsManager, &DapWalletsManager::walletAllAddressesAssigned, this, [this] (const QString& walletName){
+        auto* walletsManager = getWalletManager();
+        if(!walletsManager)
+        {
+            return;
+        }
+        QString currentWallet = walletsManager->getCurrentWallet().second;
+        if(currentWallet != walletName) return;
+        requestTXList();
+    });
+
     // connect(m_modulesCtrl, &DapModulesController::initDone, this, &DapModuleDex::startInitData);
     connect(m_allTakenPairsUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestTokenPairs);
     connect(m_ordersHistoryUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestTXList);
@@ -866,6 +877,7 @@ void DapModuleDex::workersUpdate()
 
 void DapModuleDex::setStatusProcessing(bool status)
 {
+    DapAbstractModule::setStatusProcessing(status);
     if(status)
     {
         requestTXList();
@@ -885,8 +897,6 @@ void DapModuleDex::setStatusProcessing(bool status)
 
         setDataIsLoad(false);
     }
-
-    DapAbstractModule::setStatusProcessing(status);
 }
 
 void DapModuleDex::requestTokenPairs()
@@ -1004,8 +1014,21 @@ void DapModuleDex::requestHistoryOrders()
 
 void DapModuleDex::requestTXList()
 {
+    if(!statusProcessing())
+    {
+        return;
+    }
+
+    const QStringList originNetList = getListNetwork();
     const auto& walletInfo = getWalletManager()->getWalletsInfo().value(getWalletManager()->getCurrentWallet().second);
     auto netList = walletInfo.walletInfo.keys();
+
+    if(!DapCommonMethods::isEqualStringList(netList, originNetList))
+    {
+        qDebug() << "[DapModuleDex] net list is not equal.";
+        return;
+    }
+
     QVariantMap networkAddresses;
     for(const auto& net: std::as_const(netList))
     {
