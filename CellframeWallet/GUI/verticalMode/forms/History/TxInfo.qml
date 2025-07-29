@@ -71,14 +71,14 @@ DapBottomScreen{
             content.text: model ? (model.status === "Sent" || model.status === "Queued" ? model.wallet_name : model.address) : ""
             content.elide: Text.ElideMiddle
             title.color: currTheme.gray
-            copyButton.visible: model ? (model.direction === "to" ? false : model.address.length === 104 ? true : false) : false
+            copyButton.visible: content.text.length === 104 ? true : false
         }
         TextDetailsTx {
             title.text: qsTr("To")
             content.text: model ? (model.status === "Sent" || model.status === "Queued" ? model.address : model.wallet_name) : ""
             content.elide: Text.ElideMiddle
             title.color: currTheme.gray
-            copyButton.visible: model ? (model.direction === "to" && model.address !== "null" ? true : false) : false
+            copyButton.visible: content.text.length === 104 ? true : false
         }
         TextDetailsTx {
             title.text: qsTr("Date")
