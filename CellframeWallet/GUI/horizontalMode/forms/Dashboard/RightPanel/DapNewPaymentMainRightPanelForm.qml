@@ -54,8 +54,7 @@ DapRectangleLitAndShaded {
         updateWindow();
     }
 
-    DapCoinCalculator
-    {
+    DapCoinCalculator {
         id: coinCalculator
     }
 
@@ -414,7 +413,7 @@ DapRectangleLitAndShaded {
                             "percent": "0.75",
                             "send_ticker": dapComboBoxToken.displayText,
                             "wallet_name": walletInfo.name,
-                            "validator_fee": valueToFloat(dapFeeController.currentValue)
+                            "validator_fee": dapFeeController.currentValue
                         };
 
                         var res = walletModule.calculatePrecentAmount(data);
@@ -450,7 +449,7 @@ DapRectangleLitAndShaded {
                             "percent": "1.0",
                             "send_ticker": dapComboBoxToken.displayText,
                             "wallet_name": walletInfo.name,
-                            "validator_fee": valueToFloat(dapFeeController.currentValue)
+                            "validator_fee": dapFeeController.currentValue
                         };
 
                         var res = walletModule.calculatePrecentAmount(data);
@@ -522,6 +521,23 @@ DapRectangleLitAndShaded {
             }
         }
 
+        // Recipient wallet
+        Rectangle {
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.fillWidth: true
+            color: currTheme.mainBackground
+            height: 30 * guiApp.scaleFactor
+            Text {
+                color: currTheme.white
+                text: qsTr("Validators fee")
+                font: mainFont.dapFont.medium12
+                horizontalAlignment: Text.AlignLeft
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+            }
+        }
+
         DapFeeComponent {
             id: feeController
             property string medianStr: ""
@@ -530,7 +546,6 @@ DapRectangleLitAndShaded {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
-            editable: false
 
             onValueChange: {
                 if (button25.selected || button50.selected || button75.selected || button100.selected) {
@@ -551,47 +566,24 @@ DapRectangleLitAndShaded {
                 }
             }
 
-            function resetFeeData() {
-                valueName = "";
-                minimalValue = "";
-                maximumValue = "";
-                medianStr = "";
-            }
-
             function getFeeData() {
                 var resFee = walletModule.getFee(dapComboboxNetwork.displayText);
-                if (resFee.validator_fee !== "" && resFee.network_fee !== "" && resFee.fee_ticker !== "") {
+                if (resFee.validator_fee !== "" && resFee.network_fee !== "" && resFee.fee_ticker !== "" && resFee.min_validator_fee !== "" && resFee.max_validator_fee !== "") {
                     valueName = resFee.fee_ticker;
                     minimalValue = resFee.min_validator_fee;
                     maximumValue = resFee.max_validator_fee;
-                    var new_median = resFee.validator_fee;
-                    if (new_median !== feeController.medianStr) {
-                        if (feeController.medianStr !== "") {
-                            notifyAboutChange(new_median);
-                        } else {
-                            init(generateRanges(new_median));
-                        }
-                        feeController.medianStr = new_median;
-                    }
+                    updateMedian(resFee.validator_fee)
                     showNetFeePopup = !(resFee.network_fee === "0.0");
                 }
             }
 
-            function notifyAboutChange(new_median) {
-                var new_ranges = generateRanges(new_median);
-                feeController.rangeValues = new_ranges;
-                initStates();
-                dapTextNotEnoughTokensWarning.text = qsTr("Validator fee was been changed. New median data: %1").arg(new_median);
-            }
-
-            function generateRanges(median_str) {
-                return {
-                    "veryLow": 0,
-                    "low": coinCalculator.divide(median_str, "2"),
-                    "middle": median_str,
-                    "high": coinCalculator.multiply(median_str, "1.5"),
-                    "veryHigh": coinCalculator.multiply(median_str, "2")
-                };
+            Connections
+            {
+                target: walletModule
+                function onSigFeeUpdated()
+                {
+                    feeController.getFeeData()
+                }
             }
         }
 
@@ -686,22 +678,12 @@ DapRectangleLitAndShaded {
             }
 
             if (comboboxNetwork.displayText !== "") {
+                walletModule.updateFee(dapComboboxNetwork.displayText)
                 feeController.getFeeData();
             }
 
             balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value + " " + dapComboBoxToken.displayText;
         }
-    }
-
-    function valueToFloat(value) {
-        let result;
-        result = parseFloat(value);
-
-        if (Number.isInteger(value)) {
-            result = value.toFixed(1);
-        }
-
-        return result;
     }
 
     function resetPercent() {
