@@ -1,24 +1,19 @@
-#include "DapStakeDelegate.h"
+#include "DapSrvStakeInvalidateStage.h"
 #include "../DapTypes/DapCoin.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "DapDataManager.h"
 #include "Factory/DapTaskRunner.h"
 #include "DapWalletPathDefines.h"
 #include "DapTransactionRunner.h"
 
-DapStakeDelegate::DapStakeDelegate(DapServiceController *serviceController)
-    :DapAbstractMasterNodeCommand(serviceController)
+DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage()
+    :DapAbstractMasterNodeCommand()
     , m_checkStakeTimer(new QTimer())
 {
-    connect(m_checkStakeTimer, &QTimer::timeout, this, &DapStakeDelegate::checkStake);
+    connect(m_checkStakeTimer, &QTimer::timeout, this, &DapSrvStakeInvalidateStage::checkStake);
 }
 
-DapStakeDelegate::~DapStakeDelegate()
-{
-    delete m_checkStakeTimer;
-}
-
-void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
+void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeInfo)
 {
     setMasterNodeInfo(masterNodeInfo);
 
@@ -54,51 +49,51 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
     Dap::Coin value256 = stakeValue;
     QString valueDatoshi = value256.toDatoshiString();
 
-    Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
-    QString feeDatoshi = fee256.toDatoshiString();
-    QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString()}
-                          ,{Dap::KeysParam::CERT_NAME, m_masterNodeInfo.value(MasterNode::CERT_NAME_KEY).toString()}
-                          ,{Dap::KeysParam::AMOUNT, valueDatoshi}
-                          ,{Dap::KeysParam::FEE, feeDatoshi}
-                          ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
-                          ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
-                          ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
+    // Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
+    // QString feeDatoshi = fee256.toDatoshiString();
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
+                            ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}
+                            ,{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::STAKE_WALLET_NAME_KEY).toString()}
+                            // ,{Dap::KeysParam::FEE, feeDatoshi}
+                            ,{Dap::KeysParam::AMOUNT, valueDatoshi}
+                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
+                            ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                         };
-    auto walletInfo = m_serviceController->getDataManager()->getWalletManager()->getWalletInfo(m_masterNodeInfo.value(MasterNode::WALLET_NAME_KEY).toString());
+
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    // DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
+    // DapQueueTransactionChooser::sendTx("DapSrvStakeInvalidate", "DapTxStakeInvalidate", request, walletInfo, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
     
     DapTransactionRunner::run(
-        {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"},
+        {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"},
         request,
         this,
-        &DapStakeDelegate::respondStakeDelegate
+        &DapSrvStakeInvalidateStage::respondStakeInvalidate
     );
 }
 
-void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)
+void DapSrvStakeInvalidateStage::checkStakeInvalidate(const QVariantMap& masterNodeInfo)
 {
     setMasterNodeInfo(masterNodeInfo);
     checkStakeDelegate();
 }
 
-void DapStakeDelegate::checkStakeDelegate()
+void DapSrvStakeInvalidateStage::checkStakeDelegate()
 {
     checkStake();
     m_checkStakeTimer->start(TIME_OUT_CHECK_STAKE);
 }
 
-void DapStakeDelegate::checkStake()
+void DapSrvStakeInvalidateStage::checkStake()
 {
-    if(m_masterNodeInfo.contains(MasterNode::QUEUE_HASH_KEY))
+    if(m_masterNodeInfo.contains(MasterNode::QUEUE_INVALIDATE_HASH_KEY))
     {
         QVariantMap request = {
-                                {Dap::KeysParam::HASH_QUEUE_KEY, m_masterNodeInfo.value(MasterNode::QUEUE_HASH_KEY).toString()}
+                                {Dap::KeysParam::HASH_QUEUE_KEY, m_masterNodeInfo.value(MasterNode::QUEUE_INVALIDATE_HASH_KEY).toString()}
                                ,{Dap::KeysParam::WALLET_ADDRESS, m_masterNodeInfo.value(MasterNode::WALLET_ADDR_KEY).toString()}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
 
-        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapStakeDelegate::respondCheckStakeDelegate);
+        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapSrvStakeInvalidateStage::respondCheckStakeDelegate);
     }
     else
     {
@@ -106,17 +101,18 @@ void DapStakeDelegate::checkStake()
     }
 }
 
-void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
+void DapSrvStakeInvalidateStage::respondCheckStakeDelegate(const QVariant &rcvData)
 {
     if(m_masterNodeInfo.isEmpty())
     {
         return;
     }
+
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     if(!replyObj.contains("result"))
     {
-        qWarning() << "[DapModuleMasterNode] Error in the data";
+        qWarning() << "[MasterNode] [DapSrvStakeInvalidateStage] Error in the data";
         return;
     }
     auto resultObject = replyObj["result"].toObject();
@@ -125,7 +121,7 @@ void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
     {
         if(!resultObject.contains(name))
         {
-            qWarning() << QString("[respondCheckStakeDelegate]The \"%1\" element was not found.").arg(name);
+                         qWarning() << QString("[MasterNode] [DapSrvStakeInvalidateStage] The \"%1\" element was not found").arg(name);
             buff = "";
             return;
         }
@@ -136,67 +132,67 @@ void DapStakeDelegate::respondCheckStakeDelegate(const QVariant &rcvData)
     getItem("state", state);
     getItem("txHash", txHash);
 
-    if(m_masterNodeInfo.contains(MasterNode::QUEUE_HASH_KEY) && m_masterNodeInfo[MasterNode::QUEUE_HASH_KEY].toString() != queueHash)
+    if(m_masterNodeInfo.contains(MasterNode::QUEUE_INVALIDATE_HASH_KEY) && m_masterNodeInfo[MasterNode::QUEUE_INVALIDATE_HASH_KEY].toString() != queueHash)
     {
-        qDebug() << "[DapStakeDelegate][respondCheckStakeDelegate]The response came from another request.";
+        qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] The response came from another request";
         return;
     }
 
     if(state == "mempool")
     {
-        if(!m_masterNodeInfo.contains(MasterNode::STAKE_HASH_KEY) && !txHash.isEmpty())
+        if(!m_masterNodeInfo.contains(MasterNode::STAKE_INVALIDATE_HASH_KEY) && !txHash.isEmpty())
         {
-            addDataMasterNodeInfo(MasterNode::STAKE_HASH_KEY, txHash);
+            addDataMasterNodeInfo(MasterNode::STAKE_INVALIDATE_HASH_KEY, txHash);
         }
     }
     else if(state == "notFound")
     {
         m_checkStakeTimer->stop();
-        if(!m_masterNodeInfo.contains(MasterNode::STAKE_HASH_KEY))
+        if(!m_masterNodeInfo.contains(MasterNode::STAKE_INVALIDATE_HASH_KEY))
         {
-            qDebug() << "It looks like the transaction was rejected.";
+            qDebug() << "[MasterNode] It looks like the transaction was rejected";
             stopCreationMasterNode(10, "It looks like the transaction was rejected.");
         }
         else
         {
-            qInfo() << "We are looking for information about the transaction. By hash: " << m_masterNodeInfo[MasterNode::STAKE_HASH_KEY].toString();
+            qInfo() << "[MasterNode] We are looking for information about the transaction. By hash: " << m_masterNodeInfo[MasterNode::STAKE_INVALIDATE_HASH_KEY].toString();
             mempoolCheck();
         }
     }
 }
 
-void DapStakeDelegate::mempoolCheck()
+void DapSrvStakeInvalidateStage::mempoolCheck()
 {
-    if(m_masterNodeInfo.contains(MasterNode::STAKE_HASH_KEY))
+    if(m_masterNodeInfo.contains(MasterNode::STAKE_INVALIDATE_HASH_KEY))
     {
         QString nodeMade = Dap::NodeMode::LOCAL_MODE;
         QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
-                               ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}};
+                               ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString()}};
 
-        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapStakeDelegate::respondMempoolCheck);
+        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapSrvStakeInvalidateStage::respondMempoolCheck);
     }
     else
     {
-        stopCreationMasterNode(3, "No stake delegate hash found in the mempool.");
+        stopCreationMasterNode(20, "No stake invalidate hash found in the mempool.");
     }
 }
 
-void DapStakeDelegate::respondMempoolCheck(const QVariant &rcvData)
+void DapSrvStakeInvalidateStage::respondMempoolCheck(const QVariant &rcvData)
 {
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject result = replyObj["result"].toObject();
 
-    if(!result.contains("hash") || !result.contains("net"))
+    if(!(result.contains("datum_hash") || result.contains("hash")) || !result.contains("net"))
     {
-        qWarning() << "[DapModuleMasterNode] Incorrect data.";
+        qWarning() << "[MasterNode] [DapSrvStakeInvalidateStage] Incorrect data";
         return;
     }
-    QString hash = result["hash"].toString();
+    QString hash = result.contains("datum_hash") ? result.value("datum_hash").toString() : result.value("hash").toString();
 
-    if(m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString() != hash)
+    if(m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString() != hash)
     {
         return;
     }
@@ -226,16 +222,17 @@ void DapStakeDelegate::respondMempoolCheck(const QVariant &rcvData)
     }
     else if(source == "mempool")
     {
-        qDebug() << "[DapModuleMasterNode] srv stake is currently in mempool, we'll try to check it out in a while.";
-        QTimer::singleShot(2000, this, &DapStakeDelegate::mempoolCheck);
+                    qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] srv stake is currently in mempool, we'll try to check it out in a while";
+        QTimer::singleShot(2000, this, &DapSrvStakeInvalidateStage::mempoolCheck);
     }
     else
     {
+                    qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] The transaction is in the mempool";
         stopCreationMasterNode(6, "The transaction may have failed.");
     }
 }
 
-void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
+void DapSrvStakeInvalidateStage::respondStakeInvalidate(const QVariant &rcvData)
 {
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
@@ -243,7 +240,7 @@ void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
     if(replyObj.contains("error"))
     {
         auto error = replyObj["error"].toString();
-        qInfo() << "The transaction was not created. Message:" << error;
+        qInfo() << "[MasterNode] The transaction was not created. Message:" << error;
         stopCreationMasterNode(8, "The transaction was not created.");
         return;
     }
@@ -254,12 +251,12 @@ void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
     if(resultObj.contains("tx_hash"))
     {
         stakeHash = resultObj["tx_hash"].toString();
-        addDataMasterNodeInfo(MasterNode::STAKE_HASH_KEY, stakeHash);
+        addDataMasterNodeInfo(MasterNode::STAKE_INVALIDATE_HASH_KEY, stakeHash);
     }
     if(resultObj.contains("queueHash"))
     {
         queueHash = resultObj["queueHash"].toString();
-        addDataMasterNodeInfo(MasterNode::QUEUE_HASH_KEY, queueHash);
+        addDataMasterNodeInfo(MasterNode::QUEUE_INVALIDATE_HASH_KEY, queueHash);
     }
 
     if(!stakeHash.isEmpty() || !queueHash.isEmpty())
@@ -269,12 +266,12 @@ void DapStakeDelegate::respondStakeDelegate(const QVariant &rcvData)
     }
     else
     {
-        qDebug() << "[DapStakeDelegate] [pespondStakeDelegate]There was a problem with the detention of tokens, we need to make another attempt.";
-        stopCreationMasterNode(9, "There was a problem with the detention of tokens, we need to make another attempt.");
+        qDebug() << "[MasterNode] [DapSrvStakeInvalidateStage] There was a problem with the detention of tokens, we need to make another attempt";
+        stopCreationMasterNode(19, "There was a problem with the return of tokens.");
     }
 }
 
-void DapStakeDelegate::cencelRegistration()
+void DapSrvStakeInvalidateStage::cencelRegistration()
 {
     m_checkStakeTimer->stop();
     DapAbstractMasterNodeCommand::cencelRegistration();

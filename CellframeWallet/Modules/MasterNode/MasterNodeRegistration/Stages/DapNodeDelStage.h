@@ -1,13 +1,13 @@
 #pragma once
 
 #include <QObject>
-#include "DapAbstractMasterNodeCommand.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapAbstractMasterNodeCommand.h"
 
 class DapNodeDelStage : public DapAbstractMasterNodeCommand
 {
     Q_OBJECT
 public:
-    DapNodeDelStage(DapServiceController *serviceController);
+    DapNodeDelStage();
 
     void tryDeleteNode(const QVariantMap& masterNodeInfo);
 private slots:
