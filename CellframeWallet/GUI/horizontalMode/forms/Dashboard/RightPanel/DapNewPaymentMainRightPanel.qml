@@ -1,103 +1,83 @@
 import QtQuick 2.4
 
-DapNewPaymentMainRightPanelForm
-{
-    Component.onCompleted:
-    {
-        loadIndicator.running = false
-        dapButtonSend.enabled = true
+DapNewPaymentMainRightPanelForm {
+    Component.onCompleted: {
+        loadIndicator.running = false;
+        dapButtonSend.enabled = true;
 
-        walletModule.setWalletTokenModel(dapComboboxNetwork.displayText)
+        walletModule.setWalletTokenModel(dapComboboxNetwork.displayText);
 
-
-        dapTextNotEnoughTokensWarning.text = ""
-        balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value
-                         + " " + dapComboBoxToken.displayText
-
+        dapTextNotEnoughTokensWarning.text = "";
+        balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value + " " + dapComboBoxToken.displayText;
     }
 
-    dapComboBoxToken.onCurrentIndexChanged:
-    {
-        balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value
-                                 + " " + dapComboBoxToken.displayText
+    dapComboBoxToken.onCurrentIndexChanged: {
+        balance.fullText = walletTokensModel.get(dapComboBoxToken.displayText).value + " " + dapComboBoxToken.displayText;
     }
 
-    dapButtonClose.onClicked:
-    {
-        txExplorerModule.statusProcessing = true
-        dapRightPanel.pop()
+    dapButtonClose.onClicked: {
+        txExplorerModule.statusProcessing = true;
+        dapRightPanel.pop();
     }
 
-    dapButtonSend.onClicked:
-    {
-        if (dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex)
-        {
-            console.warn("dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex")
-        }
-        else
-        {
-            console.log("balance:", dapComboBoxTokenModel.get(dapComboBoxToken.currentIndex).valueDatoshi)
-            console.log("address from:", dapComboboxNetwork.model.get(dapComboboxNetwork.currentIndex).address)
-            console.log("amount:", dapTextInputAmountPayment.text)
-            console.log("address to:", dapTextInputRecipientWalletAddress.text)
+    dapButtonSend.onClicked: {
+        // Commit any pending input in fee field before sending
+        dapFeeController.commitInput();
 
-            if (dapTextInputAmountPayment.text === "" ||
-                stringWorker.testAmount("0.0", dapTextInputAmountPayment.text))
-            {
-                console.log("Zero value")
-                dapTextNotEnoughTokensWarning.text = qsTr("Zero value.")
-            }
-            else if (dapComboboxNetwork.model.get(dapComboboxNetwork.currentIndex).address === dapTextInputRecipientWalletAddress.text)
-            {
-                console.warn("An attempt to transfer tokens to your address.")
-                dapTextNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.")
-            }
-            else if (dapTextInputRecipientWalletAddress.text.length !== 104 && dapTextInputRecipientWalletAddress.text !== "null")
-            {
-                console.log("Wrong address length")
-                dapTextNotEnoughTokensWarning.text = qsTr("Enter a valid wallet address.")
-            }
-            else
-            {
-                if (dapComboBoxTokenModel === null || dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex)
-                {
-                    if (dapComboBoxTokenModel === null)
-                    {
-                        console.warn("dapComboBoxTokenModel === null")
-                        dapTextNotEnoughTokensWarning.text = qsTr("Error. No tokens")
+        if (dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex) {
+            console.warn("dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex");
+        } else {
+            console.log("balance:", dapComboBoxTokenModel.get(dapComboBoxToken.currentIndex).valueDatoshi);
+            console.log("address from:", dapComboboxNetwork.model.get(dapComboboxNetwork.currentIndex).address);
+            console.log("amount:", dapTextInputAmountPayment.text);
+            console.log("address to:", dapTextInputRecipientWalletAddress.text);
+
+            if (dapTextInputAmountPayment.text === "" || stringWorker.testAmount("0.0", dapTextInputAmountPayment.text)) {
+                console.log("Zero value");
+                dapTextNotEnoughTokensWarning.text = qsTr("Zero value.");
+            } else if (dapComboboxNetwork.model.get(dapComboboxNetwork.currentIndex).address === dapTextInputRecipientWalletAddress.text) {
+                console.warn("An attempt to transfer tokens to your address.");
+                dapTextNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.");
+            } else if (dapTextInputRecipientWalletAddress.text.length !== 104 && dapTextInputRecipientWalletAddress.text !== "null") {
+                console.log("Wrong address length");
+                dapTextNotEnoughTokensWarning.text = qsTr("Enter a valid wallet address.");
+            } else {
+                if (dapComboBoxTokenModel === null || dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex) {
+                    if (dapComboBoxTokenModel === null) {
+                        console.warn("dapComboBoxTokenModel === null");
+                        dapTextNotEnoughTokensWarning.text = qsTr("Error. No tokens");
                     }
-                    if (dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex)
-                    {
-                        console.warn("dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex")
-                        dapTextNotEnoughTokensWarning.text = qsTr("Error. No selected token")
+                    if (dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex) {
+                        console.warn("dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex");
+                        dapTextNotEnoughTokensWarning.text = qsTr("Error. No selected token");
                     }
-                }
-                else
-                {
-                    dapTextNotEnoughTokensWarning.text = ""
+                } else {
+                    dapTextNotEnoughTokensWarning.text = "";
                     var data = {
-                    "network"       : dapComboboxNetwork.displayText,
-                    "amount"        : dapTextInputAmountPayment.text,
-                    "send_ticker"   : dapComboBoxToken.displayText,
-                    "wallet_name"   : walletInfo.name,
-                    "validator_fee" : dapFeeController.currentValue}
+                        "network": dapComboboxNetwork.displayText,
+                        "amount": dapTextInputAmountPayment.text,
+                        "send_ticker": dapComboBoxToken.displayText,
+                        "wallet_name": walletInfo.name,
+                        "validator_fee": dapFeeController.currentValue
+                    };
 
                     var res = walletModule.approveTx(data);
 
-                    switch(res.error) {
+                    switch (res.error) {
                     case 0:
-                        console.log("Correct tx data")
+                        console.log("Correct tx data");
                         var dataTx = {
-                                "network"           : dapComboboxNetwork.displayText,
-                                "amount"            : dapTextInputAmountPayment.text,
-                                "send_ticker"       : dapComboBoxToken.displayText,
-                                "wallet_from"       : walletInfo.name,
-                                "wallet_to"         : dapTextInputRecipientWalletAddress.text,
-                                "validator_fee"     : dapFeeController.currentValue}
+                            "network": dapComboboxNetwork.displayText,
+                            "amount": dapTextInputAmountPayment.text,
+                            "send_ticker": dapComboBoxToken.displayText,
+                            "wallet_from": walletInfo.name,
+                            "wallet_to": dapTextInputRecipientWalletAddress.text,
+                            "validator_fee": dapFeeController.currentValue
+                        };
 
-                        console.info(dataTx)
-                        walletModule.sendTx(dataTx)
-                        toEnableForm(false)
+                        console.info(dataTx);
+                        walletModule.sendTx(dataTx);
+                        toEnableForm(false);
                         // console.log("dapWalletMessagePopup.smartOpen")
                         // dapWalletMessagePopup.network = dapComboboxNetwork.displayText
                         // dapWalletMessagePopup.smartOpen(
@@ -105,34 +85,27 @@ DapNewPaymentMainRightPanelForm
                         //             qsTr("Attention, the transaction fee will be held "))
                         break;
                     case 1:
-                        console.warn("Rcv fee error")
-                        dapTextNotEnoughTokensWarning.text =
-                            qsTr("Error processing network information")
+                        console.warn("Rcv fee error");
+                        dapTextNotEnoughTokensWarning.text = qsTr("Error processing network information");
                         break;
                     case 2:
-                        console.warn("Not enough tokens")
-                        dapTextNotEnoughTokensWarning.text =
-                            qsTr("Not enough available tokens. Maximum value with fee = %1.")
-                                .arg(res.availBalance)
-//                        dapTextNotEnoughTokensWarning.text =
-//                            qsTr("Not enough available tokens. Maximum value with fee = %1. Enter a lower value. Current value = %2")
-//                                .arg(res.availBalance).arg(dapTextInputAmountPayment.text)
+                        console.warn("Not enough tokens");
+                        dapTextNotEnoughTokensWarning.text = qsTr("Not enough available tokens. Maximum value with fee = %1.").arg(res.availBalance);
+                        //                        dapTextNotEnoughTokensWarning.text =
+                        //                            qsTr("Not enough available tokens. Maximum value with fee = %1. Enter a lower value. Current value = %2")
+                        //                                .arg(res.availBalance).arg(dapTextInputAmountPayment.text)
                         break;
                     case 3:
-                        console.warn("Not enough tokens for pay fee")
-                        dapTextNotEnoughTokensWarning.text =
-                            qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2")
-                                .arg(res.initialBalance).arg(res.feeSum)
+                        console.warn("Not enough tokens for pay fee");
+                        dapTextNotEnoughTokensWarning.text = qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2").arg(res.initialBalance).arg(res.feeSum);
                         break;
                     case 4:
-                        console.warn("No tokens for create transaction")
-                        dapTextNotEnoughTokensWarning.text =
-                            qsTr("No tokens for create transaction")
+                        console.warn("No tokens for create transaction");
+                        dapTextNotEnoughTokensWarning.text = qsTr("No tokens for create transaction");
                         break;
                     default:
-                        console.warn("Unknown error")
-                        dapTextNotEnoughTokensWarning.text =
-                            qsTr("Unknown error")
+                        console.warn("Unknown error");
+                        dapTextNotEnoughTokensWarning.text = qsTr("Unknown error");
                         break;
                     }
                 }
@@ -140,76 +113,65 @@ DapNewPaymentMainRightPanelForm
         }
     }
 
-    dapWalletMessagePopup.onSignalAccept: function(accept)
-    {
-        console.log("dapWalletMessagePopup.onSignalAccept", accept)
+    dapWalletMessagePopup.onSignalAccept: function (accept) {
+        console.log("dapWalletMessagePopup.onSignalAccept", accept);
 
-        if (accept)
-        {
-            dapTextNotEnoughTokensWarning.text = ""
+        if (accept) {
+            dapTextNotEnoughTokensWarning.text = "";
             //create tx
 
             var dataTx = {
-            "network"           : dapComboboxNetwork.displayText,
-            "amount"            : dapTextInputAmountPayment.text,
-            "send_ticker"       : dapComboBoxToken.displayText,
-            "wallet_from"       : walletInfo.name,
-            "wallet_to"         : dapTextInputRecipientWalletAddress.text,
-            "validator_fee"     : dapFeeController.currentValue}
+                "network": dapComboboxNetwork.displayText,
+                "amount": dapTextInputAmountPayment.text,
+                "send_ticker": dapComboBoxToken.displayText,
+                "wallet_from": walletInfo.name,
+                "wallet_to": dapTextInputRecipientWalletAddress.text,
+                "validator_fee": dapFeeController.currentValue
+            };
 
-            console.info(dataTx)
-            walletModule.sendTx(dataTx)
+            console.info(dataTx);
+            walletModule.sendTx(dataTx);
         }
     }
 
-    Connections
-    {
+    Connections {
         target: walletModule
-        function onSigTxCreate(aResult)
-        {
-            commandResult = aResult
-            if(aResult.toQueue)
-            {
-                navigator.toQueueNewPayment()
-            }
-            else
-            {
-                navigator.doneNewPayment()
+        function onSigTxCreate(aResult) {
+            commandResult = aResult;
+            if (aResult.toQueue) {
+                navigator.toQueueNewPayment();
+            } else {
+                navigator.doneNewPayment();
             }
 
-            loadIndicator.running = false
-            dapButtonSend.enabled = true
+            loadIndicator.running = false;
+            dapButtonSend.enabled = true;
         }
 
-        function onTokenModelChanged()
-        {
-            if(dapComboBoxToken.model.count > 0)
-            {
-                dapComboBoxToken.setCurrentIndex(0)
-                dapComboBoxToken.displayText = walletTokensModel.get(0).tokenName
+        function onTokenModelChanged() {
+            if (dapComboBoxToken.model.count > 0) {
+                dapComboBoxToken.setCurrentIndex(0);
+                dapComboBoxToken.displayText = walletTokensModel.get(0).tokenName;
             }
         }
     }
 
-    Connections
-    {
+    Connections {
         target: modulesController
-        function onTransactionApproved(isAproved)
-        {
-            loadIndicator.running = isAproved
-            toEnableForm(!isAproved)
-            // dapButtonSend.enabled = !isAproved
+        function onTransactionApproved(isAproved) {
+            loadIndicator.running = isAproved;
+            toEnableForm(!isAproved);
+        // dapButtonSend.enabled = !isAproved
         }
     }
 
-    function toEnableForm(isEnable)
-    {
-        dapComboboxNetwork.enabled = isEnable
-        dapTextInputAmountPayment.enabled = isEnable
-        dapComboBoxToken.enabled = isEnable
-        dapFrameInputAmountPayment.enabled = isEnable
-        dapTextInputRecipientWalletAddress.enabled = isEnable
-        dapFeeController.enabled = isEnable
-        dapButtonSend.enabled = isEnable
+    function toEnableForm(isEnable) {
+        dapComboboxNetwork.enabled = isEnable;
+        dapTextInputAmountPayment.enabled = isEnable;
+        dapComboBoxToken.enabled = isEnable;
+        dapFrameInputAmountPayment.enabled = isEnable;
+        dapTextInputRecipientWalletAddress.enabled = isEnable;
+        dapFeeController.enabled = isEnable;
+        dapButtonSend.enabled = isEnable;
     }
 }
