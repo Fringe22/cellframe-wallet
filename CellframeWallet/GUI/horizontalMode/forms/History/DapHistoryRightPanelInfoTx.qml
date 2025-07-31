@@ -178,7 +178,7 @@ DapRectangleLitAndShaded {
                 }
 
                 TextDetailsTx {
-                    title.text: qsTr("Receive from xchange")
+                    title.text: qsTr("Receive from exchange")
                     content.text:
                     {
                         var str = detailsModel.get(0).x_direction === "from" ? "+" : "-"
