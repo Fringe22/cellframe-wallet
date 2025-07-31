@@ -6,7 +6,7 @@ import "../../controls"
 
 DapRightPanelDone
 {
-    headerText: qsTr("Wallet created\nsuccessfully")
+    headerText: qsTr("Wallet created\nsuccessfully!")
     messageText: qsTr("You can now manage your wallets\nin 'Wallet controls' menu")
 
     doneButton.onClicked: navigator.popPage()
@@ -16,7 +16,6 @@ DapRightPanelDone
         if(commandResult.success)
         {
             messageImage = iconOk
-            headerText = qsTr("Wallet created\nsuccessfully")
         }
         else
         {
