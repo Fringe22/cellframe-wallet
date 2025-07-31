@@ -121,7 +121,7 @@ void DapServiceController::run()
     emit onServiceStarted();
 
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-    controller->setPathToSaves(Dap::UiSdkDefines::DEFAULT_DATA_PATH);
+    controller->setPathToSaves(Dap::WalletDefines::WalletStorage::DATA_PATH);
     if(!controller)
     {
         qWarning() << "DapTransactionQueueController have a problem";
