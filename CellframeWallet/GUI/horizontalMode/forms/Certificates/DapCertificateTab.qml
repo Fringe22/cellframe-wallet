@@ -104,7 +104,7 @@ DapPage
                             "Certificate is imported",
                             pathResources + pathTheme + "/icons/other/check_icon.png")
 
-                certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
+                certificatesModule.getCertificateList({})
             }
             else
             {

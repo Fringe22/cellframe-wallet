@@ -80,7 +80,7 @@ DapPage {
 
     Component.onCompleted:
     {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
+        certificatesModule.getCertificateList({})
         tokensModule.updateListTokens()
         ordersModule.statusProcessing = true
     }
@@ -92,11 +92,10 @@ DapPage {
 
     Connections{
         target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData){
+        function onGetCertificateListResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
-            if(result.command === DapCertificateCommands.GetSertificateList)
-            {
+
                 var certList = result.data
 
                 for (var i = 0; i < certList.length; ++i) {
@@ -106,7 +105,6 @@ DapPage {
                         certificatesModel.append(certList[i])
                     }
                 }
-            }
         }
     }
 }

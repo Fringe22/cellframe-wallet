@@ -96,10 +96,10 @@ Item {
 
                 onClicked:
                 { 
-                    var createCertRequest = {"certCommandNumber": DapCertificateCommands.CreateCertificate,
-                                            "certName": certName,
-                                            "signCert": certType,
-                                            "a0_creation_date": Qt.formatDateTime(new Date(), "dd.MM.yyyy")}
+                    // var createCertRequest = {"certCommandNumber": DapCertificateCommands.CreateCertificate,
+                    //                         "certName": certName,
+                    //                         "signCert": certType,
+                    //                         "a0_creation_date": Qt.formatDateTime(new Date(), "dd.MM.yyyy")}
 
                     close()
                 }

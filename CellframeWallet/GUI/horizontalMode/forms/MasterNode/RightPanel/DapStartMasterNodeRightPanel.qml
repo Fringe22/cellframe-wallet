@@ -763,7 +763,7 @@ DapRectangleLitAndShaded
 
     Component.onCompleted:
     {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList}) // 1 - Get List Certificates
+        certificatesModule.getCertificateList({}) // 1 - Get List Certificates
         defaultNewCertificateName()
     }
     
@@ -785,28 +785,27 @@ DapRectangleLitAndShaded
     Connections
     {
         target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData)
+        function onGetCertificateListResult(rcvData)
         {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             var foundIndex = 0
             var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode
             certificatesModel.clear()
-            if(result.command === DapCertificateCommands.GetSertificateList)
-            {
-                var certList = result.data
-                for (var i = 0; i < certList.length; ++i)
-                {
-                    var item = certList[i]
-                    if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
 
-                    certificatesModel.append(item)
-                }
-                if(certList.length > 0)
-                {
-                    existCertificateCombobox.setCurrentIndex(foundIndex)
-                }
+            var certList = result.data
+            for (var i = 0; i < certList.length; ++i)
+            {
+                var item = certList[i]
+                if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
+
+                certificatesModel.append(item)
             }
+            if(certList.length > 0)
+            {
+                existCertificateCombobox.setCurrentIndex(foundIndex)
+            }
+
         }
     }
 

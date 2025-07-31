@@ -153,7 +153,13 @@ signals:
 
     void currentIndexModelChanged();
 private slots:
+    // Certificate command slots - separated from old respondCreateCertificate
+    void respondGetCertificateList(const QVariant &rcvData);
     void respondCreateCertificate(const QVariant &rcvData);
+    void respondDumpCertificate(const QVariant &rcvData);
+    void respondPkeyShow(const QVariant &rcvData);
+    void respondMoveCertificate(const QVariant &rcvData);
+    
     void networkListUpdateSlot();
 
     void workNodeChanged();

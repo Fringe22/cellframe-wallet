@@ -2,7 +2,6 @@
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
 #include "handlers/Factory/DapCommandRegistrar.h"
-#include "handlers/DapCertificateManagerCommands.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "Helpers/DapCoinCalculator.h"
 #include <QThreadPool>
@@ -10,6 +9,8 @@
 #include "CellframeNodeQmlWrapper.h"
 #include "CellframeNodeHttpClient.h"
 #include "IPAddressHistoryManager.h"
+#include "handlers/CertificateManager/DapCertificateCommands.h"
+#include "handlers/CertificateManager/DapCertificateType.h"
 
 using namespace Dap::WalletDefines;
 

@@ -165,13 +165,13 @@ DapRectangleLitAndShaded
 
     Component.onCompleted:
     {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList}) // 1 - Get List Certificates
+        certificatesModule.getCertificateList({}) // 1 - Get List Certificates
     }
 
     Connections
     {
         target: certificatesModule
-        onCertificateManagerOperationResult:
+        onGetCertificateListResult:
         {
             var masterNodeCertName = nodeMasterModule.getMasterNodeCertName()
             var foundIndex = -1

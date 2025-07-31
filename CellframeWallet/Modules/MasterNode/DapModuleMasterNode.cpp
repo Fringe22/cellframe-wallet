@@ -667,26 +667,18 @@ void DapModuleMasterNode::createCertificate()
         return;
     }
     qInfo() << "[DapModuleMasterNode] [Creating a master node] A " << m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString() << " certificate is being created";
-    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
+    QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
                            ,{Dap::KeysParam::SIGN_CERT, m_currentStartMaster[MasterNode::CERT_SIGN_KEY].toString()}
-                           ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
-                           ,{Dap::KeysParam::CATEGORY_CERT, Dap::CategoryCert::PUBLIC}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 2}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+                           ,{Dap::KeysParam::CATEGORY_CERT, Dap::CategoryCert::PUBLIC}};
 
-    DapTaskRunner::run("DapCertificateManagerCommands", request, this, &DapModuleMasterNode::respondCreateCertificate);
+    DapTaskRunner::run("CreateCertificateCommand", request, this, &DapModuleMasterNode::respondCreateCertificate);
 }
 
 void DapModuleMasterNode::getHashCertificate(const QString& certName)
 {
-    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                           ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 10}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}};
 
-    DapTaskRunner::run("DapCertificateManagerCommands", request, this, &DapModuleMasterNode::respondCreateCertificate);
+    DapTaskRunner::run("PkeyShowCommand", request, this, &DapModuleMasterNode::respondPkeyShow);
 }
 
 void DapModuleMasterNode::addNode()
@@ -757,25 +749,18 @@ void DapModuleMasterNode::getNodeLIst()
 
 void DapModuleMasterNode::getInfoCertificate()
 {
-    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 1}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+    QVariantMap request;
 
-    DapTaskRunner::run("DapCertificateManagerCommands", request, this, &DapModuleMasterNode::respondCreateCertificate);
+    DapTaskRunner::run("GetCertificateListCommand", request, this, &DapModuleMasterNode::respondGetCertificateList);
 }
 
 void DapModuleMasterNode::moveCertificate(const QString& path)
 {
     if(path.isEmpty())
     {
-        QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-        QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                               ,{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
-                               ,{Dap::KeysParam::PATH_CERT, m_currentStartMaster[MasterNode::CERT_PATH_KEY].toString()}
-                               ,{Dap::KeysParam::CERT_COMAND_NAMBER, 11}
-                               ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-        DapTaskRunner::run("DapCertificateManagerCommands", request, this, &DapModuleMasterNode::respondCreateCertificate);
+        QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
+                               ,{Dap::KeysParam::PATH_CERT, m_currentStartMaster[MasterNode::CERT_PATH_KEY].toString()}};
+        DapTaskRunner::run("MoveCertificateCommand", request, this, &DapModuleMasterNode::respondMoveCertificate);
     }
     else
     {
@@ -784,13 +769,9 @@ void DapModuleMasterNode::moveCertificate(const QString& path)
         {
             qDebug() << "[DapModuleMasterNode] [moveCertificate] We are trying to move the certificate.";
             m_certMovedKeyRequest = true;
-            QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-            QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                                   ,{Dap::KeysParam::CERT_NAME, cert.first}
-                                   ,{Dap::KeysParam::PATH_CERT, cert.second}
-                                   ,{Dap::KeysParam::CERT_COMAND_NAMBER, 11}
-                                   ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-            DapTaskRunner::run("DapCertificateManagerCommands", request, this, &DapModuleMasterNode::respondCreateCertificate);
+            QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
+                                   ,{Dap::KeysParam::PATH_CERT, cert.second}};
+            DapTaskRunner::run("MoveCertificateCommand", request, this, &DapModuleMasterNode::respondMoveCertificate);
         }
         else
         {
@@ -821,15 +802,11 @@ void DapModuleMasterNode::moveWallet(const QString& path)
 
 void DapModuleMasterNode::dumpCertificate(const QString& type)
 {
-    QString nodeMade = Dap::NodeMode::LOCAL_MODE;
-    QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMade}
-                           ,{Dap::KeysParam::CERT_NAME, m_certName}
+    QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_certName}
                            ,{Dap::KeysParam::PATH_CERT, m_certPath}
-                           ,{Dap::KeysParam::CATEGORY_CERT, type}
-                           ,{Dap::KeysParam::CERT_COMAND_NAMBER, 3}
-                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+                           ,{Dap::KeysParam::CATEGORY_CERT, type}};
 
-    DapTaskRunner::run("DapCertificateManagerCommands", request, this, &DapModuleMasterNode::respondCreateCertificate);
+    DapTaskRunner::run("DumpCertificateCommand", request, this, &DapModuleMasterNode::respondDumpCertificate);
 }
 
 bool DapModuleMasterNode::tryGetInfoCertificate(const QString& filePath, const QString& type)
@@ -905,6 +882,24 @@ void DapModuleMasterNode::respondCreatedStakeOrder(const QVariant &rcvData)
     }
 }
 
+// Individual certificate command slots - separated logic from old respondCreateCertificate
+
+void DapModuleMasterNode::respondGetCertificateList(const QVariant &rcvData)
+{
+    auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
+    
+    QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
+    if(document.isNull() || document.isEmpty())
+    {
+        return;
+    }
+    QJsonObject replyObj = document.object();
+    auto data = replyObj["data"].toObject();
+    
+    // Original logic for command == 1 (GetCertificateList)
+    // Add specific logic if needed for certificate list handling
+}
+
 void DapModuleMasterNode::respondCreateCertificate(const QVariant &rcvData)
 {
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
@@ -915,13 +910,6 @@ void DapModuleMasterNode::respondCreateCertificate(const QVariant &rcvData)
         return;
     }
     QJsonObject replyObj = document.object();
-
-    if(!replyObj.contains("command"))
-    {
-        qDebug() << "Unexpected response from the service. There is no command block.";
-        return;
-    }
-    int command = replyObj["command"].toInt();
     auto data = replyObj["data"].toObject();
 
     auto checkStatus = [&]() ->bool
@@ -936,113 +924,171 @@ void DapModuleMasterNode::respondCreateCertificate(const QVariant &rcvData)
         return false;
     };
 
-    if(command == 2)
+    // Original logic for command == 2 (CreateCertificate)
+    if(m_startStage.isEmpty() || m_startStage.first().first != LaunchStage::CHECK_PUBLIC_KEY)
     {
-        if(m_startStage.isEmpty() || m_startStage.first().first != LaunchStage::CHECK_PUBLIC_KEY)
-        {
-            return;
-        }
+        return;
+    }
 
-        if(!checkStatus())
-        {
-            tryStopCreationMasterNode(11, "Couldn't create a certificate.");
-            return;
-        }
+    if(!checkStatus())
+    {
+        tryStopCreationMasterNode(11, "Couldn't create a certificate.");
+        return;
+    }
 
-        if(data.contains("completeBaseName") && data["completeBaseName"].toString() == m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString())
+    if(data.contains("completeBaseName") && data["completeBaseName"].toString() == m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString())
+    {
+        getHashCertificate(m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString());
+        return;
+    }
+}
+
+void DapModuleMasterNode::respondDumpCertificate(const QVariant &rcvData)
+{
+    auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
+
+    QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
+    if(document.isNull() || document.isEmpty())
+    {
+        return;
+    }
+    QJsonObject replyObj = document.object();
+    auto data = replyObj["data"].toObject();
+
+    // Original logic for command == 3 (DumpCertificate)
+    bool isExistCert = false;
+    if(m_currentStartMaster.contains(MasterNode::CERT_LOGIC_KEY))
+    {
+        isExistCert = m_currentStartMaster[MasterNode::CERT_LOGIC_KEY].toString() == "existingCertificate";
+    };
+
+    QString name;
+    if(data.contains("name"))
+    {
+        name = data["name"].toString();
+    }
+    if(!name.isEmpty() && name == m_certName && data.contains("signature"))
+    {
+        setSignature(data["signature"].toString());
+
+        if(isExistCert)
         {
+            m_currentStartMaster[MasterNode::CERT_SIGN_KEY] = data["signature"].toString();
             getHashCertificate(m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString());
-            return;
         }
     }
-    else if(command == 3)
+    else
     {
-        bool isExistCert = false;
-        if(m_currentStartMaster.contains(MasterNode::CERT_LOGIC_KEY))
+        if(isExistCert)
         {
-            isExistCert = m_currentStartMaster[MasterNode::CERT_LOGIC_KEY].toString() == "existingCertificate";
-        };
-
-        QString name;
-        if(data.contains("name"))
-        {
-            name = data["name"].toString();
+            tryStopCreationMasterNode(0, "There is no certificate name or signature");
         }
-        if(!name.isEmpty() && name == m_certName && data.contains("signature"))
-        {
-            setSignature(data["signature"].toString());
+    }
+}
 
-            if(isExistCert)
+void DapModuleMasterNode::respondPkeyShow(const QVariant &rcvData)
+{
+    auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
+
+    QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
+    if(document.isNull() || document.isEmpty())
+    {
+        return;
+    }
+    QJsonObject replyObj = document.object();
+    auto data = replyObj["data"].toObject();
+
+    auto checkStatus = [&]() ->bool
+    {
+        if(replyObj.contains("status"))
+        {
+            if(replyObj["status"].toString() == "OK")
             {
-                m_currentStartMaster[MasterNode::CERT_SIGN_KEY] = data["signature"].toString();
-                getHashCertificate(m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString());
+                return true;
             }
         }
-        else
+        return false;
+    };
+
+    // Original logic for command == 10 (PkeyShow)
+    if(m_startStage.isEmpty() || m_startStage.first().first != LaunchStage::CHECK_PUBLIC_KEY)
+    {
+        return;
+    }
+
+    if(!checkStatus())
+    {
+        tryStopCreationMasterNode(12, "The public key of the certificate was not found.");
+        return;
+    }
+    QString certName, hash;
+    if(data.contains("fileName"))
+    {
+        certName = data["fileName"].toString();
+    }
+    if(data.contains("hash"))
+    {
+        hash = data["hash"].toString();
+    }
+    if(!certName.isEmpty() && !hash.isEmpty())
+    {
+        hash = hash.trimmed();
+        m_currentStartMaster.insert(MasterNode::CERT_HASH_KEY, hash);
+        QString network = m_currentStartMaster.value(MasterNode::NETWORK_KEY).toString();
+        updateModelByNetwork(network);
+        saveCurrentRegistration();
+        stageComplated();
+        return;
+    }
+}
+
+void DapModuleMasterNode::respondMoveCertificate(const QVariant &rcvData)
+{
+    auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
+
+    QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
+    if(document.isNull() || document.isEmpty())
+    {
+        return;
+    }
+    QJsonObject replyObj = document.object();
+    auto data = replyObj["data"].toObject();
+
+    auto checkStatus = [&]() ->bool
+    {
+        if(replyObj.contains("status"))
         {
-            if(isExistCert)
+            if(replyObj["status"].toString() == "OK")
             {
-                tryStopCreationMasterNode(0, "There is no certificate name or signature");
+                return true;
             }
         }
-    }
-    else if(command == 10)
+        return false;
+    };
+
+    // Original logic for command == 11 (MoveCertificate)
+    if(m_certMovedKeyRequest)
     {
-        if(m_startStage.isEmpty() || m_startStage.first().first != LaunchStage::CHECK_PUBLIC_KEY)
-        {
-            return;
-        }
-
-        if(!checkStatus())
-        {
-            tryStopCreationMasterNode(12, "The public key of the certificate was not found.");
-            return;
-        }
-        QString certName, hash;
-        if(data.contains("fileName"))
-        {
-            certName = data["fileName"].toString();
-        }
-        if(data.contains("hash"))
-        {
-            hash = data["hash"].toString();
-        }
-        if(!certName.isEmpty() && !hash.isEmpty())
-        {
-            hash = hash.trimmed();
-            m_currentStartMaster.insert(MasterNode::CERT_HASH_KEY, hash);
-            QString network = m_currentStartMaster.value(MasterNode::NETWORK_KEY).toString();
-            updateModelByNetwork(network);
-            saveCurrentRegistration();
-            stageComplated();
-            return;
-        }
+        m_certMovedKeyRequest = false;
+        emit certMovedSignal(checkStatus());
+        return;
     }
-    if(command == 11)
+
+    if(m_startStage.isEmpty() || m_startStage.first().first != LaunchStage::CHECK_PUBLIC_KEY)
     {
-        if(m_certMovedKeyRequest)
-        {
-            m_certMovedKeyRequest = false;
-            emit certMovedSignal(checkStatus());
-            return;
-        }
+        return;
+    }
 
-        if(m_startStage.isEmpty() || m_startStage.first().first != LaunchStage::CHECK_PUBLIC_KEY)
-        {
-            return;
-        }
+    if(!checkStatus())
+    {
+        tryStopCreationMasterNode(13, "couldn't copy the file.");
+        return;
+    }
 
-        if(!checkStatus())
-        {
-            tryStopCreationMasterNode(13, "couldn't copy the file.");
-            return;
-        }
-
-        if(data.contains("fileName") && data["fileName"].toString() == m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString())
-        {
-            getHashCertificate(m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString());
-            return;
-        }
+    if(data.contains("fileName") && data["fileName"].toString() == m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString())
+    {
+        getHashCertificate(m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString());
+        return;
     }
 }
 
