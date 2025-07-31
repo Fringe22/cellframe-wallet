@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtCore
 import "qrc:/widgets"
 import "../../../"
 import "../../"
@@ -314,7 +315,7 @@ DapRectangleLitAndShaded
             FileDialog
             {
                 id: fileDialog
-                currentFolder: shortcuts.home
+                currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
                 onAccepted:
                 {
                     console.log("File: ", fileUrl)

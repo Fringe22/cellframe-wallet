@@ -188,10 +188,9 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     initMigrateWallets();
     dateWorker = new DateWorker(this);
-
-    m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
-    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
+    m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, this, m_countRestart);
+    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
 
     registerQmlTypes();
 }

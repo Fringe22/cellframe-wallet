@@ -220,6 +220,9 @@ DapRectangleLitAndShaded {
                                 }
 
                                 DapContextMenu {
+                                    Component.onCompleted: {
+                                        setCustomPasteHandler(true)
+                                    }
                                     onCustomPaste: {
                                         if (logicWallet.walletRecoveryType === "Words") {
                                             var words = clipboard.getText().split(" ");

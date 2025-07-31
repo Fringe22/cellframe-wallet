@@ -24,8 +24,20 @@ MouseArea {
     property int   indicarotRadius: 3
 
     property bool isActiveCopy: true
+    property bool hasCustomPasteHandler: false
 
     signal customPaste()
+    // To use custom paste handler:
+    // 1. Connect handler to customPaste signal
+    // 2. Set hasCustomPasteHandler = true
+    // Example:
+    // area.customPaste.connect(myCustomPasteFunction)
+    // area.hasCustomPasteHandler = true
+
+    // Method for explicit setting of custom paste handler flag
+    function setCustomPasteHandler(hasHandler) {
+        area.hasCustomPasteHandler = hasHandler
+    }
 
     anchors.fill: parent
     acceptedButtons: Qt.RightButton
@@ -132,7 +144,7 @@ MouseArea {
             id: paste
             text: qsTr("Paste")
             onTriggered: {
-                if (area.customPaste !== undefined) {
+                if (area.hasCustomPasteHandler) {
                     area.customPaste()
                 } else {
                     area.parent.paste()
