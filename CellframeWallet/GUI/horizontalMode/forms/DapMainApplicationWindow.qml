@@ -54,6 +54,7 @@ Rectangle {
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
     property alias removeMasterNodePopup: removeMasterNodePopup
+    property alias masterNodeNotFoundPopup: masterNodeNotFoundPopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
@@ -209,6 +210,13 @@ Rectangle {
 
     DapRemoveMasterNodePopup {
         id: removeMasterNodePopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapMasterNodeNotFoundPopup {
+        id: masterNodeNotFoundPopup
         anchors.fill: parent
         visible: false
         z: 10

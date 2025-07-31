@@ -231,18 +231,7 @@ void DapModuleWallet::setCurrentWallet(const QString& walletName)
 
 int DapModuleWallet::getIndexWallet(const QString& walletName) const
 {
-    auto& walletsInfo = getWalletsInfo();
-    QStringList walletsList = walletsInfo.keys();
-    int index = -1;
-    for(int i = 0; i < walletsList.size(); i++)
-    {
-        if(walletName == walletsList[i])
-        {
-            index = i;
-            break;
-        }
-    }
-    return index;
+    return getWalletManager()->getIndexWallet(walletName);
 }
 
 void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
