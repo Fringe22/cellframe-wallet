@@ -6,7 +6,7 @@ import "../controls"
 
 Item
 {
-    property var removeModel: ({})
+    property var removeModel: ({"nodeAddress" : "", "network": ""})
 
     Rectangle
     {

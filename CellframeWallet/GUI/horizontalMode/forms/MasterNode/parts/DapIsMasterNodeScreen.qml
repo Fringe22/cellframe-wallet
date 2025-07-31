@@ -207,7 +207,7 @@ Item
             Item
         {
             id: baseInfoItem
-            width: parent.width
+            width: baseInfoBody.width
             height: Math.max(keyText.contentHeight, valueText.contentHeight)
 
             Text
@@ -470,7 +470,7 @@ Item
                 anchors.leftMargin: textMargins
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
-                text: nodeMasterModule.validatorData[key]
+                // text: nodeMasterModule.validatorData[key]
                 wrapMode: Text.Wrap
             }
         }

@@ -421,22 +421,30 @@ DapRectangleLitAndShaded
                 }
             }
 
-            Item
+            DapFeeComponent
             {
+                id: feeController
                 Layout.fillWidth: true
-                height: 122 * guiApp.scaleFactor
+                Layout.topMargin: 20 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
 
-                DapFeeComponent
-                {
-                    id: feeController
-                    anchors.centerIn: parent
-                    valueName: nodeMasterModule.mainTokenName
+                valueName: nodeMasterModule.mainTokenName
+
+                function getFeeData() {
+                    var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                    valueName = nodeMasterModule.mainTokenName;
+                    minimalValue = "0.000000000000000001";
+                    maximumValue = "100.0";
+                    var median = resFee.validator_fee;
+                    updateMedian(median);
                 }
             }
 
             /// Node IP
             Rectangle
             {
+                Layout.topMargin: 10 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 0 //30
@@ -484,6 +492,7 @@ DapRectangleLitAndShaded
             /// Node port
             Rectangle
             {
+                Layout.topMargin: 10 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 0 //30
@@ -531,6 +540,7 @@ DapRectangleLitAndShaded
             /// Stake value
             Rectangle
             {
+                Layout.topMargin: 10 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor
@@ -765,6 +775,7 @@ DapRectangleLitAndShaded
     {
         certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList}) // 1 - Get List Certificates
         defaultNewCertificateName()
+        feeController.getFeeData()
     }
     
     Component.onDestruction:
