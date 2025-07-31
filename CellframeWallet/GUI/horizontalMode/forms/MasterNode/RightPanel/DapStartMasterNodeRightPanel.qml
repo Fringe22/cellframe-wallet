@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtCore
 import "qrc:/widgets"
 import "../../../"
 import "../../"
@@ -273,13 +274,12 @@ DapRectangleLitAndShaded {
 
             FileDialog {
                 id: fileDialog
-                currentFolder: shortcuts.home
-                onAccepted: {
-                    console.log("File: ", fileUrl);
-                    if (nodeMasterModule.tryGetInfoCertificate(fileUrl))
-                        isUpload = true;
-                    else
-                        isUpload = false;
+                currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+                onAccepted:
+                {
+                    console.log("File: ", fileUrl)
+                    if(nodeMasterModule.tryGetInfoCertificate(fileUrl)) isUpload = true
+                    else isUpload = false
                 }
 
                 Component.onCompleted: {

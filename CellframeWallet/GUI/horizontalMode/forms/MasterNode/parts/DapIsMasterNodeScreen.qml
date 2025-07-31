@@ -13,8 +13,9 @@ Item
     property bool baseInfoShow: true
     property bool secondInfoShow: true
     
-    // Property to receive master node data from parent
     property var masterNodeData: ({})
+    
+    property var masterNodeNotFoundPopup: null
 
     id: root
     height: baseInfoHeader.height + baseInfoBody.height + (secondInfoShow ? (secondInfoHeader.height + secondInfoBody.height + textMargins*2) : 0) + textMargins*4
@@ -28,36 +29,56 @@ Item
         id: nodeInfoModel
     }
 
+    ListModel
+    {
+        id: validatorInfoModel
+    }
+
     function populateNodeInfoModel()
     {
         nodeInfoModel.clear()
         
+        if (masterNodeData.nodeNotFound)
+        {
+            nodeInfoModel.append({
+                key: "status",
+                displayKey: qsTr("Status:"),
+                value: qsTr("Master Node is not active"),
+                copy: false,
+                clickable: true
+            })
+        }
+        
         nodeInfoModel.append({
             key: "certHash",
             displayKey: qsTr("Public key:"),
-            value: masterNodeData.publicKey || "",
-            copy: true
+            value: masterNodeData.pKeyHash || "",
+            copy: true,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "nodeAddress",
             displayKey: qsTr("Node address:"),
             value: masterNodeData.nodeAddress || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "nodeIP",
             displayKey: qsTr("Node IP:"),
             value: masterNodeData.nodeIP || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "port",
             displayKey: qsTr("Node port:"),
             value: masterNodeData.nodePort || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
@@ -65,39 +86,131 @@ Item
             addKey: "stakeToken",
             displayKey: qsTr("Stake amount:"),
             value: masterNodeData.stakeAmount || "",
-            copy: false
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
             key: "stakeHash",
             displayKey: qsTr("Transaction hash of stake:"),
             value: masterNodeData.stakeHash || "",
-            copy: true
+            copy: true,
+            clickable: false
         })
         
         nodeInfoModel.append({
-            key: "walletName",
+            key: "rewardWalletName",
             displayKey: qsTr("Wallet name:"),
-            value: masterNodeData.walletName || "",
-            copy: false
+            value: masterNodeData.rewardWalletName || "",
+            copy: false,
+            clickable: false
         })
         
         nodeInfoModel.append({
-            key: "walletAddress",
+            key: "rewardWalletAddress",
             displayKey: qsTr("Wallet address:"),
-            value: masterNodeData.walletAddress || "",
-            copy: true
+            value: masterNodeData.rewardWalletAddress || "",
+            copy: true,
+            clickable: false
+        })
+        
+        if (masterNodeData.stakeWalletAddress && 
+            masterNodeData.stakeWalletAddress !== "" && 
+            masterNodeData.stakeWalletAddress !== masterNodeData.rewardWalletAddress)
+        {
+            nodeInfoModel.append({
+                key: "stakeWalletName",
+                displayKey: qsTr("Stake wallet name:"),
+                value: masterNodeData.stakeWalletName || "",
+                copy: false,
+                clickable: false
+            })
+            
+            nodeInfoModel.append({
+                key: "stakeWalletAddress",
+                displayKey: qsTr("Stake wallet address:"),
+                value: masterNodeData.stakeWalletAddress || "",
+                copy: true,
+                clickable: false
+            })
+        }
+    }
+
+    function populateValidatorInfoModel()
+    {
+        validatorInfoModel.clear()
+
+        validatorInfoModel.append({
+            key: "srvStakeOrder",
+            displayKey: qsTr("Availability of order:"),
+            value: masterNodeData.srvStakeOrder || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "nodePresence",
+            displayKey: qsTr("Node presence in list:"),
+            value: masterNodeData.nodePresence || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "relatedWeight",
+            displayKey: qsTr("Node weight:"),
+            value: masterNodeData.relatedWeight || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "nodeStatus",
+            displayKey: qsTr("Node status:"),
+            value: masterNodeData.nodeStatus || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "totalBlocks",
+            displayKey: qsTr("Blocks signed:"),
+            value: masterNodeData.totalBlocks || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "rewardsCoinsTotal",
+            displayKey: qsTr("Total Rewards:"),
+            value: (masterNodeData.rewardsCoinsTotal + " " + masterNodeData.nativeToken) || ""
+        })
+        
+        validatorInfoModel.append({
+            key: "blocksCount",
+            displayKey: qsTr("Total Blocks in the Network:"),
+            value: masterNodeData.blocksCount || ""
         })
     }
+
+    ListModel
+    {
+        id: servicesTabModel
+        ListElement
+        {
+            name: "Validator"
+        }
+        // ListElement
+        // {
+        //     name: "VPN"
+        // }
+        // ListElement
+        // {
+        //     name: "DEX"
+        // }
+    }
+
 
     onMasterNodeDataChanged:
     {
         populateNodeInfoModel()
+        populateValidatorInfoModel()
     }
 
     Component.onCompleted:
     {
         populateNodeInfoModel()
+        populateValidatorInfoModel()
         // Initialize services tabs
         if (servicesTabModel.count > 0)
         {
@@ -207,7 +320,7 @@ Item
             Item
         {
             id: baseInfoItem
-            width: baseInfoBody.width
+            width: parent ? parent.width : 0
             height: Math.max(keyText.contentHeight, valueText.contentHeight)
 
             Text
@@ -231,15 +344,24 @@ Item
                 anchors.leftMargin: textMargins
                 anchors.rightMargin: 8 * guiApp.scaleFactor  + rightAdditional.width
                 font: mainFont.dapFont.regular14
-                color: currTheme.white
+                color: (clickable === true) ? (valueMouseArea.containsMouse ? currTheme.orange : currTheme.lime) : currTheme.white
                 wrapMode: Text.Wrap
-                text: {
-                    var text = nodeMasterModule.getMasterNodeDataByNetwork(nodeMasterModule.currentNetwork, key)
-                    if(addKey)
+                text: value
+                
+                MouseArea
+                {
+                    id: valueMouseArea
+                    anchors.fill: parent
+                    hoverEnabled: clickable === true
+                    enabled: clickable === true
+                    cursorShape: (clickable === true && enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked:
                     {
-                        text = text + " " + nodeMasterModule.getMasterNodeDataByNetwork(nodeMasterModule.currentNetwork, addKey)
+                        if (key === "status" && masterNodeData.nodeNotFound)
+                        {
+                            masterNodeNotFoundPopup.show(masterNodeData)
+                        }
                     }
-                    return text
                 }
             }
 
@@ -343,8 +465,8 @@ Item
     Rectangle
     {
         id: secondInfoHeader
-        visible: false
-        height: 0// 42
+        visible: true
+        height: 42
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: baseInfoBody.bottom
@@ -394,7 +516,7 @@ Item
                 Text
                 {
                     id: serviceNameTab
-                    height: parent.height
+                    height: parent ? parent.height : 0
                     anchors.right: parent.right
                     anchors.rightMargin: spacing
                     anchors.verticalCenter: parent.verticalCenter
@@ -414,11 +536,11 @@ Item
             {
                 anchors.top: parent.bottom
                 anchors.topMargin: -3 * guiApp.scaleFactor
-                width: servicesTabsView.currentItem.width
+                // width: servicesTabsView.currentItem.width
                 height: 2 * guiApp.scaleFactor
 
                 radius: 8
-                x: servicesTabsView.currentItem.x
+                x: servicesTabsView.currentItem ? servicesTabsView.currentItem.x : 0
                 color: currTheme.lime
 
                 Behavior on x {NumberAnimation{duration: 200}}
@@ -431,8 +553,8 @@ Item
     ListView
     {
         id: secondInfoBody
-        visible: false
-        height: 0//contentHeight
+        visible: true
+        height: contentHeight
         anchors.top: secondInfoHeader.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -446,8 +568,8 @@ Item
             Item
         {
             id: secondInfoItem
-            width: parent.width
-            height: Math.max(keyText2.contentHeight, keyText2.contentHeight)
+            width: parent ? parent.width : 0
+            height: Math.max(keyText2.contentHeight, valueText2.contentHeight)
 
             Text
             {
@@ -458,6 +580,7 @@ Item
                 font: mainFont.dapFont.regular14
                 color: currTheme.gray
                 text: displayKey
+
                 wrapMode: Text.WordWrap
             }
 
@@ -470,69 +593,9 @@ Item
                 anchors.leftMargin: textMargins
                 font: mainFont.dapFont.regular14
                 color: currTheme.white
-                // text: nodeMasterModule.validatorData[key]
+                text: value
                 wrapMode: Text.Wrap
             }
-        }
-    }
-
-
-
-    ListModel
-    {
-        id: servicesTabModel
-        ListElement
-        {
-            name: "Validator"
-        }
-        // ListElement
-        // {
-        //     name: "VPN"
-        // }
-        // ListElement
-        // {
-        //     name: "DEX"
-        // }
-    }
-
-    ListModel
-    {
-        id: validatorInfoModel
-
-        ListElement
-        {
-            key: "availabilityOrder"
-            displayKey: qsTr("Availability of order:")
-        }
-        ListElement
-        {
-            key: "nodePresence"
-            displayKey: qsTr("Node presence in list:")
-        }
-        ListElement
-        {
-            key: "nodeWeight"
-            displayKey: qsTr("Node weight:")
-        }
-        ListElement
-        {
-            key: "nodeStatus"
-            displayKey: qsTr("Node status:")
-        }
-        ListElement
-        {
-            key: "blocksSigned"
-            displayKey: qsTr("Blocks signed:")
-        }
-        ListElement
-        {
-            key: "totalRewards"
-            displayKey: qsTr("Total Rewards:")
-        }
-        ListElement
-        {
-            key: "networksBlocks"
-            displayKey: qsTr("Total Blocks in the Network:")
         }
     }
 

@@ -16,6 +16,8 @@ const QString MasterNode::NETWORK_KEY = "network";
 const QString MasterNode::FEE_KEY = "fee";
 const QString MasterNode::FEE_TOKEN_KEY = "feeToken";
 const QString MasterNode::NODE_IP_KEY = "nodeIP";
+const QString MasterNode::AVAILABILITY_ORDER_KEY = "availOrder";
+const QString MasterNode::ACTIVE_KEY = "active";
 const QString MasterNode::PORT_KEY = "port";
 const QString MasterNode::STAKE_VALUE_KEY = "stakeValue";
 const QString MasterNode::STAKE_TOKEN_KEY = "stakeToken";
@@ -28,3 +30,25 @@ const QString MasterNode::NODE_ADDED_KEY = "nodeAdded";
 
 const QString MasterNode::STAKE_EFFECTIVE_VALUE_KEY = "effectiveValue";
 const QString MasterNode::STAKE_RELATED_WEIGHT_KEY = "relatedWeight";
+
+// Additional keys for dataNodeUpdate
+const QString MasterNode::IS_ACTIVE_KEY = "isActive";
+const QString MasterNode::PKEY_HASH_KEY = "pKeyHash";
+const QString MasterNode::SOVEREIGN_ADDR_KEY = "sovereignAddr";
+const QString MasterNode::SOVEREIGN_TAX_KEY = "sovereignTax";
+const QString MasterNode::TX_HASH_KEY = "txHash";
+const QString MasterNode::NODE_ROLE_KEY = "nodeRole";
+const QString MasterNode::TX_SENDER_ADDR_KEY = "txSenderAddr";
+const QString MasterNode::TX_PUBLIC_KEY_HASH_KEY = "txPublicKeyHash";
+const QString MasterNode::TX_COINS_KEY = "txCoins";
+const QString MasterNode::SRV_STAKE_ORDER_KEY = "srvStakeOrder";
+const QString MasterNode::BLOCKS_COUNT_KEY = "blocksCount";
+const QString MasterNode::TOTAL_BLOCKS_KEY = "totalBlocks";
+const QString MasterNode::REWARDS_COINS_TOTAL_KEY = "rewardsCoinsTotal";
+const QString MasterNode::TX_TOKEN_TICKER_KEY = "txTokenTicker";
+const QString MasterNode::REWARD_WALLET_NAME_KEY = "rewardWalletName";
+const QString MasterNode::REWARD_WALLET_ADDRESS_KEY = "rewardWalletAddress";
+const QString MasterNode::STAKE_WALLET_NAME_KEY = "stakeWalletName";
+const QString MasterNode::STAKE_WALLET_ADDRESS_KEY = "stakeWalletAddress";
+const QString MasterNode::NATIVE_TOKEN_KEY = "nativeToken";
+const QString MasterNode::NODE_NOT_FOUND_KEY = "nodeNotFound";
