@@ -1,12 +1,13 @@
 import QtQuick 2.4
 import QtQml
+import QtQuick.Layouts 1.4
 
 import "../../controls"
 
 DapRightPanelDone
 {
     headerText: qsTr("Wallet created\nsuccessfully")
-    messageText: qsTr("Now you can manage your\nwallets in Settings")
+    messageText: qsTr("You can now manage your wallets\nin 'Wallet controls' menu")
 
     doneButton.onClicked: navigator.popPage()
 
