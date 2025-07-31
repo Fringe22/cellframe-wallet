@@ -444,7 +444,7 @@ DapRectangleLitAndShaded
             /// Node IP
             Rectangle
             {
-                Layout.topMargin: 10 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 0 //30
@@ -492,7 +492,7 @@ DapRectangleLitAndShaded
             /// Node port
             Rectangle
             {
-                Layout.topMargin: 10 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 0 //30
@@ -540,7 +540,7 @@ DapRectangleLitAndShaded
             /// Stake value
             Rectangle
             {
-                Layout.topMargin: 10 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor

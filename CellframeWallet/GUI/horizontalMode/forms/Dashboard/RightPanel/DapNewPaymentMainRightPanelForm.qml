@@ -108,7 +108,7 @@ DapRectangleLitAndShaded {
             Layout.fillWidth: true
 
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+            ScrollBar.vertical.policy: walletTokensModel.count ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
             clip: true
 
             contentData: ColumnLayout {
@@ -621,7 +621,7 @@ DapRectangleLitAndShaded {
                     Layout.fillWidth: true
                     Layout.maximumWidth: 281 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
-                    Layout.topMargin: 12 * guiApp.scaleFactor
+                    Layout.topMargin: 14 * guiApp.scaleFactor
                     Layout.bottomMargin: 12 * guiApp.scaleFactor
 
                     color: currTheme.neon

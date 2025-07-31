@@ -76,21 +76,29 @@ DapRectangleLitAndShaded
             }
         }
 
-        Item
+        DapFeeComponent
         {
-            height: 122 * guiApp.scaleFactor
+            id: feeController
             Layout.fillWidth: true
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
-            DapFeeComponent
-            {
-                id: feeController
-                anchors.centerIn: parent
-                valueName: nodeMasterModule.mainTokenName
+            valueName: nodeMasterModule.mainTokenName
+
+            function getFeeData() {
+                var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                valueName = nodeMasterModule.mainTokenName;
+                minimalValue = "0.000000000000000001";
+                maximumValue = "100.0";
+                var median = resFee.validator_fee;
+                updateMedian(median);
             }
         }
 
         Rectangle
         {
+            Layout.topMargin: 16 * guiApp.scaleFactor
             color: currTheme.mainBackground
             Layout.fillWidth: true
             height: 30 * guiApp.scaleFactor
