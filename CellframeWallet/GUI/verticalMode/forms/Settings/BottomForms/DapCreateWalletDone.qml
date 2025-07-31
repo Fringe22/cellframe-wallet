@@ -5,7 +5,7 @@ import "../../controls"
 
 DapDoneScreen
 {
-    headerText: qsTr("Wallet created\nsuccessfully")
+    headerText: qsTr("Wallet created\nsuccessfully!")
     messageText: qsTr("You can now manage your wallets in the 'Wallet Controls' menu on the Settings page")
 
     pageHeight: 401 * guiApp.scaleFactor
@@ -17,7 +17,6 @@ DapDoneScreen
         if(logicMainApp.commandResult.success)
         {
             messageImage = iconOk
-            headerText = qsTr("Wallet created\nsuccessfully!")
             result = qsTr("Successfully!")
         }
         else

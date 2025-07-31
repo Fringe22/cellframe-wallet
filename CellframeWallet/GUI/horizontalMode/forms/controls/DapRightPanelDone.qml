@@ -84,7 +84,7 @@ DapRectangleLitAndShaded {
                 source: iconGear
                 width: 24 * guiApp.scaleFactor
                 height: 24 * guiApp.scaleFactor
-                visible: messageText.text !== ""
+                visible: !textHeader.text.toLowerCase().includes("error")
                 
                 x: messageText.x + (messageText.width - secondLineText.paintedWidth) / 2 + secondLineText.paintedWidth + 4 * guiApp.scaleFactor
                 y: messageText.y + (messageText.contentHeight / messageText.lineCount) * 1.5 - height / 2
