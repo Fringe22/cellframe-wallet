@@ -48,7 +48,10 @@ Item
     Rectangle
     {
         id: background
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 45 * guiApp.scaleFactor
 
         color: "transparent"
 
