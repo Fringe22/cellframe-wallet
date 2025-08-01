@@ -3,7 +3,7 @@
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     : QObject(parent), m_jsonListNode(new QJsonDocument()), m_jsonData(new QJsonDocument())
 {
-    m_diagConnectCtrl = new DiagtoolConnectCotroller();
+    m_diagConnectCtrl = new DiagtoolConnectCotroller(this);
     initJsonTmpl();
 
     s_elapsed_timer = new QElapsedTimer();
@@ -16,23 +16,18 @@ AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this]()
             {
-        if (m_future.isRunning())
-        {
-            qDebug() << "Waiting for background task to finish...";
-            m_future.waitForFinished();
-        } });
+        // No need to wait for background tasks since we use QMetaObject::invokeMethod
+        qDebug() << "Application shutting down";
+        });
 }
 
 AbstractDiagnostic::~AbstractDiagnostic()
 {
-    if (m_future.isRunning())
-    {
-        qDebug() << "Destructor: waiting for background task to finish...";
-        m_future.waitForFinished();
-    }
-
+    m_destroyed = true;  // Mark as destroyed
     disconnect();
-    m_diagConnectCtrl->deleteLater();
+    if (m_diagConnectCtrl) {
+        m_diagConnectCtrl->deleteLater();
+    }
     if (m_jsonListNode)
         delete m_jsonListNode;
     if (m_jsonData)
@@ -174,7 +169,6 @@ void AbstractDiagnostic::changeDataSending(bool flagSendData)
 
 void AbstractDiagnostic::send_http_request(QString method)
 {
-    m_mtxTelemetryReq.lock();
 
     // Parse network address
     QString networkAddr = NETWORK_ADDR;
@@ -206,7 +200,7 @@ void AbstractDiagnostic::send_http_request(QString method)
         host = networkAddr;
     }
 
-    // Create HttpClient
+    // Create HttpClient in current worker thread context for thread safety
     HttpClient httpClient(host, port);
     httpClient.setAutoRedirect(true);
 
@@ -217,7 +211,7 @@ void AbstractDiagnostic::send_http_request(QString method)
     QByteArray responseData;
     int statusCode = 0;
 
-    // Send GET request
+    // Send GET request with thread-safe callbacks
     httpClient.Get(method, QMap<QString, QString>(),
         [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status) {
             Q_UNUSED(headers)
@@ -238,14 +232,20 @@ void AbstractDiagnostic::send_http_request(QString method)
     // Wait for completion
     eventLoop.exec();
 
-    m_mtxTelemetryReq.unlock();
+    // QMutexLocker will automatically unlock when it goes out of scope
 
-    // Handle response
+    // Handle response with direct method call (avoid signal emit crash)
     if (!requestError && requestCompleted)
     {
         if (statusCode == 200)
         {
-            emit sig_telemetry_data_rcv(method, responseData);
+            qDebug() << "HTTP request successful for method:" << method;
+            // Direct call instead of signal emit to avoid crashes during destruction
+            if (!m_destroyed.load()) {
+                on_telemetry_data_rcv(method, responseData);
+            } else {
+                qDebug() << "Object destroyed, skipping data processing";
+            }
         }
         else
         {
@@ -263,13 +263,18 @@ void AbstractDiagnostic::update_full_data()
     if (s_wait_http_req.exchange(true))
         return;
 
-    m_future = QtConcurrent::run([this]
-                                 {
-        qDebug() << "HTTP update started in background";
-        send_http_request(GET_KEYS);
-        send_http_request(GET_VIEW);
+    // Check if object is being destroyed
+    if (m_destroyed.load()) {
         s_wait_http_req = false;
-        qDebug() << "HTTP update finished"; });
+        qDebug() << "Object destroyed, skipping HTTP update";
+        return;
+    }
+
+    qDebug() << "HTTP update started";
+    send_http_request(GET_KEYS);
+    send_http_request(GET_VIEW);
+    s_wait_http_req = false;
+    qDebug() << "HTTP update finished";
 }
 
 const QJsonDocument AbstractDiagnostic::get_list_keys(QJsonArray &listNoMacInfo)

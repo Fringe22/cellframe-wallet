@@ -65,6 +65,9 @@ signals:
 
     void sigAborted();
     void sigPluginsListFetched();
+    
+    // Signal for thread-safe response processing
+    void sigProcessResponse(const QByteArray &responseData, class HttpClient *cli, class QTimer *timeoutTimer);
 
     void sigReload();
 };

@@ -4,7 +4,6 @@
 #include <QObject>
 #include <QtMath>
 #include <QtConcurrent/QtConcurrent>
-#include <QMutex>
 #include <QEventLoop>
 #include <QTimer>
 
@@ -36,6 +35,7 @@ public:
     void changeDataSending(bool flagSendData);
 
     bool getConnectDiagStatus() { return m_diagConnectCtrl->getConncetState(); }
+    void disconnectDiag() { m_diagConnectCtrl->disconnectFromHost(); }
     void update_full_data();
     void send_http_request(QString method);
 
@@ -45,10 +45,9 @@ private:
     QString s_uptime{"00:00:00"};
 
     std::atomic<bool> s_wait_http_req{false};
+    std::atomic<bool> m_destroyed{false};
 
     DiagtoolConnectCotroller *m_diagConnectCtrl;
-    QMutex m_mtxTelemetryReq;
-    QFuture<void> m_future;
 
 public:
     QJsonArray s_selected_nodes_list;
@@ -60,7 +59,7 @@ private slots:
     void on_telemetry_data_rcv(QString method, QByteArray result);
 
 protected:
-    const QString NETWORK_ADDR = "https://telemetry.cellframe.net";
+    const QString NETWORK_ADDR = "http://telemetry.cellframe.net";
     const QString GET_VIEW = "/diag?method=view";
     const QString GET_KEYS = "/diag?method=keys";
 
