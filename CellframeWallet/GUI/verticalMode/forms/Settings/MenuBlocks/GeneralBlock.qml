@@ -16,6 +16,16 @@ ColumnLayout {
 
     anchors.fill: parent
 
+    // MouseArea {
+    //     anchors.fill: parent
+    //     z: -1   
+    //     onClicked: {
+    //         console.log("GeneralBlock MouseArea clicked")
+    //         parent.forceActiveFocus();
+    //         mouse.accepted = false;
+    //     }
+    // }
+
     ListModel {
         id: modelLanguages
         ListElement {
