@@ -34,6 +34,19 @@ AbstractDiagnostic::~AbstractDiagnostic()
         delete m_jsonData;
 }
 
+void AbstractDiagnostic::pauseDiagnostics()
+{
+    m_paused = true;
+    disconnectDiag();
+    qDebug() << "AbstractDiagnostic operations paused";
+}
+
+void AbstractDiagnostic::resumeDiagnostics()
+{
+    m_paused = false;
+    qDebug() << "AbstractDiagnostic operations resumed";
+}
+
 void AbstractDiagnostic::initJsonTmpl()
 {
     QJsonObject proc_info;
@@ -169,6 +182,10 @@ void AbstractDiagnostic::changeDataSending(bool flagSendData)
 
 void AbstractDiagnostic::send_http_request(QString method)
 {
+    if (m_paused.load()) {
+        qDebug() << "Diagnostics paused - skipping HTTP request for method:" << method;
+        return;
+    }
 
     // Parse network address
     QString networkAddr = NETWORK_ADDR;

@@ -6,6 +6,7 @@
 #include <QtConcurrent/QtConcurrent>
 #include <QEventLoop>
 #include <QTimer>
+#include <atomic>
 
 #include "DiagtoolConnectCotroller.h"
 #include "HttpClient.h"
@@ -38,6 +39,10 @@ public:
     void disconnectDiag() { m_diagConnectCtrl->disconnectFromHost(); }
     void update_full_data();
     void send_http_request(QString method);
+    
+    // Operations control
+    void pauseDiagnostics();
+    void resumeDiagnostics();
 
 private:
     QJsonObject get_diagnostic_data_item(const QJsonDocument &jsonDoc);
@@ -65,6 +70,8 @@ protected:
 
     QJsonDocument *m_jsonListNode;
     QJsonDocument *m_jsonData;
+    
+    std::atomic<bool> m_paused{false};
 
 signals:
     void data_updated(QJsonDocument);

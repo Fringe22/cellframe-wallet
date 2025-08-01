@@ -23,6 +23,24 @@ DapDappsNetworkManager::~DapDappsNetworkManager()
     delete m_reconnectTimer;
 }
 
+void DapDappsNetworkManager::pauseOperations()
+{
+    m_paused = true;
+    
+    // Stop all timers
+    if (m_reconnectTimer && m_reconnectTimer->isActive()) {
+        m_reconnectTimer->stop();
+    }
+    
+    qDebug() << "DapDappsNetworkManager operations paused";
+}
+
+void DapDappsNetworkManager::resumeOperations()
+{
+    m_paused = false;
+    qDebug() << "DapDappsNetworkManager operations resumed";
+}
+
 void DapDappsNetworkManager::downloadFile(QString name)
 {
     qDebug() << "downloadFile called with name:" << name;
@@ -165,6 +183,11 @@ void DapDappsNetworkManager::onReload()
 
 void DapDappsNetworkManager::fetchPluginsList()
 {
+    if (m_paused.load()) {
+        qDebug() << "Operations paused - skipping fetchPluginsList";
+        return;
+    }
+    
     qDebug() << "Fetching plugins list from:" << m_path;
     
     // Parse URL to extract host and port
@@ -262,6 +285,19 @@ void DapDappsNetworkManager::fetchPluginsList()
 
 void DapDappsNetworkManager::processCompleteResponse(const QByteArray &responseData, HttpClient *cli, QTimer *timeoutTimer)
 {
+    if (m_paused.load()) {
+        qDebug() << "Operations paused - ignoring HTTP response";
+        // Still cleanup timer and client
+        if (timeoutTimer) {
+            QMetaObject::invokeMethod(timeoutTimer, "stop", Qt::QueuedConnection);
+            QMetaObject::invokeMethod(timeoutTimer, "deleteLater", Qt::QueuedConnection);
+        }
+        if (cli) {
+            QMetaObject::invokeMethod(cli, "deleteLater", Qt::QueuedConnection);
+        }
+        return;
+    }
+    
     // Use QMetaObject::invokeMethod for thread-safe timer operations
     if (timeoutTimer) {
         QMetaObject::invokeMethod(timeoutTimer, "stop", Qt::QueuedConnection);

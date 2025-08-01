@@ -26,6 +26,10 @@ public:
     void fetchPluginsList();
 
     void cancelDownload(bool ok, bool reload);
+    
+    // Operations control
+    void pauseOperations();
+    void resumeOperations();
 
     QString repoAddress() const;
 
@@ -39,6 +43,7 @@ private:
 private:
     QMutex mtx;
     std::atomic<bool> s_wait_http_req{false};
+    std::atomic<bool> m_paused{false};
 
 public:
 

@@ -6,9 +6,13 @@ DapModuleDiagnostics::DapModuleDiagnostics(DapModulesController *parent)
     s_flagSendData        = ConfigDataManger().getSettings()->value("SendData").toBool();
     s_node_list_selected  = ConfigDataManger().getSettings()->value("s_node_list_selected").toJsonDocument();
 
-    // Create timer in main thread and ensure thread safety
+    // Create objects ONCE - thread and timer
+    s_thread = new QThread();
     s_node_list_timer = new QTimer();
     s_node_list_timer->setSingleShot(false);
+    
+    // Create diagnostic object with proper parent for thread safety
+    m_diagnostic = new AbstractDiagnostic();
     
     // Use QueuedConnection for thread safety
     connect(s_node_list_timer, &QTimer::timeout,
@@ -20,10 +24,8 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
 {
     if(status)
     {
-        s_thread = new QThread();
-        
-        // Create diagnostic object with proper parent for thread safety
-        m_diagnostic = new AbstractDiagnostic();
+        // ACTIVATE - resume diagnostics and start thread/timer
+        m_diagnostic->resumeDiagnostics();
         
         // Only move timer to thread if it's currently in main thread
         if (s_node_list_timer->thread() == QCoreApplication::instance()->thread()) {
@@ -60,20 +62,19 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
     }
     else
     {
+        // DEACTIVATE - pause diagnostics and stop timer/thread
+        m_diagnostic->pauseDiagnostics();
+        
         // Stop timer safely
         QMetaObject::invokeMethod(s_node_list_timer, "stop", Qt::QueuedConnection);
-        m_diagnostic->disconnectDiag();
 
-        if (s_thread) {
+        if (s_thread && s_thread->isRunning()) {
             s_thread->quit();
             s_thread->wait();
-            s_thread->deleteLater();
-            s_thread = nullptr;
         }
+        
         if (m_diagnostic) {
             disconnect(m_diagnostic, nullptr, this, nullptr);
-            m_diagnostic->deleteLater();
-            m_diagnostic = nullptr;
         }
 
         s_socketConnectStatus = false;
