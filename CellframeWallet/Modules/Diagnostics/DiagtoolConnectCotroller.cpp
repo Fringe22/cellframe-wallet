@@ -9,7 +9,7 @@ DiagtoolConnectCotroller::DiagtoolConnectCotroller(QObject *parent)
 
     qDebug() << "Tcp diagtool config: 127.0.0.1:"  << s_listenPort;
 
-    m_socket = new QTcpSocket();
+    m_socket = new QTcpSocket(this);
     connect(m_socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::errorOccurred),
             this, &DiagtoolConnectCotroller::slotError);
 
@@ -31,6 +31,11 @@ quint64 DiagtoolConnectCotroller::writeSocket(QByteArray data)
     return resBytes;
 }
 
+void DiagtoolConnectCotroller::disconnectFromHost()
+{
+    m_socket->disconnectFromHost();
+}
+
 void DiagtoolConnectCotroller::slotError()
 {
     qWarning() << "Diagtool socket error" << m_socket->errorString();
@@ -42,17 +47,23 @@ void DiagtoolConnectCotroller::slotStateChanged(QAbstractSocket::SocketState soc
 
     if (socketState == QTcpSocket::SocketState::UnconnectedState)
     {
-        qWarning() << "Diagtool socket disconnected";
+        qInfo() << "Diagtool socket disconnected";
 
-        QTimer::singleShot(5000, [this](){
-            qDebug() << "=== Diagtool try reconnect "<<"127.0.0.1:"<<s_listenPort;
-            m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
+        // Use QPointer to safely check if object still exists when lambda executes
+        QPointer<DiagtoolConnectCotroller> safeThis = this;
+        QTimer::singleShot(5000, [safeThis](){
+            if (safeThis && safeThis->m_socket) {
+                qDebug() << "=== Diagtool try reconnect "<<"127.0.0.1:"<<s_listenPort;
+                safeThis->m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
+            } else {
+                qDebug() << "Diagtool controller destroyed, skipping reconnect";
+            }
         });
     }
 
     if(socketState != QTcpSocket::SocketState::ConnectedState)
     {
-        qWarning() << "Diagtool socket connected";
+        qInfo() << "Diagtool socket connected";
         m_connectStatus = false;
     }
     else
