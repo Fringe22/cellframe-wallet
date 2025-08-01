@@ -5,9 +5,7 @@ import "qrc:/widgets"
 import "../../../"
 import "../../controls"
 
-
-DapRectangleLitAndShaded
-{
+DapRectangleLitAndShaded {
     id: root
 
     color: currTheme.secondaryBackground
@@ -15,19 +13,15 @@ DapRectangleLitAndShaded
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    contentData:
-    ColumnLayout
-    {
+    contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
 
-            HeaderButtonForRightPanels
-            {
+            HeaderButtonForRightPanels {
                 id: itemButtonClose
                 height: 20 * guiApp.scaleFactor
                 width: 20 * guiApp.scaleFactor
@@ -37,15 +31,13 @@ DapRectangleLitAndShaded
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 16 * guiApp.scaleFactor
                 normalImage: pathResources + pathTheme + "/icons/other/back.svg"
-                hoverImage:  pathResources + pathTheme + "/icons/other/back_hover.svg"
-                onClicked:
-                {
-                    dapRightPanel.pop()
+                hoverImage: pathResources + pathTheme + "/icons/other/back_hover.svg"
+                onClicked: {
+                    dapRightPanel.pop();
                 }
             }
 
-            Text
-            {
+            Text {
                 id: textHeader
                 text: qsTr("Create order")
                 verticalAlignment: Qt.AlignLeft
@@ -58,14 +50,12 @@ DapRectangleLitAndShaded
             }
         }
 
-        Rectangle
-        {
+        Rectangle {
             color: currTheme.mainBackground
             Layout.fillWidth: true
             height: 30 * guiApp.scaleFactor
 
-            Text
-            {
+            Text {
                 color: currTheme.white
                 text: qsTr("Value fee")
                 font: mainFont.dapFont.medium12
@@ -76,27 +66,32 @@ DapRectangleLitAndShaded
             }
         }
 
-        Item
-        {
-            height: 122 * guiApp.scaleFactor
+        DapFeeComponent {
+            id: feeController
             Layout.fillWidth: true
+            Layout.topMargin: 20 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
-            DapFeeComponent
-            {
-                id: feeController
-                anchors.centerIn: parent
-                valueName: nodeMasterModule.mainTokenName
+            valueName: nodeMasterModule.mainTokenName
+
+            function getFeeData() {
+                var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                valueName = nodeMasterModule.mainTokenName;
+                minimalValue = "0.000000000000000001";
+                maximumValue = "100.0";
+                var median = resFee.validator_fee;
+                updateMedian(median);
             }
         }
 
-        Rectangle
-        {
+        Rectangle {
+            Layout.topMargin: 16 * guiApp.scaleFactor
             color: currTheme.mainBackground
             Layout.fillWidth: true
             height: 30 * guiApp.scaleFactor
 
-            Text
-            {
+            Text {
                 color: currTheme.white
                 text: qsTr("Select certificatee")
                 font: mainFont.dapFont.medium12
@@ -106,8 +101,7 @@ DapRectangleLitAndShaded
                 anchors.leftMargin: 16 * guiApp.scaleFactor
             }
 
-            DapToolTipInfo
-            {
+            DapToolTipInfo {
                 anchors.right: parent.right
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
@@ -116,8 +110,7 @@ DapRectangleLitAndShaded
             }
         }
 
-        DapCustomComboBox
-        {
+        DapCustomComboBox {
             id: comboboxCert
             Layout.fillWidth: true
             Layout.topMargin: 20 * guiApp.scaleFactor
@@ -132,16 +125,16 @@ DapRectangleLitAndShaded
             backgroundColorShow: currTheme.secondaryBackground
             defaultText: qsTr("Certificates")
             mainTextRole: "completeBaseName"
-            model: ListModel
-            {
+            model: ListModel {
                 id: certificatesModel
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Item {
+            Layout.fillHeight: true
+        }
 
-        DapButton
-        {
+        DapButton {
             textButton: qsTr("Create order")
             Layout.preferredHeight: 36 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
@@ -153,61 +146,49 @@ DapRectangleLitAndShaded
             fontButton: mainFont.dapFont.medium14
             enabled: comboboxCert.displayText !== "" && comboboxCert.displayText !== comboboxCert.defaultText
 
-            onClicked:
-            {
-                var fee = feeController.currentValue
-                var cert = comboboxCert.displayText
-                nodeMasterModule.createStakeOrderForMasterNode(fee, cert)
-                dapRightPanel.pop()
+            onClicked: {
+                // Commit any pending input in fee field before creating order
+                feeController.commitInput();
+
+                var fee = feeController.currentValue;
+                var cert = comboboxCert.displayText;
+                nodeMasterModule.createStakeOrderForMasterNode(fee, cert);
+                dapRightPanel.pop();
             }
         }
     }
 
-    Component.onCompleted:
-    {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList}) // 1 - Get List Certificates
+    Component.onCompleted: {
+        certificatesModule.requestCommand({
+            "certCommandNumber": DapCertificateCommands.GetSertificateList
+        }); // 1 - Get List Certificates
     }
 
-    Connections
-    {
+    Connections {
         target: certificatesModule
-        onCertificateManagerOperationResult:
-        {
-            var masterNodeCertName = nodeMasterModule.getMasterNodeCertName()
-            var foundIndex = -1
-            certificatesModel.clear()
-            for (var i = 0; i < result.data.length; ++i)
-            {
-                var item = result.data[i]
-                certificatesModel.append(item)
-                if(item["completeBaseName"] === masterNodeCertName)
-                {
-                    foundIndex = i
+        onCertificateManagerOperationResult: {
+            var masterNodeCertName = nodeMasterModule.getMasterNodeCertName();
+            var foundIndex = -1;
+            certificatesModel.clear();
+            for (var i = 0; i < result.data.length; ++i) {
+                var item = result.data[i];
+                certificatesModel.append(item);
+                if (item["completeBaseName"] === masterNodeCertName) {
+                    foundIndex = i;
                 }
             }
-            if(foundIndex >=0 )
-            {
-                comboboxCert.setCurrentIndex(foundIndex + 1)
+            if (foundIndex >= 0) {
+                comboboxCert.setCurrentIndex(foundIndex + 1);
             }
         }
     }
 
-    Connections
-    {
+    Connections {
         target: nodeMasterModule
-        function onCreatedStakeOrder(result)
-        {
-            var msg = result ? qsTr("Order created") : qsTr("Not created")
-            var iconPath = result ? pathResources + pathTheme + "/icons/other/check_icon.png" :
-                                    pathResources + pathTheme + "/icons/other/no_icon.png"
-            mainWindow.infoItem.showInfo(
-                                        0,0,
-                                        mainWindow.width*0.5,
-                                        8 * guiApp.scaleFactor,
-                                        msg,
-                                        iconPath)
+        function onCreatedStakeOrder(result) {
+            var msg = result ? qsTr("Order created") : qsTr("Not created");
+            var iconPath = result ? pathResources + pathTheme + "/icons/other/check_icon.png" : pathResources + pathTheme + "/icons/other/no_icon.png";
+            mainWindow.infoItem.showInfo(0, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, msg, iconPath);
         }
     }
 }
-
-

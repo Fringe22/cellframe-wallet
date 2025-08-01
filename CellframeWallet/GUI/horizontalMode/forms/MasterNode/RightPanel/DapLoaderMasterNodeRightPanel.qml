@@ -40,7 +40,9 @@ DapRectangleLitAndShaded
         qsTr("Deleting an order"),
         qsTr("Returning the configuration settings"),
         qsTr("Return of m-tokens"),
-        qsTr("Deleting a node")
+        qsTr("Deleting a node"),
+        qsTr("Stopping the node"),
+        qsTr("Launching the node")
     ]
 
     property var errorTexts: [
@@ -63,7 +65,9 @@ DapRectangleLitAndShaded
         qsTr("Node is not on the list yet. Please check its status in 15 seconds."),
         qsTr("I couldn't add a node."),
         qsTr("There was a problem with the return of tokens."),
-        qsTr("No stake invalidate hash found in the mempool.")
+        qsTr("No stake invalidate hash found in the mempool."),
+        qsTr("Problems with stopping the node."),
+        qsTr("There is a problem with launching the node. You may not have confirmed the launch.")
     ]
 
     ListModel
@@ -315,6 +319,7 @@ DapRectangleLitAndShaded
 
         function onFullStageListUpdate()
         {
+            stepsModel.clear()
             updateModelStage()
         }
 

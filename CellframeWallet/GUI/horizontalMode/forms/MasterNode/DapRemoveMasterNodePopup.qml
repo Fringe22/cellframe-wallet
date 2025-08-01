@@ -6,7 +6,7 @@ import "../controls"
 
 Item
 {
-    property var removeModel: ({})
+    property var removeModel: ({"nodeAddress" : "", "network": ""})
 
     Rectangle
     {
@@ -151,7 +151,7 @@ Item
 
                         Text
                         {
-                            text: removeModel.network
+                            text: removeModel.network || ""
                             color: currTheme.white
                             font: mainFont.dapFont.medium12
                             Layout.fillWidth: true
@@ -173,7 +173,7 @@ Item
 
                         Text
                         {
-                            text: removeModel.nodeAddress
+                            text: removeModel.nodeAddress || ""
                             color: currTheme.white
                             font: mainFont.dapFont.medium12
                             Layout.fillWidth: true
@@ -243,7 +243,7 @@ Item
                 enabled: checkBox.isChecked
                 onClicked:
                 {
-                    console.log("Deleting master node: " + removeModel.network)
+                    console.log("Deleting master node: " + (removeModel.network || "unknown"))
                     nodeMasterModule.cencelRegistration()
                     hide()
                 }
