@@ -11,6 +11,7 @@ DapRectangleLitAndShaded {
     property alias messageImage: imageMessage.source
     property alias headerTextElement: textHeader
     property alias bodyTextElement: textMessage
+    property alias gearIcon: gearIcon
 
     property string iconOk: pathResources + pathTheme + "/icons/other/check_icon.png"
     property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
@@ -84,7 +85,7 @@ DapRectangleLitAndShaded {
                 source: iconGear
                 width: 24 * guiApp.scaleFactor
                 height: 24 * guiApp.scaleFactor
-                visible: !textHeader.text.toLowerCase().includes("error")
+                visible: false
                 
                 x: messageText.x + (messageText.width - secondLineText.paintedWidth) / 2 + secondLineText.paintedWidth + 4 * guiApp.scaleFactor
                 y: messageText.y + (messageText.contentHeight / messageText.lineCount) * 1.5 - height / 2

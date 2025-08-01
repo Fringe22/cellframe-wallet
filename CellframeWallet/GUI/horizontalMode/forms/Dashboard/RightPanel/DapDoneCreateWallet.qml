@@ -16,12 +16,14 @@ DapRightPanelDone
         if(commandResult.success)
         {
             messageImage = iconOk
+            gearIcon.visible = true
         }
         else
         {
             messageImage = iconBad
             headerText = qsTr("Creating wallet error")
             messageText = commandResult.message
+            gearIcon.visible = false
         }
     }
 }
