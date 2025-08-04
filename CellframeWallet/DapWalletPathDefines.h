@@ -25,6 +25,7 @@ static const QString DAPPS_PATH;
 static const QString DAPPS_DOWNLOAD_PATH;
 static const QString WALLET_PATH;
 static const QString WALLET_NODE_PATH;
+static const QString CA_PATH;
 };
 
 }

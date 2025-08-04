@@ -317,8 +317,8 @@ DapRectangleLitAndShaded
                 currentFolder: shortcuts.home
                 onAccepted:
                 {
-                    console.log("File: ", fileUrl)
-                    if(nodeMasterModule.tryGetInfoCertificate(fileUrl)) isUpload = true
+                    console.log("File: ", selectedFile)
+                    if(nodeMasterModule.tryGetInfoCertificate(selectedFile)) isUpload = true
                     else isUpload = false
                 }
 

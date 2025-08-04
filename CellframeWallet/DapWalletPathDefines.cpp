@@ -72,6 +72,8 @@ const QString WalletDefines::WalletStorage::WALLET_PATH =
     QString(DATA_PATH + QDir::separator() + "wallet");
 const QString WalletDefines::WalletStorage::WALLET_NODE_PATH =
     QString(WALLET_PATH + QDir::separator() + "node");
+const QString WalletDefines::WalletStorage::CA_PATH =
+    QString(DATA_PATH + QDir::separator() + "ca");
 
 const QString WalletDefines::DApps::PLUGINS_PATH =
     QString(WalletStorage::DAPPS_PATH);

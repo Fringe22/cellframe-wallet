@@ -1,4 +1,5 @@
 #include "DapModuleCertificates.h"
+#include "DapWalletPathDefines.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "CellframeNodeConfig.h"
 #include <QFile>
@@ -31,7 +32,9 @@ void DapModuleCertificates::getCertificateList(const QVariantMap& params)
 
 void DapModuleCertificates::createCertificate(const QVariantMap& params)
 {
-    DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::createCertificateSlot);
+    QVariantMap request = params;
+    request.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::CA_PATH);
+    DapTaskRunner::run("CreateCertificateDirectCommand", request, this, &DapModuleCertificates::createCertificateSlot);
 }
 
 void DapModuleCertificates::dumpCertificate(const QVariantMap& params)
