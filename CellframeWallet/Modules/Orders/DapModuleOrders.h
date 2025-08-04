@@ -19,8 +19,7 @@ public:
 
     Q_INVOKABLE void getOrdersList();
 
-    Q_PROPERTY(int currentTab READ currentTab WRITE setCurrentTab)
-    Q_PROPERTY(qreal currentScrollPosition READ currentScrollPosition WRITE setCurrentScrollPosition NOTIFY currentScrollPositionChanged)
+    Q_PROPERTY(int currentTab READ currentTab WRITE setCurrentTab NOTIFY currentTabChanged)
 
     Q_PROPERTY(QString pkeyFilter READ getPkeyFilterText WRITE setPkeyFilterText NOTIFY pkeyFilterChanged)
     Q_INVOKABLE QString getPkeyFilterText() const { return m_pkeyFilter; }
@@ -33,15 +32,9 @@ public:
         return m_currentTab;
     }
 
-    qreal currentScrollPosition() const
-    {
-        return m_currentScrollPosition;
-    }
-
     void setStatusProcessing(bool status) override;
 public slots:
     void setCurrentTab(int tabIndex);
-    void setCurrentScrollPosition(qreal scrollPosition);
     void setPkeyFilterText(const QString &pkey);
     void setNodeAddrFilterText(const QString &nodeAddr);
 
@@ -66,7 +59,6 @@ private:
         Stake = 2
     };
     int m_currentTab{VPN};
-    qreal m_currentScrollPosition{0.0};
 
     QTimer *m_timerUpdateOrders;
 
@@ -104,7 +96,7 @@ signals:
     void sigCreateStakeOrder(const QVariant &result);
     void pkeyFilterChanged(const QString &pkey);
     void nodeAddrFilterChanged(const QString &nodeAddr);
-    void currentScrollPositionChanged(qreal scrollPosition);
+    void currentTabChanged();
 
 private slots:
     void slotUpdateOrders();

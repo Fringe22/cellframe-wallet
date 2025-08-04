@@ -152,15 +152,7 @@ void DapModuleOrders::setCurrentTab(int tabIndex)
     {
         m_currentTab = tabIndex;
         updateOrdersModel();
-    }
-}
-
-void DapModuleOrders::setCurrentScrollPosition(qreal scrollPosition)
-{
-    if (qAbs(m_currentScrollPosition - scrollPosition) > 0.1)
-    {
-        m_currentScrollPosition = scrollPosition;
-        emit currentScrollPositionChanged(m_currentScrollPosition);
+        emit currentTabChanged();
     }
 }
 
@@ -279,18 +271,7 @@ void DapModuleOrders::updateOrdersModel()
         return;
     }
 
-    // Save current scroll position before updating the model
-    qreal savedScrollPosition = m_currentScrollPosition;
-
     s_ordersModel->replaceAll(filteredItems);
-
-    // Restore scroll position
-    if (savedScrollPosition > 0.0)
-    {
-        // Set saved scroll position
-        // GridView will automatically adjust the position if it goes beyond the boundaries
-        setCurrentScrollPosition(savedScrollPosition);
-    }
 }
 
 void DapModuleOrders::addHashWithIndex(const QString &hash, int index)

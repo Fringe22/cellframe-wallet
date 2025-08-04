@@ -147,11 +147,11 @@ Page {
                 {
                     anchors.top: parent.bottom
                     anchors.topMargin: -3 * guiApp.scaleFactor
-                    width: tabsView.currentItem.width
+                    width: tabsView.currentItem ? tabsView.currentItem.width : 0
                     height: 2 * guiApp.scaleFactor
 
                     radius: 8
-                    x: tabsView.currentItem.x
+                    x: tabsView.currentItem ? tabsView.currentItem.x : 0
                     color: currTheme.lime
 
                     Behavior on x {NumberAnimation{duration: 200}}
