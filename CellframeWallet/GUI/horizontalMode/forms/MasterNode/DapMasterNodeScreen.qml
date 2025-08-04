@@ -35,68 +35,124 @@ Page
             anchors.fill: parent
             visible: modelMasterNode.count > 0
 
-            ListView
+            Rectangle
             {
-                id: tabsView
-                width: parent.width
                 height: 42 * guiApp.scaleFactor
-                anchors.top: parent.top
-                anchors.left: parent.left
-                orientation: ListView.Horizontal
-                model: modelMasterNode
-                interactive: false
-
-                delegate:
-                Item
+                width: parent.width
+                color: "transparent"
+                ListView
                 {
-                    property int textWidth: tabName.implicitWidth
-                    property int spacing: 24 * guiApp.scaleFactor
-                    property int iconWidth: isMaster ? masterNodeIcon.width + 4 * guiApp.scaleFactor : 0
+                    id: tabsView
+                    height: parent.height
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: updateButton.left
+                    orientation: ListView.Horizontal
+                    model: modelMasterNode
+                    interactive: false
 
-                    width: textWidth + iconWidth + spacing * 2
-                    height: 42 * guiApp.scaleFactor
-
-                    MouseArea
+                    delegate:
+                    Item
                     {
-                        anchors.fill: parent
-                        onClicked:
+                        property int textWidth: tabName.implicitWidth
+                        property int spacing: 24 * guiApp.scaleFactor
+                        property int iconWidth: isMaster ? masterNodeIcon.width + 4 * guiApp.scaleFactor : 0
+
+                        width: textWidth + iconWidth + spacing * 2
+                        height: 42 * guiApp.scaleFactor
+
+                        MouseArea
                         {
-                            nodeMasterModule.currentNetwork = network
-                            nodeMasterModule.currentIndexModel = index
-                            currentIndex = index
-                            updateTokens()
+                            anchors.fill: parent
+                            onClicked:
+                            {
+                                nodeMasterModule.currentNetwork = network
+                                nodeMasterModule.currentIndexModel = index
+                                currentIndex = index
+                                updateTokens()
+                                updateMasterNodeData()
+                                updateScreenVisibility()
+                            }
+                        }
+
+                        Text
+                        {
+                            id: tabName
+                            height: parent.height
+                            anchors.right: parent.right
+                            anchors.rightMargin: spacing
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+
+                            color: nodeMasterModule.currentNetwork === network ? currTheme.white : currTheme.gray
+                            font: mainFont.dapFont.medium14
+                            text: network
+
+                            Behavior on color {ColorAnimation{duration: 200}}
+                        }
+
+                        Image
+                        {
+                            id: masterNodeIcon
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: spacing
+                            source: {
+                                if (nodeNotFound) {
+                                    return pathResources + pathTheme + "/icons/other/no_icon.svg"
+                                } else {
+                                    return pathResources + pathTheme + "/icons/navigation/icon_master_node.svg"
+                                }
+                            }
+                            mipmap: true
+                            visible: isMaster
                         }
                     }
 
-                    Text
+                    Rectangle
                     {
-                        id: tabName
-                        height: parent.height
-                        anchors.right: parent.right
-                        anchors.rightMargin: spacing
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.top: parent.bottom
+                        anchors.topMargin: -3 * guiApp.scaleFactor
+                        width: modelMasterNode.count > 0 && tabsView.currentItem ? tabsView.currentItem.width : 0
+                        height: 2 * guiApp.scaleFactor
 
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
+                        radius: 8
+                        x: modelMasterNode.count > 0 && tabsView.currentItem ? tabsView.currentItem.x : 0
+                        z: parent.z + 1
+                        color: currTheme.lime
 
-                        color: nodeMasterModule.currentNetwork === network ? currTheme.white : currTheme.gray
-                        font: mainFont.dapFont.medium14
-                        text: network
-
-                        Behavior on color {ColorAnimation{duration: 200}}
+                        Behavior on x {NumberAnimation{duration: 200}}
+                        Behavior on width {NumberAnimation{duration: 200}}
                     }
+                }
 
-                    Image
-                    {
-                        id: masterNodeIcon
-                        width: 18 * guiApp.scaleFactor
-                        height: 18 * guiApp.scaleFactor
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: spacing
-                        source: pathResources + pathTheme + "/icons/navigation/icon_master_node.svg"
-                        mipmap: true
-                        visible: isMaster
+                Text
+                {
+                    id: progressText
+                    anchors.right: updateButton.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.rightMargin: 8 * guiApp.scaleFactor
+                    color: currTheme.gray
+                    font: mainFont.dapFont.medium12
+                    text: checkInfoNode.isUpdating ? qsTr("Checking %1... %2/%3").arg(nodeMasterModule.currentNetwork).arg(checkInfoNode.currentStage).arg(checkInfoNode.totalStages) : ""
+                    visible: checkInfoNode.isUpdating 
+                }
+
+                DapUpdateButton
+                {
+                    id: updateButton
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.rightMargin: 8 * guiApp.scaleFactor
+                    autoStart: checkInfoNode.isUpdating 
+                    visible: modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster || checkInfoNode.isUpdating 
+                    onClickUpdate: {
+                        nodeMasterModule.updateCurrentNetworkInfo();
+                        console.log("Update master node info for current network:", nodeMasterModule.currentNetwork);
                     }
                 }
 
@@ -109,36 +165,16 @@ Page
                     anchors.left: parent.left
                     color: currTheme.grid
                 }
-
-                Rectangle
-                {
-                    anchors.top: parent.bottom
-                    anchors.topMargin: -3 * guiApp.scaleFactor
-                    width: modelMasterNode.count > 0 ? tabsView.currentItem.width : 0
-                    height: 2 * guiApp.scaleFactor
-
-                    radius: 8
-                    x: modelMasterNode.count > 0 ? tabsView.currentItem.x : 0
-                    z: parent.z + 1
-                    color: currTheme.lime
-
-                    Behavior on x {NumberAnimation{duration: 200}}
-                    Behavior on width {NumberAnimation{duration: 200}}
-                }
             }
 
-            // Default screen
             DapMainMasterNodeScreen
             {
                 id: baseScreen
-                anchors.top: tabsView.bottom
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
+                anchors.fill: parent
+                anchors.topMargin: tabsView.height + (16 * guiApp.scaleFactor)
                 visible: !modelMasterNode.getObject(nodeMasterModule.currentIndexModel).isMaster
             }
 
-            // is master node Screen
             ScrollView
             {
                 id: masterScrollView
@@ -161,6 +197,8 @@ Page
                         id: masterNodeScreen
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
+                        masterNodeData: modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+                        masterNodeNotFoundPopup: mainWindow.masterNodeNotFoundPopup
                     }
                 }
             }
@@ -171,6 +209,14 @@ Page
     {
         tabsView.currentIndex = nodeMasterModule.currentIndexModel
         updateTokens()
+        updateMasterNodeData()
+        updateScreenVisibility()
+        nodeMasterModule.statusProcessing = true
+    }
+
+    Component.onDestruction: 
+    {
+        nodeMasterModule.statusProcessing = false
     }
 
     function updateTokens()
@@ -181,6 +227,32 @@ Page
         baseScreen.updateText()
     }
 
+    function updateScreenVisibility()
+    {
+        var currentModelObject = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+        var isMasterNode = currentModelObject ? currentModelObject.isMaster : false
+        
+        baseScreen.visible = !isMasterNode
+        masterScrollView.visible = isMasterNode
+        
+        if (updateButton) {
+            updateButton.visible = isMasterNode || (checkInfoNode && checkInfoNode.isUpdating)
+        }
+    }
+
+    function updateMasterNodeData()
+    {
+        if(masterNodeScreen)
+        {
+            var newData = modelMasterNode.getObject(nodeMasterModule.currentIndexModel)
+            // Only update if data actually changed
+            if(masterNodeScreen.masterNodeData !== newData)
+            {
+                masterNodeScreen.masterNodeData = newData
+            }
+        }
+    }
+
     function changeCurrentWallet(wallet)
     {
         if(wallet !== "") {
@@ -188,7 +260,6 @@ Page
             walletModule.updateWalletList()
         }
     }
-    // Binding to model count changes to update data when model is refreshed
     property int lastModelCount: 0
 
 
@@ -199,12 +270,44 @@ Page
         function onCurrentIndexModelChanged()
         {
             tabsView.currentIndex = nodeMasterModule.currentIndexModel
+            updateMasterNodeData()
+            updateScreenVisibility()
         }
 
         function onCurrentNetworkChanged()
         {
             updateTokens()
             changeCurrentWallet(nodeMasterModule.currentWalletName)
+            updateMasterNodeData()
+            updateScreenVisibility()
+        }
+
+        function onMasterNodeModelDataChanged()
+        {
+            updateTokens()
+            updateMasterNodeData()
+            updateScreenVisibility()
+        }
+
+        function onMasterNodeDataChanged()
+        {
+            updateTokens()
+            updateMasterNodeData()
+            updateScreenVisibility()
+        }
+
+        function onRegistrationNodeChanged()
+        {
+            updateTokens()
+            updateMasterNodeData()
+            updateScreenVisibility()
+        }
+
+        function onMasterNodeChanged()
+        {
+            updateTokens()
+            updateMasterNodeData()
+            updateScreenVisibility()
         }
     }
 }

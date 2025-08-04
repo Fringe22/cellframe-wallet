@@ -6,7 +6,15 @@ DapModuleDiagnostics::DapModuleDiagnostics(DapModulesController *parent)
     s_flagSendData        = ConfigDataManger().getSettings()->value("SendData").toBool();
     s_node_list_selected  = ConfigDataManger().getSettings()->value("s_node_list_selected").toJsonDocument();
 
+    // Create objects ONCE - thread and timer
+    s_thread = new QThread();
     s_node_list_timer = new QTimer();
+    s_node_list_timer->setSingleShot(false);
+    
+    // Create diagnostic object with proper parent for thread safety
+    m_diagnostic = new AbstractDiagnostic();
+    
+    // Use QueuedConnection for thread safety
     connect(s_node_list_timer, &QTimer::timeout,
             this, &DapModuleDiagnostics::slot_update_node_list,
             Qt::QueuedConnection);
@@ -16,12 +24,26 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
 {
     if(status)
     {
-        s_node_list_timer->start(10000);
-
-        s_thread = new QThread();
-        m_diagnostic = new AbstractDiagnostic();
-        m_diagnostic->moveToThread(s_thread);
+        // ACTIVATE - resume diagnostics and start thread/timer
+        m_diagnostic->resumeDiagnostics();
+        
+        // Only move timer to thread if it's currently in main thread
+        if (s_node_list_timer->thread() == QCoreApplication::instance()->thread()) {
+            s_node_list_timer->moveToThread(s_thread);
+            qDebug() << "Timer moved to worker thread";
+        } else {
+            qDebug() << "Timer already in worker thread, skipping moveToThread";
+        }
+        
+        // Start thread first
         s_thread->start();
+        
+        // Wait a bit for thread to initialize
+        QThread::msleep(10);
+
+        // Start timer AFTER thread is started and objects are moved
+        QMetaObject::invokeMethod(s_node_list_timer, "start", Qt::QueuedConnection, 
+                                 Q_ARG(int, 10000));
 
         connect(m_diagnostic, &AbstractDiagnostic::diagtool_socket_change_status,
                 this, &DapModuleDiagnostics::slot_connect_status_changed,
@@ -40,18 +62,19 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
     }
     else
     {
-        s_node_list_timer->stop();
+        // DEACTIVATE - pause diagnostics and stop timer/thread
+        m_diagnostic->pauseDiagnostics();
+        
+        // Stop timer safely
+        QMetaObject::invokeMethod(s_node_list_timer, "stop", Qt::QueuedConnection);
 
-        if (s_thread) {
+        if (s_thread && s_thread->isRunning()) {
             s_thread->quit();
             s_thread->wait();
-            s_thread->deleteLater();
-            s_thread = nullptr;
         }
+        
         if (m_diagnostic) {
             disconnect(m_diagnostic, nullptr, this, nullptr);
-            m_diagnostic->deleteLater();
-            m_diagnostic = nullptr;
         }
 
         s_socketConnectStatus = false;
@@ -93,11 +116,16 @@ void DapModuleDiagnostics::slot_diagnostic_data(QJsonDocument data)
 
 void DapModuleDiagnostics::slot_update_node_list()
 {
-    QJsonArray listNoMacInfo;
-    QJsonDocument data = m_diagnostic->get_list_data(listNoMacInfo);
-    QJsonDocument keys = m_diagnostic->get_list_keys(listNoMacInfo);
-    try_update_data(keys, data);
-    m_diagnostic->update_full_data();
+    // Use QMetaObject::invokeMethod to call methods on main thread object
+    QMetaObject::invokeMethod(this, [this]() {
+        QJsonArray listNoMacInfo;
+        QJsonDocument data = m_diagnostic->get_list_data(listNoMacInfo);
+        QJsonDocument keys = m_diagnostic->get_list_keys(listNoMacInfo);
+        try_update_data(keys, data);
+        
+        // Call update_full_data directly since we're already in main thread
+        m_diagnostic->update_full_data();
+    }, Qt::QueuedConnection);
 }
 
 void DapModuleDiagnostics::try_update_data(const QJsonDocument list, const QJsonDocument data)
