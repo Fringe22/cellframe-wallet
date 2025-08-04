@@ -679,7 +679,6 @@ Rectangle {
                 anchors.fill: parent
                 propagateComposedEvents: true
                 onClicked: {
-                    console.log("mainRowLayout clicked");
                     mainRowLayout.forceActiveFocus();
                     mainRowLayout.focus = true;
                     mouse.accepted = false;

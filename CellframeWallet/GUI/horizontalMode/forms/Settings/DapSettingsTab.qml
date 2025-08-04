@@ -25,7 +25,6 @@ DapPage {
     MouseArea {
         anchors.fill: parent
         onPressed: function(mouse) {
-            console.log("pressed")
             settingsScreen.control.forceActiveFocus()
             mouse.accepted = false
         }
@@ -58,7 +57,6 @@ DapPage {
         MouseArea {
             anchors.fill: parent
             onClicked: {
-                console.log("topPanel clicked")
                 topPanel.forceActiveFocus()
                 mouse.accepted = false
             }

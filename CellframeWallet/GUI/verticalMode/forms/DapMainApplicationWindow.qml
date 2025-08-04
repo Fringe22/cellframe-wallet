@@ -265,6 +265,15 @@ Page {
             source: headerWindow
             radius: 16
         }
+
+        MouseArea {
+            anchors.fill: parent
+            propagateComposedEvents: true
+            onPressed: function(mouse) {
+                parent.forceActiveFocus();
+                mouse.accepted = false;
+            }
+        }
     }
 
     DapDapsMenu {
