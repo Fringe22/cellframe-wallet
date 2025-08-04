@@ -154,6 +154,18 @@ void DapModuleMasterNode::updateModelByNetwork(const QString& network)
     {
         m_masterNodeModel->add(newItem);
     }
+
+    {
+        if(m_currentNetwork == newItem.network)
+        {
+            QString wallet = s_serviceCtrl->getDataManager()->getWalletManager()->getCurrentWallet().second;
+            if(newItem.rewardWalletName != wallet)
+            {
+                s_serviceCtrl->getDataManager()->getWalletManager()->setCurrentWallet(newItem.rewardWalletName);
+            }
+        }
+    }
+
     emit masterNodeModelDataChanged();
 }
 
@@ -527,7 +539,32 @@ void DapModuleMasterNode::checkInfoDataSlot()
 
 void DapModuleMasterNode::createStakeOrderForMasterNode(const QString& fee, const QString& certName)
 {
-    m_registrationMasterNode->createStakeOrderForMasterNode(fee, certName);
+    Dap::Coin feeCoin(fee);
+    QString feeDatoshi = feeCoin.toDatoshiString();
+    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_currentNetwork}
+                           ,{Dap::KeysParam::FEE, feeDatoshi}
+                           ,{Dap::KeysParam::CERT_NAME, certName}
+                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+
+    DapTaskRunner::run("DapCreateStakeOrder", request, [this](const QVariant &rcvData){
+        auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
+
+        QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
+        if(document.isNull() || document.isEmpty())
+        {
+            emit createdStakeOrder(false);
+            return;
+        }
+        QJsonObject replyObj = document.object();
+
+        if(!replyObj.contains("success"))
+        {
+            qWarning() << "[DapModuleMasterNode] [respondCreatedStakeOrder] Problems getting data from the team.";
+            emit createdStakeOrder(false);
+            return;
+        }
+        emit createdStakeOrder(replyObj["success"].toBool());
+    });
 }
 
 QString DapModuleMasterNode::getMasterNodeDataByNetwork(const QString& network, const QString& key)
