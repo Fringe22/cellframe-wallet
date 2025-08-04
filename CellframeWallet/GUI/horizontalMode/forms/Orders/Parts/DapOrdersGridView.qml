@@ -9,13 +9,10 @@ GridView {
 
     property int delegateMargin: 12 * guiApp.scaleFactor
     property int delegateContentMargin: 11 * guiApp.scaleFactor
-    property int delegateWidth: 327 * guiApp.scaleFactor
+    property int delegateWidth: 310 * guiApp.scaleFactor
     property int delegateHeight: 174 * guiApp.scaleFactor
 
     signal orderDetailsShow(var index)
-
-
-//    model: testOrdersModel
 
     cellWidth: delegateWidth + delegateMargin * 2
     cellHeight: delegateHeight + delegateMargin * 2
@@ -30,27 +27,9 @@ GridView {
         // Save and restore scroll position
     property bool skipScrollUpdate: false
     
-    onContentYChanged: {
-        if (!skipScrollUpdate) {
-            ordersModule.currentScrollPosition = contentY;
-        }
-    }
-
-    // Restore scroll position when module changes
-    Connections {
-        target: ordersModule
-        function onCurrentScrollPositionChanged(scrollPosition) {
-            if (Math.abs(contentY - scrollPosition) > 1.0) {
-                skipScrollUpdate = true;
-                contentY = scrollPosition;
-                skipScrollUpdate = false;
-            }
-        }
-    }
-
-    //TODO: scrolling is hidden behind the right border
     ScrollBar.vertical: ScrollBar {
         active: true
+        policy: ScrollBar.AlwaysOn
     }
 
 

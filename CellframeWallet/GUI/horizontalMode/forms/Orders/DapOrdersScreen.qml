@@ -105,10 +105,14 @@ Page {
                 currentIndex: ordersModule.currentTab
                 onCurrentIndexChanged:
                 {
-                    logicOrders.currentTabName = tabsModel.get(currentIndex).name
-                    logicOrders.currentTabTechName = tabsModel.get(currentIndex).techName
-                    ordersModule.currentTab = currentIndex
-                    navigator.clear()
+                    if(ordersModule.currentTab !== currentIndex)
+                    {
+                        logicOrders.currentTabName = tabsModel.get(currentIndex).name
+                        logicOrders.currentTabTechName = tabsModel.get(currentIndex).techName
+                        ordersModule.currentTab = currentIndex
+                        navigator.clear()
+                        ordersView.positionViewAtBeginning()
+                    }
                 }
 
                 delegate:
@@ -161,7 +165,7 @@ Page {
             Layout.fillHeight: true
             Layout.fillWidth: true
 
-            Layout.rightMargin: -24 * guiApp.scaleFactor
+            // Layout.rightMargin: -24 * guiApp.scaleFactor
 
             model: modelOrders
 
