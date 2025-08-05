@@ -9,11 +9,11 @@ Page {
     // Loading state properties
     property bool isShowLoadProgress: false
     property int percentLoading: modulesController.nodeLoadProgress
-    property bool isNodeWorking: cellframeNodeWrapper.nodeRunning
+    property bool isNodeWorking: (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled) ? cellframeNodeWrapper.nodeRunning : false
     property bool doneDelay: false
 
     // Internal loading state
-    property bool isLoading: isShowLoadProgress && ((percentLoading < 100 || doneDelay) && !app.nodeMode)
+    property bool isLoading: cellframeNodeWrapper.nodeInstalled && isShowLoadProgress && ((percentLoading < 100 || doneDelay) && !app.nodeMode)
 
     height: 60 * guiApp.scaleFactor
     background: Rectangle {

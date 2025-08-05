@@ -109,7 +109,7 @@ Item {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: cellframeNodeWrapper.nodeRunning
+                enabled: cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
 
                 DapCustomToolTip{
                     contentText: qsTr("Create certificate")
@@ -129,7 +129,7 @@ Item {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: cellframeNodeWrapper.nodeRunning
+                enabled: cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
 
                 onClicked:
                 {
@@ -159,7 +159,7 @@ Item {
                 textButton: qsTr("Export private certificate to public")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: root.certificateSelected && bothAccessTypeCertificateSelected && cellframeNodeWrapper.nodeRunning
+                enabled: root.certificateSelected && bothAccessTypeCertificateSelected && cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -200,7 +200,7 @@ Item {
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
                 visible: false
 
-                enabled: root.certificateSelected && cellframeNodeWrapper.nodeRunning
+                enabled: root.certificateSelected && cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -219,7 +219,7 @@ Item {
                 textButton: qsTr("Delete certificate")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: root.certificateSelected && cellframeNodeWrapper.nodeRunning
+                enabled: root.certificateSelected && cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor

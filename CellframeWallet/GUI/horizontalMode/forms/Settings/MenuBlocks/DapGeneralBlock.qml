@@ -351,7 +351,7 @@ ColumnLayout {
 
         textButton: {
             if (app.nodeMode === 0)
-                return cellframeNodeWrapper.nodeRunning ? qsTr("Stop Node") : qsTr("Start Node");
+                return cellframeNodeWrapper.nodeRunning && cellframeNodeWrapper.nodeInstalled ? qsTr("Stop Node") : qsTr("Start Node");
             return "";
         }
 
@@ -359,7 +359,7 @@ ColumnLayout {
         horizontalAligmentText: Text.AlignHCenter
 
         onClicked: {
-            if (cellframeNodeWrapper.nodeRunning)
+            if (cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled))
                 cellframeNodeWrapper.stopNode();
             else
                 cellframeNodeWrapper.startNode();

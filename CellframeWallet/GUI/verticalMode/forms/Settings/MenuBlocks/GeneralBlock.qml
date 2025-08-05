@@ -235,7 +235,7 @@ ColumnLayout {
                 hoverEnabled: true
 
                 textButton: qsTr("Wallet Controls")
-                enabled: cellframeNodeWrapper.nodeRunning
+                enabled: cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
