@@ -9,11 +9,11 @@ Page {
     // Loading state properties
     property bool isShowLoadProgress: false
     property int percentLoading: modulesController.nodeLoadProgress
-    property bool isNodeWorking: (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled) ? cellframeNodeWrapper.nodeRunning : false
+    property bool isNodeWorking: modulesController.nodeIsConnected
     property bool doneDelay: false
 
     // Internal loading state
-    property bool isLoading: cellframeNodeWrapper.nodeInstalled && isShowLoadProgress && ((percentLoading < 100 || doneDelay) && !app.nodeMode)
+    property bool isLoading: !app.nodeMode ? (isShowLoadProgress && ((percentLoading < 100 || doneDelay))) : false
 
     height: 60 * guiApp.scaleFactor
     background: Rectangle {
@@ -62,7 +62,7 @@ Page {
         width: parent.width / 2
         height: parent.height
         anchors.right: parent.right
-        visible: isLoading
+        visible: isLoading || (isShowLoadProgress && !isNodeWorking)
         z: 100
         color: currTheme.mainBackground
 
@@ -98,7 +98,8 @@ Page {
                 running: {
                     if (app.nodeMode === 0)
                         return percentLoading < 100 && !doneDelay && cellframeNodeWrapper.nodeServiceLoaded;
-                    return false;
+                    else
+                        return !isNodeWorking;
                 }
 
                 onStopped: {
@@ -126,21 +127,23 @@ Page {
             text: {
                 if (app.nodeMode === 0) {
                     if (!cellframeNodeWrapper.nodeInstalled)
-                        return qsTr("Node is not installed");
+                        return qsTr("Node is not installed.");
                     else if (!cellframeNodeWrapper.nodeServiceLoaded)
                         return qsTr("The node services are disabled. They can be enabled in the Settings tab.");
                     else if (percentLoading >= 100 || doneDelay)
-                        return qsTr("The node has loaded");
+                        return qsTr("The node has loaded.");
                     else if (percentLoading)
                         return qsTr("The node is currently being launched ") + percentLoading + "/100%";
                     else if (isNodeWorking)
-                        return qsTr("The node is currently being launched. Receving data from the node");
+                        return qsTr("The node is currently being launched. Receving data from the node...");
                     else if (!isNodeWorking)
                         return qsTr("The node has stopped. Please start it to continue using the wallet.");
                     else
-                        return qsTr("Unknown status node");
-                }
-                return "";
+                        return qsTr("Unknown status node.");
+                } else if (!isNodeWorking) {
+                    return qsTr("No connection to the node. Trying to connect...");
+                } else
+                    return "";
             }
         }
     }

@@ -44,7 +44,7 @@ Page {
             implicitWidth: 165 * guiApp.scaleFactor
             implicitHeight: 36 * guiApp.scaleFactor
             radius: currTheme.radiusButton
-            enabled: cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
+            enabled: modulesController.nodeIsConnected
             textButton: qsTr("Get started")
 
             fontButton: mainFont.dapFont.medium14

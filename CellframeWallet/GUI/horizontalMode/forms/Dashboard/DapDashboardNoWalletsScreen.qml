@@ -27,7 +27,7 @@ Page {
                 anchors.fill: parent
                 anchors.bottomMargin: 67 * guiApp.scaleFactor
                 spacing: 0
-                visible: walletModule.currentWalletIndex < 0 ? true : walletModelList.get(walletModule.currentWalletIndex).isLoad
+                visible: (walletModule.currentWalletIndex < 0 ? true : walletModelList.get(walletModule.currentWalletIndex).isLoad) || !(guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
 
                 Item {
                     Layout.fillHeight: true
@@ -45,7 +45,7 @@ Page {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 48 * guiApp.scaleFactor
 
-                    enabled: cellframeNodeWrapper.nodeRunning && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
+                    enabled: modulesController.nodeIsConnected
 
                     implicitWidth: 184 * guiApp.scaleFactor
                     implicitHeight: 36 * guiApp.scaleFactor
@@ -65,7 +65,7 @@ Page {
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 16 * guiApp.scaleFactor
-                visible: walletModule.currentWalletIndex < 0 ? false : !walletModelList.get(walletModule.currentWalletIndex).isLoad
+                visible: (walletModule.currentWalletIndex < 0 ? false : !walletModelList.get(walletModule.currentWalletIndex).isLoad) && (guiApp.nodeMode ? true : cellframeNodeWrapper.nodeInstalled)
 
                 Item {
                     Layout.fillHeight: true
