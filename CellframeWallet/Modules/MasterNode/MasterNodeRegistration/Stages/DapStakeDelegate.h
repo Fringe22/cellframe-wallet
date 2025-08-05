@@ -1,13 +1,13 @@
 #pragma once
 
 #include <QTimer>
-#include "DapAbstractMasterNodeCommand.h"
+#include "Modules/MasterNode/MasterNodeCommand/DapAbstractMasterNodeCommand.h"
 
 class DapStakeDelegate : public DapAbstractMasterNodeCommand
 {
     Q_OBJECT
 public:
-    DapStakeDelegate(DapServiceController *serviceController);
+    DapStakeDelegate();
     ~DapStakeDelegate();
 
     void stakeDelegate(const QVariantMap& masterNodeInfo);

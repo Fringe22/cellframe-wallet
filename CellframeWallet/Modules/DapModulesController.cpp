@@ -22,9 +22,10 @@
 
 static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 
-DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, int countRestart, QObject *parent)
+DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, DapApplication* dapApplication, int countRestart, QObject *parent)
     : QObject(parent)
     , s_serviceCtrl(serviceController)
+    , m_dapApplication(dapApplication)
     , s_appEngine(appEngine)
     , m_transuctionsManager(DapTransactionUIManager::instance())
     , m_configData(new ConfigDataManger())

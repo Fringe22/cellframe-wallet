@@ -147,6 +147,9 @@ DapBottomScreen{
                                 }
 
                                 DapContextMenu{
+                                    Component.onCompleted: {
+                                        setCustomPasteHandler(true)
+                                    }
                                     onCustomPaste: {
                                         if (recoveryType === "Words") {
                                             var words = clipboard.getText().split(" ")

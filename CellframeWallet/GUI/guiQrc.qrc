@@ -391,6 +391,7 @@
         <file>horizontalMode/forms/MasterNode/DapMainMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/DapMasterNodeTab.qml</file>
+        <file>horizontalMode/forms/MasterNode/DapMasterNodeNotFoundPopup.qml</file>
         <file>horizontalMode/forms/MasterNode/DapRemoveMasterNodePopup.qml</file>
         <file>horizontalMode/forms/Networks/logic/LogicNetworks.qml</file>
         <file>horizontalMode/forms/Networks/parts/DapInfoButton.qml</file>
@@ -647,6 +648,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/indicator_offline.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/indicator_online.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/indicator_online.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/gear_icon.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader_orange.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_20.svg</file>

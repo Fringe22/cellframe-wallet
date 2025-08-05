@@ -48,6 +48,8 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         qDebug() << "[DapModuleWallet] initDone";
         checkCurrentNetwork();
     });
+    connect(dataManager->getFeeManager(), &DapFeeManagerBase::feeUpdated,
+            this, &DapModuleWallet::slotFeeUpdated);
 
     // Connect wallet controller signals
     connect(m_walletController, &DWalletController::operationSuccess, this, &DapModuleWallet::walletOperationSuccess);
@@ -72,6 +74,11 @@ void DapModuleWallet::slotUpdateData()
 {
     m_walletModel->clear();
     m_infoWallet->clear();
+}
+
+void DapModuleWallet::slotFeeUpdated()
+{
+    emit sigFeeUpdated();
 }
 
 void DapModuleWallet::walletListChangedSlot()
@@ -231,18 +238,7 @@ void DapModuleWallet::setCurrentWallet(const QString& walletName)
 
 int DapModuleWallet::getIndexWallet(const QString& walletName) const
 {
-    auto& walletsInfo = getWalletsInfo();
-    QStringList walletsList = walletsInfo.keys();
-    int index = -1;
-    for(int i = 0; i < walletsList.size(); i++)
-    {
-        if(walletName == walletsList[i])
-        {
-            index = i;
-            break;
-        }
-    }
-    return index;
+    return getWalletManager()->getIndexWallet(walletName);
 }
 
 void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
@@ -674,6 +670,13 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
     // For async operations (Android Intent), signals will be emitted via controller callbacks
     
     return result;
+}
+
+void DapModuleWallet::updateFee(const QString &network)
+{
+    auto feeManager = s_serviceCtrl->getDataManager()->getFeeManager();
+    if(feeManager->isFeeNetEmpty(network))
+        feeManager->requestFeeForNetwork(network);
 }
 
 DapWalletsManager* DapModuleWallet::getWalletManager() const

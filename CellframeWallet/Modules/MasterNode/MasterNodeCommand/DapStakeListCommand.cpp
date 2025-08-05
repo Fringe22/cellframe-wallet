@@ -1,8 +1,13 @@
 #include "DapStakeListCommand.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "node_globals/NodeGlobals.h"
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include "CommandKeys.h"
 
-DapStakeListCommand::DapStakeListCommand(DapServiceController *serviceController)
-    :DapAbstractMasterNodeCommand(serviceController)
+DapStakeListCommand::DapStakeListCommand()
+    :DapAbstractMasterNodeCommand()
 {
 }
 
@@ -25,7 +30,7 @@ void DapStakeListCommand::respondListKeys(const QVariant &rcvData)
     QJsonObject replyObj = replyDoc.object();
     if(replyObj.contains("error"))
     {
-        qWarning() << "[DapStakeListCommand] [respondListKeys] Error message. " << replyObj["error"].toString();
+        qWarning() << "[MasterNode] [DapStakeListCommand] Error message: " << replyObj["error"].toString();
         errorReceived(14, "[respondListKeys]" + replyObj["error"].toString());
         return;
     }
@@ -40,18 +45,18 @@ void DapStakeListCommand::respondListKeys(const QVariant &rcvData)
 
     if(networkName != m_networkName)
     {
-        qDebug() << "[Master node] result network: " << networkName << "\tcurrent network: " << m_networkName;
+        qDebug() << "[MasterNode] result network: " << networkName << "\tcurrent network: " << m_networkName;
         return;
     }
     if(!result.contains("keys"))
     {
-        qWarning() << "[DapModuleMasterNode] Unexpected problem, key -keys- was not found.";
+                    qWarning() << "[MasterNode] [DapStakeListCommand] Unexpected problem, key -keys- was not found";
         errorReceived(14, "Other problems.");
         return;
     }
 
     auto keys = result["keys"].toArray();
-    for(const auto& itemValue: keys)
+    for(const auto& itemValue: std::as_const(keys))
     {
         auto item = itemValue.toObject();
         QString nodeAddr;
@@ -61,7 +66,7 @@ void DapStakeListCommand::respondListKeys(const QVariant &rcvData)
         }
         else
         {
-            qWarning() << "[DapStakeListCommand] Unexpected problem, key -node addr- was not found.";
+            qWarning() << "[MasterNode] [DapStakeListCommand] Unexpected problem, key -node addr- was not found";
         }
 
         if(nodeAddr != m_requiredNode)
@@ -77,7 +82,7 @@ void DapStakeListCommand::respondListKeys(const QVariant &rcvData)
 
 void DapStakeListCommand::nodeNotFound()
 {
-    qInfo() << QString("The node with address %1 was not found in the list.").arg(m_requiredNode);
+            qInfo() << QString("[MasterNode] The node with address %1 was not found in the list").arg(m_requiredNode);
 }
 
 void DapStakeListCommand::nodeFound(const QJsonObject& nodeInfo)
