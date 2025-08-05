@@ -119,7 +119,7 @@ DapRectangleLitAndShaded {
         ScrollView {
             id: scrollView
             visible: logicWallet.walletRecoveryType === "Words"
-            Layout.preferredHeight: 298 * guiApp.scaleFactor
+            Layout.preferredHeight: logicWallet.walletRecoveryType === "Words" ? 298 * guiApp.scaleFactor : 0
             Layout.fillWidth: true
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
@@ -313,9 +313,12 @@ DapRectangleLitAndShaded {
             Layout.preferredHeight: 16 * guiApp.scaleFactor
         }
 
+        Item {
+            Layout.fillHeight: true
+        }
+
         ColumnLayout {
             id: bottomPlace
-            Layout.alignment: Qt.AlignBottom
             Layout.fillWidth: true
             spacing: 16 * guiApp.scaleFactor
 
@@ -323,7 +326,7 @@ DapRectangleLitAndShaded {
                 //Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter
                 width: 90 * guiApp.scaleFactor
-                height: 28 * guiApp.scaleFactor
+                height: (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) ? 28 * guiApp.scaleFactor : 0
                 visible: logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode
 
                 Text {
