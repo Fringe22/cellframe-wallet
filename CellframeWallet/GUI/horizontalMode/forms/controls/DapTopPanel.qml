@@ -9,11 +9,11 @@ Page {
     // Loading state properties
     property bool isShowLoadProgress: false
     property int percentLoading: modulesController.nodeLoadProgress
-    property bool isNodeWorking: modulesController.isNodeWorking
+    property bool isNodeWorking: cellframeNodeWrapper.nodeRunning
     property bool doneDelay: false
 
     // Internal loading state
-    property bool isLoading: isShowLoadProgress && ((!isNodeWorking || doneDelay) && !app.nodeMode)
+    property bool isLoading: isShowLoadProgress && ((percentLoading < 100 || doneDelay) && !app.nodeMode)
 
     height: 60 * guiApp.scaleFactor
     background: Rectangle {
@@ -133,8 +133,10 @@ Page {
                         return qsTr("The node has loaded");
                     else if (percentLoading)
                         return qsTr("The node is currently being launched ") + percentLoading + "/100%";
-                    else if (cellframeNodeWrapper.nodeRunning)
+                    else if (isNodeWorking)
                         return qsTr("The node is currently being launched. Receving data from the node");
+                    else if (!isNodeWorking)
+                        return qsTr("The node has stopped. Please start it to continue using the wallet.");
                     else
                         return qsTr("Unknown status node");
                 }
@@ -178,7 +180,7 @@ Page {
     Connections {
         target: modulesController
         function onNodeWorkingChanged() {
-            if (modulesController.isNodeWorking && !modulesController.isFirstLaunch()) {
+            if (isNodeWorking && !modulesController.isFirstLaunch()) {
                 doneDelay = true;
                 delayTimer.start();
             }

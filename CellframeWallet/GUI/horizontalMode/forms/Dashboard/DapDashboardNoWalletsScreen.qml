@@ -45,7 +45,7 @@ Page {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 48 * guiApp.scaleFactor
 
-                    enabled: modulesController.isNodeWorking
+                    enabled: cellframeNodeWrapper.nodeRunning
 
                     implicitWidth: 184 * guiApp.scaleFactor
                     implicitHeight: 36 * guiApp.scaleFactor
