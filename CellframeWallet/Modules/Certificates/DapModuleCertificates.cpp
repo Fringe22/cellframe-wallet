@@ -34,7 +34,7 @@ void DapModuleCertificates::createCertificate(const QVariantMap& params)
 {
     QVariantMap request = params;
     request.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::CA_PATH);
-    DapTaskRunner::run("CreateCertificateDirectCommand", request, this, &DapModuleCertificates::createCertificateSlot);
+    DapTaskRunner::run("CreateCertificateCommand", request, this, &DapModuleCertificates::createCertificateSlot);
 }
 
 void DapModuleCertificates::dumpCertificate(const QVariantMap& params)
