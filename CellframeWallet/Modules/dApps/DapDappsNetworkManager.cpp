@@ -5,17 +5,40 @@
 #include <QTimer>
 #include <QDebug>
 #include <QRegularExpression>
+#include <QPointer>
+#include <QApplication>
 
 DapDappsNetworkManager::DapDappsNetworkManager(QString path, QString pathPlugins, QWidget *parent)
     : QWidget{parent}, m_path(std::move(path)), m_pathPlugins(std::move(pathPlugins)), m_reconnectTimer(new QTimer(this))
 {
     connect(m_reconnectTimer, &QTimer::timeout, this, &DapDappsNetworkManager::onReconnect);
     connect(this, &DapDappsNetworkManager::sigReload, this, &DapDappsNetworkManager::onReload);
+    
+    // Connect signal for thread-safe response processing
+    connect(this, &DapDappsNetworkManager::sigProcessResponse, this, &DapDappsNetworkManager::processCompleteResponse, Qt::QueuedConnection);
 }
 
 DapDappsNetworkManager::~DapDappsNetworkManager()
 {
     delete m_reconnectTimer;
+}
+
+void DapDappsNetworkManager::pauseOperations()
+{
+    m_paused = true;
+    
+    // Stop all timers
+    if (m_reconnectTimer && m_reconnectTimer->isActive()) {
+        m_reconnectTimer->stop();
+    }
+    
+    qDebug() << "DapDappsNetworkManager operations paused";
+}
+
+void DapDappsNetworkManager::resumeOperations()
+{
+    m_paused = false;
+    qDebug() << "DapDappsNetworkManager operations resumed";
 }
 
 void DapDappsNetworkManager::downloadFile(QString name)
@@ -160,6 +183,11 @@ void DapDappsNetworkManager::onReload()
 
 void DapDappsNetworkManager::fetchPluginsList()
 {
+    if (m_paused.load()) {
+        qDebug() << "Operations paused - skipping fetchPluginsList";
+        return;
+    }
+    
     qDebug() << "Fetching plugins list from:" << m_path;
     
     // Parse URL to extract host and port
@@ -197,7 +225,10 @@ void DapDappsNetworkManager::fetchPluginsList()
         processCompleteResponse(*accumulatedData, cli, timeoutTimer);
     });
     
-    timeoutTimer->start();
+    // Start timer in thread-safe manner
+    if (timeoutTimer) {
+        QMetaObject::invokeMethod(timeoutTimer, "start", Qt::QueuedConnection);
+    }
     
     // Check if host is valid
     if (host.isEmpty()) {
@@ -225,8 +256,9 @@ void DapDappsNetworkManager::fetchPluginsList()
             (*progressCallCount)++;
             *lastProgressTime = QDateTime::currentDateTime();
             
-            // Reset timeout timer on each progress call
-            timeoutTimer->start();
+            // Reset timeout timer on each progress call - use thread-safe method
+            // Note: Removed QMetaObject::invokeMethod to prevent crashes on deleted objects
+            // Timer will be managed by the main thread only
             
             if (data && chunkSize > 0) {
                 accumulatedData->append(static_cast<const char*>(data), chunkSize);
@@ -235,14 +267,10 @@ void DapDappsNetworkManager::fetchPluginsList()
             // Check if this might be the last chunk
             if (totalSize > 0 && accumulatedData->size() >= totalSize) {
                 // Process complete data now since success callback won't be called
-                QMetaObject::invokeMethod(this, [this, accumulatedData, cli, timeoutTimer]() {
-                    processCompleteResponse(*accumulatedData, cli, timeoutTimer);
-                }, Qt::QueuedConnection);
+                processCompleteResponse(*accumulatedData, cli, timeoutTimer);
             } else if (chunkSize == 0) {
                 // Process complete data now since success callback won't be called  
-                QMetaObject::invokeMethod(this, [this, accumulatedData, cli, timeoutTimer]() {
-                    processCompleteResponse(*accumulatedData, cli, timeoutTimer);
-                }, Qt::QueuedConnection);
+                processCompleteResponse(*accumulatedData, cli, timeoutTimer);
             }
         },
         // Error callback - called on network/connection errors
@@ -257,14 +285,29 @@ void DapDappsNetworkManager::fetchPluginsList()
 
 void DapDappsNetworkManager::processCompleteResponse(const QByteArray &responseData, HttpClient *cli, QTimer *timeoutTimer)
 {
-    // Stop and cleanup timers
-    if (timeoutTimer) {
-        timeoutTimer->stop();
-        timeoutTimer->deleteLater();
+    if (m_paused.load()) {
+        qDebug() << "Operations paused - ignoring HTTP response";
+        // Still cleanup timer and client
+        if (timeoutTimer) {
+            QMetaObject::invokeMethod(timeoutTimer, "stop", Qt::QueuedConnection);
+            QMetaObject::invokeMethod(timeoutTimer, "deleteLater", Qt::QueuedConnection);
+        }
+        if (cli) {
+            QMetaObject::invokeMethod(cli, "deleteLater", Qt::QueuedConnection);
+        }
+        return;
     }
     
-    // Cleanup HttpClient
-    cli->deleteLater();
+    // Use QMetaObject::invokeMethod for thread-safe timer operations
+    if (timeoutTimer) {
+        QMetaObject::invokeMethod(timeoutTimer, "stop", Qt::QueuedConnection);
+        QMetaObject::invokeMethod(timeoutTimer, "deleteLater", Qt::QueuedConnection);
+    }
+    
+    // Use QMetaObject::invokeMethod for thread-safe cleanup
+    if (cli) {
+        QMetaObject::invokeMethod(cli, "deleteLater", Qt::QueuedConnection);
+    }
     
     if (responseData.size() > 0) {
         QString responseBody = QString::fromUtf8(responseData);
@@ -288,7 +331,7 @@ void DapDappsNetworkManager::processCompleteResponse(const QByteArray &responseD
         qWarning() << "Empty response received";
     }
     
-    // Always emit signal on completion
+    // Use QMetaObject::invokeMethod for thread-safe signal emission
     QMetaObject::invokeMethod(this, [this]() {
         emit sigPluginsListFetched();
     }, Qt::QueuedConnection);

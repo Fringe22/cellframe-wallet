@@ -17,14 +17,17 @@
 
 #include "ConfigData/ConfigDataManger.h"
 
+class DapApplication;
+
 class DapModulesController : public QObject
 {
     Q_OBJECT
 public:
-    DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, int countRestart, QObject *parent = nullptr);
+    DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, DapApplication* dapApplication, int countRestart, QObject *parent = nullptr);
     ~DapModulesController();
 
     DapServiceController* getServiceController() const {return s_serviceCtrl;}
+    DapApplication* getDapApplication() const {return m_dapApplication;}
     void setConfigWorker(ConfigWorker* worker) {m_configWorker = worker;}
     ConfigWorker* getConfigWorker() {return m_configWorker;}
 
@@ -41,6 +44,7 @@ public:
     QQmlApplicationEngine* getAppEngine() {return s_appEngine;}
 
     DapServiceController *s_serviceCtrl;   
+    DapApplication *m_dapApplication = nullptr;
 
     Q_PROPERTY (bool isNodeWorking READ isNodeWorking NOTIFY nodeWorkingChanged)
     bool isNodeWorking(){return m_isNodeWorking;}

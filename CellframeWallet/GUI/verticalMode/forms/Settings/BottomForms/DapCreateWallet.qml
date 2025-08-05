@@ -8,7 +8,7 @@ import "../../controls"
 
 DapBottomScreen {
     id: root
-    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */    300 * guiApp.scaleFactor
+    shift: /*app.nodeMode !== 2 ? 800 * guiApp.scaleFactor : */     300 * guiApp.scaleFactor
     ListModel {
         id: signatureTypeWallet
         ListElement {
@@ -35,9 +35,13 @@ DapBottomScreen {
 
     ListModel {
         id: recoveryModel
-        ListElement{ name: qsTr("24 words")}
-        ListElement{ name: qsTr("12 words")}
-       // { "Export to file" or "Backup file" }
+        ListElement {
+            name: qsTr("24 words")
+        }
+        ListElement {
+            name: qsTr("12 words")
+        }
+        // { "Export to file" or "Backup file" }
     }
 
     ListModel {
@@ -83,6 +87,9 @@ DapBottomScreen {
         logicMainApp.walletSign = "";
         logicMainApp.walletName = "";
         logicMainApp.walletRecoveryType = qsTr("24 words");
+
+        // Reset recovery method ComboBox to default (24 words)
+        recoveryTypeWallet.currentIndex = 0;
 
         // Reset wallet version to most secure option (Version 2)
         walletHashManager.walletVersion = 2;
@@ -231,7 +238,7 @@ DapBottomScreen {
                 anchors.fill: parent
                 font: mainFont.dapFont.regular16
                 defaultText: qsTr("Standard")
-                onCurrentIndexChanged: /* no call*/    form.updateY()
+                onCurrentIndexChanged: /* no call*/     form.updateY()
             }
         }
 
@@ -440,10 +447,9 @@ DapBottomScreen {
                 } else if (comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.length < 4) {
                     textError.text = qsTr("Wallet password must contain at least 4 characters");
                     console.warn("Invalid password");
-                } else if (comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.text !== textInputPasswordConfirmWallet.text){
-                    textError.text = qsTr("You entered two different passwords. Please try again.")
-                    console.warn("Two different passwords")
-
+                } else if (comboBoxTypeWallet.displayText === "Protected" && textInputPasswordWallet.text !== textInputPasswordConfirmWallet.text) {
+                    textError.text = qsTr("You entered two different passwords. Please try again.");
+                    console.warn("Two different passwords");
                 } else {
                     textError.text = "";
 

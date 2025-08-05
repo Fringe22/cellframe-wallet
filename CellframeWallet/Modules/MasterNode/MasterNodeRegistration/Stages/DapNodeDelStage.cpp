@@ -1,9 +1,11 @@
 #include "DapNodeDelStage.h"
-#include "../DapMasterNodeKeys.h"
+#include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "CommandKeys.h"
+#include "node_globals/NodeGlobals.h"
 
-DapNodeDelStage::DapNodeDelStage(DapServiceController *serviceController)
-    :DapAbstractMasterNodeCommand(serviceController)
+DapNodeDelStage::DapNodeDelStage()
+    :DapAbstractMasterNodeCommand()
 {
 }
 
@@ -22,13 +24,13 @@ void DapNodeDelStage::deletedNode(const QVariant &rcvData)
     auto result = rcvData.toString();
     /// Regardless of the answer, we are completing the stage, the output has been implemented with errors so far.
 
-    qInfo() << "----The node has been deleted.-----";
+    qInfo() << "[MasterNode] The node has been deleted";
     stageComplated();
 
     /// TODO: A memo for implementation after editing by the node.
     // if(result.contains("successfully"))
     // {
-    //     qInfo() << "----The node has been deleted.-----";
+    //     qInfo() << "[MasterNode] The node has been deleted";
     //     stageComplated();
     // }
     // else

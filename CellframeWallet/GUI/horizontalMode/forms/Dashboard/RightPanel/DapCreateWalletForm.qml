@@ -5,8 +5,7 @@ import "qrc:/widgets"
 import "../../../"
 import "../../controls"
 
-DapRectangleLitAndShaded
-{
+DapRectangleLitAndShaded {
     property alias dapTextHeader: textHeader
     property alias dapButtonClose: itemButtonClose
     property alias dapTextInputNameWallet: textInputNameWallet
@@ -250,8 +249,7 @@ DapRectangleLitAndShaded
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet")
-                                                                    : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
+                        contentText: !logicWallet.restoreWalletMode ? qsTr("Remember the password for further activation of the wallet") : qsTr("If you enter the password incorrectly, a new wallet will be created. To gain access to a protected wallet, you must enter the correct password")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
@@ -284,12 +282,14 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
-                        DapContextMenu{isActiveCopy: false}
+                        DapContextMenu {
+                            isActiveCopy: false
+                        }
                     }
                 }
 
@@ -320,12 +320,14 @@ DapRectangleLitAndShaded
                         bottomLine.anchors.rightMargin: 0
                         indicatorTopMargin: 2 * guiApp.scaleFactor
                         indicatorVisible: true
-                        indicatorSourceDisabled:      pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
-                        indicatorSourceEnabled:       pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
+                        indicatorSourceDisabled: pathResources + pathTheme + "/icons/other/icon_eyeHide.svg"
+                        indicatorSourceEnabled: pathResources + pathTheme + "/icons/other/icon_eyeShow.svg"
                         indicatorSourceDisabledHover: pathResources + pathTheme + "/icons/other/icon_eyeHideHover.svg"
-                        indicatorSourceEnabledHover:  pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
+                        indicatorSourceEnabledHover: pathResources + pathTheme + "/icons/other/icon_eyeShowHover.svg"
                         selectByMouse: true
-                        DapContextMenu{isActiveCopy: false}
+                        DapContextMenu {
+                            isActiveCopy: false
+                        }
                     }
                 }
 
@@ -372,13 +374,12 @@ DapRectangleLitAndShaded
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
                             onClicked: {
-                                logicWallet.walletRecoveryType = "Words"
-                                logicWallet.is12Words = false
+                                logicWallet.walletRecoveryType = "Words";
+                                logicWallet.is12Words = false;
                             }
                         }
 
-                        DapRadioButton
-                        {
+                        DapRadioButton {
                             id: buttonSelectionWords12
                             Layout.fillWidth: true
                             nameRadioButton: qsTr("12 words")
@@ -388,8 +389,8 @@ DapRectangleLitAndShaded
                             fontRadioButton: mainFont.dapFont.regular16
                             implicitHeight: indicatorInnerSize
                             onClicked: {
-                                logicWallet.walletRecoveryType = "Words"
-                                logicWallet.is12Words = true
+                                logicWallet.walletRecoveryType = "Words";
+                                logicWallet.is12Words = true;
                             }
                         }
 
@@ -487,14 +488,11 @@ DapRectangleLitAndShaded
                         anchors.leftMargin: 16
                     }
 
-                    DapToolTipInfo{
+                    DapToolTipInfo {
                         anchors.right: parent.right
                         anchors.rightMargin: 16 * guiApp.scaleFactor
                         anchors.verticalCenter: parent.verticalCenter
-                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n"+
-                                          "belong to the Celframe Wallet application.\n\n"+
-                                          "Node - the ownership rights of the created wallet\n"+
-                                          "belong to node")
+                        contentText: qsTr("Wallet - the ownership rights of the created wallet\n" + "belong to the Celframe Wallet application.\n\n" + "Node - the ownership rights of the created wallet\n" + "belong to node")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
                 }
@@ -508,8 +506,7 @@ DapRectangleLitAndShaded
                     Layout.topMargin: 13
                     visible: app.nodeMode !== 2
 
-                    ColumnLayout
-                    {
+                    ColumnLayout {
                         id: columnChooseStorageLocation
                         spacing: 10
                         anchors.fill: parent
@@ -570,8 +567,7 @@ DapRectangleLitAndShaded
                         sourceSize.width: 46 * guiApp.scaleFactor
                         sourceSize.height: 46 * guiApp.scaleFactor
                         property bool isChecked: false
-                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png"
-                                          : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
+                        source: isChecked ? pathResources + pathTheme + "/icons/other/ic_checkbox_on.png" : pathResources + pathTheme + "/icons/other/ic_checkbox_off.png"
 
                         MouseArea {
                             anchors.fill: parent
@@ -584,8 +580,7 @@ DapRectangleLitAndShaded
                         Layout.fillWidth: true
                         font: mainFont.dapFont.regular14
                         color: currTheme.white
-                        text: logicWallet.restoreWalletMode ? qsTr("I understand that if I enter my\npassword incorrectly, I will not be\nable to restore my wallet")
-                                                            : qsTr("I understand that if I lose my\npassword, I will not be able to restore \nmy wallet")
+                        text: logicWallet.restoreWalletMode ? qsTr("I understand that if I enter my\npassword incorrectly, I will not be\nable to restore my wallet") : qsTr("I understand that if I lose my\npassword, I will not be able to restore \nmy wallet")
                         wrapMode: Text.WordWrap
                         MouseArea {
                             anchors.fill: parent
@@ -637,8 +632,14 @@ DapRectangleLitAndShaded
                     logicWallet.walletType = "Standart";
                     textInputPasswordWallet.text = "";
                     textInputPasswordConfirmWallet.text = "";
+
+                    // Reset recovery method radio buttons to default (24 words)
+                    buttonSelectionWords.checked = true;
+                    buttonSelectionWords12.checked = false;
+                    logicWallet.is12Words = false;
+
                     // Reset wallet version to most secure option (Version 2)
-                    walletHashManager.walletVersion = 2
+                    walletHashManager.walletVersion = 2;
                 }
             }
         }
