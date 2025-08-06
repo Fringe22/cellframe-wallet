@@ -186,6 +186,16 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
 
     QStringList networks = resultObj.keys();
 
+    auto isContains = [this](const QString& hash) -> bool
+    {
+        const auto& model = m_ordersModel.getItems();
+        auto item = std::find_if(model.begin(), model.end(), [&hash](const DapOrdersModel::Item& item)
+                     {
+            return hash == item.hash;
+        });
+        return item != model.end();
+    };
+
     for(const QString &network : std::as_const(networks))
     {
         QJsonArray ordersArr = resultObj[network].toArray();
@@ -238,7 +248,7 @@ void DapModuleOrders::modelProcessing(const QVariant &rcvData, bool dexFlag)
                 itemOrder.units         = obj["units"].toString();
             }
 
-            m_ordersModel.add(itemOrder);
+            if(!isContains(itemOrder.hash)) m_ordersModel.add(itemOrder);
         }
     }
     if(dexFlag)
