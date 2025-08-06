@@ -19,9 +19,8 @@ Controls.DapTopPanel {
     property var walletSettingsPopup: null
     property var exportWalletPopup: null
 
-    Controls.DapLoadingTopPanel {
-        id: loadingTopPanel
-    }
+    // Enable loading progress display for this panel
+    isShowLoadProgress: true
 
     RowLayout {
         id: layout
@@ -35,6 +34,7 @@ Controls.DapTopPanel {
             Layout.leftMargin: 24 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignVCenter
             Layout.bottomMargin: 1 * guiApp.scaleFactor
+            visible: isNodeWorking
         }
 
         DapWalletComboBox {
@@ -47,6 +47,8 @@ Controls.DapTopPanel {
             width: 220 * guiApp.scaleFactor
             displayText: walletModule.currentWalletName
             font: mainFont.dapFont.regular14
+            enabled: isNodeWorking
+            visible: isNodeWorking
 
             model: walletModelList
 
@@ -67,9 +69,9 @@ Controls.DapTopPanel {
             width: 32 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
             radius: 4
+            visible: isNodeWorking && isModel
             color: area.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
 
-            visible: isModel
             Image {
                 anchors.centerIn: parent
                 source: {
@@ -108,7 +110,10 @@ Controls.DapTopPanel {
             width: 32 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
             radius: 4
-            color: settingsArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
+            color: enabled ? settingsArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground : currTheme.input
+            enabled: isNodeWorking
+            visible: isNodeWorking
+
 
             Image {
                 anchors.centerIn: parent
@@ -142,7 +147,8 @@ Controls.DapTopPanel {
         Widgets.DapButton {
             id: newPaymentButton
             Layout.rightMargin: 24 * guiApp.scaleFactor
-            enabled: statusProtected !== "non-Active"
+            enabled: statusProtected !== "non-Active" && !isLoading
+            visible: isNodeWorking
 
             textButton: qsTr("Send")
 

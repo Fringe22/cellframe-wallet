@@ -14,12 +14,11 @@ Controls.DapTopPanel {
     //    radius: currTheme.frameRadius
     //    color: currTheme.backgroundPanel
 
+    // Enable loading progress display for this panel
+    isShowLoadProgress: true
+
     ListModel {
         id: stockModelTokens
-    }
-
-    Controls.DapLoadingTopPanel {
-        id: loadingTopPanel
     }
 
     RowLayout {

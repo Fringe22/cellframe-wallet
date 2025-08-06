@@ -37,7 +37,7 @@ Page
 
             DapLoadingPanel
             {
-                spinerEnabled: cellframeNodeWrapper.nodeRunning
+                spinerEnabled: modulesController.nodeIsConnected
                 anchors.topMargin: tokensShowHeader.height
             }
 

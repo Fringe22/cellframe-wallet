@@ -308,7 +308,6 @@
         <file>horizontalMode/forms/controls/DapFirstSelectMode.qml</file>
         <file>horizontalMode/forms/controls/DapLoadIndicator.qml</file>
         <file>horizontalMode/forms/controls/DapLoadingPanel.qml</file>
-        <file>horizontalMode/forms/controls/DapLoadingTopPanel.qml</file>
         <file>horizontalMode/forms/controls/DapMainButtonsMenu.qml</file>
         <file>horizontalMode/forms/controls/DapMenuButton.qml</file>
         <file>horizontalMode/forms/controls/DapMenuButtonMobile.qml</file>

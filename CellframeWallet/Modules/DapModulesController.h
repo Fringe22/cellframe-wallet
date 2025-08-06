@@ -32,6 +32,7 @@ public:
     ConfigWorker* getConfigWorker() {return m_configWorker;}
 
     void setWalletList(const QStringList& walletList);
+    void setNodeIsConnected(const bool &isConnected);
 
     void initModules();
     void initWorkers();
@@ -51,6 +52,9 @@ public:
 
     Q_PROPERTY (int nodeLoadProgress READ nodeLoadProgress NOTIFY nodeLoadProgressChanged)
     int nodeLoadProgress(){return m_nodeLoadProgress;}
+
+    Q_PROPERTY (bool nodeIsConnected READ nodeIsConnected NOTIFY nodeIsConnectedChanged)
+    int nodeIsConnected(){return m_nodeIsConnected;}
 
     Q_INVOKABLE bool isFirstLaunch() { return m_lastProgress == 0; }
     
@@ -74,6 +78,7 @@ signals:
 
     void nodeWorkingChanged();
     void nodeLoadProgressChanged();
+    void nodeIsConnectedChanged();
 
     void sigNodeModeChagned();
 
@@ -104,6 +109,7 @@ private:
     QMap<QString, QMap<int, int>> m_networksLoadProgress;
     QJsonArray nodeLoadProgressJson;
     int m_nodeLoadProgress = 0;
+    bool m_nodeIsConnected{false};
     // Need to know it was first launch or restore after reboot node
     int m_lastProgress = 0;
     int m_countRestart = 0;
