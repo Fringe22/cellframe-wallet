@@ -7,10 +7,8 @@ import "../controls" as Controls
 import "qrc:/widgets"
 
 Controls.DapTopPanel {
-
-    Controls.DapLoadingTopPanel {
-        id: loadingTopPanel
-    }
+    // Enable loading progress display for this panel
+    isShowLoadProgress: true
 
     RowLayout {
         id: layout
