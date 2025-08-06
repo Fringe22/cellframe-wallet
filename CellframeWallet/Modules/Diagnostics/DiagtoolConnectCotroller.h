@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QDebug>
+#include <QPointer>
 
 #include <QTimer>
 #include <QTime>
@@ -28,6 +29,7 @@ public:
 public:
     bool getConncetState(){return m_connectStatus;}
     quint64 writeSocket(QByteArray data);
+    void disconnectFromHost();
 
 private slots:
     void slotError();

@@ -33,6 +33,8 @@ public:
 
     QQmlApplicationEngine *qmlEngine();
 
+    CellframeNodeQmlWrapper *nodeWrapper() const { return m_nodeWrapper; }
+
     Q_INVOKABLE void setClipboardText(const QString &text);
 
     Q_PROPERTY(int nodeMode READ nodeMode WRITE setNodeMode NOTIFY nodeModeChanged)

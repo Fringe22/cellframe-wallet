@@ -54,6 +54,7 @@ Rectangle {
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
     property alias removeMasterNodePopup: removeMasterNodePopup
+    property alias masterNodeNotFoundPopup: masterNodeNotFoundPopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
@@ -209,6 +210,13 @@ Rectangle {
 
     DapRemoveMasterNodePopup {
         id: removeMasterNodePopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapMasterNodeNotFoundPopup {
+        id: masterNodeNotFoundPopup
         anchors.fill: parent
         visible: false
         z: 10
@@ -918,12 +926,14 @@ Rectangle {
         for (var j = 0; j < modelMenuTab.count; ++j) {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (tabsHiddenInNodeMode.indexOf(tabTag) !== -1) {
-                modelMenuTab.setProperty(j, "showTab", !app.nodeMode);
-            } else if (tabTag === "Console") {
-                modelMenuTab.setProperty(j, "showTab", app.nodeMode !== 2);
+            if (app.nodeMode !== 0) {
+                if (tabTag === "Console" && app.nodeMode === 2) {
+                    modelMenuTab.setProperty(j, "showTab", false);
+                } else {
+                    modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
+                }
             } else {
-                modelMenuTab.setProperty(j, "showTab", true);
+                logicMainApp.initTabs();
             }
         }
         menuTabChanged();

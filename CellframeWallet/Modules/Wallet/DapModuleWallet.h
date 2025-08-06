@@ -72,6 +72,7 @@ public:
     // Wallet export/import methods - now use controller
     Q_INVOKABLE QVariantMap exportWallet(const QString &walletName, const QString &exportPath);
     Q_INVOKABLE QVariantMap importWallet(const QString &importPath);
+    Q_INVOKABLE void updateFee(const QString &network);
 
     // Public access to wallet manager for controller
     DapWalletsManager* getWalletManager() const;
@@ -80,7 +81,6 @@ private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
 
 protected:
-    virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();
     int getIndexWallet(const QString& walletName) const;
     QString getSavedNetwork();
@@ -91,6 +91,7 @@ signals:
     void sigTxCreate(const QVariant& result);
     void sigWalletCreate(const QVariant& result);
     void sigWalletRemove(const QVariant& result);
+    void sigFeeUpdated();
 
     void walletsModelChanged(QString walletName);
     void listWalletChanged();
@@ -114,6 +115,7 @@ protected slots:
     void rcvRemoveWallet(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
+    void slotFeeUpdated();
 
     void createTx(const QVariantMap &args);
 
@@ -122,6 +124,8 @@ private slots:
     void walletListChangedSlot();
     void walletInfoChangedSlot(const QString &walletName, const QString &networkName);
     void currentWalletChangedSlot();
+    void saveWalletConfig(const QString &walletName);
+    void updateWalletModels(const QString &walletName, const QString &networkName);
 
     //new slot
     void rcvDefatultTxReply(const QVariant &rcvData);

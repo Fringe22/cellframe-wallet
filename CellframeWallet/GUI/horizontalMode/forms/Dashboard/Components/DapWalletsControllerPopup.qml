@@ -186,7 +186,7 @@ Item {
                         Item {
                             id: nodeWalletIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: 24
+                            Layout.rightMargin: isNodeWallet && statusProtected !== "" ? 8 : 24 * guiApp.scaleFactor
                             width: 32
                             height: 32
                             visible: isNodeWallet
@@ -212,7 +212,7 @@ Item {
                         Rectangle {
                             id: protectIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: 8 * guiApp.scaleFactor
+                            Layout.rightMargin: !isNodeWallet ? 8 : 24 * guiApp.scaleFactor
                             width: 32 * guiApp.scaleFactor
                             height: 32 * guiApp.scaleFactor
                             radius: 4

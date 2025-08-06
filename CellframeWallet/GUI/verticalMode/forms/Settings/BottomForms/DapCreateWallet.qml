@@ -80,6 +80,9 @@ DapBottomScreen {
         logicMainApp.walletName = "";
         logicMainApp.walletRecoveryType = qsTr("24 words");
 
+        // Reset recovery method ComboBox to default (24 words)
+        recoveryTypeWallet.currentIndex = 0;
+
         // Reset wallet version to most secure option (Version 2)
         walletHashManager.walletVersion = 2;
     }

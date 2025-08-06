@@ -742,9 +742,14 @@ DapRectangleLitAndShaded {
                     logicWallet.walletType = "Standart";
                     textInputPasswordWallet.text = "";
                     textInputPasswordConfirmWallet.text = "";
+
+                    // Reset recovery method radio buttons to default (24 words)
+                    buttonSelectionWords.checked = true;
+                    buttonSelectionWords12.checked = false;
+                    logicWallet.is12Words = false;
+
                     // Reset wallet version to most secure option (Version 2)
                     walletHashManager.walletVersion = 2;
-
                     // Initialize button visibility
                     multiSignatureSection.updateButtonVisibility();
                 }

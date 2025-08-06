@@ -5,8 +5,8 @@ import "../../controls"
 
 DapDoneScreen
 {
-    headerText: qsTr("Wallet created\nsuccessfully")
-    messageText: qsTr("Now you can manage your\nwallets in Settings")
+    headerText: qsTr("Wallet created\nsuccessfully!")
+    messageText: qsTr("You can now manage your wallets in the 'Wallet Controls' menu on the Settings page")
 
     pageHeight: 401 * guiApp.scaleFactor
 

@@ -11,9 +11,11 @@ DapRectangleLitAndShaded {
     property alias messageImage: imageMessage.source
     property alias headerTextElement: textHeader
     property alias bodyTextElement: textMessage
+    property alias gearIcon: gearIcon
 
     property string iconOk: pathResources + pathTheme + "/icons/other/check_icon.png"
     property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
+    property string iconGear: pathResources + pathTheme + "/icons/other/gear_icon.png"
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
@@ -46,14 +48,48 @@ DapRectangleLitAndShaded {
             font: mainFont.dapFont.medium24
         }
 
-        Text
+        Item
         {
             id: textMessage
             Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            color: currTheme.gray
-            font: mainFont.dapFont.regular16
+            Layout.preferredHeight: messageText.implicitHeight
+            
+            property alias text: messageText.text
+            property alias font: messageText.font
+            property alias color: messageText.color
+            property alias wrapMode: messageText.wrapMode
+            property alias horizontalAlignment: messageText.horizontalAlignment
+            
+            Text
+            {
+                id: messageText
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                color: currTheme.gray
+                font: mainFont.dapFont.regular16
+            }
+            
+            Text
+            {
+                id: secondLineText
+                visible: false
+                font: messageText.font
+                text: "in 'Wallet controls' menu"
+            }
+            
+            Image
+            {
+                id: gearIcon
+                source: iconGear
+                width: 24 * guiApp.scaleFactor
+                height: 24 * guiApp.scaleFactor
+                visible: false
+                
+                x: messageText.x + (messageText.width - secondLineText.paintedWidth) / 2 + secondLineText.paintedWidth + 4 * guiApp.scaleFactor
+                y: messageText.y + (messageText.contentHeight / messageText.lineCount) * 1.5 - height / 2
+            }
         }
 
         Item
