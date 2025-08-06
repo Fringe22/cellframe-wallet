@@ -98,6 +98,8 @@ DapRectangleLitAndShaded {
             Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.preferredHeight: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
+            Layout.leftMargin: 15 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
 
             Text {
                 id: textTopMessage
