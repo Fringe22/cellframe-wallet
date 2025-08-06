@@ -125,9 +125,9 @@ Item {
                 isSynch: true
                 onClicked:
                 {
-                    buttonSync.updateFakeButton(true)
+                    updateFakeButton(true)
                     networksModule.goSync(networkName)
-                    logicNet.delay(800, function(){buttonSync.updateFakeButton(false)})
+                    logicNet.delay(800, function(){if(buttonSync)updateFakeButton(false)})
                 }
             }
 
@@ -152,7 +152,7 @@ Item {
                     if(!app.nodeMode)
                     {
                         logicNet.delay(300, function(){
-                            if(buttonNetwork) buttonNetwork.updateFakeButton(false)
+                            if(buttonNetwork) updateFakeButton(false)
                         })
     //                    buttonNetwork.updateFakeButton(false)//buttonNetwork.isFakeStateButton = false;
                         if (targetState !== "NET_STATE_ONLINE" && networkState !== "NET_STATE_ONLINE" )
