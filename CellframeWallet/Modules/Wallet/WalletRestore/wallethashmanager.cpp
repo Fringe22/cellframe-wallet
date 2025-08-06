@@ -186,7 +186,7 @@ void WalletHashManager::getHashForFile(QString pass)
 {
     cryptographicHash.reset();
     cryptographicHash.addData(currentData);
-    if (!pass.isEmpty())
+    if (m_walletVersion == 1 && !pass.isEmpty())
         cryptographicHash.addData(pass.toLocal8Bit());
     currentHash = "0x" + cryptographicHash.result().toHex();
     emit setHashString(currentHash);
