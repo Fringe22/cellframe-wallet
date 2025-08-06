@@ -24,9 +24,11 @@ bool OrdersProxyModel::filterAcceptsRow(int source_row, const QModelIndex &sourc
 
     bool isPKey = m_pkey == "All" || m_pkey == item.pkey;
 
+    bool isNet = m_network == item.network || m_network == "All";
+
     bool isNodeAddr = m_nodeAddr.isEmpty() || m_nodeAddr == item.node_addr;
 
-    return isPKey && isNodeAddr;
+    return isPKey && isNodeAddr && isNet;
 }
 
 void OrdersProxyModel::setPkeyFilter(const QString& data)
@@ -38,6 +40,13 @@ void OrdersProxyModel::setPkeyFilter(const QString& data)
 void OrdersProxyModel::setNodeAddrFilter(const QString& data)
 {
     m_nodeAddr = data == "All" ? QString() : data;
+    invalidateFilter();
+}
+
+void OrdersProxyModel::setFilter(const QString &net, const QString &pKey)
+{
+    m_network = net;
+    m_pkey = pKey == "All" ? "All" : pKey;
     invalidateFilter();
 }
 
