@@ -108,7 +108,7 @@ DapRectangleLitAndShaded {
                 color: currTheme.lightGreen
                 wrapMode: Text.WordWrap
                 font.family: "Quicksand"
-                font.pixelSize: 12
+                font.pixelSize: logicWallet.walletRecoveryType === "Words" ? 12 : 14
             }
         }
 
