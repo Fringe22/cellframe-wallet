@@ -6,6 +6,7 @@
         <file>verticalMode/forms/controls/DapAwareSeedPhrase.qml</file>
         <file>verticalMode/forms/controls/DapBottomPopup.qml</file>
         <file>verticalMode/forms/controls/DapBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/DapCertificatesComboBox.qml</file>
         <file>verticalMode/forms/controls/DapContextMenu.qml</file>
         <file>verticalMode/forms/controls/DapDeactivateWalletPopup.qml</file>
         <file>verticalMode/forms/controls/DapDoneScreen.qml</file>
@@ -267,6 +268,7 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/IPAddressInputWithHistory.qml</file>
+        <file>verticalMode/forms/controls/MultiSignVerticalComponent.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
@@ -693,6 +695,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
+        <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -710,5 +713,8 @@
         <file>otherQrc/english_words.txt</file>
         <file>otherQrc/Splash-screen.svg</file>
         <file>otherQrc/Splash-screen mob.svg</file>
+        <file>otherQrc/gui_icons/minus-circle.svg</file>
+        <file>otherQrc/gui_icons/plus-circle.svg</file>
     </qresource>
+
 </RCC>
