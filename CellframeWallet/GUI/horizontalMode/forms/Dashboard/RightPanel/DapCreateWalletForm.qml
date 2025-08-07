@@ -65,6 +65,27 @@ DapRectangleLitAndShaded {
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AlwaysOn
             clip: true
+            
+            Timer {
+                id: scrollTimer
+                interval: 50
+                running: true
+                repeat: true
+
+                property real lastContentY: 0
+
+                onTriggered: {
+                    if (parent.contentY !== undefined && parent.contentY !== lastContentY) {
+                        if (comboBoxSignatureTypeWallet) {
+                            // Close popup as if user clicked outside of it
+                            comboBoxSignatureTypeWallet.popupVisible = false;
+                            comboBoxSignatureTypeWallet.popup.visible = false;
+                        }
+
+                        lastContentY = parent.contentY;
+                    }
+                }
+            }
 
             contentData: ColumnLayout {
                 id: column
@@ -149,6 +170,15 @@ DapRectangleLitAndShaded {
                         anchors.leftMargin: 22 * guiApp.scaleFactor
                         anchors.rightMargin: 18 * guiApp.scaleFactor
                         isRestoreMode: logicWallet.restoreWalletMode
+
+                        onPopupVisibleChanged: {
+                            if (popupVisible) {
+                                // Lose focus from all input fields when popup is opened
+                                textInputNameWallet.focus = false
+                                textInputPasswordWallet.focus = false
+                                textInputPasswordConfirmWallet.focus = false
+                            }
+                        }
                     }
                 }
 
