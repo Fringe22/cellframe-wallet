@@ -33,14 +33,16 @@ DapPage
     QtObject {
         id: certificateNavigator
 
-        function openCreateCertificateItem() {
+        function openCreateCertificateItem()
+        {
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanelFrame.visible = true
             dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateCertificateItem.qml")
             openedRightPanelPage = "createCertificate"
         }
 
-        function openCreateFinishedItem() {
+        function openCreateFinishedItem()
+        {
             certScreen.dapDefaultRightPanel.visible = false
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             dapRightPanelFrame.visible = true
@@ -48,15 +50,10 @@ DapPage
             openedRightPanelPage = "createFinished"
         }
 
-        function openInfoItem(index) {
+        function openInfoItem(index)
+        {
             dapRightPanel.pop()
-
-            if(!dapRightPanelFrame.visible)
-            {
-                dapRightPanelFrame.visible = true
-                certScreen.dapDefaultRightPanel.visible = false
-            }
-
+            logics.updateInfoModel(index)
             dapRightPanelFrame.visible = true
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
@@ -64,7 +61,8 @@ DapPage
             infoIndex = index
         }
 
-        function clearRightPanel() {
+        function clearRightPanel()
+        {
             dapRightPanelFrame.visible = false
             certScreen.dapDefaultRightPanel.visible = true
             dapRightPanel.clear()

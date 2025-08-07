@@ -8,6 +8,7 @@ Item {
 //    property bool requestRunning: false
 
     Component.onCompleted: {
+        console.log("[CertificatesLogic] Component completed, calling getCertificateList...")
         certificatesModule.getCertificateList({})
     }
 
@@ -15,29 +16,6 @@ Item {
         target: certificatesModule
 
         // Individual signal handlers - no more switch statements!
-        
-        function onGetCertificateListResult(rcvData) {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            
-            if (!result) {
-                console.error("getCertificateList result is empty")
-                return
-            }
-
-            if (result.status !== DapCertificateCommands.statusOK) {
-                console.error("getCertificateList failed: %1".arg(result.errorMessage))
-                messagePopup.smartOpen("Error", result.errorMessage)
-                return
-            }
-
-            if (!Array.isArray(result.data)) {
-                console.error("getCertificateList result.data not array")
-                return
-            }
-
-            models.certificates.parseFromCertList(result.data)
-        }
 
         function onCreateCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
@@ -63,47 +41,6 @@ Item {
             models.certificates.clearSelected()
             certificateNavigator.openCreateFinishedItem()
             certificatesModule.getCertificateList({})
-        }
-
-        function onDumpCertificateResult(rcvData) {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            
-            if (!result) {
-                console.error("dumpCertificate result is empty")
-                return
-            }
-
-            if (result.status !== DapCertificateCommands.statusOK) {
-                console.error("dumpCertificate failed: %1".arg(result.errorMessage))
-                messagePopup.smartOpen("Error", result.errorMessage)
-                return
-            }
-
-            models.certificateInfo.clear()
-
-            models.certificateInfo.append({   
-                key: "signature",
-                keyView: qsTr("Signature type"),
-                value: models.signatureKeyToViewName[result.data.signature] 
-            })
-            
-            models.certificateInfo.append({   
-                key: "name",
-                keyView: qsTr("Title"),
-                value: result.data.name 
-            })
-
-            for (var i in result.data.metadata) {
-                var metadataElement = result.data.metadata[i]
-                var keyView = models.metadataKeyToViewKey[metadataElement.key]
-                
-                models.certificateInfo.append({
-                    key: metadataElement.key,
-                    keyView: keyView ? keyView : metadataElement.key,
-                    value: metadataElement.value
-                })
-            }
         }
 
         function onImportCertificateResult(rcvData) {
@@ -275,6 +212,54 @@ Item {
         // Legacy signal for backward compatibility (if still needed)
         function onSignalImportFinished(status) {
             console.log("Legacy import signal received:", status)
+        }
+    }
+
+    Connections
+    {
+        target: certificatesModel
+        function onDataChanged(index_1, index_2)
+        {
+            updateInfoModel(index_1.row)
+        }
+
+        function onErrorMessageSignal(message)
+        {
+            console.error("ERROR: %1".arg(result.errorMessage))
+            messagePopup.smartOpen("Error", message)
+        }
+    }
+
+    function updateInfoModel(index)
+    {
+        models.certificateInfo.clear()
+        if(index === -1)
+        {
+            return;
+        }
+        var object = certificatesModel.getObject(index)
+
+        models.certificateInfo.append({
+            key: "signature",
+            keyView: qsTr("Signature type"),
+            value: models.signatureKeyToViewName[object.signature]
+        })
+
+        models.certificateInfo.append({
+            key: "name",
+            keyView: qsTr("Title"),
+            value: object.completeBaseName
+        })
+
+        for (var i in object.metadata) {
+            var metadataElement = object.metadata[i]
+            var keyView = models.metadataKeyToViewKey[metadataElement.key]
+
+            models.certificateInfo.append({
+                key: metadataElement.key,
+                keyView: keyView ? keyView : metadataElement.key,
+                value: metadataElement.value
+            })
         }
     }
 

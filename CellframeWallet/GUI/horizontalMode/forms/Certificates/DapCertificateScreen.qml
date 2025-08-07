@@ -29,10 +29,10 @@ Page {
 
             //infoTitleTextVisible: models.certificates.isSelected
             Component.onCompleted: {
-                models.certificatesFind.delegate = delegateComponent;
-                models.certificatesFind.accessKeyTypeIndex = DapCertificateType.Public;           //default open access type is public
-                models.certificatesFind.update();
-                model = models.certificatesFind;  //original
+                // models.certificatesFind.delegate = delegateComponent;
+                // models.certificatesFind.accessKeyTypeIndex = DapCertificateType.Public;           //default open access type is public
+                // models.certificatesFind.update();
+                // model = models.certificatesFind;  //original
             }
 
             onSelectedIndex: function (index) {
@@ -41,7 +41,7 @@ Page {
 
             onInfoClicked: function (index) {
                 //index
-                logics.dumpCertificate(index);
+                // logics.dumpCertificate(index);
                 if (!(openedRightPanelPage == "Info" && infoIndex === index))
                     certificateNavigator.openInfoItem(index);
             }

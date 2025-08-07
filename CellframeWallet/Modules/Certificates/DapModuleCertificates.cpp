@@ -1,13 +1,27 @@
+/**
+  * @file DapModuleCertificates.cpp
+  * @author Mikhail Shilenko
+  * @date 2023-06-30
+  * @brief Implementation of certificates module
+  */
+
 #include "DapModuleCertificates.h"
 #include "DapWalletPathDefines.h"
+#include "Modules/DapModulesController.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "CellframeNodeConfig.h"
 #include <QFile>
+#include <QDebug>
+#include <qqmlcontext.h>
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
-    , m_pathCert(CellframeNodeConfig::instance()->getDefaultCADir() + "/")
+    , m_certificatesModel(new DapCertificatesModel(this))
 {
+    m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
+
+    // Register model in QML context
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesModel);
 
 #if !defined(Q_OS_WIN)
     m_filePrefix = "file://";
@@ -15,26 +29,46 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     m_filePrefix = "file:///";
 #endif
 
+    qDebug() << "[DapModuleCertificates] Module initialized with certificates model";
 }
 
-void DapModuleCertificates::import(QString path)
+void DapModuleCertificates::generateCertificate()
 {
-    QString name = path.split("/").last();
-    path.remove(m_filePrefix);
-    bool status = QFile::copy(path,m_pathCert+name);
-    emit signalImportFinished(status ? "OK" : "FAIL");
+    QVariantMap params;
+    DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::generateCertificateSlot);
 }
 
-void DapModuleCertificates::getCertificateList(const QVariantMap& params)
+void DapModuleCertificates::importCertificate()
 {
+    QVariantMap params;
+    DapTaskRunner::run("ImportCertificateCommand", params, this, &DapModuleCertificates::importCertificateSlot);
+}
+
+void DapModuleCertificates::copyCertificate(int index)
+{
+    QVariantMap params;
+    params["index"] = index;
+    DapTaskRunner::run("CopyCertificateCommand", params, this, &DapModuleCertificates::copyCertificateSlot);
+}
+
+void DapModuleCertificates::removeCertificate(int index)
+{
+    QVariantMap params;
+    params["index"] = index;
+    DapTaskRunner::run("RemoveCertificateCommand", params, this, &DapModuleCertificates::removeCertificateSlot);
+}
+
+void DapModuleCertificates::exportCertificate(int index)
+{
+    QVariantMap params;
+    params["index"] = index;
+    DapTaskRunner::run("ExportCertificateCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+}
+
+void DapModuleCertificates::getCertificateList()
+{
+    QVariantMap params;
     DapTaskRunner::run("GetCertificateListCommand", params, this, &DapModuleCertificates::getCertificateListSlot);
-}
-
-void DapModuleCertificates::createCertificate(const QVariantMap& params)
-{
-    QVariantMap request = params;
-    request.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::CA_PATH);
-    DapTaskRunner::run("CreateCertificateCommand", request, this, &DapModuleCertificates::createCertificateSlot);
 }
 
 void DapModuleCertificates::dumpCertificate(const QVariantMap& params)
@@ -42,97 +76,64 @@ void DapModuleCertificates::dumpCertificate(const QVariantMap& params)
     DapTaskRunner::run("DumpCertificateCommand", params, this, &DapModuleCertificates::dumpCertificateSlot);
 }
 
-void DapModuleCertificates::importCertificate(const QVariantMap& params)
+void DapModuleCertificates::generateCsr()
 {
-    DapTaskRunner::run("ImportCertificateCommand", params, this, &DapModuleCertificates::importCertificateSlot);
+    QVariantMap params;
+    DapTaskRunner::run("GenerateCsrCommand", params, this, &DapModuleCertificates::generateCsrSlot);
 }
 
-void DapModuleCertificates::exportPublicCertificateToFile(const QVariantMap& params)
+void DapModuleCertificates::signCsr()
 {
-    DapTaskRunner::run("ExportPublicCertificateToFileCommand", params, this, &DapModuleCertificates::exportPublicCertificateToFileSlot);
+    QVariantMap params;
+    DapTaskRunner::run("SignCsrCommand", params, this, &DapModuleCertificates::signCsrSlot);
 }
 
-void DapModuleCertificates::exportPublicCertificateToMempool(const QVariantMap& params)
+// Slots implementation
+void DapModuleCertificates::generateCertificateSlot(const QVariant &rcvData)
 {
-    DapTaskRunner::run("ExportPublicCertificateToMempoolCommand", params, this, &DapModuleCertificates::exportPublicCertificateToMempoolSlot);
+    emit generateCertificateResult(rcvData);
 }
 
-void DapModuleCertificates::addSignatureToCertificate(const QVariantMap& params)
+void DapModuleCertificates::importCertificateSlot(const QVariant &rcvData)
 {
-    DapTaskRunner::run("AddSignatureToCertificateCommand", params, this, &DapModuleCertificates::addSignatureToCertificateSlot);
+    emit importCertificateResult(rcvData);
 }
 
-void DapModuleCertificates::deleteCertificate(const QVariantMap& params)
+void DapModuleCertificates::copyCertificateSlot(const QVariant &rcvData)
 {
-    DapTaskRunner::run("DeleteCertificateCommand", params, this, &DapModuleCertificates::deleteCertificateSlot);
+    emit copyCertificateResult(rcvData);
 }
 
-void DapModuleCertificates::updateCertificateList(const QVariantMap& params)
+void DapModuleCertificates::removeCertificateSlot(const QVariant &rcvData)
 {
-    DapTaskRunner::run("UpdateCertificateListCommand", params, this, &DapModuleCertificates::updateCertificateListSlot);
+    emit removeCertificateResult(rcvData);
 }
 
-void DapModuleCertificates::pkeyShow(const QVariantMap& params)
+void DapModuleCertificates::exportCertificateSlot(const QVariant &rcvData)
 {
-    DapTaskRunner::run("PkeyShowCommand", params, this, &DapModuleCertificates::pkeyShowSlot);
+    emit exportCertificateResult(rcvData);
 }
 
-void DapModuleCertificates::moveCertificate(const QVariantMap& params)
-{
-    DapTaskRunner::run("MoveCertificateCommand", params, this, &DapModuleCertificates::moveCertificateSlot);
+void DapModuleCertificates::getCertificateListSlot(const QVariant &rcvData)
+{   
+    m_certificatesModel->processCertificateListResult(rcvData);
+    
+    // qDebug() << "[DapModuleCertificates] After processing, model rowCount:" << m_certificatesModel->rowCount();
+    // emit getCertificateListResult(rcvData);
 }
 
-void DapModuleCertificates::getCertificateListSlot(const QVariant& result)
+void DapModuleCertificates::dumpCertificateSlot(const QVariant &rcvData)
 {
-    emit getCertificateListResult(result);
+    m_certificatesModel->updateCertificateDetails(rcvData);
+    // emit dumpCertificateResult(rcvData);
 }
 
-void DapModuleCertificates::createCertificateSlot(const QVariant& result)
+void DapModuleCertificates::generateCsrSlot(const QVariant &rcvData)
 {
-    emit createCertificateResult(result);
+    emit generateCsrResult(rcvData);
 }
 
-void DapModuleCertificates::dumpCertificateSlot(const QVariant& result)
+void DapModuleCertificates::signCsrSlot(const QVariant &rcvData)
 {
-    emit dumpCertificateResult(result);
-}
-
-void DapModuleCertificates::importCertificateSlot(const QVariant& result)
-{
-    emit importCertificateResult(result);
-}
-
-void DapModuleCertificates::exportPublicCertificateToFileSlot(const QVariant& result)
-{
-    emit exportPublicCertificateToFileResult(result);
-}
-
-void DapModuleCertificates::exportPublicCertificateToMempoolSlot(const QVariant& result)
-{
-    emit exportPublicCertificateToMempoolResult(result);
-}
-
-void DapModuleCertificates::addSignatureToCertificateSlot(const QVariant& result)
-{
-    emit addSignatureToCertificateResult(result);
-}
-
-void DapModuleCertificates::deleteCertificateSlot(const QVariant& result)
-{
-    emit deleteCertificateResult(result);
-}
-
-void DapModuleCertificates::updateCertificateListSlot(const QVariant& result)
-{
-    emit updateCertificateListResult(result);
-}
-
-void DapModuleCertificates::pkeyShowSlot(const QVariant& result)
-{
-    emit pkeyShowResult(result);
-}
-
-void DapModuleCertificates::moveCertificateSlot(const QVariant& result)
-{
-    emit moveCertificateResult(result);
+    emit signCsrResult(rcvData);
 }
