@@ -48,13 +48,9 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
     }
     Dap::Coin value256 = stakeValue;
     QString valueDatoshi = value256.toDatoshiString();
-
-    // Dap::Coin fee256 = m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString();
-    // QString feeDatoshi = fee256.toDatoshiString();
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                             ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}
                             ,{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::STAKE_WALLET_NAME_KEY).toString()}
-                            // ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::AMOUNT, valueDatoshi}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
