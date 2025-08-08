@@ -302,7 +302,12 @@ DapRectangleLitAndShaded {
     }
 
     Component.onCompleted: {
+        modelHistory.setFilterString("");
+        modelHistory.setCurrentStatus("All statuses");
+        modelHistory.setCurrentPeriod(["All time", false]);
+        modelHistory.setNetworkFilter("All");
         modelHistory.setLastActions(true);
+        txExplorerModule.updateHistory();
     }
 
     function getStatusName(tx_status, status) {
