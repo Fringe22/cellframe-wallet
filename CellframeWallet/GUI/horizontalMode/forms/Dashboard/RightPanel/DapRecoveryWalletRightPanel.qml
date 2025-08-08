@@ -164,7 +164,12 @@ DapRecoveryWalletRightPanelForm
     dapButtonNext.onClicked:
     {
         if (logicWallet.restoreWalletMode) {
-            walletHashManager.getHashForWords(walletInfo.password)
+            if (logicWallet.walletRecoveryType === "Words") {
+                walletHashManager.getHashForWords(walletInfo.password)
+            }
+            else {
+                walletHashManager.getHashForFile(walletInfo.password)
+            }
             createWalletFunc()
         }
         else {
