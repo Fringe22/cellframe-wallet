@@ -56,6 +56,15 @@ DapModulesController::~DapModulesController()
 
 }
 
+void DapModulesController::setNodeIsConnected(const bool &isConnected)
+{
+    if(isConnected != m_nodeIsConnected)
+    {
+        m_nodeIsConnected = isConnected;
+        emit nodeIsConnectedChanged();
+    }
+}
+
 void DapModulesController::notifyTimeOutSlot()
 {
     setIsNodeWorking(true);
