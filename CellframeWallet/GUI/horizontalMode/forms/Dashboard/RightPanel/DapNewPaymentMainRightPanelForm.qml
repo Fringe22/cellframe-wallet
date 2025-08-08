@@ -637,18 +637,7 @@ DapRectangleLitAndShaded {
                     Layout.fillHeight: true
                 }
 
-                DapLoadIndicator {
-                    id: loadIndicator
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.bottomMargin: 12 * guiApp.scaleFactor
 
-                    indicatorSize: 32 * guiApp.scaleFactor
-                    countElements: 6 * guiApp.scaleFactor
-                    elementSize: 5 * guiApp.scaleFactor
-                    visible: running
-
-                    running: true
-                }
 
                 // Button "Send"
                 DapButton {
@@ -679,6 +668,21 @@ DapRectangleLitAndShaded {
                         text: textInputAmountPayment.text === "" ? qsTr("Send") + " 0 " + comboboxToken.displayText : qsTr("Send") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
 
                         elide: Text.ElideMiddle
+                    }
+
+                    DapLoadIndicator {
+                        id: loadIndicator
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: buttonSend.right
+                        anchors.rightMargin: 5 * guiApp.scaleFactor
+                        indicatorSize: 24 * guiApp.scaleFactor
+
+                        countElements: 5
+                        elementSize: 6 * guiApp.scaleFactor
+                        visible: running
+
+                        running: true
                     }
                 }
             }
