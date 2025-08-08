@@ -27,7 +27,7 @@ DapRectangleLitAndShaded {
         Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
-            visible: txExplorerModule.dataIsLoad
+            visible: txExplorerModule.dataIsLoad && modulesController.nodeIsConnected
 
             Text {
                 verticalAlignment: Qt.AlignLeft
@@ -55,7 +55,7 @@ DapRectangleLitAndShaded {
             Layout.fillHeight: true
             Layout.alignment: Qt.AlignHCenter
             spacing: 16 * guiApp.scaleFactor
-            visible: !txExplorerModule.dataIsLoad
+            visible: !txExplorerModule.dataIsLoad && modulesController.nodeIsConnected
 
             Item {
                 Layout.fillHeight: true
@@ -92,7 +92,7 @@ DapRectangleLitAndShaded {
             ScrollBar.vertical: ScrollBar {
                 active: true
             }
-            visible: txExplorerModule.dataIsLoad
+            visible: txExplorerModule.dataIsLoad && modulesController.nodeIsConnected
 
             section.property: "date"
             section.criteria: ViewSection.FullString

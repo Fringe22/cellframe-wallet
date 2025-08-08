@@ -30,6 +30,7 @@ public:
     bool getConncetState(){return m_connectStatus;}
     quint64 writeSocket(QByteArray data);
     void disconnectFromHost();
+    void connectToHost();
 
 private slots:
     void slotError();
@@ -39,6 +40,7 @@ private slots:
 private:
     QTcpSocket *m_socket;
     bool m_connectStatus{false};
+    bool m_isDisconnected{false};
 
 signals:
     void signalDataRcv(QJsonDocument);

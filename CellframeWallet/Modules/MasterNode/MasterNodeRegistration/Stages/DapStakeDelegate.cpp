@@ -61,10 +61,10 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                           ,{Dap::KeysParam::PATH_CERT, certPath}
                           ,{Dap::KeysParam::CERT_NAME, m_masterNodeInfo.value(MasterNode::CERT_NAME_KEY).toString()}
                           ,{Dap::KeysParam::AMOUNT, valueDatoshi}
-                          ,{Dap::KeysParam::FEE, feeDatoshi}
                           ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                           ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
+                          ,{Dap::KeysParam::NODE_ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}
                         };
 
     /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
