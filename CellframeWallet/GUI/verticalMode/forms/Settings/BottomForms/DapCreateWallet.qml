@@ -541,7 +541,7 @@ DapBottomScreen {
                                 logicMainApp.walletType = comboBoxTypeWallet.displayText;
                                 logicMainApp.walletRecoveryHash = "";
                                 logicMainApp.walletRecoveryType = recoveryTypeWallet.displayText;
-                                logicMainApp.walletSign = signatureTypeWallet.get(comboBoxSignatureTypeWallet.currentIndex).sign;
+                                logicMainApp.walletSign = comboBoxSignatureTypeWallet.selectedSignature;
                                 logicMainApp.walletName = textInputNameWallet.text;
                                 logicMainApp.walletStorageLocation = pathWallet.displayText;
 
