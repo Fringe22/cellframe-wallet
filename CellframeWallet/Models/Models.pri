@@ -20,7 +20,8 @@ HEADERS += \
     $$PWD/DEXModel/DapTokenPairModel.h \
     $$PWD/DEXModel/DapOrderHistoryModel.h \
     $$PWD/DEXModel/TokenPairsProxyModel.h \
-    $$PWD/DEXModel/OrdersHistoryProxyModel.h
+    $$PWD/DEXModel/OrdersHistoryProxyModel.h \
+    $$PWD/Certificates/DapCertificatesProxyModel.h
 
 SOURCES += \
     $$PWD/DapInfoWalletModel.cpp \
@@ -44,4 +45,5 @@ SOURCES += \
     $$PWD/DEXModel/DapTokenPairModel.cpp \
     $$PWD/DEXModel/DapOrderHistoryModel.cpp \
     $$PWD/DEXModel/TokenPairsProxyModel.cpp \
-    $$PWD/DEXModel/OrdersHistoryProxyModel.cpp
+    $$PWD/DEXModel/OrdersHistoryProxyModel.cpp \
+    $$PWD/Certificates/DapCertificatesProxyModel.cpp

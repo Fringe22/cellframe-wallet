@@ -28,6 +28,10 @@ struct DapCertificateItem
     // Status field
     bool isDetailed = false;  // Whether detailed data from DumpCertificateCommand is loaded
     
+    // New fields for privacy and ownership classification
+    QString privacy;    // "private" or "public"
+    QString ownership;  // "node" or "wallet"
+    
     // Define field mappings for DapGenericModel
     static constexpr auto fields()
     {
@@ -47,8 +51,10 @@ struct DapCertificateItem
             std::make_pair("signatureChainSize", &DapCertificateItem::signatureChainSize),
             std::make_pair("metadata", &DapCertificateItem::metadata),
             
-            // Status field
-            std::make_pair("isDetailed", &DapCertificateItem::isDetailed)
+            // Status and classification fields
+            std::make_pair("isDetailed", &DapCertificateItem::isDetailed),
+            std::make_pair("privacy", &DapCertificateItem::privacy),
+            std::make_pair("ownership", &DapCertificateItem::ownership)
         );
     }
     
@@ -67,6 +73,8 @@ struct DapCertificateItem
         else if(fieldName == "signatureChainSize") return signatureChainSize;
         else if(fieldName == "metadata") return QVariant::fromValue(metadata);
         else if(fieldName == "isDetailed") return isDetailed;
+        else if(fieldName == "privacy") return privacy;
+        else if(fieldName == "ownership") return ownership;
         
         return QVariant();
     }
@@ -85,6 +93,8 @@ struct DapCertificateItem
         else if(fieldName == "signatureChainSize") { signatureChainSize = value.toLongLong(); return true; }
         else if(fieldName == "metadata") { metadata = value.toList(); return true; }
         else if(fieldName == "isDetailed") { isDetailed = value.toBool(); return true; }
+        else if(fieldName == "privacy") { privacy = value.toString(); return true; }
+        else if(fieldName == "ownership") { ownership = value.toString(); return true; }
         
         return false;
     }

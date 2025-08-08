@@ -126,15 +126,7 @@ DapRectangleLitAndShaded {
                             onExited: { _entered = false }
                             
                             onClicked: {
-                                // console.log("[CertificatesListView] Delegate clicked, filePath:", model.filePath)
-                                // var params = {
-                                //     "directory": model.directory,
-                                //     "pathCert": model.filePath,
-                                //     "certName": model.completeBaseName
-                                // }
-                                // certificatesModule.dumpCertificate(params)
-                                // var ind = index
-                                // list.currentIndex = index
+
                                 currentSelectedIndex = index
                                 // certificateNavigator.openInfoItem(currentSelectedIndex)
                                 // root.currentSelectedIndex = model.index
@@ -148,8 +140,7 @@ DapRectangleLitAndShaded {
                             onDoubleClicked: {
                                 console.log("[CertificatesListView] Delegate double-clicked, filePath:", model.filePath)
                                 getDumpCertificate(model)
-
-                                root.infoClicked(model.index)
+                                certificateNavigator.openInfoItem(filePath);
                             }
                         }
 
@@ -210,7 +201,7 @@ DapRectangleLitAndShaded {
                                     anchors.fill: parent
                                     onClicked: {
                                         getDumpCertificate(model)
-                                        root.infoClicked(model.index)
+                                        certificateNavigator.openInfoItem(filePath);
                                     }
                                 }
                             }

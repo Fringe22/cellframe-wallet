@@ -9,7 +9,7 @@ Item {
 
     Component.onCompleted: {
         console.log("[CertificatesLogic] Component completed, calling getCertificateList...")
-        certificatesModule.getCertificateList({})
+        certificatesModule.getCertificateList()
     }
 
     Connections {
@@ -213,14 +213,10 @@ Item {
         function onSignalImportFinished(status) {
             console.log("Legacy import signal received:", status)
         }
-    }
 
-    Connections
-    {
-        target: certificatesModel
-        function onDataChanged(index_1, index_2)
+        function onDumUpdated(filePath)
         {
-            updateInfoModel(index_1.row)
+            updateInfoModel(filePath)
         }
 
         function onErrorMessageSignal(message)
@@ -230,14 +226,21 @@ Item {
         }
     }
 
-    function updateInfoModel(index)
+    function updateInfoModel(filePath)
     {
-        models.certificateInfo.clear()
-        if(index === -1)
+        if(filePath === "")
         {
             return;
         }
-        var object = certificatesModel.getObject(index)
+        var a = models.certificateInfo.filePath
+
+        if(models.certificateInfo.filePath !== filePath && models.certificateInfo.filePath !== undefined)
+        {
+            return;
+        }
+
+        models.certificateInfo.clear()
+        var object = certificatesModel.getObjectByFilePath(filePath)
 
         models.certificateInfo.append({
             key: "signature",
@@ -261,6 +264,11 @@ Item {
                 value: metadataElement.value
             })
         }
+
+        models.certificateInfo.append({
+            key: "filePath",
+            value: object.filePath
+        })
     }
 
     function createCertificate(certName, certType, metaData){     //metaData  is array of { type, , value }

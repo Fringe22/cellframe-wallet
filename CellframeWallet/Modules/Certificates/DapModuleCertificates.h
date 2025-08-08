@@ -1,7 +1,11 @@
 #ifndef DAPMODULECERTIFICATES_H
 #define DAPMODULECERTIFICATES_H
 
-#include "../../Models/Certificates/DapCertificatesModel.h"
+#include "Models/Certificates/DapCertificatesProxyModel.h"
+#include "Models/Certificates/DapCertificateItem.h"
+#include "generic/DapGenericModel.h"
+#include "Helpers/DapPathDefines.h"
+#include "DapWalletPathDefines.h"
 #include "Modules/DapAbstractModule.h"
 
 class DapModuleCertificates : public DapAbstractModule
@@ -23,7 +27,8 @@ public:
     Q_INVOKABLE void generateCsr();
     Q_INVOKABLE void signCsr();
 
-    DapCertificatesModel* certificatesModel() const { return m_certificatesModel; }
+    DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
+    DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
 
 signals:
     void generateCertificateResult(const QVariant &rcvData);
@@ -37,7 +42,10 @@ signals:
 
     void generateCsrResult(const QVariant &rcvData);
     void signCsrResult(const QVariant &rcvData);
-
+    
+    // Error handling signal from transferred methods
+    void errorMessageSignal(const QString& message);
+    void dumUpdated(const QString& filePath);
 private slots:
     void generateCertificateSlot(const QVariant &rcvData);
     void importCertificateSlot(const QVariant &rcvData);
@@ -52,9 +60,18 @@ private slots:
     void signCsrSlot(const QVariant &rcvData);
 
 private:
-    DapCertificatesModel* m_certificatesModel;
+    DapGenericModel<DapCertificateItem>* m_certificatesModel;
+    DapCertificatesProxyModel* m_certificatesProxyModel;
     QString m_pathCert;
     QString m_filePrefix;
+    
+    // Methods transferred from DapCertificatesModel
+    void processCertificateListResult(const QVariant& result);
+    void updateCertificateDetails(const QVariant& result);
+    QString determinePrivacy(const QString& directory) const;
+    QString determineOwnership(const QString& directory) const;
+    DapCertificateItem createCertificateItem(const QVariantMap& data) const;
+    void updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const;
 };
 
 #endif // DAPMODULECERTIFICATES_H

@@ -15,6 +15,7 @@ DapPage
     property alias dapCertScreen: certScreen
     property string openedRightPanelPage: "emptyRightPanel"
     property int infoIndex: -1
+    property string filePathCash: ""
 
     Component{id: emptyRightPanel; Item{}}
 
@@ -50,19 +51,29 @@ DapPage
             openedRightPanelPage = "createFinished"
         }
 
-        function openInfoItem(index)
+        function openInfoItem(filePath)
         {
-            dapRightPanel.pop()
-            logics.updateInfoModel(index)
-            dapRightPanelFrame.visible = true
-            certScreen.dapDefaultRightPanel.visible = false
-            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
-            openedRightPanelPage = "Info"
-            infoIndex = index
+            var a = filePathCash
+            if(filePathCash !== filePath)
+            {
+                filePathCash = filePath
+                dapRightPanel.pop()
+                logics.updateInfoModel(filePath)
+                dapRightPanelFrame.visible = true
+                certScreen.dapDefaultRightPanel.visible = false
+                dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
+                openedRightPanelPage = "Info"
+            }
+        }
+
+        function clearFilePath()
+        {
+            filePathCash = ""
         }
 
         function clearRightPanel()
         {
+            clearFilePath()
             dapRightPanelFrame.visible = false
             certScreen.dapDefaultRightPanel.visible = true
             dapRightPanel.clear()
@@ -84,7 +95,6 @@ DapPage
     dapScreen.initialItem: DapCertificateScreen {id: certScreen}
 
     dapRightPanel.initialItem: emptyRightPanel
-//    dapRightPanel.initialItem: DapCertificateAtcions {}
 
     dapRightPanelFrame.visible: false
 

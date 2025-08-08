@@ -3,13 +3,14 @@ import QtQuick.Layouts 1.2
 import QtQuick.Controls 2.2
 import Qt.labs.platform 1.0
 import "qrc:/widgets"
+import "../controls"
 
-Item {
+DapRectangleLitAndShaded {
     id: root
 
     signal selectedAccessKeyType(int index)
 
-    property alias certificateAccessTypeRepeater: certificateAccessTypeRepeater
+    // property alias certificateAccessTypeRepeater: certificateAccessTypeRepeater
 
     property alias createCertificateButton: createCertificateButton
     property alias importCertificateButton: importCertificateButton
@@ -20,6 +21,46 @@ Item {
 
     property bool certificateSelected: false
     property bool bothAccessTypeCertificateSelected: false
+
+    ListModel {
+        id: accessKeyType
+        property int selectedIndex: 0
+
+        ListElement {
+            name: qsTr("All")
+            type: "all"
+        }
+        ListElement {
+            name: qsTr("Wallet certificates")
+            type: "w_cert"
+        }
+        ListElement {
+            name: qsTr("Node certificates")
+            type: "n_cert"
+        }
+        ListElement {
+            name: qsTr("Public Wallet certificates")
+            type: "pub_w_cert"
+        }
+        ListElement {
+            name: qsTr("Private Wallet certificates")
+            type: "priv_w_cert"
+        }
+        ListElement {
+            name: qsTr("Public node certificates")
+            type: "pub_n_cert"
+        }
+        ListElement {
+            name: qsTr("Private node certificates")
+            type: "priv_n_cert"
+        }
+    }
+
+
+    color: currTheme.secondaryBackground
+    radius: currTheme.frameRadius
+    shadowColor: currTheme.shadowColor
+    lightColor: currTheme.reflectionLight
 
     //part animation on created and open
     visible: false
@@ -35,59 +76,96 @@ Item {
         id: buttonGroup
     }
 
+
+    contentData:
     ColumnLayout {
         id:frameRightPanel
         anchors.fill: parent
         spacing: 0
 
-        Text {
-            Layout.minimumHeight: 35 * guiApp.scaleFactor
-            Layout.maximumHeight: 35 * guiApp.scaleFactor
-            Layout.leftMargin: 16 * guiApp.scaleFactor
-            verticalAlignment: Text.AlignVCenter
-            font: mainFont.dapFont.bold14
-            color: currTheme.white
-            text: qsTr("Filter")
+        Item {
+            Layout.fillWidth: true
+            height: 42 * guiApp.scaleFactor
+
+            Text {
+                id: textHeader
+                text: qsTr("Certificate settings")
+                verticalAlignment: Qt.AlignLeft
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+
+                font: mainFont.dapFont.bold14
+                color: currTheme.white
+            }
         }
 
-        ColumnLayout
-        {
-            Layout.leftMargin: 3 * guiApp.scaleFactor
-            Layout.topMargin: 5 * guiApp.scaleFactor
-            spacing: 6 * guiApp.scaleFactor
-
-            Repeater {
-                id: certificateAccessTypeRepeater
-
-                DapRadioButton {
-                    id: buttonSelectionNothing
-                    nameRadioButton: model.name
-                    Layout.preferredHeight: 46 * guiApp.scaleFactor
-                    Layout.fillWidth: true
-                    implicitHeight: indicatorInnerSize
-                    indicatorSize: 16 * guiApp.scaleFactor
-                    indicatorInnerSize: 46 * guiApp.scaleFactor
-                    //spaceIndicatorText: 18
-                    fontRadioButton: mainFont.dapFont.regular16
-                    ButtonGroup.group: buttonGroup
-                    checked: model.selected
-
-                    onClicked: {
-                        root.selectedAccessKeyType(model.index)
-                    }
-                }  //
-            }  //
+        Rectangle {
+            // id: frameSenderWallet
+            Layout.fillWidth: true
+            color: currTheme.mainBackground
+            height: 30 * guiApp.scaleFactor
+            Text {
+                // id: textFrameSenderWallet
+                color: currTheme.white
+                text: qsTr("Filter")
+                font: mainFont.dapFont.medium12
+                horizontalAlignment: Text.AlignLeft
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+            }
         }
-        Text {
-            id: actionsTitleText
-            Layout.topMargin: 27 * guiApp.scaleFactor
+
+        Rectangle {
+            id: frameSignatureType
+            height: 42 * guiApp.scaleFactor
+            color: "transparent"
+            Layout.fillWidth: true
+            Layout.margins: 10 * guiApp.scaleFactor
             Layout.leftMargin: 16 * guiApp.scaleFactor
-            Layout.minimumHeight: 18 * guiApp.scaleFactor
-            Layout.maximumHeight: 18 * guiApp.scaleFactor
-            verticalAlignment: Text.AlignVCenter
-            font: mainFont.dapFont.bold14
-            color: currTheme.white
-            text: qsTr("Actions")
+
+            DapCustomComboBox
+            {
+                id: comboboxNetwork
+
+                anchors.centerIn: parent
+                anchors.fill: parent
+                anchors.leftMargin: 5 * guiApp.scaleFactor
+                anchors.rightMargin: 5 * guiApp.scaleFactor
+                backgroundColorShow: currTheme.secondaryBackground
+                font: mainFont.dapFont.regular16
+                model: accessKeyType
+                defaultText: qsTr("All")
+
+                onCurrentIndexChanged:
+                {
+                    var type = accessKeyType.get(currentIndex).type
+                    certificatesModel.setFilterType(type)
+                }
+
+                Component.onCompleted:
+                {
+                    certificatesModel.setFilterType("all")
+                }
+            }
+        }
+
+        Rectangle {
+            // id: frameSenderWallet
+            Layout.fillWidth: true
+            color: currTheme.mainBackground
+            height: 30 * guiApp.scaleFactor
+            Text {
+                // id: textFrameSenderWallet
+                color: currTheme.white
+                text: qsTr("Actions")
+                font: mainFont.dapFont.medium12
+                horizontalAlignment: Text.AlignLeft
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+            }
         }
 
         ColumnLayout
