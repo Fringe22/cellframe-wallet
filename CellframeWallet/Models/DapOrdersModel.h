@@ -327,15 +327,9 @@ public:
     Q_INVOKABLE void set (int a_index, const DapOrdersModel::Item &a_item);
     /// emplace item by index
     Q_INVOKABLE void set (int a_index, DapOrdersModel::Item &&a_item);
-    //  /// get item field value
-    //  Q_INVOKABLE QVariant getValue (int a_index, int a_fieldId) const;
-    //  /// set item field value
-    //  Q_INVOKABLE void setValue (int a_index, int a_fieldId, const QVariant &a_value);
-    //  /// get item field value
-    //  Q_INVOKABLE QVariant getProperty (int a_index, const QString &a_fieldName) const;
-    //  /// set item field value
-    //  Q_INVOKABLE void setProperty (int a_index, const QString &a_fieldName, const QVariant &a_value);
     Q_INVOKABLE int fieldId (const QString &a_fieldName) const;
+
+    const QList<DapOrdersModel::Item>& getItems() const {return *m_items; }
 
     const DapOrdersModel::Item &getItem(int a_index) const;
 

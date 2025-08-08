@@ -18,10 +18,6 @@ DiagtoolConnectCotroller::DiagtoolConnectCotroller(QObject *parent)
 
     connect(m_socket, &QTcpSocket::readyRead,
             this, &DiagtoolConnectCotroller::slotReadyRead);
-
-    m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
-    m_socket->waitForConnected();
-
 }
 
 quint64 DiagtoolConnectCotroller::writeSocket(QByteArray data)
@@ -33,7 +29,15 @@ quint64 DiagtoolConnectCotroller::writeSocket(QByteArray data)
 
 void DiagtoolConnectCotroller::disconnectFromHost()
 {
+    m_isDisconnected = true;
     m_socket->disconnectFromHost();
+}
+
+void DiagtoolConnectCotroller::connectToHost()
+{
+    m_isDisconnected = false;
+    m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
+    m_socket->waitForConnected();
 }
 
 void DiagtoolConnectCotroller::slotError()
@@ -49,25 +53,30 @@ void DiagtoolConnectCotroller::slotStateChanged(QAbstractSocket::SocketState soc
     {
         qInfo() << "Diagtool socket disconnected";
 
-        // Use QPointer to safely check if object still exists when lambda executes
-        QPointer<DiagtoolConnectCotroller> safeThis = this;
-        QTimer::singleShot(5000, [safeThis](){
-            if (safeThis && safeThis->m_socket) {
-                qDebug() << "=== Diagtool try reconnect "<<"127.0.0.1:"<<s_listenPort;
-                safeThis->m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
-            } else {
-                qDebug() << "Diagtool controller destroyed, skipping reconnect";
-            }
-        });
+        if(!m_isDisconnected)
+        {
+            // Use QPointer to safely check if object still exists when lambda executes
+            QPointer<DiagtoolConnectCotroller> safeThis = this;
+            QTimer::singleShot(5000, [safeThis](){
+                if (safeThis && safeThis->m_socket) {
+                    qDebug() << "=== Diagtool try reconnect "<<"127.0.0.1:"<<s_listenPort;
+                    safeThis->m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
+                } else {
+                    qDebug() << "Diagtool controller destroyed, skipping reconnect";
+                }
+            });
+        }
     }
 
     if(socketState != QTcpSocket::SocketState::ConnectedState)
     {
-        qInfo() << "Diagtool socket connected";
         m_connectStatus = false;
     }
     else
+    {
+        qInfo() << "Diagtool socket connected";
         m_connectStatus = true;
+    }
 
     signalSocketChangeStatus(m_connectStatus);
 }

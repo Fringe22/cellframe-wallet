@@ -109,7 +109,7 @@ Item {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.isNodeWorking
+                enabled: modulesController.nodeIsConnected
 
                 DapCustomToolTip{
                     contentText: qsTr("Create certificate")
@@ -129,7 +129,7 @@ Item {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.isNodeWorking
+                enabled: modulesController.nodeIsConnected
 
                 onClicked:
                 {
@@ -159,7 +159,7 @@ Item {
                 textButton: qsTr("Export private certificate to public")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: root.certificateSelected && bothAccessTypeCertificateSelected && modulesController.isNodeWorking
+                enabled: root.certificateSelected && bothAccessTypeCertificateSelected && modulesController.nodeIsConnected
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -200,7 +200,7 @@ Item {
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
                 visible: false
 
-                enabled: root.certificateSelected && modulesController.isNodeWorking
+                enabled: root.certificateSelected && modulesController.nodeIsConnected
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -219,7 +219,7 @@ Item {
                 textButton: qsTr("Delete certificate")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: root.certificateSelected && modulesController.isNodeWorking
+                enabled: root.certificateSelected && modulesController.nodeIsConnected
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor

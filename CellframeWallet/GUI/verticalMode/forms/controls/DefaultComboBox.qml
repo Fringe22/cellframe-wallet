@@ -355,6 +355,13 @@ Item
 //        }
     }
 
+    onPopupVisibleChanged: {
+        if(popupVisible) forceActiveFocus()
+    }
+    onActiveFocusChanged: {
+        if(!activeFocus) closePopup()
+    }
+
     function getModelData(index, role)
     {
         if(count <= 0)
@@ -376,5 +383,11 @@ Item
         popupListView.currentIndex = index
         mainItem.currentIndex = index
 //        currentIndex = index
+    }
+
+    function closePopup()
+    {
+        popup.visible = false
+        popupVisible = false
     }
 }

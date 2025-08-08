@@ -81,7 +81,6 @@ private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
 
 protected:
-    virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();
     int getIndexWallet(const QString& walletName) const;
     QString getSavedNetwork();
@@ -125,6 +124,8 @@ private slots:
     void walletListChangedSlot();
     void walletInfoChangedSlot(const QString &walletName, const QString &networkName);
     void currentWalletChangedSlot();
+    void saveWalletConfig(const QString &walletName);
+    void updateWalletModels(const QString &walletName, const QString &networkName);
 
     //new slot
     void rcvDefatultTxReply(const QVariant &rcvData);
