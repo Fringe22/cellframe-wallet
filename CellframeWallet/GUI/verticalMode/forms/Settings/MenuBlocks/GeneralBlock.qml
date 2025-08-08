@@ -235,6 +235,7 @@ ColumnLayout {
                 hoverEnabled: true
 
                 textButton: qsTr("Wallet Controls")
+                enabled: modulesController.nodeIsConnected
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14

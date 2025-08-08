@@ -1,6 +1,29 @@
 #! /bin/bash -e
+
+# Debconf cleanup
 if [ "$1" == "purge" ] && [ -e /usr/share/debconf/confmodule ] ; then
-. /usr/share/debconf/confmodule
-db_purge
+    . /usr/share/debconf/confmodule
+    db_purge
 fi
+
 GROUP_RM="cellframe-wallet"
+
+# Remove group on purge
+if [ "$1" = "purge" ]; then
+    # Check if group exists
+    if getent group "$GROUP_RM" >/dev/null 2>&1; then
+        echo "Removing group: $GROUP_RM"
+        
+        # Check if group has no users before removing
+        if ! getent group "$GROUP_RM" | cut -d: -f4 | grep -q .; then
+            # Group has no users, safe to remove
+            groupdel "$GROUP_RM" || {
+                echo "Warning: Failed to remove group $GROUP_RM" >&2
+                # Don't fail the package removal if group deletion fails
+                true
+            }
+        else
+            echo "Warning: Group $GROUP_RM has users, not removing" >&2
+        fi
+    fi
+fi

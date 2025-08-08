@@ -51,6 +51,7 @@ QtObject {
     readonly property color red: "#EF4444"     // Red (error)
     readonly property color redHover: "#DC2626"     // Red hover
     readonly property color darkYellow: "#F59E0B"     // Dark yellow
+    readonly property color yellow: "#FFCD44"     // Yellow
     readonly property color lightGreen: "#34D399"     // Light green
     readonly property color coral: "#06B6D4"     // Coral (cyan)
     readonly property color neon: "#22D3EE"     // Neon
