@@ -1,6 +1,7 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.5
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import DapCertificateManager.Commands
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -76,12 +77,17 @@ DapRectangleLitAndShaded {
             valueName: nodeMasterModule.mainTokenName
 
             function getFeeData() {
-                var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
-                valueName = nodeMasterModule.mainTokenName;
-                minimalValue = "0.000000000000000001";
-                maximumValue = "100.0";
-                var median = resFee.validator_fee;
-                updateMedian(median);
+                    var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                    var validatorFee = resFee.validator_fee
+                    if(validatorFee === "0.0")
+                    {
+                        validatorFee = "0.05"
+                    }
+                    valueName = nodeMasterModule.mainTokenName;
+                    minimalValue = "0.000000000000000001";
+                    maximumValue = "100.0";
+                    var median = validatorFee;
+                    updateMedian(median);
             }
         }
 
@@ -93,7 +99,7 @@ DapRectangleLitAndShaded {
 
             Text {
                 color: currTheme.white
-                text: qsTr("Select certificatee")
+                text: qsTr("Select certificate")
                 font: mainFont.dapFont.medium12
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
@@ -166,26 +172,31 @@ DapRectangleLitAndShaded {
 
     Connections {
         target: certificatesModule
-        onCertificateManagerOperationResult: {
+        function onCertificateManagerOperationResult(rcvData)
+        {
+            var jsonDocument = JSON.parse(rcvData);
+            var result = jsonDocument.result;
             var masterNodeCertName = nodeMasterModule.getMasterNodeCertName();
             var foundIndex = -1;
             certificatesModel.clear();
-            for (var i = 0; i < result.data.length; ++i) {
+            for (var i = 0; i < result.data.length; ++i)
+            {
                 var item = result.data[i];
                 certificatesModel.append(item);
-                if (item["completeBaseName"] === masterNodeCertName) {
+                if (item.completeBaseName === masterNodeCertName) {
                     foundIndex = i;
                 }
             }
             if (foundIndex >= 0) {
-                comboboxCert.setCurrentIndex(foundIndex + 1);
+                comboboxCert.setCurrentIndex(foundIndex);
             }
         }
     }
 
     Connections {
         target: nodeMasterModule
-        function onCreatedStakeOrder(result) {
+        function onCreatedStakeOrder(result)
+        {
             var msg = result ? qsTr("Order created") : qsTr("Not created");
             var iconPath = result ? pathResources + pathTheme + "/icons/other/check_icon.png" : pathResources + pathTheme + "/icons/other/no_icon.png";
             mainWindow.infoItem.showInfo(0, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, msg, iconPath);

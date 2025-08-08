@@ -57,11 +57,21 @@ void DapModuleNetworks::slotReinit()
 {
     m_networkModel->clear();
     init();
+
+    if(!m_networkModel->size())
+        m_modulesCtrl->setNodeIsConnected(false);
+    else
+        m_modulesCtrl->setNodeIsConnected(true);
 }
 
 void DapModuleNetworks::slotUpdateData()
 {
     m_networkModel->clear();
+
+    if(!m_networkModel->size())
+        m_modulesCtrl->setNodeIsConnected(false);
+    else
+        m_modulesCtrl->setNodeIsConnected(true);
 }
 
 void DapModuleNetworks::goSync(QString net)
@@ -100,11 +110,21 @@ void DapModuleNetworks::networkListChangedSlot()
     m_netListModelLight->setStringList(std::move(netList));  // does't contains All element
 
     m_networkModel->updateListModel(netList);
+
+    if(!netList.count())
+        m_modulesCtrl->setNodeIsConnected(false);
+    else
+        m_modulesCtrl->setNodeIsConnected(true);
 }
 
 void DapModuleNetworks::deleteNetworksSlot(const QStringList& list)
 {
     m_networkModel->remove(list);
+
+    if(!m_networkModel->size())
+        m_modulesCtrl->setNodeIsConnected(false);
+    else
+        m_modulesCtrl->setNodeIsConnected(true);
 }
 
 void DapModuleNetworks::updateModelInfo(const NetworkInfo& info)

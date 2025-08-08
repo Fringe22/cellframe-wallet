@@ -44,6 +44,7 @@ void AbstractDiagnostic::pauseDiagnostics()
 void AbstractDiagnostic::resumeDiagnostics()
 {
     m_paused = false;
+    connectDiag();
     qDebug() << "AbstractDiagnostic operations resumed";
 }
 

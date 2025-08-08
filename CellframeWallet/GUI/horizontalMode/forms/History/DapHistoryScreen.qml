@@ -64,7 +64,7 @@ Page
                 ColumnLayout{
                     anchors.fill: parent
                     spacing: 16 * guiApp.scaleFactor
-                    visible: !txExplorerModule.statusInit && !cellframeNodeWrapper.nodeRunning
+                    visible: !txExplorerModule.statusInit && !modulesController.nodeIsConnected
 
                     Item{Layout.fillHeight: true}
 

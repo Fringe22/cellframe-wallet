@@ -17,14 +17,13 @@ DapDoneScreen
         if(logicMainApp.commandResult.success)
         {
             messageImage = iconOk
-            result = qsTr("Successfully!")
+            headerText = qsTr("Wallet created\nsuccessfully!")
         }
         else
         {
             messageImage = iconBad
             headerText = qsTr("Creating wallet error")
             messageText = logicMainApp.commandResult.message
-            result = qsTr("Error")
         }
     }
 }

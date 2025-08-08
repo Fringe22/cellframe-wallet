@@ -382,10 +382,15 @@ DapRectangleLitAndShaded {
 
                 function getFeeData() {
                     var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                    var validatorFee = resFee.validator_fee
+                    if(validatorFee === "0.0")
+                    {
+                        validatorFee = "0.05"
+                    }
                     valueName = nodeMasterModule.mainTokenName;
                     minimalValue = "0.000000000000000001";
                     maximumValue = "100.0";
-                    var median = resFee.validator_fee;
+                    var median = validatorFee;
                     updateMedian(median);
                 }
             }
