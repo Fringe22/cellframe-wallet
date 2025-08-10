@@ -19,6 +19,8 @@
 #include <QJsonArray>
 #include <algorithm>
 #include <qqmlcontext.h>
+#include <QFileSystemWatcher>
+#include <QDir>
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -28,10 +30,10 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
 
     // Connect proxy model to source model
-    m_certificatesProxyModel->setSourceModel(m_certificatesModel);
-    
+        m_certificatesProxyModel->setSourceModel(m_certificatesModel);
+        
     // Register models in QML context
-    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
+        m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
 
 #if !defined(Q_OS_WIN)
     m_filePrefix = "file://";
@@ -39,7 +41,33 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     m_filePrefix = "file:///";
 #endif
 
-    qDebug() << "[DapModuleCertificates] Module initialized with generic certificates model";
+    qDebug() << "[DapModuleCertificates] Module initialized with original model, getCertificateList and dumpCertificate delegated to Certificate Manager";
+}
+
+void DapModuleCertificates::setStatusProcessing(bool status)
+{
+    bool wasProcessing = statusProcessing();
+    DapAbstractModule::setStatusProcessing(status);
+
+    if(status)
+    {
+        // Start watcher when processing is enabled
+        qDebug() << "[DapModuleCertificates] Starting processing - enabling certificate watcher";
+        startCertificateWatcher();
+
+        // If switching from disabled to enabled, trigger initial fetch
+        if(!wasProcessing)
+        {
+            qDebug() << "[DapModuleCertificates] Trigger initial getCertificateList on start";
+            getCertificateList();
+        }
+    }
+    else
+    {
+        // Stop watcher when processing is disabled
+        qDebug() << "[DapModuleCertificates] Stopping processing - disabling certificate watcher";
+        stopCertificateWatcher();
+    }
 }
 
 void DapModuleCertificates::generateCertificate()
@@ -78,12 +106,7 @@ void DapModuleCertificates::exportCertificate(int index)
 void DapModuleCertificates::getCertificateList()
 {
     QVariantMap params;
-    params.insert(Dap::KeysParam::CUSTOM_PATHS, QStringList{
-                                                    Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR,
-                                                    Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR,
-                                                    Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR,
-                                                    Dap::WalletDefines::WalletStorage::SHARE_CA_DIR
-                                                });
+    params.insert(Dap::KeysParam::CUSTOM_PATHS, certificateDirectories());
     DapTaskRunner::run("GetCertificateListCommand", params, this, &DapModuleCertificates::getCertificateListSlot);
 }
 
@@ -141,7 +164,7 @@ void DapModuleCertificates::getCertificateListSlot(const QVariant &rcvData)
 void DapModuleCertificates::dumpCertificateSlot(const QVariant &rcvData)
 {
     updateCertificateDetails(rcvData);
-    emit dumpCertificateResult(rcvData);
+    // emit dumpCertificateResult(rcvData);
 }
 
 void DapModuleCertificates::generateCsrSlot(const QVariant &rcvData)
@@ -154,7 +177,72 @@ void DapModuleCertificates::signCsrSlot(const QVariant &rcvData)
     emit signCsrResult(rcvData);
 }
 
-// ==================== Methods transferred from DapCertificatesModel ====================
+QStringList DapModuleCertificates::certificateDirectories() const
+{
+    QStringList result = { Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR,
+                          Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR};
+    if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
+    {
+        result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+        result.append(Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+    }
+    return result;
+}
+
+void DapModuleCertificates::startCertificateWatcher()
+{
+    if(m_certificateWatcher == nullptr)
+    {
+        m_certificateWatcher = new QFileSystemWatcher(this);
+        connect(m_certificateWatcher, &QFileSystemWatcher::directoryChanged,
+                this, &DapModuleCertificates::onWatchedDirectoryChanged);
+        connect(m_certificateWatcher, &QFileSystemWatcher::fileChanged,
+                this, &DapModuleCertificates::onWatchedDirectoryChanged);
+    }
+
+    // Clear previous paths to avoid duplicates
+    if(!m_certificateWatcher->directories().isEmpty())
+    {
+        m_certificateWatcher->removePaths(m_certificateWatcher->directories());
+    }
+
+    QStringList dirs = certificateDirectories();
+    // Add only existing and readable directories
+    QStringList added;
+    for(const QString& d : dirs)
+    {
+        QDir dir(d);
+        if(dir.exists())
+        {
+            m_certificateWatcher->addPath(d);
+            added << d;
+        }
+    }
+
+    qDebug() << "[DapModuleCertificates] Watcher started for directories:" << added;
+}
+
+void DapModuleCertificates::stopCertificateWatcher()
+{
+    if(m_certificateWatcher)
+    {
+        if(!m_certificateWatcher->directories().isEmpty())
+        {
+            m_certificateWatcher->removePaths(m_certificateWatcher->directories());
+        }
+        m_certificateWatcher->deleteLater();
+        m_certificateWatcher = nullptr;
+        qDebug() << "[DapModuleCertificates] Watcher stopped";
+    }
+}
+
+void DapModuleCertificates::onWatchedDirectoryChanged(const QString& path)
+{
+    Q_UNUSED(path)
+    // Any change in CA directories should refresh the list
+    qDebug() << "[DapModuleCertificates] Filesystem change detected, refreshing certificates" << path;
+    getCertificateList();
+}
 
 QString DapModuleCertificates::determinePrivacy(const QString& directory) const
 {
@@ -234,7 +322,8 @@ void DapModuleCertificates::processCertificateListResult(const QVariant& result)
     if(replyObj.contains("errorMessage"))
     {
         QString error = replyObj.value("errorMessage").toString();
-        if(!error.isEmpty()) {
+        if(!error.isEmpty())
+        {
             qWarning() << "[DapModuleCertificates] Error:" << error;
             emit errorMessageSignal(error);
             return;
@@ -378,7 +467,8 @@ void DapModuleCertificates::updateCertificateDetails(const QVariant& result)
     if(replyObj.contains("errorMessage"))
     {
         QString error = replyObj.value("errorMessage").toString();
-        if(!error.isEmpty()) {
+        if(!error.isEmpty())
+        {
             qWarning() << "[DapModuleCertificates] Error:" << error;
             emit errorMessageSignal(error);
             return;
@@ -387,59 +477,32 @@ void DapModuleCertificates::updateCertificateDetails(const QVariant& result)
 
     QJsonValue resultValue = replyObj.value("result");
     if(!resultValue.isObject())
-    {
-        qWarning() << "[DapModuleCertificates] 'result' field is not an object";
         return;
-    }
-    
+
     QJsonObject resultDataObj = resultValue.toObject();
+
     if(!resultDataObj.contains("data"))
-    {
-        qWarning() << "[DapModuleCertificates] No 'data' field found in result";
         return;
-    }
 
-    QJsonValue dataValue = resultDataObj.value("data");
-    if(!dataValue.isObject())
-    {
-        qWarning() << "[DapModuleCertificates] 'data' field is not an object";
+    QJsonValue detailsValue = resultDataObj.value("data");
+    if(!detailsValue.isObject())
         return;
-    }
-    
-    QVariantMap detailData = dataValue.toObject().toVariantMap();
-    
-    QString filePath = detailData.value("filePath").toString();
+
+    QJsonObject detailsObj = detailsValue.toObject();
+
+    QString filePath = detailsObj.value("filePath").toString();
     if(filePath.isEmpty())
-    {
-        qWarning() << "[DapModuleCertificates] No filePath found in detail data";
         return;
-    }
 
-    qDebug() << "[DapModuleCertificates] Looking for certificate with filePath:" << filePath;
-
-    int foundIndex = -1;
     for(int i = 0; i < m_certificatesModel->rowCount(); ++i)
     {
-        const DapCertificateItem& item = m_certificatesModel->getItem(i);
+        DapCertificateItem item = m_certificatesModel->getItem(i);
         if(item.filePath == filePath)
         {
-            foundIndex = i;
+            updateCertificateItemWithDetails(item, detailsObj.toVariantMap());
+            m_certificatesModel->set(i, item);
+            emit dumUpdated(filePath);
             break;
         }
     }
-
-    if(foundIndex == -1)
-    {
-        qWarning() << "[DapModuleCertificates] Certificate not found in model with filePath:" << filePath;
-        return;
-    }
-
-    qDebug() << "[DapModuleCertificates] Found certificate at index:" << foundIndex;
-
-    m_certificatesModel->modifyItem(foundIndex, [this, &detailData](DapCertificateItem& item) {
-        updateCertificateItemWithDetails(item, detailData);
-        emit dumUpdated(item.filePath);
-    });
-
-    qDebug() << "[DapModuleCertificates] Updated certificate details for filePath:" << filePath;
 }

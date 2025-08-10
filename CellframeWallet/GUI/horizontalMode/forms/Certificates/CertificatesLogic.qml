@@ -9,7 +9,12 @@ Item {
 
     Component.onCompleted: {
         console.log("[CertificatesLogic] Component completed, calling getCertificateList...")
-        certificatesModule.getCertificateList()
+        certificatesModule.statusProcessing = true
+    }
+
+    Component.onDestruction:
+    {
+        certificatesModule.statusProcessing = false
     }
 
     Connections {

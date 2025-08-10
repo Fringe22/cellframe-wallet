@@ -7,6 +7,9 @@
 #include "Helpers/DapPathDefines.h"
 #include "DapWalletPathDefines.h"
 #include "Modules/DapAbstractModule.h"
+#include <QFileSystemWatcher>
+
+class DapModulesController;
 
 class DapModuleCertificates : public DapAbstractModule
 {
@@ -29,6 +32,9 @@ public:
 
     DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
     DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
+    
+    // Override virtual function from DapAbstractModule
+    void setStatusProcessing(bool status) override;
 
 signals:
     void generateCertificateResult(const QVariant &rcvData);
@@ -46,6 +52,7 @@ signals:
     // Error handling signal from transferred methods
     void errorMessageSignal(const QString& message);
     void dumUpdated(const QString& filePath);
+
 private slots:
     void generateCertificateSlot(const QVariant &rcvData);
     void importCertificateSlot(const QVariant &rcvData);
@@ -58,6 +65,9 @@ private slots:
 
     void generateCsrSlot(const QVariant &rcvData);
     void signCsrSlot(const QVariant &rcvData);
+
+    // Slot for filesystem watcher
+    void onWatchedDirectoryChanged(const QString& path);
 
 private:
     DapGenericModel<DapCertificateItem>* m_certificatesModel;
@@ -72,6 +82,15 @@ private:
     QString determineOwnership(const QString& directory) const;
     DapCertificateItem createCertificateItem(const QVariantMap& data) const;
     void updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const;
+
+    // Directories provider used by certificate list and watcher
+    QStringList certificateDirectories() const;
+
+    // Filesystem watcher helpers
+    void startCertificateWatcher();
+    void stopCertificateWatcher();
+
+    QFileSystemWatcher* m_certificateWatcher{nullptr};
 };
 
 #endif // DAPMODULECERTIFICATES_H
