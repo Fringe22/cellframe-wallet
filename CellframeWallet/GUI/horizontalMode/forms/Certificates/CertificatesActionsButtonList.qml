@@ -189,6 +189,11 @@ DapRectangleLitAndShaded {
                 fontButton: mainFont.dapFont.medium14
                 enabled: modulesController.isNodeWorking
 
+                onClicked:
+                {
+                    certificateNavigator.openCreateCertificateItem()
+                }
+
                 DapCustomToolTip{
                     contentText: qsTr("Create certificate")
                 }
@@ -218,6 +223,7 @@ DapRectangleLitAndShaded {
                     contentText: qsTr("Import certificate")
                 }
             }
+
             FileDialog {
                 visible: false
                 id: importFileDialog
@@ -246,6 +252,11 @@ DapRectangleLitAndShaded {
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
 
+                onClicked:
+                {
+                    logics.exportPublicCertificateToFile(models.certificates.selectedIndex)
+                }
+
                 DapCustomToolTip{
                     contentText: qsTr("Export private certificate to public")
                 }
@@ -265,6 +276,11 @@ DapRectangleLitAndShaded {
 //                horizontalAligmentText: Text.AlignHCenter
 //                indentTextRight: 0
 //                fontButton: mainFont.dapFont.medium14
+
+            //         onClicked:
+            //         {
+            //             logics.exportPublicCertificateToMempool(models.certificates.selectedIndex)
+            //         }
 
 //                DapCustomToolTip{
 //                    contentText: qsTr("Export certificate to mempool")

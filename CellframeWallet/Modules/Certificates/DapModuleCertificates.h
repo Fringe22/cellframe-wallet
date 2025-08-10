@@ -18,7 +18,7 @@ class DapModuleCertificates : public DapAbstractModule
 public:
     explicit DapModuleCertificates(DapModulesController *parent);
 
-    Q_INVOKABLE void generateCertificate();
+    Q_INVOKABLE void createCertificate(const QVariantMap& data);
     Q_INVOKABLE void importCertificate();
     Q_INVOKABLE void copyCertificate(int index);
     Q_INVOKABLE void removeCertificate(int index);
@@ -37,7 +37,7 @@ public:
     void setStatusProcessing(bool status) override;
 
 signals:
-    void generateCertificateResult(const QVariant &rcvData);
+    void createCertificateResult(const QVariant &rcvData);
     void importCertificateResult(const QVariant &rcvData);
     void copyCertificateResult(const QVariant &rcvData);
     void removeCertificateResult(const QVariant &rcvData);

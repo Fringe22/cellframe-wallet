@@ -276,33 +276,6 @@ Item {
         })
     }
 
-    function createCertificate(certName, certType, metaData){     //metaData  is array of { type, , value }
-        console.info("FLOWPOINT createCertificate", certName, certType)
-
-        var createCertRequest = {
-                                "certName": certName,
-                                "signCert": certType
-                                }
-
-        for (var key in metaData) {
-            createCertRequest[key] = metaData[key]
-        }
-        certificatesModule.createCertificate(createCertRequest)
-    }
-
-    function dumpCertificate(index){
-        var cert = models.certificates.get(index)
-        console.info("FLOWPOINT dumpCertificate, index", index)
-
-        if (cert) {
-
-            certificatesModule.dumpCertificate({
-                                              "certName": cert.completeBaseName,
-                                              "pathCert": cert.filePath})
-        } else
-            console.error("not valid index", index)
-    }
-
 
     function exportPublicCertificateToFile(index){     //index from certificates model
         var cert = models.certificates.get(index)

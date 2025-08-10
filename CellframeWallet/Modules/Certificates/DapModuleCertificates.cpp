@@ -70,10 +70,20 @@ void DapModuleCertificates::setStatusProcessing(bool status)
     }
 }
 
-void DapModuleCertificates::generateCertificate()
+void DapModuleCertificates::createCertificate(const QVariantMap& data)
 {
-    QVariantMap params;
-    DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::generateCertificateSlot);
+    QVariantMap params = data;
+    QString storage = params.value("storage").toString();
+    params.remove("storage");
+    if(storage == "Node")
+    {
+        DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::generateCertificateSlot);
+    }
+    else
+    {
+        params.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+        DapTaskRunner::run("CreateCertificateDirectCommand", params, this, &DapModuleCertificates::generateCertificateSlot);
+    }
 }
 
 void DapModuleCertificates::importCertificate()
@@ -130,7 +140,7 @@ void DapModuleCertificates::signCsr()
 // Slots implementation
 void DapModuleCertificates::generateCertificateSlot(const QVariant &rcvData)
 {
-    emit generateCertificateResult(rcvData);
+    emit createCertificateResult(rcvData);
 }
 
 void DapModuleCertificates::importCertificateSlot(const QVariant &rcvData)
@@ -179,12 +189,13 @@ void DapModuleCertificates::signCsrSlot(const QVariant &rcvData)
 
 QStringList DapModuleCertificates::certificateDirectories() const
 {
-    QStringList result = { Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR,
-                          Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR};
+    QStringList result = {Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR
+                            ,Dap::WalletDefines::WalletStorage::SHARE_CA_DIR};
+
     if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
     {
-        result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
-        result.append(Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+        result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
     }
     return result;
 }
