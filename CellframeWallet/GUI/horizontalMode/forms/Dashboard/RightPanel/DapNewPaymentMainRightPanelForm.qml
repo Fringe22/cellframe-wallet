@@ -656,6 +656,7 @@ DapRectangleLitAndShaded {
                     textButton: ""
 
                     Text {
+                        id: sendButtonText
                         anchors.fill: parent
                         anchors.leftMargin: 6 * guiApp.scaleFactor
                         anchors.rightMargin: 6 * guiApp.scaleFactor
@@ -664,6 +665,8 @@ DapRectangleLitAndShaded {
                         verticalAlignment: Text.AlignVCenter
                         font: mainFont.dapFont.medium14
                         color: currTheme.white
+
+                        visible: !loadIndicator.running
 
                         text: textInputAmountPayment.text === "" ? qsTr("Send") + " 0 " + comboboxToken.displayText : qsTr("Send") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
 
@@ -674,8 +677,7 @@ DapRectangleLitAndShaded {
                         id: loadIndicator
 
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.right: buttonSend.right
-                        anchors.rightMargin: 5 * guiApp.scaleFactor
+                        anchors.horizontalCenter: parent.horizontalCenter
                         indicatorSize: 24 * guiApp.scaleFactor
 
                         countElements: 5
@@ -685,6 +687,12 @@ DapRectangleLitAndShaded {
                         colorElement: currTheme.green
 
                         running: true
+                    }
+
+                    DapCustomToolTip{
+                        visible: buttonSend.containsMouse && loadIndicator.running
+                        contentText: textInputAmountPayment.text === "" ? qsTr("Sending") + " 0 " + comboboxToken.displayText : qsTr("Sending") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
+                        onVisibleChanged: updatePos()
                     }
                 }
             }
