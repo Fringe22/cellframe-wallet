@@ -37,6 +37,7 @@ public:
 
     bool getConnectDiagStatus() { return m_diagConnectCtrl->getConncetState(); }
     void disconnectDiag() { m_diagConnectCtrl->disconnectFromHost(); }
+    void connectDiag() { m_diagConnectCtrl->connectToHost(); }
     void update_full_data();
     void send_http_request(QString method);
     
