@@ -10,7 +10,7 @@
 #include "Modules/DapModulesController.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "CellframeNodeConfig.h"
-#include "../../../cellframe-ui-sdk/wallet/Helpers/CommandKeys.h"
+#include "Helpers/CommandKeys.h"
 #include <QFile>
 #include <QDebug>
 #include <QSet>
@@ -21,6 +21,7 @@
 #include <qqmlcontext.h>
 #include <QFileSystemWatcher>
 #include <QDir>
+#include <QRegularExpression>
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -29,10 +30,7 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
 {
     m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
 
-    // Connect proxy model to source model
         m_certificatesProxyModel->setSourceModel(m_certificatesModel);
-        
-    // Register models in QML context
         m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
 
 #if !defined(Q_OS_WIN)
@@ -51,11 +49,7 @@ void DapModuleCertificates::setStatusProcessing(bool status)
 
     if(status)
     {
-        // Start watcher when processing is enabled
-        qDebug() << "[DapModuleCertificates] Starting processing - enabling certificate watcher";
         startCertificateWatcher();
-
-        // If switching from disabled to enabled, trigger initial fetch
         if(!wasProcessing)
         {
             qDebug() << "[DapModuleCertificates] Trigger initial getCertificateList on start";
@@ -77,27 +71,42 @@ void DapModuleCertificates::createCertificate(const QVariantMap& data)
     params.remove("storage");
     if(storage == "Node")
     {
-        DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::generateCertificateSlot);
+        DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::createCertificateSlot);
     }
     else
     {
         params.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
-        DapTaskRunner::run("CreateCertificateDirectCommand", params, this, &DapModuleCertificates::generateCertificateSlot);
+        DapTaskRunner::run("CreateCertificateDirectCommand", params, this, &DapModuleCertificates::createCertificateSlot);
     }
 }
 
-void DapModuleCertificates::importCertificate()
+void DapModuleCertificates::copyCertificate(const QString& path, const QString& distPath)
 {
-    QVariantMap params;
-    DapTaskRunner::run("ImportCertificateCommand", params, this, &DapModuleCertificates::importCertificateSlot);
+    auto cert = parsePath(path);
+    if(!cert.first.isEmpty() && !cert.second.isEmpty())
+    {
+        QString destinationPath;
+        if(distPath == "Node")
+        {
+            destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+        }
+        else
+        {
+            destinationPath = Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR;
+        }
+        qDebug() << "[DapModuleCertificates][copy] Copy certificate request";
+        QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
+                               ,{Dap::KeysParam::PATH_CERT, cert.second}
+                               ,{Dap::KeysParam::PATH_CERT_DIST, destinationPath}};
+        DapTaskRunner::run("CopyCertificateCommand", request, this, &DapModuleCertificates::copyCertificateSlot);
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates][copy] Incorrect certificate path specified";
+        emit errorMessageSignal(tr("Incorrect certificate path"));
+    }
 }
 
-void DapModuleCertificates::copyCertificate(int index)
-{
-    QVariantMap params;
-    // params["index"] = index;
-    DapTaskRunner::run("CopyCertificateCommand", params, this, &DapModuleCertificates::copyCertificateSlot);
-}
 
 void DapModuleCertificates::removeCertificate(int index)
 {
@@ -138,14 +147,9 @@ void DapModuleCertificates::signCsr()
 }
 
 // Slots implementation
-void DapModuleCertificates::generateCertificateSlot(const QVariant &rcvData)
+void DapModuleCertificates::createCertificateSlot(const QVariant &rcvData)
 {
     emit createCertificateResult(rcvData);
-}
-
-void DapModuleCertificates::importCertificateSlot(const QVariant &rcvData)
-{
-    emit importCertificateResult(rcvData);
 }
 
 void DapModuleCertificates::copyCertificateSlot(const QVariant &rcvData)
@@ -189,14 +193,17 @@ void DapModuleCertificates::signCsrSlot(const QVariant &rcvData)
 
 QStringList DapModuleCertificates::certificateDirectories() const
 {
-    QStringList result = {Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR
-                            ,Dap::WalletDefines::WalletStorage::SHARE_CA_DIR};
+    QStringList result;
 
     if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
     {
         result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
         result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
     }
+    
+    result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+    result.append(Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+
     return result;
 }
 
@@ -516,4 +523,29 @@ void DapModuleCertificates::updateCertificateDetails(const QVariant& result)
             break;
         }
     }
+}
+
+QPair<QString, QString> DapModuleCertificates::parsePath(const QString& filePath)   
+{
+    // Log selected file path
+    qDebug() << "[DapModuleCertificates] Selected file:" << filePath;
+
+    QString tmpFilePath = filePath;
+#if defined(Q_OS_WIN)
+    tmpFilePath.remove("file:///");
+#else
+    tmpFilePath.remove("file://");
+#endif
+
+    QRegularExpression regular = QRegularExpression(R"(\/([a-zA-Z0-9._-]+)\.dcert)");
+
+    QRegularExpressionMatch match = regular.match(tmpFilePath);
+    if(!match.hasMatch())
+    {
+        qDebug() << "[DapModuleCertificates] unidentified file path";
+        return {};
+    }
+
+    QString name = match.captured(1);
+    return {name, tmpFilePath};
 }

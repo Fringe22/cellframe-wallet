@@ -48,21 +48,26 @@ Item {
             certificatesModule.getCertificateList({})
         }
 
-        function onImportCertificateResult(rcvData) {
+        function onCopyCertificateResult(rcvData)
+        {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             
-            if (!result) {
+            if(!result)
+            {
                 console.error("importCertificate result is empty")
                 return
             }
 
-            if (result.status === DapCertificateCommands.statusOK) {
+            if(result.status === DapCertificateCommands.statusOK)
+            {
                 models.certificates.clearSelected()
                 models.certificates.prependFromObject(result.data)
                 showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
                 certificatesModule.getCertificateList({})
-            } else {
+            }
+            else
+            {
                 console.error("importCertificate failed: %1".arg(result.errorMessage))
                 showResultPopup(false, qsTr("Error import certificate"), 210 * guiApp.scaleFactor)
             }
@@ -257,6 +262,18 @@ Item {
             key: "name",
             keyView: qsTr("Title"),
             value: object.completeBaseName
+        })
+
+        models.certificateInfo.append({
+            key: "privacy",
+            keyView: qsTr("Privacy"),
+            value: object.privacy
+        })
+          
+        models.certificateInfo.append({
+            key: "ownership",
+            keyView: qsTr("Ownership"),
+            value: object.ownership
         })
 
         for (var i in object.metadata) {

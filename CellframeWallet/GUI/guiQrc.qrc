@@ -283,6 +283,7 @@
         <file>horizontalMode/forms/Certificates/CertificatesLogic.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesModels.qml</file>
         <file>horizontalMode/forms/Certificates/DapCertificateAtcions.qml</file>
+        <file>horizontalMode/forms/Certificates/DapCertificateImportPopup.qml</file>
         <file>horizontalMode/forms/Certificates/DapCertificateScreen.qml</file>
         <file>horizontalMode/forms/Certificates/DapCertificateTab.qml</file>
         <file>horizontalMode/forms/Console/Suggestion/LineEdit.qml</file>

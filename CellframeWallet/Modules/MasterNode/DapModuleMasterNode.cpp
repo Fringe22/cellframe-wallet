@@ -760,7 +760,7 @@ void DapModuleMasterNode::moveCertificate(const QString& path)
     {
         QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_currentStartMaster[MasterNode::CERT_NAME_KEY].toString()}
                                ,{Dap::KeysParam::PATH_CERT, m_currentStartMaster[MasterNode::CERT_PATH_KEY].toString()}};
-        DapTaskRunner::run("MoveCertificateCommand", request, this, &DapModuleMasterNode::respondMoveCertificate);
+        DapTaskRunner::run("CopyCertificateCommand", request, this, &DapModuleMasterNode::respondMoveCertificate);
     }
     else
     {
@@ -771,7 +771,7 @@ void DapModuleMasterNode::moveCertificate(const QString& path)
             m_certMovedKeyRequest = true;
             QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
                                    ,{Dap::KeysParam::PATH_CERT, cert.second}};
-            DapTaskRunner::run("MoveCertificateCommand", request, this, &DapModuleMasterNode::respondMoveCertificate);
+            DapTaskRunner::run("CopyCertificateCommand", request, this, &DapModuleMasterNode::respondMoveCertificate);
         }
         else
         {

@@ -19,8 +19,7 @@ public:
     explicit DapModuleCertificates(DapModulesController *parent);
 
     Q_INVOKABLE void createCertificate(const QVariantMap& data);
-    Q_INVOKABLE void importCertificate();
-    Q_INVOKABLE void copyCertificate(int index);
+    Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
     Q_INVOKABLE void removeCertificate(int index);
     Q_INVOKABLE void exportCertificate(int index);
     Q_INVOKABLE void getCertificateList();
@@ -38,7 +37,6 @@ public:
 
 signals:
     void createCertificateResult(const QVariant &rcvData);
-    void importCertificateResult(const QVariant &rcvData);
     void copyCertificateResult(const QVariant &rcvData);
     void removeCertificateResult(const QVariant &rcvData);
     void exportCertificateResult(const QVariant &rcvData);
@@ -54,8 +52,7 @@ signals:
     void dumUpdated(const QString& filePath);
 
 private slots:
-    void generateCertificateSlot(const QVariant &rcvData);
-    void importCertificateSlot(const QVariant &rcvData);
+    void createCertificateSlot(const QVariant &rcvData);
     void copyCertificateSlot(const QVariant &rcvData);
     void removeCertificateSlot(const QVariant &rcvData);
     void exportCertificateSlot(const QVariant &rcvData);
@@ -91,6 +88,9 @@ private:
     void stopCertificateWatcher();
 
     QFileSystemWatcher* m_certificateWatcher{nullptr};
+
+    // Helper to parse certificate path and extract name
+    QPair<QString, QString> parsePath(const QString& filePath);
 };
 
 #endif // DAPMODULECERTIFICATES_H

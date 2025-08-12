@@ -22,6 +22,10 @@ DapRectangleLitAndShaded {
     property bool certificateSelected: false
     property bool bothAccessTypeCertificateSelected: false
 
+    // Storage for selected import location and file path
+    property string selectedImportLocation: ""
+    property string selectedFilePath: ""
+
     ListModel {
         id: accessKeyType
         property int selectedIndex: 0
@@ -53,6 +57,22 @@ DapRectangleLitAndShaded {
         ListElement {
             name: qsTr("Private node certificates")
             type: "priv_n_cert"
+        }
+    }
+
+    // Import location selection popup
+    DapCertificateImportPopup
+    {
+        id: certificateImportPopup
+        
+        onSignalLocationSelected: function(location)
+        {
+            if(location !== "" && selectedFilePath !== "")
+            {
+                // Now call the import method with selected file and location
+                certificatesModule.copyCertificate(selectedFilePath, location)
+                selectedFilePath = "" // Clear the stored file path
+            }
         }
     }
 
@@ -224,7 +244,8 @@ DapRectangleLitAndShaded {
                 }
             }
 
-            FileDialog {
+            FileDialog
+            {
                 visible: false
                 id: importFileDialog
                 title: qsTr("Import certificate...")
@@ -233,8 +254,8 @@ DapRectangleLitAndShaded {
                 defaultSuffix: "dcert"
                 onAccepted:
                 {
-                    var ind = 0;
-                    certificatesModule.import(importFileDialog.files[ind])
+                    selectedFilePath = importFileDialog.files[0].toString();
+                    certificateImportPopup.showImportDialog("", selectedFilePath)
                 }
             }
 
