@@ -223,7 +223,7 @@ DapRectangleLitAndShaded {
                 id: importCertificateButton
                 textButton: qsTr("Import certificate")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
-                visible: true   //TODO need clarification of the requirements
+                visible: true
 
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
@@ -264,7 +264,7 @@ DapRectangleLitAndShaded {
                 textButton: qsTr("Export private certificate to public")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: root.certificateSelected && bothAccessTypeCertificateSelected && modulesController.isNodeWorking
+                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -334,7 +334,7 @@ DapRectangleLitAndShaded {
                 textButton: qsTr("Delete certificate")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: root.certificateSelected && modulesController.isNodeWorking
+                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0 && logics.currentInfo.ownership !== "node"
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -343,6 +343,13 @@ DapRectangleLitAndShaded {
 
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
+                onClicked:
+                {
+                    if(logics.currentInfo && logics.currentInfo.filePath)
+                    {
+                        certificatesModule.removeCertificate(logics.currentInfo.filePath)
+                    }
+                }
 
                 DapCustomToolTip{
                     contentText: qsTr("Delete certificate")

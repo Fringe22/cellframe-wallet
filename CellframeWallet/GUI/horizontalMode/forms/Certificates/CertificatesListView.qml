@@ -128,13 +128,7 @@ DapRectangleLitAndShaded {
                             onClicked: {
 
                                 currentSelectedIndex = index
-                                // certificateNavigator.openInfoItem(currentSelectedIndex)
-                                // root.currentSelectedIndex = model.index
-                                // root.selectedIndex(model.index)
-                                // models.selectedAccessKeyType = model.accessKeyType
-                                // root.infoTitleTextVisibleClick = true
-                                // if (openedRightPanelPage == "Info" && model.index !== infoIndex)
-                                //     certificateNavigator.clearRightPanel()
+                                logics.currentInfo = model
                             }
                             
                             onDoubleClicked: {
@@ -231,6 +225,18 @@ DapRectangleLitAndShaded {
                 "certName": model.completeBaseName
             }
             certificatesModule.dumpCertificate(params)
+        }
+    }
+
+    Connections
+    {
+        target: certificatesModel
+
+        function onSizeChanged()
+        {
+            root.currentSelectedIndex = -1
+            list.currentIndex = -1
+            logics.currentInfo = ({})
         }
     }
 

@@ -16,6 +16,14 @@ DapCertificatesProxyModel::DapCertificatesProxyModel(QObject *parent)
     : QSortFilterProxyModel(parent)
 {
     qDebug() << "[DapCertificatesProxyModel] Certificates proxy model initialized with filter type:" << m_filterType;
+    
+    connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]()
+    {
+        if(sourceModel())
+        {
+            connect(sourceModel(), SIGNAL(sizeChanged()), this, SIGNAL(sizeChanged()));
+        }
+    });
 }
 
 void DapCertificatesProxyModel::setFilterType(const QString& filterType)
@@ -26,6 +34,7 @@ void DapCertificatesProxyModel::setFilterType(const QString& filterType)
         m_filterType = filterType;
         invalidateFilter();
         emit filterTypeChanged(m_filterType);
+        emit sizeChanged();
     }
 }
 

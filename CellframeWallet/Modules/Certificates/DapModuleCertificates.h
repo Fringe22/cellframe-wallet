@@ -20,7 +20,7 @@ public:
 
     Q_INVOKABLE void createCertificate(const QVariantMap& data);
     Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
-    Q_INVOKABLE void removeCertificate(int index);
+    Q_INVOKABLE void removeCertificate(const QString& path);
     Q_INVOKABLE void exportCertificate(int index);
     Q_INVOKABLE void getCertificateList();
 

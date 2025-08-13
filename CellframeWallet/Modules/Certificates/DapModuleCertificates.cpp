@@ -108,11 +108,22 @@ void DapModuleCertificates::copyCertificate(const QString& path, const QString& 
 }
 
 
-void DapModuleCertificates::removeCertificate(int index)
+void DapModuleCertificates::removeCertificate(const QString& path)
 {
-    QVariantMap params;
-    // params["index"] = index;
-    DapTaskRunner::run("RemoveCertificateCommand", params, this, &DapModuleCertificates::removeCertificateSlot);
+    auto cert = parsePath(path);
+    if(!cert.first.isEmpty() && !cert.second.isEmpty())
+    {
+        qDebug() << "[DapModuleCertificates][remove] Remove certificate request";
+        QVariantMap params;
+        params.insert(Dap::KeysParam::CERT_NAME, cert.first);
+        params.insert(Dap::KeysParam::PATH_CERT, cert.second);
+        DapTaskRunner::run("DeleteCertificateCommand", params, this, &DapModuleCertificates::removeCertificateSlot);
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates][remove] Incorrect certificate path specified";
+        emit errorMessageSignal(tr("Incorrect certificate path"));
+    }
 }
 
 void DapModuleCertificates::exportCertificate(int index)
@@ -462,9 +473,6 @@ void DapModuleCertificates::processCertificateListResult(const QVariant& result)
             
             m_certificatesModel->insert(insertIndex, newItem);
             addedCount++;
-            qDebug() << "[DapModuleCertificates] Inserted certificate at index" << insertIndex << ":" 
-                     << newItem.completeBaseName << "from" << newItem.directory 
-                     << "privacy:" << newItem.privacy << "ownership:" << newItem.ownership;
         }
     }
     

@@ -6,6 +6,7 @@ Item {
     id: root
 
 //    property bool requestRunning: false
+    property var currentInfo: ({})
 
     Component.onCompleted: {
         console.log("[CertificatesLogic] Component completed, calling getCertificateList...")
