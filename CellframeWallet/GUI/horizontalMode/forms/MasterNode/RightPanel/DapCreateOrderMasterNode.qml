@@ -132,10 +132,7 @@ DapRectangleLitAndShaded
             backgroundColorShow: currTheme.secondaryBackground
             defaultText: qsTr("Certificates")
             mainTextRole: "completeBaseName"
-            model: ListModel
-            {
-                id: certificatesModel
-            }
+            model: certificatesModel
         }
 
         Item { Layout.fillHeight: true }
@@ -165,31 +162,12 @@ DapRectangleLitAndShaded
 
     Component.onCompleted:
     {
-        certificatesModule.getCertificateList({}) // 1 - Get List Certificates
+        certificatesModule.statusProcessing = true
     }
 
-    Connections
+    Component.onDestruction:
     {
-        target: certificatesModule
-        onGetCertificateListResult:
-        {
-            var masterNodeCertName = nodeMasterModule.getMasterNodeCertName()
-            var foundIndex = -1
-            certificatesModel.clear()
-            for (var i = 0; i < result.data.length; ++i)
-            {
-                var item = result.data[i]
-                certificatesModel.append(item)
-                if(item["completeBaseName"] === masterNodeCertName)
-                {
-                    foundIndex = i
-                }
-            }
-            if(foundIndex >=0 )
-            {
-                comboboxCert.setCurrentIndex(foundIndex + 1)
-            }
-        }
+        certificatesModule.statusProcessing = false
     }
 
     Connections

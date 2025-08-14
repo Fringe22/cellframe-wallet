@@ -9,7 +9,6 @@ Item {
     property var currentInfo: ({})
 
     Component.onCompleted: {
-        console.log("[CertificatesLogic] Component completed, calling getCertificateList...")
         certificatesModule.statusProcessing = true
     }
 
@@ -59,10 +58,7 @@ Item {
 
             if(result.status === DapCertificateCommands.statusOK)
             {
-                models.certificates.clearSelected()
-                models.certificates.prependFromObject(result.data)
                 showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
-                certificatesModule.getCertificateList({})
             }
             else
             {
@@ -108,7 +104,6 @@ Item {
                     return
                 }
                 
-                certificatesModule.getCertificateList({})
                 // Success - certificate exported to mempool
             } else {
                 console.error("exportPublicCertificateToMempool failed: %1".arg(result.errorMessage))
@@ -203,7 +198,6 @@ Item {
 
             if (result.status === DapCertificateCommands.statusOK) {
                 // Certificate moved successfully, refresh the list
-                certificatesModule.getCertificateList({})
                 console.log("moveCertificate completed successfully")
             } else {
                 console.error("moveCertificate failed: %1".arg(result.errorMessage))

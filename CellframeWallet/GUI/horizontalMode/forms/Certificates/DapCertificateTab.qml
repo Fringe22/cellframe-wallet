@@ -111,8 +111,6 @@ DapPage
                             8 * guiApp.scaleFactor,
                             "Certificate is imported",
                             pathResources + pathTheme + "/icons/other/check_icon.png")
-
-                certificatesModule.getCertificateList({})
             }
             else
             {

@@ -352,10 +352,7 @@ DapRectangleLitAndShaded
                 defaultText: qsTr("Certificates")
                 mainTextRole: "completeBaseName"
                 visible: certificateLogic === "existingCertificate"
-                model: ListModel
-                {
-                    id: certificatesModel
-                }
+                model: certificatesModel
             }
 
             /// Wallet
@@ -763,12 +760,13 @@ DapRectangleLitAndShaded
 
     Component.onCompleted:
     {
-        certificatesModule.getCertificateList({}) // 1 - Get List Certificates
+        certificatesModule.statusProcessing = true
         defaultNewCertificateName()
     }
-    
+
     Component.onDestruction:
     {
+        certificatesModule.statusProcessing = false
         nodeMasterModule.clearCertificate();
     }
 
@@ -779,33 +777,6 @@ DapRectangleLitAndShaded
         function onCurrentWalletChanged()
         {
             textBalance.text = walletModule.getTokenBalance(nodeMasterModule.currentNetwork, nodeMasterModule.stakeTokenName, walletModule.currentWalletName)
-        }
-    }
-
-    Connections
-    {
-        target: certificatesModule
-        function onGetCertificateListResult(rcvData)
-        {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            var foundIndex = 0
-            var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode
-            certificatesModel.clear()
-
-            var certList = result.data
-            for (var i = 0; i < certList.length; ++i)
-            {
-                var item = certList[i]
-                if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
-
-                certificatesModel.append(item)
-            }
-            if(certList.length > 0)
-            {
-                existCertificateCombobox.setCurrentIndex(foundIndex)
-            }
-
         }
     }
 

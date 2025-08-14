@@ -11,6 +11,8 @@ const QString DapCertificatesProxyModel::FILTER_WALLET_PUBLIC = "pub_w_cert";
 const QString DapCertificatesProxyModel::FILTER_WALLET_PRIVATE = "priv_w_cert";
 const QString DapCertificatesProxyModel::FILTER_NODE_PUBLIC = "pub_n_cert";
 const QString DapCertificatesProxyModel::FILTER_NODE_PRIVATE = "priv_n_cert";
+const QString DapCertificatesProxyModel::FILTER_ALL_PUBLIC = "all_public";
+const QString DapCertificatesProxyModel::FILTER_ALL_PRIVATE = "all_private";
 
 DapCertificatesProxyModel::DapCertificatesProxyModel(QObject *parent)
     : QSortFilterProxyModel(parent)
@@ -22,8 +24,14 @@ DapCertificatesProxyModel::DapCertificatesProxyModel(QObject *parent)
         if(sourceModel())
         {
             connect(sourceModel(), SIGNAL(sizeChanged()), this, SIGNAL(sizeChanged()));
+            connect(sourceModel(), SIGNAL(sizeChanged()), this, SIGNAL(countChanged()));
         }
     });
+    
+    // Connect model data change signals to countChanged for automatic updates
+    connect(this, &QAbstractItemModel::rowsInserted, this, &DapCertificatesProxyModel::countChanged);
+    connect(this, &QAbstractItemModel::rowsRemoved, this, &DapCertificatesProxyModel::countChanged);
+    connect(this, &QAbstractItemModel::modelReset, this, &DapCertificatesProxyModel::countChanged);
 }
 
 void DapCertificatesProxyModel::setFilterType(const QString& filterType)
@@ -35,6 +43,59 @@ void DapCertificatesProxyModel::setFilterType(const QString& filterType)
         invalidateFilter();
         emit filterTypeChanged(m_filterType);
         emit sizeChanged();
+        emit countChanged();
+    }
+}
+
+void DapCertificatesProxyModel::setNameFilter(const QString& nameFilter)
+{
+    if(m_nameFilter != nameFilter)
+    {
+        qDebug() << "[DapCertificatesProxyModel] Changing name filter from" << m_nameFilter << "to" << nameFilter;
+        m_nameFilter = nameFilter;
+        invalidateFilter();
+        emit nameFilterChanged(m_nameFilter);
+        emit sizeChanged();
+        emit countChanged();
+    }
+}
+
+void DapCertificatesProxyModel::setFilters(const QString& filterType, const QString& nameFilter)
+{
+    bool typeChanged = (m_filterType != filterType);
+    bool nameChanged = (m_nameFilter != nameFilter);
+    
+    if(typeChanged || nameChanged)
+    {
+        qDebug() << "[DapCertificatesProxyModel] Setting combined filters - type:" << filterType 
+                 << "name:" << nameFilter;
+        
+        // Update both filters
+        if(typeChanged)
+        {
+            m_filterType = filterType;
+        }
+        if(nameChanged)
+        {
+            m_nameFilter = nameFilter;
+        }
+        
+        // Invalidate filter only once
+        invalidateFilter();
+        
+        // Emit signals for changed filters
+        if(typeChanged)
+        {
+            emit filterTypeChanged(m_filterType);
+        }
+        if(nameChanged)
+        {
+            emit nameFilterChanged(m_nameFilter);
+        }
+        
+        // Emit size/count changed signals only once
+        emit sizeChanged();
+        emit countChanged();
     }
 }
 
@@ -65,54 +126,114 @@ bool DapCertificatesProxyModel::filterAcceptsRow(int source_row, const QModelInd
     
     const DapCertificateItem& item = model->getItem(source_row);
     
-    // Check if item matches current filter
-    bool matches = matchesFilter(item.privacy, item.ownership);
+    // Check if item matches current filter (type + name)
+    bool matches = matchesFilter(item.privacy, item.ownership, item.completeBaseName);
     
     return matches;
 }
 
-bool DapCertificatesProxyModel::matchesFilter(const QString& privacy, const QString& ownership) const
+bool DapCertificatesProxyModel::matchesFilter(const QString& privacy, const QString& ownership, const QString& completeBaseName) const
 {
-    // Apply filter logic based on current filter type
+    // Apply type filter logic
+    bool typeMatches = false;
+    
     if(m_filterType == FILTER_ALL)
     {
-        return true;
+        typeMatches = true;
     }
     else if(m_filterType == FILTER_WALLET_ALL)
     {
         // All wallet certificates (both private and public)
-        return ownership == "wallet";
+        typeMatches = ownership == "wallet";
     }
     else if(m_filterType == FILTER_NODE_ALL)
     {
         // All node certificates (both private and public)
-        return ownership == "node";
+        typeMatches = ownership == "node";
     }
     else if(m_filterType == FILTER_WALLET_PUBLIC)
     {
         // Public wallet certificates only
-        return ownership == "wallet" && privacy == "public";
+        typeMatches = ownership == "wallet" && privacy == "public";
     }
     else if(m_filterType == FILTER_WALLET_PRIVATE)
     {
         // Private wallet certificates only
-        return ownership == "wallet" && privacy == "private";
+        typeMatches = ownership == "wallet" && privacy == "private";
     }
     else if(m_filterType == FILTER_NODE_PUBLIC)
     {
         // Public node certificates only
-        return ownership == "node" && privacy == "public";
+        typeMatches = ownership == "node" && privacy == "public";
     }
     else if(m_filterType == FILTER_NODE_PRIVATE)
     {
         // Private node certificates only
-        return ownership == "node" && privacy == "private";
+        typeMatches = ownership == "node" && privacy == "private";
+    }
+    else if(m_filterType == FILTER_ALL_PUBLIC)
+    {
+        // All public certificates (both wallet and node)
+        typeMatches = privacy == "public";
+    }
+    else if(m_filterType == FILTER_ALL_PRIVATE)
+    {
+        // All private certificates (both wallet and node)
+        typeMatches = privacy == "private";
     }
     else
     {
         qWarning() << "[DapCertificatesProxyModel] Unknown filter type:" << m_filterType;
-        return true; // Show all if unknown filter
+        typeMatches = true; // Show all if unknown filter
     }
+    
+    // Apply name filter if specified
+    bool nameMatches = true;
+    if(!m_nameFilter.isEmpty())
+    {
+        nameMatches = completeBaseName.contains(m_nameFilter, Qt::CaseInsensitive);
+    }
+
+    bool finalResult = typeMatches && nameMatches;
+    return finalResult;
+}
+
+QVariantMap DapCertificatesProxyModel::get(int index) const
+{   
+    // Check if index is valid in proxy model
+    if(index < 0 || index >= rowCount())
+    {
+        qWarning() << "[DapCertificatesProxyModel::get] Invalid filtered index:" << index 
+                   << "valid range: 0 to" << (rowCount() - 1);
+        return QVariantMap();
+    }
+    
+    // Map proxy index to source model index  
+    QModelIndex proxyIndex = this->index(index, 0);
+    QModelIndex sourceIndex = mapToSource(proxyIndex);
+    
+    if(!sourceIndex.isValid())
+    {
+        qWarning() << "[DapCertificatesProxyModel::get] Failed to map filtered index" << index 
+                   << "to source index";
+        return QVariantMap();
+    }
+    
+    int realSourceIndex = sourceIndex.row();
+
+    const DapGenericModel<DapCertificateItem>* sourceModel = 
+        static_cast<const DapGenericModel<DapCertificateItem>*>(this->sourceModel());
+        
+    if(!sourceModel)
+    {
+        qWarning() << "[DapCertificatesProxyModel::get] Source model is null";
+        return QVariantMap();
+    }
+    
+    // Delegate to source model's getObject method
+    QVariantMap result = sourceModel->getObject(realSourceIndex);
+    
+    return result;
 }
 
 QVariantMap DapCertificatesProxyModel::getObject(int index) const
@@ -143,14 +264,12 @@ QVariantMap DapCertificatesProxyModel::getObject(int index) const
         qWarning() << "[DapCertificatesProxyModel] Source model is null";
         return QVariantMap();
     }
-    
-    // Delegate to source model's getObject method
+
     return sourceModel->getObject(sourceIndex.row());
 }
 
 QVariantMap DapCertificatesProxyModel::getObjectByFilePath(const QString& filePath) const
 {
-    // Get source model
     const DapGenericModel<DapCertificateItem>* sourceModel = 
         static_cast<const DapGenericModel<DapCertificateItem>*>(this->sourceModel());
         
@@ -165,8 +284,7 @@ QVariantMap DapCertificatesProxyModel::getObjectByFilePath(const QString& filePa
         qWarning() << "[DapCertificatesProxyModel] Empty filePath provided";
         return QVariantMap();
     }
-    
-    // Search for item with matching filePath in source model
+
     int sourceIndex = -1;
     for(int i = 0; i < sourceModel->size(); ++i)
     {
@@ -184,9 +302,8 @@ QVariantMap DapCertificatesProxyModel::getObjectByFilePath(const QString& filePa
         return QVariantMap();
     }
     
-    // Check if found item passes current filter
     const DapCertificateItem& foundItem = sourceModel->getItem(sourceIndex);
-    bool passesFilter = matchesFilter(foundItem.privacy, foundItem.ownership);
+    bool passesFilter = matchesFilter(foundItem.privacy, foundItem.ownership, foundItem.completeBaseName);
     
     if(!passesFilter)
     {
@@ -195,9 +312,6 @@ QVariantMap DapCertificatesProxyModel::getObjectByFilePath(const QString& filePa
         return QVariantMap();
     }
     
-    // Item passes filter, return its data
-    qDebug() << "[DapCertificatesProxyModel] Found certificate with filePath:" << filePath 
-             << "privacy:" << foundItem.privacy << "ownership:" << foundItem.ownership;
     
     return sourceModel->getObject(sourceIndex);
 } 

@@ -819,4 +819,14 @@ DapRectangleLitAndShaded {
             navigator.done()
         }
     }
+
+    Component.onCompleted:
+    {
+        certificatesModule.statusProcessing = true
+    }
+
+    Component.onDestruction:
+    {
+        certificatesModule.statusProcessing = false
+    }
 }

@@ -17,7 +17,6 @@ struct DapCertificateItem
     QString directory;
     qint64 accessKeyType = 0;
     
-    // Extended fields from DumpCertificateCommand (excluding duplicate 'name')
     QString signature;
     qint64 privateKeySize = 0;
     qint64 publicKeySize = 0;
