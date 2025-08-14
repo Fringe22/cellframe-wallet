@@ -1,10 +1,3 @@
-/**
-  * @file DapModuleCertificates.cpp
-  * @author Mikhail Shilenko
-  * @date 2023-06-30
-  * @brief Implementation of certificates module
-  */
-
 #include "DapModuleCertificates.h"
 #include "DapWalletPathDefines.h"
 #include "Modules/DapModulesController.h"
@@ -126,11 +119,31 @@ void DapModuleCertificates::removeCertificate(const QString& path)
     }
 }
 
-void DapModuleCertificates::exportCertificate(int index)
+void DapModuleCertificates::exportCertificate(const QString& path)
 {
-    QVariantMap params;
-    // params["index"] = index;
-    DapTaskRunner::run("ExportCertificateCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+    auto cert = parsePath(path);
+    if(!cert.first.isEmpty() && !cert.second.isEmpty())
+    {
+        QVariantMap params;
+        params.insert(Dap::KeysParam::CERT_NAME, cert.first);
+        params.insert(Dap::KeysParam::PATH_CERT, cert.second);        
+        QString destinationPath;
+
+        if(cert.second.contains(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR))
+        {
+            DapTaskRunner::run("ExportPublicCertificateToFileCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+        }
+        else
+        {
+            params.insert(Dap::KeysParam::PATH_CERT_DIST, Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+            DapTaskRunner::run("ExportPublicCertificateToFileDirectCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+        }
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates][remove] Incorrect certificate path specified";
+        emit errorMessageSignal(tr("Incorrect certificate path"));
+    }
 }
 
 void DapModuleCertificates::getCertificateList()
@@ -273,15 +286,13 @@ void DapModuleCertificates::onWatchedDirectoryChanged(const QString& path)
     getCertificateList();
 }
 
-QString DapModuleCertificates::determinePrivacy(const QString& directory) const
+QString DapModuleCertificates::determinePrivacy(const int accessKeyType) const
 {
-    if(directory == Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR ||
-       directory == Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR)
+    if(accessKeyType)
     {
         return "private";
     }
-    else if(directory == Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR ||
-            directory == Dap::WalletDefines::WalletStorage::SHARE_CA_DIR)
+    else
     {
         return "public";
     }
@@ -316,7 +327,7 @@ DapCertificateItem DapModuleCertificates::createCertificateItem(const QVariantMa
     item.isDetailed = false; // This is basic data from GetCertificateListCommand
     
     // Set privacy and ownership based on directory
-    item.privacy = determinePrivacy(item.directory);
+    item.privacy = determinePrivacy(item.accessKeyType);
     item.ownership = determineOwnership(item.directory);
     
     return item;

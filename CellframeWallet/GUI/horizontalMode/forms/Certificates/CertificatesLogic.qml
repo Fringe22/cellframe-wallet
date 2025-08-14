@@ -43,10 +43,7 @@ Item {
                 return
             }
 
-            models.certificates.prependFromObject(result.data)
-            models.certificates.clearSelected()
             certificateNavigator.openCreateFinishedItem()
-            certificatesModule.getCertificateList({})
         }
 
         function onCopyCertificateResult(rcvData)
@@ -74,7 +71,7 @@ Item {
             }
         }
 
-        function onExportPublicCertificateToFileResult(rcvData) {
+        function onExportCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             
@@ -89,10 +86,7 @@ Item {
                     return
                 }
                 
-                models.certificates.clearSelected()
-                models.certificates.prependFromObject(result.data)
                 showResultPopup(true, qsTr("Certificate exported"), 210 * guiApp.scaleFactor)
-                certificatesModule.getCertificateList({})
             } else {
                 console.error("exportPublicCertificateToFile failed: %1".arg(result.errorMessage))
                 showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
@@ -140,7 +134,7 @@ Item {
             }
         }
 
-        function onDeleteCertificateResult(rcvData) {
+        function onRemoveCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             
@@ -150,10 +144,7 @@ Item {
             }
 
             if (result.status === DapCertificateCommands.statusOK) {
-                models.certificates.removeByProperty("filePath", result.data.deletedFilePath)
-                models.certificates.clearSelected()
                 showResultPopup(true, qsTr("Certificate deleted"), 210 * guiApp.scaleFactor)
-                certificatesModule.getCertificateList({})
             } else {
                 console.error("deleteCertificate failed: %1".arg(result.errorMessage))
                 showResultPopup(false, qsTr("Error delete certificate"), 210 * guiApp.scaleFactor)

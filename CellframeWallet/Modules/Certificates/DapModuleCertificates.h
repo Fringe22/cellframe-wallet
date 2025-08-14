@@ -21,7 +21,7 @@ public:
     Q_INVOKABLE void createCertificate(const QVariantMap& data);
     Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
     Q_INVOKABLE void removeCertificate(const QString& path);
-    Q_INVOKABLE void exportCertificate(int index);
+    Q_INVOKABLE void exportCertificate(const QString& path);
     Q_INVOKABLE void getCertificateList();
 
     Q_INVOKABLE void dumpCertificate(const QVariantMap& params);
@@ -75,7 +75,7 @@ private:
     // Methods transferred from DapCertificatesModel
     void processCertificateListResult(const QVariant& result);
     void updateCertificateDetails(const QVariant& result);
-    QString determinePrivacy(const QString& directory) const;
+    QString determinePrivacy(const int accessKeyType) const;
     QString determineOwnership(const QString& directory) const;
     DapCertificateItem createCertificateItem(const QVariantMap& data) const;
     void updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const;

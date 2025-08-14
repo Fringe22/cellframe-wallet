@@ -264,7 +264,7 @@ DapRectangleLitAndShaded {
                 textButton: qsTr("Export private certificate to public")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0
+                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0 && logics.currentInfo.privacy === "private"
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
@@ -275,7 +275,7 @@ DapRectangleLitAndShaded {
 
                 onClicked:
                 {
-                    logics.exportPublicCertificateToFile(models.certificates.selectedIndex)
+                    certificatesModule.exportCertificate(logics.currentInfo.filePath)
                 }
 
                 DapCustomToolTip{
@@ -334,7 +334,7 @@ DapRectangleLitAndShaded {
                 textButton: qsTr("Delete certificate")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
 
-                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0 && logics.currentInfo.ownership !== "node"
+                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0 //&& logics.currentInfo.ownership !== "node"
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor
