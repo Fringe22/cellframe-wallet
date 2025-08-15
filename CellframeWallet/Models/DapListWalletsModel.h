@@ -17,6 +17,7 @@ protected:
     struct Data;
 
     Q_PROPERTY (QString walletName         READ walletName        NOTIFY walletNameChanged)
+    Q_PROPERTY (QString signature          READ signature         NOTIFY signatureChanged)
     Q_PROPERTY (QString statusProtected    READ statusProtected   NOTIFY statusProtectedChanged)
     Q_PROPERTY (bool isLoad                READ isLoad            NOTIFY isLoadChanged)
     Q_PROPERTY (bool isMigrate             READ isMigrate         NOTIFY isMigrateChanged)
@@ -35,6 +36,7 @@ public:
 
 public:
     Q_INVOKABLE QString walletName() const;
+    Q_INVOKABLE QString signature() const;
 
     Q_INVOKABLE QString statusProtected() const;
 
@@ -44,6 +46,7 @@ public:
 
 signals:
     void walletNameChanged();
+    void signatureChanged();
     void statusProtectedChanged();
     void isLoadChanged();
     void isMigrateChanged();
@@ -66,6 +69,7 @@ public:
     {
         invalid    = -1,
         walletName = Qt::DisplayRole,
+        signature,
         isLoad     = Qt::UserRole,
         isMigrate,
         isNodeWallet,
@@ -76,6 +80,7 @@ public:
     struct Item
     {
         QString walletName = QString();
+        QString signature = QString();
         QString statusProtected = QString();
         bool isLoad = false;
         bool isMigrate = false;
@@ -106,6 +111,7 @@ public:
 
     void updateWallets(const QMap<QString, CommonWallet::WalletInfo> &wallets);
     void updateWallet(const CommonWallet::WalletInfo& wallet);
+    void updateSignatures(const QMap<QString, CommonWallet::WalletInfo> &wallets);
     void clear();
 private:
 

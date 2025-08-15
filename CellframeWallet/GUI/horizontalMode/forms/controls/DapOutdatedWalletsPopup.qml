@@ -11,10 +11,11 @@ Item {
     z: 1000
 
     readonly property var signatureKeyToViewName: ({
-        "sig_dil": qsTr("Crystal-Dilithium"),
-        "sig_bliss": qsTr("Bliss"),
-        "sig_picnic": qsTr("Picnic"),
-        "sig_falcon": qsTr("Falcon")
+        "sig_dil": "Crystal-Dilithium",
+        "sig_bliss": "Bliss",
+        "sig_picnic": "Picnic",
+        "sig_falcon": "Falcon",
+        "sig_multi_chained": "Multi-signature"
     })
 
     property string popupTitle: ""

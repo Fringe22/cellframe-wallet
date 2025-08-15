@@ -10,6 +10,14 @@ Item {
     anchors.fill: parent
     id:controlWallets
 
+    readonly property var signatureKeyToViewName: ({
+       "sig_dil": "Crystal-Dilithium",
+       "sig_bliss": "Bliss",
+       "sig_picnic": "Picnic",
+       "sig_falcon": "Falcon",
+       "sig_multi_chained": "Multi-signature"
+    })
+
     property var dapWallets: []
     // Property to store scroll position
     property real savedScrollPosition: 0
@@ -154,6 +162,26 @@ Item {
                                 anchors.fill: parent
                                 verticalAlign: Text.AlignVCenter
                                 horizontalAlign: Text.AlignLeft
+                            }
+                        }
+
+                        Item {
+                            id: walletSignatureText
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 24 * guiApp.scaleFactor
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+
+                            Text {
+                                text: {
+                                    console.log("DapWalletsControllerPopup - walletName:", walletName, "signature:", signature, "type:", typeof signature);
+                                    var result = signatureKeyToViewName[signature];
+                                    console.log("signatureKeyToViewName[signature]:", result);
+                                    return result || "Unknown"
+                                }
+                                font: mainFont.dapFont.regular12
+                                color: currTheme.gray
+                                elide: Text.ElideRight
                             }
                         }
 

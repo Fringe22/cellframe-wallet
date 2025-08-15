@@ -23,6 +23,7 @@ struct ItemListWalletBridge::Data
 static const QHash<QString, DapListWalletsModel::DapListWalletsModel::FieldId> s_fieldIdMap =
     {
         {"walletName",      DapListWalletsModel::FieldId::walletName},
+        {"signature",       DapListWalletsModel::FieldId::signature},
         {"statusProtected", DapListWalletsModel::FieldId::statusProtected},
         {"isLoad",          DapListWalletsModel::FieldId::isLoad},
         {"isMigrate",       DapListWalletsModel::FieldId::isMigrate},
@@ -81,6 +82,7 @@ QVariant DapListWalletsModel::data (const QModelIndex &index, int role) const
     case DapListWalletsModel::FieldId::invalid: break;
 
     case DapListWalletsModel::FieldId::walletName:      return item.walletName;
+    case DapListWalletsModel::FieldId::signature:       return item.signature;
     case DapListWalletsModel::FieldId::statusProtected: return item.statusProtected;
     case DapListWalletsModel::FieldId::isLoad:          return item.isLoad;
     case DapListWalletsModel::FieldId::isMigrate:       return item.isMigrate;
@@ -137,6 +139,8 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
         DapListWalletsModel::Item item;
         const auto& tmpWallet = wallets[walletName];
         item.walletName = tmpWallet.walletName;
+        item.signature = tmpWallet.walletInfo.isEmpty() ? QString() : tmpWallet.walletInfo.begin()->walletSign;
+        qDebug() << "signature: " << item.signature;
         item.statusProtected = tmpWallet.status;
         item.isLoad = tmpWallet.isLoad;
         item.isMigrate = tmpWallet.isMigrate;
@@ -171,6 +175,36 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
     }
 }
 
+void DapListWalletsModel::updateSignatures(const QMap<QString, CommonWallet::WalletInfo>& wallets)
+{
+    qDebug() << "[DapListWalletsModel] updateSignatures called with" << wallets.size() << "wallets";
+    bool hasChanges = false;
+    
+    for(auto& item: m_items)
+    {
+        qDebug() << "[DapListWalletsModel] Checking item:" << item.walletName << "current signature:" << item.signature;
+        if(wallets.contains(item.walletName))
+        {
+            const auto& walletInfo = wallets[item.walletName];
+            QString newSignature = walletInfo.walletInfo.isEmpty() ? QString() : walletInfo.walletInfo.begin()->walletSign;
+            qDebug() << "[DapListWalletsModel] New signature for" << item.walletName << ":" << newSignature;
+            
+            if(item.signature != newSignature)
+            {
+                item.signature = newSignature;
+                hasChanges = true;
+                qDebug() << "[DapListWalletsModel] Updated signature for wallet" << item.walletName << ":" << item.signature;
+            }
+        }
+    }
+    
+    if(hasChanges)
+    {
+        qDebug() << "[DapListWalletsModel] Emitting dataChanged";
+        emit dataChanged(index(0, 0), index(m_items.size(), 0));
+    }
+}
+
 void DapListWalletsModel::clear()
 {
     beginResetModel();
@@ -185,6 +219,7 @@ ItemListWalletBridge::ItemListWalletBridge (ItemListWalletBridge::Data *a_data)
     if (!d || !d->model)
         return;
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::walletNameChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::signatureChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isLoadChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isMigrateChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isNodeWalletChanged);
@@ -216,6 +251,11 @@ ItemListWalletBridge::~ItemListWalletBridge()
 QString ItemListWalletBridge::walletName() const
 {
     return (d && d->item) ? d->item->walletName : QString();
+}
+
+QString ItemListWalletBridge::signature() const
+{
+    return (d && d->item) ? d->item->signature : QString();
 }
 
 QString ItemListWalletBridge::statusProtected() const

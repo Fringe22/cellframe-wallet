@@ -101,6 +101,9 @@ void DapModuleWallet::updateAllWalletsInfoSlot()
         }
     }
 
+    // Update wallet model signatures
+    m_walletModel->updateSignatures(walletsInfo);
+
     // Update UI models
     if(!getCurrentWallet().second.isEmpty())
     {
