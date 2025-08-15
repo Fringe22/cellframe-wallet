@@ -117,14 +117,21 @@ int DapMasterNodeRegistration::startMasterNode(const QVariantMap& value, const Q
     /// 4 -
 
     QString certName = value[MasterNode::CERT_NAME_KEY].toString();
-
-    if(!certName.toLower().contains(QString(currentNetwork + '.').toLower()))
+    
+    if(certName != certName.toLower())
     {
         return 2;
     }
-    certName.remove(QString(currentNetwork + '.'));
-    certName = certName.trimmed();
-    if(certName.isEmpty())
+    
+    QString networkPrefix = QString(currentNetwork + '.').toLower();
+
+    if(!certName.startsWith(networkPrefix) || certName.length() <= networkPrefix.length())
+    {
+        return 2;
+    }
+    
+    QString certSuffix = certName.mid(networkPrefix.length()).trimmed();
+    if(certSuffix.isEmpty())
     {
         return 2;
     }
