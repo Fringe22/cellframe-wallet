@@ -207,7 +207,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.isNodeWorking
+                enabled: modulesController.nodeIsConnected
 
                 onClicked:
                 {
@@ -232,7 +232,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.isNodeWorking
+                enabled: modulesController.nodeIsConnected
 
                 onClicked:
                 {
@@ -315,7 +315,7 @@ DapRectangleLitAndShaded {
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
                 visible: false
 
-                enabled: root.certificateSelected && modulesController.isNodeWorking
+                enabled: root.certificateSelected && modulesController.nodeIsConnected
                 Layout.alignment: Qt.AlignHCenter
                 implicitHeight: 36 * guiApp.scaleFactor
                 implicitWidth: 318 * guiApp.scaleFactor

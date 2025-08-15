@@ -13,6 +13,8 @@ public:
     Q_INVOKABLE void setPkeyFilter(const QString& data);
     Q_INVOKABLE void setNodeAddrFilter(const QString& data);
 
+    Q_INVOKABLE void setFilter(const QString& net, const QString& pKey);
+
     Q_INVOKABLE bool isFilter();
 protected:
     bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
@@ -20,6 +22,7 @@ protected:
 private:
     QString m_pkey = "";
     QString m_nodeAddr = "";
+    QString m_network = "";
 
     QString m_uidOrder = "Stake";
 };

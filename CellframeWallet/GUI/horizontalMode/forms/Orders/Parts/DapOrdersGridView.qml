@@ -9,13 +9,10 @@ GridView {
 
     property int delegateMargin: 12 * guiApp.scaleFactor
     property int delegateContentMargin: 11 * guiApp.scaleFactor
-    property int delegateWidth: 327 * guiApp.scaleFactor
+    property int delegateWidth: 310 * guiApp.scaleFactor
     property int delegateHeight: 174 * guiApp.scaleFactor
 
     signal orderDetailsShow(var index)
-
-
-//    model: testOrdersModel
 
     cellWidth: delegateWidth + delegateMargin * 2
     cellHeight: delegateHeight + delegateMargin * 2
@@ -23,10 +20,16 @@ GridView {
     clip: true
     currentIndex: -1
     focus: true
+    
+    // Disable highlight following current item
+    highlightFollowsCurrentItem: false
 
-    //TODO: scrolling is hidden behind the right border
+        // Save and restore scroll position
+    property bool skipScrollUpdate: false
+    
     ScrollBar.vertical: ScrollBar {
         active: true
+        policy: ScrollBar.AlwaysOn
     }
 
 

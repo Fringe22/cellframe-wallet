@@ -1,7 +1,6 @@
 #include "DapAbstractMasterNodeCommand.h"
 
-DapAbstractMasterNodeCommand::DapAbstractMasterNodeCommand(DapServiceController *serviceController)
-    :m_serviceController(serviceController)
+DapAbstractMasterNodeCommand::DapAbstractMasterNodeCommand()
 {}
 
 DapAbstractMasterNodeCommand::~DapAbstractMasterNodeCommand()
@@ -51,4 +50,12 @@ void DapAbstractMasterNodeCommand::saveData()
 void DapAbstractMasterNodeCommand::cencelRegistration()
 {
     m_masterNodeInfo.clear();
+}
+
+void DapAbstractMasterNodeCommand::removeData(const QString &key)
+{
+    if(m_removeDataCallback)
+    {
+        m_removeDataCallback(key);
+    }
 }
