@@ -654,6 +654,8 @@ DapRectangleLitAndShaded {
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
                     textButton: ""
+                    
+                    property bool isHovered: false
 
                     Text {
                         id: sendButtonText
@@ -687,11 +689,20 @@ DapRectangleLitAndShaded {
                         colorElement: currTheme.green
 
                         running: true
+                        
+                        // Forward mouse events to parent button
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: parent.visible
+                            onEntered: buttonSend.isHovered = true
+                            onExited: buttonSend.isHovered = false
+                        }
                     }
 
                     DapCustomToolTip{
-                        visible: buttonSend.containsMouse && loadIndicator.running
-                        contentText: textInputAmountPayment.text === "" ? qsTr("Sending") + " 0 " + comboboxToken.displayText : qsTr("Sending") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
+                        visible: (buttonSend.containsMouse || buttonSend.isHovered) && loadIndicator.running && textInputAmountPayment.text !== ""
+                        contentText: qsTr("Sending") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
                         onVisibleChanged: updatePos()
                     }
                 }
