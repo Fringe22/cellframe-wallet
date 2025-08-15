@@ -25,7 +25,15 @@ Item {
         function onCreateCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
+            var error = jsonDocument.error
             
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
             if (!result) {
                 console.error("createCertificate result is empty")
                 return
