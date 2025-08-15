@@ -267,6 +267,10 @@ Rectangle {
         id: transactionInfoPopup
     }
 
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopup
+    }
+
     property alias infoItem: popupInfo
 
     signal menuTabChanged
@@ -1007,6 +1011,10 @@ Rectangle {
         function onDuplicateWalletsAppeared(wallets) {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
+        }
+        
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopup.smartOpen(title, message, wallets);
         }
     }
 

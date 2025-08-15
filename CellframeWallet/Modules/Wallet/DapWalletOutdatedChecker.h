@@ -1,0 +1,30 @@
+#ifndef DAPWALLETOUTDATEDCHECKER_H
+#define DAPWALLETOUTDATEDCHECKER_H
+
+#include <QObject>
+#include <QTimer>
+#include <QVariantList>
+
+class DapWalletOutdatedChecker : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit DapWalletOutdatedChecker(QObject *parent = nullptr);
+    ~DapWalletOutdatedChecker();
+
+    Q_INVOKABLE void checkWallets();
+
+signals:
+    void showPopupRequested(const QString &title, const QString &message, const QVariantList &wallets);
+
+private:
+    void checkWalletSignatures();
+    bool isWalletOutdated(const QString &walletSign);
+
+private:
+    QVariantList m_outdatedWallets;
+    QTimer *m_checkTimer = nullptr;
+};
+
+#endif // DAPWALLETOUTDATEDCHECKER_H

@@ -18,6 +18,7 @@
 #include "Helpers/CommandKeys.h"
 #include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include "DataManager/DapDataManager.h"
+#include "DapWalletOutdatedChecker.h"
 
 class DapWalletsManagerBase;
 class DWalletController;
@@ -109,6 +110,9 @@ signals:
     void walletOperationSuccess(const QString& message);
     void walletOperationError(const QString& error);
 
+    // Outdated wallets signals
+    void showOutdatedWalletsPopup(const QString& title, const QString& message, const QVariantList& wallets);
+
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
     void rcvCreateWallet(const QVariant &rcvData);
@@ -126,6 +130,7 @@ private slots:
     void currentWalletChangedSlot();
     void saveWalletConfig(const QString &walletName);
     void updateWalletModels(const QString &walletName, const QString &networkName);
+    void updateAllWalletsInfoSlot();
 
     //new slot
     void rcvDefatultTxReply(const QVariant &rcvData);
@@ -152,6 +157,7 @@ protected:
 private:
     WalletHashManager *m_walletHashManager;
     DWalletController *m_walletController;
+    DapWalletOutdatedChecker *m_outdatedChecker = nullptr;
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
     QString m_currentNetworkName = "";

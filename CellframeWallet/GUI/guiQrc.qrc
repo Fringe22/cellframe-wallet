@@ -548,6 +548,7 @@
         <file>horizontalMode/forms/UnderConstructions.qml</file>
         <file>horizontalMode/forms/DapMainApplicationWindow.qml</file>
         <file>horizontalMode/forms/DapMessagePopup.qml</file>
+        <file>horizontalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>horizontalMode/forms/DapWalletComboBox.qml</file>
         <file>horizontalMode/logic/MainApplicationLogic.qml</file>
         <file>horizontalMode/Resources/BlackTheme/icons/navigation/icon_certificates.png</file>
