@@ -144,6 +144,8 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     auto &networkByteArray = walletData.testCash[networkName];
     if (networkByteArray == historyByte)
     {
+        if(!statusInit())
+            setStatusInit(true);
         return;
     }
     networkByteArray = historyByte;

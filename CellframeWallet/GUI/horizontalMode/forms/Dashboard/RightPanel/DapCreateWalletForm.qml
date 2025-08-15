@@ -15,6 +15,14 @@ DapRectangleLitAndShaded {
     property alias dapSignatureTypeWalletModel: comboBoxSignatureTypeWallet.filteredModel
     property alias dapTextInputPassword: textInputPasswordWallet
     property alias dapTextInputPasswordConfirmWallet: textInputPasswordConfirmWallet
+    property alias dapMultiSignatureList: multiSignatureSection.multiSignatureList
+    property alias dapComboBoxSignatureType1: multiSignatureSection.comboBoxSignatureType1
+    property alias dapComboBoxSignatureType2: multiSignatureSection.comboBoxSignatureType2
+    property alias dapComboBoxSignatureType3: multiSignatureSection.comboBoxSignatureType3
+    property alias dapComboBoxSignatureType4: multiSignatureSection.comboBoxSignatureType4
+
+    // Export visibleSignatureCount for external access
+    property int dapVisibleSignatureCount: multiSignatureSection.visibleSignatureCount
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
@@ -117,40 +125,142 @@ DapRectangleLitAndShaded {
                 }
 
                 Rectangle {
-                    id: frameChooseSignatureType
+                    id: frameAmountSignatures
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
-                    //            Layout.topMargin: 20
 
                     Text {
-                        id: textChooseSignatureType
+                        id: textAmountSignatures
                         color: currTheme.white
-                        text: qsTr("Choose signature type")
+                        text: qsTr("Amount of signatures")
                         font: mainFont.dapFont.medium12
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                     }
+
+                    DapToolTipInfo {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
+                        anchors.verticalCenter: parent.verticalCenter
+                        contentText: qsTr("Choose between single signature or multi signature for enhanced security.")
+                        sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
+                    }
                 }
 
                 Rectangle {
-                    id: frameSignatureType
-                    height: 60 * guiApp.scaleFactor
-                    //            width: 350
+                    id: frameChooseAmountSignatures
+                    height: columnChooseAmountSignatures.implicitHeight
                     color: "transparent"
                     Layout.fillWidth: true
+                    Layout.leftMargin: 23 * guiApp.scaleFactor
+                    Layout.topMargin: 13 * guiApp.scaleFactor
 
-                    DapCertificatesComboBox {
-                        id: comboBoxSignatureTypeWallet
+                    ColumnLayout {
+                        id: columnChooseAmountSignatures
+                        spacing: 10 * guiApp.scaleFactor
                         anchors.fill: parent
-                        anchors.margins: 10 * guiApp.scaleFactor
-                        anchors.leftMargin: 22 * guiApp.scaleFactor
-                        anchors.rightMargin: 18 * guiApp.scaleFactor
+
+                        DapRadioButton {
+                            id: radioButtonSingle
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Single signature")
+                            checked: true
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            fontRadioButton: mainFont.dapFont.regular16
+                            implicitHeight: indicatorInnerSize
+
+                            onClicked: {
+                                logicWallet.signatureAmount = "Single";
+                                radioButtonSingle.checked = true;
+                                radioButtonMulti.checked = false;
+                            }
+                        }
+
+                        DapRadioButton {
+                            id: radioButtonMulti
+                            Layout.fillWidth: true
+                            nameRadioButton: qsTr("Multi signature")
+                            indicatorInnerSize: 46 * guiApp.scaleFactor
+                            spaceIndicatorText: 3 * guiApp.scaleFactor
+                            implicitHeight: indicatorInnerSize
+                            fontRadioButton: mainFont.dapFont.regular16
+
+                            onClicked: {
+                                logicWallet.signatureAmount = "Multi";
+                                radioButtonMulti.checked = true;
+                                radioButtonSingle.checked = false;
+                                // Initialize multi signature with 2 signatures
+                                if (dapVisibleSignatureCount < 2) {
+                                    dapVisibleSignatureCount = 2;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Single signature section - shows only when Single is selected
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 13 * guiApp.scaleFactor
+                    spacing: 0
+
+                    Rectangle {
+                        id: frameChooseSignatureType
+                        color: currTheme.mainBackground
+                        height: 30 * guiApp.scaleFactor
+                        Layout.fillWidth: true
+
+                        Text {
+                            id: textChooseSignatureType
+                            color: currTheme.white
+                            text: qsTr("Choose signature type")
+                            font: mainFont.dapFont.medium12
+                            horizontalAlignment: Text.AlignLeft
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 16 * guiApp.scaleFactor
+                        }
+
+                        DapToolTipInfo {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 16 * guiApp.scaleFactor
+                            anchors.verticalCenter: parent.verticalCenter
+                            contentText: radioButtonMulti.checked ? qsTr("Multi-signature quantum-resistant configuration")
+                                                                  : qsTr("Single-signature quantum-resistant configuration")
+                            sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
+                        }
+                    }
+
+                    Rectangle {
+                        id: frameSignatureType
+                        height: 60 * guiApp.scaleFactor
+                        color: "transparent"
+                        Layout.fillWidth: true
+                        visible: radioButtonSingle.checked
+
+                        DapCertificatesComboBox {
+                            id: comboBoxSignatureTypeWallet
+                            anchors.fill: parent
+                            anchors.margins: 10 * guiApp.scaleFactor
+                            anchors.leftMargin: 22 * guiApp.scaleFactor
+                            anchors.rightMargin: 18 * guiApp.scaleFactor
+                            isRestoreMode: logicWallet.restoreWalletMode
+                        }
+                    }
+
+                    MultiSignRightComponent {
+                        id: multiSignatureSection
+                        Layout.fillWidth: true
+                        visible: radioButtonMulti.checked
                         isRestoreMode: logicWallet.restoreWalletMode
                     }
                 }
+
+
 
                 Rectangle {
                     id: frameTypeWallet
@@ -640,6 +750,8 @@ DapRectangleLitAndShaded {
 
                     // Reset wallet version to most secure option (Version 2)
                     walletHashManager.walletVersion = 2;
+                    // Initialize button visibility
+                    multiSignatureSection.updateButtonVisibility();
                 }
             }
         }
