@@ -57,7 +57,15 @@ Item {
         {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
+            var error = jsonDocument.error
             
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
             if(!result)
             {
                 console.error("importCertificate result is empty")
@@ -78,7 +86,15 @@ Item {
         function onExportCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
+            var error = jsonDocument.error
             
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
             if (!result) {
                 console.error("exportPublicCertificateToFile result is empty")
                 return
@@ -100,7 +116,15 @@ Item {
         function onExportPublicCertificateToMempoolResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
+            var error = jsonDocument.error
             
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
             if (!result) {
                 console.error("exportPublicCertificateToMempool result is empty")
                 return
@@ -140,7 +164,15 @@ Item {
         function onRemoveCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
+            var error = jsonDocument.error
             
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
             if (!result) {
                 console.error("deleteCertificate result is empty")
                 return
@@ -154,33 +186,18 @@ Item {
             }
         }
 
-        function onUpdateCertificateListResult(rcvData) {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            
-            if (!result) {
-                console.error("updateCertificateList result is empty")
-                return
-            }
-
-            if (result.status !== DapCertificateCommands.statusOK) {
-                console.error("updateCertificateList failed: %1".arg(result.errorMessage))
-                messagePopup.smartOpen("Error", result.errorMessage)
-                return
-            }
-
-            if (!Array.isArray(result.data)) {
-                console.error("updateCertificateList result.data not array")
-                return
-            }
-
-            models.certificates.parseFromCertList(result.data)
-        }
-
         function onPkeyShowResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
+            var error = jsonDocument.error
             
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
             if (!result) {
                 console.error("pkeyShow result is empty")
                 return
@@ -193,29 +210,6 @@ Item {
                 console.error("pkeyShow failed: %1".arg(result.errorMessage))
                 messagePopup.smartOpen("Error", result.errorMessage)
             }
-        }
-
-        function onMoveCertificateResult(rcvData) {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            
-            if (!result) {
-                console.error("moveCertificate result is empty")
-                return
-            }
-
-            if (result.status === DapCertificateCommands.statusOK) {
-                // Certificate moved successfully, refresh the list
-                console.log("moveCertificate completed successfully")
-            } else {
-                console.error("moveCertificate failed: %1".arg(result.errorMessage))
-                messagePopup.smartOpen("Error", result.errorMessage)
-            }
-        }
-
-        // Legacy signal for backward compatibility (if still needed)
-        function onSignalImportFinished(status) {
-            console.log("Legacy import signal received:", status)
         }
 
         function onDumUpdated(filePath)
