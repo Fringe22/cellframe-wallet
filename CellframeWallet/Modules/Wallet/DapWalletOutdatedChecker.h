@@ -15,6 +15,9 @@ public:
 
     Q_INVOKABLE void checkWallets();
 
+public slots:
+    void onWalletsUpdated();
+
 signals:
     void showPopupRequested(const QString &title, const QString &message, const QVariantList &wallets);
 

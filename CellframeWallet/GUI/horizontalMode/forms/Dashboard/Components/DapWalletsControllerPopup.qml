@@ -173,15 +173,13 @@ Item {
                             Layout.fillWidth: true
 
                             Text {
-                                text: {
-                                    console.log("DapWalletsControllerPopup - walletName:", walletName, "signature:", signature, "type:", typeof signature);
-                                    var result = signatureKeyToViewName[signature];
-                                    console.log("signatureKeyToViewName[signature]:", result);
-                                    return result || "Unknown"
-                                }
+                                anchors.fill: parent
+                                text: signatureKeyToViewName[signature] || "Unknown"
                                 font: mainFont.dapFont.regular12
                                 color: currTheme.gray
                                 elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignRight
                             }
                         }
 

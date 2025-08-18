@@ -177,31 +177,27 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
 
 void DapListWalletsModel::updateSignatures(const QMap<QString, CommonWallet::WalletInfo>& wallets)
 {
-    qDebug() << "[DapListWalletsModel] updateSignatures called with" << wallets.size() << "wallets";
     bool hasChanges = false;
     
     for(auto& item: m_items)
     {
-        qDebug() << "[DapListWalletsModel] Checking item:" << item.walletName << "current signature:" << item.signature;
         if(wallets.contains(item.walletName))
         {
             const auto& walletInfo = wallets[item.walletName];
+            // since signature is the same for all networks, we can use the first one
             QString newSignature = walletInfo.walletInfo.isEmpty() ? QString() : walletInfo.walletInfo.begin()->walletSign;
-            qDebug() << "[DapListWalletsModel] New signature for" << item.walletName << ":" << newSignature;
             
             if(item.signature != newSignature)
             {
                 item.signature = newSignature;
                 hasChanges = true;
-                qDebug() << "[DapListWalletsModel] Updated signature for wallet" << item.walletName << ":" << item.signature;
             }
         }
     }
     
     if(hasChanges)
     {
-        qDebug() << "[DapListWalletsModel] Emitting dataChanged";
-        emit dataChanged(index(0, 0), index(m_items.size(), 0));
+        emit dataChanged(index(0, 0), index(m_items.size() - 1, 0));
     }
 }
 

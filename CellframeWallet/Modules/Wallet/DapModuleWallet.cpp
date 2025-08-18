@@ -68,6 +68,10 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     // Connect signal for popup display
     connect(m_outdatedChecker, &DapWalletOutdatedChecker::showPopupRequested,
             this, &DapModuleWallet::showOutdatedWalletsPopup);
+
+    // Connect signal for wallet updates
+    connect(this, &DapModuleWallet::updateAllWalletsInfoSlot,
+            m_outdatedChecker, &DapWalletOutdatedChecker::onWalletsUpdated);
 }
 
 DapModuleWallet::~DapModuleWallet()
@@ -108,6 +112,11 @@ void DapModuleWallet::updateAllWalletsInfoSlot()
     if(!getCurrentWallet().second.isEmpty())
     {
         walletInfoChangedSlot(getCurrentWallet().second, getCurrentNetworkName());
+    }
+
+    // Trigger outdated wallets check after all updates are complete
+    if (m_outdatedChecker) {
+        m_outdatedChecker->checkWallets();
     }
 }
 

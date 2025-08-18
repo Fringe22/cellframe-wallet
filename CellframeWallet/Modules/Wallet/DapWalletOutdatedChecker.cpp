@@ -16,17 +16,6 @@ DapWalletOutdatedChecker::DapWalletOutdatedChecker(QObject *parent)
 
     connect(m_checkTimer, &QTimer::timeout, this, &DapWalletOutdatedChecker::checkWallets);
 
-    // Start the timer via QTimer::singleShot for stability
-    QTimer::singleShot(100, this, [this]() {
-        qDebug() << "[DapWalletOutdatedChecker] Starting check timer";
-        if (m_checkTimer->isActive()) {
-            qDebug() << "[DapWalletOutdatedChecker] Timer was already active, stopping it first";
-            m_checkTimer->stop();
-        }
-        m_checkTimer->start();
-        qDebug() << "[DapWalletOutdatedChecker] Timer started, remaining time:" << m_checkTimer->remainingTime() << "ms";
-    });
-
     qDebug() << "[DapWalletOutdatedChecker] Constructor completed";
 }
 
@@ -35,6 +24,12 @@ DapWalletOutdatedChecker::~DapWalletOutdatedChecker()
     if (m_checkTimer && m_checkTimer->isActive()) {
         m_checkTimer->stop();
     }
+}
+
+void DapWalletOutdatedChecker::onWalletsUpdated()
+{
+    qDebug() << "[DapWalletOutdatedChecker] Wallets updated, starting check";
+    checkWalletSignatures();
 }
 
 void DapWalletOutdatedChecker::checkWallets()
@@ -46,12 +41,6 @@ void DapWalletOutdatedChecker::checkWallets()
         qWarning() << "[DapWalletOutdatedChecker] Cannot access wallet module";
         return;
     }
-
-    // auto *walletsManager = walletModule->getWalletManager();
-    // if (walletsManager) {
-    //     connect(walletsManager, &DapWalletsManager::allWalletsInfoUpdated,
-    //             this, &DapWalletOutdatedChecker::onAllWalletsInfoUpdated, Qt::UniqueConnection);
-    // }
 
     // Check wallets immediately
     checkWalletSignatures();
@@ -71,8 +60,6 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 
     const auto &walletsInfo = walletsManager->getWalletsInfo();
     QVariantList outdatedWallets;
-
-    qDebug() << "[DapWalletOutdatedChecker] Checking" << walletsInfo.size() << "wallets";
 
     for (auto it = walletsInfo.begin(); it != walletsInfo.end(); ++it) {
         const QString &walletName = it.key();
@@ -95,7 +82,6 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
         // Only add wallet if it has outdated signatures
         if (walletData.contains("signature")) {
             outdatedWallets.append(walletData);
-            qDebug() << "[DapWalletOutdatedChecker] Found outdated wallet:" << walletName << "signature: " << walletData["signature"];
         }
     }
 
