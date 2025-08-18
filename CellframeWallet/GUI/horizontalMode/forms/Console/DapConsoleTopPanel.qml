@@ -46,12 +46,15 @@ Controls.DapTopPanel {
             Component.onCompleted: setSelected(consoleModule.Mode ? "second" : "first")
         }
 
-        DapCustomToolTip {
-            visible: modeSelector.isHovered
-            contentText: app.nodeMode === 0 ? qsTr("Switching between Cli or Tool mode") : qsTr("Tool mode is only available in local node mode")
+        Item {
+            anchors.horizontalCenter: modeSelector.horizontalCenter
+            anchors.top: modeSelector.bottom
+            anchors.topMargin: modeSelector.height + 5 * guiApp.scaleFactor
             
-            x: modeSelector.x + modeSelector.width / 2 - width / 2
-            y: modeSelector.y + modeSelector.height + 5 * guiApp.scaleFactor
+            DapCustomToolTip {
+                visible: modeSelector.isHovered
+                contentText: app.nodeMode === 0 ? qsTr("Switching between Cli or Tool mode") : qsTr("Tool mode is only available in local node mode")
+            }
         }
 
         Item {
