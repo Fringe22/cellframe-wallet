@@ -105,10 +105,14 @@ Page {
                 currentIndex: ordersModule.currentTab
                 onCurrentIndexChanged:
                 {
-                    logicOrders.currentTabName = tabsModel.get(currentIndex).name
-                    logicOrders.currentTabTechName = tabsModel.get(currentIndex).techName
-                    ordersModule.currentTab = currentIndex
-                    navigator.clear()
+                    if(ordersModule.currentTab !== currentIndex)
+                    {
+                        logicOrders.currentTabName = tabsModel.get(currentIndex).name
+                        logicOrders.currentTabTechName = tabsModel.get(currentIndex).techName
+                        ordersModule.currentTab = currentIndex
+                        navigator.clear()
+                        ordersView.positionViewAtBeginning()
+                    }
                 }
 
                 delegate:
@@ -143,11 +147,11 @@ Page {
                 {
                     anchors.top: parent.bottom
                     anchors.topMargin: -3 * guiApp.scaleFactor
-                    width: tabsView.currentItem.width
+                    width: tabsView.currentItem ? tabsView.currentItem.width : 0
                     height: 2 * guiApp.scaleFactor
 
                     radius: 8
-                    x: tabsView.currentItem.x
+                    x: tabsView.currentItem ? tabsView.currentItem.x : 0
                     color: currTheme.lime
 
                     Behavior on x {NumberAnimation{duration: 200}}
@@ -161,9 +165,13 @@ Page {
             Layout.fillHeight: true
             Layout.fillWidth: true
 
-            Layout.rightMargin: -24 * guiApp.scaleFactor
+            // Layout.rightMargin: -24 * guiApp.scaleFactor
 
             model: modelOrders
+
+            onCurrentIndexChanged: {
+                console.log("Orders GridView currentIndex changed to:", currentIndex)
+            }
         }
     }
 }

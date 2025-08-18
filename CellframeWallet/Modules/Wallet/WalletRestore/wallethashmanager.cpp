@@ -180,16 +180,16 @@ void WalletHashManager::generateNewFile(QString pass)
 {
     currentData = randomFile.generateRandomData();
     getHashForFile(pass);
-    emit setHashString(currentHash);
 }
 
 void WalletHashManager::getHashForFile(QString pass)
 {
     cryptographicHash.reset();
     cryptographicHash.addData(currentData);
-    if (!pass.isEmpty())
+    if (m_walletVersion == 1 && !pass.isEmpty())
         cryptographicHash.addData(pass.toLocal8Bit());
     currentHash = "0x" + cryptographicHash.result().toHex();
+    emit setHashString(currentHash);
 }
 
 void WalletHashManager::saveFile(const QString &fileName)
@@ -231,8 +231,6 @@ void WalletHashManager::openFile(const QString &fileName, QString pass)
     }
 
     currentData = data;
-    getHashForFile(pass);
-    emit setHashString(currentHash);
 }
 
 void WalletHashManager::updateWordsModelAndHash()
