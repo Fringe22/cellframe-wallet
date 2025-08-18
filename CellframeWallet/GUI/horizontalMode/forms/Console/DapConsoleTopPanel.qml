@@ -34,13 +34,19 @@ Controls.DapTopPanel {
             secondName: qsTr("Tool")
             firstColor: currTheme.mainButtonColorNormal0
             secondColor: currTheme.mainButtonColorNormal0
+            secondEnabled: app.nodeMode === 0
+            secondDisabledColor: currTheme.input
             itemHorisontalBorder: 16 * guiApp.scaleFactor
-            onToggled: consoleModule.Mode = !consoleModule.Mode
+            onToggled: {
+                if (secondEnabled || consoleModule.Mode === 1) {
+                    consoleModule.Mode = !consoleModule.Mode
+                }
+            }
 
-            Component.onCompleted: setSelected(consoleModule.Mode ? "first" : "second")
+            Component.onCompleted: setSelected(consoleModule.Mode ? "second" : "first")
 
             DapCustomToolTip {
-                contentText: qsTr("Switching between Cli or Tool mode")
+                contentText: app.nodeMode === 0 ? qsTr("Switching between Cli or Tool mode") : qsTr("Tool mode is only available in local node mode")
             }
         }
         Item {
