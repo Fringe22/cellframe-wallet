@@ -60,7 +60,7 @@ DapBottomScreen{
             title.color: currTheme.gray
         }
         TextDetailsTx {
-            visible: model && model.fee !== ""
+            visible: model && model.fee !== "" && model.fee !== "0.0"
             title.text: qsTr("Fee")
             content.text: model ? (model.fee + " " + model.fee_token) : ""
             title.color: currTheme.gray
