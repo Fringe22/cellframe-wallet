@@ -88,6 +88,8 @@ Rectangle {
         property string currentWalletName: logicMainApp.currentWalletName
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
+        property bool showUpdatePopup: true
+        property bool showModeSelectionPopup: true
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
@@ -807,7 +809,7 @@ Rectangle {
     }
 
     Component.onCompleted: {
-        if (!app.getDontShowNodeModeFlag())
+        if (!app.getDontShowNodeModeFlag() && settingsWallet.showModeSelectionPopup)
             firstSelectNodeModePopup.show();
 
         //        if(app.nodeMode === 0) //local

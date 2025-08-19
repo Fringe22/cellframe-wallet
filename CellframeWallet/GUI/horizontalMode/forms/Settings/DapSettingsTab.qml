@@ -97,7 +97,7 @@ DapPage {
 
             if (settingsModule.guiRequest) {
                 // Only show popups for manual checks or when there's an actual update
-                var shouldShowPopup = jsonDocument.isManualCheck || jsonDocument.hasUpdate;
+                var shouldShowPopup = (jsonDocument.isManualCheck || jsonDocument.hasUpdate) && mainWindow.settingsWallet.showUpdatePopup;
 
                 if (jsonDocument.message === "Service not found" && shouldShowPopup) {
                     messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", qsTr("Service not found"));

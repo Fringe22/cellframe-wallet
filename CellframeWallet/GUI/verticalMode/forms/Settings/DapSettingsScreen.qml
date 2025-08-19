@@ -54,6 +54,26 @@ Page {
                         id: content
                     }
                 }
+
+                DapRectangleLitAndShaded {
+                    id: popupWindowsBlock
+                    property alias dapContent: popupWindowsContent
+                    property int spacing: guiApp.scaleFactor * (72 + 39)
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: popupWindowsContent.implicitHeight
+                    Layout.maximumHeight: control.height - spacing
+                    color: currTheme.secondaryBackground
+                    radius: currTheme.radiusRectangle
+                    shadowColor: currTheme.shadowColor
+                    lightColor: currTheme.reflectionLight
+
+                    Layout.minimumHeight: 105 * guiApp.scaleFactor
+                    Layout.topMargin: 24 * guiApp.scaleFactor
+
+                    contentData: DapPopupWindowsBlock {
+                        id: popupWindowsContent
+                    }
+                }
             }
             /*            DapRectangleLitAndShaded
             {

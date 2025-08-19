@@ -259,7 +259,7 @@ ColumnLayout {
 
             if (settingsModule.guiRequest) {
                 // Only show popups for manual checks or when there's an actual update
-                var shouldShowPopup = jsonDocument.isManualCheck || jsonDocument.hasUpdate;
+                var shouldShowPopup = (jsonDocument.isManualCheck || jsonDocument.hasUpdate) && settingsWallet.showUpdatePopup;
 
                 if (jsonDocument.message === "Service not found" && shouldShowPopup) {
                     messagePopupVersion.smartOpen(qsTr("Wallet update"), qsTr("Service not found"));

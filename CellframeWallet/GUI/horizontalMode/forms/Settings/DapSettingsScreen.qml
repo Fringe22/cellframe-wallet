@@ -67,6 +67,23 @@ Page
 
                 DapRectangleLitAndShaded
                 {
+                    property alias dapContent: popupWindowsContent
+
+                    id: popupWindowsBlock
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: popupWindowsContent.implicitHeight
+                    color: currTheme.secondaryBackground
+                    radius: currTheme.frameRadius
+                    shadowColor: currTheme.shadowColor
+                    lightColor: currTheme.reflectionLight
+
+                    Layout.minimumHeight: 105 * guiApp.scaleFactor
+
+                    contentData: DapPopupWindowsBlock{id:popupWindowsContent}
+                }
+
+                DapRectangleLitAndShaded
+                {
                     property alias dapContent: content1
 
                     id: supportBlock
