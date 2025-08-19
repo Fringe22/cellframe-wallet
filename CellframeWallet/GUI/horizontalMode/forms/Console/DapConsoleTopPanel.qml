@@ -38,12 +38,12 @@ Controls.DapTopPanel {
             secondDisabledColor: currTheme.input
             itemHorisontalBorder: 16 * guiApp.scaleFactor
             onToggled: {
-                if (secondEnabled || consoleModule.Mode === 1) {
+                if (secondEnabled) {
                     consoleModule.Mode = !consoleModule.Mode
                 }
             }
 
-            Component.onCompleted: setSelected(consoleModule.Mode ? "second" : "first")
+            Component.onCompleted: setSelected(consoleModule.Mode ? "first" : "second")
         }
 
         Item {
