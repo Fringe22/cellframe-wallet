@@ -88,6 +88,7 @@ Rectangle {
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
         property bool showUpdatePopup: true
+        property bool showNodeUpdatePopup: true
         property bool showWeb3ErrorPopup: true
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
@@ -1018,7 +1019,16 @@ Rectangle {
     }
 
     function openPopupUpdateNode() {
+        console.log("[DapMainApplicationWindow] openPopupUpdateNode called");
+        
+        // Проверяем, включен ли показ попапа о версии ноды
+        if (!settingsWallet.showNodeUpdatePopup) {
+            console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
+            return;
+        }
+        
         var type = settingsModule.nodeUpdateType;
+        console.log("[DapMainApplicationWindow] Node update type:", type);
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonCancel.visible = true;

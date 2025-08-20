@@ -27,7 +27,7 @@ ColumnLayout
             font: mainFont.dapFont.bold14
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Popup Windows")
+            text: qsTr("Startup popups")
         }
     }
 
@@ -86,6 +86,56 @@ ColumnLayout
                 checked: settingsWallet.showUpdatePopup
                 onToggled: {
                     settingsWallet.showUpdatePopup = checked
+                }
+            }
+        }
+        Rectangle
+        {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1 * guiApp.scaleFactor
+            color: currTheme.mainBackground
+        }
+    }
+
+    // Node update popup switch
+    Item {
+        Layout.preferredHeight: 50 * guiApp.scaleFactor
+        Layout.fillWidth: true
+
+        RowLayout
+        {
+            anchors.fill: parent
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.rightMargin: 16 * guiApp.scaleFactor
+            spacing: 0
+
+            DapBigText
+            {
+                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                Layout.fillWidth: true
+                height: 40 * guiApp.scaleFactor
+                textFont: mainFont.dapFont.regular14
+                fullText: qsTr("Show node update popup")
+            }
+
+            DapSwitch
+            {
+                id: nodeUpdatePopupSwitch
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                Layout.preferredHeight: 26 * guiApp.scaleFactor
+                Layout.preferredWidth: 46 * guiApp.scaleFactor
+                indicatorSize: 30 * guiApp.scaleFactor
+
+                backgroundColor: currTheme.mainBackground
+                borderColor: currTheme.reflectionLight
+                shadowColor: currTheme.shadowColor
+
+                checked: settingsWallet.showNodeUpdatePopup
+                onToggled: {
+                    settingsWallet.showNodeUpdatePopup = checked
                 }
             }
         }

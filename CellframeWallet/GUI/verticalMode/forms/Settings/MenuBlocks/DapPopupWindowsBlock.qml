@@ -25,7 +25,7 @@ ColumnLayout
             font: mainFont.dapFont.bold14
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Popup Windows")
+            text: qsTr("Startup popups")
         }
     }
 
