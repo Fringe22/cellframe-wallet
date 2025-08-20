@@ -14,8 +14,6 @@ ColumnLayout
     anchors.fill: parent
     spacing: 0
     
-
-
     Item
     {
         Layout.fillWidth: true
@@ -101,7 +99,7 @@ ColumnLayout
         }
     }
 
-    // Mode selection popup switch
+    // Node mode selection popup switch
     Item {
         Layout.preferredHeight: 50 * guiApp.scaleFactor
         Layout.fillWidth: true
@@ -120,7 +118,7 @@ ColumnLayout
                 Layout.fillWidth: true
                 height: 40 * guiApp.scaleFactor
                 textFont: mainFont.dapFont.regular14
-                fullText: qsTr("Show mode selection popup")
+                fullText: qsTr("Show node mode selection popup")
             }
 
             DapSwitch
@@ -135,12 +133,13 @@ ColumnLayout
                 borderColor: currTheme.reflectionLight
                 shadowColor: currTheme.shadowColor
 
-                checked: settingsWallet.showModeSelectionPopup
+                checked: !app.getDontShowNodeModeFlag()
                 onToggled: {
-                    settingsWallet.showModeSelectionPopup = checked
+                    app.setDontShowNodeModeFlag(!checked)
                 }
             }
         }
+        
         Rectangle
         {
             anchors.left: parent.left

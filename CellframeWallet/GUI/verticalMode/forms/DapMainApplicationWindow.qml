@@ -82,7 +82,6 @@ Page {
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
         property bool showUpdatePopup: true
-        property bool showModeSelectionPopup: true
 
         Component.onCompleted: {
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
