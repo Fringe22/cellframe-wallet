@@ -361,10 +361,8 @@ ColumnLayout
             id:columnMenuTab
             width: listMenuTab.width
             height: 50 * guiApp.scaleFactor
-            onHeightChanged: listMenuTab.contentHeight = height
 
             Item {
-//                height: 50
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
@@ -379,7 +377,6 @@ ColumnLayout
                     Text
                     {
                         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-//                        Layout.preferredHeight: 25
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
@@ -394,7 +391,6 @@ ColumnLayout
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         Layout.preferredHeight: 26 * guiApp.scaleFactor
                         Layout.preferredWidth: 46 * guiApp.scaleFactor
-//                        Layout.rightMargin: 19
                         indicatorSize: 30 * guiApp.scaleFactor
 
                         backgroundColor: currTheme.mainBackground
@@ -403,8 +399,13 @@ ColumnLayout
 
                         checked: show
                         onToggled: {
-                            show = checked
-                            switchMenuTab(modelMenuTabStates.get(index).tag, checked)
+                            if (index >= 0 && index < modelMenuTabStates.count) {
+                                var item = modelMenuTabStates.get(index)
+                                if (item && item.tag) {
+                                    show = checked
+                                    switchMenuTab(item.tag, checked)
+                                }
+                            }
                         }
                     }
                 }
