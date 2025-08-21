@@ -126,6 +126,10 @@ DapRectangleLitAndShaded {
                             onExited: { _entered = false }
                             
                             onClicked: {
+                                if(filePathCash !== filePath)
+                                {
+                                    certificateNavigator.clearRightPanel()
+                                }
 
                                 currentSelectedIndex = index
                                 logics.currentInfo = model
@@ -134,7 +138,6 @@ DapRectangleLitAndShaded {
                             onDoubleClicked: {
                                 console.log("[CertificatesListView] Delegate double-clicked, filePath:", model.filePath)
                                 getDumpCertificate(model)
-                                var a = filePathCash
                                 certificateNavigator.openInfoItem(filePath);
                             }
                         }
