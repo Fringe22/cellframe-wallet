@@ -134,6 +134,7 @@ DapRectangleLitAndShaded {
                             onDoubleClicked: {
                                 console.log("[CertificatesListView] Delegate double-clicked, filePath:", model.filePath)
                                 getDumpCertificate(model)
+                                var a = filePathCash
                                 certificateNavigator.openInfoItem(filePath);
                             }
                         }

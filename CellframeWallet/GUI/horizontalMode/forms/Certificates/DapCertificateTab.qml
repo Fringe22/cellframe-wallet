@@ -53,7 +53,6 @@ DapPage
 
         function openInfoItem(filePath)
         {
-            var a = filePathCash
             if(filePathCash !== filePath)
             {
                 filePathCash = filePath

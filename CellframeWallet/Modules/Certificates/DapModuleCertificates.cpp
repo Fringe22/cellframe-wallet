@@ -51,7 +51,6 @@ void DapModuleCertificates::setStatusProcessing(bool status)
     }
     else
     {
-        // Stop watcher when processing is disabled
         qDebug() << "[DapModuleCertificates] Stopping processing - disabling certificate watcher";
         stopCertificateWatcher();
     }
@@ -202,7 +201,6 @@ void DapModuleCertificates::getCertificateListSlot(const QVariant &rcvData)
 void DapModuleCertificates::dumpCertificateSlot(const QVariant &rcvData)
 {
     updateCertificateDetails(rcvData);
-    // emit dumpCertificateResult(rcvData);
 }
 
 void DapModuleCertificates::generateCsrSlot(const QVariant &rcvData)
@@ -242,14 +240,12 @@ void DapModuleCertificates::startCertificateWatcher()
                 this, &DapModuleCertificates::onWatchedDirectoryChanged);
     }
 
-    // Clear previous paths to avoid duplicates
     if(!m_certificateWatcher->directories().isEmpty())
     {
         m_certificateWatcher->removePaths(m_certificateWatcher->directories());
     }
 
     QStringList dirs = certificateDirectories();
-    // Add only existing and readable directories
     QStringList added;
     for(const QString& d : dirs)
     {
@@ -281,7 +277,6 @@ void DapModuleCertificates::stopCertificateWatcher()
 void DapModuleCertificates::onWatchedDirectoryChanged(const QString& path)
 {
     Q_UNUSED(path)
-    // Any change in CA directories should refresh the list
     qDebug() << "[DapModuleCertificates] Filesystem change detected, refreshing certificates" << path;
     getCertificateList();
 }
@@ -302,18 +297,30 @@ QString DapModuleCertificates::determinePrivacy(const int accessKeyType) const
 
 QString DapModuleCertificates::determineOwnership(const QString& directory) const
 {
-    if(directory == Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR ||
-       directory == Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR)
+    if(arePathsEqual(directory, Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR) ||
+        arePathsEqual(directory, Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR))
     {
         return "node";
     }
-    else if(directory == Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR ||
-            directory == Dap::WalletDefines::WalletStorage::SHARE_CA_DIR)
+    else if(arePathsEqual(directory, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR) ||
+               arePathsEqual(directory, Dap::WalletDefines::WalletStorage::SHARE_CA_DIR))
     {
         return "wallet";
     }
     
     return "unknown";
+}
+
+bool DapModuleCertificates::arePathsEqual(const QString &path1, const QString &path2) const
+{
+    QString norm1 = QDir::cleanPath(path1);
+    QString norm2 = QDir::cleanPath(path2);
+
+#ifdef Q_OS_WIN
+    return norm1.compare(norm2, Qt::CaseInsensitive) == 0;
+#else
+    return norm1 == norm2;
+#endif
 }
 
 DapCertificateItem DapModuleCertificates::createCertificateItem(const QVariantMap& data) const

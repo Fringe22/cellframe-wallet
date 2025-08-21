@@ -63,7 +63,6 @@ private slots:
     void generateCsrSlot(const QVariant &rcvData);
     void signCsrSlot(const QVariant &rcvData);
 
-    // Slot for filesystem watcher
     void onWatchedDirectoryChanged(const QString& path);
 
 private:
@@ -72,11 +71,11 @@ private:
     QString m_pathCert;
     QString m_filePrefix;
     
-    // Methods transferred from DapCertificatesModel
     void processCertificateListResult(const QVariant& result);
     void updateCertificateDetails(const QVariant& result);
     QString determinePrivacy(const int accessKeyType) const;
     QString determineOwnership(const QString& directory) const;
+    bool arePathsEqual(const QString& path1, const QString& path2) const;
     DapCertificateItem createCertificateItem(const QVariantMap& data) const;
     void updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const;
 
