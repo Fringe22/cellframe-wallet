@@ -81,7 +81,6 @@ Page {
         property int currentNetworkIndex: logicMainApp.currentNetwork
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
-        property bool showUpdatePopup: true
 
         Component.onCompleted: {
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
@@ -401,12 +400,12 @@ Page {
             var jsonDocument = JSON.parse(versionResult);
             // console.log("[DapMainApplicationWindow] onSigVersionInfo:", "hasUpdate:", jsonDocument.hasUpdate, "message:", jsonDocument.message, "isManualCheck:", jsonDocument.isManualCheck);
 
-            if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version" && mainWindow.settingsWallet.showUpdatePopup) {
+            if (jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
                 // console.log("[DapMainApplicationWindow] Showing update dialog - hasUpdate=true");
                 logicMainApp.rcvNewVersion(settingsModule.walletVersion, jsonDocument);
             } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
                 // Show popup only for manual check when no updates available
-                if (jsonDocument.isManualCheck && mainWindow.settingsWallet.showUpdatePopup) {
+                if (jsonDocument.isManualCheck) {
                     // console.log("[DapMainApplicationWindow] Showing 'latest version' dialog - manual check");
                     logicMainApp.rcvReplyVersion();
                 } else

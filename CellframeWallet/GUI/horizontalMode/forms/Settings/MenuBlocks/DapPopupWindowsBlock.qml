@@ -27,7 +27,7 @@ ColumnLayout
             font: mainFont.dapFont.bold14
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Startup popups")
+            text: qsTr("Wallet Notifications")
         }
     }
 
@@ -45,7 +45,7 @@ ColumnLayout
             font: mainFont.dapFont.medium12
             color: currTheme.white
             verticalAlignment: Qt.AlignVCenter
-            text: qsTr("Startup popups")
+            text: qsTr("Startup Notifications")
         }
     }
 
@@ -68,7 +68,7 @@ ColumnLayout
                 Layout.fillWidth: true
                 height: 40 * guiApp.scaleFactor
                 textFont: mainFont.dapFont.regular14
-                fullText: qsTr("Show wallet update popup")
+                fullText: qsTr("Wallet updates")
             }
 
             DapSwitch
@@ -118,7 +118,7 @@ ColumnLayout
                 Layout.fillWidth: true
                 height: 40 * guiApp.scaleFactor
                 textFont: mainFont.dapFont.regular14
-                fullText: qsTr("Show node update popup")
+                fullText: qsTr("Node updates")
             }
 
             DapSwitch
@@ -168,7 +168,7 @@ ColumnLayout
                 Layout.fillWidth: true
                 height: 40 * guiApp.scaleFactor
                 textFont: mainFont.dapFont.regular14
-                fullText: qsTr("Show node mode selection popup")
+                fullText: qsTr("Node mode selection")
             }
 
             DapSwitch
@@ -190,64 +190,6 @@ ColumnLayout
             }
         }
         
-        Rectangle
-        {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: 1 * guiApp.scaleFactor
-            color: currTheme.mainBackground
-        }
-    }
-
-    // Web3 start popup switch
-    Item {
-        Layout.preferredHeight: 50 * guiApp.scaleFactor
-        Layout.fillWidth: true
-
-        RowLayout
-        {
-            anchors.fill: parent
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 16 * guiApp.scaleFactor
-            anchors.rightMargin: 16 * guiApp.scaleFactor
-            spacing: 0
-
-            DapBigText
-            {
-                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                Layout.fillWidth: true
-                height: 40 * guiApp.scaleFactor
-                textFont: mainFont.dapFont.regular14
-                fullText: qsTr("Show web3 start popup")
-            }
-
-            DapSwitch
-            {
-                id: web3StartPopupSwitch
-                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                Layout.preferredHeight: 26 * guiApp.scaleFactor
-                Layout.preferredWidth: 46 * guiApp.scaleFactor
-                indicatorSize: 30 * guiApp.scaleFactor
-
-                backgroundColor: currTheme.mainBackground
-                borderColor: currTheme.reflectionLight
-                shadowColor: currTheme.shadowColor
-
-                checked: settingsWallet.showWeb3ErrorPopup
-                onToggled: {
-                    settingsWallet.showWeb3ErrorPopup = checked
-                }
-            }
-        }
-        
-        // Force update when property changes externally
-        Connections {
-            target: settingsWallet
-            function onShowWeb3ErrorPopupChanged() {
-                web3StartPopupSwitch.checked = settingsWallet.showWeb3ErrorPopup
-            }
-        }
         Rectangle
         {
             anchors.left: parent.left

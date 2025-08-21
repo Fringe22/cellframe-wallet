@@ -112,7 +112,6 @@
         <file>verticalMode/forms/Settings/MenuBlocks/DapExtensionsBlock.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/ExtensionsBlock.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/GeneralBlock.qml</file>
-        <file>verticalMode/forms/Settings/MenuBlocks/DapPopupWindowsBlock.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/RequestsBlock.qml</file>
         <file>verticalMode/forms/Settings/NodeSettings/ComboBoxPopupItem.qml</file>
         <file>verticalMode/forms/Settings/NodeSettings/HeaderItem.qml</file>

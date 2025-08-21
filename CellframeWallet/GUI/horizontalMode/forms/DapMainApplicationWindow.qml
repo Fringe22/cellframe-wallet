@@ -62,6 +62,7 @@ Rectangle {
     property alias awareSeedPhrasePopup: awareSeedPhrasePopup
 
     property var vpnClientTokenModel: []
+    property bool showWeb3ErrorPopup: true
 
     signal showPopupUpdateNode
     signal closeCustomPopups
@@ -89,7 +90,6 @@ Rectangle {
         property string currentLanguageName: logicMainApp.currentLanguageName
         property bool showUpdatePopup: true
         property bool showNodeUpdatePopup: true
-        property bool showWeb3ErrorPopup: true
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
@@ -155,6 +155,12 @@ Rectangle {
         // anchors.fill: parent
         visible: false
         z: 10
+
+        onSignalAccept: function (accept) {
+            if (accept) {
+                showWeb3ErrorPopup = false;
+            }
+        }
     }
 
     DapPopupInfo {
@@ -971,7 +977,7 @@ Rectangle {
         }
         function onWeb3ServerStartError(errorMessage) {
             console.log("Web3 server start error:", errorMessage);
-            if (settingsWallet.showWeb3ErrorPopup) {
+            if (showWeb3ErrorPopup) {
                 web3ErrorPopup.smartOpen();
             }
         }

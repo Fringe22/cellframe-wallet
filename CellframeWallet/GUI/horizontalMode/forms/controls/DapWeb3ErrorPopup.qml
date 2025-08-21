@@ -144,8 +144,6 @@ Popup {
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked: {
-                    // Update the setting when OK is pressed
-                    settingsWallet.showWeb3ErrorPopup = !checkBox.isChecked;
                     dialog.close();
                     signalAccept(checkBox.isChecked);
                 }
