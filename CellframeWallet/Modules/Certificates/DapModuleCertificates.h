@@ -17,6 +17,7 @@ class DapModuleCertificates : public DapAbstractModule
 
 public:
     explicit DapModuleCertificates(DapModulesController *parent);
+    ~DapModuleCertificates();
 
     Q_INVOKABLE void createCertificate(const QVariantMap& data);
     Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
@@ -32,7 +33,6 @@ public:
     DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
     DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
     
-    // Override virtual function from DapAbstractModule
     void setStatusProcessing(bool status) override;
 
 signals:
@@ -47,7 +47,6 @@ signals:
     void generateCsrResult(const QVariant &rcvData);
     void signCsrResult(const QVariant &rcvData);
     
-    // Error handling signal from transferred methods
     void errorMessageSignal(const QString& message);
     void dumUpdated(const QString& filePath);
 
@@ -64,13 +63,8 @@ private slots:
     void signCsrSlot(const QVariant &rcvData);
 
     void onWatchedDirectoryChanged(const QString& path);
-
+    void onTimerCheckCertList();
 private:
-    DapGenericModel<DapCertificateItem>* m_certificatesModel;
-    DapCertificatesProxyModel* m_certificatesProxyModel;
-    QString m_pathCert;
-    QString m_filePrefix;
-    
     void processCertificateListResult(const QVariant& result);
     void updateCertificateDetails(const QVariant& result);
     QString determinePrivacy(const int accessKeyType) const;
@@ -79,17 +73,24 @@ private:
     DapCertificateItem createCertificateItem(const QVariantMap& data) const;
     void updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const;
 
-    // Directories provider used by certificate list and watcher
     QStringList certificateDirectories() const;
 
-    // Filesystem watcher helpers
     void startCertificateWatcher();
     void stopCertificateWatcher();
 
-    QFileSystemWatcher* m_certificateWatcher{nullptr};
-
-    // Helper to parse certificate path and extract name
     QPair<QString, QString> parsePath(const QString& filePath);
+
+private:
+    DapGenericModel<DapCertificateItem>* m_certificatesModel;
+    DapCertificatesProxyModel* m_certificatesProxyModel;
+    QString m_pathCert;
+    QString m_filePrefix;
+    
+    QFileSystemWatcher* m_certificateWatcher = nullptr;
+    QTimer *m_certListTimer = nullptr;
+    QDateTime m_lastChange;
+
+    const int TIMEOUT_CHECK_CERT_LIST = 5000;
 };
 
 #endif // DAPMODULECERTIFICATES_H

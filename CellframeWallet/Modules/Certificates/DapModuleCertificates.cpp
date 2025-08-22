@@ -20,11 +20,14 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_certificatesModel(new DapGenericModel<DapCertificateItem>(this))
     , m_certificatesProxyModel(new DapCertificatesProxyModel(this))
+    , m_certListTimer(new QTimer())
 {
     m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
 
-        m_certificatesProxyModel->setSourceModel(m_certificatesModel);
-        m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
+    m_certificatesProxyModel->setSourceModel(m_certificatesModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
+
+    connect(m_certListTimer, &QTimer::timeout, this, &DapModuleCertificates::onTimerCheckCertList);
 
 #if !defined(Q_OS_WIN)
     m_filePrefix = "file://";
@@ -33,6 +36,11 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
 #endif
 
     qDebug() << "[DapModuleCertificates] Module initialized with original model, getCertificateList and dumpCertificate delegated to Certificate Manager";
+}
+
+DapModuleCertificates::~DapModuleCertificates()
+{
+    delete m_certListTimer;
 }
 
 void DapModuleCertificates::setStatusProcessing(bool status)
@@ -48,10 +56,12 @@ void DapModuleCertificates::setStatusProcessing(bool status)
             qDebug() << "[DapModuleCertificates] Trigger initial getCertificateList on start";
             getCertificateList();
         }
+        m_certListTimer->start(TIMEOUT_CHECK_CERT_LIST);
     }
     else
     {
         qDebug() << "[DapModuleCertificates] Stopping processing - disabling certificate watcher";
+        m_certListTimer->stop();
         stopCertificateWatcher();
     }
 }
@@ -127,8 +137,15 @@ void DapModuleCertificates::exportCertificate(const QString& path)
         params.insert(Dap::KeysParam::CERT_NAME, cert.first);
         params.insert(Dap::KeysParam::PATH_CERT, cert.second);        
         QString destinationPath;
+        QString nodeDir = QDir::cleanPath(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        QString clearPath = QDir::cleanPath(path);
 
-        if(cert.second.contains(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR))
+        if (!nodeDir.endsWith('/'))
+            nodeDir.append('/');
+
+        bool inside = clearPath.startsWith(nodeDir);
+
+        if(inside)
         {
             DapTaskRunner::run("ExportPublicCertificateToFileCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
         }
@@ -277,7 +294,17 @@ void DapModuleCertificates::stopCertificateWatcher()
 void DapModuleCertificates::onWatchedDirectoryChanged(const QString& path)
 {
     Q_UNUSED(path)
-    qDebug() << "[DapModuleCertificates] Filesystem change detected, refreshing certificates" << path;
+    m_lastChange = QDateTime::currentDateTime();
+    qDebug() << "[DapModuleCertificates] Filesystem change detected, refreshing certificates";
+    getCertificateList();
+}
+
+void DapModuleCertificates::onTimerCheckCertList()
+{
+    if (m_lastChange.msecsTo(QDateTime::currentDateTime()) < TIMEOUT_CHECK_CERT_LIST)
+        return;
+
+    qDebug() << "[DapModuleCertificates] [onTimerCheckCertList] refreshing certificates";
     getCertificateList();
 }
 
