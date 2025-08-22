@@ -88,24 +88,43 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.bottomMargin: 16 * guiApp.scaleFactor
-            spacing: 16 * guiApp.scaleFactor
+            anchors.topMargin: 29 * guiApp.scaleFactor
+            anchors.leftMargin: 24 * guiApp.scaleFactor
+            anchors.rightMargin: 24 * guiApp.scaleFactor
 
             // Header
             Item {
                 Layout.fillWidth: true
-                height: 66 * guiApp.scaleFactor
+                Layout.minimumHeight: 40 * guiApp.scaleFactor
 
-                Text {
-                    id: titleText
-                    width: parent.width
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    text: popupTitle
-                    font: mainFont.dapFont.bold14
-                    color: currTheme.white
-                    wrapMode: Text.WordWrap
+                Row {
+                    anchors.fill: parent
+                    anchors.leftMargin: 40 * guiApp.scaleFactor
+                    anchors.rightMargin: 40 * guiApp.scaleFactor
+                    spacing: 0
+
+                    Image {
+                        id: warningIcon
+                        source: pathResources + pathTheme + "/icons/other/warning.svg"
+                        sourceSize.width: 24 * guiApp.scaleFactor
+                        sourceSize.height: 24 * guiApp.scaleFactor
+                        anchors.top: parent.top
+                    }
+
+                    Text {
+                        id: titleText
+                        width: parent.width - warningIcon.width
+                        anchors.top: parent.top
+                        horizontalAlignment: Text.AlignHCenter
+                        text: popupTitle
+                        font.family: "Quicksand"
+                        font.pixelSize: 16
+                        font.bold: true
+                        lineHeight: 24
+                        lineHeightMode: Text.FixedHeight
+                        color: currTheme.white
+                        wrapMode: Text.WordWrap
+                    }
                 }
             }
 
@@ -113,19 +132,18 @@ Item {
             Item {
                 id: messageSection
                 Layout.fillWidth: true
-                height: 29 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
 
                 Text {
                     id: messageText
                     color: currTheme.white
                     text: popupMessage
-                    font: mainFont.dapFont.medium12
+                    font.family: "Quicksand"
+                    font.pixelSize: 12
+                    font.bold: false
                     horizontalAlignment: Text.AlignHCenter
-                    anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 24 * guiApp.scaleFactor
                     anchors.right: parent.right
-                    anchors.rightMargin: 24 * guiApp.scaleFactor
                     wrapMode: Text.WordWrap
                 }
             }
@@ -134,7 +152,9 @@ Item {
             ListView {
                 id: walletsListView
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.minimumHeight: 83 * guiApp.scaleFactor
+                Layout.maximumHeight: 180 * guiApp.scaleFactor
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 clip: true
                 ScrollBar.vertical: ScrollBar {
                     active: true
