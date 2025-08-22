@@ -108,7 +108,7 @@ DapRectangleLitAndShaded {
         contentData:
             ColumnLayout
         {
-            width: Math.max(implicitWidth, scrollView.availableWidth)
+            width: 350 * guiApp.scaleFactor
             spacing: 0
 
             Item
@@ -192,7 +192,7 @@ DapRectangleLitAndShaded {
                     height: 28 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     Layout.leftMargin: 31 * guiApp.scaleFactor
-                    Layout.rightMargin: 18 * guiApp.scaleFactor
+                    Layout.rightMargin: 31 * guiApp.scaleFactor
                     Layout.topMargin: 5 * guiApp.scaleFactor
 
                     selectByMouse: true

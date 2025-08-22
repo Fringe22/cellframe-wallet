@@ -26,7 +26,7 @@ DapRectangleLitAndShaded {
     lightColor: currTheme.reflectionLight
 
     contentData:
-    ColumnLayout
+        ColumnLayout
     {
         anchors.fill: parent
         spacing: 0
@@ -121,10 +121,10 @@ DapRectangleLitAndShaded {
                             anchors.fill: parent
                             hoverEnabled: true
                             property bool _entered: false
-                            
+
                             onEntered: { _entered = true }
                             onExited: { _entered = false }
-                            
+
                             onClicked: {
                                 if(filePathCash !== filePath)
                                 {
@@ -134,7 +134,7 @@ DapRectangleLitAndShaded {
                                 currentSelectedIndex = index
                                 logics.currentInfo = model
                             }
-                            
+
                             onDoubleClicked: {
                                 console.log("[CertificatesListView] Delegate double-clicked, filePath:", model.filePath)
                                 getDumpCertificate(model)
@@ -177,6 +177,49 @@ DapRectangleLitAndShaded {
                                 }
                             }
 
+                            Text {
+                                // Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.alignment: Qt.AlignRight
+                                verticalAlignment: Text.AlignVCenter
+                                font: mainFont.dapFont.regular13
+                                text: privacy
+                                elide: Text.ElideMiddle
+                                maximumLineCount: 1
+                                color: currTheme.white
+
+                                ColorAnimation on color {
+                                    to: currTheme.lime
+                                    duration: 150
+                                    running: delegateClicked._entered || (root.currentSelectedIndex === model.index)
+                                }
+
+                                ColorAnimation on color {
+                                    to: currTheme.white
+                                    duration: 150
+                                    running: !delegateClicked._entered && (root.currentSelectedIndex !== model.index)
+                                }
+                            }
+
+                            Image {
+                                Layout.alignment: Qt.AlignRight
+                                // Layout.rightMargin: -2 * guiApp.scaleFactor
+                                Layout.preferredHeight: 20 * guiApp.scaleFactor
+                                Layout.preferredWidth: 20 * guiApp.scaleFactor
+                                width: 30 * guiApp.scaleFactor
+                                height: 30 * guiApp.scaleFactor
+                                mipmap: true
+                                source: ownership === "node" ? pathResources + pathTheme + "/icons/other/node_circle.svg" : pathResources + pathTheme + "/icons/other/wallet_circle.svg"
+                                // opacity: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
+                                onOpacityChanged: root.infoTitleTextVisible = opacity
+
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 50
+                                    }
+                                }
+                            }
+
                             Image {
                                 Layout.alignment: Qt.AlignRight
                                 Layout.rightMargin: -2 * guiApp.scaleFactor
@@ -188,6 +231,7 @@ DapRectangleLitAndShaded {
                                 source: pathResources + pathTheme + "/icons/other/ic_info.png"
                                 opacity: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
                                 onOpacityChanged: root.infoTitleTextVisible = opacity
+                                visible: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
 
                                 Behavior on opacity {
                                     NumberAnimation {
@@ -215,7 +259,7 @@ DapRectangleLitAndShaded {
                         }
                     }
                 }
-            }  //delegateComponent
+            } //delegateComponent
         }
     }
 
