@@ -34,16 +34,13 @@ Controls.DapTopPanel {
             secondName: qsTr("Tool")
             firstColor: currTheme.mainButtonColorNormal0
             secondColor: currTheme.mainButtonColorNormal0
-            secondEnabled: app.nodeMode === 0
-            secondDisabledColor: currTheme.input
             itemHorisontalBorder: 16 * guiApp.scaleFactor
-            onToggled: {
-                if (secondEnabled) {
-                    consoleModule.Mode = !consoleModule.Mode
-                }
-            }
+            onToggled: consoleModule.Mode = !consoleModule.Mode
 
-            Component.onCompleted: setSelected(consoleModule.Mode ? "first" : "second")
+            Component.onCompleted: {
+                setSelected(consoleModule.Mode ? "first" : "second")
+                setDisabled(false, app.nodeMode !== 0)
+            }
         }
 
         Item {
