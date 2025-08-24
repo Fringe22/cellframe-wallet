@@ -60,7 +60,7 @@ Item {
         }
 
         width: 328 * guiApp.scaleFactor
-        height: Math.min(500 * guiApp.scaleFactor, Math.max(300 * guiApp.scaleFactor, 200 * guiApp.scaleFactor + outdatedWallets.length * 60 * guiApp.scaleFactor))
+        height: Math.min(500 * guiApp.scaleFactor, Math.max(395 * guiApp.scaleFactor, 312 * guiApp.scaleFactor + Math.min(outdatedWallets.length * 52 * guiApp.scaleFactor, 180 * guiApp.scaleFactor)))
         color: currTheme.popup
         radius: currTheme.popupRadius
 
@@ -95,7 +95,7 @@ Item {
             // Header
             Item {
                 Layout.fillWidth: true
-                Layout.minimumHeight: 40 * guiApp.scaleFactor
+                Layout.minimumHeight: 20 * guiApp.scaleFactor
 
                 Row {
                     anchors.fill: parent
@@ -162,32 +162,50 @@ Item {
                 model: outdatedWallets
 
                 delegate: Item {
-                    height: 61 * guiApp.scaleFactor
+                    height: 52 * guiApp.scaleFactor
                     width: walletsListView.width
 
                     RowLayout {
                         anchors.fill: parent
                         anchors.margins: 24 * guiApp.scaleFactor
-                        anchors.bottomMargin: 25 * guiApp.scaleFactor
                         spacing: 12 * guiApp.scaleFactor
-
+                        
                         // Wallet name
                         Text {
                             Layout.fillWidth: true
+                            Layout.leftMargin: 10 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignVCenter
                             text: modelData.name
-                            font: mainFont.dapFont.regular14
+                            font.family: "Quicksand"
+                            font.pixelSize: 14
                             color: currTheme.white
                             elide: Text.ElideRight
                         }
 
-                        // Signature on the right
-                        Text {
+                        Image {
+                            id: outdatedIcon
+                            source: pathResources + pathTheme + "/icons/other/warning.svg"
+                            sourceSize.width: 24 * guiApp.scaleFactor
+                            sourceSize.height: 24 * guiApp.scaleFactor
                             Layout.alignment: Qt.AlignVCenter
-                            text: signatureKeyToViewName[modelData.signature] || "Unknown"
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.gray
-                            elide: Text.ElideRight
+                            // TODO: implement outdated signature check
+                            visible: modelData.signature === "sig_dil"
+                        }
+
+                        Image {
+                            id: signatureIcon
+                            source: {
+                                switch (modelData.signature) {
+                                    case "sig_dil":
+                                        return pathResources + pathTheme + "/icons/other/di_icon.svg"
+                                    case "sig_multi_chained":
+                                        return pathResources + pathTheme + "/icons/other/m_icon.svg"
+                                }
+                            }
+                            sourceSize.width: 24 * guiApp.scaleFactor
+                            sourceSize.height: 24 * guiApp.scaleFactor
+                            Layout.alignment: Qt.AlignVCenter
+
                         }
                     }
 
@@ -198,6 +216,53 @@ Item {
                         color: currTheme.mainBackground
                         visible: index !== model.count - 1
                     }
+                }
+            }
+
+            // Create new wallet button
+            DapButton {
+                id: createButton
+                Layout.fillWidth: true
+                Layout.preferredHeight: 40 * guiApp.scaleFactor
+                textButton: qsTr("Create new wallet")
+                implicitHeight: 36 * guiApp.scaleFactor
+                fontButton: mainFont.dapFont.medium14
+                horizontalAligmentText: Text.AlignHCenter
+
+                DapCustomToolTip {
+                    visible: createButton.hovered
+                    contentText: qsTr("Create a new wallet")
+                    onVisibleChanged: {
+                        updatePos();
+                    }
+                }
+
+                onClicked: {
+                    // TODO: implement create new wallet
+                }
+            }
+
+            // Manage wallets button
+            DapButton {
+                id: manageButton
+                Layout.fillWidth: true
+                Layout.preferredHeight: 40 * guiApp.scaleFactor
+                textButton: qsTr("Manage wallets")
+                implicitHeight: 36 * guiApp.scaleFactor
+                fontButton: mainFont.dapFont.medium14
+                horizontalAligmentText: Text.AlignHCenter
+                Layout.topMargin: 8 * guiApp.scaleFactor
+
+                DapCustomToolTip {
+                    visible: manageButton.hovered
+                    contentText: qsTr("Manage wallets")
+                    onVisibleChanged: {
+                        updatePos();
+                    }
+                }
+
+                onClicked: {
+                    // TODO: implement manage wallets
                 }
             }
         }
