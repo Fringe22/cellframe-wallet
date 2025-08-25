@@ -97,8 +97,8 @@ add_definitions(
     -DDAP_BRAND="${BRAND}"
     -DDAP_BRAND_BASE_LO="${BRAND_BASE_LO}"
     -DDAP_BRAND_LO="${BRAND_LO}"
-    -DMIN_NODE_VERSION="5.3-382"
-    -DMAX_NODE_VERSION="5.3-382"
+    -DMIN_NODE_VERSION="5.4-24"
+    -DMAX_NODE_VERSION="5.4-24"
 )
 
 # Recursively find all source files
