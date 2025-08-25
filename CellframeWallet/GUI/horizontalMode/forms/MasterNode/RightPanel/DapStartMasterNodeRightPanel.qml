@@ -277,8 +277,8 @@ DapRectangleLitAndShaded {
                 currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
                 onAccepted:
                 {
-                    console.log("File: ", fileUrl)
-                    if(nodeMasterModule.tryGetInfoCertificate(fileUrl)) isUpload = true
+                    console.log("File: ", selectedFile)
+                    if(nodeMasterModule.tryGetInfoCertificate(selectedFile)) isUpload = true
                     else isUpload = false
                 }
 
@@ -309,9 +309,7 @@ DapRectangleLitAndShaded {
                 defaultText: qsTr("Certificates")
                 mainTextRole: "completeBaseName"
                 visible: certificateLogic === "existingCertificate"
-                model: ListModel {
-                    id: certificatesModel
-                }
+                model: certificatesModel
             }
 
             /// Wallet
@@ -699,15 +697,16 @@ DapRectangleLitAndShaded {
         }
     }
 
-    Component.onCompleted: {
-        certificatesModule.requestCommand({
-            "certCommandNumber": DapCertificateCommands.GetSertificateList
-        }); // 1 - Get List Certificates
-        defaultNewCertificateName();
+    Component.onCompleted:
+    {
+        certificatesModule.statusProcessing = true
+        defaultNewCertificateName()
         feeController.getFeeData();
     }
 
-    Component.onDestruction: {
+    Component.onDestruction:
+    {
+        certificatesModule.statusProcessing = false
         nodeMasterModule.clearCertificate();
     }
 
@@ -719,32 +718,9 @@ DapRectangleLitAndShaded {
         }
     }
 
-    Connections {
-        target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData) {
-            var jsonDocument = JSON.parse(rcvData);
-            var result = jsonDocument.result;
-            var foundIndex = 0;
-            var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode;
-            certificatesModel.clear();
-            if (result.command === DapCertificateCommands.GetSertificateList) {
-                var certList = result.data;
-                for (var i = 0; i < certList.length; ++i) {
-                    var item = certList[i];
-                    if (item.completeBaseName === certNameFromStartMasterNode)
-                        foundIndex = i;
-
-                    certificatesModel.append(item);
-                }
-                if (certList.length > 0) {
-                    existCertificateCombobox.setCurrentIndex(foundIndex);
-                }
-            }
-        }
-    }
-
-    function defaultNewCertificateName() {
-        newCertificateName.text = nodeMasterModule.currentNetwork.toLowerCase() + ".";
+    function defaultNewCertificateName()
+    {
+        newCertificateName.text = nodeMasterModule.currentNetwork.toLowerCase() + "."
     }
 
     function updateErrorField(message) {

@@ -285,6 +285,7 @@
         <file>horizontalMode/forms/Certificates/CertificatesLogic.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesModels.qml</file>
         <file>horizontalMode/forms/Certificates/DapCertificateAtcions.qml</file>
+        <file>horizontalMode/forms/Certificates/DapCertificateImportPopup.qml</file>
         <file>horizontalMode/forms/Certificates/DapCertificateScreen.qml</file>
         <file>horizontalMode/forms/Certificates/DapCertificateTab.qml</file>
         <file>horizontalMode/forms/Console/Suggestion/LineEdit.qml</file>
@@ -692,6 +693,8 @@
         <file>horizontalMode/Resources/Translations/Translation_zh.ts</file>
         <file>horizontalMode/Resources/BlackTheme/logo-cellframe-wallet.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/node_circle.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/wallet_circle.svg</file>
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
         <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>

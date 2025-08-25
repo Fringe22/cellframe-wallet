@@ -67,10 +67,12 @@ DapRectangleLitAndShaded {
             clip: true
             model: models.certificateInfo
 
-            delegate: TitleTextView {
+            delegate: TitleTextView
+            {
                 width: certificateDataListView.width
 
                 title.text: model.keyView
+                visible: model.key !== "filePath"
                 content.text:
                 {
                     if (model.keyView === qsTr("Expiration date") || model.keyView === qsTr("Date of creation"))
