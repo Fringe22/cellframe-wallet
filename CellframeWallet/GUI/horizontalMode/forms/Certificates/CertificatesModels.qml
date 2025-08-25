@@ -18,7 +18,8 @@ Item {
             "sig_dil": qsTr("Crystal-Dilithium"),
             "sig_bliss": qsTr("Bliss"),
             "sig_picnic": qsTr("Picnic"),
-            "sig_falcon": qsTr("Falcon")
+            "sig_falcon": qsTr("Falcon"),
+            "sig_sphincs": qsTr("Sphincs+")
         })
 
     readonly property var metadataKeyToViewKey: ({
