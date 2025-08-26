@@ -351,7 +351,7 @@ Page
 
                         indicatorSrcHover: tx_status === "DECLINED"   || tx_status === "PROCESSING" ? disabledIcon : hoverIcon
 
-                        onClicked: Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash)
+                        onClicked: Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + tx_hash + "?net=" + network)
 
                     }
                 }
