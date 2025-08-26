@@ -23,7 +23,7 @@
 
 #include "serviceClient/DapServiceClient.h"
 #include "DapAbstractCommand.h"
-#include "DapWebControllerForService.h"
+
 #include "DapDictionaryCommand.h"
 
 #include "DapServiceControllerBase.h"
@@ -61,30 +61,18 @@ private:
 
     template <typename ServiceType, typename... TArgs>
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
-    QSet<DapWebControllerForService::Commands> getWeb3CommandFilter(const QString& nodeMode);
-    
-    // Certificate helper methods for callbacks
-    void createCertificateHelper(const QString& storage, QVariantMap& params, QStringList& commands) const;
-    QStringList getCertificateDirectories() const;
     
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManager* m_managerController = nullptr;
-    DapWebControllerForService *m_web3Controll = nullptr;
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
 signals:
-    void webConnectRespond(bool accept, int index);
-    void rcvWebConenctRequest(QString site, int index);
-
     void onServiceStarted();
 
     void sigUpdateData();
     void nodeParamChanged();
-
-    void webTransactionSuccessSignal(bool isSuccess);
-    void web3ServerStartError(QString errorMessage);
 
 ///------RCV HANDLERS SIGNALS------///
 

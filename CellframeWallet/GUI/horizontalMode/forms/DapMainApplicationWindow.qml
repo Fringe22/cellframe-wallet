@@ -12,6 +12,7 @@ import "../logic"
 import "controls"
 import "Dashboard/Components"
 import "MasterNode"
+import "Web3"
 
 Rectangle {
     id: mainWindow
@@ -265,6 +266,11 @@ Rectangle {
 
     DapTransactionInfoPopup {
         id: transactionInfoPopup
+    }
+
+    Web3QuotaRequestPopup {
+        id: web3QuotaRequestPopup
+        parent: Overlay.overlay
     }
 
     property alias infoItem: popupInfo
@@ -962,10 +968,17 @@ Rectangle {
     }
 
     Connections {
-        target: dapServiceController
+        target: web3Module
         function onRcvWebConenctRequest(site, index) {
             logicMainApp.rcvWebConnectRequest(site, index);
         }
+
+        function onQuotaRequestReceived(requestData) {
+            console.log("[DapMainApplicationWindow] Web3 quota request received:", requestData);
+
+            web3QuotaRequestPopup.openWithData(requestData);
+        }
+
         function onWebTransactionSuccessSignal(isSuccess) {
             if (isSuccess) {
                 showInfoNotification("Success", "check_icon.png");
@@ -973,6 +986,7 @@ Rectangle {
                 showInfoNotification("Cancelled", "no_icon.png");
             }
         }
+
         function onWeb3ServerStartError(errorMessage) {
             console.log("Web3 server start error:", errorMessage);
             if (showWeb3ErrorPopup) {

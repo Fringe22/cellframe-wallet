@@ -152,7 +152,7 @@ DapRectangleLitAndShaded {
                                 fontButton: mainFont.dapFont.medium14
                                 horizontalAligmentText: Text.AlignHCenter
                                 onClicked:{
-                                   dapServiceController.webConnectRespond(true, indexRequest)
+                                   web3Module.webConnectRespond(true, indexRequest)
                                    delegateItem.eventMessage("Allowed")
                                 }
                             }
@@ -167,7 +167,7 @@ DapRectangleLitAndShaded {
                                 fontButton: mainFont.dapFont.medium14
                                 horizontalAligmentText: Text.AlignHCenter
                                 onClicked: {
-                                    dapServiceController.webConnectRespond(false, indexRequest)
+                                    web3Module.webConnectRespond(false, indexRequest)
                                     delegateItem.eventMessage("Denied")
                                 }
                             }

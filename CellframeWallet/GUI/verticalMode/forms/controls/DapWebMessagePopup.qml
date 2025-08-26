@@ -173,7 +173,7 @@ Popup {
             fontButton: mainFont.dapFont.regular14
             horizontalAligmentText: Text.AlignHCenter
             onClicked: {
-                dapServiceController.webConnectRespond(false, indexUser)
+                web3Module.webConnectRespond(false, indexUser)
                 eventMessage("Denied")
             }
         }
@@ -188,7 +188,7 @@ Popup {
             fontButton: mainFont.dapFont.regular14
             horizontalAligmentText: Text.AlignHCenter
             onClicked: {
-                dapServiceController.webConnectRespond(true, indexUser)
+                web3Module.webConnectRespond(true, indexUser)
                 eventMessage("Allowed")
             }
         }

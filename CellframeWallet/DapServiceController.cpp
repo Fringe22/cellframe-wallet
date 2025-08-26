@@ -49,15 +49,7 @@ DapServiceController::~DapServiceController()
             m_dapNotifyController->disconnect();
             // Note: m_dapNotifyController is usually managed elsewhere, just disconnect
         }
-        
-        // Clean up web3 controller
-        if (m_web3Controll) {
-            m_web3Controll->blockSignals(true);
-            m_web3Controll->disconnect();
-            delete m_web3Controll;
-            m_web3Controll = nullptr;
-        }
-        
+               
         // Clean up transaction queue controller (singleton)
         DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
         if (controller) {
@@ -87,47 +79,6 @@ void DapServiceController::run()
     m_managerController->setNotifyController(m_dapNotifyController);
     m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
     configureService();
-
-    m_web3Controll = new DapWebControllerForService(this);
-    m_web3Controll->rcvFrontendConnectStatus(true);
-
-    m_web3Controll->setAddTransactionParamsCallBack([](QVariantMap& paramsMap)
-                                                       {
-        paramsMap.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
-    });
-    m_web3Controll->setNodeModeCallback([]() -> QString { return DapNodeMode::getNodeModeString();});
-    m_web3Controll->setUrlCallback([]() -> QString {return DapNodeMode::getNodeUrl();});
-    m_web3Controll->setCommandFilterCallback([this]()
-                                             {
-        return getWeb3CommandFilter(DapNodeMode::getNodeModeString());
-    });
-    m_web3Controll->setDataManagerCallback([this]
-    {
-        return m_managerController;
-    });
-
-    m_web3Controll->setDataPathCallback([]{return Dap::WalletDefines::WalletStorage::DATA_PATH;});
-    
-    // Set certificate callbacks
-    m_web3Controll->setCreateCertificateCallback([this](const QString& storage, QVariantMap& params, QStringList& commands) 
-    {
-        createCertificateHelper(storage, params, commands);
-    });
-    
-    m_web3Controll->setCertificateDirectoriesCallback([this]() -> QStringList 
-    {
-        return getCertificateDirectories();
-    });
-
-    connect(m_web3Controll, &DapWebControllerForService::transactionsSuccessSignal, this, &DapServiceController::webTransactionSuccessSignal);
-    connect(m_web3Controll, &DapWebControll::web3ServerStartError, this, &DapServiceController::web3ServerStartError);
-
-    // Channel req\rep for web 3 API
-    connect(this, &DapServiceController::webConnectRespond, m_web3Controll, &DapWebControll::rcvAccept);
-    connect(m_web3Controll, &DapWebControllerForService::signalConnectRequest, this, [this] (QString site, int index) {
-        emit rcvWebConenctRequest(site, index);
-        m_managerController->getWalletManager()->updateAllWallets();
-    });
 
     qInfo() << "ServiceController started";
     emit onServiceStarted();
@@ -204,24 +155,7 @@ void DapServiceController::addService(const QString& name, const QString& signal
     m_transceivers.insert(name, commandService);
 }
 
-QSet<DapWebControllerForService::Commands> DapServiceController::getWeb3CommandFilter(const QString &nodeMode)
-{
-    if(!m_web3Controll)
-    {
-        return{};
-    }
-    if(nodeMode == Dap::NodeMode::LOCAL_MODE)
-    {
-        return {};
-    }
 
-    return{DapWebControllerForService::Commands::NodeAdd
-        ,DapWebControllerForService::Commands::CreateCertificate
-        ,DapWebControllerForService::Commands::GetCertificates
-        ,DapWebControllerForService::Commands::CreateOrderValidator
-    };
-
-}
 
 
 template <typename ServiceType, typename... TArgs>
@@ -266,32 +200,5 @@ void DapServiceController::forceStopAllCommands()
             command->forceStopAllOperations();
         }
     }
-}
-
-void DapServiceController::createCertificateHelper(const QString& storage, QVariantMap& params, QStringList& commands) const
-{
-    if(((storage == "node" || storage.isEmpty()) && DapNodeMode::getNodeMode() != DapNodeMode::LOCAL)
-        || (storage != "node" && !storage.isEmpty()))
-    {
-        params.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
-        commands.removeFirst();
-    }
-}
-
-QStringList DapServiceController::getCertificateDirectories() const
-{
-    // Use the same logic as DapModuleCertificates::certificateDirectories
-    QStringList result;
-    
-    if (DapNodeMode::getNodeMode() == DapNodeMode::LOCAL) {
-        result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
-        result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
-    }
-    
-    result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
-    result.append(Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
-    
-    qDebug() << "[DapServiceController] Certificate directories:" << result;
-    return result;
 }
 

@@ -133,7 +133,7 @@ ColumnLayout
                         checked: dapWebSites.get(index).enabled
                         onToggled: {
                             dapWebSites.get(index).enabled = checked
-                            dapServiceController.webConnectRespond(checked, index)
+                            web3Module.webConnectRespond(checked, index)
                             // banSettings.webSites = logicMainApp.serializeWebSite()
                         }
                     }

@@ -546,6 +546,10 @@
         <file>horizontalMode/forms/VPNService/DapVPNServiceScreen.qml</file>
         <file>horizontalMode/forms/VPNService/DapVPNServiceTab.qml</file>
         <file>horizontalMode/forms/VPNService/DapVPNServiceTopPanel.qml</file>
+        <file>horizontalMode/forms/Web3/LogicWeb3.qml</file>
+        <file>horizontalMode/forms/Web3/Web3Screen.qml</file>
+        <file>horizontalMode/forms/Web3/qmldir</file>
+        <file>horizontalMode/forms/Web3/popup/Web3QuotaRequestPopup.qml</file>
         <file>horizontalMode/forms/UnderConstructions.qml</file>
         <file>horizontalMode/forms/DapMainApplicationWindow.qml</file>
         <file>horizontalMode/forms/DapMessagePopup.qml</file>

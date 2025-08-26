@@ -363,7 +363,7 @@ QtObject {
             // remove last ';'
             result = result.slice(0,-1);
             blocklist = blocklist.slice(0,-1);
-            // dapServiceController.webConnectRespond(true, indexUser)
+            // web3Module.webConnectRespond(true, indexUser)
         }
 
         return result;
@@ -390,7 +390,7 @@ QtObject {
                 isContains = true
                 if(!dapWebSites.get(j).enabled)
                 {
-                    dapServiceController.webConnectRespond(false, index)
+                    web3Module.webConnectRespond(false, index)
                     dapMessageLogBuffer.append({infoText: "The site " + site + " requests permission to work with your wallet",
                                                 date: logicMainApp.getDate("yyyy-MM-dd, hh:mm ap"),
                                                 reply: "Denied"})

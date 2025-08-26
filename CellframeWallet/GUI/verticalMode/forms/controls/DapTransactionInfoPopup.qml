@@ -195,7 +195,7 @@ DapBottomScreen {
     }
 
     Connections {
-        target: dapServiceController
+        target: web3Module
 
         function onWebTransactionSuccessSignal(isSuccess)
         {

@@ -17,6 +17,7 @@
 #include "Orders/DapModuleOrders.h"
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
+#include "DapModuleWeb3/DapModuleWeb3.h"
 
 #include "Models/DapWalletListModel.h"
 
@@ -99,6 +100,7 @@ void DapModulesController::initModules()
     addModule("diagnosticsModule", new DapModuleDiagnostics(this));
     addModule("ordersModule", new DapModuleOrders(this));
     addModule("nodeMasterModule", new DapModuleMasterNode(this));
+    addModule("web3Module", new DapModuleWeb3(this));
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
     s_appEngine->rootContext()->setContextProperty("modulesController", this);

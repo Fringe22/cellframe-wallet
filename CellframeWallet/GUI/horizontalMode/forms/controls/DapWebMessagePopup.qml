@@ -163,7 +163,7 @@ Page {
                 horizontalAligmentText: Text.AlignHCenter
                 onClicked:{
                     console.log("Connection window the Allow button is clicked");
-                    dapServiceController.webConnectRespond(true, indexUser)
+                    web3Module.webConnectRespond(true, indexUser)
                     eventMessage("Allowed")
                 }
             }
@@ -179,7 +179,7 @@ Page {
                 horizontalAligmentText: Text.AlignHCenter
                 onClicked: {
                     console.log("Connection window the Allow button is clicked");
-                    dapServiceController.webConnectRespond(false, indexUser)
+                    web3Module.webConnectRespond(false, indexUser)
                     eventMessage("Denied")
                 }
             }

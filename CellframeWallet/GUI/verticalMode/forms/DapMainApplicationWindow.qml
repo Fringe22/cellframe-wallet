@@ -421,7 +421,7 @@ Page {
     }
 
     Connections {
-        target: dapServiceController
+        target: web3Module
         function onRcvWebConenctRequest(site, index) {
             var rcvData = [site, index];
             logicMainApp.rcvWebConnectRequest(rcvData);
