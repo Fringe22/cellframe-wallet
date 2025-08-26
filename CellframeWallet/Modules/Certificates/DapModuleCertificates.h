@@ -1,47 +1,96 @@
 #ifndef DAPMODULECERTIFICATES_H
 #define DAPMODULECERTIFICATES_H
 
-#include <QObject>
-#include <QWidget>
-#include <QDebug>
+#include "Models/Certificates/DapCertificatesProxyModel.h"
+#include "Models/Certificates/DapCertificateItem.h"
+#include "generic/DapGenericModel.h"
+#include "Helpers/DapPathDefines.h"
+#include "DapWalletPathDefines.h"
+#include "Modules/DapAbstractModule.h"
+#include <QFileSystemWatcher>
 
-#include "DapServiceController.h"
-#include "../DapAbstractModule.h"
-#include "../DapModulesController.h"
+class DapModulesController;
 
 class DapModuleCertificates : public DapAbstractModule
 {
     Q_OBJECT
+
 public:
-    enum Commands{                         //maybe need class
-        UnknownCommand = 0,                //return by default and in error case
-        GetSertificateList,
-        CreateCertificate,
-        DumpCertifiacate,      
-        ImportCertificate,
-        ExportPublicCertificateToFile,
-        ExportPublicCertificateToMempool,
-        AddSignatureToCertificate, 
-        DeleteCertificate,
-        UpdateCertificateList,
-        PkeyShow,
-        MoveCertificate
-    };
-    Q_ENUM(Commands);
-
     explicit DapModuleCertificates(DapModulesController *parent);
-    Q_INVOKABLE void import(QString);
+    ~DapModuleCertificates();
 
-    Q_INVOKABLE void requestCommand(const QVariantMap& args);
+    Q_INVOKABLE void createCertificate(const QVariantMap& data);
+    Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
+    Q_INVOKABLE void removeCertificate(const QString& path);
+    Q_INVOKABLE void exportCertificate(const QString& path);
+    Q_INVOKABLE void getCertificateList();
+
+    Q_INVOKABLE void dumpCertificate(const QVariantMap& params);
+
+    Q_INVOKABLE void generateCsr();
+    Q_INVOKABLE void signCsr();
+
+    DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
+    DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
+    
+    void setStatusProcessing(bool status) override;
 
 signals:
-    void certificateManagerOperationResult(const QVariant& result);
+    void createCertificateResult(const QVariant &rcvData);
+    void copyCertificateResult(const QVariant &rcvData);
+    void removeCertificateResult(const QVariant &rcvData);
+    void exportCertificateResult(const QVariant &rcvData);
+    void getCertificateListResult(const QVariant &rcvData);
+
+    void dumpCertificateResult(const QVariant &rcvData);
+
+    void generateCsrResult(const QVariant &rcvData);
+    void signCsrResult(const QVariant &rcvData);
+    
+    void errorMessageSignal(const QString& message);
+    void dumUpdated(const QString& filePath);
+
+private slots:
+    void createCertificateSlot(const QVariant &rcvData);
+    void copyCertificateSlot(const QVariant &rcvData);
+    void removeCertificateSlot(const QVariant &rcvData);
+    void exportCertificateSlot(const QVariant &rcvData);
+    void getCertificateListSlot(const QVariant &rcvData);
+
+    void dumpCertificateSlot(const QVariant &rcvData);
+
+    void generateCsrSlot(const QVariant &rcvData);
+    void signCsrSlot(const QVariant &rcvData);
+
+    void onWatchedDirectoryChanged(const QString& path);
+    void onTimerCheckCertList();
 private:
+    void processCertificateListResult(const QVariant& result);
+    void updateCertificateDetails(const QVariant& result);
+    QString determinePrivacy(const int accessKeyType) const;
+    QString determineOwnership(const QString& directory) const;
+    bool arePathsEqual(const QString& path1, const QString& path2) const;
+    DapCertificateItem createCertificateItem(const QVariantMap& data) const;
+    void updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const;
+
+    QStringList certificateDirectories() const;
+
+    void startCertificateWatcher();
+    void stopCertificateWatcher();
+
+    QPair<QString, QString> parsePath(const QString& filePath);
+
+private:
+    DapGenericModel<DapCertificateItem>* m_certificatesModel;
+    DapCertificatesProxyModel* m_certificatesProxyModel;
     QString m_pathCert;
     QString m_filePrefix;
+    
+    QFileSystemWatcher* m_certificateWatcher = nullptr;
+    QTimer *m_certListTimer = nullptr;
+    QDateTime m_lastChange;
 
-signals:
-    void signalImportFinished(QVariant status);
+    const int TIMEOUT_CHECK_CERT_LIST = 5000;
 };
 
 #endif // DAPMODULECERTIFICATES_H

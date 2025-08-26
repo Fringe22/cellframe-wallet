@@ -5,7 +5,7 @@ import "models"
 
 Item {
     id: root
-    property alias accessKeyType: accessKeyType
+    // property alias accessKeyType: accessKeyType
     property alias certificates: certificates
     property alias certificatesFind: certificatesFind
     property alias certificateInfo: certificateInfo
@@ -18,7 +18,8 @@ Item {
             "sig_dil": qsTr("Crystal-Dilithium"),
             "sig_bliss": qsTr("Bliss"),
             "sig_picnic": qsTr("Picnic"),
-            "sig_falcon": qsTr("Falcon")
+            "sig_falcon": qsTr("Falcon"),
+            "sig_sphincs": qsTr("Sphincs+")
         })
 
     readonly property var metadataKeyToViewKey: ({
@@ -29,35 +30,6 @@ Item {
             "a4_fullname": qsTr("Full name"),
             "a5_email": qsTr("Email")
         })
-
-    ListModel {
-        id: accessKeyType
-        property int selectedIndex: 0
-        //selected certificate with private and public key
-        readonly property bool bothTypeCertificateSelected: selectedIndex === 1 || (selectedIndex === 2 && selectedAccessKeyType == 1)
-
-        ListElement {
-            name: qsTr("Public certificates")
-            type: "public"
-            selected: true
-        }
-        ListElement {
-            name: qsTr("Private certificates")
-            type: "private"
-            selected: false
-        }
-        ListElement {
-            name: qsTr("Both")
-            type: "both"
-            selected: false
-        }
-
-        function setSelectedIndex(index) {
-            selectedIndex = index;
-            for (var i = 0; i < count; ++i)
-                setProperty(i, "selected", index === i);
-        }
-    }
 
     ListModel {
         id: certificateInfo
