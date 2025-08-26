@@ -88,12 +88,13 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
         m_outdatedWallets = outdatedWallets;
     }
 
-    // If there are outdated wallets and this is the first check, show the popup
+    // If there are outdated wallets and popup hasn't been shown yet, show the popup
     const bool hasOutdated = !outdatedWallets.isEmpty();
-    if (hasOutdated) {
+    if (hasOutdated && !m_hasShownPopup) {
         QString title = "Wallets with outdated signatures";
         QString message = "Our service is performing a security upgrade. Your current wallet uses an outdated signature type, which will be discontinued after August 31, 2025. Please, to avoid issues, create a new wallet and transfer your funds.";
         emit showPopupRequested(title, message, m_outdatedWallets);
+        m_hasShownPopup = true; // Mark that popup has been shown
     }
 }
 

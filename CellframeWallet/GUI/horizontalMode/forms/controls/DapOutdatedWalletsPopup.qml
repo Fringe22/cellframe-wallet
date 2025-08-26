@@ -26,16 +26,17 @@ Item {
     property real savedScrollPosition: 0
     property int minAnimDuration: 100
 
-    //property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible || removeWalletPopup.visible) : false
-    property bool isBackSide: visible ? (removeWalletPopup.visible) : false
+    property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible || removeWalletPopup.visible) : false
 
     onIsBackSideChanged: {
         if (!isBackSide) {
             minAnimDuration = 0;
-            if (!removeWalletPopup.hasBeenRemoved) {
+            if (removeWalletPopup.hasBeenCanceled || walletActivatePopup.hasBeenCanceled || walletDeactivatePopup.hasBeenCanceled) {
                 show();
             }
             else {
+                console.log("onIsBackSideChanged: hide");
+                minAnimDuration = 100;
                 hide();
             }
         }
@@ -47,13 +48,6 @@ Item {
         visible: opacity
         color: currTheme.popup
         opacity: 0.0
-
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            onWheel: {}
-            onClicked: hide()
-        }
 
         Behavior on opacity {
             NumberAnimation {
@@ -265,29 +259,46 @@ Item {
 
                             // Lock wallet icon
                             Rectangle {
-                                id: lockIcon
+                                id: protectIcon
                                 Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                Layout.rightMargin: !modelData.isNodeWallet ? 8 : 24 * guiApp.scaleFactor
+                                width: 32 * guiApp.scaleFactor
+                                height: 32 * guiApp.scaleFactor
                                 radius: 4
-                                color: "transparent"
+                                color: protectArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
+                                visible: modelData.statusProtected !== ""
 
                                 Image {
                                     anchors.centerIn: parent
-                                    source: pathResources + pathTheme + "/icons/other/lock.svg"
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
-
-                                MouseArea {
-                                    id: lockMouseArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
+                                    source: modelData.statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                                    mipmap: true
                                 }
 
                                 DapCustomToolTip {
                                     bottomRect.visible: false
-                                    visible: lockMouseArea.containsMouse
-                                    contentText: qsTr("Lock wallet")
+                                    visible: protectArea.containsMouse
+                                    contentText: modelData.statusProtected === "non-Active" ? qsTr("Unlock wallet") : qsTr("Deactivate wallet")
+                                }
+
+                                MouseArea {
+                                    id: protectArea
+                                    hoverEnabled: true
+                                    anchors.fill: parent
+
+                                    onClicked: {
+                                        // Save current scroll position before wallet operation
+                                        savedScrollPosition = walletsListView.contentY;
+                                        
+                                        if (modelData.statusProtected === "non-Active") {
+                                            walletsFrame.opacity = 0.0;
+                                            mainWindow.walletActivatePopup.z = 31;
+                                            mainWindow.walletActivatePopup.show(modelData.name, false);
+                                        } else {
+                                            walletsFrame.opacity = 0.0;
+                                            mainWindow.walletDeactivatePopup.z = 31;
+                                            mainWindow.walletDeactivatePopup.show(modelData.name);
+                                        }
+                                    }
                                 }
                             }
 

@@ -7,7 +7,7 @@ import "../../controls"
 Item {
     property string nameWallet: ""
     property bool isMigrate: false
-    property bool hasBeenRemoved: false
+    property bool hasBeenCanceled: false
 
     Rectangle {
         id: backgroundFrame
@@ -19,7 +19,10 @@ Item {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: hide()
+            onClicked: {
+                hasBeenCanceled = true;
+                hide();
+            }
         }
 
         Behavior on opacity {
@@ -63,7 +66,10 @@ Item {
             widthImage: 20 * guiApp.scaleFactor
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
             hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
-            onClicked: hide()
+            onClicked: {
+                hasBeenCanceled = true;
+                hide();
+            }
         }
 
         ColumnLayout {
@@ -167,7 +173,6 @@ Item {
                 enabled: checkBox.isChecked
                 onClicked: {
                     walletModule.removeWallet([nameWallet]);
-                    hasBeenRemoved = true;
                     walletModule.updateWalletList();
                     hide();
                 }

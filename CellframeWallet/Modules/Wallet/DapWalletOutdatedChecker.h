@@ -28,6 +28,7 @@ private:
 private:
     QVariantList m_outdatedWallets;
     QTimer *m_checkTimer = nullptr;
+    bool m_hasShownPopup = false;
 };
 
 #endif // DAPWALLETOUTDATEDCHECKER_H

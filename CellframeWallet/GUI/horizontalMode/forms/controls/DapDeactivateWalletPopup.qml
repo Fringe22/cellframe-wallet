@@ -7,6 +7,8 @@ Item{
 
     property string nameWallet:""
 
+    property bool hasBeenCanceled: false
+
     signal deactivatingSignal(var nameWallet, var statusRequest)
 
     id: popup
@@ -22,7 +24,10 @@ Item{
         MouseArea{
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: hide()
+            onClicked: {
+                hasBeenCanceled = true;
+                hide();
+            }
         }
 
         Behavior on opacity {NumberAnimation{duration: 100}}
@@ -59,7 +64,10 @@ Item{
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
             hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
-            onClicked: hide()
+            onClicked: {
+                hasBeenCanceled = true;
+                hide();
+            }
         }
 
         ColumnLayout {
