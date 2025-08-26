@@ -26,6 +26,21 @@ Item {
     property real savedScrollPosition: 0
     property int minAnimDuration: 100
 
+    //property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible || removeWalletPopup.visible) : false
+    property bool isBackSide: visible ? (removeWalletPopup.visible) : false
+
+    onIsBackSideChanged: {
+        if (!isBackSide) {
+            minAnimDuration = 0;
+            if (!removeWalletPopup.hasBeenRemoved) {
+                show();
+            }
+            else {
+                hide();
+            }
+        }
+    }
+
     Rectangle {
         id: backgroundFrame
         anchors.fill: parent
@@ -92,8 +107,6 @@ Item {
                 Layout.fillWidth: true
                 height: 48 * guiApp.scaleFactor
                 color: "transparent"
-                border.width: 1
-                border.color: "yellow"
 
                 Row {
                     anchors.fill: parent
@@ -132,8 +145,6 @@ Item {
                 Layout.fillWidth: true
                 height: 72 * guiApp.scaleFactor
                 color: "transparent"
-                border.width: 1
-                border.color: "green"
 
                 Text {
                     id: messageText
@@ -177,7 +188,7 @@ Item {
                             text: modelData.name
                             font.family: "Quicksand"
                             font.pixelSize: 14
-                            color: currTheme.white
+                            color: currTheme.gray
                             elide: Text.ElideRight
                         }
 
@@ -185,43 +196,142 @@ Item {
                             spacing: 4 * guiApp.scaleFactor
                             Layout.preferredWidth: 122 * guiApp.scaleFactor
 
-                            
-                            Image {
+                            // Outdated icon
+                            Rectangle {
                                 id: outdatedIcon
-                                source: pathResources + pathTheme + "/icons/other/warning.svg"
-                                sourceSize.width: 24 * guiApp.scaleFactor
-                                sourceSize.height: 24 * guiApp.scaleFactor
-                                Layout.alignment: Qt.AlignVCenter
+                                Layout.alignment: Qt.AlignRight
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                radius: 4
+                                color: "transparent"
+
+                                Image {
+                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                }
+
+                                MouseArea {
+                                    id: outdatedMouseArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                DapCustomToolTip {
+                                    bottomRect.visible: true
+                                    visible: outdatedMouseArea.containsMouse
+                                    contentText: qsTr("Outdated signature!")
+                                    backgroundToolTip.color: currTheme.red
+                                    onVisibleChanged: updatePos()
+                                }
                             }
 
-                            Image {
+                            // Signature icon
+                            Rectangle {
                                 id: signatureIcon
-                                source: {
-                                    switch (modelData.signature) {
-                                        case "sig_dil":
-                                            return pathResources + pathTheme + "/icons/other/di_icon.svg"
-                                        case "sig_multi_chained":
-                                            return pathResources + pathTheme + "/icons/other/m_icon.svg"
+                                Layout.alignment: Qt.AlignRight
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                radius: 4
+                                color: "transparent"
+
+                                Image {
+                                    anchors.centerIn: parent
+                                    source: {
+                                        switch (modelData.signature) {
+                                            case "sig_dil":
+                                                return pathResources + pathTheme + "/icons/other/di_icon.svg"
+                                            case "sig_multi_chained":
+                                                return pathResources + pathTheme + "/icons/other/m_icon.svg"
+
+                                        }
+                                    }
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                }
+
+                                MouseArea {
+                                    id: signatureMouseArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                DapCustomToolTip {
+                                    bottomRect.visible: false
+                                    visible: signatureMouseArea.containsMouse
+                                    contentText: signatureKeyToViewName[modelData.signature]
+                                }
+                            }
+
+                            // Lock wallet icon
+                            Rectangle {
+                                id: lockIcon
+                                Layout.alignment: Qt.AlignRight
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                radius: 4
+                                color: "transparent"
+
+                                Image {
+                                    anchors.centerIn: parent
+                                    source: pathResources + pathTheme + "/icons/other/lock.svg"
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+
+                                MouseArea {
+                                    id: lockMouseArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                DapCustomToolTip {
+                                    bottomRect.visible: false
+                                    visible: lockMouseArea.containsMouse
+                                    contentText: qsTr("Lock wallet")
+                                }
+                            }
+
+                            // Remove wallet icon
+                            Rectangle {
+                                id: removeIcon
+                                property bool isProtected: modelData.statusProtected === "non-Active"
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: 24 * guiApp.scaleFactor
+                                width: 32 * guiApp.scaleFactor
+                                height: 32 * guiApp.scaleFactor
+                                radius: 4
+                                color: area.containsMouse || isProtected ? currTheme.rowHover : currTheme.mainBackground
+                                visible: !modelData.isNodeWallet
+
+                                Image {
+                                    anchors.centerIn: parent
+                                    source: pathResources + pathTheme + "/icons/other/remove_wallet.svg"
+                                    mipmap: true
+                                }
+
+                                DapCustomToolTip {
+                                    bottomRect.visible: false
+                                    visible: area.containsMouse
+                                    contentText: !removeIcon.isProtected ? qsTr("Delete wallet") : qsTr("You must unlock the wallet before you can delete it.")
+                                }
+
+                                MouseArea {
+                                    id: area
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+
+                                    onClicked: {
+                                        // Save current scroll position before wallet operation
+                                        savedScrollPosition = walletsListView.contentY;
+                                        
+                                        if (!removeIcon.isProtected) {
+                                            walletsFrame.opacity = 0.0;
+                                            mainWindow.removeWalletPopup.z = 31;
+                                            mainWindow.removeWalletPopup.show(modelData.name, modelData.isMigrate);
+                                        }
                                     }
                                 }
-                                sourceSize.width: 24 * guiApp.scaleFactor
-                                sourceSize.height: 24 * guiApp.scaleFactor
-                                Layout.alignment: Qt.AlignVCenter
-
                             }
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 1
-                                color: currTheme.mainBackground
-                            }
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 1
-                                color: currTheme.mainBackground
-                            }
-
                         }
                     }
 
@@ -330,18 +440,17 @@ Item {
     }
 
     function show() {
+        // Ensure there is at least one wallet in the list
+        if (outdatedWallets.length === 0) {
+            hide();
+        }
+
         visible = true;
         backgroundFrame.opacity = 0.56;
         walletsFrame.opacity = 1;
     }
 
     function updateHeight() {
-        console.log("outdatedWallets.length", outdatedWallets.length)
-        console.log("walletsFrame.height = ", walletsFrame.height)
-        console.log("mainLayout.implicitHeight = ", mainLayout.implicitHeight)
-        console.log("walletsListView.implicitHeight = ", outdatedWallets.length * 52 * guiApp.scaleFactor)
-        console.log("sum height = ", mainLayout.implicitHeight + outdatedWallets.length * 52 * guiApp.scaleFactor)
-
         walletsFrame.height = buttonsLayout.implicitHeight + mainLayout.implicitHeight + Math.min(outdatedWallets.length * 52 * guiApp.scaleFactor, 182 * guiApp.scaleFactor)
     }
 }

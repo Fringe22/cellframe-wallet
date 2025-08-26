@@ -36,12 +36,6 @@ void DapWalletOutdatedChecker::checkWallets()
 {
     qDebug() << "[DapWalletOutdatedChecker] Starting wallet outdated check";
 
-    auto *walletModule = qobject_cast<DapModuleWallet*>(parent());
-    if (!walletModule) {
-        qWarning() << "[DapWalletOutdatedChecker] Cannot access wallet module";
-        return;
-    }
-
     // Check wallets immediately
     checkWalletSignatures();
 }
@@ -50,6 +44,7 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 {
     auto *walletModule = qobject_cast<DapModuleWallet*>(parent());
     if (!walletModule) {
+        qWarning() << "[DapWalletOutdatedChecker] Cannot access wallet module";
         return;
     }
 
@@ -67,6 +62,9 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 
         QVariantMap walletData;
         walletData["name"] = walletName;
+        walletData["isMigrate"] = walletInfo.isMigrate;
+        walletData["isNodeWallet"] = walletInfo.isNodeWallet;
+        walletData["statusProtected"] = walletInfo.status;
 
         // if at least one signature among all networks is outdated, then the wallet is outdated
         for (auto it = walletInfo.walletInfo.begin(); it != walletInfo.walletInfo.end(); ++it) {

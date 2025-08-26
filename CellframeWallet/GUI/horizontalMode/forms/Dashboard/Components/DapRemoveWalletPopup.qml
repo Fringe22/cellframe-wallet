@@ -7,6 +7,7 @@ import "../../controls"
 Item {
     property string nameWallet: ""
     property bool isMigrate: false
+    property bool hasBeenRemoved: false
 
     Rectangle {
         id: backgroundFrame
@@ -166,10 +167,9 @@ Item {
                 enabled: checkBox.isChecked
                 onClicked: {
                     walletModule.removeWallet([nameWallet]);
+                    hasBeenRemoved = true;
                     walletModule.updateWalletList();
                     hide();
-                    // Show wallets controller popup
-                    mainWindow.walletsControllerPopup.show();
                 }
             }
         }

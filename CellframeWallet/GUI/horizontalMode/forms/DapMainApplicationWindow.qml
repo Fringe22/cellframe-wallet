@@ -269,6 +269,9 @@ Rectangle {
 
     DapOutdatedWalletsPopup {
         id: outdatedWalletsPopup
+        anchors.fill: parent
+        visible: false
+        z: 30
     }
 
     property alias infoItem: popupInfo
