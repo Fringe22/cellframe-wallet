@@ -347,12 +347,9 @@
         <file>horizontalMode/forms/Dashboard/RightPanel/DapNewPaymentMainRightPanelForm.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/DapRecoveryWalletRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/DapRecoveryWalletRightPanelForm.qml</file>
-        <file>horizontalMode/forms/Dashboard/DapDashboardCreateWalletsScreen.qml</file>
-        <file>horizontalMode/forms/Dashboard/DapDashboardNoWalletsScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTab.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTopPanel.qml</file>
-        <file>horizontalMode/forms/Dashboard/DapDashboardWalletsShowScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapWalletSettingsPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapExportWalletPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapRemoveWalletPopup.qml</file>
@@ -380,7 +377,6 @@
         <file>horizontalMode/forms/Logs/DapLogsTab.qml</file>
         <file>horizontalMode/forms/Logs/DapLogsTopPanel.qml</file>
         <file>horizontalMode/forms/Logs/fillModelScript.js</file>
-        <file>horizontalMode/forms/Logs/SelectorItem.qml</file>
         <file>horizontalMode/forms/MasterNode/parts/DapIsMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/parts/DapStringInfoMasterNode.qml</file>
         <file>horizontalMode/forms/MasterNode/RightPanel/DapBaseMasterNodeRightPanel.qml</file>
@@ -695,6 +691,14 @@
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
         <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>
+        <file>horizontalMode/forms/controls/SelectorItem.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/TokensScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/SharedFundsScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardCreateWalletsScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardNoWalletsScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardWalletsShowScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -715,5 +719,4 @@
         <file>otherQrc/gui_icons/minus-circle.svg</file>
         <file>otherQrc/gui_icons/plus-circle.svg</file>
     </qresource>
-
 </RCC>

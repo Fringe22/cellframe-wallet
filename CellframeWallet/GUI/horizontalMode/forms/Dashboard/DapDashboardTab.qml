@@ -27,6 +27,16 @@ DapPage {
     ///@detalis Path to the right panel of new payment done.
     readonly property string newPaymentAddToQueue: pathForms + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
 
+    //Shared funds
+    readonly property string defaultSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml"
+    readonly property string createSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml"
+
+
+
+    property bool isDefaultFrameVisible: true
+    property bool isCreateFrameVisible: false
+    property bool isShowFrameVisible: false
+
     property string currentRightPanel: "lastActionsWallet"
 
     property alias dapDashboardScreen: dashboardScreen
@@ -122,6 +132,23 @@ DapPage {
             else
                 state = "WALLETSHOW";
         }
+
+        //Shared funds right panel
+
+        function openDefaultSharedFundsPanel()
+        {
+            dapRightPanel.clear();
+            dapRightPanel.push(defaultSharedFunds);
+            currentRightPanel = "defaultSharedFunds";
+        }
+
+        function openCreateSharedFundsPanel()
+        {
+            dapRightPanel.push(createSharedFunds);
+            currentRightPanel = "createSharedFunds";
+        }
+
+
     }
 
     dapHeader.initialItem: DapDashboardTopPanel {
@@ -155,14 +182,12 @@ DapPage {
         dashboardTopPanel.layout.visible = walletModelList.count;
 
         // If there are no wallets or the data has not loaded.
-        dashboardScreen.walletDefaultFrame.visible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active");
+        isDefaultFrameVisible = (state === "WALLETDEFAULT" && !walletModelList.count);
+        isCreateFrameVisible = (state === "WALLETCREATE" && !walletModelList.count);
+        isShowFrameVisible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad || walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"));
+        // isDefaultFrameVisible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active");
 
-        dashboardScreen.walletShowFrame.visible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad || walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"));
 
-        dashboardScreen.walletCreateFrame.visible = (state === "WALLETCREATE" && !walletModelList.count);
-
-        if (dashboardScreen.walletShowFrame.visible)
-            dashboardScreen.walletShowFrame.listViewWallet.visible = walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active";
     }
 
     Connections {
