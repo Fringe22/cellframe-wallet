@@ -699,6 +699,7 @@
         <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardWalletsShowScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DoneCreateSharedFunds.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>

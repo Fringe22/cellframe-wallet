@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../../controls"
+import "../../../"
 
 DapRectangleLitAndShaded {
 
@@ -95,17 +96,14 @@ DapRectangleLitAndShaded {
 
                     DapTextField {
                         id: inputName
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.fillWidth: true
                         defaultPlaceholderText: qsTr("Input name of shared funds")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
-                        anchors.fill: parent
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                        anchors.bottomMargin: 20 * guiApp.scaleFactor
                         regExpValidator: /[0-9A-Za-z\_\-]+/
                         bottomLineVisible: true
                         bottomLineSpacing: 6 * guiApp.scaleFactor
-                        bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 2 * guiApp.scaleFactor
 
                         selectByMouse: true
 
@@ -114,17 +112,14 @@ DapRectangleLitAndShaded {
 
                     DapTextField {
                         id: inputTag
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.fillWidth: true
                         defaultPlaceholderText: qsTr("Add description")
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
-                        anchors.fill: parent
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                        anchors.bottomMargin: 20 * guiApp.scaleFactor
                         regExpValidator: /[0-9A-Za-z\_\-]+/
                         bottomLineVisible: true
                         bottomLineSpacing: 6 * guiApp.scaleFactor
-                        bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
+                        bottomLineLeftRightMargins: 2 * guiApp.scaleFactor
 
                         selectByMouse: true
 
@@ -136,6 +131,7 @@ DapRectangleLitAndShaded {
                     color: currTheme.mainBackground
                     height: 30 * guiApp.scaleFactor
                     Layout.fillWidth: true
+                    Layout.topMargin: 10 * guiApp.scaleFactor
 
                     Text {
                         color: currTheme.white
@@ -152,6 +148,8 @@ DapRectangleLitAndShaded {
                     height: 42 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
+                    Layout.margins: 10 * guiApp.scaleFactor
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
 
                     DapCustomComboBox {
                         id: comboboxNetwork
@@ -163,7 +161,7 @@ DapRectangleLitAndShaded {
                         backgroundColorShow: currTheme.secondaryBackground
                         mainTextRole: "networkName"
                         font: mainFont.dapFont.regular16
-                        model: walletModelInfo //todo: set actual net model
+                        model: networkModel
                         defaultText: qsTr("Networks")
 
                         onCurrentDisplayTextChanged: {
@@ -192,34 +190,81 @@ DapRectangleLitAndShaded {
                     height: 42 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
+                    Layout.margins: 20 * guiApp.scaleFactor
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
 
                     RowLayout
                     {
                         anchors.fill: parent
-                        spacing: 26
+                        spacing: 18
 
                         DapCustomComboBox {
                             id: comboboxWallet
 
-                            anchors.centerIn: parent
-                            anchors.fill: parent
-                            anchors.leftMargin: 5 * guiApp.scaleFactor
-                            anchors.rightMargin: 5 * guiApp.scaleFactor
-                            backgroundColorShow: currTheme.secondaryBackground
-                            mainTextRole: "networkName" //todo
+                            Layout.fillWidth: true
+                            backgroundColorShow: currTheme.mainBackground
+                            model: walletModelList
+                            mainTextRole: "walletName"
                             font: mainFont.dapFont.regular16
-                            model: walletModelInfo //todo: set actual net model
-                            defaultText: qsTr("Wallet")
+                            defaultText: qsTr("Wallets")
 
                             onCurrentDisplayTextChanged: {
 
                             }
                         }
 
-                        Rectangle
-                        {
-                            width: 32
-                            height: 32
+                        Rectangle {
+
+                            property string statusProtected: walletModelList.get(comboboxWallet.currentIndex).statusProtected
+
+                            id: buttonActivate
+                            Layout.leftMargin: 8 * guiApp.scaleFactor
+                            enabled: statusProtected === "non-Active" && comboboxWallet.currentIndex !== -1
+                            visible: enabled
+                            width: 32 * guiApp.scaleFactor
+                            height: 32 * guiApp.scaleFactor
+                            radius: 4
+                            color: area.containsMouse ? currTheme.disabledClickableObjects : currTheme.rowHover
+
+                            Connections {
+                                target: walletModule
+                                function onWalletsModelChanged() {
+                                    buttonActivate.statusProtected = walletModelList.get(comboboxWallet.currentIndex).statusProtected
+                                }
+                                function onCurrentWalletChanged() {
+                                    buttonActivate.statusProtected = walletModelList.get(comboboxWallet.currentIndex).statusProtected
+                                }
+                                function onListWalletChanged() {
+                                    buttonActivate.statusProtected = walletModelList.get(comboboxWallet.currentIndex).statusProtected
+                                }
+                            }
+
+                            Image {
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+                                mipmap: true
+                            }
+
+                            DapCustomToolTip {
+                                visible: area.containsMouse
+                                contentText: buttonActivate.statusProtected === "non-Active" ? qsTr("Unlock wallet") : qsTr("Wallet is activated")
+                                onVisibleChanged: {
+                                    updatePos();
+                                }
+                            }
+
+                            MouseArea {
+                                id: area
+                                hoverEnabled: true
+                                anchors.fill: parent
+
+                                onClicked: {
+                                    if (buttonActivate.statusProtected === "non-Active" && comboboxWallet.currentIndex !== -1) {
+                                        walletActivatePopup.show(comboboxWallet.displayText, false);
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -242,14 +287,17 @@ DapRectangleLitAndShaded {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.margins: 0
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 16 * guiApp.scaleFactor
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    Layout.bottomMargin: 20 * guiApp.scaleFactor
 
                     DapTextField {
                         id: inputAmount
                         property string realAmount: "0.00"
                         property string abtAmount: "0.00"
                         Layout.fillWidth: true
-                        width: 171 * guiApp.scaleFactor
+                        // width: 171 * guiApp.scaleFactor
                         Layout.minimumHeight: 40 * guiApp.scaleFactor
                         Layout.maximumHeight: 40 * guiApp.scaleFactor
                         defaultPlaceholderText: "0.0"
@@ -312,9 +360,11 @@ DapRectangleLitAndShaded {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 28 * guiApp.scaleFactor
-                    Layout.rightMargin: 28 * guiApp.scaleFactor
-                    height: 69 * guiApp.scaleFactor
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    Layout.bottomMargin: 16 * guiApp.scaleFactor
+                    height: 40 * guiApp.scaleFactor
                     color: "transparent"
 
                     DapTextField {
@@ -323,14 +373,13 @@ DapRectangleLitAndShaded {
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                        anchors.bottomMargin: 20 * guiApp.scaleFactor
-                        regExpValidator: /[0-9A-Za-z\_\-]+/ //TODO: change regexp
-                        bottomLineVisible: true
-                        bottomLineSpacing: 6 * guiApp.scaleFactor
-                        bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
-
+                        regExpValidator: /^0x[0-9A-Fa-f]{64}$/
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
                         selectByMouse: true
+
+                        Keys.onReturnPressed: focus = false
+                        Keys.onEnterPressed: focus = false
 
                         DapContextMenu {}
                     }
@@ -338,8 +387,9 @@ DapRectangleLitAndShaded {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 36
-                    Layout.rightMargin: 36
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    Layout.bottomMargin: 20 * guiApp.scaleFactor
                     spacing: 8 * guiApp.scaleFactor
 
                     DapButton {
@@ -360,7 +410,7 @@ DapRectangleLitAndShaded {
                         normalImageButton: "qrc:/otherQrc/otherQrc/gui_icons/plus-circle.svg"
                         widthImageButton: 24 * guiApp.scaleFactor
                         heightImageButton: 24 * guiApp.scaleFactor
-                        indentImageLeftButton: 54 * guiApp.scaleFactor
+                        indentImageLeftButton: 42 * guiApp.scaleFactor
                         radius: 4 * guiApp.scaleFactor
 
                         onClicked: {
@@ -386,7 +436,7 @@ DapRectangleLitAndShaded {
                         normalImageButton: "qrc:/otherQrc/otherQrc/gui_icons/plus-circle.svg"
                         widthImageButton: 24 * guiApp.scaleFactor
                         heightImageButton: 24 * guiApp.scaleFactor
-                        indentImageLeftButton: 67 * guiApp.scaleFactor
+                        indentImageLeftButton: 40 * guiApp.scaleFactor
                         radius: 4 * guiApp.scaleFactor
 
                         onClicked: {
@@ -413,9 +463,11 @@ DapRectangleLitAndShaded {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 28 * guiApp.scaleFactor
-                    Layout.rightMargin: 28 * guiApp.scaleFactor
-                    height: 69 * guiApp.scaleFactor
+                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    Layout.bottomMargin: 20 * guiApp.scaleFactor
+                    height: 40 * guiApp.scaleFactor
                     color: "transparent"
 
                     DapTextField {
@@ -424,14 +476,13 @@ DapRectangleLitAndShaded {
                         font: mainFont.dapFont.regular16
                         horizontalAlignment: Text.AlignLeft
                         anchors.fill: parent
-                        anchors.topMargin: 20 * guiApp.scaleFactor
-                        anchors.bottomMargin: 20 * guiApp.scaleFactor
-                        regExpValidator: /[0-9A-Za-z\_\-]+/ //TODO: change regexp
-                        bottomLineVisible: true
-                        bottomLineSpacing: 6 * guiApp.scaleFactor
-                        bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
-
+                        regExpValidator: /[0-9]+/
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
                         selectByMouse: true
+
+                        Keys.onReturnPressed: focus = false
+                        Keys.onEnterPressed: focus = false
 
                         DapContextMenu {}
                     }
@@ -440,7 +491,7 @@ DapRectangleLitAndShaded {
                 DapButton {
                     id: buttonCreate
                     implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 132 * guiApp.scaleFactor
+                    implicitWidth: 208 * guiApp.scaleFactor
 
                     Layout.bottomMargin: 40 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
@@ -448,6 +499,12 @@ DapRectangleLitAndShaded {
                     horizontalAligmentText: Text.AlignHCenter
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
+
+                    onClicked:
+                    {
+                        //todo
+                        navigator.openDoneCreateSharedFunds()
+                    }
                 }
 
                 Component.onCompleted: {

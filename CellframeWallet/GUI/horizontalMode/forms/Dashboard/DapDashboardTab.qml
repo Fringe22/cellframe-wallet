@@ -30,7 +30,7 @@ DapPage {
     //Shared funds
     readonly property string defaultSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml"
     readonly property string createSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml"
-
+    readonly property string doneCreateSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DoneCreateSharedFunds.qml"
 
 
     property bool isDefaultFrameVisible: true
@@ -146,6 +146,12 @@ DapPage {
         {
             dapRightPanel.push(createSharedFunds);
             currentRightPanel = "createSharedFunds";
+        }
+
+        function openDoneCreateSharedFunds()
+        {
+            dapRightPanel.push(doneCreateSharedFunds);
+            currentRightPanel = "doneCreateSharedFunds";
         }
 
 
