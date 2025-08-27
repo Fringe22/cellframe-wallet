@@ -27,6 +27,9 @@
 #include "DapDictionaryCommand.h"
 
 #include "DapServiceControllerBase.h"
+#include "CellframeNodeConfig.h"
+#include "Helpers/DapPathDefines.h"
+#include "DapWalletPathDefines.h"
 
 class DapServiceController : public DapServiceControllerBase
 {
@@ -59,6 +62,11 @@ private:
     template <typename ServiceType, typename... TArgs>
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
     QSet<DapWebControllerForService::Commands> getWeb3CommandFilter(const QString& nodeMode);
+    
+    // Certificate helper methods for callbacks
+    void createCertificateHelper(const QString& storage, QVariantMap& params, QStringList& commands) const;
+    QStringList getCertificateDirectories() const;
+    
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManager* m_managerController = nullptr;

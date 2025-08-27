@@ -1,10 +1,33 @@
 #include "DapModuleCertificates.h"
+#include "DapWalletPathDefines.h"
+#include "Modules/DapModulesController.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "CellframeNodeConfig.h"
+#include "Helpers/CommandKeys.h"
+#include <QFile>
+#include <QDebug>
+#include <QSet>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <algorithm>
+#include <qqmlcontext.h>
+#include <QFileSystemWatcher>
+#include <QDir>
+#include <QRegularExpression>
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
-    , m_pathCert(CellframeNodeConfig::instance()->getDefaultCADir() + "/")
+    , m_certificatesModel(new DapGenericModel<DapCertificateItem>(this))
+    , m_certificatesProxyModel(new DapCertificatesProxyModel(this))
+    , m_certListTimer(new QTimer())
 {
+    m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
+
+    m_certificatesProxyModel->setSourceModel(m_certificatesModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
+
+    connect(m_certListTimer, &QTimer::timeout, this, &DapModuleCertificates::onTimerCheckCertList);
 
 #if !defined(Q_OS_WIN)
     m_filePrefix = "file://";
@@ -12,23 +35,570 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     m_filePrefix = "file:///";
 #endif
 
+    qDebug() << "[DapModuleCertificates] Module initialized with original model, getCertificateList and dumpCertificate delegated to Certificate Manager";
 }
 
-void DapModuleCertificates::import(QString path)
+DapModuleCertificates::~DapModuleCertificates()
 {
-    QString name = path.split("/").last();
-    path.remove(m_filePrefix);
-    bool status = QFile::copy(path,m_pathCert+name);
-    emit signalImportFinished(status ? "OK" : "FAIL");
+    delete m_certListTimer;
 }
 
-void DapModuleCertificates::requestCommand(const QVariantMap& args)
+void DapModuleCertificates::setStatusProcessing(bool status)
 {
-    QVariantMap request = args;
-    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    DapTaskRunner::run("DapCertificateManagerCommands", request, [this](const QVariant& rcvData)
-                       {
-        emit certificateManagerOperationResult(rcvData);
-    });
-    // s_serviceCtrl->requestToService("DapCertificateManagerCommands", request);
+    bool wasProcessing = statusProcessing();
+    DapAbstractModule::setStatusProcessing(status);
+
+    if(status)
+    {
+        startCertificateWatcher();
+        if(!wasProcessing)
+        {
+            qDebug() << "[DapModuleCertificates] Trigger initial getCertificateList on start";
+            getCertificateList();
+        }
+        m_certListTimer->start(TIMEOUT_CHECK_CERT_LIST);
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates] Stopping processing - disabling certificate watcher";
+        m_certListTimer->stop();
+        stopCertificateWatcher();
+    }
+}
+
+void DapModuleCertificates::createCertificate(const QVariantMap& data)
+{
+    QVariantMap params = data;
+    QString storage = params.value("storage").toString();
+    params.remove("storage");
+    if(storage == "Node")
+    {
+        DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::createCertificateSlot);
+    }
+    else
+    {
+        params.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+        DapTaskRunner::run("CreateCertificateDirectCommand", params, this, &DapModuleCertificates::createCertificateSlot);
+    }
+}
+
+void DapModuleCertificates::copyCertificate(const QString& path, const QString& distPath)
+{
+    auto cert = parsePath(path);
+    if(!cert.first.isEmpty() && !cert.second.isEmpty())
+    {
+        QString destinationPath;
+        if(distPath == "Node")
+        {
+            destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+        }
+        else
+        {
+            destinationPath = Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR;
+        }
+        qDebug() << "[DapModuleCertificates][copy] Copy certificate request";
+        QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
+                               ,{Dap::KeysParam::PATH_CERT, cert.second}
+                               ,{Dap::KeysParam::PATH_CERT_DIST, destinationPath}};
+        DapTaskRunner::run("CopyCertificateCommand", request, this, &DapModuleCertificates::copyCertificateSlot);
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates][copy] Incorrect certificate path specified";
+        emit errorMessageSignal(tr("Incorrect certificate path"));
+    }
+}
+
+
+void DapModuleCertificates::removeCertificate(const QString& path)
+{
+    auto cert = parsePath(path);
+    if(!cert.first.isEmpty() && !cert.second.isEmpty())
+    {
+        qDebug() << "[DapModuleCertificates][remove] Remove certificate request";
+        QVariantMap params;
+        params.insert(Dap::KeysParam::CERT_NAME, cert.first);
+        params.insert(Dap::KeysParam::PATH_CERT, cert.second);
+        DapTaskRunner::run("DeleteCertificateCommand", params, this, &DapModuleCertificates::removeCertificateSlot);
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates][remove] Incorrect certificate path specified";
+        emit errorMessageSignal(tr("Incorrect certificate path"));
+    }
+}
+
+void DapModuleCertificates::exportCertificate(const QString& path)
+{
+    auto cert = parsePath(path);
+    if(!cert.first.isEmpty() && !cert.second.isEmpty())
+    {
+        QVariantMap params;
+        params.insert(Dap::KeysParam::CERT_NAME, cert.first);
+        params.insert(Dap::KeysParam::PATH_CERT, cert.second);        
+        QString destinationPath;
+        QString nodeDir = QDir::cleanPath(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        QString clearPath = QDir::cleanPath(path);
+
+        if (!nodeDir.endsWith('/'))
+            nodeDir.append('/');
+
+        bool inside = clearPath.startsWith(nodeDir);
+
+        if(inside)
+        {
+            DapTaskRunner::run("ExportPublicCertificateToFileCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+        }
+        else
+        {
+            params.insert(Dap::KeysParam::PATH_CERT_DIST, Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+            DapTaskRunner::run("ExportPublicCertificateToFileDirectCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+        }
+    }
+    else
+    {
+        qDebug() << "[DapModuleCertificates][remove] Incorrect certificate path specified";
+        emit errorMessageSignal(tr("Incorrect certificate path"));
+    }
+}
+
+void DapModuleCertificates::getCertificateList()
+{
+    QVariantMap params;
+    params.insert(Dap::KeysParam::CUSTOM_PATHS, certificateDirectories());
+    DapTaskRunner::run("GetCertificateListCommand", params, this, &DapModuleCertificates::getCertificateListSlot);
+}
+
+void DapModuleCertificates::dumpCertificate(const QVariantMap& params)
+{
+    DapTaskRunner::run("DumpCertificateCommand", params, this, &DapModuleCertificates::dumpCertificateSlot);
+}
+
+void DapModuleCertificates::generateCsr()
+{
+    QVariantMap params;
+    DapTaskRunner::run("GenerateCsrCommand", params, this, &DapModuleCertificates::generateCsrSlot);
+}
+
+void DapModuleCertificates::signCsr()
+{
+    QVariantMap params;
+    DapTaskRunner::run("SignCsrCommand", params, this, &DapModuleCertificates::signCsrSlot);
+}
+
+// Slots implementation
+void DapModuleCertificates::createCertificateSlot(const QVariant &rcvData)
+{
+    emit createCertificateResult(rcvData);
+}
+
+void DapModuleCertificates::copyCertificateSlot(const QVariant &rcvData)
+{
+    emit copyCertificateResult(rcvData);
+}
+
+void DapModuleCertificates::removeCertificateSlot(const QVariant &rcvData)
+{
+    emit removeCertificateResult(rcvData);
+}
+
+void DapModuleCertificates::exportCertificateSlot(const QVariant &rcvData)
+{
+    emit exportCertificateResult(rcvData);
+}
+
+void DapModuleCertificates::getCertificateListSlot(const QVariant &rcvData)
+{   
+    processCertificateListResult(rcvData);
+    
+    qDebug() << "[DapModuleCertificates] After processing, model rowCount:" << m_certificatesModel->rowCount();
+    emit getCertificateListResult(rcvData);
+}
+
+void DapModuleCertificates::dumpCertificateSlot(const QVariant &rcvData)
+{
+    updateCertificateDetails(rcvData);
+}
+
+void DapModuleCertificates::generateCsrSlot(const QVariant &rcvData)
+{
+    emit generateCsrResult(rcvData);
+}
+
+void DapModuleCertificates::signCsrSlot(const QVariant &rcvData)
+{
+    emit signCsrResult(rcvData);
+}
+
+QStringList DapModuleCertificates::certificateDirectories() const
+{
+    QStringList result;
+
+    if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
+    {
+        result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
+    }
+    
+    result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+    result.append(Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+
+    return result;
+}
+
+void DapModuleCertificates::startCertificateWatcher()
+{
+    if(m_certificateWatcher == nullptr)
+    {
+        m_certificateWatcher = new QFileSystemWatcher(this);
+        connect(m_certificateWatcher, &QFileSystemWatcher::directoryChanged,
+                this, &DapModuleCertificates::onWatchedDirectoryChanged);
+        connect(m_certificateWatcher, &QFileSystemWatcher::fileChanged,
+                this, &DapModuleCertificates::onWatchedDirectoryChanged);
+    }
+
+    if(!m_certificateWatcher->directories().isEmpty())
+    {
+        m_certificateWatcher->removePaths(m_certificateWatcher->directories());
+    }
+
+    QStringList dirs = certificateDirectories();
+    QStringList added;
+    for(const QString& d : dirs)
+    {
+        QDir dir(d);
+        if(dir.exists())
+        {
+            m_certificateWatcher->addPath(d);
+            added << d;
+        }
+    }
+
+    qDebug() << "[DapModuleCertificates] Watcher started for directories:" << added;
+}
+
+void DapModuleCertificates::stopCertificateWatcher()
+{
+    if(m_certificateWatcher)
+    {
+        if(!m_certificateWatcher->directories().isEmpty())
+        {
+            m_certificateWatcher->removePaths(m_certificateWatcher->directories());
+        }
+        m_certificateWatcher->deleteLater();
+        m_certificateWatcher = nullptr;
+        qDebug() << "[DapModuleCertificates] Watcher stopped";
+    }
+}
+
+void DapModuleCertificates::onWatchedDirectoryChanged(const QString& path)
+{
+    Q_UNUSED(path)
+    m_lastChange = QDateTime::currentDateTime();
+    qDebug() << "[DapModuleCertificates] Filesystem change detected, refreshing certificates";
+    getCertificateList();
+}
+
+void DapModuleCertificates::onTimerCheckCertList()
+{
+    if (m_lastChange.msecsTo(QDateTime::currentDateTime()) < TIMEOUT_CHECK_CERT_LIST)
+        return;
+
+    qDebug() << "[DapModuleCertificates] [onTimerCheckCertList] refreshing certificates";
+    getCertificateList();
+}
+
+QString DapModuleCertificates::determinePrivacy(const int accessKeyType) const
+{
+    if(accessKeyType)
+    {
+        return "private";
+    }
+    else
+    {
+        return "public";
+    }
+
+    return "unknown";
+}
+
+QString DapModuleCertificates::determineOwnership(const QString& directory) const
+{
+    if(arePathsEqual(directory, Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR) ||
+        arePathsEqual(directory, Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR))
+    {
+        return "node";
+    }
+    else if(arePathsEqual(directory, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR) ||
+               arePathsEqual(directory, Dap::WalletDefines::WalletStorage::SHARE_CA_DIR))
+    {
+        return "wallet";
+    }
+    
+    return "unknown";
+}
+
+bool DapModuleCertificates::arePathsEqual(const QString &path1, const QString &path2) const
+{
+    QString norm1 = QDir::cleanPath(path1);
+    QString norm2 = QDir::cleanPath(path2);
+
+#ifdef Q_OS_WIN
+    return norm1.compare(norm2, Qt::CaseInsensitive) == 0;
+#else
+    return norm1 == norm2;
+#endif
+}
+
+DapCertificateItem DapModuleCertificates::createCertificateItem(const QVariantMap& data) const
+{
+    DapCertificateItem item;
+    item.fileName = data.value(Dap::CertKeys::FILE_NAME).toString();
+    item.completeBaseName = data.value(Dap::CertKeys::COMPLETE_BASE_NAME).toString();
+    item.filePath = data.value(Dap::CertKeys::FILE_PATH).toString();
+    item.directory = data.value(Dap::CertKeys::DIRECTORY).toString();
+    item.accessKeyType = data.value(Dap::CertKeys::ACCESS_KEY_TYPE).toLongLong();
+    item.isDetailed = false; // This is basic data from GetCertificateListCommand
+    
+    // Set privacy and ownership based on directory
+    item.privacy = determinePrivacy(item.accessKeyType);
+    item.ownership = determineOwnership(item.directory);
+    
+    return item;
+}
+
+void DapModuleCertificates::updateCertificateItemWithDetails(DapCertificateItem& item, const QVariantMap& detailData) const
+{
+    // Update item with detailed data from DumpCertificateCommand (excluding duplicate 'name')
+    item.signature = detailData.value(Dap::CertKeys::SIGNATURE).toString();
+    item.privateKeySize = detailData.value(Dap::CertKeys::PRIVATE_KEY_SIZE).toLongLong();
+    item.publicKeySize = detailData.value(Dap::CertKeys::PUBLIC_KEY_SIZE).toLongLong();
+    item.metaSectionCount = detailData.value(Dap::CertKeys::META_SECTION_COUNT).toLongLong();
+    item.signatureChainSize = detailData.value(Dap::CertKeys::SIGNATURE_CHAIN_SIZE).toLongLong();
+    item.metadata = detailData.value(Dap::CertKeys::METADATA).toList();
+    item.isDetailed = true; // Mark as having detailed data
+    
+    qDebug() << "[DapModuleCertificates] Updated certificate item with details:"
+             << "signature:" << item.signature
+             << "privateKeySize:" << item.privateKeySize
+             << "publicKeySize:" << item.publicKeySize
+             << "metaSectionCount:" << item.metaSectionCount;
+}
+
+void DapModuleCertificates::processCertificateListResult(const QVariant& result)
+{   
+    if(!result.isValid())
+        return ;
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj.contains("errorMessage"))
+    {
+        QString error = replyObj.value("errorMessage").toString();
+        if(!error.isEmpty())
+        {
+            qWarning() << "[DapModuleCertificates] Error:" << error;
+            emit errorMessageSignal(error);
+            return;
+        }
+    }
+
+    QJsonArray certArray;
+    QJsonValue resultValue = replyObj.value("result");
+    if(!resultValue.isObject())
+    {
+        qWarning() << "[DapModuleCertificates] 'result' field is not an object";
+        return;
+    }
+    
+    QJsonObject resultDataObj = resultValue.toObject();
+    if(!resultDataObj.contains("data"))
+    {
+        qWarning() << "[DapModuleCertificates] No 'data' field found in result";
+        return;
+    }
+    
+    QJsonValue dataValue = resultDataObj.value("data");
+    if(!dataValue.isArray())
+    {
+        qWarning() << "[DapModuleCertificates] 'data' field is not an array";
+        return;
+    }
+    
+    certArray = dataValue.toArray();
+    qDebug() << "[DapModuleCertificates] Found certificate array with" << certArray.size() << "items";
+    
+    // Create a set of certificate identifiers from the new data for quick lookup
+    QSet<QString> newCertificateIds;
+    QList<QVariantMap> certificateData;
+    
+    for(const QJsonValue& certValue : certArray)
+    {
+        if(certValue.isObject())
+        {
+            QVariantMap certMap = certValue.toObject().toVariantMap();
+            certificateData.append(certMap);
+            
+            // Create unique identifier: "completeBaseName@directory"
+            QString certId = certMap.value("completeBaseName").toString() + "@" + 
+                           certMap.value("directory").toString();
+            newCertificateIds.insert(certId);
+        }
+    }
+
+    // Remove certificates from model that are not in the new list
+    int removedCount = 0;
+    for(int i = m_certificatesModel->rowCount() - 1; i >= 0; --i)  // Iterate backwards to avoid index issues
+    {
+        const DapCertificateItem& existingItem = m_certificatesModel->getItem(i);
+        QString existingId = existingItem.completeBaseName + "@" + existingItem.directory;
+        
+        if(!newCertificateIds.contains(existingId))
+        {
+            qDebug() << "[DapModuleCertificates] Removing certificate not in new list:" 
+                     << existingItem.completeBaseName << "from" << existingItem.directory;
+            m_certificatesModel->remove(i);
+            removedCount++;
+        }
+    }
+
+    // Sort new certificate data alphabetically
+    std::sort(certificateData.begin(), certificateData.end(), 
+              [](const QVariantMap& a, const QVariantMap& b) {
+                  return a.value("completeBaseName").toString() < b.value("completeBaseName").toString();
+              });
+
+    // Add or update certificates from the new list
+    int addedCount = 0;
+    for(const QVariantMap& certData : certificateData)
+    {
+        DapCertificateItem newItem = createCertificateItem(certData);
+        
+        bool alreadyExists = false;
+        for(int i = 0; i < m_certificatesModel->rowCount(); ++i)
+        {
+            const DapCertificateItem& existingItem = m_certificatesModel->getItem(i);
+            if(existingItem.completeBaseName == newItem.completeBaseName && 
+               existingItem.directory == newItem.directory)
+            {
+                alreadyExists = true;
+                qDebug() << "[DapModuleCertificates] Certificate already exists:" 
+                         << newItem.completeBaseName << "in" << newItem.directory;
+                break;
+            }
+        }
+        
+        if(!alreadyExists)
+        {
+            int insertIndex = 0;
+            bool insertIndexFound = false;
+            
+            for(int i = 0; i < m_certificatesModel->rowCount(); ++i)
+            {
+                const DapCertificateItem& existingItem = m_certificatesModel->getItem(i);
+                
+                if(existingItem.completeBaseName > newItem.completeBaseName)
+                {
+                    insertIndex = i;
+                    insertIndexFound = true;
+                    break;
+                }
+                else if(existingItem.completeBaseName == newItem.completeBaseName)
+                {
+                    insertIndex = i + 1;
+                    insertIndexFound = true;
+                }
+            }
+            
+            if(!insertIndexFound)
+            {
+                insertIndex = m_certificatesModel->rowCount();
+            }
+            
+            m_certificatesModel->insert(insertIndex, newItem);
+            addedCount++;
+        }
+    }
+    
+    qDebug() << "[DapModuleCertificates] Processing complete! Removed" << removedCount 
+             << "old certificates, added" << addedCount << "new certificates, total rowCount:" << m_certificatesModel->rowCount();
+}
+
+void DapModuleCertificates::updateCertificateDetails(const QVariant& result)
+{
+    qDebug() << "[DapModuleCertificates] updateCertificateDetails called";
+    
+    if(!result.isValid())
+        return;
+
+    QJsonDocument replyDoc = QJsonDocument::fromJson(result.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+
+    if(replyObj.contains("errorMessage"))
+    {
+        QString error = replyObj.value("errorMessage").toString();
+        if(!error.isEmpty())
+        {
+            qWarning() << "[DapModuleCertificates] Error:" << error;
+            emit errorMessageSignal(error);
+            return;
+        }
+    }
+
+    QJsonValue resultValue = replyObj.value("result");
+    if(!resultValue.isObject())
+        return;
+
+    QJsonObject resultDataObj = resultValue.toObject();
+
+    if(!resultDataObj.contains("data"))
+        return;
+
+    QJsonValue detailsValue = resultDataObj.value("data");
+    if(!detailsValue.isObject())
+        return;
+
+    QJsonObject detailsObj = detailsValue.toObject();
+
+    QString filePath = detailsObj.value("filePath").toString();
+    if(filePath.isEmpty())
+        return;
+
+    for(int i = 0; i < m_certificatesModel->rowCount(); ++i)
+    {
+        DapCertificateItem item = m_certificatesModel->getItem(i);
+        if(item.filePath == filePath)
+        {
+            updateCertificateItemWithDetails(item, detailsObj.toVariantMap());
+            m_certificatesModel->set(i, item);
+            emit dumUpdated(filePath);
+            break;
+        }
+    }
+}
+
+QPair<QString, QString> DapModuleCertificates::parsePath(const QString& filePath)   
+{
+    // Log selected file path
+    qDebug() << "[DapModuleCertificates] Selected file:" << filePath;
+
+    QString tmpFilePath = filePath;
+#if defined(Q_OS_WIN)
+    tmpFilePath.remove("file:///");
+#else
+    tmpFilePath.remove("file://");
+#endif
+
+    QRegularExpression regular = QRegularExpression(R"(\/([a-zA-Z0-9._-]+)\.dcert)");
+
+    QRegularExpressionMatch match = regular.match(tmpFilePath);
+    if(!match.hasMatch())
+    {
+        qDebug() << "[DapModuleCertificates] unidentified file path";
+        return {};
+    }
+
+    QString name = match.captured(1);
+    return {name, tmpFilePath};
 }

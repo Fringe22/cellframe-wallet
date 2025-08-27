@@ -1,5 +1,6 @@
 #include "DapServiceController.h"
 #include "DapWalletPathDefines.h"
+#include <QDebug>
 
 #include "DataManager/DapDataManager.h"
 
@@ -106,6 +107,17 @@ void DapServiceController::run()
     });
 
     m_web3Controll->setDataPathCallback([]{return Dap::WalletDefines::WalletStorage::DATA_PATH;});
+    
+    // Set certificate callbacks
+    m_web3Controll->setCreateCertificateCallback([this](const QString& storage, QVariantMap& params, QStringList& commands) 
+    {
+        createCertificateHelper(storage, params, commands);
+    });
+    
+    m_web3Controll->setCertificateDirectoriesCallback([this]() -> QStringList 
+    {
+        return getCertificateDirectories();
+    });
 
     connect(m_web3Controll, &DapWebControllerForService::transactionsSuccessSignal, this, &DapServiceController::webTransactionSuccessSignal);
     connect(m_web3Controll, &DapWebControll::web3ServerStartError, this, &DapServiceController::web3ServerStartError);
@@ -254,5 +266,32 @@ void DapServiceController::forceStopAllCommands()
             command->forceStopAllOperations();
         }
     }
+}
+
+void DapServiceController::createCertificateHelper(const QString& storage, QVariantMap& params, QStringList& commands) const
+{
+    if(((storage == "node" || storage.isEmpty()) && DapNodeMode::getNodeMode() != DapNodeMode::LOCAL)
+        || (storage != "node" && !storage.isEmpty()))
+    {
+        params.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+        commands.removeFirst();
+    }
+}
+
+QStringList DapServiceController::getCertificateDirectories() const
+{
+    // Use the same logic as DapModuleCertificates::certificateDirectories
+    QStringList result;
+    
+    if (DapNodeMode::getNodeMode() == DapNodeMode::LOCAL) {
+        result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
+    }
+    
+    result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
+    result.append(Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
+    
+    qDebug() << "[DapServiceController] Certificate directories:" << result;
+    return result;
 }
 
