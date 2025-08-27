@@ -390,7 +390,8 @@ Item {
                     }
 
                     onClicked: {
-                        // TODO: implement create new wallet
+                        hide();
+                        mainWindow.walletSettingsPopup.show();
                     }
                 } 
 
@@ -413,7 +414,8 @@ Item {
                     }
 
                     onClicked: {
-                        // TODO: implement manage wallets
+                        hide();
+                        mainWindow.walletsControllerPopup.show();
                     }
                 }
             }

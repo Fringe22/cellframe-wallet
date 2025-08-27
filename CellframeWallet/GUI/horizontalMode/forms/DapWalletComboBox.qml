@@ -3,6 +3,7 @@ import QtQuick.Controls 2.12
 import QtQuick.Layouts
 
 import "controls"
+import "qrc:/widgets"
 
 Item
 {
@@ -217,6 +218,33 @@ Item
                                 verticalAlignment: Text.AlignVCenter
                             }
 
+                            // Outdated icon
+                            Rectangle {
+                                id: outdatedIcon
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: 4 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                radius: 4
+                                color: "transparent"
+                                visible: isSignatureOutdated
+
+                                Image {
+                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        popup.visible = false;
+                                        popupVisible = false;
+                                        outdatedWalletsPopup.show();
+                                    }
+                                }
+                            }
+
                             Image{
                                 id: statusIcon
                                 visible: statusProtected === "" ? false : true
@@ -231,8 +259,20 @@ Item
                             id: area
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked:
+                            propagateComposedEvents: true
+                            acceptedButtons: Qt.LeftButton
+                            onClicked: function(mouse)
                             {
+                                // Check if click is in outdated icon area - ignore it
+                                if (isSignatureOutdated && outdatedIcon.visible) {
+                                    var iconPos = outdatedIcon.mapToItem(area, 0, 0);
+                                    if (mouse.x >= iconPos.x && mouse.x <= iconPos.x + outdatedIcon.width &&
+                                        mouse.y >= iconPos.y && mouse.y <= iconPos.y + outdatedIcon.height) {
+                                        mouse.accepted = false;
+                                        return;
+                                    }
+                                }
+                                
                                 popupListView.currentIndex = index
                                 popup.visible = false
                                 walletModule.setCurrentWallet(walletName)
