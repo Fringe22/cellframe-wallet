@@ -2,6 +2,7 @@
 #include "handlers/Factory/DapTaskRunner.h"
 #include "Helpers/CommandKeys.h"
 #include "DapServiceController.h"
+#include "../../cpp-cellframe/NodeInterface/node_globals/NodeGlobals.h"
 
 DapSharedFundsController::DapSharedFundsController(QObject *parent)
     : QObject(parent)
