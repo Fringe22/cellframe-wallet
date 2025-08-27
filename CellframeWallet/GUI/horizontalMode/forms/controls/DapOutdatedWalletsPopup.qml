@@ -15,6 +15,7 @@ Item {
         "sig_bliss": "Bliss",
         "sig_picnic": "Picnic",
         "sig_falcon": "Falcon",
+        "sig_sphincs": "Sphincs",
         "sig_multi_chained": "Multi-signature"
     })
 
@@ -198,6 +199,7 @@ Item {
                                 height: 24 * guiApp.scaleFactor
                                 radius: 4
                                 color: "transparent"
+                                visible: modelData.isOutdated
 
                                 Image {
                                     source: pathResources + pathTheme + "/icons/other/warning.svg"
@@ -232,12 +234,20 @@ Item {
                                 Image {
                                     anchors.centerIn: parent
                                     source: {
+                                        if (!modelData.signature) return "";
                                         switch (modelData.signature) {
                                             case "sig_dil":
                                                 return pathResources + pathTheme + "/icons/other/di_icon.svg"
+                                            case "sig_picnic":
+                                                return pathResources + pathTheme + "/icons/other/pi_icon.svg"
+                                            case "sig_sphincs":
+                                                return pathResources + pathTheme + "/icons/other/sp_icon.svg"
+                                            case "sig_falcon":
+                                                return pathResources + pathTheme + "/icons/other/fa_icon.svg"
                                             case "sig_multi_chained":
                                                 return pathResources + pathTheme + "/icons/other/m_icon.svg"
-
+                                            default:
+                                                return "";
                                         }
                                     }
                                     sourceSize.width: 24 * guiApp.scaleFactor
@@ -252,8 +262,8 @@ Item {
 
                                 DapCustomToolTip {
                                     bottomRect.visible: false
-                                    visible: signatureMouseArea.containsMouse
-                                    contentText: signatureKeyToViewName[modelData.signature]
+                                    visible: signatureMouseArea.containsMouse && modelData.signature
+                                    contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
                                 }
                             }
 
@@ -451,9 +461,13 @@ Item {
     }
 
     function show() {
+        // Update the list from model before showing
+        updateOutdatedWalletsList();
+        
         // Ensure there is at least one wallet in the list
         if (outdatedWallets.length === 0) {
             hide();
+            return;
         }
 
         visible = true;
@@ -463,5 +477,80 @@ Item {
 
     function updateHeight() {
         walletsFrame.height = buttonsLayout.implicitHeight + mainLayout.implicitHeight + Math.min(outdatedWallets.length * 52 * guiApp.scaleFactor, 182 * guiApp.scaleFactor)
+    }
+
+    function updateOutdatedWalletsList() {
+        console.log("Updating outdated wallets list from model");
+        var newOutdatedWallets = [];
+        
+        // Iterate through walletModelList to find outdated wallets
+        for (var i = 0; i < walletModelList.count; i++) {
+            var wallet = walletModelList.get(i);
+            if (wallet && wallet.isSignatureOutdated) {
+                var walletData = {
+                    "name": wallet.walletName,
+                    "signature": wallet.signature,
+                    "isOutdated": wallet.isSignatureOutdated,
+                    "statusProtected": wallet.statusProtected,
+                    "isMigrate": wallet.isMigrate,
+                    "isNodeWallet": wallet.isNodeWallet
+                };
+                newOutdatedWallets.push(walletData);
+            }
+        }
+        
+        console.log("Found", newOutdatedWallets.length, "outdated wallets");
+        outdatedWallets = newOutdatedWallets;
+        updateHeight();
+        
+        // Force refresh of the ListView if popup is visible
+        if (visible) {
+            walletsListView.model = null;
+            walletsListView.model = outdatedWallets;
+        }
+        
+        // Hide popup if no outdated wallets remain
+        if (outdatedWallets.length === 0 && visible) {
+            hide();
+        }
+    }
+
+    // Connections for wallet operations to update outdated wallets list
+    Connections {
+        target: walletModule
+        function onListWalletChanged() {
+            console.log("Wallet list changed in outdated popup");
+            // Update the list directly from model
+            updateOutdatedWalletsList();
+        }
+    }
+
+    Connections {
+        target: walletOutdatedChecker
+        function onShowPopupRequested(title, message, wallets) {
+            console.log("Outdated wallets popup requested with", wallets.length, "wallets");
+            popupTitle = title;
+            popupMessage = message;
+            outdatedWallets = wallets;
+            updateHeight();
+            
+            // If popup is already visible, update the data
+            if (visible) {
+                // Force refresh of the ListView
+                walletsListView.model = null;
+                walletsListView.model = outdatedWallets;
+            }
+        }
+    }
+
+    // Additional connection to wallet model changes
+    Connections {
+        target: walletModelList
+        function onDataChanged() {
+            console.log("Wallet model data changed in outdated popup");
+            if (visible) {
+                updateOutdatedWalletsList();
+            }
+        }
     }
 }

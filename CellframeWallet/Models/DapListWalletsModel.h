@@ -22,6 +22,7 @@ protected:
     Q_PROPERTY (bool isLoad                READ isLoad            NOTIFY isLoadChanged)
     Q_PROPERTY (bool isMigrate             READ isMigrate         NOTIFY isMigrateChanged)
     Q_PROPERTY (bool isNodeWallet          READ isNodeWallet      NOTIFY isNodeWalletChanged)
+    Q_PROPERTY (bool isSignatureOutdated  READ isSignatureOutdated NOTIFY isSignatureOutdatedChanged)
 
 protected:
     Data *d;   
@@ -39,6 +40,7 @@ public:
     Q_INVOKABLE QString signature() const;
 
     Q_INVOKABLE QString statusProtected() const;
+    Q_INVOKABLE bool isSignatureOutdated() const;
 
     Q_INVOKABLE bool isLoad() const;
     Q_INVOKABLE bool isMigrate() const;
@@ -51,6 +53,7 @@ signals:
     void isLoadChanged();
     void isMigrateChanged();
     void isNodeWalletChanged();
+    void isSignatureOutdatedChanged();
 
 public:
     ItemListWalletBridge &operator = (const ItemListWalletBridge &a_src);
@@ -73,7 +76,8 @@ public:
         isLoad     = Qt::UserRole,
         isMigrate,
         isNodeWallet,
-        statusProtected
+        statusProtected,
+        isSignatureOutdated
     };
     Q_ENUM(FieldId)
 
@@ -85,6 +89,7 @@ public:
         bool isLoad = false;
         bool isMigrate = false;
         bool isNodeWallet = false;
+        bool isSignatureOutdated = false;
     };
 
     using itemListType = QList<DapListWalletsModel::Item>;
@@ -103,6 +108,7 @@ public:
     Q_INVOKABLE int size() const { return m_items.size(); }
     Q_INVOKABLE QVariant get(int a_index);
     Q_INVOKABLE const QVariant get(int a_index) const;
+    Q_INVOKABLE bool isSignatureOutdated(const QString &signature) const;
 
     int rowCount (const QModelIndex &parent = QModelIndex()) const override;
     int columnCount (const QModelIndex &parent = QModelIndex()) const override;

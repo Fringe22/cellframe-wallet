@@ -4,6 +4,7 @@
 #include <QTimer>
 #include <QDateTime>
 #include <QApplication>
+#include "dap_sign.h"
 
 DapWalletOutdatedChecker::DapWalletOutdatedChecker(QObject *parent)
     : QObject(parent)
@@ -73,6 +74,7 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 
             if (isWalletOutdated(networkInfo.walletSign)) {
                 walletData["signature"] = networkInfo.walletSign;
+                walletData["isOutdated"] = true;
                 break;
             }
         }
@@ -84,27 +86,36 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
     }
 
     // Update the list of outdated wallets
-    if (m_outdatedWallets != outdatedWallets) {
+    bool listChanged = (m_outdatedWallets != outdatedWallets);
+    if (listChanged) {
         m_outdatedWallets = outdatedWallets;
+        qDebug() << "[DapWalletOutdatedChecker] Outdated wallets list updated, count:" << outdatedWallets.size();
     }
 
-    // If there are outdated wallets and popup hasn't been shown yet, show the popup
+    // Only show popup if there are outdated wallets and popup hasn't been shown yet (app startup)
     const bool hasOutdated = !outdatedWallets.isEmpty();
     if (hasOutdated && !m_hasShownPopup) {
         QString title = "Wallets with outdated signatures";
         QString message = "Our service is performing a security upgrade. Your current wallet uses an outdated signature type, which will be discontinued after August 31, 2025. Please, to avoid issues, create a new wallet and transfer your funds.";
         emit showPopupRequested(title, message, m_outdatedWallets);
-        m_hasShownPopup = true; // Mark that popup has been shown
+        m_hasShownPopup = true;
     }
+}
+
+// Centralized logic for determining if a signature is outdated
+bool DapWalletOutdatedChecker::isSignatureOutdated(const QString &signature)
+{
+    // TODO: add proper logic for checking outdated signatures
+    // return dap_sign_type_from_str(dap_sign_type_from_str(signature.toStdString().c_str()));
+    return signature.contains("sig_dil") || signature.contains("sig_bliss") || signature.contains("sig_picnic");
 }
 
 bool DapWalletOutdatedChecker::isWalletOutdated(const QString &walletSign)
 {
-    // TODO: add proper logic for checking outdated signatures
-    if (walletSign.contains("sig_dil") || walletSign.contains("sig_bliss") || walletSign.contains("sig_picnic")) {
+    // Use the static method to avoid code duplication
+    bool isOutdated = isSignatureOutdated(walletSign);
+    if (isOutdated) {
         qDebug() << "[DapWalletOutdatedChecker] Marking signature as outdated:" << walletSign;
-        return true;
     }
-    
-    return false;
+    return isOutdated;
 }

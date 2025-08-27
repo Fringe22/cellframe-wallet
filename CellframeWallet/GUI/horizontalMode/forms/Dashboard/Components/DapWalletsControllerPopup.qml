@@ -15,6 +15,7 @@ Item {
        "sig_bliss": "Bliss",
        "sig_picnic": "Picnic",
        "sig_falcon": "Falcon",
+       "sig_sphincs": "Sphincs",
        "sig_multi_chained": "Multi-signature"
     })
 
@@ -165,28 +166,99 @@ Item {
                             }
                         }
 
-                        Item {
-                            id: walletSignatureText
+                        // Outdated icon
+                        Rectangle {
+                            id: outdatedIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: 24 * guiApp.scaleFactor
-                            Layout.fillHeight: true
-                            Layout.fillWidth: true
+                            Layout.rightMargin: 4 * guiApp.scaleFactor
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: "transparent"
+                            visible: isSignatureOutdated
 
-                            Text {
+                            Image {
+                                source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                sourceSize.width: 24 * guiApp.scaleFactor
+                                sourceSize.height: 24 * guiApp.scaleFactor
+                            }
+
+                            MouseArea {
+                                id: outdatedMouseArea
                                 anchors.fill: parent
-                                text: signatureKeyToViewName[signature] || "Unknown"
-                                font: mainFont.dapFont.regular12
-                                color: currTheme.gray
-                                elide: Text.ElideRight
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignRight
+                                hoverEnabled: true
+                                onClicked: {
+                                    hide();
+                                    outdatedWalletsPopup.show();
+                                }
+                            }
+
+                            DapCustomToolTip {
+                                bottomRect.visible: true
+                                visible: outdatedMouseArea.containsMouse
+                                contentText: qsTr("Outdated signature!")
+                                backgroundToolTip.color: currTheme.red
+                                onVisibleChanged: updatePos()
+                            }
+                        }
+
+                        // Signature icon
+                        Rectangle {
+                            id: signatureIcon
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 4 * guiApp.scaleFactor
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: "transparent"
+                            visible: signature && (statusProtected === "Active" || statusProtected === "")
+
+                            Image {
+                                anchors.centerIn: parent
+                                source: {
+                                    if (!signature) return "";
+                                    switch (signature) {
+                                        case "sig_dil":
+                                            return pathResources + pathTheme + "/icons/other/di_icon.svg"
+                                        case "sig_picnic":
+                                            return pathResources + pathTheme + "/icons/other/pi_icon.svg"
+                                        case "sig_sphincs":
+                                            return pathResources + pathTheme + "/icons/other/sp_icon.svg"
+                                        case "sig_falcon":
+                                            return pathResources + pathTheme + "/icons/other/fa_icon.svg"
+                                        case "sig_multi_chained":
+                                            return pathResources + pathTheme + "/icons/other/m_icon.svg"
+                                        default:
+                                            return "";
+                                    }
+                                }
+                                sourceSize.width: 24 * guiApp.scaleFactor
+                                sourceSize.height: 24 * guiApp.scaleFactor
+                            }
+
+                            MouseArea {
+                                id: signatureMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    if (isSignatureOutdated) {
+                                        hide();
+                                        outdatedWalletsPopup.show();
+                                    }
+                                }
+                            }
+
+                            DapCustomToolTip {
+                                bottomRect.visible: false
+                                visible: signatureMouseArea.containsMouse && signature
+                                contentText: signature ? (signatureKeyToViewName[signature] || signature) : ""
                             }
                         }
 
                         Item {
                             id: migrateIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: 8 * guiApp.scaleFactor
+                            Layout.rightMargin: 4 * guiApp.scaleFactor
                             width: 32 * guiApp.scaleFactor
                             height: 32 * guiApp.scaleFactor
                             visible: isMigrate
@@ -212,7 +284,7 @@ Item {
                         Item {
                             id: nodeWalletIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: isNodeWallet && statusProtected !== "" ? 8 : 24 * guiApp.scaleFactor
+                            Layout.rightMargin: isNodeWallet && statusProtected !== "" ? 4 * guiApp.scaleFactor : 24 * guiApp.scaleFactor
                             width: 32
                             height: 32
                             visible: isNodeWallet
@@ -238,7 +310,7 @@ Item {
                         Rectangle {
                             id: protectIcon
                             Layout.alignment: Qt.AlignRight
-                            Layout.rightMargin: !isNodeWallet ? 8 : 24 * guiApp.scaleFactor
+                            Layout.rightMargin: !isNodeWallet ? 4 * guiApp.scaleFactor : 24 * guiApp.scaleFactor
                             width: 32 * guiApp.scaleFactor
                             height: 32 * guiApp.scaleFactor
                             radius: 4

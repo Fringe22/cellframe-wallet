@@ -15,6 +15,9 @@ public:
 
     Q_INVOKABLE void checkWallets();
 
+    // Static utility method for checking if signature is outdated
+    static bool isSignatureOutdated(const QString &signature);
+
 public slots:
     void onWalletsUpdated();
 
