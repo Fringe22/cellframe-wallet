@@ -766,7 +766,3 @@ const QStringList &DapModuleWallet::getNetworkList() const
 {
     return s_serviceCtrl->getDataManager()->getNetworkList();
 }
-
-
-
-

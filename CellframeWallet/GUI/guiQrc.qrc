@@ -241,8 +241,14 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/receipt_normal.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/right_arrow.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/search.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_di.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_fa.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_m.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_pi.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/Verified.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/warning.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
@@ -604,7 +610,6 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/delete_button.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/delete_button_hover.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/detach_icon.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/icons/other/di_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/disabled-node_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/Double_arrow.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/ic_arrow_up.png</file>
@@ -652,13 +657,11 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/indicator_offline.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/indicator_online.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/indicator_online.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/icons/other/fa_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/gear_icon.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader_orange.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_hover_20.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/icons/other/m_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/next-page.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/next-page_hover.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/next-page_pressed.png</file>
@@ -666,14 +669,17 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/no_icon.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/no_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/on_off.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/icons/other/pi_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/radio_btn_off.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/radio_btn_on.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/receipt_hover.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/receipt_normal.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/remove_wallet.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/search.svg</file>
-        <file>horizontalMode/Resources/BlackTheme/icons/other/sp_icon.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_di.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_fa.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_m.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_pi.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/spinner_network.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync_15x15.svg</file>

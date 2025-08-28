@@ -96,7 +96,7 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
     const bool hasOutdated = !outdatedWallets.isEmpty();
     if (hasOutdated && !m_hasShownPopup) {
         QString title = "Wallets with outdated signatures";
-        QString message = "Our service is performing a security upgrade. Your current wallet uses an outdated signature type, which will be discontinued after August 31, 2025. Please, to avoid issues, create a new wallet and transfer your funds.";
+        QString message = "Our service is performing a security upgrade. Your current wallet uses an outdated signature type. Please, to avoid issues, create a new wallet and transfer your funds.";
         emit showPopupRequested(title, message, m_outdatedWallets);
         m_hasShownPopup = true;
     }
@@ -106,7 +106,7 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 bool DapWalletOutdatedChecker::isSignatureOutdated(const QString &signature)
 {
     // TODO: add proper logic for checking outdated signatures
-    // return dap_sign_type_from_str(dap_sign_type_from_str(signature.toStdString().c_str()));
+    // return dap_sign_type_is_depricated(dap_sign_type_from_str(signature.toStdString().c_str()));
     return signature.contains("sig_dil") || signature.contains("sig_bliss") || signature.contains("sig_picnic");
 }
 

@@ -8,6 +8,15 @@ import "qrc:/widgets"
 DapBottomScreen {
     id: walletManagerScreen
 
+    readonly property var signatureKeyToViewName: ({
+        "sig_dil": "Crystal-Dilithium",
+        "sig_bliss": "Bliss",
+        "sig_picnic": "Picnic",
+        "sig_falcon": "Falcon",
+        "sig_sphincs": "Sphincs",
+        "sig_multi_chained": "Multi-signature"
+    })
+
     heightForm: 500 * guiApp.scaleFactor
     header.text: qsTr("Wallet Manager")
     backButton.visible: true
@@ -73,7 +82,7 @@ DapBottomScreen {
                         // Wallet info row
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8 * guiApp.scaleFactor
+                            spacing: 0
 
                             // Wallet name and type
                             Column {
@@ -97,11 +106,39 @@ DapBottomScreen {
                                 }
                             }
 
+                            Item {
+                                Layout.alignment: Qt.AlignRight
+                                width: 20 * guiApp.scaleFactor
+                                height: 20 * guiApp.scaleFactor
+                                visible: signature && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
+
+                                DapImageRender {
+                                    anchors.centerIn: parent
+                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                    sourceSize.width: 20 * guiApp.scaleFactor
+                                    sourceSize.height: 20 * guiApp.scaleFactor
+                                }
+                            }
+
+                            Item {
+                                Layout.alignment: Qt.AlignRight
+                                width: 20 * guiApp.scaleFactor
+                                height: 20 * guiApp.scaleFactor
+                                visible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
+
+                                DapImageRender {
+                                    anchors.centerIn: parent
+                                    source: pathResources + pathTheme + "/icons/other/" + getSignatureIcon(signature)
+                                    sourceSize.width: 20 * guiApp.scaleFactor
+                                    sourceSize.height: 20 * guiApp.scaleFactor
+                                }
+                            }
+
                             // Lock status icon
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                width: 20 * guiApp.scaleFactor
+                                height: 20 * guiApp.scaleFactor
                                 visible: statusProtected !== ""
 
                                 DapImageRender {
@@ -139,6 +176,20 @@ DapBottomScreen {
                                     anchors.fill: parent
                                 }
                             }
+                        }
+
+                        // Signature outdated warning text
+                        Text {
+                            text: qsTr("Signature outdated!") + " (" + (signatureKeyToViewName[signature] || signature) + ")"
+                            font: mainFont.dapFont.regular11
+                            color: currTheme.red
+                            verticalAlignment: Text.AlignVCenter
+                            horizontalAlignment: Text.AlignHCenter
+                            Layout.fillWidth: true
+                            Layout.minimumHeight: 15 * guiApp.scaleFactor
+                            Layout.maximumHeight: 15 * guiApp.scaleFactor
+
+                            visible: signature && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
                         }
 
                         // Action buttons row
@@ -255,6 +306,24 @@ DapBottomScreen {
             if (walletModelList.count === 0 && visible) {
                 dapBottomPopup.hide();
             }
+        }
+    }
+
+    function getSignatureIcon(signature) {
+        if (!signature) return "";
+        switch (signature) {
+            case "sig_dil":
+                return "sign_di.svg";
+            case "sig_picnic":
+                return "sign_pi.svg";
+            case "sig_falcon":
+                return "sign_fa.svg";
+            case "sig_sphincs":
+                return "sign_sp.svg";
+            case "sig_multi_chained":
+                return "sign_m.svg";
+            default:
+                return "";
         }
     }
 }

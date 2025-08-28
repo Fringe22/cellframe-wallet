@@ -219,15 +219,15 @@ Item {
                                     if (!signature) return "";
                                     switch (signature) {
                                         case "sig_dil":
-                                            return pathResources + pathTheme + "/icons/other/di_icon.svg"
+                                            return pathResources + pathTheme + "/icons/other/sign_di.svg"
                                         case "sig_picnic":
-                                            return pathResources + pathTheme + "/icons/other/pi_icon.svg"
+                                            return pathResources + pathTheme + "/icons/other/sign_pi.svg"
                                         case "sig_sphincs":
-                                            return pathResources + pathTheme + "/icons/other/sp_icon.svg"
+                                            return pathResources + pathTheme + "/icons/other/sign_sp.svg"
                                         case "sig_falcon":
-                                            return pathResources + pathTheme + "/icons/other/fa_icon.svg"
+                                            return pathResources + pathTheme + "/icons/other/sign_fa.svg"
                                         case "sig_multi_chained":
-                                            return pathResources + pathTheme + "/icons/other/m_icon.svg"
+                                            return pathResources + pathTheme + "/icons/other/sign_m.svg"
                                         default:
                                             return "";
                                     }

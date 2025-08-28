@@ -163,6 +163,9 @@ Item
                     readonly property string itemText: walletName || ""
                     readonly property string itemSecondText: getModelData(index, secondTextRole)
                     readonly property bool itemVisible: statusProtected !== ""
+                    readonly property bool itemOutdated: signature !== "" && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
+                    readonly property bool itemSignatureVisible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
+                    readonly property string itemSignature: signature || ""
 
                     RowLayout
                     {
@@ -189,6 +192,21 @@ Item
                             font.pointSize: mainItem.font.pointSize - 3
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
+                        }
+
+                        DapImageRender {
+                            id: outdatedIcon
+                            visible: menuDelegate.itemOutdated
+                            source: pathResources + pathTheme + "/icons/other/warning.svg"
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                        }
+
+                        // Items signature
+                        DapImageRender {
+                            id: signatureIcon
+                            visible: menuDelegate.itemSignatureVisible
+                            source: pathResources + pathTheme + "/icons/other/" + getSignatureIcon(menuDelegate.itemSignature)
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                         }
 
                         DapImageRender {
@@ -247,6 +265,24 @@ Item
         if (index >= 0 && index < count) {
             popupListView.currentIndex = index
             mainItem.currentIndex = index
+        }
+    }
+
+    function getSignatureIcon(signature) {
+        if (!signature) return "";
+        switch (signature) {
+            case "sig_dil":
+                return "sign_di.svg";
+            case "sig_picnic":
+                return "sign_pi.svg";
+            case "sig_falcon":
+                return "sign_fa.svg";
+            case "sig_sphincs":
+                return "sign_sp.svg";
+            case "sig_multi_chained":
+                return "sign_m.svg";
+            default:
+                return "";
         }
     }
 }
