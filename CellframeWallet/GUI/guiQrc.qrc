@@ -40,6 +40,7 @@
         <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
         <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
+        <file>verticalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>

@@ -108,44 +108,44 @@ DapBottomScreen {
 
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 20 * guiApp.scaleFactor
-                                height: 20 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
                                 visible: signature && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: pathResources + pathTheme + "/icons/other/warning.svg"
-                                    sourceSize.width: 20 * guiApp.scaleFactor
-                                    sourceSize.height: 20 * guiApp.scaleFactor
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
                                 }
                             }
 
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 20 * guiApp.scaleFactor
-                                height: 20 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
                                 visible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: pathResources + pathTheme + "/icons/other/" + getSignatureIcon(signature)
-                                    sourceSize.width: 20 * guiApp.scaleFactor
-                                    sourceSize.height: 20 * guiApp.scaleFactor
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
                                 }
                             }
 
                             // Lock status icon
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 20 * guiApp.scaleFactor
-                                height: 20 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
                                 visible: statusProtected !== ""
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                                    sourceSize.width: 20 * guiApp.scaleFactor
-                                    sourceSize.height: 20 * guiApp.scaleFactor
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
                                 }
                             }
 

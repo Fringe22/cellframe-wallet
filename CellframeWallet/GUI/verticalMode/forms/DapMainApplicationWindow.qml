@@ -393,6 +393,21 @@ Page {
         onClosed: blurBackground = false
     }
 
+    // Outdated wallets popup (vertical)
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopupVertical
+        anchors.fill: parent
+        visible: false
+        z: 1000
+    }
+
+    Connections {
+        target: walletModule
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopupVertical.smartOpen(title, message, wallets);
+        }
+    }
+
     Connections {
         target: settingsModule
 

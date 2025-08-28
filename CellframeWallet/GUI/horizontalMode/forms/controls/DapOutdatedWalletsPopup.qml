@@ -27,16 +27,15 @@ Item {
     property real savedScrollPosition: 0
     property int minAnimDuration: 100
 
-    property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible || removeWalletPopup.visible) : false
+    property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible) : false
 
     onIsBackSideChanged: {
         if (!isBackSide) {
             minAnimDuration = 0;
-            if (removeWalletPopup.hasBeenCanceled || walletActivatePopup.hasBeenCanceled || walletDeactivatePopup.hasBeenCanceled) {
+            if (walletActivatePopup.hasBeenCanceled || walletDeactivatePopup.hasBeenCanceled) {
                 show();
             }
             else {
-                console.log("onIsBackSideChanged: hide");
                 minAnimDuration = 100;
                 hide();
             }
@@ -72,6 +71,7 @@ Item {
         width: 328 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
+        implicitHeight: mainLayout.implicitHeight + mainLayout.anchors.topMargin + mainLayout.anchors.bottomMargin
 
         HeaderButtonForRightPanels {
             id: closeButton
@@ -188,8 +188,8 @@ Item {
                         }
 
                         RowLayout {
-                            spacing: 4 * guiApp.scaleFactor
-                            Layout.preferredWidth: 122 * guiApp.scaleFactor
+                            spacing: 2 * guiApp.scaleFactor
+                            Layout.preferredWidth: 86 * guiApp.scaleFactor
 
                             // Outdated icon
                             Rectangle {
@@ -199,7 +199,7 @@ Item {
                                 height: 24 * guiApp.scaleFactor
                                 radius: 4
                                 color: "transparent"
-                                visible: modelData.isOutdated
+                                visible: modelData.signature !== "" && modelData.isOutdated && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
 
                                 Image {
                                     source: pathResources + pathTheme + "/icons/other/warning.svg"
@@ -230,6 +230,7 @@ Item {
                                 height: 24 * guiApp.scaleFactor
                                 radius: 4
                                 color: "transparent"
+                                visible: modelData.signature !== "" && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
 
                                 Image {
                                     anchors.centerIn: parent
@@ -307,48 +308,6 @@ Item {
                                             walletsFrame.opacity = 0.0;
                                             mainWindow.walletDeactivatePopup.z = 31;
                                             mainWindow.walletDeactivatePopup.show(modelData.name);
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Remove wallet icon
-                            Rectangle {
-                                id: removeIcon
-                                property bool isProtected: modelData.statusProtected === "non-Active"
-                                Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: 24 * guiApp.scaleFactor
-                                width: 32 * guiApp.scaleFactor
-                                height: 32 * guiApp.scaleFactor
-                                radius: 4
-                                color: area.containsMouse || isProtected ? currTheme.rowHover : currTheme.mainBackground
-                                visible: !modelData.isNodeWallet
-
-                                Image {
-                                    anchors.centerIn: parent
-                                    source: pathResources + pathTheme + "/icons/other/remove_wallet.svg"
-                                    mipmap: true
-                                }
-
-                                DapCustomToolTip {
-                                    bottomRect.visible: false
-                                    visible: area.containsMouse
-                                    contentText: !removeIcon.isProtected ? qsTr("Delete wallet") : qsTr("You must unlock the wallet before you can delete it.")
-                                }
-
-                                MouseArea {
-                                    id: area
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-
-                                    onClicked: {
-                                        // Save current scroll position before wallet operation
-                                        savedScrollPosition = walletsListView.contentY;
-                                        
-                                        if (!removeIcon.isProtected) {
-                                            walletsFrame.opacity = 0.0;
-                                            mainWindow.removeWalletPopup.z = 31;
-                                            mainWindow.removeWalletPopup.show(modelData.name, modelData.isMigrate);
                                         }
                                     }
                                 }
@@ -457,7 +416,6 @@ Item {
         popupTitle = title || "Deprecated signatures";
         popupMessage = message || "Wallet signatures have become outdated. It is recommended to update them to ensure security.";
         outdatedWallets = wallets || [];
-        updateHeight();
         
         show();
     }
@@ -475,10 +433,6 @@ Item {
         visible = true;
         backgroundFrame.opacity = 0.56;
         walletsFrame.opacity = 1;
-    }
-
-    function updateHeight() {
-        walletsFrame.height = buttonsLayout.implicitHeight + mainLayout.implicitHeight + Math.min(outdatedWallets.length * 52 * guiApp.scaleFactor, 182 * guiApp.scaleFactor)
     }
 
     function updateOutdatedWalletsList() {
@@ -503,7 +457,6 @@ Item {
         
         console.log("Found", newOutdatedWallets.length, "outdated wallets");
         outdatedWallets = newOutdatedWallets;
-        updateHeight();
         
         // Force refresh of the ListView if popup is visible
         if (visible) {
@@ -534,7 +487,6 @@ Item {
             popupTitle = title;
             popupMessage = message;
             outdatedWallets = wallets;
-            updateHeight();
             
             // If popup is already visible, update the data
             if (visible) {
