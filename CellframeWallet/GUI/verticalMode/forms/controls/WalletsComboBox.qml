@@ -194,19 +194,70 @@ Item
                             verticalAlignment: Text.AlignVCenter
                         }
 
-                        DapImageRender {
-                            id: outdatedIcon
+                        // Outdated icon
+                        Item {
+                            Layout.alignment: Qt.AlignRight
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
                             visible: menuDelegate.itemOutdated
-                            source: pathResources + pathTheme + "/icons/other/warning.svg"
-                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+
+                            DapImageRender {
+                                id: outdatedIcon
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+
+                                ColorOverlay {
+                                    anchors.fill: outdatedIcon
+                                    source: outdatedIcon
+                                    visible: area.containsMouse
+                                    color: currTheme.mainBackground
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    if (menuDelegate.itemOutdated) {
+                                        popup.visible = false;
+                                        outdatedWalletsPopupVertical.show();
+                                    }
+                                }
+                            }
                         }
 
                         // Items signature
-                        DapImageRender {
-                            id: signatureIcon
+                        Item {
+                            Layout.alignment: Qt.AlignRight
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
                             visible: menuDelegate.itemSignatureVisible
-                            source: pathResources + pathTheme + "/icons/other/" + getSignatureIcon(menuDelegate.itemSignature)
-                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+
+                            DapImageRender {
+                                id: signatureIcon
+                                anchors.centerIn: parent
+                                source: getSignatureIcon(menuDelegate.itemSignature)
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+
+                                ColorOverlay {
+                                    anchors.fill: signatureIcon
+                                    source: signatureIcon
+                                    visible: area.containsMouse
+                                    color: currTheme.mainBackground
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    if (menuDelegate.itemSignatureVisible) {
+                                        popup.visible = false;
+                                        outdatedWalletsPopupVertical.show();
+                                    }
+                                }
+                            }
                         }
 
                         DapImageRender {
@@ -214,6 +265,13 @@ Item
                             visible: menuDelegate.itemVisible
                             source: statusProtected === "Active" ? enabledIcon : disabledIcon
                             sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+
+                            ColorOverlay {
+                                anchors.fill: statusIcon
+                                source: statusIcon
+                                visible: area.containsMouse
+                                color: currTheme.mainBackground
+                            }
                         }
                     }
 
@@ -222,7 +280,33 @@ Item
                         id: area
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: {
+                        propagateComposedEvents: true
+                        acceptedButtons: Qt.LeftButton
+                        onClicked: function(mouse) {
+                            // Check if click is in outdated icon area - ignore it
+                            if (menuDelegate.itemOutdated && outdatedIcon.visible) {
+                                var outdatedIconPos = outdatedIcon.mapToItem(area, 0, 0);
+                                var isInsideOutdatedIcon = mouse.x >= outdatedIconPos.x && mouse.x <= outdatedIconPos.x + outdatedIcon.width &&
+                                    mouse.y >= outdatedIconPos.y && mouse.y <= outdatedIconPos.y + outdatedIcon.height
+
+                                if (isInsideOutdatedIcon) {
+                                    mouse.accepted = false;
+                                    return;
+                                }
+                            }
+
+                            // Check if click is in signature icon area - ignore it
+                            if (menuDelegate.itemSignatureVisible && signatureIcon.visible) {
+                                var signatureIconPos = signatureIcon.mapToItem(area, 0, 0);
+                                var isInsideSignatureIcon = mouse.x >= signatureIconPos.x && mouse.x <= signatureIconPos.x + signatureIcon.width &&
+                                    mouse.y >= signatureIconPos.y && mouse.y <= signatureIconPos.y + signatureIcon.height
+
+                                if (menuDelegate.itemOutdated && isInsideSignatureIcon) {
+                                    mouse.accepted = false;
+                                    return;
+                                }
+                            }
+
                             popupListView.currentIndex = index
                             popup.visible = false
                             itemSelected(index)
@@ -272,15 +356,15 @@ Item
         if (!signature) return "";
         switch (signature) {
             case "sig_dil":
-                return "sign_di.svg";
+                return pathResources + pathTheme + "/icons/other/sign_di.svg";
             case "sig_picnic":
-                return "sign_pi.svg";
+                return pathResources + pathTheme + "/icons/other/sign_pi.svg";
             case "sig_falcon":
-                return "sign_fa.svg";
+                return pathResources + pathTheme + "/icons/other/sign_fa.svg";
             case "sig_sphincs":
-                return "sign_sp.svg";
+                return pathResources + pathTheme + "/icons/other/sign_sp.svg";
             case "sig_multi_chained":
-                return "sign_m.svg";
+                return pathResources + pathTheme + "/icons/other/sign_m.svg";
             default:
                 return "";
         }

@@ -27,21 +27,6 @@ Item {
     property real savedScrollPosition: 0
     property int minAnimDuration: 100
 
-    property bool isBackSide: visible ? (walletActivatePopup.visible || walletDeactivatePopup.visible) : false
-
-    onIsBackSideChanged: {
-        if (!isBackSide) {
-            minAnimDuration = 0;
-            if (walletActivatePopup.hasBeenCanceled || walletDeactivatePopup.hasBeenCanceled) {
-                show();
-            }
-            else {
-                minAnimDuration = 100;
-                hide();
-            }
-        }
-    }
-
     Rectangle {
         id: backgroundFrame
         anchors.fill: parent
@@ -105,8 +90,8 @@ Item {
 
                 Row {
                     anchors.fill: parent
-                    anchors.leftMargin: 40 * guiApp.scaleFactor
-                    anchors.rightMargin: 40 * guiApp.scaleFactor
+                    anchors.leftMargin: 64 * guiApp.scaleFactor
+                    anchors.rightMargin: 64 * guiApp.scaleFactor
                     spacing: 0
 
                     Image {
@@ -123,9 +108,7 @@ Item {
                         anchors.top: parent.top
                         horizontalAlignment: Text.AlignHCenter
                         text: popupTitle
-                        font.family: "Quicksand"
-                        font.pixelSize: 16
-                        font.bold: true
+                        font: mainFont.dapFont.bold16
                         lineHeight: 24
                         lineHeightMode: Text.FixedHeight
                         color: currTheme.white
@@ -166,7 +149,7 @@ Item {
                 model: outdatedWallets
 
                 delegate: Item {
-                    height: 52 * guiApp.scaleFactor
+                    height: 44 * guiApp.scaleFactor
                     width: walletsListView.width
 
                     RowLayout {
@@ -174,143 +157,94 @@ Item {
                         anchors.margins: 10 * guiApp.scaleFactor
                         anchors.topMargin: 16 * guiApp.scaleFactor
                         anchors.bottomMargin: 16 * guiApp.scaleFactor
-                        spacing: 0 * guiApp.scaleFactor
+                        spacing: 0
                         
                         // Wallet name
                         Text {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
                             text: modelData.name
-                            font.family: "Quicksand"
-                            font.pixelSize: 14
+                            font: mainFont.dapFont.medium14
                             color: currTheme.gray
                             elide: Text.ElideRight
                         }
 
-                        RowLayout {
-                            spacing: 2 * guiApp.scaleFactor
-                            Layout.preferredWidth: 86 * guiApp.scaleFactor
+                        // Outdated icon
+                        Rectangle {
+                            id: outdatedIcon
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 2 * guiApp.scaleFactor
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: "transparent"
+                            visible: modelData.signature !== "" && modelData.isOutdated && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
 
-                            // Outdated icon
-                            Rectangle {
-                                id: outdatedIcon
-                                Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
-                                radius: 4
-                                color: "transparent"
-                                visible: modelData.signature !== "" && modelData.isOutdated && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
-
-                                Image {
-                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
-                                }
-
-                                MouseArea {
-                                    id: outdatedMouseArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                }
-
-                                DapCustomToolTip {
-                                    bottomRect.visible: true
-                                    visible: outdatedMouseArea.containsMouse
-                                    contentText: qsTr("Outdated signature!")
-                                    backgroundToolTip.color: currTheme.red
-                                    onVisibleChanged: updatePos()
-                                }
+                            Image {
+                                source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                sourceSize.width: 24 * guiApp.scaleFactor
+                                sourceSize.height: 24 * guiApp.scaleFactor
                             }
 
-                            // Signature icon
-                            Rectangle {
-                                id: signatureIcon
-                                Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
-                                radius: 4
-                                color: "transparent"
-                                visible: modelData.signature !== "" && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
-
-                                Image {
-                                    anchors.centerIn: parent
-                                    source: {
-                                        if (!modelData.signature) return "";
-                                        switch (modelData.signature) {
-                                            case "sig_dil":
-                                                return pathResources + pathTheme + "/icons/other/sign_di.svg"
-                                            case "sig_picnic":
-                                                return pathResources + pathTheme + "/icons/other/sign_pi.svg"
-                                            case "sig_sphincs":
-                                                return pathResources + pathTheme + "/icons/other/sign_sp.svg"
-                                            case "sig_falcon":
-                                                return pathResources + pathTheme + "/icons/other/sign_fa.svg"
-                                            case "sig_multi_chained":
-                                                return pathResources + pathTheme + "/icons/other/sign_m.svg"
-                                            default:
-                                                return "";
-                                        }
-                                    }
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
-                                }
-
-                                MouseArea {
-                                    id: signatureMouseArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                }
-
-                                DapCustomToolTip {
-                                    bottomRect.visible: false
-                                    visible: signatureMouseArea.containsMouse && modelData.signature
-                                    contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
-                                }
+                            MouseArea {
+                                id: outdatedMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
                             }
 
-                            // Lock wallet icon
-                            Rectangle {
-                                id: protectIcon
-                                Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: !modelData.isNodeWallet ? 8 : 24 * guiApp.scaleFactor
-                                width: 32 * guiApp.scaleFactor
-                                height: 32 * guiApp.scaleFactor
-                                radius: 4
-                                color: protectArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
-                                visible: modelData.statusProtected !== ""
+                            DapCustomToolTip {
+                                bottomRect.visible: true
+                                visible: outdatedMouseArea.containsMouse
+                                contentText: qsTr("Outdated signature!")
+                                backgroundToolTip.color: currTheme.red
+                                onVisibleChanged: updatePos()
+                            }
+                        }
 
-                                Image {
-                                    anchors.centerIn: parent
-                                    source: modelData.statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                                    mipmap: true
-                                }
+                        // Signature icon
+                        Rectangle {
+                            id: signatureIcon
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 2 * guiApp.scaleFactor
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: "transparent"
+                            visible: modelData.signature !== "" && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
 
-                                DapCustomToolTip {
-                                    bottomRect.visible: false
-                                    visible: protectArea.containsMouse
-                                    contentText: modelData.statusProtected === "non-Active" ? qsTr("Unlock wallet") : qsTr("Deactivate wallet")
-                                }
-
-                                MouseArea {
-                                    id: protectArea
-                                    hoverEnabled: true
-                                    anchors.fill: parent
-
-                                    onClicked: {
-                                        // Save current scroll position before wallet operation
-                                        savedScrollPosition = walletsListView.contentY;
-                                        
-                                        if (modelData.statusProtected === "non-Active") {
-                                            walletsFrame.opacity = 0.0;
-                                            mainWindow.walletActivatePopup.z = 31;
-                                            mainWindow.walletActivatePopup.show(modelData.name, false);
-                                        } else {
-                                            walletsFrame.opacity = 0.0;
-                                            mainWindow.walletDeactivatePopup.z = 31;
-                                            mainWindow.walletDeactivatePopup.show(modelData.name);
-                                        }
+                            Image {
+                                anchors.centerIn: parent
+                                source: {
+                                    if (!modelData.signature) return "";
+                                    switch (modelData.signature) {
+                                        case "sig_dil":
+                                            return pathResources + pathTheme + "/icons/other/sign_di.svg"
+                                        case "sig_picnic":
+                                            return pathResources + pathTheme + "/icons/other/sign_pi.svg"
+                                        case "sig_sphincs":
+                                            return pathResources + pathTheme + "/icons/other/sign_sp.svg"
+                                        case "sig_falcon":
+                                            return pathResources + pathTheme + "/icons/other/sign_fa.svg"
+                                        case "sig_multi_chained":
+                                            return pathResources + pathTheme + "/icons/other/sign_m.svg"
+                                        default:
+                                            return "";
                                     }
                                 }
+                                sourceSize.width: 24 * guiApp.scaleFactor
+                                sourceSize.height: 24 * guiApp.scaleFactor
+                            }
+
+                            MouseArea {
+                                id: signatureMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                            }
+
+                            DapCustomToolTip {
+                                bottomRect.visible: false
+                                visible: signatureMouseArea.containsMouse && modelData.signature
+                                contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
                             }
                         }
                     }

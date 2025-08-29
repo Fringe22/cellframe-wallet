@@ -59,9 +59,9 @@ Item {
         Behavior on opacity { NumberAnimation { duration: minAnimDuration * 2 } }
 
         width: 342 * guiApp.scaleFactor
-        height: Math.min(Math.max(mainLayout.implicitHeight + mainLayout.anchors.topMargin + mainLayout.anchors.bottomMargin, 304 * guiApp.scaleFactor), 409 * guiApp.scaleFactor)
+        implicitHeight: mainLayout.implicitHeight + mainLayout.anchors.topMargin + mainLayout.anchors.bottomMargin
         color: currTheme.popup
-        radius: 30
+        radius: currTheme.popupRadius
 
         HeaderButtonForRightPanels {
             id: closeButton
@@ -92,25 +92,25 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    spacing: 8 * guiApp.scaleFactor
+                    anchors.leftMargin: 71 * guiApp.scaleFactor
+                    anchors.rightMargin: 71 * guiApp.scaleFactor
+                    spacing: 0
 
                     Image {
                         id: warningIcon
                         source: pathResources + pathTheme + "/icons/other/warning.svg"
                         sourceSize.width: 24 * guiApp.scaleFactor
                         sourceSize.height: 24 * guiApp.scaleFactor
-                        Layout.alignment: Qt.AlignVCenter
+                        Layout.alignment: Qt.AlignTop
                     }
 
                     Text {
                         id: titleText
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
                         horizontalAlignment: Text.AlignHCenter
+                        Layout.alignment: Qt.AlignVCenter
                         text: popupTitle
-                        font.family: "Quicksand"
-                        font.pixelSize: 16
-                        font.bold: true
+                        font: mainFont.dapFont.bold16
                         lineHeight: 24
                         lineHeightMode: Text.FixedHeight
                         color: currTheme.white
@@ -149,7 +149,7 @@ Item {
                 model: outdatedWallets
 
                 delegate: Item {
-                    height: 52 * guiApp.scaleFactor
+                    height: 44 * guiApp.scaleFactor
                     width: walletsListView.width
 
                     RowLayout {
@@ -157,93 +157,88 @@ Item {
                         anchors.margins: 10 * guiApp.scaleFactor
                         anchors.topMargin: 16 * guiApp.scaleFactor
                         anchors.bottomMargin: 16 * guiApp.scaleFactor
-                        spacing: 0 * guiApp.scaleFactor
+                        spacing: 0
 
                         // Wallet name
                         Text {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
                             text: modelData.name
-                            font.family: "Quicksand"
-                            font.pixelSize: 14
+                            font: mainFont.dapFont.medium14
                             color: currTheme.gray
                             elide: Text.ElideRight
                         }
 
-                        RowLayout {
-                            spacing: 2 * guiApp.scaleFactor
-                            Layout.preferredWidth: 86 * guiApp.scaleFactor
+                        // Outdated icon
+                        Rectangle {
+                            id: outdatedIcon
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 2 * guiApp.scaleFactor
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: "transparent"
+                            visible: modelData.signature !== "" && modelData.isOutdated && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
 
-                            // Outdated icon
-                            Rectangle {
-                                id: outdatedIcon
-                                Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
-                                radius: 4
-                                color: "transparent"
-                                visible: modelData.signature !== "" && modelData.isOutdated && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
-
-                                Image {
-                                    anchors.centerIn: parent
-                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
-                                }
-
-                                MouseArea {
-                                    id: outdatedMouseArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                }
-
-                                DapCustomToolTip {
-                                    bottomRect.visible: true
-                                    visible: outdatedMouseArea.containsMouse
-                                    contentText: qsTr("Outdated signature!")
-                                    backgroundToolTip.color: currTheme.red
-                                    onVisibleChanged: updatePos()
-                                }
+                            Image {
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                sourceSize.width: 24 * guiApp.scaleFactor
+                                sourceSize.height: 24 * guiApp.scaleFactor
                             }
 
-                            // Signature icon
-                            Rectangle {
-                                id: signatureIcon
-                                Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
-                                radius: 4
-                                color: "transparent"
-                                visible: modelData.signature !== "" && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
+                            MouseArea {
+                                id: outdatedMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                            }
 
-                                Image {
-                                    anchors.centerIn: parent
-                                    source: {
-                                        if (!modelData.signature) return "";
-                                        switch (modelData.signature) {
-                                            case "sig_dil": return pathResources + pathTheme + "/icons/other/sign_di.svg";
-                                            case "sig_picnic": return pathResources + pathTheme + "/icons/other/sign_pi.svg";
-                                            case "sig_sphincs": return pathResources + pathTheme + "/icons/other/sign_sp.svg";
-                                            case "sig_falcon": return pathResources + pathTheme + "/icons/other/sign_fa.svg";
-                                            case "sig_multi_chained": return pathResources + pathTheme + "/icons/other/sign_m.svg";
-                                            default: return "";
-                                        }
+                            DapCustomToolTip {
+                                bottomRect.visible: true
+                                visible: outdatedMouseArea.containsMouse
+                                contentText: qsTr("Outdated signature!")
+                                backgroundToolTip.color: currTheme.red
+                                onVisibleChanged: updatePos()
+                            }
+                        }
+
+                        // Signature icon
+                        Rectangle {
+                            id: signatureIcon
+                            Layout.alignment: Qt.AlignRight
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: "transparent"
+                            visible: modelData.signature !== "" && (modelData.statusProtected === "Active" || modelData.statusProtected === "")
+
+                            Image {
+                                anchors.centerIn: parent
+                                source: {
+                                    if (!modelData.signature) return "";
+                                    switch (modelData.signature) {
+                                        case "sig_dil": return pathResources + pathTheme + "/icons/other/sign_di.svg";
+                                        case "sig_picnic": return pathResources + pathTheme + "/icons/other/sign_pi.svg";
+                                        case "sig_sphincs": return pathResources + pathTheme + "/icons/other/sign_sp.svg";
+                                        case "sig_falcon": return pathResources + pathTheme + "/icons/other/sign_fa.svg";
+                                        case "sig_multi_chained": return pathResources + pathTheme + "/icons/other/sign_m.svg";
+                                        default: return "";
                                     }
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
                                 }
+                                sourceSize.width: 24 * guiApp.scaleFactor
+                                sourceSize.height: 24 * guiApp.scaleFactor
+                            }
 
-                                MouseArea {
-                                    id: signatureMouseArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                }
+                            MouseArea {
+                                id: signatureMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                            }
 
-                                DapCustomToolTip {
-                                    bottomRect.visible: false
-                                    visible: signatureMouseArea.containsMouse && modelData.signature
-                                    contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
-                                }
+                            DapCustomToolTip {
+                                bottomRect.visible: false
+                                visible: signatureMouseArea.containsMouse && modelData.signature
+                                contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
                             }
                         }
                     }

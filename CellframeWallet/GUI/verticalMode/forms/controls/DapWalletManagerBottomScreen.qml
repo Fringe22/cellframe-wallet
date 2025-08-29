@@ -57,7 +57,7 @@ DapBottomScreen {
             }
 
             delegate: Item {
-                height: 104 * guiApp.scaleFactor
+                height: signatureOutdatedText.visible ? 126 * guiApp.scaleFactor : 104 * guiApp.scaleFactor
                 width: walletsListView.width
 
                 Rectangle {
@@ -74,7 +74,7 @@ DapBottomScreen {
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 8 * guiApp.scaleFactor
-                        anchors.rightMargin: 8 * guiApp.scaleFactor
+                        anchors.rightMargin: 12 * guiApp.scaleFactor
                         anchors.topMargin: 12 * guiApp.scaleFactor
                         anchors.bottomMargin: 12 * guiApp.scaleFactor
                         spacing: 8 * guiApp.scaleFactor
@@ -82,7 +82,7 @@ DapBottomScreen {
                         // Wallet info row
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 0
+                            spacing: 4 * guiApp.scaleFactor
 
                             // Wallet name and type
                             Column {
@@ -118,6 +118,27 @@ DapBottomScreen {
                                     sourceSize.width: 24 * guiApp.scaleFactor
                                     sourceSize.height: 24 * guiApp.scaleFactor
                                 }
+
+                                MouseArea {
+                                    id: warningMouseArea
+                                    hoverEnabled: true
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (isSignatureOutdated) {
+                                            dapBottomPopup.hide();
+                                            outdatedWalletsPopupVertical.show();
+                                        }
+                                    }
+                                }
+
+                                DapCustomToolTip {
+                                    id: outdatedToolTip
+                                    bottomRect.visible: true
+                                    visible: warningMouseArea.containsMouse
+                                    contentText: qsTr("Outdated signature!")
+                                    backgroundToolTip.color: currTheme.red
+                                    onVisibleChanged: updatePos()
+                                }
                             }
 
                             Item {
@@ -128,9 +149,28 @@ DapBottomScreen {
 
                                 DapImageRender {
                                     anchors.centerIn: parent
-                                    source: pathResources + pathTheme + "/icons/other/" + getSignatureIcon(signature)
+                                    source: getSignatureIcon(signature)
                                     sourceSize.width: 24 * guiApp.scaleFactor
                                     sourceSize.height: 24 * guiApp.scaleFactor
+                                }
+
+                                MouseArea {
+                                    id: signatureMouseArea
+                                    hoverEnabled: true
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (signature && isSignatureOutdated) {
+                                            dapBottomPopup.hide();
+                                            outdatedWalletsPopupVertical.show();
+                                        }
+                                    }
+                                }
+
+                                DapCustomToolTip {
+                                    id: signatureToolTip
+                                    bottomRect.visible: false
+                                    visible: signatureMouseArea.containsMouse
+                                    contentText: signature ? (signatureKeyToViewName[signature] || signature) : ""
                                 }
                             }
 
@@ -180,6 +220,7 @@ DapBottomScreen {
 
                         // Signature outdated warning text
                         Text {
+                            id: signatureOutdatedText
                             text: qsTr("Signature outdated!") + " (" + (signatureKeyToViewName[signature] || signature) + ")"
                             font: mainFont.dapFont.regular11
                             color: currTheme.red
@@ -313,15 +354,15 @@ DapBottomScreen {
         if (!signature) return "";
         switch (signature) {
             case "sig_dil":
-                return "sign_di.svg";
+                return pathResources + pathTheme + "/icons/other/sign_di.svg";
             case "sig_picnic":
-                return "sign_pi.svg";
+                return pathResources + pathTheme + "/icons/other/sign_pi.svg";
             case "sig_falcon":
-                return "sign_fa.svg";
+                return pathResources + pathTheme + "/icons/other/sign_fa.svg";
             case "sig_sphincs":
-                return "sign_sp.svg";
+                return pathResources + pathTheme + "/icons/other/sign_sp.svg";
             case "sig_multi_chained":
-                return "sign_m.svg";
+                return pathResources + pathTheme + "/icons/other/sign_m.svg";
             default:
                 return "";
         }
