@@ -61,7 +61,14 @@ Page
 
                 onUpdateClicked:
                 {
-                    //todo: update data current tab
+                    if(tabSelector.selectedTab === "Tokens")
+                    {
+                        walletModule.updateWalletInfo();
+                    }
+                    else
+                    {
+                        sharedFundsController.smartUpdateWalletsSharedFunds();
+                    }
                 }
 
                 Component.onCompleted:

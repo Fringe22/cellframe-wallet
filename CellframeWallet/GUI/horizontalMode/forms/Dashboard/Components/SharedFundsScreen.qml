@@ -1,5 +1,346 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../../controls"
+import "qrc:/widgets"
 
-Item {
+import qmlclipboard 1.0
 
+Page {
+    property alias listViewSharedFunds: listViewSharedFunds
+
+    background: Item {}
+
+    QMLClipboard {
+        id: clipboard
+    }
+
+    Component.onCompleted: {
+        // Activate tab - starts timer and loads data
+        sharedFundsController.activateTab();
+        sharedFundsProxyModel.setWalletFilter(walletModelList.get(walletModule.currentWalletIndex).walletName);
+    }
+
+    Component.onDestruction: {
+        // Deactivate tab - stops timer and clears pending requests
+        sharedFundsController.deactivateTab();
+    }
+
+    // Update wallet filter when current wallet changes
+    Connections {
+        target: walletModule
+
+        function onCurrentWalletChanged() {
+            sharedFundsProxyModel.setWalletFilter(walletModelList.get(walletModule.currentWalletIndex).walletName);
+        }
+    }
+
+    contentData: Item {
+        anchors.fill: parent
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.bottomMargin: 67 * guiApp.scaleFactor
+            spacing: 0
+            visible: !sharedFundsProxyModel.count
+
+            Item {
+                Layout.fillHeight: true
+            }
+
+            Image {
+                Layout.alignment: Qt.AlignHCenter
+                source: "qrc:/otherQrc/otherQrc/gui_illustrations/shared_funds.png"
+                mipmap: true
+                fillMode: Image.PreserveAspectFit
+            }
+
+            DapButton {
+                id: addSharedFund
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 48 * guiApp.scaleFactor
+
+                enabled: modulesController.nodeIsConnected && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+
+                implicitWidth: 184 * guiApp.scaleFactor
+                implicitHeight: 36 * guiApp.scaleFactor
+                textButton: qsTr("Create shared fund")
+                fontButton: mainFont.dapFont.medium14
+                horizontalAligmentText: Qt.AlignCenter
+                onClicked: {
+                    navigator.openCreateSharedFundsPanel();
+                }
+            }
+            Item {
+                Layout.fillHeight: true
+            }
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+            visible: sharedFundsProxyModel.count
+
+            ListView {
+                id: listViewSharedFunds
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                clip: true
+                visible: walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+                model: sharedFundsProxyModel
+                spacing: 0 * guiApp.scaleFactor
+
+                ScrollBar.vertical: ScrollBar {
+                    active: true
+                }
+
+                section.property: "network"
+                section.criteria: ViewSection.FullString
+                section.delegate: delegateNetwork
+
+                delegate: delegateSharedFund
+            }
+
+            Component {
+                id: delegateNetwork
+
+                Rectangle {
+                    height: 30 * guiApp.scaleFactor
+                    width: parent.width
+                    color: currTheme.mainBackground
+
+                    Text {
+                        anchors.fill: parent
+                        anchors.leftMargin: 16 * guiApp.scaleFactor
+                        anchors.rightMargin: 16 * guiApp.scaleFactor
+                        verticalAlignment: Qt.AlignVCenter
+                        horizontalAlignment: Qt.AlignLeft
+                        color: currTheme.white
+                        text: section
+                        font: mainFont.dapFont.medium12
+                    }
+                }
+            }
+
+            Component {
+                id: delegateSharedFund
+
+                Rectangle {
+                    width: listViewSharedFunds.width
+                    height: 84 * guiApp.scaleFactor
+                    color: mouseArea.containsMouse || addrArea.containsMouse || addrImgArea.containsMouse || areaDetails.containsMouse || balance.hovered || verificators.hovered || signs.hovered ? currTheme.thirdBackground : currTheme.secondaryBackground
+
+                    MouseArea {
+                        id: mouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                    }
+
+                    ColumnLayout {
+                        anchors.fill: parent
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 16 * guiApp.scaleFactor
+                            height: 30 * guiApp.scaleFactor
+                            spacing: 8 * guiApp.scaleFactor
+
+                            Text {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.fillHeight: true
+                                text: qsTr("Tag: ") + (model.tag === "" ? "<tag is empty>" : model.tag)
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignLeft
+                                font: mainFont.dapFont.medium12
+                                color: currTheme.lime
+                            }
+
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                width: 1 * guiApp.scaleFactor
+                                height: 15 * guiApp.scaleFactor
+                                color: currTheme.disabledClickableObjects
+                            }
+
+                            Text {
+                                text: qsTr("Hash: ") + model.txHash
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.fillHeight: true
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignLeft
+                                font: mainFont.dapFont.regular12
+                                color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
+
+                                MouseArea {
+                                    id: addrArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        showInfoNotification("Hash copied", "check_icon.png");
+                                        clipboard.setText(model.txHash);
+                                    }
+                                }
+                            }
+
+                            Image {
+                                id: networkAddressCopyButtonImage
+                                Layout.alignment: Qt.AlignVCenter
+                                width: 16 * guiApp.scaleFactor
+                                height: 16 * guiApp.scaleFactor
+                                mipmap: true
+                                source: addrArea.containsMouse || addrImgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg" : pathResources + pathTheme + "/icons/other/copy_small.svg"
+
+                                MouseArea {
+                                    id: addrImgArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        showInfoNotification("Hash copied", "check_icon.png");
+                                        clipboard.setText(model.txHash);
+                                    }
+                                }
+                            }
+
+                            Item {
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.leftMargin: 16 * guiApp.scaleFactor
+
+                            // Balance column
+                            ColumnLayout {
+                                Layout.minimumWidth: 140 * guiApp.scaleFactor
+                                Layout.maximumWidth: 140 * guiApp.scaleFactor
+                                spacing: 0
+
+                                Text {
+                                    text: qsTr("Balance:")
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: 18 * guiApp.scaleFactor
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignLeft
+                                    font: mainFont.dapFont.medium11
+                                    color: currTheme.gray
+                                }
+
+                                DapBigText {
+                                    id: balance
+                                    fullText: (model.balance) + " " + (model.token)
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: 36 * guiApp.scaleFactor
+                                    width: 140 * guiApp.scaleFactor
+                                    verticalAlign: Text.AlignVCenter
+                                    horizontalAlign: Text.AlignLeft
+                                    textFont: mainFont.dapFont.regular14
+                                    textColor: currTheme.white
+                                }
+                            }
+
+                            // Verificators column
+                            ColumnLayout {
+                                Layout.minimumWidth: 140 * guiApp.scaleFactor
+                                Layout.maximumWidth: 140 * guiApp.scaleFactor
+                                spacing: 0
+
+                                Text {
+                                    text: qsTr("Verificators:")
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: 18 * guiApp.scaleFactor
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignLeft
+                                    font: mainFont.dapFont.medium11
+                                    color: currTheme.gray
+                                }
+
+                                DapBigText {
+                                    id: verificators
+                                    fullText: model.verificators
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: 36 * guiApp.scaleFactor
+                                    width: 140 * guiApp.scaleFactor
+                                    verticalAlign: Text.AlignVCenter
+                                    horizontalAlign: Text.AlignLeft
+                                    textFont: mainFont.dapFont.regular14
+                                    textColor: currTheme.white
+                                }
+                            }
+
+                            // Signature threshold column
+                            ColumnLayout {
+                                Layout.minimumWidth: 140 * guiApp.scaleFactor
+                                Layout.maximumWidth: 140 * guiApp.scaleFactor
+                                spacing: 0
+
+                                Text {
+                                    text: qsTr("Signature threshold:")
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: 18 * guiApp.scaleFactor
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignLeft
+                                    font: mainFont.dapFont.medium11
+                                    color: currTheme.gray
+                                }
+
+                                DapBigText {
+                                    id: signs
+                                    fullText: model.signatureThreshold
+                                    Layout.alignment: Qt.AlignVCenter
+                                    height: 36 * guiApp.scaleFactor
+                                    width: 140 * guiApp.scaleFactor
+                                    verticalAlign: Text.AlignVCenter
+                                    horizontalAlign: Text.AlignLeft
+                                    textFont: mainFont.dapFont.regular14
+                                    textColor: currTheme.white
+                                }
+                            }
+                            Item {
+                                Layout.fillWidth: true
+                            }
+
+                            Item {
+                                width: 45 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                Layout.rightMargin: 16 * guiApp.scaleFactor
+
+                                Text {
+                                    text: qsTr("Details")
+                                    anchors.fill: parent
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignLeft
+                                    font: mainFont.dapFont.regular14
+                                    color: areaDetails.containsMouse ? currTheme.orange : currTheme.lime
+                                }
+
+                                MouseArea {
+                                    id: areaDetails
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    propagateComposedEvents: true
+                                    onClicked: {
+                                        navigator.openSharedFundDetails(model.txHash, model.network);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    //separator
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 1 * guiApp.scaleFactor
+                        color: currTheme.mainBackground
+                    }
+                }
+            }
+        }
+    }
 }

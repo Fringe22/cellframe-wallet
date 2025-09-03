@@ -2,6 +2,7 @@
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
+
 #include <QFileDialog>
 #include <QFile>
 #include <QDir>
@@ -15,12 +16,14 @@
 #include "DapTransactionRunner.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
-    : DapAbstractModule(parent), m_tokenModel(new DapTokensWalletModel()), m_walletModel(new DapListWalletsModel()), m_infoWallet(new DapInfoWalletModel()), m_walletHashManager(new WalletHashManager()), m_walletController(new DWalletController(this)), m_sharedFundsController(new DapSharedFundsController(this))
+    : DapAbstractModule(parent), m_tokenModel(new DapTokensWalletModel()), m_walletModel(new DapListWalletsModel()), m_infoWallet(new DapInfoWalletModel()), m_walletHashManager(new WalletHashManager()), m_walletController(new DWalletController(this)), m_sharedFundsController(new DapSharedFundsController(s_serviceCtrl, this))
 {
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelList", m_walletModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletModelInfo", m_infoWallet);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletTokensModel", m_tokenModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsController", m_sharedFundsController);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsModel", m_sharedFundsController->getSharedFundsModel());
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsProxyModel", m_sharedFundsController->getSharedFundsProxyModel());
 
     auto *dataManager = s_serviceCtrl->getDataManager();
 
@@ -49,6 +52,25 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     // Connect wallet controller signals
     connect(m_walletController, &DWalletController::operationSuccess, this, &DapModuleWallet::walletOperationSuccess);
     connect(m_walletController, &DWalletController::operationError, this, &DapModuleWallet::walletOperationError);
+
+    // Connect shared funds controller to wallet updates
+    connect(walletsManager, &DapWalletsManager::walletListChanged, m_sharedFundsController, &DapSharedFundsController::smartUpdateWalletsSharedFunds);
+
+    // Connect shared funds controller to network changes - CRITICAL!
+    connect(dataManager, &DapDataManager::networkListChanged, m_sharedFundsController, &DapSharedFundsController::onNetworkListChanged);
+
+    // Connect to network deletion for precise cleanup
+    auto networkManager = dataManager->getNetworkManager();
+    if (networkManager)
+    {
+        connect(networkManager, &DapNetworksManagerBase::deleteNetworksSignal, m_sharedFundsController, [this](const QStringList &deletedNetworks)
+                {
+            for (const QString &network : deletedNetworks)
+            {
+                qDebug() << "[DapModuleWallet] Network deleted:" << network << "- cleaning shared funds";
+                m_sharedFundsController->getSharedFundsModel()->removeNetworkItems(network);
+            } });
+    }
 
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletHashManager", m_walletHashManager);
@@ -469,7 +491,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString validatorFee = userFee.isEmpty() || userFee == "0.0" ? fee : userFee;
     QString validatorFeeDatoshi = mathWorker.coinsToBalance(validatorFee).toString();
 
-    auto &wallets = getWalletsInfo();
+    // auto &wallets = getWalletsInfo();
     QString nodeMode = DapNodeMode::getNodeModeString();
     QString url = DapNodeMode::getNodeUrl();
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::ADDR, addrTo}, {Dap::KeysParam::TOKEN_NAME, sendTicker}, {Dap::KeysParam::AMOUNT, amount}, {Dap::KeysParam::FEE, validatorFeeDatoshi}, {Dap::KeysParam::NODE_URL, url}, {Dap::KeysParam::NODE_MODE_KEY, nodeMode}};

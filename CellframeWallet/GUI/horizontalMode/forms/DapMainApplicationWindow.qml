@@ -656,6 +656,7 @@ Rectangle {
                         height: parent.height
                         hoverEnabled: true
                         propagateComposedEvents: true
+                        cursorShape: Qt.PointingHandCursor
 
                         onClicked: Qt.openUrlExternally(toolTip.contentText)
                         //                        onEntered: canCompactLeftMenu ? mainRowLayout.expandOrCompress(true) : {}

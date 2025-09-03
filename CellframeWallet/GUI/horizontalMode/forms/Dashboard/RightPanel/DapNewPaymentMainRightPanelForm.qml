@@ -275,8 +275,6 @@ DapRectangleLitAndShaded {
 
                         DapTextField {
                             id: textInputAmountPayment
-                            property string realAmount: "0.00"
-                            property string abtAmount: "0.00"
                             Layout.fillWidth: true
                             width: 171 * guiApp.scaleFactor
                             Layout.minimumHeight: 40 * guiApp.scaleFactor

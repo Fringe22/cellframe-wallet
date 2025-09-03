@@ -210,18 +210,6 @@ Page
                                     }
                                 }
                             }
-
-
-
-
-
-//                            DapCopyButton
-//                            {
-//                                id: networkAddressCopyButton
-//                                Layout.alignment: Qt.AlignRight
-//                                onCopyClicked: clipboard.setText(address)
-//                                popupText: qsTr("Address copied")
-//                            }
                         }
                     }
                 }

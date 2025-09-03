@@ -113,7 +113,7 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
         int feeTokenIndex = getTokenIndex(walletNetworkInfo, feeTicker);
         if(feeTokenIndex == -1)
         {
-            mapResult.insert("error", (int)DAP_NO_TOKENS);
+            mapResult.insert("error", (int)DAP_NOT_ENOUGHT_TOKENS_FOR_PAY_FEE);
             mapResult.insert("availBalance", "0.00");
             return mapResult;
         }

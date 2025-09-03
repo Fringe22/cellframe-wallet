@@ -4,8 +4,12 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../../controls"
 import "../../../"
+import "../../Components"
 
 DapRectangleLitAndShaded {
+
+    // Add reference to signature threshold input
+    property alias inputSignatureThreshold: signatureThresholdInput
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
@@ -66,15 +70,13 @@ DapRectangleLitAndShaded {
                 spacing: 0
 
                 Rectangle {
-                    id: frameName
                     color: currTheme.mainBackground
                     Layout.fillWidth: true
                     height: 30 * guiApp.scaleFactor
 
                     Text {
-                        id: textNameWallet
                         color: currTheme.white
-                        text: qsTr("Name of shared funds")
+                        text: qsTr("Tag of shared funds")
                         font: mainFont.dapFont.medium12
                         horizontalAlignment: Text.AlignLeft
                         anchors.verticalCenter: parent.verticalCenter
@@ -83,47 +85,24 @@ DapRectangleLitAndShaded {
                     }
                 }
 
-                ColumnLayout {
+                DapTextField {
+                    id: inputTag
                     Layout.fillWidth: true
                     Layout.leftMargin: 36 * guiApp.scaleFactor
                     Layout.rightMargin: 36 * guiApp.scaleFactor
                     Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.bottomMargin: 20 * guiApp.scaleFactor
-                    height: 74 * guiApp.scaleFactor
+                    defaultPlaceholderText: qsTr("Input the shared fund tag")
+                    font: mainFont.dapFont.regular16
+                    horizontalAlignment: Text.AlignLeft
+                    regExpValidator: /[0-9A-Za-z\_\-]+/
+                    bottomLineVisible: true
+                    bottomLineSpacing: 6 * guiApp.scaleFactor
+                    bottomLineLeftRightMargins: 2 * guiApp.scaleFactor
 
-                    spacing: 16
+                    selectByMouse: true
 
-                    DapTextField {
-                        id: inputName
-                        Layout.fillWidth: true
-                        defaultPlaceholderText: qsTr("Input name of shared funds")
-                        font: mainFont.dapFont.regular16
-                        horizontalAlignment: Text.AlignLeft
-                        regExpValidator: /[0-9A-Za-z\_\-]+/
-                        bottomLineVisible: true
-                        bottomLineSpacing: 6 * guiApp.scaleFactor
-                        bottomLineLeftRightMargins: 2 * guiApp.scaleFactor
-
-                        selectByMouse: true
-
-                        DapContextMenu {}
-                    }
-
-                    DapTextField {
-                        id: inputTag
-                        Layout.fillWidth: true
-                        defaultPlaceholderText: qsTr("Add description")
-                        font: mainFont.dapFont.regular16
-                        horizontalAlignment: Text.AlignLeft
-                        regExpValidator: /[0-9A-Za-z\_\-]+/
-                        bottomLineVisible: true
-                        bottomLineSpacing: 6 * guiApp.scaleFactor
-                        bottomLineLeftRightMargins: 2 * guiApp.scaleFactor
-
-                        selectByMouse: true
-
-                        DapContextMenu {}
-                    }
+                    DapContextMenu {}
                 }
 
                 Rectangle {
@@ -160,10 +139,12 @@ DapRectangleLitAndShaded {
                         backgroundColorShow: currTheme.secondaryBackground
                         mainTextRole: "networkName"
                         font: mainFont.dapFont.regular16
-                        model: networkModel
+                        model: walletModelInfo
                         defaultText: qsTr("Networks")
 
-                        onCurrentDisplayTextChanged: {}
+                        onCurrentDisplayTextChanged: {
+                            walletModule.setWalletTokenModel(comboboxNetwork.displayText);
+                        }
                     }
                 }
 
@@ -189,7 +170,26 @@ DapRectangleLitAndShaded {
                     Layout.fillWidth: true
                     Layout.margins: 20 * guiApp.scaleFactor
                     Layout.leftMargin: 36 * guiApp.scaleFactor
-                    Layout.rightMargin: 36 * guiApp.scaleFactor
+                    Layout.rightMargin: buttonActivate.visible ? 36 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
+
+                    Connections {
+                        target: walletModule
+                        function onCurrentWalletChanged() {
+                            comboboxWallet.displayText = walletModule.getCurrentWalletName();
+                            buttonActivate.statusProtected = walletModelList.get(walletModule.currentWalletIndex).statusProtected;
+                            updateCurrentUserHash();
+                        }
+
+                        function onWalletsModelChanged() {
+                            comboboxWallet.displayText = walletModule.getCurrentWalletName();
+                            buttonActivate.statusProtected = walletModelList.get(walletModule.currentWalletIndex).statusProtected;
+                        }
+
+                        function onListWalletChanged() {
+                            comboboxWallet.displayText = walletModule.getCurrentWalletName();
+                            buttonActivate.statusProtected = walletModelList.get(walletModule.currentWalletIndex).statusProtected;
+                        }
+                    }
 
                     RowLayout {
                         anchors.fill: parent
@@ -198,40 +198,35 @@ DapRectangleLitAndShaded {
                         DapCustomComboBox {
                             id: comboboxWallet
 
+                            backgroundColorShow: enabled ? currTheme.secondaryBackground : currTheme.disabledClickableObjects
                             Layout.fillWidth: true
-                            backgroundColorShow: currTheme.mainBackground
                             model: walletModelList
                             mainTextRole: "walletName"
                             font: mainFont.dapFont.regular16
                             defaultText: qsTr("Wallets")
+                            displayText: walletModule.currentWalletName
+                            enabled: !hashComponent.isSetCurrentUserHash
+                            onItemSelected: {
+                                walletModule.setCurrentWallet(comboboxWallet.displayText);
+                                updateCurrentUserHash();
+                            }
 
-                            onCurrentDisplayTextChanged: {}
+                            Component.onCompleted: {
+                                setCurrentIndex(walletModule.currentWalletIndex);
+                            }
                         }
 
                         Rectangle {
                             id: buttonActivate
 
-                            property string statusProtected: walletModelList.get(comboboxWallet.currentIndex).statusProtected
+                            property string statusProtected: walletModelList.get(walletModule.currentWalletIndex).statusProtected
                             Layout.leftMargin: 8 * guiApp.scaleFactor
-                            enabled: statusProtected === "non-Active" && comboboxWallet.currentIndex !== -1
+                            enabled: statusProtected === "non-Active" && walletModule.currentWalletIndex !== -1
                             visible: enabled
                             width: 32 * guiApp.scaleFactor
                             height: 32 * guiApp.scaleFactor
                             radius: 4
                             color: area.containsMouse ? currTheme.disabledClickableObjects : currTheme.rowHover
-
-                            Connections {
-                                target: walletModule
-                                function onWalletsModelChanged() {
-                                    buttonActivate.statusProtected = walletModelList.get(comboboxWallet.currentIndex).statusProtected;
-                                }
-                                function onCurrentWalletChanged() {
-                                    buttonActivate.statusProtected = walletModelList.get(comboboxWallet.currentIndex).statusProtected;
-                                }
-                                function onListWalletChanged() {
-                                    buttonActivate.statusProtected = walletModelList.get(comboboxWallet.currentIndex).statusProtected;
-                                }
-                            }
 
                             Image {
                                 anchors.centerIn: parent
@@ -253,7 +248,7 @@ DapRectangleLitAndShaded {
                                 anchors.fill: parent
 
                                 onClicked: {
-                                    if (buttonActivate.statusProtected === "non-Active" && comboboxWallet.currentIndex !== -1) {
+                                    if (buttonActivate.statusProtected === "non-Active" && walletModule.currentWalletIndex !== -1) {
                                         walletActivatePopup.show(comboboxWallet.displayText, false);
                                     }
                                 }
@@ -287,8 +282,6 @@ DapRectangleLitAndShaded {
 
                     DapTextField {
                         id: inputAmount
-                        property string realAmount: "0.00"
-                        property string abtAmount: "0.00"
                         Layout.fillWidth: true
                         // width: 171 * guiApp.scaleFactor
                         Layout.minimumHeight: 40 * guiApp.scaleFactor
@@ -323,7 +316,7 @@ DapRectangleLitAndShaded {
                             defaultText: qsTr("Tokens")
                             backgroundColorShow: currTheme.secondaryBackground
                             mainTextRole: "tokenName"
-                            model: walletTokensModel //todo: change model
+                            model: walletTokensModel
                             font: mainFont.dapFont.regular16
 
                             onCurrentTextChanged: {}
@@ -347,91 +340,20 @@ DapRectangleLitAndShaded {
                     }
                 }
 
-                Rectangle {
+                AddHashComponent {
+                    id: hashComponent
                     Layout.fillWidth: true
                     Layout.leftMargin: 36 * guiApp.scaleFactor
                     Layout.rightMargin: 36 * guiApp.scaleFactor
                     Layout.topMargin: 20 * guiApp.scaleFactor
-                    Layout.bottomMargin: 16 * guiApp.scaleFactor
-                    height: 40 * guiApp.scaleFactor
-                    color: "transparent"
-
-                    DapTextField {
-                        id: inputVerificatorHash
-                        anchors.verticalCenter: parent.verticalCenter
-                        defaultPlaceholderText: qsTr("Add public key hash")
-                        font: mainFont.dapFont.regular16
-                        horizontalAlignment: Text.AlignLeft
-                        anchors.fill: parent
-                        regExpValidator: /^0x[0-9A-Fa-f]{64}$/
-                        borderWidth: 1 * guiApp.scaleFactor
-                        borderRadius: 4 * guiApp.scaleFactor
-                        selectByMouse: true
-
-                        Keys.onReturnPressed: focus = false
-                        Keys.onEnterPressed: focus = false
-
-                        DapContextMenu {}
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 36 * guiApp.scaleFactor
-                    Layout.rightMargin: 36 * guiApp.scaleFactor
                     Layout.bottomMargin: 20 * guiApp.scaleFactor
-                    spacing: 8 * guiApp.scaleFactor
 
-                    DapButton {
-                        id: buttonAddMe
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 42 * guiApp.scaleFactor
-                        textButton: qsTr("Add me as verificator")
-                        horizontalAligmentText: Text.AlignHCenter
-                        fontButton: mainFont.dapFont.medium14
-                        defaultColorNormal0: currTheme.inputActive
-                        defaultColorNormal1: currTheme.inputActive
-                        defaultColorHovered0: currTheme.gray
-                        defaultColorHovered1: currTheme.gray
-                        colorButtonTextNormal: currTheme.white
-                        colorButtonTextHover: currTheme.white
-                        borderWidthButton: 0
-                        hoverImageButton: "qrc:/otherQrc/otherQrc/gui_icons/plus-circle.svg"
-                        normalImageButton: "qrc:/otherQrc/otherQrc/gui_icons/plus-circle.svg"
-                        widthImageButton: 24 * guiApp.scaleFactor
-                        heightImageButton: 24 * guiApp.scaleFactor
-                        indentImageLeftButton: 42 * guiApp.scaleFactor
-                        radius: 4 * guiApp.scaleFactor
-
-                        onClicked: {
-                            addCurrentUserAsVerificator();
-                        }
+                    onAddMyHash: {
+                        addCurrentUserAsVerificator();
                     }
 
-                    DapButton {
-                        id: buttonAddAnother
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 42 * guiApp.scaleFactor
-                        textButton: qsTr("Add another key hash")
-                        horizontalAligmentText: Text.AlignHCenter
-                        fontButton: mainFont.dapFont.medium14
-                        defaultColorNormal0: currTheme.inputActive
-                        defaultColorNormal1: currTheme.inputActive
-                        defaultColorHovered0: currTheme.gray
-                        defaultColorHovered1: currTheme.gray
-                        colorButtonTextNormal: currTheme.white
-                        colorButtonTextHover: currTheme.white
-                        borderWidthButton: 0
-                        hoverImageButton: "qrc:/otherQrc/otherQrc/gui_icons/plus-circle.svg"
-                        normalImageButton: "qrc:/otherQrc/otherQrc/gui_icons/plus-circle.svg"
-                        widthImageButton: 24 * guiApp.scaleFactor
-                        heightImageButton: 24 * guiApp.scaleFactor
-                        indentImageLeftButton: 40 * guiApp.scaleFactor
-                        radius: 4 * guiApp.scaleFactor
-
-                        onClicked: {
-                            addAnotherVerificator();
-                        }
+                    onAddAnotherHash: {
+                        hashComponent.addAnotherUserHash();
                     }
                 }
 
@@ -479,6 +401,24 @@ DapRectangleLitAndShaded {
                     }
                 }
 
+                Text {
+                    id: textWarning
+
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: 281 * guiApp.scaleFactor
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
+                    Layout.topMargin: 14 * guiApp.scaleFactor
+                    Layout.bottomMargin: 12 * guiApp.scaleFactor
+
+                    color: currTheme.neon
+                    text: qsTr("Not enough available tokens. Enter a lower value.")
+                    font: mainFont.dapFont.regular12
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    visible: false
+                }
+
                 DapButton {
                     id: buttonCreate
                     implicitHeight: 36 * guiApp.scaleFactor
@@ -496,102 +436,47 @@ DapRectangleLitAndShaded {
                     }
                 }
 
-                Component.onCompleted: {}
+                Component.onCompleted: {
+                    // Initialize current user hash
+                    updateCurrentUserHash();
+                }
             }
         }
     }
 
     // JavaScript functions for shared funds operations
     function createSharedFunds() {
+        textWarning.visible = false;
+        textWarning.text = "";
+
+        var resValidate = validateInputs();
+
         // Validate input fields
-        if (!validateInputs()) {
+        if (resValidate !== "") {
+            textWarning.visible = true;
+            textWarning.text = resValidate;
             return;
         }
 
         // Prepare arguments for shared funds creation (hold operation)
-        var currentWallet = walletModelList.get(comboboxWallet.currentIndex);
+        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
         var walletAddress = "";
         if (currentWallet) {
-            walletAddress = walletModule.getAddressWallet(comboboxNetwork.currentDisplayText, currentWallet.walletName);
+            walletAddress = walletModule.getAddressWallet(comboboxNetwork.displayText, currentWallet.walletName);
         }
+        var validator_fee = walletModule.getFee(comboboxNetwork.displayText);
 
         var args = {
-            // Required parameters according to DapTxSharedHold.cpp using exact CommandKeys
-            "network": comboboxNetwork.currentDisplayText          // Dap::KeysParam::NETWORK_NAME
-            ,
-            "wallet_address": walletAddress                        // Dap::KeysParam::WALLET_ADDRESS
-            ,
-            "token": comboboxToken.currentDisplayText              // Dap::KeysParam::TOKEN_TICKER
-            ,
-            "amount": inputAmount.text                             // Dap::KeysParam::AMOUNT
-            ,
-            "fee": getFeeForNetwork(comboboxNetwork.currentDisplayText) // Dap::KeysParam::FEE
-            ,
-            "signs_minimum": inputSignatureThreshold.text         // Dap::KeysParam::SIGNS_MINIMUM
-            ,
-            "pkey_hashes": getVerificatorHashes()                  // Dap::KeysParam::PKEY_HASHES
-            ,
-            "tag": inputTag.text || inputName.text                 // Dap::KeysParam::TAG
+            "network": comboboxNetwork.displayText,
+            "wallet_address": walletAddress,
+            "wallet_name": currentWallet.walletName,
+            "token": comboboxToken.displayText,
+            "amount": inputAmount.text,
+            "fee": validator_fee.validator_fee,
+            "signs_minimum": inputSignatureThreshold.text,
+            "pkey_hashes": getVerificatorHashes(),
+            "tag": inputTag.text
         };
-
-        // Final validation of all arguments
-        var finalValidation = true;
-        var validationErrors = [];
-
-        if (!args.network || args.network.length === 0) {
-            validationErrors.push("Network is empty");
-            finalValidation = false;
-        }
-        if (!args.wallet_address || args.wallet_address.length === 0) {
-            validationErrors.push("Wallet address is empty");
-            finalValidation = false;
-        }
-        if (!args.token || args.token.length === 0) {
-            validationErrors.push("Token is empty");
-            finalValidation = false;
-        }
-        if (!args.amount || args.amount === "0" || args.amount === "0.0") {
-            validationErrors.push("Amount is zero or empty");
-            finalValidation = false;
-        }
-        if (!args.fee || args.fee === "0" || args.fee === "0.0") {
-            validationErrors.push("Fee is zero or empty");
-            finalValidation = false;
-        }
-        if (!args.signs_minimum || args.signs_minimum === "0") {
-            validationErrors.push("Signs minimum is zero or empty");
-            finalValidation = false;
-        }
-        if (!args.pkey_hashes || args.pkey_hashes.length === 0) {
-            validationErrors.push("Verificator hashes are empty");
-            finalValidation = false;
-        }
-        if (!args.tag || args.tag.length === 0) {
-            validationErrors.push("Tag is empty");
-            finalValidation = false;
-        }
-
-        if (!finalValidation) {
-            console.log("=== FINAL VALIDATION FAILED ===");
-            for (var i = 0; i < validationErrors.length; i++) {
-                console.log("Error:", validationErrors[i]);
-            }
-            console.log("===============================");
-            return;
-        }
-
-        // Log all parameters for debugging
-        console.log("=== Creating Shared Funds ===");
-        console.log("Network:", args.network);
-        console.log("Wallet Address:", args.wallet_address);
-        console.log("Token:", args.token);
-        console.log("Amount:", args.amount);
-        console.log("Fee:", args.fee);
-        console.log("Signs Minimum:", args.signs_minimum);
-        console.log("Verificator Hashes:", args.pkey_hashes);
-        console.log("Tag:", args.tag);
-        console.log("Full args:", JSON.stringify(args));
-        console.log("=============================");
 
         sharedFundsController.sharedHold(args);
     }
@@ -602,12 +487,12 @@ DapRectangleLitAndShaded {
             console.log("Error: Please select a network first");
             return;
         }
-        if (comboboxWallet.currentIndex === -1) {
+        if (walletModule.currentWalletIndex === -1) {
             console.log("Error: Please select a wallet first");
             return;
         }
 
-        var currentWallet = walletModelList.get(comboboxWallet.currentIndex);
+        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
         if (!currentWallet) {
             console.log("Error: Cannot get current wallet");
             return;
@@ -619,105 +504,79 @@ DapRectangleLitAndShaded {
             return;
         }
 
-        var walletAddress = walletModule.getAddressWallet(comboboxNetwork.currentDisplayText, currentWallet.walletName);
-        if (!walletAddress || walletAddress.length === 0) {
-            console.log("Error: Cannot get wallet address");
-            return;
+        // Get public key hash from wallet model
+        var publicKeyHash = currentWallet.publicKeyHash;
+        if (!publicKeyHash || publicKeyHash.length === 0) {
+            console.log("Error: Public key hash not available for wallet", currentWallet.walletName);
+            console.log("Note: This may happen in Node mode where public key hash extraction is not yet implemented");
+
+            // Fallback: try to get wallet address and use it as placeholder
+            var walletAddress = walletModule.getAddressWallet(comboboxNetwork.displayText, currentWallet.walletName);
+            if (walletAddress && walletAddress.length > 0) {
+                publicKeyHash = "0x" + walletAddress.replace(/^0x/, "").padEnd(64, "0");
+            } else {
+                console.log("Error: Cannot get wallet address either");
+                return;
+            }
         }
 
-        // For now, use wallet address as placeholder for public key hash
-        // TODO: Convert wallet address to actual public key hash
-        var publicKeyHash = "0x" + walletAddress.replace(/^0x/, "").padEnd(64, "0");
-
-        // Add to verificator hash field if empty
-        if (inputVerificatorHash.text.length === 0) {
-            inputVerificatorHash.text = publicKeyHash;
-            console.log("Added current wallet as verificator:", publicKeyHash);
-        } else {
-            console.log("Verificator field already filled. Use 'Add another key hash' for multiple verificators");
-        }
-    }
-
-    function addAnotherVerificator() {
-        // TODO: Implement dynamic addition of verificator fields
-        console.log("Adding another key hash field");
-    // This should create a new DapTextField for another public key hash
+        // Add to hash component
+        hashComponent.addCurrentUserHash(publicKeyHash);
+        hashComponent.setCurrentUserHash(publicKeyHash);
     }
 
     function validateInputs() {
+
         // Check name (tag)
-        if (inputName.text.length === 0) {
-            console.log("Error: Name is required");
-            return false;
+        if (inputTag.text === "") {
+            return qsTr("Tag is required");
         }
 
         // Check network selection
-        if (comboboxNetwork.currentIndex === -1 || !comboboxNetwork.currentDisplayText) {
-            console.log("Error: Network must be selected");
-            return false;
+        if (comboboxNetwork.displayText === "" || comboboxNetwork.displayText === "Networks") {
+            return qsTr("Network must be selected");
         }
 
         // Check wallet selection
-        if (comboboxWallet.currentIndex === -1) {
-            console.log("Error: Wallet must be selected");
-            return false;
+        if (comboboxWallet.displayText === "" || comboboxWallet.displayText === "Wallets") {
+            return qsTr("Wallet must be selected");
         }
 
         // Check wallet is activated
-        var currentWallet = walletModelList.get(comboboxWallet.currentIndex);
+        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
         if (!currentWallet || currentWallet.statusProtected === "non-Active") {
-            console.log("Error: Selected wallet must be activated");
-            return false;
+            return qsTr("Selected wallet must be activated");
         }
 
         // Check wallet address can be obtained
-        var walletAddress = walletModule.getAddressWallet(comboboxNetwork.currentDisplayText, currentWallet.walletName);
+        var walletAddress = walletModule.getAddressWallet(comboboxNetwork.displayText, currentWallet.walletName);
         if (!walletAddress || walletAddress.length === 0) {
-            console.log("Error: Cannot get wallet address for selected network");
-            return false;
+            return qsTr("Cannot get wallet address for selected network");
         }
 
         // Check amount
-        if (inputAmount.text.length === 0) {
-            console.log("Error: Amount is required");
-            return false;
-        }
-        var amount = parseFloat(inputAmount.text);
-        if (isNaN(amount) || amount <= 0) {
-            console.log("Error: Valid positive amount is required");
-            return false;
-        }
-
-        // Check token balance
-        var tokenBalance = walletModule.getTokenBalance(comboboxNetwork.currentDisplayText, comboboxToken.currentDisplayText, currentWallet.walletName);
-        var balance = parseFloat(tokenBalance);
-        if (isNaN(balance) || balance < amount) {
-            console.log("Error: Insufficient token balance. Available:", tokenBalance, "Required:", amount);
-            return false;
+        if (inputAmount.text === "" || inputAmount.text === "0" || inputAmount.text === "0.0" || inputAmount.text === ".0" || inputAmount.text === "0.") {
+            return qsTr("Amount is required");
         }
 
         // Check token selection
-        if (comboboxToken.currentIndex === -1 || !comboboxToken.currentDisplayText) {
-            console.log("Error: Token must be selected");
-            return false;
-        }
-
-        // Check signature threshold
-        if (inputSignatureThreshold.text.length === 0) {
-            console.log("Error: Signature threshold is required");
-            return false;
-        }
-        var signsMin = parseInt(inputSignatureThreshold.text);
-        if (isNaN(signsMin) || signsMin <= 0) {
-            console.log("Error: Valid positive signature threshold is required");
-            return false;
+        if (comboboxToken.displayText === "" || comboboxToken.displayText === "Tokens") {
+            return qsTr("Token is not selected");
         }
 
         // Check verificator hashes
         var hashes = getVerificatorHashes();
         if (hashes.length === 0) {
-            console.log("Error: At least one verificator hash is required");
-            return false;
+            return qsTr("At least one verificator hash is required");
+        }
+
+        // Check signature threshold
+        if (inputSignatureThreshold.text.length === 0) {
+            return qsTr("Signature threshold is required");
+        }
+        var signsMin = parseInt(inputSignatureThreshold.text);
+        if (isNaN(signsMin) || signsMin <= 0) {
+            return qsTr("Valid positive signature threshold is required");
         }
 
         // Validate hash format
@@ -728,8 +587,7 @@ DapRectangleLitAndShaded {
         for (var i = 0; i < hashArray.length; i++) {
             var hash = hashArray[i].trim();
             if (!hashRegex.test(hash)) {
-                console.log("Error: Invalid verificator hash format:", hash);
-                return false;
+                return (qsTr("Invalid verificator hash format: ") + hash);
             }
         }
 
@@ -738,51 +596,41 @@ DapRectangleLitAndShaded {
             return h.length > 0;
         });
         if (signsMin > hashArray.length) {
-            console.log("Error: Signature threshold cannot exceed number of verificators");
-            return false;
+            return qsTr("Signature threshold cannot exceed number of verificators");
         }
 
-        // Check fee availability
-        var fee = getFeeForNetwork(comboboxNetwork.currentDisplayText);
-        if (!fee || fee === "0" || fee === "0.0") {
-            console.log("Error: Cannot determine network fee");
-            return false;
-        }
+        var validator_fee = walletModule.getFee(comboboxNetwork.displayText);
 
-        return true;
+        var data = {
+            "network": comboboxNetwork.displayText,
+            "amount": inputAmount.text,
+            "send_ticker": comboboxToken.displayText,
+            "wallet_name": currentWallet.walletName,
+            "validator_fee": validator_fee.validator_fee
+        };
+
+        var res = walletModule.approveTx(data);
+
+        switch (res.error) {
+        case 0:
+            console.info("Validate shared fund: Correct tx data");
+            return "";
+        case 1:
+            return qsTr("Error processing network information");
+        case 2:
+            return qsTr("Not enough available tokens. Maximum value with fee = %1.").arg(res.availBalance);
+        case 3:
+            return qsTr("Not enough available tokens for fee. Balance = %1. Current fee value = %2").arg(res.initialBalance).arg(res.feeSum);
+        case 4:
+            return qsTr("No tokens for create transaction");
+        default:
+            return qsTr("Unknown error");
+        }
     }
 
     function getVerificatorHashes() {
-        // Collect all verificator public key hashes
-        var hashes = [];
-
-        // Add main verificator hash if provided
-        if (inputVerificatorHash.text.length > 0) {
-            hashes.push(inputVerificatorHash.text);
-        }
-
-        // TODO: Add other verificator hashes from dynamic fields
-
-        return hashes.join(",");
-    }
-
-    function getFeeForNetwork(networkName) {
-        // Get fee from wallet module
-        if (!networkName || networkName.length === 0) {
-            return "0.01"; // Default fallback
-        }
-
-        try {
-            var feeInfo = walletModule.getFee(networkName);
-            if (feeInfo && feeInfo.netFee) {
-                return feeInfo.netFee;
-            }
-        } catch (e) {
-            console.log("Error getting fee for network:", networkName, e);
-        }
-
-        // Fallback to default fee
-        return "0.01";
+        // Get hashes from hash component
+        return hashComponent.getHashListAsString();
     }
 
     // Connect to shared funds controller signals
@@ -790,47 +638,36 @@ DapRectangleLitAndShaded {
         target: sharedFundsController
 
         function onSigSharedHold(result) {
-            console.log("=== Shared Hold Result ===");
-            console.log("Result type:", typeof result);
-            console.log("Result:", JSON.stringify(result));
+            commandResult = result;
 
-            // Handle different result formats
-            var success = false;
-            var errorMessage = "";
-
-            if (typeof result === "object" && result !== null) {
-                // Check for success indicators
-                if (result.success === true || result.status === "success" || result.error === undefined) {
-                    success = true;
-                } else if (result.success === false || result.status === "error" || result.error !== undefined) {
-                    success = false;
-                    errorMessage = result.error || result.message || "Unknown error occurred";
-                }
-            } else if (typeof result === "string") {
-                // String result - check if it contains error keywords
-                var resultStr = result.toLowerCase();
-                if (resultStr.includes("error") || resultStr.includes("failed") || resultStr.includes("invalid")) {
-                    success = false;
-                    errorMessage = result;
-                } else {
-                    success = true;
-                }
-            }
-
-            console.log("Parsed success:", success);
-            console.log("Parsed error:", errorMessage);
-            console.log("========================");
-
-            if (success) {
-                console.log("Shared funds created successfully!");
-                navigator.openDoneCreateSharedFunds();
-            } else {
-                console.log("Error creating shared funds:", errorMessage);
-                // TODO: Show error message to user in UI popup
-            }
+            navigator.openDoneCreateSharedFunds();
         }
     }
 
-    // Add reference to signature threshold input
-    property alias inputSignatureThreshold: signatureThresholdInput
+    function updateCurrentUserHash() {
+        // Update current user hash in hash component when wallet selection changes
+        if (walletModule.currentWalletIndex === -1 || comboboxNetwork.currentIndex === -1) {
+            hashComponent.setCurrentUserHash("");
+            return;
+        }
+
+        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
+        if (!currentWallet) {
+            hashComponent.setCurrentUserHash("");
+            return;
+        }
+
+        // Check if wallet is activated
+        if (currentWallet.statusProtected === "non-Active") {
+            hashComponent.setCurrentUserHash("");
+            return;
+        }
+
+        // Get public key hash from wallet model
+        var publicKeyHash = currentWallet.publicKeyHash;
+
+        hashComponent.resetMyKeyFlag()
+        hashComponent.setCurrentUserHash(publicKeyHash);
+        hashComponent.checkMyKeyFlag()
+    }
 }

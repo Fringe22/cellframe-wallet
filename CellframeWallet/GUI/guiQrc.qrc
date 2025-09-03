@@ -703,6 +703,7 @@
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DoneCreateSharedFunds.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/AddHashComponent.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -722,5 +723,9 @@
         <file>otherQrc/Splash-screen mob.svg</file>
         <file>otherQrc/gui_icons/minus-circle.svg</file>
         <file>otherQrc/gui_icons/plus-circle.svg</file>
+        <file>otherQrc/gui_illustrations/shared_funds.svg</file>
+        <file>otherQrc/gui_illustrations/shared_funds.png</file>
+        <file>otherQrc/gui_icons/copy_icon.svg</file>
+        <file>otherQrc/gui_icons/trash_icon.svg</file>
     </qresource>
 </RCC>
