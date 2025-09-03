@@ -49,6 +49,7 @@ Page
                 {
                     if(tabSelector.selectedTab === "Tokens")
                     {
+                        sharedFundsController.clearSelectedSharedFund();
                         navigator.popPage()
                         loader.setSource(tokensPage)
                     }

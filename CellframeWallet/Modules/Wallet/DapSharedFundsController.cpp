@@ -325,6 +325,13 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                         {
                             QJsonArray hashesArray = verifyObj["owner_hashes"].toArray();
                             details["verificators"] = hashesArray.size();
+
+                            QStringList ownersList;
+                            for (const QJsonValue &ov : hashesArray)
+                            {
+                                ownersList << ov.toString();
+                            }
+                            details["ownerHashes"] = ownersList;
                         }
                     }
 
@@ -333,6 +340,13 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                     {
                         details["waitingOperationsCount"] = obj["waiting_operations_count"].toInt();
                     }
+
+                    // Parse tx_hash_final if provided
+                    if (obj.contains("tx_hash_final"))
+                    {
+                        details["txHashFinal"] = obj["tx_hash_final"].toString();
+                    }
+
 
                     // Update the account details for each pending network and remove each pair
                     for (const QString &networkName : networks)
@@ -354,9 +368,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                 }
             }
         }
-    }
-    else
-    {
     }
 }
 
@@ -419,14 +430,7 @@ void DapSharedFundsController::rcvSharedList(const QVariant &rcvData)
                     }
                 }
             }
-            else
-            {
-            }
         }
-        else
-        {
-        }
-
         return;
     }
 }
@@ -547,9 +551,6 @@ void DapSharedFundsController::startAutoUpdate()
     {
         m_updateTimer->start();
     }
-    else
-    {
-    }
 }
 
 void DapSharedFundsController::stopAutoUpdate()
@@ -603,6 +604,76 @@ void DapSharedFundsController::deactivateTab()
 
     // Clear pending requests
     m_pendingDetailRequests.clear();
+}
+
+void DapSharedFundsController::setSelectedSharedFund(const QString &txHash, const QString &network)
+{
+    // Find the shared fund in the model
+    if (m_sharedFundsModel)
+    {
+        for (int i = 0; i < m_sharedFundsModel->size(); ++i)
+        {
+            auto item = m_sharedFundsModel->getItem(i);
+            if (item.txHash == txHash && item.network == network)
+            {
+                // Found the item, copy data to selected fund
+                m_selectedSharedFund.publicKeyHash = item.publicKeyHash;
+                m_selectedSharedFund.walletName = item.walletName;
+                m_selectedSharedFund.walletPath = item.walletPath;
+                m_selectedSharedFund.network = item.network;
+                m_selectedSharedFund.txHash = item.txHash;
+                m_selectedSharedFund.txHashFinal = item.txHashFinal;
+                m_selectedSharedFund.tag = item.tag;
+                m_selectedSharedFund.balance = item.balance;
+                m_selectedSharedFund.token = item.token;
+                m_selectedSharedFund.creator = item.creator;
+                m_selectedSharedFund.signatureThreshold = item.signatureThreshold;
+                m_selectedSharedFund.verificators = item.verificators;
+                m_selectedSharedFund.waitingOperationsCount = item.waitingOperationsCount;
+                m_selectedSharedFund.waitingOperationsHashes = item.waitingOperationsHashes;
+                m_selectedSharedFund.ownerHashes = item.ownerHashes;
+                m_selectedSharedFund.haveFunds = item.haveFunds;
+                m_selectedSharedFund.isValid = true;
+
+                qDebug() << "[DapSharedFundsController] Selected shared fund:" << txHash << "network:" << network;
+                break;
+            }
+        }
+    }
+}
+
+void DapSharedFundsController::clearSelectedSharedFund()
+{
+    m_selectedSharedFund = SelectedSharedFundData(); // Reset to default (all fields cleared, isValid = false)
+    qDebug() << "[DapSharedFundsController] Cleared selected shared fund";
+}
+
+QVariantMap DapSharedFundsController::getSelectedSharedFundData() const
+{
+    QVariantMap data;
+
+    if (m_selectedSharedFund.isValid)
+    {
+        data["publicKeyHash"] = m_selectedSharedFund.publicKeyHash;
+        data["walletName"] = m_selectedSharedFund.walletName;
+        data["walletPath"] = m_selectedSharedFund.walletPath;
+        data["walletAddress"] = m_selectedSharedFund.walletAddress;
+        data["network"] = m_selectedSharedFund.network;
+        data["txHash"] = m_selectedSharedFund.txHash;
+        data["txHashFinal"] = m_selectedSharedFund.txHashFinal;
+        data["tag"] = m_selectedSharedFund.tag;
+        data["balance"] = m_selectedSharedFund.balance;
+        data["token"] = m_selectedSharedFund.token;
+        data["creator"] = m_selectedSharedFund.creator;
+        data["signatureThreshold"] = m_selectedSharedFund.signatureThreshold;
+        data["verificators"] = m_selectedSharedFund.verificators;
+        data["waitingOperationsCount"] = m_selectedSharedFund.waitingOperationsCount;
+        data["waitingOperationsHashes"] = m_selectedSharedFund.waitingOperationsHashes;
+        data["ownerHashes"] = m_selectedSharedFund.ownerHashes;
+        data["haveFunds"] = m_selectedSharedFund.haveFunds;
+    }
+
+    return data;
 }
 
 void DapSharedFundsController::forceFullUpdate()

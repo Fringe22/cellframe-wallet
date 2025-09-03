@@ -31,6 +31,8 @@ protected:
     Q_PROPERTY(int verificators READ verificators NOTIFY verificatorsChanged)
     Q_PROPERTY(int waitingOperationsCount READ waitingOperationsCount NOTIFY waitingOperationsCountChanged)
     Q_PROPERTY(QStringList waitingOperationsHashes READ waitingOperationsHashes NOTIFY waitingOperationsHashesChanged)
+    Q_PROPERTY(QString txHashFinal READ txHashFinal NOTIFY txHashFinalChanged)
+    Q_PROPERTY(QStringList ownerHashes READ ownerHashes NOTIFY ownerHashesChanged)
     Q_PROPERTY(bool haveFunds READ haveFunds NOTIFY haveFundsChanged)
 
 protected:
@@ -51,6 +53,7 @@ public:
     Q_INVOKABLE QString walletPath() const;
     Q_INVOKABLE QString network() const;
     Q_INVOKABLE QString txHash() const;
+    Q_INVOKABLE QString txHashFinal() const;
     Q_INVOKABLE QString tag() const;
     Q_INVOKABLE QString balance() const;
     Q_INVOKABLE QString token() const;
@@ -59,6 +62,7 @@ public:
     Q_INVOKABLE int verificators() const;
     Q_INVOKABLE int waitingOperationsCount() const;
     Q_INVOKABLE QStringList waitingOperationsHashes() const;
+    Q_INVOKABLE QStringList ownerHashes() const;
     Q_INVOKABLE bool haveFunds() const;
 
 signals:
@@ -75,6 +79,8 @@ signals:
     void verificatorsChanged();
     void waitingOperationsCountChanged();
     void waitingOperationsHashesChanged();
+    void txHashFinalChanged();
+    void ownerHashesChanged();
     void haveFundsChanged();
 
 public:
@@ -96,6 +102,7 @@ public:
         walletPath,
         network,
         txHash,
+        txHashFinal,
         tag,
         balance,
         token,
@@ -104,6 +111,7 @@ public:
         verificators,
         waitingOperationsCount,
         waitingOperationsHashes,
+        ownerHashes,
         haveFunds
     };
     Q_ENUM(FieldId)
@@ -115,6 +123,7 @@ public:
         QString walletPath = QString();
         QString network = QString();
         QString txHash = QString();
+        QString txHashFinal = QString();
         QString tag = QString();
         QString balance = QString();
         QString token = QString();
@@ -123,6 +132,7 @@ public:
         int verificators = 0;
         int waitingOperationsCount = 0;
         QStringList waitingOperationsHashes;
+        QStringList ownerHashes;
         bool haveFunds = false;
     };
 

@@ -666,8 +666,8 @@ DapRectangleLitAndShaded {
         // Get public key hash from wallet model
         var publicKeyHash = currentWallet.publicKeyHash;
 
-        hashComponent.resetMyKeyFlag()
+        hashComponent.resetMyKeyFlag();
         hashComponent.setCurrentUserHash(publicKeyHash);
-        hashComponent.checkMyKeyFlag()
+        hashComponent.checkMyKeyFlag();
     }
 }

@@ -31,6 +31,9 @@ DapPage {
     readonly property string defaultSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml"
     readonly property string createSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml"
     readonly property string doneCreateSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DoneCreateSharedFunds.qml"
+    readonly property string actionsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/SharedFundsActionsRightPanel.qml"
+    readonly property string verificatorsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/VerificatorsSharedFundsRightPanel.qml"
+    readonly property string pendingSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml"
 
 
     property bool isDefaultFrameVisible: true
@@ -154,6 +157,22 @@ DapPage {
             currentRightPanel = "doneCreateSharedFunds";
         }
 
+        function openActionsSharedFunds()
+        {
+            dapRightPanel.push(actionsSharedFunds);
+            currentRightPanel = "actionsSharedFunds";
+        }
+        function openVerificatorsSharedFunds()
+        {
+            dapRightPanel.push(verificatorsSharedFunds);
+            currentRightPanel = "verificatorsSharedFunds";
+        }
+        function openPendingSharedFunds()
+        {
+            dapRightPanel.push(pendingSharedFunds);
+            currentRightPanel = "pendingSharedFunds";
+        }
+
 
     }
 
@@ -262,6 +281,7 @@ DapPage {
         walletModule.statusProcessing = false;
         txExplorerModule.statusProcessing = false;
         modelHistory.setLastActions(false);
+        sharedFundsController.clearSelectedSharedFund();
         dapRightPanel.clear();
     }
 

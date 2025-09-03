@@ -41,6 +41,11 @@ public:
     DapSharedFundsModel *getSharedFundsModel() const { return m_sharedFundsModel; }
     DapSharedFundsProxyModel *getSharedFundsProxyModel() const { return m_sharedFundsProxyModel; }
 
+    // Selected shared fund management
+    Q_INVOKABLE void setSelectedSharedFund(const QString &txHash, const QString &network);
+    Q_INVOKABLE void clearSelectedSharedFund();
+    Q_INVOKABLE QVariantMap getSelectedSharedFundData() const;
+
 signals:
     // Shared Funds Response Signals (only for user actions)
     void sigSharedHold(const QVariant &result);
@@ -73,6 +78,29 @@ private:
     bool m_isTabActive = false;
     bool m_isFirstUpdateAfterActivation = true;
     QMultiMap<QString, QString> m_pendingDetailRequests;
+
+    // Selected shared fund data for details panel
+    struct SelectedSharedFundData
+    {
+        QString publicKeyHash;
+        QString walletName;
+        QString walletPath;
+        QString walletAddress;
+        QString network;
+        QString txHash;
+        QString txHashFinal;
+        QString tag;
+        QString balance;
+        QString token;
+        QString creator;
+        int signatureThreshold = 0;
+        int verificators = 0;
+        int waitingOperationsCount = 0;
+        QStringList waitingOperationsHashes;
+        QStringList ownerHashes;
+        bool haveFunds = false;
+        bool isValid = false;
+    } m_selectedSharedFund;
 };
 
 #endif // DAPSHAREDFUNDSCONTROLLER_H

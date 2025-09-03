@@ -32,6 +32,7 @@ Page {
 
         function onCurrentWalletChanged() {
             sharedFundsProxyModel.setWalletFilter(walletModelList.get(walletModule.currentWalletIndex).walletName);
+            navigator.openDefaultSharedFundsPanel();
         }
     }
 
@@ -134,6 +135,11 @@ Page {
                         id: mouseArea
                         anchors.fill: parent
                         hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
+                            navigator.openActionsSharedFunds();
+                        }
                     }
 
                     ColumnLayout {
@@ -324,7 +330,9 @@ Page {
                                     cursorShape: Qt.PointingHandCursor
                                     propagateComposedEvents: true
                                     onClicked: {
-                                        navigator.openSharedFundDetails(model.txHash, model.network);
+                                        // Save selected shared fund data in controller
+                                        sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
+                                        // navigator.openSharedFundDetails();
                                     }
                                 }
                             }

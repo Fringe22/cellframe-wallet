@@ -28,6 +28,7 @@ static const QHash<QString, DapSharedFundsModel::FieldId> s_fieldIdMap =
         {"walletPath", DapSharedFundsModel::FieldId::walletPath},
         {"network", DapSharedFundsModel::FieldId::network},
         {"txHash", DapSharedFundsModel::FieldId::txHash},
+        {"txHashFinal", DapSharedFundsModel::FieldId::txHashFinal},
         {"tag", DapSharedFundsModel::FieldId::tag},
         {"balance", DapSharedFundsModel::FieldId::balance},
         {"token", DapSharedFundsModel::FieldId::token},
@@ -36,6 +37,7 @@ static const QHash<QString, DapSharedFundsModel::FieldId> s_fieldIdMap =
         {"verificators", DapSharedFundsModel::FieldId::verificators},
         {"waitingOperationsCount", DapSharedFundsModel::FieldId::waitingOperationsCount},
         {"waitingOperationsHashes", DapSharedFundsModel::FieldId::waitingOperationsHashes},
+        {"ownerHashes", DapSharedFundsModel::FieldId::ownerHashes},
         {"haveFunds", DapSharedFundsModel::FieldId::haveFunds}};
 
 // ItemSharedFundsBridge methods
@@ -70,6 +72,7 @@ QString ItemSharedFundsBridge::walletName() const { return d->item ? d->item->wa
 QString ItemSharedFundsBridge::walletPath() const { return d->item ? d->item->walletPath : QString(); }
 QString ItemSharedFundsBridge::network() const { return d->item ? d->item->network : QString(); }
 QString ItemSharedFundsBridge::txHash() const { return d->item ? d->item->txHash : QString(); }
+QString ItemSharedFundsBridge::txHashFinal() const { return d->item ? d->item->txHashFinal : QString(); }
 QString ItemSharedFundsBridge::tag() const { return d->item ? d->item->tag : QString(); }
 QString ItemSharedFundsBridge::balance() const { return d->item ? d->item->balance : QString(); }
 QString ItemSharedFundsBridge::token() const { return d->item ? d->item->token : QString(); }
@@ -78,6 +81,7 @@ int ItemSharedFundsBridge::signatureThreshold() const { return d->item ? d->item
 int ItemSharedFundsBridge::verificators() const { return d->item ? d->item->verificators : 0; }
 int ItemSharedFundsBridge::waitingOperationsCount() const { return d->item ? d->item->waitingOperationsCount : 0; }
 QStringList ItemSharedFundsBridge::waitingOperationsHashes() const { return d->item ? d->item->waitingOperationsHashes : QStringList(); }
+QStringList ItemSharedFundsBridge::ownerHashes() const { return d->item ? d->item->ownerHashes : QStringList(); }
 bool ItemSharedFundsBridge::haveFunds() const { return d->item ? d->item->haveFunds : false; }
 
 ItemSharedFundsBridge &ItemSharedFundsBridge::operator=(const ItemSharedFundsBridge &a_src)
@@ -199,6 +203,8 @@ QVariant DapSharedFundsModel::data(const QModelIndex &index, int role) const
         return item->network;
     case DapSharedFundsModel::FieldId::txHash:
         return item->txHash;
+    case DapSharedFundsModel::FieldId::txHashFinal:
+        return item->txHashFinal;
     case DapSharedFundsModel::FieldId::tag:
         return item->tag;
     case DapSharedFundsModel::FieldId::balance:
@@ -215,6 +221,8 @@ QVariant DapSharedFundsModel::data(const QModelIndex &index, int role) const
         return item->waitingOperationsCount;
     case DapSharedFundsModel::FieldId::waitingOperationsHashes:
         return item->waitingOperationsHashes;
+    case DapSharedFundsModel::FieldId::ownerHashes:
+        return item->ownerHashes;
     case DapSharedFundsModel::FieldId::haveFunds:
         return item->haveFunds;
     }
@@ -542,12 +550,14 @@ void DapSharedFundsModel::updateAccountDetails(const QString &txHash, const QStr
                 m_items[i].verificators = details["verificators"].toInt();
             if (details.contains("waitingOperationsCount"))
                 m_items[i].waitingOperationsCount = details["waitingOperationsCount"].toInt();
+            if (details.contains("txHashFinal"))
+                m_items[i].txHashFinal = details["txHashFinal"].toString();
+            if (details.contains("ownerHashes"))
+                m_items[i].ownerHashes = details["ownerHashes"].toStringList();
 
             // Notify view about the update
             QModelIndex indexChanged = createIndex(i, 0);
             emit dataChanged(indexChanged, indexChanged);
-            qDebug() << "[DapSharedFundsModel] Account details updated for:" << txHash << "at row" << i;
-            // Do not break: there may be multiple items with same txHash across different wallets
         }
     }
 }
