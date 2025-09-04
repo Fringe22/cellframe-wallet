@@ -62,7 +62,7 @@ DapRectangleLitAndShaded {
             Text {
                 // id: textFrameSenderWallet
                 color: currTheme.white
-                text: sharedFundsController.getSelectedSharedFundData().verificators + qsTr(" total")
+                text: (sharedFundsSelectedItemModel.count > 0 ? sharedFundsSelectedItemModel.getVariantListItem(0).verificators : "0") + qsTr(" total")
                 font: mainFont.dapFont.medium12
                 horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
@@ -87,7 +87,7 @@ DapRectangleLitAndShaded {
 
                 Repeater {
                     // Use owner hashes from selected shared fund
-                    model: sharedFundsController.getSelectedSharedFundData().ownerHashes
+                    model: sharedFundsSelectedItemModel.count > 0 ? sharedFundsSelectedItemModel.getVariantListItem(0).ownerHashes : []
                     delegate: RowLayout {
                         Layout.fillWidth: true
                         Layout.leftMargin: 16
@@ -108,19 +108,14 @@ DapRectangleLitAndShaded {
                             font: mainFont.dapFont.regular12
                             color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
 
-                            DapCustomToolTip{
+                            DapCustomToolTip {
                                 id: tooltip
                                 parent: addrArea
-                                visible: addrArea.containsMouse ?
-                                         textItem.implicitWidth > textItem.width ?
-                                            true :
-                                            false : false
+                                visible: addrArea.containsMouse ? textItem.implicitWidth > textItem.width ? true : false : false
                                 contentText: modelData
-                                onVisibleChanged:
-                                {
-                                    updatePos()
+                                onVisibleChanged: {
+                                    updatePos();
                                 }
-
                             }
 
                             MouseArea {

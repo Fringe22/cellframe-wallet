@@ -24,6 +24,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsController", m_sharedFundsController);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsModel", m_sharedFundsController->getSharedFundsModel());
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsProxyModel", m_sharedFundsController->getSharedFundsProxyModel());
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("sharedFundsSelectedItemModel", m_sharedFundsController->getSelectedSharedFundModel());
 
     auto *dataManager = s_serviceCtrl->getDataManager();
 

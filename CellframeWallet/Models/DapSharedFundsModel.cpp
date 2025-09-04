@@ -558,6 +558,56 @@ void DapSharedFundsModel::updateAccountDetails(const QString &txHash, const QStr
             // Notify view about the update
             QModelIndex indexChanged = createIndex(i, 0);
             emit dataChanged(indexChanged, indexChanged);
+
+            // Emit specific signal for account details update
+            emit accountDetailsUpdated(txHash, network, details);
         }
     }
+}
+
+void DapSharedFundsModel::updateSingleItem(int index, const Item &item)
+{
+    if (index < 0 || index >= m_items.size())
+    {
+        return;
+    }
+
+    m_items[index] = item;
+
+    // Notify view about the update
+    QModelIndex modelIndex = createIndex(index, 0);
+    emit dataChanged(modelIndex, modelIndex);
+
+    qDebug() << "[DapSharedFundsModel] Updated single item at index:" << index;
+}
+
+QVariantMap DapSharedFundsModel::getVariantListItem(int index) const
+{
+    QVariantMap result;
+
+    if (index < 0 || index >= m_items.size())
+    {
+        return result;
+    }
+
+    const Item &item = m_items[index];
+
+    result["publicKeyHash"] = item.publicKeyHash;
+    result["walletName"] = item.walletName;
+    result["walletPath"] = item.walletPath;
+    result["network"] = item.network;
+    result["txHash"] = item.txHash;
+    result["txHashFinal"] = item.txHashFinal;
+    result["tag"] = item.tag;
+    result["balance"] = item.balance;
+    result["token"] = item.token;
+    result["creator"] = item.creator;
+    result["signatureThreshold"] = item.signatureThreshold;
+    result["verificators"] = item.verificators;
+    result["waitingOperationsCount"] = item.waitingOperationsCount;
+    result["waitingOperationsHashes"] = item.waitingOperationsHashes;
+    result["ownerHashes"] = item.ownerHashes;
+    result["haveFunds"] = item.haveFunds;
+
+    return result;
 }

@@ -12,6 +12,7 @@ import "../logic"
 import "controls"
 import "Dashboard/Components"
 import "MasterNode"
+import "Popups/Transactions"
 
 Rectangle {
     id: mainWindow
@@ -60,6 +61,9 @@ Rectangle {
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
     property alias awareSeedPhrasePopup: awareSeedPhrasePopup
+
+    //TX popups
+    property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -265,6 +269,13 @@ Rectangle {
 
     DapTransactionInfoPopup {
         id: transactionInfoPopup
+    }
+
+    PopupWithdrawalSharedFundsTransaction {
+        id: withdrawalSharedFundsPopup
+        anchors.fill: parent
+        visible: false
+        z: 15
     }
 
     property alias infoItem: popupInfo

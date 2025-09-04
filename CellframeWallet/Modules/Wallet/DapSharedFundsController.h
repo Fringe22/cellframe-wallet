@@ -40,11 +40,15 @@ public:
     // Getter for the model
     DapSharedFundsModel *getSharedFundsModel() const { return m_sharedFundsModel; }
     DapSharedFundsProxyModel *getSharedFundsProxyModel() const { return m_sharedFundsProxyModel; }
+    DapSharedFundsModel *getSelectedSharedFundModel() const { return m_selectedSharedFundModel; }
 
     // Selected shared fund management
     Q_INVOKABLE void setSelectedSharedFund(const QString &txHash, const QString &network);
     Q_INVOKABLE void clearSelectedSharedFund();
-    Q_INVOKABLE QVariantMap getSelectedSharedFundData() const;
+
+private:
+    // Private method for soft update of selected fund
+    void softUpdateSelectedSharedFund();
 
 signals:
     // Shared Funds Response Signals (only for user actions)
@@ -65,6 +69,10 @@ private slots:
     // Timer slots
     void onUpdateTimer();
 
+    // Model change handlers for soft update
+    void onAccountDetailsUpdated(const QString &txHash, const QString &network,
+                                 const QVariantMap &details);
+
 public slots:
     // Network changes handler
     void onNetworkListChanged();
@@ -79,28 +87,8 @@ private:
     bool m_isFirstUpdateAfterActivation = true;
     QMultiMap<QString, QString> m_pendingDetailRequests;
 
-    // Selected shared fund data for details panel
-    struct SelectedSharedFundData
-    {
-        QString publicKeyHash;
-        QString walletName;
-        QString walletPath;
-        QString walletAddress;
-        QString network;
-        QString txHash;
-        QString txHashFinal;
-        QString tag;
-        QString balance;
-        QString token;
-        QString creator;
-        int signatureThreshold = 0;
-        int verificators = 0;
-        int waitingOperationsCount = 0;
-        QStringList waitingOperationsHashes;
-        QStringList ownerHashes;
-        bool haveFunds = false;
-        bool isValid = false;
-    } m_selectedSharedFund;
+    // Selected shared fund model for QML (contains single item)
+    DapSharedFundsModel *m_selectedSharedFundModel = nullptr;
 };
 
 #endif // DAPSHAREDFUNDSCONTROLLER_H

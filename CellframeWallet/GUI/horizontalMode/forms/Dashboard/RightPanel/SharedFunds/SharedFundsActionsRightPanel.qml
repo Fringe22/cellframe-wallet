@@ -64,7 +64,7 @@ Rectangle {
                         }
 
                         Text {
-                            text: qsTr("Tag: ") + (sharedFundsController.getSelectedSharedFundData().tag === "" ?  sharedFundsController.getSelectedSharedFundData().tag : "<tag is empty>")
+                            text: qsTr("Tag: ") + (sharedFundsSelectedItemModel.count > 0 ? (sharedFundsSelectedItemModel.getVariantListItem(0).tag === "" ? "<tag is empty>" : sharedFundsSelectedItemModel.getVariantListItem(0).tag) : "")
                             verticalAlignment: Qt.AlignLeft
                             anchors.left: itemButtonClose.right
                             anchors.verticalCenter: parent.verticalCenter
@@ -136,7 +136,9 @@ Rectangle {
                         fontButton: mainFont.dapFont.medium14
                         enabled: modulesController.nodeIsConnected
 
-                        onClicked: {}
+                        onClicked: {
+                            withdrawalSharedFundsPopup.show()
+                        }
 
                         DapCustomToolTip {
                             visible: withdrawalButton.hovered
@@ -147,7 +149,7 @@ Rectangle {
 
                     DapButton {
                         id: pendingButton
-                        textButton: qsTr("Pending withdrawals ") + "(" + (sharedFundsController.getSelectedSharedFundData().waitingOperationsCount || "0") + ")"
+                        textButton: qsTr("Pending withdrawals ") + "(" + (sharedFundsSelectedItemModel.count > 0 ? sharedFundsSelectedItemModel.getVariantListItem(0).waitingOperationsCount : "0") + ")"
 
                         Layout.preferredHeight: 36 * guiApp.scaleFactor
                         Layout.leftMargin: 36 * guiApp.scaleFactor
@@ -163,8 +165,7 @@ Rectangle {
                         fontButton: mainFont.dapFont.medium14
                         enabled: modulesController.nodeIsConnected
 
-                        onClicked:
-                        {
+                        onClicked: {
                             navigator.openPendingSharedFunds();
                         }
 
@@ -177,7 +178,7 @@ Rectangle {
 
                     DapButton {
                         id: verificators
-                        textButton: qsTr("Verificators ") + "(" + (sharedFundsController.getSelectedSharedFundData().verificators || "0") + ")"
+                        textButton: qsTr("Verificators ") + "(" + (sharedFundsSelectedItemModel.count > 0 ? sharedFundsSelectedItemModel.getVariantListItem(0).verificators : "0") + ")"
 
                         Layout.preferredHeight: 36 * guiApp.scaleFactor
                         Layout.leftMargin: 36 * guiApp.scaleFactor
@@ -194,9 +195,8 @@ Rectangle {
                         fontButton: mainFont.dapFont.medium14
                         enabled: modulesController.nodeIsConnected
 
-                        onClicked:
-                        {
-                            navigator.openVerificatorsSharedFunds()
+                        onClicked: {
+                            navigator.openVerificatorsSharedFunds();
                         }
 
                         DapCustomToolTip {
@@ -253,14 +253,12 @@ Rectangle {
 
                         section.property: "date"
                         section.criteria: ViewSection.FullString
-                        section.delegate: Rectangle
-                        {
+                        section.delegate: Rectangle {
                             height: 30 * guiApp.scaleFactor
                             width: parent.width
                             color: currTheme.mainBackground
 
-                            Text
-                            {
+                            Text {
                                 anchors.fill: parent
                                 anchors.leftMargin: 16 * guiApp.scaleFactor
                                 anchors.rightMargin: 16 * guiApp.scaleFactor

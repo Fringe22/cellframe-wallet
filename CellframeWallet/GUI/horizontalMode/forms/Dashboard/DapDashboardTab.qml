@@ -35,7 +35,6 @@ DapPage {
     readonly property string verificatorsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/VerificatorsSharedFundsRightPanel.qml"
     readonly property string pendingSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml"
 
-
     property bool isDefaultFrameVisible: true
     property bool isCreateFrameVisible: false
     property bool isShowFrameVisible: false

@@ -181,6 +181,12 @@ public:
     void addNetworkAndAccounts(const QString &publicKeyHash, const QString &network, const QStringList &txHashes);
     void updateAccountDetails(const QString &txHash, const QString &network, const QVariantMap &details);
 
+    // Single item update method
+    void updateSingleItem(int index, const Item &item);
+
+    // QML accessible methods
+    Q_INVOKABLE QVariantMap getVariantListItem(int index) const;
+
     int size() const;
     const Item &_get(int index) const;
     Item &_get(int index);
@@ -194,6 +200,7 @@ signals:
     void sizeChanged();
     void sigSizeChanged();
     void selectedWalletPublicKeyChanged();
+    void accountDetailsUpdated(const QString &txHash, const QString &network, const QVariantMap &details);
 
 private:
     itemListType m_items;

@@ -707,6 +707,8 @@
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/SharedFundsActionsRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/VerificatorsSharedFundsRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/BasePopupTransaction.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/PopupWithdrawalSharedFundsTransaction.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -730,5 +732,8 @@
         <file>otherQrc/gui_illustrations/shared_funds.png</file>
         <file>otherQrc/gui_icons/copy_icon.svg</file>
         <file>otherQrc/gui_icons/trash_icon.svg</file>
+        <file>otherQrc/gui_icons/plus_icon.svg</file>
+        <file>otherQrc/gui_icons/info_icon.svg</file>
+        <file>otherQrc/gui_icons/cross_icon.svg</file>
     </qresource>
 </RCC>

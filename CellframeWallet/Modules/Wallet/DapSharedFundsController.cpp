@@ -14,6 +14,7 @@ DapSharedFundsController::DapSharedFundsController(DapServiceController *service
     : QObject(parent),
       m_sharedFundsModel(new DapSharedFundsModel(this)),
       m_sharedFundsProxyModel(new DapSharedFundsProxyModel(this)),
+      m_selectedSharedFundModel(new DapSharedFundsModel(this)),
       s_serviceCtrl(serviceCtrl),
       m_isTabActive(false),
       m_isFirstUpdateAfterActivation(true)
@@ -25,6 +26,10 @@ DapSharedFundsController::DapSharedFundsController(DapServiceController *service
     m_updateTimer = new QTimer(this);
     m_updateTimer->setInterval(60000); // 60 seconds = 1 minute
     connect(m_updateTimer, &QTimer::timeout, this, &DapSharedFundsController::onUpdateTimer);
+
+    // Connect to model changes for soft update of selected fund
+    connect(m_sharedFundsModel, &DapSharedFundsModel::accountDetailsUpdated,
+            this, &DapSharedFundsController::onAccountDetailsUpdated);
 }
 
 DapSharedFundsController::~DapSharedFundsController()
@@ -87,32 +92,146 @@ void DapSharedFundsController::sharedHold(const QVariantMap &args)
 
 void DapSharedFundsController::sharedRefill(const QVariantMap &args)
 {
+    QString net = args.value("network").toString();
+    QString walletAddr = args.value("wallet_address").toString();
+    QString walletName = args.value("wallet_name").toString();
+    QString value = args.value("value").toString();
+    QString userFee = args.value("fee").toString();
+    QString txHash = args.value("transaction_hash").toString();
 
-    QVariantMap request = args;
-    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    request.insert(Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString());
+    if (net.isEmpty() || walletAddr.isEmpty() || walletName.isEmpty() ||
+        value.isEmpty() || txHash.isEmpty())
+    {
+        qWarning() << "[DapSharedFundsController] Missing required parameters for sharedRefill";
+        return;
+    }
 
-    DapTaskRunner::run("DapTxSharedRefill", request, this, &DapSharedFundsController::rcvSharedRefill);
+    QString validatorFee = userFee.isEmpty() || userFee == "0.0" ? "0.001" : userFee;
+
+    MathWorker mathWorker;
+    // Convert value to coins format if needed
+    value = mathWorker.balanceToCoins(mathWorker.coinsToBalance(value)).toString();
+
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, net},
+        {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
+        {Dap::KeysParam::WALLET_NAME, walletName},
+        {Dap::KeysParam::AMOUNT, value},
+        {Dap::KeysParam::FEE, validatorFee},
+        {Dap::KeysParam::TX_HASH, txHash},
+        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
+        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
+        {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
+
+    DapTransactionRunner::run(
+        {"DapSharedRefillCommand", "DapTxSharedRefill"},
+        request,
+        this,
+        &DapSharedFundsController::rcvSharedRefill);
 }
 
 void DapSharedFundsController::sharedTake(const QVariantMap &args)
 {
+    QString net = args.value("network").toString();
+    QString walletAddr = args.value("wallet_address").toString();
+    QString walletName = args.value("wallet_name").toString();
+    QString txHash = args.value("transaction_hash").toString();
+    QString toAddr = args.value("to_addr").toString();
+    QString value = args.value("value").toString();
+    QString userFee = args.value("fee").toString();
 
-    QVariantMap request = args;
-    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    request.insert(Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString());
+    if (net.isEmpty() || walletAddr.isEmpty() || walletName.isEmpty() ||
+        txHash.isEmpty() || toAddr.isEmpty() || value.isEmpty())
+    {
+        qWarning() << "[DapSharedFundsController] Missing required parameters for sharedTake";
+        return;
+    }
 
-    DapTaskRunner::run("DapTxSharedTake", request, this, &DapSharedFundsController::rcvSharedTake);
+    QString validatorFee = userFee.isEmpty() || userFee == "0.0" ? "0.001" : userFee;
+
+    MathWorker mathWorker;
+    // Convert value to coins format if needed
+    value = mathWorker.balanceToCoins(mathWorker.coinsToBalance(value)).toString();
+
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, net},
+        {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
+        {Dap::KeysParam::WALLET_NAME, walletName},
+        {Dap::KeysParam::TX_HASH, txHash},
+        {Dap::KeysParam::ADDR, toAddr}, // Note: using ADDR for node command
+        {Dap::KeysParam::AMOUNT, value},
+        {Dap::KeysParam::FEE, validatorFee},
+        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
+        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
+        {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
+
+    DapTransactionRunner::run(
+        {"DapSharedTakeCommand", "DapTxSharedTake"},
+        request,
+        this,
+        &DapSharedFundsController::rcvSharedTake);
 }
 
 void DapSharedFundsController::sharedSign(const QVariantMap &args)
 {
+    QString net = args.value("network").toString();
+    QString walletName = args.value("wallet_name").toString();
+    QString certName = args.value("cert_name").toString();
+    QString txHash = args.value("transaction_hash").toString();
 
-    QVariantMap request = args;
-    request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    request.insert(Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString());
+    if (net.isEmpty() || txHash.isEmpty())
+    {
+        qWarning() << "[DapSharedFundsController] Missing required parameters for sharedSign";
+        return;
+    }
 
-    DapTaskRunner::run("DapTxSharedSign", request, this, &DapSharedFundsController::rcvSharedSign);
+    if (walletName.isEmpty() && certName.isEmpty())
+    {
+        qWarning() << "[DapSharedFundsController] Either wallet_name OR cert_name must be provided for sharedSign";
+        return;
+    }
+
+    if (!walletName.isEmpty() && !certName.isEmpty())
+    {
+        qWarning() << "[DapSharedFundsController] Only one of wallet_name OR cert_name should be provided for sharedSign";
+        return;
+    }
+
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, net},
+        {Dap::KeysParam::TX_HASH, txHash},
+        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
+        {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
+
+    if (!walletName.isEmpty())
+    {
+        request.insert(Dap::KeysParam::WALLET_NAME, walletName);
+
+        // For compose command we need wallet path
+        auto walletManager = s_serviceCtrl->getDataManager()->getWalletManager();
+        if (walletManager)
+        {
+            auto walletsInfo = walletManager->getWalletsInfo();
+            if (walletsInfo.contains(walletName))
+            {
+                QString walletPath = walletsInfo[walletName].path;
+                request.insert(Dap::KeysParam::WALLET_PATH, walletPath);
+
+                // Password should be provided by user or empty for unlocked wallet
+                request.insert(Dap::KeysParam::WALLET_PASSWORD, "");
+            }
+        }
+    }
+    else if (!certName.isEmpty())
+    {
+        request.insert(Dap::KeysParam::CERT_NAME, certName);
+    }
+
+    DapTransactionRunner::run(
+        {"DapSharedSignCommand", "DapTxSharedSign"},
+        request,
+        this,
+        &DapSharedFundsController::rcvSharedSign);
 }
 
 void DapSharedFundsController::sharedInfo(const QVariantMap &args)
@@ -346,7 +465,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                     {
                         details["txHashFinal"] = obj["tx_hash_final"].toString();
                     }
-
 
                     // Update the account details for each pending network and remove each pair
                     for (const QString &networkName : networks)
@@ -608,32 +726,19 @@ void DapSharedFundsController::deactivateTab()
 
 void DapSharedFundsController::setSelectedSharedFund(const QString &txHash, const QString &network)
 {
-    // Find the shared fund in the model
-    if (m_sharedFundsModel)
+    // Find the shared fund in the main model and copy it to selected fund model
+    if (m_sharedFundsModel && m_selectedSharedFundModel)
     {
+        // Clear the selected fund model first
+        m_selectedSharedFundModel->clear();
+
         for (int i = 0; i < m_sharedFundsModel->size(); ++i)
         {
             auto item = m_sharedFundsModel->getItem(i);
             if (item.txHash == txHash && item.network == network)
             {
-                // Found the item, copy data to selected fund
-                m_selectedSharedFund.publicKeyHash = item.publicKeyHash;
-                m_selectedSharedFund.walletName = item.walletName;
-                m_selectedSharedFund.walletPath = item.walletPath;
-                m_selectedSharedFund.network = item.network;
-                m_selectedSharedFund.txHash = item.txHash;
-                m_selectedSharedFund.txHashFinal = item.txHashFinal;
-                m_selectedSharedFund.tag = item.tag;
-                m_selectedSharedFund.balance = item.balance;
-                m_selectedSharedFund.token = item.token;
-                m_selectedSharedFund.creator = item.creator;
-                m_selectedSharedFund.signatureThreshold = item.signatureThreshold;
-                m_selectedSharedFund.verificators = item.verificators;
-                m_selectedSharedFund.waitingOperationsCount = item.waitingOperationsCount;
-                m_selectedSharedFund.waitingOperationsHashes = item.waitingOperationsHashes;
-                m_selectedSharedFund.ownerHashes = item.ownerHashes;
-                m_selectedSharedFund.haveFunds = item.haveFunds;
-                m_selectedSharedFund.isValid = true;
+                // Found the item, add it to selected fund model
+                m_selectedSharedFundModel->addItem(item);
 
                 qDebug() << "[DapSharedFundsController] Selected shared fund:" << txHash << "network:" << network;
                 break;
@@ -644,36 +749,56 @@ void DapSharedFundsController::setSelectedSharedFund(const QString &txHash, cons
 
 void DapSharedFundsController::clearSelectedSharedFund()
 {
-    m_selectedSharedFund = SelectedSharedFundData(); // Reset to default (all fields cleared, isValid = false)
-    qDebug() << "[DapSharedFundsController] Cleared selected shared fund";
+    if (m_selectedSharedFundModel)
+    {
+        m_selectedSharedFundModel->clear();
+        qDebug() << "[DapSharedFundsController] Cleared selected shared fund";
+    }
 }
 
-QVariantMap DapSharedFundsController::getSelectedSharedFundData() const
+// Private method for soft update of selected fund
+void DapSharedFundsController::softUpdateSelectedSharedFund()
 {
-    QVariantMap data;
-
-    if (m_selectedSharedFund.isValid)
+    if (!m_selectedSharedFundModel || !m_sharedFundsModel || m_selectedSharedFundModel->size() == 0)
     {
-        data["publicKeyHash"] = m_selectedSharedFund.publicKeyHash;
-        data["walletName"] = m_selectedSharedFund.walletName;
-        data["walletPath"] = m_selectedSharedFund.walletPath;
-        data["walletAddress"] = m_selectedSharedFund.walletAddress;
-        data["network"] = m_selectedSharedFund.network;
-        data["txHash"] = m_selectedSharedFund.txHash;
-        data["txHashFinal"] = m_selectedSharedFund.txHashFinal;
-        data["tag"] = m_selectedSharedFund.tag;
-        data["balance"] = m_selectedSharedFund.balance;
-        data["token"] = m_selectedSharedFund.token;
-        data["creator"] = m_selectedSharedFund.creator;
-        data["signatureThreshold"] = m_selectedSharedFund.signatureThreshold;
-        data["verificators"] = m_selectedSharedFund.verificators;
-        data["waitingOperationsCount"] = m_selectedSharedFund.waitingOperationsCount;
-        data["waitingOperationsHashes"] = m_selectedSharedFund.waitingOperationsHashes;
-        data["ownerHashes"] = m_selectedSharedFund.ownerHashes;
-        data["haveFunds"] = m_selectedSharedFund.haveFunds;
+        return;
     }
 
-    return data;
+    // Get current selected fund data
+    auto selectedItem = m_selectedSharedFundModel->getItem(0);
+
+    // Find the updated data in the main model
+    for (int i = 0; i < m_sharedFundsModel->size(); ++i)
+    {
+        auto mainItem = m_sharedFundsModel->getItem(i);
+        if (mainItem.txHash == selectedItem.txHash && mainItem.network == selectedItem.network)
+        {
+            // Check if data actually changed before updating
+            bool dataChanged = false;
+
+            if (selectedItem.tag != mainItem.tag ||
+                selectedItem.balance != mainItem.balance ||
+                selectedItem.token != mainItem.token ||
+                selectedItem.creator != mainItem.creator ||
+                selectedItem.signatureThreshold != mainItem.signatureThreshold ||
+                selectedItem.verificators != mainItem.verificators ||
+                selectedItem.waitingOperationsCount != mainItem.waitingOperationsCount ||
+                selectedItem.txHashFinal != mainItem.txHashFinal ||
+                selectedItem.ownerHashes != mainItem.ownerHashes)
+            {
+                dataChanged = true;
+            }
+
+            if (dataChanged)
+            {
+                // Update the single item using the model's public method
+                m_selectedSharedFundModel->updateSingleItem(0, mainItem);
+
+                qDebug() << "[DapSharedFundsController] Soft updated selected shared fund:" << selectedItem.txHash;
+            }
+            break;
+        }
+    }
 }
 
 void DapSharedFundsController::forceFullUpdate()
@@ -703,5 +828,28 @@ void DapSharedFundsController::onNetworkListChanged()
     else
     {
         m_isFirstUpdateAfterActivation = true; // Force refresh on next activation
+    }
+}
+
+// Model change handlers for soft update
+void DapSharedFundsController::onAccountDetailsUpdated(const QString &txHash, const QString &network,
+                                                       const QVariantMap &details)
+{
+    Q_UNUSED(details)
+
+    // Check if we have a selected fund
+    if (!m_selectedSharedFundModel || m_selectedSharedFundModel->size() == 0)
+    {
+        return;
+    }
+
+    // Get current selected fund data
+    auto selectedItem = m_selectedSharedFundModel->getItem(0);
+
+    if (txHash == selectedItem.txHash && network == selectedItem.network)
+    {
+        // Our selected fund details were updated, trigger soft update
+        qDebug() << "[DapSharedFundsController] Selected fund details updated, triggering soft update";
+        softUpdateSelectedSharedFund();
     }
 }
