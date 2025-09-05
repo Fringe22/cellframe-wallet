@@ -16,22 +16,76 @@ BasePopupTransaction {
 
     titleText: qsTr("Request withdrawal")
 
+    property bool isAddressValid: false
+    property var commandResult: null
+
+    onTxHashChanged: {
+        // Force text update when txHash changes
+        if (textFrom) {
+            textFrom.text = txHash;
+        }
+    }
+
+    function getTotalSendAmount() {
+        if (currentMode === qsTr("Total amount")) {
+            return textValue.text || "0";
+        } else if (currentMode === qsTr("Equal split")) {
+            // For equal split, calculate total: amount per recipient * count
+            if (recipientModel.count > 0 && textValue.text !== "") {
+                let countStr = ensureDecimalFormat(recipientModel.count.toString());
+                return coinCalculator.multiply(textValue.text, countStr);
+            }
+            return "0";
+        } else if (currentMode === qsTr("Custom amounts")) {
+            // For custom, sum all recipient values
+            let total = "0.0";
+            for (let i = 0; i < recipientModel.count; i++) {
+                let recipientValue = recipientModel.get(i).value || "0.0";
+                total = coinCalculator.add(total, recipientValue);
+            }
+            return total;
+        }
+        return "0";
+    }
+
+    Connections {
+        target: sharedFundsSelectedItemModel
+        function onDataChanged() {
+            // Update txHash when model changes
+            if (sharedFundsSelectedItemModel.count > 0) {
+                txHash = sharedFundsSelectedItemModel.getVariantListItem(0).txHash;
+                network = sharedFundsSelectedItemModel.getVariantListItem(0).network;
+                token = sharedFundsSelectedItemModel.getVariantListItem(0).token;
+                balance = sharedFundsSelectedItemModel.getVariantListItem(0).balance;
+            }
+        }
+    }
+
     onShowSignal: {
-        resetData()
+        resetData();
 
-        network = sharedFundsSelectedItemModel.getVariantListItem(0).network
-        token   = sharedFundsSelectedItemModel.getVariantListItem(0).token
-        balance = sharedFundsSelectedItemModel.getVariantListItem(0).balance
-        txHash  = sharedFundsSelectedItemModel.getVariantListItem(0).txHash
+        network = sharedFundsSelectedItemModel.getVariantListItem(0).network;
+        token = sharedFundsSelectedItemModel.getVariantListItem(0).token;
+        balance = sharedFundsSelectedItemModel.getVariantListItem(0).balance;
+        txHash = sharedFundsSelectedItemModel.getVariantListItem(0).txHash;
 
-        updateWindow()
+        // Reset address validation state
+        isAddressValid = false;
+
+        // Initialize calculations
+        updateRecipientsCalculation();
+
+        updateWindow();
     }
     onHideSignal: {
-        resetData()
+        resetData();
     }
 
-    content:
-    ColumnLayout {
+    ListModel {
+        id: recipientModel
+    }
+
+    content: ColumnLayout {
         id: bodyColumn
         width: contentWidth
         spacing: 24 * guiApp.scaleFactor
@@ -39,7 +93,7 @@ BasePopupTransaction {
         //TODO: if more networks
         // ListView
         // {
-        //     property int minDelegateWidth: 180 * guiApp.scaleFactor
+        //     property int minDelegateWidth: 120 * guiApp.scaleFactor
         //     property int oneDelegateWidth: Math.max(contentWidth / model.count, minDelegateWidth)
 
         //     id: networkList
@@ -60,7 +114,6 @@ BasePopupTransaction {
         //             color: index === networkList.currentIndex? currTheme.primaryPurple : currTheme.white
         //             font: mainFont.dapFont.semiBold15
         //         }
-
 
         //         Rectangle {
         //             anchors.left: parent.left
@@ -99,7 +152,6 @@ BasePopupTransaction {
                 font: mainFont.dapFont.semiBold15
             }
 
-
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -110,6 +162,10 @@ BasePopupTransaction {
                 radius: 8 * guiApp.scaleFactor
                 color: currTheme.primaryPurple
             }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: forceActiveFocus()
+            }
         }
 
         Item {
@@ -118,8 +174,7 @@ BasePopupTransaction {
             Layout.fillWidth: true
             height: 76 * guiApp.scaleFactor
 
-            ColumnLayout
-            {
+            ColumnLayout {
                 anchors.fill: parent
                 spacing: 8 * guiApp.scaleFactor
 
@@ -133,94 +188,65 @@ BasePopupTransaction {
                     font: mainFont.dapFont.semiBold14
                 }
 
-                DapTextField {
-                    id: textFrom
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.minimumHeight: 48 * guiApp.scaleFactor
                     Layout.maximumHeight: 48 * guiApp.scaleFactor
-
-                    enabled: false
-                    textColor: currTheme.gray
-                    defaultPlaceholderText: txHash
-                    text: txHash
-                    font: mainFont.dapFont.semiBold15
-                    horizontalAlignment: Text.AlignLeft
-                    borderWidth: 1 * guiApp.scaleFactor
-                    borderRadius: 4 * guiApp.scaleFactor
-
-                    DapContextMenu {}
-                }
-            }
-        }
-
-        Item {
-            Layout.leftMargin: popupMargin
-            Layout.rightMargin: popupMargin
-            Layout.fillWidth: true
-            height: 76 * guiApp.scaleFactor
-
-            ColumnLayout
-            {
-                anchors.fill: parent
-                spacing: 8 * guiApp.scaleFactor
-
-                Text {
-                    Layout.fillWidth: true
-                    height: 20 * guiApp.scaleFactor
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: Text.AlignLeft
-                    text: qsTr("To")
-                    color: currTheme.gray
-                    font: mainFont.dapFont.semiBold14
-                }
-
-                RowLayout
-                {
-                    Layout.fillWidth: true
-                    height: 48 * guiApp.scaleFactor
                     spacing: 12 * guiApp.scaleFactor
 
-                    DapTextField {
-                        id: textTo
-                        Layout.fillWidth: true
-                        // width: 500 * guiApp.scaleFactor
-                        Layout.fillHeight: true
-
-                        textColor: currTheme.white
-                        defaultPlaceholderText: "Input wallet address"
-                        regExpValidator: /[0-9A-Za-z]{104}$/
-                        inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
-                        font: mainFont.dapFont.semiBold15
-                        horizontalAlignment: Text.AlignLeft
-                        borderWidth: 1 * guiApp.scaleFactor
-                        borderRadius: 4 * guiApp.scaleFactor
-                        selectByMouse: true
-
-                        Keys.onReturnPressed: focus = false
-                        Keys.onEnterPressed: focus = false
-
-                        DapContextMenu {}
-                    }
-
                     Rectangle {
-                        Layout.preferredWidth: 40 * guiApp.scaleFactor
-                        Layout.preferredHeight: 40 * guiApp.scaleFactor
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: 4 * guiApp.scaleFactor
+                        border.width: 1 * guiApp.scaleFactor
+                        border.color: currTheme.input
+                        color: currTheme.secondaryBackground
+
+                        Text {
+                            id: textFrom
+                            anchors.fill: parent
+                            anchors.margins: 12 * guiApp.scaleFactor
+                            text: txHash
+                            horizontalAlignment: Text.AlignLeft
+                            verticalAlignment: Text.AlignVCenter
+                            font: mainFont.dapFont.semiBold15
+                            color: currTheme.gray
+                            elide: Text.ElideMiddle
+
+                            MouseArea {
+                                id: fromArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: forceActiveFocus()
+                            }
+                        }
+
+                        DapCustomToolTip {
+                            visible: fromArea.containsMouse
+                            contentText: txHash
+                            onVisibleChanged: updatePos()
+                        }
+                    }
+                    Rectangle {
+                        Layout.preferredWidth: 48 * guiApp.scaleFactor
+                        Layout.preferredHeight: 48 * guiApp.scaleFactor
                         radius: 12 * guiApp.scaleFactor
-                        color: addArea.containsMouse ? currTheme.rowHover : currTheme.disabledClickableObjects
+                        color: copyFromArea.containsMouse ? currTheme.rowHover : currTheme.disabledClickableObjects
 
                         DapImageRender {
                             anchors.centerIn: parent
                             sourceSize.width: 20 * guiApp.scaleFactor
                             sourceSize.height: 20 * guiApp.scaleFactor
-                            source: "qrc:/otherQrc/otherQrc/gui_icons/plus_icon.svg"
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/copy_icon.svg"
                         }
 
                         MouseArea {
-                            id: addArea
+                            id: copyFromArea
                             anchors.fill: parent
                             hoverEnabled: true
                             onClicked: {
-
+                                forceActiveFocus();
+                                copyText("Hash copied", txHash);
                             }
                         }
                     }
@@ -234,13 +260,378 @@ BasePopupTransaction {
             Layout.fillWidth: true
             height: 76 * guiApp.scaleFactor
 
-            ColumnLayout
-            {
+            ColumnLayout {
                 anchors.fill: parent
                 spacing: 8 * guiApp.scaleFactor
 
-                RowLayout
-                {
+                Text {
+                    Layout.fillWidth: true
+                    height: 20 * guiApp.scaleFactor
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignLeft
+                    text: qsTr("To")
+                    color: currTheme.gray
+                    font: mainFont.dapFont.semiBold14
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    height: 48 * guiApp.scaleFactor
+                    spacing: 12 * guiApp.scaleFactor
+
+                    DapTextField {
+                        id: textTo
+                        Layout.fillWidth: true
+                        // width: 500 * guiApp.scaleFactor
+                        Layout.fillHeight: true
+
+                        textColor: currTheme.white
+                        defaultPlaceholderText: "Input wallet address"
+                        regExpValidator: /^null$|^[0-9A-Za-z]{104}$/
+                        inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
+                        font: mainFont.dapFont.semiBold15
+                        horizontalAlignment: Text.AlignLeft
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
+                        selectByMouse: true
+                        leftPadding: 12 * guiApp.scaleFactor
+
+                        Keys.onReturnPressed: {
+                            addRecipient();
+                        }
+
+                        Keys.onEnterPressed: {
+                            addRecipient();
+                        }
+
+                        onTextChanged: {
+                            // Update address validation state
+                            let address = text.trim();
+                            isAddressValid = isValidAddress(address);
+
+                            // Update placeholder visibility
+                            if (!activeFocus) {
+                                if (text === "") {
+                                    placeholderText = defaultPlaceholderText;
+                                } else {
+                                    placeholderText = "";
+                                }
+                            }
+                        }
+
+                        onActiveFocusChanged: {
+                            if (!activeFocus && text === "") {
+                                placeholderText = defaultPlaceholderText;
+                            }
+                        }
+
+                        DapContextMenu {}
+
+                        function addRecipient() {
+                            if (!isAddressValid) {
+                                return; // Don't add if address is not valid
+                            }
+
+                            let addressToAdd = textTo.text.trim();
+                            if (addressToAdd === "" || addressToAdd === ".") {
+                                return; // Don't add empty addresses
+                            }
+
+                            // Set appropriate initial value based on current mode
+                            let initialValue = "0.0";
+                            if (currentMode === qsTr("Equal split") && textValue.text.trim() !== "") {
+                                initialValue = textValue.text.trim();
+                            }
+
+                            recipientModel.append({
+                                address: addressToAdd,
+                                value: currentMode === qsTr("Custom amounts") ? "" : initialValue
+                            });
+
+                            // Clear text immediately
+                            textTo.text = "";
+
+                            // Update calculations after adding new recipient
+                            updateRecipientsCalculation();
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.preferredWidth: 48 * guiApp.scaleFactor
+                        Layout.preferredHeight: 48 * guiApp.scaleFactor
+                        radius: 12 * guiApp.scaleFactor
+                        color: !isAddressValid ? currTheme.secondaryButtonColor : addArea.containsMouse ? currTheme.rowHover : currTheme.disabledClickableObjects
+
+                        DapImageRender {
+                            anchors.centerIn: parent
+                            sourceSize.width: 20 * guiApp.scaleFactor
+                            sourceSize.height: 20 * guiApp.scaleFactor
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/plus_icon.svg"
+                            opacity: isAddressValid ? 1.0 : 0.3
+                        }
+
+                        MouseArea {
+                            id: addArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: isAddressValid
+                            onClicked: {
+                                forceActiveFocus();
+                                textTo.addRecipient();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: popupMargin
+            Layout.rightMargin: popupMargin
+            spacing: 8 * guiApp.scaleFactor
+            visible: recipientModel.count
+
+            Text {
+                Layout.fillWidth: true
+                height: 20 * guiApp.scaleFactor
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignLeft
+                text: qsTr("Recipient address list")
+                color: currTheme.gray
+                font: mainFont.dapFont.semiBold14
+            }
+
+            ListView {
+                id: recipientList
+                property int countShowDelegate: 3
+                property bool isActiveShow: false
+                property int delegateHeight: 48 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                implicitHeight: getVisibleCount() * (delegateHeight + spacing) - spacing
+                clip: true
+                model: recipientModel
+                interactive: false
+                spacing: 8 * guiApp.scaleFactor
+
+                function getVisibleCount() {
+                    return isActiveShow ? recipientModel.count : Math.min(recipientModel.count, countShowDelegate);
+                }
+
+                delegate: RowLayout {
+                    width: recipientList.width
+                    height: recipientList.delegateHeight
+                    spacing: 12 * guiApp.scaleFactor
+                    visible: !recipientList.isActiveShow ? index < recipientList.countShowDelegate : true
+
+                    DapTextField {
+                        id: valueField
+                        enabled: currentMode === "Custom amounts"
+                        Layout.fillHeight: true
+                        Layout.maximumWidth: 128 * guiApp.scaleFactor
+                        Layout.minimumWidth: 128 * guiApp.scaleFactor
+
+                        text: model.value || ""
+                        property int recipientIndex: index
+
+                        Connections {
+                            target: recipientModel
+                            function onDataChanged(topLeft, bottomRight, roles) {
+                                if (topLeft.row <= valueField.recipientIndex && valueField.recipientIndex <= bottomRight.row) {
+                                    // Force text update for this specific field
+                                    valueField.text = Qt.binding(function () {
+                                        return model.value || "";
+                                    });
+                                }
+                            }
+                        }
+                        textColor: enabled ? currTheme.white : currTheme.gray
+                        defaultPlaceholderText: "0.0"
+                        regExpValidator: /[0-9]*\.?[0-9]{0,18}/
+                        inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
+                        font: mainFont.dapFont.semiBold15
+                        horizontalAlignment: Text.AlignLeft
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
+                        leftPadding: 12 * guiApp.scaleFactor
+
+                        selectByMouse: true
+
+                        Keys.onReturnPressed: focus = false
+                        Keys.onEnterPressed: focus = false
+
+                        onTextChanged: {
+                            if (currentMode === qsTr("Custom amounts")) {
+                                // Update recipient value in model
+                                let newValue = text.trim();
+
+                                // Store the actual input value (including empty)
+                                recipientModel.set(index, {
+                                    address: recipientModel.get(index).address,
+                                    value: newValue || ""  // Keep empty as empty for display
+                                });
+                                updateRecipientsCalculation();
+                            }
+                        }
+
+                        onEditingFinished: {
+                            if (currentMode === qsTr("Custom amounts")) {
+                                // When editing is finished, ensure we have a valid value
+                                let currentValue = model.value;
+                                if (currentValue === "" || currentValue === ".") {
+                                    recipientModel.set(index, {
+                                        address: recipientModel.get(index).address,
+                                        value: "0.0"
+                                    });
+                                    text = "";  // This will show placeholder
+                                    updateRecipientsCalculation();
+                                    if (buttonSend)
+                                        buttonSend.update();
+                                }
+                            }
+                        }
+
+                        DapContextMenu {}
+                    }
+
+                    DapTextField {
+                        Layout.fillHeight: true
+                        Layout.maximumWidth: 240 * guiApp.scaleFactor
+                        Layout.minimumWidth: 240 * guiApp.scaleFactor
+
+                        enabled: false
+                        textColor: currTheme.white
+                        defaultPlaceholderText: ""
+                        text: (index + 1 + ". " + address)
+                        regExpValidator: /^null$|^[0-9A-Za-z]{104}$/
+                        inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
+                        font: mainFont.dapFont.semiBold15
+                        horizontalAlignment: Text.AlignLeft
+                        borderWidth: 1 * guiApp.scaleFactor
+                        borderRadius: 4 * guiApp.scaleFactor
+                        leftPadding: 12 * guiApp.scaleFactor
+                    }
+
+                    Rectangle {
+                        Layout.preferredWidth: 48 * guiApp.scaleFactor
+                        Layout.preferredHeight: 48 * guiApp.scaleFactor
+                        radius: 12 * guiApp.scaleFactor
+                        color: trashArea.containsMouse ? currTheme.rowHover : currTheme.disabledClickableObjects
+
+                        DapImageRender {
+                            anchors.centerIn: parent
+                            sourceSize.width: 20 * guiApp.scaleFactor
+                            sourceSize.height: 20 * guiApp.scaleFactor
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/trash_icon.svg"
+                        }
+
+                        MouseArea {
+                            id: trashArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                forceActiveFocus();
+                                deleteRecipient(index);
+                                updateRecipientsCalculation();
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.preferredWidth: 48 * guiApp.scaleFactor
+                        Layout.preferredHeight: 48 * guiApp.scaleFactor
+                        radius: 12 * guiApp.scaleFactor
+                        color: copyArea.containsMouse ? currTheme.rowHover : currTheme.disabledClickableObjects
+
+                        DapImageRender {
+                            anchors.centerIn: parent
+                            sourceSize.width: 20 * guiApp.scaleFactor
+                            sourceSize.height: 20 * guiApp.scaleFactor
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/copy_icon.svg"
+                        }
+
+                        MouseArea {
+                            id: copyArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                forceActiveFocus();
+                                copyText("Address copied", address);
+                            }
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                visible: currentMode === "Custom amounts"
+                Layout.topMargin: 16 * guiApp.scaleFactor
+                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                Layout.maximumWidth: 200 * guiApp.scaleFactor
+                spacing: 0
+
+                Text {
+                    Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                    color: currTheme.gray
+                    text: qsTr("Total: ")
+                    font: mainFont.dapFont.semiBold15
+                    horizontalAlignment: Text.AlignLeft
+                }
+
+                DapBigText {
+                    id: totalRecipientsValue
+                    textElement.horizontalAlignment: Text.AlignLeft
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    textFont: mainFont.dapFont.semiBold15
+                    textColor: currTheme.white
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+
+            Item {
+                Layout.topMargin: 16 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                height: 24 * guiApp.scaleFactor
+                visible: recipientModel.count > 3
+
+                Text {
+                    anchors.fill: parent
+                    color: currTheme.gray
+                    font: mainFont.dapFont.semiBold15
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: recipientList.isActiveShow ? qsTr("Hide addresses") : qsTr("Show more addresses")
+                }
+                onVisibleChanged: {
+                    if (visible)
+                        recipientList.isActiveShow = false;
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        forceActiveFocus();
+                        recipientList.isActiveShow = !recipientList.isActiveShow;
+                    }
+                }
+            }
+        }
+
+        Item {
+            Layout.leftMargin: popupMargin
+            Layout.rightMargin: popupMargin
+            Layout.fillWidth: true
+            height: 76 * guiApp.scaleFactor
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 8 * guiApp.scaleFactor
+
+                RowLayout {
                     Layout.fillWidth: true
                     height: 20 * guiApp.scaleFactor
                     spacing: 4 * guiApp.scaleFactor
@@ -259,30 +650,37 @@ BasePopupTransaction {
                         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                         indicatorSrcNormal: "qrc:/otherQrc/otherQrc/gui_icons/info_icon.svg"
                         indicatorSrcHover: "qrc:/otherQrc/otherQrc/gui_icons/info_icon.svg"
-                        contentText: qsTr("")
+                        text.horizontalAlignment: Qt.AlignLeft
+                        contentText: qsTr("- Total amount - Enter complete sum, divided equally between recipients\n- Equal split - Set identical amount for each recipient\n- Custom amounts - Specify unique amounts per recipient\n")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
-                    Item {Layout.fillWidth: true}
+                    Item {
+                        Layout.fillWidth: true
+                    }
                 }
 
-                Rectangle
-                {
+                Rectangle {
                     Layout.fillWidth: true
                     height: 48 * guiApp.scaleFactor
                     color: currTheme.secondaryBackground
                     radius: 4 * guiApp.scaleFactor
 
-                    ListView
-                    {
+                    ListView {
                         id: modeList
                         anchors.fill: parent
                         anchors.margins: 4 * guiApp.scaleFactor
                         orientation: ListView.Horizontal
                         interactive: false
                         model: ListModel {
-                            ListElement {mode: "Total amount"}
-                            ListElement {mode: "Equal split"}
-                            ListElement {mode: "Custom amounts"}
+                            ListElement {
+                                mode: qsTr("Total amount")
+                            }
+                            ListElement {
+                                mode: qsTr("Equal split")
+                            }
+                            ListElement {
+                                mode: qsTr("Custom amounts")
+                            }
                         }
 
                         delegate: Rectangle {
@@ -303,9 +701,10 @@ BasePopupTransaction {
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
-                                    if(modeList.currentIndex != index) {
-                                        modeList.currentIndex = index
-                                        updateSelectedMode(mode)
+                                    forceActiveFocus();
+                                    if (modeList.currentIndex != index) {
+                                        modeList.currentIndex = index;
+                                        updateSelectedMode(mode);
                                     }
                                 }
                             }
@@ -321,8 +720,7 @@ BasePopupTransaction {
             Layout.fillWidth: true
             height: 104 * guiApp.scaleFactor
 
-            ColumnLayout
-            {
+            ColumnLayout {
                 anchors.fill: parent
                 spacing: 8 * guiApp.scaleFactor
 
@@ -339,7 +737,9 @@ BasePopupTransaction {
                         font: mainFont.dapFont.semiBold14
                         horizontalAlignment: Text.AlignLeft
                     }
-                    Item {Layout.fillWidth: true}
+                    Item {
+                        Layout.fillWidth: true
+                    }
 
                     RowLayout {
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -356,17 +756,14 @@ BasePopupTransaction {
 
                         DapBigText {
                             id: balanceText
-                            textElement.horizontalAlignment: Text.AlignRight
+                            textElement.horizontalAlignment: Text.AlignLeft
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             Layout.rightMargin: 16 * guiApp.scaleFactor
                             textFont: mainFont.dapFont.semiBold14
                             textColor: currTheme.white
-
-                            Component.onCompleted: {
-                                fullText = balance + " " + token;
-                            }
+                            fullText: balance + " " + token
                         }
                     }
                 }
@@ -378,27 +775,87 @@ BasePopupTransaction {
                     Layout.minimumHeight: 48 * guiApp.scaleFactor
                     Layout.maximumHeight: 48 * guiApp.scaleFactor
 
-                    textColor: currTheme.white
-                    defaultPlaceholderText: "0.0"
+                    enabled: currentMode !== qsTr("Custom amounts")
+
+                    textColor: enabled ? currTheme.white : currTheme.gray
+                    defaultPlaceholderText: currentMode === qsTr("Custom amounts") ? "Total sum" : "0.0"
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.semiBold15
                     horizontalAlignment: Text.AlignLeft
                     borderWidth: 1 * guiApp.scaleFactor
                     borderRadius: 4 * guiApp.scaleFactor
+                    leftPadding: 12 * guiApp.scaleFactor
+
                     selectByMouse: true
 
                     Keys.onReturnPressed: focus = false
                     Keys.onEnterPressed: focus = false
 
+                    rightPadding: maxBtn.width + 14 * guiApp.scaleFactor
+
+                    onTextChanged: {
+                        if (currentMode === qsTr("Total amount") || currentMode === qsTr("Equal split")) {
+                            updateRecipientsCalculation();
+                        }
+                    }
+
                     DapContextMenu {}
+
+                    Rectangle {
+                        id: maxBtn
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12 * guiApp.scaleFactor
+                        anchors.topMargin: 8 * guiApp.scaleFactor
+                        anchors.bottomMargin: 8 * guiApp.scaleFactor
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+
+                        enabled: currentMode === qsTr("Total amount") || currentMode === qsTr("Equal split")
+                        color: !enabled ? currTheme.disabledClickableObjects : maxBtnMouseArea.containsMouse ? currTheme.thirdBackground : currTheme.primaryDark
+                        height: 32 * guiApp.scaleFactor
+                        width: 48 * guiApp.scaleFactor
+                        radius: 4 * guiApp.scaleFactor
+
+                        Text {
+                            anchors.fill: parent
+                            text: qsTr("MAX")
+                            font: mainFont.dapFont.regular12
+                            color: currTheme.primaryPurple
+                            horizontalAlignment: Qt.AlignHCenter
+                            verticalAlignment: Qt.AlignVCenter
+                        }
+
+                        MouseArea {
+                            id: maxBtnMouseArea
+                            enabled: maxBtn.enabled
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                if (currentMode === qsTr("Equal split")) {
+                                    // For equal split: divide balance among recipients
+                                    if (recipientModel.count > 0) {
+                                        let countStr = ensureDecimalFormat(recipientModel.count.toString());
+                                        let amountPerRecipient = coinCalculator.divide(balance, countStr);
+                                        textValue.text = amountPerRecipient;
+                                    } else {
+                                        textValue.text = balance;
+                                    }
+                                } else {
+                                    // For total amount: use full balance
+                                    textValue.text = balance;
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Text {
+                    id: summaryValue
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
 
                     color: currTheme.gray
-                    text: currentMode === "Total amount" ? qsTr("Each address will receive: ") + totalValue + " " +token : qsTr("Total amount: ") + totalValue + " " + token
+                    text: currentMode === "Total amount" ? qsTr("Each address will receive: ") + totalValue + " " + token : qsTr("Total amount: ") + totalValue + " " + token
                     font: mainFont.dapFont.semiBold14
                     horizontalAlignment: Text.AlignLeft
                 }
@@ -411,13 +868,11 @@ BasePopupTransaction {
             Layout.fillWidth: true
             height: 76 * guiApp.scaleFactor
 
-            ColumnLayout
-            {
+            ColumnLayout {
                 anchors.fill: parent
                 spacing: 8 * guiApp.scaleFactor
 
-                RowLayout
-                {
+                RowLayout {
                     Layout.fillWidth: true
                     height: 20 * guiApp.scaleFactor
                     spacing: 4 * guiApp.scaleFactor
@@ -436,10 +891,12 @@ BasePopupTransaction {
                         Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                         indicatorSrcNormal: "qrc:/otherQrc/otherQrc/gui_icons/info_icon.svg"
                         indicatorSrcHover: "qrc:/otherQrc/otherQrc/gui_icons/info_icon.svg"
-                        contentText: qsTr("")
+                        contentText: qsTr("Validator commission charged for block signing and network validation services")
                         sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
                     }
-                    Item {Layout.fillWidth: true}
+                    Item {
+                        Layout.fillWidth: true
+                    }
                 }
 
                 DapFeeComponent {
@@ -449,20 +906,21 @@ BasePopupTransaction {
                     Layout.fillWidth: true
                     margins: 0
 
-                    onValueChange: {
-                        warningText.text = ""
-                        warningText.visible = false
+                    fontInput: mainFont.dapFont.semiBold15
+                    fontSlider: mainFont.dapFont.semiBold12
 
+                    onValueChange: {
+                        warningText.text = "";
+                        warningText.visible = false;
                     }
 
-                    onCannotSetValue: function(isBigValue)
-                    {
-                        if(isBigValue)
+                    onCannotSetValue: function (isBigValue) {
+                        if (isBigValue)
                             warningText.text = qsTr("Fee cannot be set above maximum: %1").arg(maximumValue);
                         else
                             warningText.text = qsTr("Fee cannot be set below minimum: %1").arg(minimalValue);
 
-                        warningText.visible = true
+                        warningText.visible = true;
                     }
 
                     function getFeeData() {
@@ -471,16 +929,14 @@ BasePopupTransaction {
                             valueName = resFee.fee_ticker;
                             minimalValue = resFee.min_validator_fee;
                             maximumValue = resFee.max_validator_fee;
-                            updateMedian(resFee.validator_fee)
+                            updateMedian(resFee.validator_fee);
                         }
                     }
 
-                    Connections
-                    {
+                    Connections {
                         target: walletModule
-                        function onSigFeeUpdated()
-                        {
-                            feeController.getFeeData()
+                        function onSigFeeUpdated() {
+                            feeController.getFeeData();
                         }
                     }
                 }
@@ -497,7 +953,7 @@ BasePopupTransaction {
 
             color: currTheme.neon
             text: qsTr("")
-            font: mainFont.dapFont.regular12
+            font: mainFont.dapFont.semiBold15
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
@@ -518,6 +974,12 @@ BasePopupTransaction {
             indentTextRight: 0
             textButton: ""
 
+            enabled: recipientModel.count && textValue.text !== ""
+
+            onClicked: {
+                generateTx();
+            }
+
             Text {
                 anchors.fill: parent
                 anchors.leftMargin: 6 * guiApp.scaleFactor
@@ -528,41 +990,387 @@ BasePopupTransaction {
                 font: mainFont.dapFont.semiBold15
                 color: currTheme.primaryBlack
 
-                text: textValue.text === "" ? qsTr("Send") + " 0 " + token : qsTr("Send") + " " + textValue.text + " " + token
+                text: {
+                    let totalAmount = getTotalSendAmount();
+                    return totalAmount === "0" || totalAmount === "0.0" ? qsTr("Send") + " 0 " + token : qsTr("Send") + " " + totalAmount + " " + token;
+                }
 
                 elide: Text.ElideMiddle
             }
         }
-
-
     }
 
     function updateSelectedMode(mode) {
-        currentMode = mode
-        console.log("Change current mode: ", mode)
+        currentMode = mode;
+        updateRecipientsCalculation();
     }
 
     function updateWindow() {
-
         if (network !== "") {
-            walletModule.updateFee(network)
+            walletModule.updateFee(network);
             feeController.getFeeData();
         }
     }
 
-    function resetData()
-    {
-        network = ""
-        token   = ""
-        balance = ""
-        txHash  = ""
+    function resetData() {
+        forceActiveFocus();
 
-        warningText.text = ""
-        warningText.visible = false
+        network = "";
+        token = "";
+        balance = "";
+        txHash = "";
 
-        textValue.text = ""
-        textTo.text = ""
-        textFrom.text = ""
+        recipientModel.clear();
+        recipientList.isActiveShow = false;
+
+        // Reset address validation state
+        isAddressValid = false;
+
+        warningText.text = "";
+        warningText.visible = false;
+
+        textValue.text = "";
+        textTo.text = "";
+        textFrom.text = "";
+
+        // Reset summary values
+        totalRecipientsValue.fullText = "0.0";
+        summaryValue.text = "";
+
+        // Update calculations
+        updateRecipientsCalculation();
     }
 
+    function deleteRecipient(index) {
+        if (index >= 0 && index < recipientModel.count) {
+            recipientModel.remove(index);
+        }
+    }
+
+    function isValidAddress(address) {
+        if (!address || address.trim() === "") {
+            return false;
+        }
+
+        let cleanAddress = address.trim();
+        return cleanAddress === "null" || cleanAddress.length === 104;
+    }
+
+    // Helper function to ensure number has decimal format
+    function ensureDecimalFormat(value) {
+        if (value === "" || value === undefined || value === null) {
+            return value;
+        }
+
+        let strValue = value.toString();
+
+        // Remove leading zeros for integer part
+        if (strValue.indexOf('.') === -1 && !isNaN(parseFloat(strValue))) {
+            let numValue = parseFloat(strValue); // This removes leading zeros
+            return numValue.toString() + ".0";
+        }
+
+        // For decimal numbers, also normalize
+        if (strValue.indexOf('.') !== -1 && !isNaN(parseFloat(strValue))) {
+            let numValue = parseFloat(strValue); // This normalizes the number
+            let result = numValue.toString();
+            // Preserve .0 for whole numbers (like 124.0)
+            if (result.indexOf('.') === -1 && strValue.indexOf('.') !== -1) {
+                result += ".0";
+            }
+            return result;
+        }
+
+        return strValue;
+    }
+
+    function updateRecipientsCalculation() {
+        if (currentMode === qsTr("Total amount")) {
+            totalModeRecipientsCalculate();
+        } else if (currentMode === qsTr("Equal split")) {
+            equalModeRecipientsCalculate();
+        } else if (currentMode === qsTr("Custom amounts")) {
+            customModeRecipientsCalculate();
+        }
+    }
+
+    function totalModeRecipientsCalculate() {
+        if (recipientModel.count === 0) {
+            totalRecipientsValue.fullText = "0.0" + " " + token;
+            summaryValue.text = "";
+            return;
+        }
+
+        let totalAmount = ensureDecimalFormat(textValue.text.trim());
+
+        if (totalAmount === "" || totalAmount === "0.0") {
+            // Set all recipients to 0.0
+            for (let i = 0; i < recipientModel.count; i++) {
+                recipientModel.set(i, {
+                    address: recipientModel.get(i).address,
+                    value: "0.0"
+                });
+            }
+            totalRecipientsValue.fullText = "0.0" + " " + token;
+            summaryValue.text = qsTr("Total: 0.0 ") + token;
+            return;
+        }
+
+        // Divide total amount equally among all recipients
+        let count = recipientModel.count;
+        let countStr = ensureDecimalFormat(count.toString());
+        let amountPerRecipient = coinCalculator.divide(totalAmount, countStr);
+
+        // Update each recipient
+        for (let i = 0; i < count; i++) {
+            recipientModel.set(i, {
+                address: recipientModel.get(i).address,
+                value: amountPerRecipient
+            });
+        }
+
+        totalRecipientsValue.fullText = totalAmount + " " + token;
+        summaryValue.text = qsTr("Each gets: ") + amountPerRecipient + " " + token;
+    }
+
+    function equalModeRecipientsCalculate() {
+        if (recipientModel.count === 0) {
+            totalRecipientsValue.fullText = "0.0" + " " + token;
+            summaryValue.text = "";
+            return;
+        }
+
+        let amountPerRecipient = ensureDecimalFormat(textValue.text.trim());
+        if (amountPerRecipient === "" || amountPerRecipient === "0.0") {
+            amountPerRecipient = "0.0";
+        }
+
+        // Set the same amount for each recipient
+        for (let i = 0; i < recipientModel.count; i++) {
+            recipientModel.set(i, {
+                address: recipientModel.get(i).address,
+                value: amountPerRecipient
+            });
+        }
+
+        // Calculate total
+        let countStr = ensureDecimalFormat(recipientModel.count.toString());
+        let totalAmount = coinCalculator.multiply(amountPerRecipient, countStr);
+        totalRecipientsValue.fullText = totalAmount + " " + token;
+        summaryValue.text = qsTr("Total: ") + totalAmount + " " + token;
+    }
+
+    function customModeRecipientsCalculate() {
+        if (recipientModel.count === 0) {
+            textValue.text = "0.0";
+            totalRecipientsValue.fullText = "0.0" + " " + token;
+            summaryValue.text = "";
+            return;
+        }
+
+        // Calculate sum of all recipient values
+        let totalAmount = "0.0";
+        for (let i = 0; i < recipientModel.count; i++) {
+            let recipientValue = recipientModel.get(i).value || "0.0";
+            totalAmount = coinCalculator.add(totalAmount, recipientValue);
+        }
+
+        // If all values are empty/zero, show 0.0
+        if (totalAmount === "0.0") {
+            let hasNonZeroValue = false;
+            for (let i = 0; i < recipientModel.count; i++) {
+                let val = recipientModel.get(i).value;
+                if (val && val !== "0.0" && val !== "") {
+                    hasNonZeroValue = true;
+                    break;
+                }
+            }
+            if (!hasNonZeroValue) {
+                totalAmount = "0.0";
+            }
+        }
+
+        textValue.text = totalAmount;
+        totalRecipientsValue.fullText = totalAmount + " " + token;
+        summaryValue.text = qsTr("Total: ") + totalAmount + " " + token;
+    }
+
+    function generateTx() {
+        warningText.visible = false;
+        warningText.text = "";
+
+        var resValidate = validateInputs();
+
+        // Validate input fields
+        if (resValidate !== "") {
+            warningText.visible = true;
+            warningText.text = resValidate;
+            return;
+        }
+
+        // Prepare arguments for shared funds withdrawal (take operation)
+        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
+        var walletAddress = "";
+        if (currentWallet) {
+            walletAddress = walletModule.getAddressWallet(network, currentWallet.walletName);
+        }
+        var validator_fee = feeController.currentValue;
+
+        // Prepare recipient addresses and values
+        var addresses = [];
+        var values = [];
+
+        for (var i = 0; i < recipientModel.count; i++) {
+            var recipient = recipientModel.get(i);
+            addresses.push(recipient.address);
+            values.push(recipient.value);
+        }
+
+        var args = {
+            "network": network,
+            "wallet_address": walletAddress,
+            "wallet_name": currentWallet.walletName,
+            "transaction_hash": txHash,
+            "to_addr": addresses.join(","),
+            "value": values.join(","),
+            "fee": validator_fee
+        };
+
+        sharedFundsController.sharedTake(args);
+    }
+
+    function validateInputs() {
+        // Check network
+        if (!network || network === "") {
+            return qsTr("Network is not available");
+        }
+
+        // Check transaction hash
+        if (!txHash || txHash === "") {
+            return qsTr("Transaction hash is not available");
+        }
+
+        // Check wallet selection
+        if (walletModule.currentWalletIndex === -1) {
+            return qsTr("Wallet must be selected");
+        }
+
+        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
+        if (!currentWallet) {
+            return qsTr("Selected wallet not found");
+        }
+
+        // Check wallet is activated
+        if (currentWallet.statusProtected === "non-Active") {
+            return qsTr("Selected wallet must be activated");
+        }
+
+        // Check wallet address can be obtained
+        var walletAddress = walletModule.getAddressWallet(network, currentWallet.walletName);
+        if (!walletAddress || walletAddress.length === 0) {
+            return qsTr("Cannot get wallet address for selected network");
+        }
+
+        // Check recipients
+        if (recipientModel.count === 0) {
+            return qsTr("At least one recipient is required");
+        }
+
+        // Check recipient addresses and values
+        for (var i = 0; i < recipientModel.count; i++) {
+            var recipient = recipientModel.get(i);
+
+            // Check address
+            if (!recipient.address || recipient.address.trim() === "") {
+                return qsTr("Recipient address is required for recipient #") + (i + 1);
+            }
+
+            // Validate address format (null or 104 chars)
+            var cleanAddress = recipient.address.trim();
+            if (cleanAddress !== "null" && cleanAddress.length !== 104) {
+                return qsTr("Invalid recipient address format for recipient #") + (i + 1);
+            }
+
+            // Check value
+            if (!recipient.value || recipient.value.trim() === "" || recipient.value === "0" || recipient.value === "0.0") {
+                return qsTr("Valid amount is required for recipient #") + (i + 1);
+            }
+
+            // Check value format
+            var numericValue = parseFloat(recipient.value);
+            if (isNaN(numericValue) || numericValue <= 0) {
+                return qsTr("Invalid amount for recipient #") + (i + 1);
+            }
+        }
+
+        // Check total amount
+        var totalAmount = getTotalSendAmount();
+        if (totalAmount === "0" || totalAmount === "0.0") {
+            return qsTr("Total amount must be greater than zero");
+        }
+
+        // Check shared funds balance
+        var numericTotalAmount = parseFloat(totalAmount);
+        var numericBalance = parseFloat(balance);
+
+        if (numericTotalAmount > numericBalance) {
+            return qsTr("Insufficient shared funds balance. Available: %1 %2, Requested: %3 %2").arg(balance).arg(token).arg(totalAmount);
+        }
+
+        // Check wallet balance for fee payment only
+        var feeData = {
+            "network": network,
+            "amount": "0.0"  // No amount transfer, only fee
+            ,
+            "send_ticker": feeController.valueName  // Use fee ticker from component
+            ,
+            "wallet_name": currentWallet.walletName,
+            "validator_fee": feeController.currentValue  // Use fee value from component
+        };
+
+        var feeRes = walletModule.approveTx(feeData);
+
+        switch (feeRes.error) {
+        case 0:
+            console.info("Validate withdrawal fee: Correct fee data");
+            return "";
+        case 1:
+            return qsTr("Error processing network information");
+        case 3:
+            return qsTr("Not enough tokens for fee. Balance = %1. Required fee = %2").arg(feeRes.initialBalance).arg(feeRes.feeSum);
+        case 4:
+            return qsTr("No tokens for create transaction");
+        default:
+            return qsTr("Insufficient funds for transaction fee");
+        }
+    }
+
+    // Connect to shared funds controller signals
+    Connections {
+        target: sharedFundsController
+
+        function onSigSharedTake(result) {
+            commandResult = result;
+            console.log("Shared funds withdrawal result:", result);
+
+            // Handle successful withdrawal
+            if (result && result.success) {
+                // Close popup and show success message
+                closePopup();
+            } else {
+                // Show error message
+                warningText.visible = true;
+                warningText.text = result ? result.error : qsTr("Unknown error occurred");
+            }
+        }
+
+        function onSigSharedTakeError(error) {
+            commandResult = {
+                "success": false,
+                "error": error || qsTr("Transaction failed")
+            };
+            warningText.visible = true;
+            warningText.text = error || qsTr("Transaction failed");
+        }
+    }
 }

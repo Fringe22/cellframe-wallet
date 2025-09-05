@@ -4,6 +4,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
+import DapCoinCalculator
+
+import qmlclipboard 1.0
 
 Item {
     id: popup
@@ -18,8 +21,19 @@ Item {
     property alias content: scroll.contentData
     property int contentWidth: scroll.availableWidth
 
+    property alias coinCalculator: coinCalculator
+    property alias clipboard: clipboard
+
     signal showSignal()
     signal hideSignal()
+
+    QMLClipboard {
+        id: clipboard
+    }
+
+    DapCoinCalculator {
+        id: coinCalculator
+    }
 
     Rectangle {
         id: backgroundFrame
@@ -134,5 +148,11 @@ Item {
         visible = true;
         backgroundFrame.opacity = 0.4;
         farmeActivate.opacity = 1;
+    }
+
+    function copyText(title, text)
+    {
+        showInfoNotification(title, "check_icon.png");
+        clipboard.setText(text);
     }
 }
