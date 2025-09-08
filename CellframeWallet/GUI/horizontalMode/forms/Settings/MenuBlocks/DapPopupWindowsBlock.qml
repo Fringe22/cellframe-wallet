@@ -87,6 +87,13 @@ ColumnLayout
                 onToggled: {
                     settingsWallet.showUpdatePopup = checked
                 }
+
+                Component.onCompleted: {
+                    // If showUpdatePopup is undefined or false, set it to true (default enabled state)
+                    if (typeof settingsWallet.showUpdatePopup === "undefined" || settingsWallet.showUpdatePopup === false) {
+                        settingsWallet.showUpdatePopup = checked
+                    }
+                }
             }
         }
         Rectangle
@@ -136,6 +143,13 @@ ColumnLayout
                 checked: settingsWallet.showNodeUpdatePopup
                 onToggled: {
                     settingsWallet.showNodeUpdatePopup = checked
+                }
+
+                Component.onCompleted: {
+                    // If showNodeUpdatePopup is undefined or false, set it to true (default enabled state)
+                    if (typeof settingsWallet.showNodeUpdatePopup === "undefined" || settingsWallet.showNodeUpdatePopup === false) {
+                        settingsWallet.showNodeUpdatePopup = checked
+                    }
                 }
             }
         }
