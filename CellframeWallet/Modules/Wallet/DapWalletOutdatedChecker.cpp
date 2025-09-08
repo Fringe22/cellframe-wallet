@@ -105,9 +105,7 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 // Centralized logic for determining if a signature is outdated
 bool DapWalletOutdatedChecker::isSignatureOutdated(const QString &signature)
 {
-    // TODO: add proper logic for checking outdated signatures
-    // return dap_sign_type_is_depricated(dap_sign_type_from_str(signature.toStdString().c_str()));
-    return signature.contains("sig_dil") || signature.contains("sig_bliss") || signature.contains("sig_picnic");
+    return dap_sign_type_is_depricated(dap_sign_type_from_str(signature.toStdString().c_str()));
 }
 
 bool DapWalletOutdatedChecker::isWalletOutdated(const QString &walletSign)
