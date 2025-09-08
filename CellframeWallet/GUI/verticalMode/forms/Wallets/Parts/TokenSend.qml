@@ -263,14 +263,7 @@ DapBottomScreen{
                     textNotEnoughTokensWarning.visible = true
                     textNotEnoughTokensWarning.text = qsTr("Zero value.")
                 }
-                else if (walletModule.getCurrentAddressWallet() === textInputRecipientWalletAddress.text)
-                {
-                    console.warn("An attempt to transfer tokens to your address.")
-                    textNotEnoughTokensWarning.visible = true
-                    textNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.")
-                }
-                else
-                if (textInputRecipientWalletAddress.text.length !== 104 && textInputRecipientWalletAddress.text !== "null")
+                else if (textInputRecipientWalletAddress.text.length !== 104 && textInputRecipientWalletAddress.text !== "null")
                 {
                     console.log("Wrong address length")
                     textNotEnoughTokensWarning.visible = true

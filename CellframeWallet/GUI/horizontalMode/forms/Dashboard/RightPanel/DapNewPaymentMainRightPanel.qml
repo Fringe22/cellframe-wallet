@@ -32,16 +32,18 @@ DapNewPaymentMainRightPanelForm {
             console.log("amount:", dapTextInputAmountPayment.text);
             console.log("address to:", dapTextInputRecipientWalletAddress.text);
 
-            if (dapTextInputAmountPayment.text === "" || stringWorker.testAmount("0.0", dapTextInputAmountPayment.text)) {
+            if (dapTextInputAmountPayment.text === "" || stringWorker.testAmount("0.0", dapTextInputAmountPayment.text)) 
+            {
                 console.log("Zero value");
                 dapTextNotEnoughTokensWarning.text = qsTr("Zero value.");
-            } else if (dapComboboxNetwork.model.get(dapComboboxNetwork.currentIndex).address === dapTextInputRecipientWalletAddress.text) {
-                console.warn("An attempt to transfer tokens to your address.");
-                dapTextNotEnoughTokensWarning.text = qsTr("Error. An attempt to transfer tokens to your address.");
-            } else if (dapTextInputRecipientWalletAddress.text.length !== 104 && dapTextInputRecipientWalletAddress.text !== "null") {
+            }
+             else if (dapTextInputRecipientWalletAddress.text.length !== 104 && dapTextInputRecipientWalletAddress.text !== "null") 
+            {
                 console.log("Wrong address length");
                 dapTextNotEnoughTokensWarning.text = qsTr("Enter a valid wallet address.");
-            } else {
+            }
+            else 
+            {
                 if (dapComboBoxTokenModel === null || dapComboBoxTokenModel.count <= dapComboBoxToken.currentIndex) {
                     if (dapComboBoxTokenModel === null) {
                         console.warn("dapComboBoxTokenModel === null");

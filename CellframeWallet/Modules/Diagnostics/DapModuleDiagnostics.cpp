@@ -6,8 +6,6 @@ DapModuleDiagnostics::DapModuleDiagnostics(DapModulesController *parent)
     s_flagSendData        = ConfigDataManger().getSettings()->value("SendData").toBool();
     s_node_list_selected  = ConfigDataManger().getSettings()->value("s_node_list_selected").toJsonDocument();
 
-    // Create objects ONCE - thread and timer
-    s_thread = new QThread();
     s_node_list_timer = new QTimer();
     s_node_list_timer->setSingleShot(false);
     
@@ -27,23 +25,12 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
         // ACTIVATE - resume diagnostics and start thread/timer
         m_diagnostic->resumeDiagnostics();
         
-        // Only move timer to thread if it's currently in main thread
-        if (s_node_list_timer->thread() == QCoreApplication::instance()->thread()) {
-            s_node_list_timer->moveToThread(s_thread);
-            qDebug() << "Timer moved to worker thread";
-        } else {
-            qDebug() << "Timer already in worker thread, skipping moveToThread";
-        }
-        
-        // Start thread first
-        s_thread->start();
-        
-        // Wait a bit for thread to initialize
-        QThread::msleep(10);
 
         // Start timer AFTER thread is started and objects are moved
-        QMetaObject::invokeMethod(s_node_list_timer, "start", Qt::QueuedConnection, 
-                                 Q_ARG(int, 10000));
+        if(s_node_list_timer)
+        {
+            QMetaObject::invokeMethod(s_node_list_timer, "start", Qt::QueuedConnection, Q_ARG(int, 10000));
+        }
 
         connect(m_diagnostic, &AbstractDiagnostic::diagtool_socket_change_status,
                 this, &DapModuleDiagnostics::slot_connect_status_changed,
@@ -66,11 +53,9 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
         m_diagnostic->pauseDiagnostics();
         
         // Stop timer safely
-        QMetaObject::invokeMethod(s_node_list_timer, "stop", Qt::QueuedConnection);
-
-        if (s_thread && s_thread->isRunning()) {
-            s_thread->quit();
-            s_thread->wait();
+        if(s_node_list_timer)
+        {
+            QMetaObject::invokeMethod(s_node_list_timer, "stop", Qt::QueuedConnection);
         }
         
         if (m_diagnostic) {
@@ -86,12 +71,6 @@ void DapModuleDiagnostics::setStatusProcessing(bool status)
 
 DapModuleDiagnostics::~DapModuleDiagnostics()
 {
-    if (s_thread) {
-        s_thread->quit();
-        s_thread->wait();
-        s_thread->deleteLater();
-        s_thread = nullptr;
-    }
     if (m_diagnostic) {
         disconnect(m_diagnostic, nullptr, this, nullptr);
         m_diagnostic->deleteLater();
