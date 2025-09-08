@@ -1,6 +1,7 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 
 import "controls"
 import "qrc:/widgets"
@@ -196,9 +197,26 @@ Item
                         id: menuDelegate
                         width: mainItem.width
                         height: 40
-                        color: area.containsMouse ?
+                        color: (area.containsMouse || outdatedMouseArea.containsMouse) ?
                                    currTheme.lime :
                                    currTheme.mainBackground
+
+
+                        MouseArea
+                        {
+                            id: area
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            propagateComposedEvents: true
+                            acceptedButtons: Qt.LeftButton
+                            onClicked: function(mouse)
+                            {
+                                popupListView.currentIndex = index
+                                popup.visible = false
+                                walletModule.setCurrentWallet(walletName)
+                                displayText = walletName;
+                            }
+                        }
 
                         RowLayout
                         {
@@ -210,7 +228,7 @@ Item
                             {
                                 Layout.fillWidth: true
                                 text: walletName
-                                color: area.containsMouse ?
+                                color: (area.containsMouse || outdatedMouseArea.containsMouse) ?
                                            currTheme.boxes :
                                            currTheme.white
                                 font: mainItem.font
@@ -222,7 +240,7 @@ Item
                             Rectangle {
                                 id: outdatedIcon
                                 Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: 4 * guiApp.scaleFactor
+                                Layout.rightMargin: 6 * guiApp.scaleFactor
                                 width: 24 * guiApp.scaleFactor
                                 height: 24 * guiApp.scaleFactor
                                 radius: 4
@@ -233,50 +251,50 @@ Item
                                     source: pathResources + pathTheme + "/icons/other/warning.svg"
                                     sourceSize.width: 24 * guiApp.scaleFactor
                                     sourceSize.height: 24 * guiApp.scaleFactor
+
+                                    ColorOverlay {
+                                        anchors.fill: parent
+                                        source: parent
+                                        visible: area.containsMouse || outdatedMouseArea.containsMouse
+                                        color: currTheme.mainBackground
+                                    }
                                 }
 
                                 MouseArea {
+                                    id: outdatedMouseArea
                                     anchors.fill: parent
+                                    hoverEnabled: true
+                                    propagateComposedEvents: true
+                                    preventStealing: true
                                     onClicked: {
                                         popup.visible = false;
                                         popupVisible = false;
                                         outdatedWalletsPopup.show();
+                                    }
+
+                                    DapCustomToolTip {
+                                        visible: outdatedMouseArea.containsMouse
+                                        contentText: qsTr("Outdated signature!")
+                                        backgroundToolTip.color: currTheme.red
+                                        onVisibleChanged: updatePos()
+
+                                        Component.onCompleted: {
+                                            bottomRect.visible = false
+                                            bottomRect.height = 0
+                                            bottomRect.width = 0
+                                        }
                                     }
                                 }
                             }
 
                             Image{
                                 id: statusIcon
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: 6 * guiApp.scaleFactor
                                 visible: statusProtected === "" ? false : true
                                 // wallets combobox
                                 source: statusProtected === "Active" ? enabledIcon : disabledIcon
                                 mipmap: true
-                            }
-                        }
-
-                        MouseArea
-                        {
-                            id: area
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            propagateComposedEvents: true
-                            acceptedButtons: Qt.LeftButton
-                            onClicked: function(mouse)
-                            {
-                                // Check if click is in outdated icon area - ignore it
-                                if (isSignatureOutdated && outdatedIcon.visible) {
-                                    var iconPos = outdatedIcon.mapToItem(area, 0, 0);
-                                    if (mouse.x >= iconPos.x && mouse.x <= iconPos.x + outdatedIcon.width &&
-                                        mouse.y >= iconPos.y && mouse.y <= iconPos.y + outdatedIcon.height) {
-                                        mouse.accepted = false;
-                                        return;
-                                    }
-                                }
-                                
-                                popupListView.currentIndex = index
-                                popup.visible = false
-                                walletModule.setCurrentWallet(walletName)
-                                displayText = walletName;
                             }
                         }
                     }

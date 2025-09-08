@@ -157,7 +157,7 @@ Item
                     id: menuDelegate
                     width: mainItem.width - 2 * guiApp.scaleFactor
                     height: 40 * guiApp.scaleFactor
-                    color: area.containsMouse ? currTheme.lime : currTheme.secondaryBackground
+                    color: (area.containsMouse || outdatedMouseArea.containsMouse) ? currTheme.lime : currTheme.secondaryBackground
 
                     // Cache model data access for better performance
                     readonly property string itemText: walletName || ""
@@ -166,6 +166,20 @@ Item
                     readonly property bool itemOutdated: signature !== "" && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
                     readonly property bool itemSignatureVisible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
                     readonly property string itemSignature: signature || ""
+
+                    MouseArea
+                    {
+                        id: area
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        propagateComposedEvents: true
+                        acceptedButtons: Qt.LeftButton
+                        onClicked: function(mouse) {
+                            popupListView.currentIndex = index
+                            popup.visible = false
+                            itemSelected(index)
+                        }
+                    }
 
                     RowLayout
                     {
@@ -178,7 +192,7 @@ Item
                         {
                             Layout.fillWidth: true
                             text: menuDelegate.itemText
-                            color: area.containsMouse ? currTheme.mainBackground : currTheme.white
+                            color: (area.containsMouse || outdatedMouseArea.containsMouse) ? currTheme.mainBackground : currTheme.white
                             font: mainItem.font
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
@@ -210,51 +224,34 @@ Item
                                 ColorOverlay {
                                     anchors.fill: outdatedIcon
                                     source: outdatedIcon
-                                    visible: area.containsMouse
+                                    visible: area.containsMouse || outdatedMouseArea.containsMouse
                                     color: currTheme.mainBackground
                                 }
                             }
 
                             MouseArea {
+                                id: outdatedMouseArea
                                 anchors.fill: parent
                                 hoverEnabled: true
+                                propagateComposedEvents: true
+                                preventStealing: true
                                 onClicked: {
                                     if (menuDelegate.itemOutdated) {
                                         popup.visible = false;
                                         outdatedWalletsPopupVertical.show();
                                     }
                                 }
-                            }
-                        }
 
-                        // Items signature
-                        Item {
-                            Layout.alignment: Qt.AlignRight
-                            width: 24 * guiApp.scaleFactor
-                            height: 24 * guiApp.scaleFactor
-                            visible: menuDelegate.itemSignatureVisible
-
-                            DapImageRender {
-                                id: signatureIcon
-                                anchors.centerIn: parent
-                                source: getSignatureIcon(menuDelegate.itemSignature)
-                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
-
-                                ColorOverlay {
-                                    anchors.fill: signatureIcon
-                                    source: signatureIcon
-                                    visible: area.containsMouse
-                                    color: currTheme.mainBackground
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: {
-                                    if (menuDelegate.itemSignatureVisible) {
-                                        popup.visible = false;
-                                        outdatedWalletsPopupVertical.show();
+                                DapCustomToolTip {
+                                    visible: outdatedMouseArea.containsMouse
+                                    contentText: qsTr("Outdated signature!")
+                                    backgroundToolTip.color: currTheme.red
+                                    onVisibleChanged: updatePos()
+                                    
+                                    Component.onCompleted: {
+                                        bottomRect.visible = false
+                                        bottomRect.height = 0
+                                        bottomRect.width = 0
                                     }
                                 }
                             }
@@ -269,47 +266,9 @@ Item
                             ColorOverlay {
                                 anchors.fill: statusIcon
                                 source: statusIcon
-                                visible: area.containsMouse
+                                visible: area.containsMouse || outdatedMouseArea.containsMouse
                                 color: currTheme.mainBackground
                             }
-                        }
-                    }
-
-                    MouseArea
-                    {
-                        id: area
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        propagateComposedEvents: true
-                        acceptedButtons: Qt.LeftButton
-                        onClicked: function(mouse) {
-                            // Check if click is in outdated icon area - ignore it
-                            if (menuDelegate.itemOutdated && outdatedIcon.visible) {
-                                var outdatedIconPos = outdatedIcon.mapToItem(area, 0, 0);
-                                var isInsideOutdatedIcon = mouse.x >= outdatedIconPos.x && mouse.x <= outdatedIconPos.x + outdatedIcon.width &&
-                                    mouse.y >= outdatedIconPos.y && mouse.y <= outdatedIconPos.y + outdatedIcon.height
-
-                                if (isInsideOutdatedIcon) {
-                                    mouse.accepted = false;
-                                    return;
-                                }
-                            }
-
-                            // Check if click is in signature icon area - ignore it
-                            if (menuDelegate.itemSignatureVisible && signatureIcon.visible) {
-                                var signatureIconPos = signatureIcon.mapToItem(area, 0, 0);
-                                var isInsideSignatureIcon = mouse.x >= signatureIconPos.x && mouse.x <= signatureIconPos.x + signatureIcon.width &&
-                                    mouse.y >= signatureIconPos.y && mouse.y <= signatureIconPos.y + signatureIcon.height
-
-                                if (menuDelegate.itemOutdated && isInsideSignatureIcon) {
-                                    mouse.accepted = false;
-                                    return;
-                                }
-                            }
-
-                            popupListView.currentIndex = index
-                            popup.visible = false
-                            itemSelected(index)
                         }
                     }
                 }

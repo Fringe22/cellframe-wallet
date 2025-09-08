@@ -92,8 +92,8 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 71 * guiApp.scaleFactor
-                    anchors.rightMargin: 71 * guiApp.scaleFactor
+                    anchors.leftMargin: 55 * guiApp.scaleFactor
+                    anchors.rightMargin: 55 * guiApp.scaleFactor
                     spacing: 0
 
                     Image {
@@ -199,6 +199,12 @@ Item {
                                 contentText: qsTr("Outdated signature!")
                                 backgroundToolTip.color: currTheme.red
                                 onVisibleChanged: updatePos()
+
+                                Component.onCompleted: {
+                                    bottomRect.visible = false
+                                    bottomRect.height = 0
+                                    bottomRect.width = 0
+                                }
                             }
                         }
 
@@ -233,13 +239,15 @@ Item {
                                 id: signatureMouseArea
                                 anchors.fill: parent
                                 hoverEnabled: true
+
+                                DapCustomToolTip {
+                                    bottomRect.visible: false
+                                    visible: signatureMouseArea.containsMouse && modelData.signature
+                                    contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
+                                }
                             }
 
-                            DapCustomToolTip {
-                                bottomRect.visible: false
-                                visible: signatureMouseArea.containsMouse && modelData.signature
-                                contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
-                            }
+
                         }
                     }
 
