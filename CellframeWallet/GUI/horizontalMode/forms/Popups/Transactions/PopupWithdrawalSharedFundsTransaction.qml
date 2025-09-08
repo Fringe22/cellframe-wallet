@@ -1222,8 +1222,23 @@ BasePopupTransaction {
 
         for (var i = 0; i < recipientModel.count; i++) {
             var recipient = recipientModel.get(i);
-            addresses.push(recipient.address);
-            values.push(recipient.value);
+            if (recipient.address && recipient.value) {
+                addresses.push(recipient.address);
+                values.push(recipient.value);
+            }
+        }
+
+        // Validate that we have matching number of addresses and values
+        if (addresses.length !== values.length) {
+            warningText.visible = true;
+            warningText.text = qsTr("Mismatch between addresses and values count");
+            return;
+        }
+
+        if (addresses.length === 0) {
+            warningText.visible = true;
+            warningText.text = qsTr("No valid recipients found");
+            return;
         }
 
         var args = {
@@ -1233,7 +1248,8 @@ BasePopupTransaction {
             "transaction_hash": txHash,
             "to_addr": addresses.join(","),
             "value": values.join(","),
-            "fee": validator_fee
+            "fee": validator_fee,
+            "token": token
         };
 
         sharedFundsController.sharedTake(args);

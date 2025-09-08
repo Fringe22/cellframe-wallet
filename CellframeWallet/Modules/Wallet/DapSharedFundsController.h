@@ -7,7 +7,11 @@
 #include <QTimer>
 #include "../../Models/DapSharedFundsModel.h"
 #include "../../Models/DapSharedFundsProxyModel.h"
+#include "../../Models/DapSharedFundsWaitingOperationsModel.h"
+#include "../../Models/DapSharedFundsWaitingOperationsProxyModel.h"
 #include "DapServiceController.h"
+
+class DapModuleWallet;
 
 class DapSharedFundsController : public QObject
 {
@@ -41,14 +45,34 @@ public:
     DapSharedFundsModel *getSharedFundsModel() const { return m_sharedFundsModel; }
     DapSharedFundsProxyModel *getSharedFundsProxyModel() const { return m_sharedFundsProxyModel; }
     DapSharedFundsModel *getSelectedSharedFundModel() const { return m_selectedSharedFundModel; }
+    DapSharedFundsWaitingOperationsModel *getWaitingOperationsModel() const { return m_waitingOpsModel; }
+    DapSharedFundsWaitingOperationsProxyModel *getWaitingOperationsProxyModel() const { return m_waitingOpsProxyModel; }
 
     // Selected shared fund management
     Q_INVOKABLE void setSelectedSharedFund(const QString &txHash, const QString &network);
     Q_INVOKABLE void clearSelectedSharedFund();
 
+    // Waiting operations management
+    void updateWaitingOperations(const QString &sharedFundHash, const QStringList &operationHashes);
+    Q_INVOKABLE void requestOperationDetails(const QString &operationHash);
+    Q_INVOKABLE void loadWaitingOperationDetailsForUser(const QString &userPublicKeyHash);
+
+    // Waiting operations filtering
+    Q_INVOKABLE void setWaitingOperationsUserFilter(const QString &userPublicKeyHash);
+    Q_INVOKABLE void setWaitingOperationsShowOnlyUser(bool showOnly);
+
 private:
     // Private method for soft update of selected fund
     void softUpdateSelectedSharedFund();
+
+    // Waiting operations private methods
+    QStringList getOwnerHashesFromSharedFund(const QString &sharedFundHash) const;
+    QString getNetworkForSharedFund(const QString &sharedFundHash) const;
+    int getRequiredSignatures(const QString &sharedFundHash) const;
+    void onMempoolCheckReceived(const QVariant &data);
+    void updateOperationWithDetails(const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys);
+    void updateExistingOperation(const QString &sharedFundHash, const QString &operationHash);
+    void createNewWaitingOperation(const QString &sharedFundHash, const QString &operationHash, const QString &network);
 
 signals:
     // Shared Funds Response Signals (only for user actions)
@@ -56,6 +80,8 @@ signals:
     void sigSharedRefill(const QVariant &result);
     void sigSharedTake(const QVariant &result);
     void sigSharedSign(const QVariant &result);
+
+    // Waiting operations are handled automatically through model updates
 
 private slots:
     // Shared Funds Response Slots
@@ -81,6 +107,8 @@ private:
     DapServiceController *s_serviceCtrl = nullptr;
     DapSharedFundsModel *m_sharedFundsModel = nullptr;
     DapSharedFundsProxyModel *m_sharedFundsProxyModel = nullptr;
+    DapSharedFundsWaitingOperationsModel *m_waitingOpsModel = nullptr;
+    DapSharedFundsWaitingOperationsProxyModel *m_waitingOpsProxyModel = nullptr;
     QTimer *m_updateTimer = nullptr;
 
     bool m_isTabActive = false;
@@ -89,6 +117,10 @@ private:
 
     // Selected shared fund model for QML (contains single item)
     DapSharedFundsModel *m_selectedSharedFundModel = nullptr;
+
+    // Current operation being requested
+    QString m_currentOperationHash;
+    QString m_currentNetwork;
 };
 
 #endif // DAPSHAREDFUNDSCONTROLLER_H

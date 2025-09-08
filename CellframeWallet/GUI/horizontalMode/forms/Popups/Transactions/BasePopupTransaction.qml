@@ -24,8 +24,8 @@ Item {
     property alias coinCalculator: coinCalculator
     property alias clipboard: clipboard
 
-    signal showSignal()
-    signal hideSignal()
+    signal showSignal
+    signal hideSignal
 
     QMLClipboard {
         id: clipboard
@@ -97,8 +97,7 @@ Item {
                 }
 
                 // Close button
-                Rectangle
-                {
+                Rectangle {
                     width: 32 * guiApp.scaleFactor
                     height: 32 * guiApp.scaleFactor
                     radius: 4 * guiApp.scaleFactor
@@ -137,21 +136,20 @@ Item {
     }
 
     function hide() {
-        hideSignal()
+        hideSignal();
         backgroundFrame.opacity = 0.0;
         farmeActivate.opacity = 0.0;
         visible = false;
     }
 
     function show() {
-        showSignal()
+        showSignal();
         visible = true;
         backgroundFrame.opacity = 0.4;
         farmeActivate.opacity = 1;
     }
 
-    function copyText(title, text)
-    {
+    function copyText(title, text) {
         showInfoNotification(title, "check_icon.png");
         clipboard.setText(text);
     }

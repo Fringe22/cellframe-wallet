@@ -13,55 +13,26 @@ DapRectangleLitAndShaded {
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    ListModel
-    {
-        id: testModel
+    // Current user public key hash for filtering
+    property string currentUserPublicKeyHash: ""
 
-        ListElement
-        {
-            date: "today"
-            network: "Backbone"
-            value: "- 12.004"
-            token: "CELL"
-            time: "06:00:22"
-            signs: "1/5"
-            fee_net: "0.0001"
-            fee_validator: "0.001"
-            fee: "0.0011"
-            fee_token: "CELL"
-            tx_hash: "xxx"
-        }
+    // Format timestamp to time string
+    function formatTime(dateTime) {
+        if (!dateTime || dateTime === "")
+            return "--:--:--";
+        var date = new Date(dateTime);
+        return date.toLocaleTimeString(Qt.locale(), "hh:mm:ss");
+    }
 
-        ListElement
-        {
-            date: "today"
-            network: "Backbone"
-            value: "- 14.0"
-            token: "CELL"
-            time: "05:45:22"
-            signs: "2/5"
-            fee_net: "0.0001"
-            fee_validator: "0.001"
-            fee: "0.0011"
-            fee_token: "CELL"
-            tx_hash: "xxx"
-        }
+    // Initialize component
+    Component.onCompleted: {
+        currentUserPublicKeyHash = logicWallet.getCurrentWalletHashKey();
 
-        ListElement
-        {
-            date: "yesterday"
-            network: "Backbone"
-            value: "- 1.1235619"
-            token: "CELL"
-            time: "14:33:40"
-            signs: "4/5"
-            fee_net: "0.0001"
-            fee_validator: "0.001"
-            fee: "0.0011"
-            fee_token: "CELL"
-            tx_hash: "xxx"
-        }
+        sharedFundsController.setWaitingOperationsUserFilter(currentUserPublicKeyHash);
+        sharedFundsController.setWaitingOperationsShowOnlyUser(true);
 
+        // Load details for user's waiting operations only
+        sharedFundsController.loadWaitingOperationDetailsForUser(currentUserPublicKeyHash);
     }
 
     QMLClipboard {
@@ -111,24 +82,21 @@ DapRectangleLitAndShaded {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: testModel
+            model: sharedFundsOperationsProxyModel
             ScrollBar.vertical: ScrollBar {
                 active: true
             }
 
             section.property: "date"
             section.criteria: ViewSection.FullString
-            section.delegate: Rectangle
-            {
+            section.delegate: Rectangle {}
 
-            }
-
-            delegate: Item{
+            delegate: Item {
                 id: delegateItem
                 width: pendingView.width
                 height: 132 * guiApp.scaleFactor
 
-                ColumnLayout{
+                ColumnLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 16 * guiApp.scaleFactor
                     anchors.rightMargin: 16 * guiApp.scaleFactor
@@ -175,7 +143,7 @@ DapRectangleLitAndShaded {
                             }
 
                             Text {
-                                text: time
+                                text: createdTime
                                 color: currTheme.white
                                 font: mainFont.dapFont.regular11
                                 anchors.left: timestamp.right
@@ -194,7 +162,7 @@ DapRectangleLitAndShaded {
                             }
 
                             Text {
-                                text: signs
+                                text: currentSignatures + "/" + requiredSignatures
                                 color: currTheme.white
                                 font: mainFont.dapFont.regular11
                                 anchors.left: verificators.right
@@ -204,17 +172,17 @@ DapRectangleLitAndShaded {
 
                             DapBigText {
                                 id: val
-
                                 width: 160 * guiApp.scaleFactor
                                 height: 20 * guiApp.scaleFactor
+                                tooltip.bottomRect.visible: false
                                 horizontalAlign: Qt.AlignRight
                                 verticalAlign: Qt.AlignVCenter
-                                fullText: value + " " + token
+                                fullText: (operationData && operationData.amount ? "- " + operationData.amount : "0.00") + " " + (operationData && operationData.token ? operationData.token : "CELL")
                                 textFont: mainFont.dapFont.regular13
                                 anchors.right: copyBtn.left
                                 anchors.top: parent.top
                                 anchors.rightMargin: 3 * guiApp.scaleFactor
-                                anchors.topMargin:  13 * guiApp.scaleFactor
+                                anchors.topMargin: 13 * guiApp.scaleFactor
                             }
 
                             DapCopyButton {
@@ -224,108 +192,78 @@ DapRectangleLitAndShaded {
                                 anchors.top: parent.top
                                 anchors.topMargin: 13 * guiApp.scaleFactor
                                 onCopyClicked: {
-                                    clipboard.setText(value);
+                                    clipboard.setText(operationData && operationData.amount ? operationData.amount : "0.00");
                                 }
                             }
 
-                            DapTextWithList {
-                                ListModel {
-                                    id: model_tooltip
-                                    Component.onCompleted: {
-                                        append({
-                                            name: qsTr("Network fee: "),
-                                            number: fee_net,
-                                            token_name: fee_token
-                                        });
-                                        append({
-                                            name: qsTr("Validator fee: "),
-                                            number: fee_validator,
-                                            token_name: fee_token
-                                        });
-                                        append({
-                                            name: qsTr("Total fee: "),
-                                            number: fee,
-                                            token_name: fee_token
-                                        });
-                                    }
-                                }
-
-                                alwaysHoverShow: true
-                                height: 15 * guiApp.scaleFactor
-                                textColor: currTheme.lime
-                                textHoverColor: currTheme.orange
+                            DapBigText {
+                                id: hashText
+                                width: 160 * guiApp.scaleFactor
+                                height: 20 * guiApp.scaleFactor
+                                tooltip.bottomRect.visible: false
                                 horizontalAlign: Qt.AlignRight
                                 verticalAlign: Qt.AlignVCenter
-                                fullText: qsTr("Details")
-                                textAndMenuFont: mainFont.dapFont.regular12
-                                listView.model: model_tooltip
-                                width: 40 * guiApp.scaleFactor
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.topMargin: 42 * guiApp.scaleFactor
+                                fullText: operationHash
+                                textFont: mainFont.dapFont.regular13
+                                anchors.right: copyHash.left
+                                anchors.top: val.bottom
+                                anchors.rightMargin: 3 * guiApp.scaleFactor
+                                anchors.topMargin: 13 * guiApp.scaleFactor
                             }
-                        }
 
-                        DapToolTipInfo {
-                            id: explorerIcon
-                            property string normalIcon: pathResources + pathTheme + "/icons/other/browser.svg"
-                            property string hoverIcon: pathResources + pathTheme + "/icons/other/browser_hover.svg"
-
-                            Layout.preferredHeight: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor
-                            Layout.preferredWidth: statusText.text === "Queued" ? 16 * guiApp.scaleFactor : 18 * guiApp.scaleFactor
-                            contentText: statusText.text === "Queued" ? qsTr("Remove") : qsTr("Explorer")
-
-                            toolTip.width: text.implicitWidth + 16 * guiApp.scaleFactor
-                            toolTip.x: -toolTip.width / 2 + 8 * guiApp.scaleFactor
-                            scaleFactor: guiApp.scaleFactor
-
-                            indicatorSrcNormal: normalIcon
-                            indicatorSrcHover: hoverIcon
-
-                            onClicked: {
-                                Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + tx_hash + "?net=" + network);
+                            DapCopyButton {
+                                id: copyHash
+                                popupText: qsTr("Hash copied")
+                                anchors.right: parent.right
+                                anchors.top: val.bottom
+                                anchors.topMargin: 13 * guiApp.scaleFactor
+                                onCopyClicked: {
+                                    clipboard.setText(operationHash);
+                                }
                             }
                         }
                     }
 
+                    DapButton {
+                        Layout.topMargin: 16 * guiApp.scaleFactor
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        visible: userNotVoted
+                        implicitHeight: 26 * guiApp.scaleFactor
 
-                    RowLayout{
-                        id: buttonsLayout
+                        textButton: qsTr("Allow")
+                        fontButton: mainFont.dapFont.medium14
+                        horizontalAligmentText: Text.AlignHCenter
+                        onClicked: {
+                            // Sign the operation
+                            var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
+
+                            sharedFundsController.sharedSign({
+                                network: network,
+                                transaction_hash: operationHash,
+                                wallet_name: currentWallet ? currentWallet.walletName : ""
+                            });
+                        }
+                    }
+
+                    Text
+                    {
                         Layout.fillWidth: true
                         Layout.topMargin: 16 * guiApp.scaleFactor
+                        Layout.leftMargin: 16 * guiApp.scaleFactor
+                        Layout.rightMargin: 16 * guiApp.scaleFactor
 
-                        spacing: 13 * guiApp.scaleFactor
-
-                        DapButton{
-                            id: leftBut
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.leftMargin: 17 * guiApp.scaleFactor
-                            implicitWidth: 152 * guiApp.scaleFactor
-                            implicitHeight: 26 * guiApp.scaleFactor
-
-                            textButton: qsTr("Allow")
-                            fontButton: mainFont.dapFont.medium14
-                            horizontalAligmentText: Text.AlignHCenter
-                            onClicked: {
-
-                            }
-                        }
-
-                        DapButton{
-                            id: righttBut
-                            Layout.rightMargin: 16 * guiApp.scaleFactor
-                            implicitWidth: 152 * guiApp.scaleFactor
-                            implicitHeight: 26 * guiApp.scaleFactor
-
-                            textButton: qsTr("Deny")
-                            fontButton: mainFont.dapFont.medium14
-                            horizontalAligmentText: Text.AlignHCenter
-                            onClicked: {
-
-                            }
-                        }
+                        visible: !userNotVoted
+                        text: qsTr("You have already signed")
+                        color: currTheme.lime
+                        font: mainFont.dapFont.regular11
+                        horizontalAlignment: Qt.AlignHCenter
+                        verticalAlignment: Qt.AlignVCenter
+                        height: 26 * guiApp.scaleFactor
                     }
-                    Rectangle{
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.topMargin: 16 * guiApp.scaleFactor
                         height: 1 * guiApp.scaleFactor

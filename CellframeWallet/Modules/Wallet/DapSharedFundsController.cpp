@@ -1,4 +1,5 @@
 #include "DapSharedFundsController.h"
+#include "DapModuleWallet.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapTransactionRunner.h"
 #include "Helpers/CommandKeys.h"
@@ -14,13 +15,16 @@ DapSharedFundsController::DapSharedFundsController(DapServiceController *service
     : QObject(parent),
       m_sharedFundsModel(new DapSharedFundsModel(this)),
       m_sharedFundsProxyModel(new DapSharedFundsProxyModel(this)),
+      m_waitingOpsModel(new DapSharedFundsWaitingOperationsModel(this)),
+      m_waitingOpsProxyModel(new DapSharedFundsWaitingOperationsProxyModel(this)),
       m_selectedSharedFundModel(new DapSharedFundsModel(this)),
       s_serviceCtrl(serviceCtrl),
       m_isTabActive(false),
       m_isFirstUpdateAfterActivation(true)
 {
-    // Set source model for proxy model
+    // Set source model for proxy models
     m_sharedFundsProxyModel->setSourceModel(m_sharedFundsModel);
+    m_waitingOpsProxyModel->setSourceModel(m_waitingOpsModel);
 
     // Initialize update timer for auto-refresh every minute
     m_updateTimer = new QTimer(this);
@@ -139,6 +143,7 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
     QString toAddr = args.value("to_addr").toString();
     QString value = args.value("value").toString();
     QString userFee = args.value("fee").toString();
+    QString tokenTicker = args.value("token").toString();
 
     if (net.isEmpty() || walletAddr.isEmpty() || walletName.isEmpty() ||
         txHash.isEmpty() || toAddr.isEmpty() || value.isEmpty())
@@ -149,18 +154,15 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
 
     QString validatorFee = userFee.isEmpty() || userFee == "0.0" ? "0.001" : userFee;
 
-    MathWorker mathWorker;
-    // Convert value to coins format if needed
-    value = mathWorker.balanceToCoins(mathWorker.coinsToBalance(value)).toString();
-
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, net},
         {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
         {Dap::KeysParam::WALLET_NAME, walletName},
+        {Dap::KeysParam::TOKEN_TICKER, tokenTicker},
         {Dap::KeysParam::TX_HASH, txHash},
-        {Dap::KeysParam::ADDR, toAddr}, // Note: using ADDR for node command
-        {Dap::KeysParam::AMOUNT, value},
         {Dap::KeysParam::FEE, validatorFee},
+        {Dap::KeysParam::AMOUNT, value},
+        {Dap::KeysParam::ADDR, toAddr},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
@@ -206,21 +208,6 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     if (!walletName.isEmpty())
     {
         request.insert(Dap::KeysParam::WALLET_NAME, walletName);
-
-        // For compose command we need wallet path
-        auto walletManager = s_serviceCtrl->getDataManager()->getWalletManager();
-        if (walletManager)
-        {
-            auto walletsInfo = walletManager->getWalletsInfo();
-            if (walletsInfo.contains(walletName))
-            {
-                QString walletPath = walletsInfo[walletName].path;
-                request.insert(Dap::KeysParam::WALLET_PATH, walletPath);
-
-                // Password should be provided by user or empty for unlocked wallet
-                request.insert(Dap::KeysParam::WALLET_PASSWORD, "");
-            }
-        }
     }
     else if (!certName.isEmpty())
     {
@@ -460,6 +447,24 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                         details["waitingOperationsCount"] = obj["waiting_operations_count"].toInt();
                     }
 
+                    // Parse waiting operations hashes
+                    if (obj.contains("waiting_operations_hashes"))
+                    {
+                        QJsonArray hashesArray = obj["waiting_operations_hashes"].toArray();
+                        QStringList waitingHashes;
+                        for (const QJsonValue &hashValue : hashesArray)
+                        {
+                            waitingHashes.append(hashValue.toString());
+                        }
+                        details["waitingOperationsHashes"] = waitingHashes;
+
+                        // Simple update: create basic operations without complex requests
+                        if (!waitingHashes.isEmpty())
+                        {
+                            updateWaitingOperations(txHash, waitingHashes);
+                        }
+                    }
+
                     // Parse tx_hash_final if provided
                     if (obj.contains("tx_hash_final"))
                     {
@@ -472,17 +477,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                         m_sharedFundsModel->updateAccountDetails(txHash, networkName, details);
                         m_pendingDetailRequests.remove(txHash, networkName);
                     }
-                }
-            }
-        }
-        else
-        {
-            if (resultObj.contains("data"))
-            {
-                QJsonValue dataValue = resultObj["data"];
-                if (dataValue.isObject())
-                {
-                    QJsonObject dataObj = dataValue.toObject();
                 }
             }
         }
@@ -831,7 +825,423 @@ void DapSharedFundsController::onNetworkListChanged()
     }
 }
 
-// Model change handlers for soft update
+// Simple update waiting operations
+void DapSharedFundsController::updateWaitingOperations(
+    const QString &sharedFundHash, const QStringList &operationHashes)
+{
+    // Get network for this shared fund
+    QString network = getNetworkForSharedFund(sharedFundHash);
+
+    // Get current operations for this shared fund
+    QList<DapSharedFundsWaitingOperationsModel::WaitingOperationItem> currentOps =
+        m_waitingOpsModel->getOperationsForSharedFund(sharedFundHash);
+
+    // Create set of current hashes for fast lookup
+    QSet<QString> currentHashes;
+    for (const auto &op : currentOps)
+    {
+        currentHashes.insert(op.operationHash);
+    }
+
+    // Create set of new hashes
+    QSet<QString> newHashes(operationHashes.begin(), operationHashes.end());
+
+    // Remove operations that are no longer in the new list
+    for (const auto &op : currentOps)
+    {
+        if (!newHashes.contains(op.operationHash))
+        {
+            m_waitingOpsModel->removeOperation(op.operationHash);
+            qDebug() << "[WaitingOps] Removed completed/stale operation:" << op.operationHash;
+        }
+    }
+
+    // Add new operations or update existing ones
+    for (const QString &hash : operationHashes)
+    {
+        if (currentHashes.contains(hash))
+        {
+            // Operation exists, update it softly
+            updateExistingOperation(sharedFundHash, hash);
+        }
+        else
+        {
+            // New operation, add it
+            createNewWaitingOperation(sharedFundHash, hash, network);
+        }
+    }
+
+    qDebug() << "[DapSharedFundsController] Updated waiting operations for"
+             << sharedFundHash << "count:" << operationHashes.size();
+}
+
+void DapSharedFundsController::requestOperationDetails(const QString &operationHash)
+{
+    // Store current operation hash
+    m_currentOperationHash = operationHash;
+
+    // Find network for this operation (from shared fund)
+    QString network = "";
+    m_currentNetwork = ""; // Reset current network
+
+    // Try to find the shared fund this operation belongs to
+    for (int i = 0; i < m_waitingOpsModel->size(); ++i)
+    {
+        auto item = m_waitingOpsModel->getItem(i);
+        if (item.operationHash == operationHash)
+        {
+            // Find network from shared fund
+            for (int j = 0; j < m_sharedFundsModel->size(); ++j)
+            {
+                auto sharedFund = m_sharedFundsModel->getItem(j);
+                if (sharedFund.txHash == item.parentSharedFundHash)
+                {
+                    network = sharedFund.network;
+                    m_currentNetwork = network; // Store for callback
+                    break;
+                }
+            }
+            break;
+        }
+    }
+
+    // Request details from mempool
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, network},
+        {Dap::KeysParam::TX_HASH, operationHash},
+        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+
+    // Use MempoolCheckCommand to get operation details
+    DapTaskRunner::run("MempoolCheckCommand", request,
+                       this, &DapSharedFundsController::onMempoolCheckReceived);
+}
+
+void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
+{
+    QJsonDocument replyDoc = QJsonDocument::fromJson(data.toByteArray());
+    QJsonObject replyObj = replyDoc.object();
+    QJsonObject result = replyObj["result"].toObject();
+
+    // Check if operation found in mempool
+    if (result["find"].toBool() && result["source"].toString() == "mempool")
+    {
+        QJsonObject datumObj = result["datum"].toObject()["datum"].toObject(); // todo: wtf ????
+
+        if (datumObj.contains("items"))
+        {
+            QJsonArray itemsArray = datumObj["items"].toArray();
+
+            // Parse the operation details
+            QVariantMap operationData;
+            QStringList signedKeys;
+            bool isTakeOperation = false;
+
+            for (const QJsonValue &itemValue : itemsArray)
+            {
+                QJsonObject itemObj = itemValue.toObject();
+                QString type = itemObj["item_type"].toString();
+
+                if (type == "in_cond")
+                {
+                    // This is a conditional input - marks it as take operation
+                    isTakeOperation = true;
+                }
+                else if (type == "out_std" || type == "out_cond")
+                {
+                    QString coins = itemObj["coins"].toString();
+                    QString token = itemObj["token"].toString();
+                    QString addr = itemObj["addr"].toString();
+                    QString subtype = itemObj["subtype"].toString();
+
+                    // SECOND: If it's not a fee, then it must be main output
+                    if (subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED")
+                    {
+                        operationData["amount"] = coins;
+                        operationData["toAddr"] = addr;
+                        operationData["token"] = token;
+                    }
+                }
+                else if (type == "sign")
+                {
+                    // Collect signatures
+                    QString pkeyHash = itemObj["pkey_hash"].toString();
+                    signedKeys.append(pkeyHash);
+                }
+            }
+
+            if (isTakeOperation && !operationData.isEmpty())
+            {
+                // Update the operation with real data
+                updateOperationWithDetails(m_currentOperationHash, operationData, signedKeys);
+            }
+        }
+    }
+
+    // Clear current operation hash and network
+    m_currentOperationHash.clear();
+    m_currentNetwork.clear();
+}
+
+void DapSharedFundsController::updateOperationWithDetails(
+    const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys)
+{
+    // Find the operation in model
+    for (int i = 0; i < m_waitingOpsModel->size(); ++i)
+    {
+        auto item = m_waitingOpsModel->getItem(i);
+        if (item.operationHash == operationHash)
+        {
+            // Get owner hashes for voting status
+            QStringList ownerHashes = getOwnerHashesFromSharedFund(item.parentSharedFundHash);
+
+            // Create voting status
+            QMap<QString, bool> votingStatus;
+            for (const QString &owner : ownerHashes)
+            {
+                votingStatus[owner] = signedKeys.contains(owner);
+            }
+
+            // Update the operation
+            DapSharedFundsWaitingOperationsModel::WaitingOperationItem updatedItem = item;
+            updatedItem.operationData = operationData;
+            updatedItem.votingStatus = votingStatus;
+            {
+                QStringList pairs;
+                for (auto it = votingStatus.cbegin(); it != votingStatus.cend(); ++it)
+                {
+                    pairs << QString("%1:%2").arg(it.key(), it.value() ? "1" : "0");
+                }
+                updatedItem.votingStatusString = pairs.join(',');
+            }
+            updatedItem.currentSignatures = signedKeys.size();
+            updatedItem.isLoad = true; // Mark as loaded from mempool
+
+            // Debug output
+            qDebug() << "[DapSharedFundsController] Updating operation" << operationHash
+                     << "with operationData keys:" << operationData.keys()
+                     << "isLoad:" << updatedItem.isLoad;
+
+            // Soft update: update existing operation in place
+            m_waitingOpsModel->updateOperation(operationHash, updatedItem);
+            break;
+        }
+    }
+
+    qDebug() << "[DapSharedFundsController] Updated operation details:" << operationHash;
+}
+
+void DapSharedFundsController::setWaitingOperationsUserFilter(const QString &userPublicKeyHash)
+{
+    if (m_waitingOpsProxyModel)
+    {
+        m_waitingOpsProxyModel->setUserPublicKeyHash(userPublicKeyHash);
+        qDebug() << "[WaitingOps] Set user filter:" << userPublicKeyHash;
+    }
+}
+
+void DapSharedFundsController::setWaitingOperationsShowOnlyUser(bool showOnly)
+{
+    if (m_waitingOpsProxyModel)
+    {
+        m_waitingOpsProxyModel->setShowOnlyUserOperations(showOnly);
+        qDebug() << "[WaitingOps] Show only user operations:" << showOnly;
+    }
+}
+
+void DapSharedFundsController::updateExistingOperation(const QString &sharedFundHash, const QString &operationHash)
+{
+    // Find existing operation
+    auto existingOp = m_waitingOpsModel->getOperationByHash(operationHash);
+    if (existingOp.operationHash.isEmpty())
+        return;
+
+    // Get current owner hashes (they might have changed)
+    QStringList ownerHashes = getOwnerHashesFromSharedFund(sharedFundHash);
+    int requiredSignatures = getRequiredSignatures(sharedFundHash);
+
+    // Update operation with fresh data
+    DapSharedFundsWaitingOperationsModel::WaitingOperationItem updatedOp = existingOp;
+    updatedOp.requiredSignatures = requiredSignatures;
+
+    // Update voting status with current owners
+    QMap<QString, bool> updatedVotingStatus;
+    for (const QString &owner : ownerHashes)
+    {
+        // Keep existing voting status if owner was already there
+        updatedVotingStatus[owner] = existingOp.votingStatus.value(owner, false);
+    }
+    updatedOp.votingStatus = updatedVotingStatus;
+    {
+        QStringList pairs;
+        for (auto it = updatedVotingStatus.cbegin(); it != updatedVotingStatus.cend(); ++it)
+        {
+            pairs << QString("%1:%2").arg(it.key(), it.value() ? "1" : "0");
+        }
+        updatedOp.votingStatusString = pairs.join(',');
+    }
+
+    // Network stays the same, don't update it
+
+    // Update in model
+    m_waitingOpsModel->updateOperation(operationHash, updatedOp);
+}
+
+void DapSharedFundsController::createNewWaitingOperation(const QString &sharedFundHash, const QString &operationHash, const QString &network)
+{
+    DapSharedFundsWaitingOperationsModel::WaitingOperationItem item;
+
+    // Basic operation data
+    item.operationHash = operationHash;
+    item.operationType = "take";
+    item.parentSharedFundHash = sharedFundHash;
+    item.network = network; // Set network directly
+
+    // Placeholder data (will be updated when user requests details)
+    item.operationData["amount"] = "0.00";
+    item.operationData["toAddr"] = "unknown";
+    item.operationData["token"] = "CELL";
+
+    // Get signature requirements
+    item.requiredSignatures = getRequiredSignatures(sharedFundHash);
+    item.currentSignatures = 0;
+    item.createdTimestamp = QDateTime::currentDateTime();
+
+    // Set formatted date and time
+    item.createdDate = item.createdTimestamp.date().toString("yyyy-MM-dd");
+    item.createdTime = item.createdTimestamp.time().toString("hh:mm:ss");
+
+    // Initialize voting status
+    QStringList ownerHashes = getOwnerHashesFromSharedFund(sharedFundHash);
+    for (const QString &owner : ownerHashes)
+    {
+        item.votingStatus[owner] = false;
+    }
+    {
+        QStringList pairs;
+        for (auto it = item.votingStatus.cbegin(); it != item.votingStatus.cend(); ++it)
+        {
+            pairs << QString("%1:%2").arg(it.key(), it.value() ? "1" : "0");
+        }
+        item.votingStatusString = pairs.join(',');
+    }
+
+    // Add to model
+    m_waitingOpsModel->addOperation(item);
+
+    qDebug() << "[WaitingOps] Created new operation:" << operationHash
+             << "for shared fund:" << sharedFundHash << "network:" << network
+             << "date:" << item.createdDate << "time:" << item.createdTime;
+}
+
+void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString &userPublicKeyHash)
+{
+    if (!m_waitingOpsModel)
+    {
+        qWarning() << "[DapSharedFundsController] Waiting operations model not available";
+        return;
+    }
+
+    if (userPublicKeyHash.isEmpty())
+    {
+        qWarning() << "[DapSharedFundsController] User public key hash is empty";
+        return;
+    }
+
+    qDebug() << "[DapSharedFundsController] Loading details for user operations:" << userPublicKeyHash
+             << "model size:" << (m_waitingOpsModel ? m_waitingOpsModel->size() : 0);
+
+    // Load details for operations where user has voting rights
+    for (int i = 0; i < m_waitingOpsModel->size(); ++i)
+    {
+        auto item = m_waitingOpsModel->getItem(i);
+
+        // Skip if already loaded
+        if (item.isLoad)
+        {
+            continue;
+        }
+
+        // Skip if no operation hash
+        if (item.operationHash.isEmpty())
+        {
+            continue;
+        }
+
+        // Skip if user doesn't have voting rights for this operation
+        if (!item.votingStatus.contains(userPublicKeyHash))
+        {
+            continue;
+        }
+
+        qDebug() << "[WaitingOps] Loading details for user operation:" << item.operationHash;
+
+        // Store current operation hash for callback
+        m_currentOperationHash = item.operationHash;
+
+        // Find network for this operation
+        QString network = item.network;
+        if (network.isEmpty())
+        {
+            network = getNetworkForSharedFund(item.parentSharedFundHash);
+        }
+        m_currentNetwork = network; // Store for callback
+
+        // Request details from mempool
+        QVariantMap request = {
+            {Dap::KeysParam::NETWORK_NAME, network},
+            {Dap::KeysParam::TX_HASH, item.operationHash},
+            {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+
+        // Use MempoolCheckCommand to get operation details
+        DapTaskRunner::run("MempoolCheckCommand", request,
+                           this, &DapSharedFundsController::onMempoolCheckReceived);
+    }
+
+    qDebug() << "[DapSharedFundsController] Finished requesting details for user operations";
+}
+
+QStringList DapSharedFundsController::getOwnerHashesFromSharedFund(const QString &sharedFundHash) const
+{
+    // Find shared fund in model and get owner hashes
+    for (int i = 0; i < m_sharedFundsModel->size(); ++i)
+    {
+        auto item = m_sharedFundsModel->getItem(i);
+        if (item.txHash == sharedFundHash)
+        {
+            return item.ownerHashes;
+        }
+    }
+    return QStringList();
+}
+
+QString DapSharedFundsController::getNetworkForSharedFund(const QString &sharedFundHash) const
+{
+    // Find shared fund in model and get network
+    for (int i = 0; i < m_sharedFundsModel->size(); ++i)
+    {
+        auto item = m_sharedFundsModel->getItem(i);
+        if (item.txHash == sharedFundHash)
+        {
+            return item.network;
+        }
+    }
+    return "riemann"; // fallback to default network
+}
+
+int DapSharedFundsController::getRequiredSignatures(const QString &sharedFundHash) const
+{
+    // Find shared fund in model and get signature threshold
+    for (int i = 0; i < m_sharedFundsModel->size(); ++i)
+    {
+        auto item = m_sharedFundsModel->getItem(i);
+        if (item.txHash == sharedFundHash)
+        {
+            return item.signatureThreshold;
+        }
+    }
+    return 1; // Default fallback
+}
+
 void DapSharedFundsController::onAccountDetailsUpdated(const QString &txHash, const QString &network,
                                                        const QVariantMap &details)
 {

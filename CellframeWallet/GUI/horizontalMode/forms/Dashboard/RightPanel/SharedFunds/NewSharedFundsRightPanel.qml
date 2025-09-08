@@ -492,33 +492,7 @@ DapRectangleLitAndShaded {
             return;
         }
 
-        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
-        if (!currentWallet) {
-            console.log("Error: Cannot get current wallet");
-            return;
-        }
-
-        // Check if wallet is activated
-        if (currentWallet.statusProtected === "non-Active") {
-            console.log("Error: Please activate the wallet first");
-            return;
-        }
-
-        // Get public key hash from wallet model
-        var publicKeyHash = currentWallet.publicKeyHash;
-        if (!publicKeyHash || publicKeyHash.length === 0) {
-            console.log("Error: Public key hash not available for wallet", currentWallet.walletName);
-            console.log("Note: This may happen in Node mode where public key hash extraction is not yet implemented");
-
-            // Fallback: try to get wallet address and use it as placeholder
-            var walletAddress = walletModule.getAddressWallet(comboboxNetwork.displayText, currentWallet.walletName);
-            if (walletAddress && walletAddress.length > 0) {
-                publicKeyHash = "0x" + walletAddress.replace(/^0x/, "").padEnd(64, "0");
-            } else {
-                console.log("Error: Cannot get wallet address either");
-                return;
-            }
-        }
+        var publicKeyHash = logicWallet.getCurrentWalletHashKey()
 
         // Add to hash component
         hashComponent.addCurrentUserHash(publicKeyHash);
@@ -651,20 +625,7 @@ DapRectangleLitAndShaded {
             return;
         }
 
-        var currentWallet = walletModelList.get(walletModule.currentWalletIndex);
-        if (!currentWallet) {
-            hashComponent.setCurrentUserHash("");
-            return;
-        }
-
-        // Check if wallet is activated
-        if (currentWallet.statusProtected === "non-Active") {
-            hashComponent.setCurrentUserHash("");
-            return;
-        }
-
-        // Get public key hash from wallet model
-        var publicKeyHash = currentWallet.publicKeyHash;
+        var publicKeyHash = logicWallet.getCurrentWalletHashKey()
 
         hashComponent.resetMyKeyFlag();
         hashComponent.setCurrentUserHash(publicKeyHash);
