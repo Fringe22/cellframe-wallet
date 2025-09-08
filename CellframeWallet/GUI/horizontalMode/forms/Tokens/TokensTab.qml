@@ -107,7 +107,6 @@ DapPage
     }
     Component.onCompleted:
     {
-        // certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
         tokensModule.updateListTokens()
         if (!updateTokensTimer.running)
             updateTokensTimer.start()
@@ -120,7 +119,7 @@ DapPage
 
     Connections{
         target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData){
+        function onGetCertificateListResult(rcvData){
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             var certList = result.data
