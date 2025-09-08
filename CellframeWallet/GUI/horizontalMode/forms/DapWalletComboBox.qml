@@ -295,6 +295,13 @@ Item
                                 // wallets combobox
                                 source: statusProtected === "Active" ? enabledIcon : disabledIcon
                                 mipmap: true
+
+                                ColorOverlay {
+                                    anchors.fill: statusIcon
+                                    source: statusIcon
+                                    visible: area.containsMouse || outdatedMouseArea.containsMouse
+                                    color: currTheme.mainBackground
+                                }
                             }
                         }
                     }
