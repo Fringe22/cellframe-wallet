@@ -15,6 +15,7 @@ DapPage
     property alias dapCertScreen: certScreen
     property string openedRightPanelPage: "emptyRightPanel"
     property int infoIndex: -1
+    property string filePathCash: ""
 
     Component{id: emptyRightPanel; Item{}}
 
@@ -33,14 +34,16 @@ DapPage
     QtObject {
         id: certificateNavigator
 
-        function openCreateCertificateItem() {
+        function openCreateCertificateItem()
+        {
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanelFrame.visible = true
             dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateCertificateItem.qml")
             openedRightPanelPage = "createCertificate"
         }
 
-        function openCreateFinishedItem() {
+        function openCreateFinishedItem()
+        {
             certScreen.dapDefaultRightPanel.visible = false
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             dapRightPanelFrame.visible = true
@@ -48,23 +51,28 @@ DapPage
             openedRightPanelPage = "createFinished"
         }
 
-        function openInfoItem(index) {
-            dapRightPanel.pop()
-
-            if(!dapRightPanelFrame.visible)
+        function openInfoItem(filePath)
+        {
+            if(filePathCash !== filePath)
             {
+                filePathCash = filePath
+                dapRightPanel.pop()
+                logics.updateInfoModel(filePath)
                 dapRightPanelFrame.visible = true
                 certScreen.dapDefaultRightPanel.visible = false
+                dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
+                openedRightPanelPage = "Info"
             }
-
-            dapRightPanelFrame.visible = true
-            certScreen.dapDefaultRightPanel.visible = false
-            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
-            openedRightPanelPage = "Info"
-            infoIndex = index
         }
 
-        function clearRightPanel() {
+        function clearFilePath()
+        {
+            filePathCash = ""
+        }
+
+        function clearRightPanel()
+        {
+            clearFilePath()
             dapRightPanelFrame.visible = false
             certScreen.dapDefaultRightPanel.visible = true
             dapRightPanel.clear()
@@ -86,7 +94,6 @@ DapPage
     dapScreen.initialItem: DapCertificateScreen {id: certScreen}
 
     dapRightPanel.initialItem: emptyRightPanel
-//    dapRightPanel.initialItem: DapCertificateAtcions {}
 
     dapRightPanelFrame.visible: false
 
@@ -103,8 +110,6 @@ DapPage
                             8 * guiApp.scaleFactor,
                             "Certificate is imported",
                             pathResources + pathTheme + "/icons/other/check_icon.png")
-
-                certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
             }
             else
             {

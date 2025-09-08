@@ -9,10 +9,12 @@ import "qrc:/widgets"
 
 DapRectangleLitAndShaded {
     id: root
-    property alias model: list.model
+    // property alias model: {}//list.model
     property alias delegateComponent: delegateComponent
     signal selectedIndex(int index)
     signal infoClicked(int index)
+    
+    property int currentSelectedIndex: -1  // Track selected item
 
     property string seletedCertificateAccessType: qsTr("Public")
     property bool infoTitleTextVisible: false
@@ -24,7 +26,7 @@ DapRectangleLitAndShaded {
     lightColor: currTheme.reflectionLight
 
     contentData:
-    ColumnLayout
+        ColumnLayout
     {
         anchors.fill: parent
         spacing: 0
@@ -88,14 +90,15 @@ DapRectangleLitAndShaded {
             }
         }
 
-
         ListView
         {
             id: list
             Layout.fillHeight: true
             Layout.fillWidth: true
-
+            model: certificatesModel
+            delegate: delegateComponent
             clip: true
+            currentIndex: currentSelectedIndex
 
             ScrollBar.vertical: ScrollBar {
                 active: true
@@ -104,78 +107,69 @@ DapRectangleLitAndShaded {
             Component {
                 id: delegateComponent
 
-                Item{
+                Item {
                     width: list.width
                     height: 50 * guiApp.scaleFactor
 
-                    Item{
+                    Item {
                         anchors.fill: parent
                         anchors.leftMargin: 16 * guiApp.scaleFactor
                         anchors.rightMargin: 16 * guiApp.scaleFactor
 
-
-                        MouseArea{
+                        MouseArea {
                             id: delegateClicked
                             anchors.fill: parent
                             hoverEnabled: true
                             property bool _entered: false
-                            onEntered:
-                            {
-                                _entered = true
-                            }
 
-                            onExited:
-                            {
-                                _entered = false
-                            }
+                            onEntered: { _entered = true }
+                            onExited: { _entered = false }
+
                             onClicked: {
-                                root.selectedIndex(model.index)
-                                models.selectedAccessKeyType = model.accessKeyType
-                                root.infoTitleTextVisibleClick = true
-                                if (openedRightPanelPage == "Info" && model.index !== infoIndex)
+                                if(filePathCash !== filePath)
+                                {
                                     certificateNavigator.clearRightPanel()
+                                }
+
+                                currentSelectedIndex = index
+                                logics.currentInfo = model
                             }
 
                             onDoubleClicked: {
-                                root.infoClicked(model.index)
+                                console.log("[CertificatesListView] Delegate double-clicked, filePath:", model.filePath)
+                                getDumpCertificate(model)
+                                certificateNavigator.openInfoItem(filePath);
                             }
                         }
 
                         RowLayout {
-                            //this property need set from root
                             anchors.fill: parent
 
                             Text {
                                 id: certificateNameText
-                                //x: 14
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignLeft
                                 verticalAlignment: Text.AlignVCenter
                                 font: mainFont.dapFont.regular16
-                                text: model.completeBaseName   //model.fileName
+                                text: completeBaseName
                                 elide: Text.ElideMiddle
                                 maximumLineCount: 1
                                 color: currTheme.white
 
-                                // property string colorProperty: (model.selected || delegateClicked._entered) ? currTheme.lime : currTheme.white
-
-                                // onColorPropertyChanged: textTimer.start()
-
                                 ColorAnimation on color {
                                     to: currTheme.lime
                                     duration: 150
-                                    running: delegateClicked._entered || model.selected
+                                    running: delegateClicked._entered || (root.currentSelectedIndex === model.index)
                                 }
 
                                 ColorAnimation on color {
                                     to: currTheme.white
                                     duration: 150
-                                    running: !delegateClicked._entered && !model.selected
+                                    running: !delegateClicked._entered && (root.currentSelectedIndex !== model.index)
                                 }
 
-
-                                DapCustomToolTip{
+                                DapCustomToolTip {
                                     visible: delegateClicked.containsMouse ?  certificateNameText.implicitWidth > certificateNameText.width ? true : false : false
                                     contentText: certificateNameText.text
                                     textFont: certificateNameText.font
@@ -183,21 +177,40 @@ DapRectangleLitAndShaded {
                                 }
                             }
 
-                            Image{
-
+                            Text {
+                                // Layout.fillWidth: true
+                                Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignRight
-                                Layout.rightMargin: -2 * guiApp.scaleFactor
+                                verticalAlignment: Text.AlignVCenter
+                                font: mainFont.dapFont.regular13
+                                text: privacy
+                                elide: Text.ElideMiddle
+                                maximumLineCount: 1
+                                color: currTheme.white
 
-                                Layout.preferredHeight: 30 * guiApp.scaleFactor
-                                Layout.preferredWidth: 30 * guiApp.scaleFactor
+                                ColorAnimation on color {
+                                    to: currTheme.lime
+                                    duration: 150
+                                    running: delegateClicked._entered || (root.currentSelectedIndex === model.index)
+                                }
 
+                                ColorAnimation on color {
+                                    to: currTheme.white
+                                    duration: 150
+                                    running: !delegateClicked._entered && (root.currentSelectedIndex !== model.index)
+                                }
+                            }
+
+                            Image {
+                                Layout.alignment: Qt.AlignRight
+                                // Layout.rightMargin: -2 * guiApp.scaleFactor
+                                Layout.preferredHeight: 20 * guiApp.scaleFactor
+                                Layout.preferredWidth: 20 * guiApp.scaleFactor
                                 width: 30 * guiApp.scaleFactor
                                 height: 30 * guiApp.scaleFactor
                                 mipmap: true
-                                source: pathResources + pathTheme + "/icons/other/ic_info.png"
-
-                                opacity: model.selected || delegateClicked._entered ? 1 : 0
-
+                                source: ownership === "node" ? pathResources + pathTheme + "/icons/other/node_circle.svg" : pathResources + pathTheme + "/icons/other/wallet_circle.svg"
+                                // opacity: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
                                 onOpacityChanged: root.infoTitleTextVisible = opacity
 
                                 Behavior on opacity {
@@ -205,12 +218,32 @@ DapRectangleLitAndShaded {
                                         duration: 50
                                     }
                                 }
+                            }
 
-                                MouseArea
-                                {
+                            Image {
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: -2 * guiApp.scaleFactor
+                                Layout.preferredHeight: 30 * guiApp.scaleFactor
+                                Layout.preferredWidth: 30 * guiApp.scaleFactor
+                                width: 30 * guiApp.scaleFactor
+                                height: 30 * guiApp.scaleFactor
+                                mipmap: true
+                                source: pathResources + pathTheme + "/icons/other/ic_info.png"
+                                opacity: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
+                                onOpacityChanged: root.infoTitleTextVisible = opacity
+                                visible: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
+
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 50
+                                    }
+                                }
+
+                                MouseArea {
                                     anchors.fill: parent
                                     onClicked: {
-                                        root.infoClicked(model.index)
+                                        getDumpCertificate(model)
+                                        certificateNavigator.openInfoItem(filePath);
                                     }
                                 }
                             }
@@ -224,12 +257,35 @@ DapRectangleLitAndShaded {
                             height: 1 * guiApp.scaleFactor
                             color: currTheme.mainBackground
                         }
-                    }  //
+                    }
                 }
-            }  //delegateComponent
+            } //delegateComponent
         }
     }
 
+    function getDumpCertificate(model)
+    {
+        if(model.signature === "")
+        {
+            var params = {
+                "directory": model.directory,
+                "pathCert": model.filePath,
+                "certName": model.completeBaseName
+            }
+            certificatesModule.dumpCertificate(params)
+        }
+    }
 
+    Connections
+    {
+        target: certificatesModel
+
+        function onSizeChanged()
+        {
+            root.currentSelectedIndex = -1
+            list.currentIndex = -1
+            logics.currentInfo = ({})
+        }
+    }
 
 }  //root

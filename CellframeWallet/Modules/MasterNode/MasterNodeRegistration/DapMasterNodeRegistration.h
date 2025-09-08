@@ -56,9 +56,13 @@ public:
     void setErrorCreationCallback(std::function<void(int)> callback);
     void setCreationStageChangedCallback(std::function<void()> callback);
     void setStatusProcessingCallback(std::function<bool()> callback);
+    void setSignatureUpdatedCallback(std::function<void(const QString&)> callback);
 
 
     void createStakeOrderForMasterNode(const QString& fee, const QString& certName);
+    
+    // Certificate info methods for module integration
+    bool tryGetInfoCertificateFromModule(const QString& filePath, const QString& type = Dap::CategoryCert::USER_CERT);
 signals:
     void stageCompleted();
     void certMovedSignal(int status);
@@ -66,7 +70,6 @@ signals:
     void createdStakeOrder(bool result);
 
 private slots:
-    void respondCreateCertificate(const QVariant &rcvData);
     void addedNode(const QVariant &rcvData);
     void respondCreatedStakeOrder(const QVariant &rcvData);
     void respondMoveWalletCommand(const QVariant &rcvData);
@@ -74,6 +77,11 @@ private slots:
     void respondNodeListCommand(const QVariant &rcvData);
     void workNodeChanged();
 
+    void respondGetCertificateList(const QVariant &rcvData);
+    void respondCreateCertificate(const QVariant &rcvData);
+    void respondDumpCertificate(const QVariant &rcvData);
+    void respondPkeyShow(const QVariant &rcvData);
+    void respondMoveCertificate(const QVariant &rcvData);
 private:
     // Certificate and wallet management methods
     void createCertificate();
@@ -116,6 +124,7 @@ private:
     std::function<void(int)> m_errorCreationCallback;
     std::function<void()> m_creationStageChangedCallback;
     std::function<bool()> m_statusProcessingCallback;
+    std::function<void(const QString&)> m_signatureUpdatedCallback;
     
     // Private member variables
     QString m_certPath;
@@ -125,6 +134,7 @@ private:
     bool m_walletMovedKeyRequest = false;
     bool m_isNetworkStatusRequest = false;
     bool m_isNodeListRequest = false;
+    bool m_isModuleCertificateRequest = false;
 
     const QList<QPair<MasterNodeTypes::LaunchStage, int>> PATTERN_STAGE = {{MasterNodeTypes::CHECK_PUBLIC_KEY, 0},
                                                                            {MasterNodeTypes::UPDATE_CONFIG, 1},
