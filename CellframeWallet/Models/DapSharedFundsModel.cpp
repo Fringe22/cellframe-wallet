@@ -134,7 +134,7 @@ int DapSharedFundsModel::rowCount(const QModelIndex &parent) const
 
     // If no wallet filter is set, return all items
     if (m_selectedWalletPublicKey.isEmpty())
-        return m_items.size();
+    return m_items.size();
 
     // Count only items for the selected wallet
     int count = 0;
@@ -610,4 +610,32 @@ QVariantMap DapSharedFundsModel::getVariantListItem(int index) const
     result["haveFunds"] = item.haveFunds;
 
     return result;
+}
+
+QString DapSharedFundsModel::getJsonStringItem(int index) const
+{
+    if (index < 0 || index >= m_items.size())
+    {
+        return QString();
+    }
+
+    const Item &item = m_items[index];
+    QJsonObject obj;
+    obj["publicKeyHash"] = item.publicKeyHash;
+    obj["network"] = item.network;
+    obj["txHash"] = item.txHash;
+    obj["txHashFinal"] = item.txHashFinal;
+    obj["tag"] = item.tag;
+    obj["balance"] = item.balance;
+    obj["token"] = item.token;
+    obj["creator"] = item.creator;
+    obj["signatureThreshold"] = item.signatureThreshold;
+    obj["verificators"] = item.verificators;
+    obj["waitingOperationsCount"] = item.waitingOperationsCount;
+    obj["waitingOperationsHashes"] = QJsonArray::fromStringList(item.waitingOperationsHashes);
+    obj["ownerHashes"] = QJsonArray::fromStringList(item.ownerHashes);
+    obj["haveFunds"] = item.haveFunds;
+
+    QJsonDocument doc(obj);
+    return QString::fromUtf8(doc.toJson(QJsonDocument::Indented));
 }

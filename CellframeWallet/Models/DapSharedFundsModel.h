@@ -186,6 +186,7 @@ public:
 
     // QML accessible methods
     Q_INVOKABLE QVariantMap getVariantListItem(int index) const;
+    Q_INVOKABLE QString getJsonStringItem(int index) const;
 
     int size() const;
     const Item &_get(int index) const;

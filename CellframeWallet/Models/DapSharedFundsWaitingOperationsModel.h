@@ -73,6 +73,7 @@ public:
         operationHash = Qt::DisplayRole,
         operationType = Qt::UserRole,
         operationData,
+        outputs,
         createdTimestamp,
         votingStatus,
         votingStatusString,
@@ -93,6 +94,7 @@ public:
         QString parentSharedFundHash = QString();
         QString network = QString(); // Network name (e.g. "riemann", "backbone")
         QVariantMap operationData;
+        QVariantList outputs;                   // List of outputs with time_unlock
         QMap<QString, bool> votingStatus;       // publicKeyHash → voted
         QString votingStatusString = QString(); // Serialized: "hash:0,hash:1"
         int requiredSignatures = 0;
@@ -141,6 +143,7 @@ public:
 
     // QML accessible methods
     Q_INVOKABLE QVariantMap getVariantListItem(int index) const;
+    Q_INVOKABLE QString getJsonStringItem(int index) const;
 
     int size() const;
     const WaitingOperationItem &_get(int index) const;

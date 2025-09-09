@@ -34,6 +34,7 @@ DapPage {
     readonly property string actionsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/SharedFundsActionsRightPanel.qml"
     readonly property string verificatorsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/VerificatorsSharedFundsRightPanel.qml"
     readonly property string pendingSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml"
+    readonly property string detailsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DetailsSharedFundsRightPanel.qml"
 
     property bool isDefaultFrameVisible: true
     property bool isCreateFrameVisible: false
@@ -171,8 +172,11 @@ DapPage {
             dapRightPanel.push(pendingSharedFunds);
             currentRightPanel = "pendingSharedFunds";
         }
-
-
+        function openDetailsSharedFunds()
+        {
+            dapRightPanel.push(detailsSharedFunds);
+            currentRightPanel = "detailsSharedFunds";
+        }
     }
 
     dapHeader.initialItem: DapDashboardTopPanel {

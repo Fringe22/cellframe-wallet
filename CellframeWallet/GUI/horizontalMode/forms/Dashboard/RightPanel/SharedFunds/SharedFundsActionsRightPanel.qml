@@ -28,7 +28,7 @@ Rectangle {
 
             DapRectangleLitAndShaded {
                 Layout.fillWidth: true
-                height: 328 * guiApp.scaleFactor
+                height: 380 * guiApp.scaleFactor
 
                 color: currTheme.secondaryBackground
                 radius: 12
@@ -137,7 +137,7 @@ Rectangle {
                         enabled: modulesController.nodeIsConnected
 
                         onClicked: {
-                            withdrawalSharedFundsPopup.show()
+                            withdrawalSharedFundsPopup.show();
                         }
 
                         DapCustomToolTip {
@@ -184,7 +184,6 @@ Rectangle {
                         Layout.leftMargin: 36 * guiApp.scaleFactor
                         Layout.rightMargin: 36 * guiApp.scaleFactor
                         Layout.topMargin: 16 * guiApp.scaleFactor
-                        Layout.bottomMargin: 32 * guiApp.scaleFactor
                         Layout.fillWidth: true
 
                         Layout.alignment: Qt.AlignHCenter
@@ -202,6 +201,36 @@ Rectangle {
                         DapCustomToolTip {
                             visible: verificators.hovered
                             contentText: qsTr("Verificators")
+                            onVisibleChanged: updatePos()
+                        }
+                    }
+
+                    DapButton {
+                        id: details
+                        textButton: qsTr("Details")
+
+                        Layout.preferredHeight: 36 * guiApp.scaleFactor
+                        Layout.leftMargin: 36 * guiApp.scaleFactor
+                        Layout.rightMargin: 36 * guiApp.scaleFactor
+                        Layout.topMargin: 16 * guiApp.scaleFactor
+                        Layout.bottomMargin: 32 * guiApp.scaleFactor
+                        Layout.fillWidth: true
+
+                        Layout.alignment: Qt.AlignHCenter
+                        implicitHeight: 36 * guiApp.scaleFactor
+
+                        horizontalAligmentText: Text.AlignHCenter
+                        indentTextRight: 0
+                        fontButton: mainFont.dapFont.medium14
+                        enabled: modulesController.nodeIsConnected
+
+                        onClicked: {
+                            navigator.openDetailsSharedFunds();
+                        }
+
+                        DapCustomToolTip {
+                            visible: details.hovered
+                            contentText: qsTr("Details")
                             onVisibleChanged: updatePos()
                         }
                     }

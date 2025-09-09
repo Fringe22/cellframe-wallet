@@ -20,6 +20,8 @@ Item {
     property alias titleText: title.text
     property alias content: scroll.contentData
     property int contentWidth: scroll.availableWidth
+    property var savedData: null
+    property int verticalScrollMode: ScrollBar.AlwaysOn
 
     property alias coinCalculator: coinCalculator
     property alias clipboard: clipboard
@@ -130,7 +132,7 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+                ScrollBar.vertical.policy: verticalScrollMode
             }
         }
     }
@@ -140,9 +142,11 @@ Item {
         backgroundFrame.opacity = 0.0;
         farmeActivate.opacity = 0.0;
         visible = false;
+        savedData = null
     }
 
-    function show() {
+    function show(data) {
+        savedData = data
         showSignal();
         visible = true;
         backgroundFrame.opacity = 0.4;

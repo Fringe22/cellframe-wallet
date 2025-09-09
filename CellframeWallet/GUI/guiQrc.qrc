@@ -709,6 +709,9 @@
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/BasePopupTransaction.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupWithdrawalSharedFundsTransaction.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DetailsSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/KeyValueRow.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -735,5 +738,8 @@
         <file>otherQrc/gui_icons/plus_icon.svg</file>
         <file>otherQrc/gui_icons/info_icon.svg</file>
         <file>otherQrc/gui_icons/cross_icon.svg</file>
+        <file>otherQrc/gui_icons/verify_icon_88.svg</file>
+        <file>otherQrc/gui_icons/no_verify_icon_88.svg</file>
+        <file>otherQrc/gui_icons/queue_icon_88.svg</file>
     </qresource>
 </RCC>

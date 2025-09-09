@@ -3,6 +3,7 @@
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QJsonObject>
+#include <QJsonDocument>
 #include <QList>
 #include <QMetaEnum>
 
@@ -27,6 +28,7 @@ static const QHash<QString, DapSharedFundsWaitingOperationsModel::FieldId> s_fie
         {"operationHash", DapSharedFundsWaitingOperationsModel::FieldId::operationHash},
         {"operationType", DapSharedFundsWaitingOperationsModel::FieldId::operationType},
         {"operationData", DapSharedFundsWaitingOperationsModel::FieldId::operationData},
+        {"outputs", DapSharedFundsWaitingOperationsModel::FieldId::outputs},
         {"createdTimestamp", DapSharedFundsWaitingOperationsModel::FieldId::createdTimestamp},
         {"votingStatus", DapSharedFundsWaitingOperationsModel::FieldId::votingStatus},
         {"votingStatusString", DapSharedFundsWaitingOperationsModel::FieldId::votingStatusString},
@@ -166,6 +168,8 @@ QVariant DapSharedFundsWaitingOperationsModel::data(const QModelIndex &index, in
         return item.operationType;
     case FieldId::operationData:
         return item.operationData;
+    case FieldId::outputs:
+        return item.outputs;
     case FieldId::createdTimestamp:
         return item.createdTimestamp;
     case FieldId::votingStatus:
@@ -197,6 +201,7 @@ QHash<int, QByteArray> DapSharedFundsWaitingOperationsModel::roleNames() const
         {Qt::DisplayRole, "operationHash"},
         {static_cast<int>(FieldId::operationType), "operationType"},
         {static_cast<int>(FieldId::operationData), "operationData"},
+        {static_cast<int>(FieldId::outputs), "outputs"},
         {static_cast<int>(FieldId::createdTimestamp), "createdTimestamp"},
         {static_cast<int>(FieldId::votingStatus), "votingStatus"},
         {static_cast<int>(FieldId::votingStatusString), "votingStatusString"},
@@ -365,6 +370,7 @@ QVariantMap DapSharedFundsWaitingOperationsModel::getVariantListItem(int index) 
     result["operationHash"] = item.operationHash;
     result["operationType"] = item.operationType;
     result["operationData"] = item.operationData;
+    result["outputs"] = item.outputs;
     result["createdTimestamp"] = item.createdTimestamp;
     result["votingStatus"] = QVariant::fromValue(item.votingStatus);
     result["votingStatusString"] = item.votingStatusString;
@@ -373,6 +379,50 @@ QVariantMap DapSharedFundsWaitingOperationsModel::getVariantListItem(int index) 
     result["parentSharedFundHash"] = item.parentSharedFundHash;
 
     return result;
+}
+
+QString DapSharedFundsWaitingOperationsModel::getJsonStringItem(int index) const
+{
+    if (index < 0 || index >= m_operations.size())
+        return QString();
+
+    const WaitingOperationItem &item = m_operations[index];
+
+    QJsonObject obj;
+    obj["operationHash"] = item.operationHash;
+    obj["operationType"] = item.operationType;
+    obj["parentSharedFundHash"] = item.parentSharedFundHash;
+    obj["network"] = item.network;
+    obj["operationData"] = QJsonObject::fromVariantMap(item.operationData);
+
+    // Serialize outputs array
+    {
+        QJsonArray outs;
+        for (const QVariant &v : item.outputs)
+        {
+            const QVariantMap m = v.toMap();
+            outs.append(QJsonObject::fromVariantMap(m));
+        }
+        obj["outputs"] = outs;
+    }
+
+    QJsonObject voting;
+    for (auto it = item.votingStatus.constBegin(); it != item.votingStatus.constEnd(); ++it)
+    {
+        voting[it.key()] = it.value();
+    }
+    obj["votingStatus"] = voting;
+
+    obj["votingStatusString"] = item.votingStatusString;
+    obj["requiredSignatures"] = item.requiredSignatures;
+    obj["currentSignatures"] = item.currentSignatures;
+    obj["createdTimestamp"] = item.createdTimestamp.toUTC().toString(Qt::ISODateWithMs);
+    obj["createdDate"] = item.createdDate;
+    obj["createdTime"] = item.createdTime;
+    obj["isLoad"] = item.isLoad;
+
+    QJsonDocument doc(obj);
+    return QString::fromUtf8(doc.toJson(QJsonDocument::Indented));
 }
 
 int DapSharedFundsWaitingOperationsModel::size() const

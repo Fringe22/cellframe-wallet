@@ -17,7 +17,6 @@ BasePopupTransaction {
     titleText: qsTr("Request withdrawal")
 
     property bool isAddressValid: false
-    property var commandResult: null
 
     onTxHashChanged: {
         // Force text update when txHash changes
@@ -1366,27 +1365,35 @@ BasePopupTransaction {
         target: sharedFundsController
 
         function onSigSharedTake(result) {
-            commandResult = result;
             console.log("Shared funds withdrawal result:", result);
 
-            // Handle successful withdrawal
-            if (result && result.success) {
-                // Close popup and show success message
-                closePopup();
-            } else {
-                // Show error message
-                warningText.visible = true;
-                warningText.text = result ? result.error : qsTr("Unknown error occurred");
-            }
-        }
+            var mainMessage = "";
+            var secondMessage = "";
 
-        function onSigSharedTakeError(error) {
-            commandResult = {
-                "success": false,
-                "error": error || qsTr("Transaction failed")
-            };
-            warningText.visible = true;
-            warningText.text = error || qsTr("Transaction failed");
+            if(result.idQueue)
+            {
+                mainMessage =  qsTr("Shared funds\nPlaced to queue")
+                secondMessage = qsTr("Id queue:\n")
+            }
+            else
+            {
+                mainMessage = result.success ? qsTr("Shared funds\nCreated successfully!")
+                                             : qsTr("Shared funds\nError create!")
+
+                secondMessage = result.success ? qsTr("Hash:\n")
+                                               : qsTr("")
+            }
+
+
+            doneCreateTxPopup.show({
+                status: result.success,
+                mainMessage: mainMessage,
+                secondMessage: secondMessage,
+                txHash: result.idQueue ? result.idQueue : result.tx_hash,
+                isQueue: result.idQueue ? true : false
+            });
+
+            hide()
         }
     }
 }

@@ -64,6 +64,7 @@ Rectangle {
 
     //TX popups
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
+    property alias doneCreateTxPopup: doneCreateTxPopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -276,6 +277,13 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 15
+    }
+
+    PopupDoneCreateTX {
+        id: doneCreateTxPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
     }
 
     property alias infoItem: popupInfo

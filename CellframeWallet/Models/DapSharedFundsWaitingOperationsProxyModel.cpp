@@ -5,6 +5,7 @@
 DapSharedFundsWaitingOperationsProxyModel::DapSharedFundsWaitingOperationsProxyModel(QObject *parent)
     : QSortFilterProxyModel(parent)
 {
+    setDynamicSortFilter(true);
 }
 
 QString DapSharedFundsWaitingOperationsProxyModel::userPublicKeyHash() const
@@ -19,6 +20,31 @@ void DapSharedFundsWaitingOperationsProxyModel::setUserPublicKeyHash(const QStri
         m_userPublicKeyHash = hash;
         invalidateFilter();
         emit userPublicKeyHashChanged();
+
+        // Re-emit dataChanged for entire proxy range for userNotVoted role
+        if (rowCount() > 0)
+        {
+            QModelIndex topLeft = index(0, 0);
+            QModelIndex bottomRight = index(rowCount() - 1, 0);
+            QVector<int> roles;
+            roles.append(UserNotVotedRole);
+            emit dataChanged(topLeft, bottomRight, roles);
+        }
+    }
+}
+
+QString DapSharedFundsWaitingOperationsProxyModel::txHash() const
+{
+    return m_txHash;
+}
+
+void DapSharedFundsWaitingOperationsProxyModel::setTxHash(const QString &hash)
+{
+    if (m_txHash != hash)
+    {
+        m_txHash = hash;
+        invalidateFilter();
+        emit txHashChanged();
 
         // Re-emit dataChanged for entire proxy range for userNotVoted role
         if (rowCount() > 0)
@@ -51,15 +77,16 @@ bool DapSharedFundsWaitingOperationsProxyModel::filterAcceptsRow(int sourceRow, 
 {
     Q_UNUSED(sourceParent)
 
-    if (!m_showOnlyUserOperations)
-        return true;
-
-    const DapSharedFundsWaitingOperationsModel *model = static_cast<const DapSharedFundsWaitingOperationsModel *>(sourceModel());
+    const auto *model = qobject_cast<const DapSharedFundsWaitingOperationsModel *>(sourceModel());
     if (!model)
-        return true;
+        return false;
 
     const auto item = model->getItem(sourceRow);
-    return (item.votingStatus.contains(m_userPublicKeyHash));
+
+    const bool matchTx = m_txHash.isEmpty() || item.parentSharedFundHash == m_txHash;
+    const bool matchUser = !m_showOnlyUserOperations || (!m_userPublicKeyHash.isEmpty() && item.votingStatus.contains(m_userPublicKeyHash));
+
+    return matchTx && matchUser;
 }
 
 QVariant DapSharedFundsWaitingOperationsProxyModel::data(const QModelIndex &index, int role) const
@@ -83,7 +110,11 @@ QVariant DapSharedFundsWaitingOperationsProxyModel::data(const QModelIndex &inde
 
 QHash<int, QByteArray> DapSharedFundsWaitingOperationsProxyModel::roleNames() const
 {
-    auto roles = QSortFilterProxyModel::roleNames();
+    QHash<int, QByteArray> roles;
+    if (sourceModel())
+        roles = sourceModel()->roleNames();
+    else
+        roles = QSortFilterProxyModel::roleNames();
     roles[UserNotVotedRole] = "userNotVoted";
     return roles;
 }

@@ -29,6 +29,7 @@ DapRectangleLitAndShaded {
         currentUserPublicKeyHash = logicWallet.getCurrentWalletHashKey();
 
         sharedFundsController.setWaitingOperationsUserFilter(currentUserPublicKeyHash);
+        sharedFundsController.setWaitingOperationsTxFilter(sharedFundsSelectedItemModel.getVariantListItem(0).txHash);
         sharedFundsController.setWaitingOperationsShowOnlyUser(true);
 
         // Load details for user's waiting operations only
@@ -177,7 +178,7 @@ DapRectangleLitAndShaded {
                                 tooltip.bottomRect.visible: false
                                 horizontalAlign: Qt.AlignRight
                                 verticalAlign: Qt.AlignVCenter
-                                fullText: (operationData && operationData.amount ? "- " + operationData.amount : "0.00") + " " + (operationData && operationData.token ? operationData.token : "CELL")
+                                fullText: (operationData && operationData.amount_total ? "- " + operationData.amount_total : "0.00") + " " + (operationData && operationData.token ? operationData.token : "CELL")
                                 textFont: mainFont.dapFont.regular13
                                 anchors.right: copyBtn.left
                                 anchors.top: parent.top
@@ -192,7 +193,7 @@ DapRectangleLitAndShaded {
                                 anchors.top: parent.top
                                 anchors.topMargin: 13 * guiApp.scaleFactor
                                 onCopyClicked: {
-                                    clipboard.setText(operationData && operationData.amount ? operationData.amount : "0.00");
+                                    clipboard.setText(operationData && operationData.amount_total ? operationData.amount_total : "0.00");
                                 }
                             }
 
@@ -233,7 +234,7 @@ DapRectangleLitAndShaded {
                         visible: userNotVoted
                         implicitHeight: 26 * guiApp.scaleFactor
 
-                        textButton: qsTr("Allow")
+                        textButton: qsTr("Sign")
                         fontButton: mainFont.dapFont.medium14
                         horizontalAligmentText: Text.AlignHCenter
                         onClicked: {

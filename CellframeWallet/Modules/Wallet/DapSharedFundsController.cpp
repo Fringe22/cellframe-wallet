@@ -933,8 +933,14 @@ void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
 
             // Parse the operation details
             QVariantMap operationData;
+            QVariantList outputs;      // collect multiple outputs with time_unlock
+            QSet<QString> uniqueAddrs; // to collect unique addresses for summary string
+            Dap::Coin totalAmount("0.0");
             QStringList signedKeys;
             bool isTakeOperation = false;
+            auto walletModule = qobject_cast<DapModuleWallet*>(parent());
+            const auto &feeInfo = walletModule->getFee(m_currentNetwork);
+            QString netFeeAddr = feeInfo["network_fee_addr"].toString();
 
             for (const QJsonValue &itemValue : itemsArray)
             {
@@ -953,12 +959,22 @@ void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
                     QString addr = itemObj["addr"].toString();
                     QString subtype = itemObj["subtype"].toString();
 
-                    // SECOND: If it's not a fee, then it must be main output
-                    if (subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED")
+                    if(netFeeAddr == addr || subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE" || subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED")
+                        continue;
+
+                    if (itemObj.contains("time_unlock"))
                     {
-                        operationData["amount"] = coins;
-                        operationData["toAddr"] = addr;
-                        operationData["token"] = token;
+                        QVariantMap out;
+                        out["amount"] = coins;
+                        out["token"] = token;
+                        out["toAddr"] = addr;
+                        out["time_unlock"] = itemObj.value("time_unlock").toVariant();
+                        outputs.append(out);
+
+                        // accumulate
+                        totalAmount += Dap::Coin(coins);
+                        if (!addr.isEmpty())
+                            uniqueAddrs.insert(addr);
                     }
                 }
                 else if (type == "sign")
@@ -969,8 +985,20 @@ void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
                 }
             }
 
-            if (isTakeOperation && !operationData.isEmpty())
+            if (isTakeOperation && (!outputs.isEmpty() || !operationData.isEmpty()))
             {
+                if (!outputs.isEmpty())
+                {
+                    operationData["outputs"] = outputs;
+                    // summary fields for backward compatibility
+                    operationData["amount_total"] = totalAmount.toCoinsString();
+                    operationData["addresses"] = QStringList(uniqueAddrs.begin(), uniqueAddrs.end()).join(",");
+                    if (!outputs.isEmpty())
+                    {
+                        const QVariantMap first = outputs.first().toMap();
+                        operationData["token"] = first.value("token").toString();
+                    }
+                }
                 // Update the operation with real data
                 updateOperationWithDetails(m_currentOperationHash, operationData, signedKeys);
             }
@@ -1004,6 +1032,10 @@ void DapSharedFundsController::updateOperationWithDetails(
             // Update the operation
             DapSharedFundsWaitingOperationsModel::WaitingOperationItem updatedItem = item;
             updatedItem.operationData = operationData;
+            if (operationData.contains("outputs"))
+            {
+                updatedItem.outputs = operationData.value("outputs").toList();
+            }
             updatedItem.votingStatus = votingStatus;
             {
                 QStringList pairs;
@@ -1036,6 +1068,15 @@ void DapSharedFundsController::setWaitingOperationsUserFilter(const QString &use
     {
         m_waitingOpsProxyModel->setUserPublicKeyHash(userPublicKeyHash);
         qDebug() << "[WaitingOps] Set user filter:" << userPublicKeyHash;
+    }
+}
+
+void DapSharedFundsController::setWaitingOperationsTxFilter(const QString &txHash)
+{
+    if (m_waitingOpsProxyModel)
+    {
+        m_waitingOpsProxyModel->setTxHash(txHash);
+        qDebug() << "[WaitingOps] Set tx filter:" << txHash;
     }
 }
 

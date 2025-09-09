@@ -10,6 +10,8 @@ class DapSharedFundsWaitingOperationsProxyModel : public QSortFilterProxyModel
 
     Q_PROPERTY(QString userPublicKeyHash READ userPublicKeyHash WRITE setUserPublicKeyHash NOTIFY userPublicKeyHashChanged)
     Q_PROPERTY(bool showOnlyUserOperations READ showOnlyUserOperations WRITE setShowOnlyUserOperations NOTIFY showOnlyUserOperationsChanged)
+    Q_PROPERTY(QString txHash READ txHash WRITE setTxHash NOTIFY txHashChanged)
+
 
 public:
     explicit DapSharedFundsWaitingOperationsProxyModel(QObject *parent = nullptr);
@@ -17,6 +19,9 @@ public:
 
     QString userPublicKeyHash() const;
     void setUserPublicKeyHash(const QString &hash);
+
+    QString txHash() const;
+    void setTxHash(const QString &hash);
 
     bool showOnlyUserOperations() const;
     void setShowOnlyUserOperations(bool showOnly);
@@ -38,9 +43,11 @@ protected:
 signals:
     void userPublicKeyHashChanged();
     void showOnlyUserOperationsChanged();
+    void txHashChanged();
 
 private:
     QString m_userPublicKeyHash;
+    QString m_txHash;
     bool m_showOnlyUserOperations = false;
 
     enum ExtraRoles

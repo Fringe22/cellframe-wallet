@@ -59,6 +59,7 @@ public:
 
     // Waiting operations filtering
     Q_INVOKABLE void setWaitingOperationsUserFilter(const QString &userPublicKeyHash);
+    Q_INVOKABLE void setWaitingOperationsTxFilter(const QString &txHash);
     Q_INVOKABLE void setWaitingOperationsShowOnlyUser(bool showOnly);
 
 private:
