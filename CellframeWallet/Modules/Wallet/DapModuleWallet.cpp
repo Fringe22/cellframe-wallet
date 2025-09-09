@@ -51,6 +51,15 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         qDebug() << "[DapModuleWallet] initDone";
         checkCurrentNetwork();
     });
+
+    // Connect to node mode change signal to reset outdated popup flag
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this] ()
+    {
+        qDebug() << "[DapModuleWallet] Node mode changed, resetting outdated popup flag";
+        if (m_outdatedChecker) {
+            m_outdatedChecker->resetPopupShownFlag();
+        }
+    });
     connect(dataManager->getFeeManager(), &DapFeeManagerBase::feeUpdated,
             this, &DapModuleWallet::slotFeeUpdated);
 

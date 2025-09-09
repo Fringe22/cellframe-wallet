@@ -33,6 +33,12 @@ void DapWalletOutdatedChecker::onWalletsUpdated()
     checkWalletSignatures();
 }
 
+void DapWalletOutdatedChecker::resetPopupShownFlag()
+{
+    qDebug() << "[DapWalletOutdatedChecker] Resetting popup shown flag";
+    m_hasShownPopup = false;
+}
+
 void DapWalletOutdatedChecker::checkWallets()
 {
     qDebug() << "[DapWalletOutdatedChecker] Starting wallet outdated check";

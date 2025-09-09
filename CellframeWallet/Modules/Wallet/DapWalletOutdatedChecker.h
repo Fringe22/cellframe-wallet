@@ -14,6 +14,7 @@ public:
     ~DapWalletOutdatedChecker();
 
     Q_INVOKABLE void checkWallets();
+    Q_INVOKABLE void resetPopupShownFlag();
 
     // Static utility method for checking if signature is outdated
     static bool isSignatureOutdated(const QString &signature);
