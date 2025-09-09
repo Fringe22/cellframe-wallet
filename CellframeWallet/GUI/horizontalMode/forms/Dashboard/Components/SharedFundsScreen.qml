@@ -151,14 +151,21 @@ Page {
                             height: 30 * guiApp.scaleFactor
                             spacing: 8 * guiApp.scaleFactor
 
-                            Text {
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.fillHeight: true
-                                text: qsTr("Tag: ") + (model.tag === "" ? "<tag is empty>" : model.tag)
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignLeft
-                                font: mainFont.dapFont.medium12
-                                color: currTheme.lime
+                            DapBigText {
+                                id: val
+                                Layout.maximumWidth: 110 * guiApp.scaleFactor
+                                Layout.minimumWidth: 110 * guiApp.scaleFactor
+
+                                width: 100 * guiApp.scaleFactor
+                                height: 30 * guiApp.scaleFactor
+
+                                tooltip.bottomRect.visible: false
+                                horizontalAlign: Qt.AlignLeft
+                                verticalAlign: Qt.AlignVCenter
+
+                                textColor: currTheme.lime
+                                fullText: qsTr("Tag: ") + (model.tag === "" ? "<tag is empty>" : model.tag)
+                                textFont: mainFont.dapFont.medium12
                             }
 
                             Rectangle {

@@ -54,6 +54,22 @@ DapRectangleLitAndShaded {
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
             }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            color: currTheme.mainBackground
+            height: 30 * guiApp.scaleFactor
+            Text {
+                // id: textFrameSenderWallet
+                color: currTheme.white
+                text: qsTr("Tag: ") + (sharedFundsSelectedItemModel.count > 0 ? (sharedFundsSelectedItemModel.getVariantListItem(0).tag === "" ? "<tag is empty>" : sharedFundsSelectedItemModel.getVariantListItem(0).tag) : "")
+                font: mainFont.dapFont.medium12
+                horizontalAlignment: Text.AlignLeft
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 16 * guiApp.scaleFactor
+            }
 
             Text
             {
@@ -92,22 +108,6 @@ DapRectangleLitAndShaded {
                     popupText: qsTr("Details copied")
                     onCopyClicked: copyFullNodeData()
                 }
-            }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            color: currTheme.mainBackground
-            height: 30 * guiApp.scaleFactor
-            Text {
-                // id: textFrameSenderWallet
-                color: currTheme.white
-                text: qsTr("Tag: ") + (sharedFundsSelectedItemModel.count > 0 ? (sharedFundsSelectedItemModel.getVariantListItem(0).tag === "" ? "<tag is empty>" : sharedFundsSelectedItemModel.getVariantListItem(0).tag) : "")
-                font: mainFont.dapFont.medium12
-                horizontalAlignment: Text.AlignLeft
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
 

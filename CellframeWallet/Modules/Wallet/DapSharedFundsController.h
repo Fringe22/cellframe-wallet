@@ -54,7 +54,6 @@ public:
 
     // Waiting operations management
     void updateWaitingOperations(const QString &sharedFundHash, const QStringList &operationHashes);
-    Q_INVOKABLE void requestOperationDetails(const QString &operationHash);
     Q_INVOKABLE void loadWaitingOperationDetailsForUser(const QString &userPublicKeyHash);
 
     // Waiting operations filtering
@@ -70,7 +69,7 @@ private:
     QStringList getOwnerHashesFromSharedFund(const QString &sharedFundHash) const;
     QString getNetworkForSharedFund(const QString &sharedFundHash) const;
     int getRequiredSignatures(const QString &sharedFundHash) const;
-    void onMempoolCheckReceived(const QVariant &data);
+    void onMempoolCheckReceived(const QString &operationHash, const QString &network, const QVariant &data);
     void updateOperationWithDetails(const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys);
     void updateExistingOperation(const QString &sharedFundHash, const QString &operationHash);
     void createNewWaitingOperation(const QString &sharedFundHash, const QString &operationHash, const QString &network);

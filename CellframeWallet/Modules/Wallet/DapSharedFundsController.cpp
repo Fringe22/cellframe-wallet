@@ -875,48 +875,7 @@ void DapSharedFundsController::updateWaitingOperations(
              << sharedFundHash << "count:" << operationHashes.size();
 }
 
-void DapSharedFundsController::requestOperationDetails(const QString &operationHash)
-{
-    // Store current operation hash
-    m_currentOperationHash = operationHash;
-
-    // Find network for this operation (from shared fund)
-    QString network = "";
-    m_currentNetwork = ""; // Reset current network
-
-    // Try to find the shared fund this operation belongs to
-    for (int i = 0; i < m_waitingOpsModel->size(); ++i)
-    {
-        auto item = m_waitingOpsModel->getItem(i);
-        if (item.operationHash == operationHash)
-        {
-            // Find network from shared fund
-            for (int j = 0; j < m_sharedFundsModel->size(); ++j)
-            {
-                auto sharedFund = m_sharedFundsModel->getItem(j);
-                if (sharedFund.txHash == item.parentSharedFundHash)
-                {
-                    network = sharedFund.network;
-                    m_currentNetwork = network; // Store for callback
-                    break;
-                }
-            }
-            break;
-        }
-    }
-
-    // Request details from mempool
-    QVariantMap request = {
-        {Dap::KeysParam::NETWORK_NAME, network},
-        {Dap::KeysParam::TX_HASH, operationHash},
-        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-
-    // Use MempoolCheckCommand to get operation details
-    DapTaskRunner::run("MempoolCheckCommand", request,
-                       this, &DapSharedFundsController::onMempoolCheckReceived);
-}
-
-void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
+void DapSharedFundsController::onMempoolCheckReceived(const QString &operationHash, const QString &network, const QVariant &data)
 {
     QJsonDocument replyDoc = QJsonDocument::fromJson(data.toByteArray());
     QJsonObject replyObj = replyDoc.object();
@@ -938,9 +897,23 @@ void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
             Dap::Coin totalAmount("0.0");
             QStringList signedKeys;
             bool isTakeOperation = false;
-            auto walletModule = qobject_cast<DapModuleWallet*>(parent());
-            const auto &feeInfo = walletModule->getFee(m_currentNetwork);
+            auto walletModule = qobject_cast<DapModuleWallet *>(parent());
+            const auto &feeInfo = walletModule->getFee(network);
             QString netFeeAddr = feeInfo["network_fee_addr"].toString();
+
+            // Extract timestamp from mempool: always RFC2822 string in field "time"
+            qint64 mempoolTsMs = 0;
+            QString timeStr;
+
+            if (datumObj.contains("tx_created"))
+                timeStr = datumObj.value("tx_created").toString();
+
+            if (!timeStr.isEmpty())
+            {
+                QDateTime dt = QDateTime::fromString(timeStr, Qt::RFC2822Date);
+                if (dt.isValid())
+                    mempoolTsMs = dt.toUTC().toMSecsSinceEpoch();
+            }
 
             for (const QJsonValue &itemValue : itemsArray)
             {
@@ -959,7 +932,7 @@ void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
                     QString addr = itemObj["addr"].toString();
                     QString subtype = itemObj["subtype"].toString();
 
-                    if(netFeeAddr == addr || subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE" || subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED")
+                    if (netFeeAddr == addr || subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_FEE" || subtype == "DAP_CHAIN_TX_OUT_COND_SUBTYPE_WALLET_SHARED")
                         continue;
 
                     if (itemObj.contains("time_unlock"))
@@ -999,15 +972,15 @@ void DapSharedFundsController::onMempoolCheckReceived(const QVariant &data)
                         operationData["token"] = first.value("token").toString();
                     }
                 }
+                if (mempoolTsMs > 0)
+                {
+                    operationData["mempool_timestamp_ms"] = mempoolTsMs;
+                }
                 // Update the operation with real data
-                updateOperationWithDetails(m_currentOperationHash, operationData, signedKeys);
+                updateOperationWithDetails(operationHash, operationData, signedKeys);
             }
         }
     }
-
-    // Clear current operation hash and network
-    m_currentOperationHash.clear();
-    m_currentNetwork.clear();
 }
 
 void DapSharedFundsController::updateOperationWithDetails(
@@ -1047,6 +1020,16 @@ void DapSharedFundsController::updateOperationWithDetails(
             }
             updatedItem.currentSignatures = signedKeys.size();
             updatedItem.isLoad = true; // Mark as loaded from mempool
+
+            // If mempool timestamp present, set createdTimestamp/Date/Time from it
+            if (operationData.contains("mempool_timestamp_ms"))
+            {
+                const qint64 ts = operationData.value("mempool_timestamp_ms").toLongLong();
+                QDateTime dt = QDateTime::fromMSecsSinceEpoch(ts, Qt::UTC).toLocalTime();
+                updatedItem.createdTimestamp = dt;
+                updatedItem.createdDate = dt.date().toString("yyyy-MM-dd");
+                updatedItem.createdTime = dt.time().toString("hh:mm:ss");
+            }
 
             // Debug output
             qDebug() << "[DapSharedFundsController] Updating operation" << operationHash
@@ -1114,11 +1097,15 @@ void DapSharedFundsController::updateExistingOperation(const QString &sharedFund
     updatedOp.votingStatus = updatedVotingStatus;
     {
         QStringList pairs;
+        int current = 0;
         for (auto it = updatedVotingStatus.cbegin(); it != updatedVotingStatus.cend(); ++it)
         {
+            if (it.value())
+                ++current;
             pairs << QString("%1:%2").arg(it.key(), it.value() ? "1" : "0");
         }
         updatedOp.votingStatusString = pairs.join(',');
+        updatedOp.currentSignatures = current;
     }
 
     // Network stays the same, don't update it
@@ -1216,16 +1203,12 @@ void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString 
 
         qDebug() << "[WaitingOps] Loading details for user operation:" << item.operationHash;
 
-        // Store current operation hash for callback
-        m_currentOperationHash = item.operationHash;
-
         // Find network for this operation
         QString network = item.network;
         if (network.isEmpty())
         {
             network = getNetworkForSharedFund(item.parentSharedFundHash);
         }
-        m_currentNetwork = network; // Store for callback
 
         // Request details from mempool
         QVariantMap request = {
@@ -1233,9 +1216,10 @@ void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString 
             {Dap::KeysParam::TX_HASH, item.operationHash},
             {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-        // Use MempoolCheckCommand to get operation details
-        DapTaskRunner::run("MempoolCheckCommand", request,
-                           this, &DapSharedFundsController::onMempoolCheckReceived);
+        // Use MempoolCheckCommand to get operation details with captured context
+        const QString opHash = item.operationHash;
+        DapTaskRunner::run("MempoolCheckCommand", request, [this, opHash, network](const QVariant &rcv)
+                           { onMempoolCheckReceived(opHash, network, rcv); }, this);
     }
 
     qDebug() << "[DapSharedFundsController] Finished requesting details for user operations";
