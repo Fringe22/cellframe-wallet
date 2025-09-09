@@ -824,6 +824,11 @@ Rectangle {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     Connections {

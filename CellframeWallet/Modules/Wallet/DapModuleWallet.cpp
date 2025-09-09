@@ -76,7 +76,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
 
     // Connect signal for popup display
     connect(m_outdatedChecker, &DapWalletOutdatedChecker::showPopupRequested,
-            this, &DapModuleWallet::showOutdatedWalletsPopup);
+            this, &DapModuleWallet::onShowOutdatedWalletsPopupRequested);
 
     // Connect signal for wallet updates
     connect(this, &DapModuleWallet::updateAllWalletsInfoSlot,
@@ -769,6 +769,12 @@ void DapModuleWallet::checkCurrentNetwork()
 void DapModuleWallet::rcvActivateOrDeActivateNode(const QVariant &rcvData)
 {
     emit rcvActivateOrDeactivateReply(rcvData);
+}
+
+void DapModuleWallet::onShowOutdatedWalletsPopupRequested(const QString& title, const QString& message, const QVariantList& wallets)
+{
+    qDebug() << "[DapModuleWallet] Emitting showOutdatedWalletsPopup signal with" << wallets.size() << "wallets";
+    emit showOutdatedWalletsPopup(title, message, wallets);
 }
 
 const QStringList &DapModuleWallet::getNetworkList() const

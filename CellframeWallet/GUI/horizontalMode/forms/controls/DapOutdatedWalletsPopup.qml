@@ -438,8 +438,8 @@ Item {
     }
 
     Connections {
-        target: walletOutdatedChecker
-        function onShowPopupRequested(title, message, wallets) {
+        target: walletModule
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
             console.log("Outdated wallets popup requested with", wallets.length, "wallets");
             popupTitle = title;
             popupMessage = message;

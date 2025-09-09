@@ -139,6 +139,9 @@ private slots:
     void checkCurrentNetwork();
 
     void rcvActivateOrDeActivateNode(const QVariant &rcvData);
+    
+    // Outdated wallets slot
+    void onShowOutdatedWalletsPopupRequested(const QString& title, const QString& message, const QVariantList& wallets);
 
 private:
     const QStringList& getNetworkList() const;

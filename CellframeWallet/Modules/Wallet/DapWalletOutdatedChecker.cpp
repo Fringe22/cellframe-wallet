@@ -39,6 +39,19 @@ void DapWalletOutdatedChecker::resetPopupShownFlag()
     m_hasShownPopup = false;
 }
 
+void DapWalletOutdatedChecker::reshowPopupIfNeeded()
+{
+    qDebug() << "[DapWalletOutdatedChecker] Checking if popup should be reshown";
+    
+    // If we have outdated wallets and popup was shown before, reshow it
+    if (!m_outdatedWallets.isEmpty()) {
+        QString title = "Wallets with outdated signatures";
+        QString message = "Our service is performing a security upgrade. Your current wallet uses an outdated signature type. Please, to avoid issues, create a new wallet and transfer your funds.";
+        emit showPopupRequested(title, message, m_outdatedWallets);
+        qDebug() << "[DapWalletOutdatedChecker] Reshowing popup with" << m_outdatedWallets.size() << "wallets";
+    }
+}
+
 void DapWalletOutdatedChecker::checkWallets()
 {
     qDebug() << "[DapWalletOutdatedChecker] Starting wallet outdated check";

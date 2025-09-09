@@ -15,6 +15,7 @@ public:
 
     Q_INVOKABLE void checkWallets();
     Q_INVOKABLE void resetPopupShownFlag();
+    Q_INVOKABLE void reshowPopupIfNeeded();
 
     // Static utility method for checking if signature is outdated
     static bool isSignatureOutdated(const QString &signature);
