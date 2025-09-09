@@ -34,6 +34,13 @@ Item {
         color: currTheme.popup
         opacity: 0.0
 
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onWheel: {}
+            onClicked: hide()
+        }
+
         Behavior on opacity {
             NumberAnimation {
                 duration: minAnimDuration
@@ -57,6 +64,10 @@ Item {
         color: currTheme.popup
         radius: currTheme.popupRadius
         implicitHeight: mainLayout.implicitHeight + mainLayout.anchors.topMargin + mainLayout.anchors.bottomMargin
+
+        MouseArea {
+            anchors.fill: parent
+        }
 
         HeaderButtonForRightPanels {
             id: closeButton
