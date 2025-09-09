@@ -14,6 +14,7 @@ Item {
         "sig_dil": "Crystal-Dilithium",
         "sig_bliss": "Bliss",
         "sig_picnic": "Picnic",
+        "sig_tesla": "Tesla",
         "sig_falcon": "Falcon",
         "sig_sphincs": "Sphincs",
         "sig_multi_chained": "Multi-signature"
@@ -241,6 +242,10 @@ Item {
                                             return pathResources + pathTheme + "/icons/other/sign_sp.svg"
                                         case "sig_falcon":
                                             return pathResources + pathTheme + "/icons/other/sign_fa.svg"
+                                        case "sig_bliss":
+                                            return pathResources + pathTheme + "/icons/other/sign_bl.svg"
+                                        case "sig_tesla":
+                                            return pathResources + pathTheme + "/icons/other/sign_te.svg"
                                         case "sig_multi_chained":
                                             return pathResources + pathTheme + "/icons/other/sign_m.svg"
                                         default:
@@ -261,6 +266,8 @@ Item {
                                 bottomRect.visible: false
                                 visible: signatureMouseArea.containsMouse && modelData.signature
                                 contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
+                                // if the signature is outdated, the tooltip should be red, otherwise it should be default
+                                backgroundToolTip.color: modelData.isOutdated ? currTheme.red : currTheme.mainBackground
                             }
                         }
                     }

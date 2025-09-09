@@ -242,11 +242,13 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/receipt_normal.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/right_arrow.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/search.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_bl.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_di.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_fa.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_m.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_pi.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_te.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/Verified.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/warning.svg</file>
@@ -677,11 +679,13 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/receipt_normal.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/remove_wallet.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/search.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_bl.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sign_di.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sign_fa.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sign_m.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sign_pi.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_te.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/spinner_network.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync_15x15.svg</file>

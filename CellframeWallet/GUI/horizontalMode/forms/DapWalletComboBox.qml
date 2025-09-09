@@ -247,16 +247,36 @@ Item
                                 color: "transparent"
                                 visible: isSignatureOutdated
 
-                                Image {
-                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
-
-                                    ColorOverlay {
+                                Item {
+                                    id: warningIconContainer
+                                    width: 24 * guiApp.scaleFactor
+                                    height: 24 * guiApp.scaleFactor
+                                    
+                                    // Normal warning icon
+                                    DapImageRender {
+                                        id: warningIcon
                                         anchors.fill: parent
-                                        source: parent
+                                        source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                        sourceSize.width: 24 * guiApp.scaleFactor
+                                        sourceSize.height: 24 * guiApp.scaleFactor
+                                        visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                                    }
+                                    
+                                    // Hovered warning icon with color tint
+                                    DapImageRender {
+                                        id: warningIconHovered
+                                        anchors.fill: parent
+                                        source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                        sourceSize.width: 24 * guiApp.scaleFactor
+                                        sourceSize.height: 24 * guiApp.scaleFactor
                                         visible: area.containsMouse || outdatedMouseArea.containsMouse
-                                        color: currTheme.mainBackground
+                                        
+                                        // Apply color tint using ColorOverlay
+                                        ColorOverlay {
+                                            anchors.fill: parent
+                                            source: parent
+                                            color: currTheme.mainBackground
+                                        }
                                     }
                                 }
 
@@ -287,20 +307,39 @@ Item
                                 }
                             }
 
-                            Image{
-                                id: statusIcon
+                            Item {
+                                id: statusIconContainer
                                 Layout.alignment: Qt.AlignRight
                                 Layout.rightMargin: 6 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
                                 visible: statusProtected === "" ? false : true
-                                // wallets combobox
-                                source: statusProtected === "Active" ? enabledIcon : disabledIcon
-                                mipmap: true
-
-                                ColorOverlay {
-                                    anchors.fill: statusIcon
-                                    source: statusIcon
+                                
+                                // Normal icon
+                                DapImageRender {
+                                    id: statusIcon
+                                    anchors.fill: parent
+                                    source: statusProtected === "Active" ? enabledIcon : disabledIcon
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                                }
+                                
+                                // Hovered icon with color tint
+                                DapImageRender {
+                                    id: statusIconHovered
+                                    anchors.fill: parent
+                                    source: statusProtected === "Active" ? enabledIcon : disabledIcon
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
                                     visible: area.containsMouse || outdatedMouseArea.containsMouse
-                                    color: currTheme.mainBackground
+                                    
+                                    // Apply color tint using ColorOverlay
+                                    ColorOverlay {
+                                        anchors.fill: parent
+                                        source: parent
+                                        color: currTheme.mainBackground
+                                    }
                                 }
                             }
                         }
