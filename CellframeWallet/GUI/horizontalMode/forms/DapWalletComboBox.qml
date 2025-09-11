@@ -39,6 +39,8 @@ Item
 
     property string enabledIcon:""
     property string disabledIcon:""
+    property string enabledIconBlack:""
+    property string disabledIconBlack:""
 
     // signal itemSelected(var index)
 
@@ -319,7 +321,7 @@ Item
                                 DapImageRender {
                                     id: statusIcon
                                     anchors.fill: parent
-                                    source: statusProtected === "Active" ? enabledIcon : disabledIcon
+                                    source: statusProtected === "Active" ?  enabledIcon : disabledIcon
                                     sourceSize.width: 24 * guiApp.scaleFactor
                                     sourceSize.height: 24 * guiApp.scaleFactor
                                     visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
@@ -329,17 +331,10 @@ Item
                                 DapImageRender {
                                     id: statusIconHovered
                                     anchors.fill: parent
-                                    source: statusProtected === "Active" ? enabledIcon : disabledIcon
+                                    source: statusProtected === "Active" ? enabledIconBlack : disabledIconBlack
                                     sourceSize.width: 24 * guiApp.scaleFactor
                                     sourceSize.height: 24 * guiApp.scaleFactor
                                     visible: area.containsMouse || outdatedMouseArea.containsMouse
-                                    
-                                    // Apply color tint using ColorOverlay
-                                    ColorOverlay {
-                                        anchors.fill: parent
-                                        source: parent
-                                        color: currTheme.mainBackground
-                                    }
                                 }
                             }
                         }

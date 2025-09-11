@@ -124,6 +124,9 @@ void DapWalletOutdatedChecker::checkWalletSignatures()
 // Centralized logic for determining if a signature is outdated
 bool DapWalletOutdatedChecker::isSignatureOutdated(const QString &signature)
 {
+    if (signature.isEmpty()) {
+        return false;
+    }
     return dap_sign_type_is_depricated(dap_sign_type_from_str(signature.toStdString().c_str()));
 }
 

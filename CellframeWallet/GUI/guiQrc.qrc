@@ -229,6 +229,7 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/indicator_error.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/indicator_offline.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/indicator_online.png</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/lock_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/left_arrow.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/next-page.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/next-page_hover.png</file>
@@ -250,8 +251,10 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sign_te.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sync.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/unlock_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/Verified.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/warning.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/warning_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
@@ -664,6 +667,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/gear_icon.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader_orange.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/lock_black.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_hover_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/next-page.png</file>
@@ -689,10 +693,12 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/spinner_network.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync_15x15.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_black.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_hover_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/upload_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/warning.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/warning_black.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/comingsoon_illustration.png</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/illustration_vpn-service.svg</file>

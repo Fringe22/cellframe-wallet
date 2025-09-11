@@ -33,6 +33,8 @@ Item
 
     property string enabledIcon:""
     property string disabledIcon:""
+    property string enabledIconBlack:""
+    property string disabledIconBlack:""
 
     signal itemSelected(var index)
 
@@ -259,16 +261,16 @@ Item
 
                         DapImageRender {
                             id: statusIcon
-                            visible: menuDelegate.itemVisible
+                            visible: menuDelegate.itemVisible && area.containsMouse === false && outdatedMouseArea.containsMouse === false
                             source: statusProtected === "Active" ? enabledIcon : disabledIcon
                             sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                        }
 
-                            ColorOverlay {
-                                anchors.fill: statusIcon
-                                source: statusIcon
-                                visible: area.containsMouse || outdatedMouseArea.containsMouse
-                                color: currTheme.mainBackground
-                            }
+                        DapImageRender {
+                            id: statusIconHovered
+                            visible: menuDelegate.itemVisible && (area.containsMouse || outdatedMouseArea.containsMouse)
+                            source: statusProtected === "Active" ? enabledIconBlack : disabledIconBlack
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                         }
                     }
                 }
