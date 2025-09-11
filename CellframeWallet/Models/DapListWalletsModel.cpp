@@ -107,6 +107,29 @@ QHash<int, QByteArray> DapListWalletsModel::roleNames() const
     return names;
 }
 
+int DapListWalletsModel::indexOf(const QString &a_roleName, const QVariant &a_value) const
+{
+    auto it = s_fieldIdMap.constFind(a_roleName);
+    if (it == s_fieldIdMap.cend())
+        return -1;
+
+    int role = static_cast<int>(it.value());
+    for (int i = 0; i < m_items.size(); ++i)
+    {
+        if (data(index(i, 0), role) == a_value)
+            return i;
+    }
+    return -1;
+}
+
+QVariant DapListWalletsModel::getBy(const QString &a_roleName, const QVariant &a_value) const
+{
+    int idx = indexOf(a_roleName, a_value);
+    if (idx < 0)
+        return QVariant();
+    return get(idx);
+}
+
 QVariant DapListWalletsModel::get(int a_index)
 {
     return QVariant::fromValue(new ItemListWalletBridge(new ItemListWalletBridge::Data(this, &_get(a_index))));

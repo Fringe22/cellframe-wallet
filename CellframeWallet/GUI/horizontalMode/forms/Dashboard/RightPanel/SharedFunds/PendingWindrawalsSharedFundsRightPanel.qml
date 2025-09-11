@@ -249,8 +249,26 @@ DapRectangleLitAndShaded {
                         }
                     }
 
-                    Text
-                    {
+                    // Refresh only this item after a successful sign
+                    Connections {
+                        target: sharedFundsController
+                        function onSigSharedSign (result) {
+                            if (!result)
+                                showInfoNotification("Sign error", "no_icon.png");
+
+                            if (result.idQueue) {
+                                showInfoNotification("Queued", "check_icon.png");
+                            } else {
+                                if (result.success) {
+                                    showInfoNotification("Signed", "check_icon.png");
+                                    sharedFundsController.refreshWaitingOperationDetails(operationHash);
+                                } else
+                                    showInfoNotification("Sign error", "no_icon.png");
+                            }
+                        }
+                    }
+
+                    Text {
                         Layout.fillWidth: true
                         Layout.topMargin: 16 * guiApp.scaleFactor
                         Layout.leftMargin: 16 * guiApp.scaleFactor

@@ -712,6 +712,7 @@
         <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DetailsSharedFundsRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/KeyValueRow.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -720,6 +721,9 @@
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
+    </qresource>
+    <qresource prefix="/commonComponents">
+        <file alias="CFComboBox.qml">commonComponents/CFComboBox.qml</file>
     </qresource>
     <qresource prefix="/themes">
         <file>themes/DarkTheme/DarkTheme.qml</file>
@@ -741,5 +745,9 @@
         <file>otherQrc/gui_icons/verify_icon_88.svg</file>
         <file>otherQrc/gui_icons/no_verify_icon_88.svg</file>
         <file>otherQrc/gui_icons/queue_icon_88.svg</file>
+        <file>otherQrc/gui_icons/tick_icon.svg</file>
+        <file>otherQrc/gui_icons/lock_icon.svg</file>
+        <file>otherQrc/gui_icons/lock_small_icon.svg</file>
+        <file>otherQrc/gui_icons/arrow_icon.svg</file>
     </qresource>
 </RCC>
