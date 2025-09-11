@@ -61,6 +61,8 @@ QtObject {
     readonly property color primaryPurple: "#B3A3FF"     //purple
     readonly property color primaryBlack: "#1E1E1E"     //black
     readonly property color primaryDark: "#343649"     //dark
+    readonly property color primaryBackgroundPurple: "#5B5576"     //purple
+
 
     readonly property color buttonLightGray: "#9CA3AF"     // Light gray for buttons
     readonly property color yellowHistoryStatus: "#FBBF24"     // Yellow for history status

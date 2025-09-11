@@ -127,19 +127,27 @@ Page {
                 id: delegateSharedFund
 
                 Rectangle {
+                    id: screenItem
                     width: listViewSharedFunds.width
                     height: 84 * guiApp.scaleFactor
-                    color: mouseArea.containsMouse || addrArea.containsMouse || addrImgArea.containsMouse || areaDetails.containsMouse || balance.hovered || verificators.hovered || signs.hovered ? currTheme.thirdBackground : currTheme.secondaryBackground
+                    color: mouseArea.containsMouse || addrArea.containsMouse || addrImgArea.containsMouse || tagItm.hovered || balance.hovered || verificators.hovered || signs.hovered ? currTheme.thirdBackground : currTheme.secondaryBackground
 
                     MouseArea {
                         id: mouseArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
+                        // cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
-                            navigator.openActionsSharedFunds();
+                            screenItem.openActions()
                         }
+                    }
+
+                    function openActions()
+                    {
+                        forceActiveFocus()
+                        sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
+                        if(currentRightPanel !== "actionsSharedFunds")
+                            navigator.openActionsSharedFunds();
                     }
 
                     ColumnLayout {
@@ -152,7 +160,7 @@ Page {
                             spacing: 8 * guiApp.scaleFactor
 
                             DapBigText {
-                                id: val
+                                id: tagItm
                                 Layout.maximumWidth: 110 * guiApp.scaleFactor
                                 Layout.minimumWidth: 110 * guiApp.scaleFactor
 
@@ -166,6 +174,7 @@ Page {
                                 textColor: currTheme.lime
                                 fullText: qsTr("Tag: ") + (model.tag === "" ? "<tag is empty>" : model.tag)
                                 textFont: mainFont.dapFont.medium12
+                                onClickedItem: screenItem.openActions()
                             }
 
                             Rectangle {
@@ -252,6 +261,7 @@ Page {
                                     horizontalAlign: Text.AlignLeft
                                     textFont: mainFont.dapFont.regular14
                                     textColor: currTheme.white
+                                    onClickedItem: screenItem.openActions()
                                 }
                             }
 
@@ -281,6 +291,7 @@ Page {
                                     horizontalAlign: Text.AlignLeft
                                     textFont: mainFont.dapFont.regular14
                                     textColor: currTheme.white
+                                    onClickedItem: screenItem.openActions()
                                 }
                             }
 
@@ -310,38 +321,11 @@ Page {
                                     horizontalAlign: Text.AlignLeft
                                     textFont: mainFont.dapFont.regular14
                                     textColor: currTheme.white
+                                    onClickedItem: screenItem.openActions()
                                 }
                             }
                             Item {
                                 Layout.fillWidth: true
-                            }
-
-                            Item {
-                                width: 45 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
-                                Layout.rightMargin: 16 * guiApp.scaleFactor
-
-                                Text {
-                                    text: qsTr("Details")
-                                    anchors.fill: parent
-                                    verticalAlignment: Text.AlignVCenter
-                                    horizontalAlignment: Text.AlignLeft
-                                    font: mainFont.dapFont.regular14
-                                    color: areaDetails.containsMouse ? currTheme.orange : currTheme.lime
-                                }
-
-                                MouseArea {
-                                    id: areaDetails
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    propagateComposedEvents: true
-                                    onClicked: {
-                                        // Save selected shared fund data in controller
-                                        sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
-                                        // navigator.openSharedFundDetails();
-                                    }
-                                }
                             }
                         }
                     }

@@ -9,6 +9,14 @@ Rectangle {
     id: root
     color: currTheme.mainBackground
 
+    // Initialize reactive filter for pending operations count
+    Component.onCompleted: {
+        if (sharedFundsSelectedItemModel.count > 0) {
+            sharedFundsController.setWaitingOperationsTxFilter(sharedFundsSelectedItemModel.getVariantListItem(0).txHash);
+            sharedFundsController.setWaitingOperationsShowOnlyUser(false);
+        }
+    }
+
     ScrollView {
         id: scrollView
 
@@ -20,6 +28,7 @@ Rectangle {
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
         clip: true
+
         contentData: ColumnLayout {
             id: column
             width: Math.max(implicitWidth, scrollView.availableWidth)
@@ -109,7 +118,9 @@ Rectangle {
                         fontButton: mainFont.dapFont.medium14
                         enabled: modulesController.nodeIsConnected
 
-                        onClicked: {}
+                        onClicked: {
+                            refillSharedFundsPopup.show();
+                        }
 
                         DapCustomToolTip {
                             visible: refillButton.hovered
@@ -149,7 +160,7 @@ Rectangle {
 
                     DapButton {
                         id: pendingButton
-                        textButton: qsTr("Pending withdrawals ") + "(" + (sharedFundsSelectedItemModel.count > 0 ? sharedFundsSelectedItemModel.getVariantListItem(0).waitingOperationsCount : "0") + ")"
+                        textButton: qsTr("Pending withdrawals ") + "(" + sharedFundsController.pendingCountForSelected + ")"
 
                         Layout.preferredHeight: 36 * guiApp.scaleFactor
                         Layout.leftMargin: 36 * guiApp.scaleFactor

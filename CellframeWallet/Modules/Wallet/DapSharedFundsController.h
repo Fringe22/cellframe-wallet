@@ -16,6 +16,7 @@ class DapModuleWallet;
 class DapSharedFundsController : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int pendingCountForSelected READ pendingCountForSelected NOTIFY pendingCountForSelectedChanged)
 
 public:
     explicit DapSharedFundsController(DapServiceController *serviceCtrl, QObject *parent = nullptr);
@@ -61,6 +62,9 @@ public:
     Q_INVOKABLE void setWaitingOperationsTxFilter(const QString &txHash);
     Q_INVOKABLE void setWaitingOperationsShowOnlyUser(bool showOnly);
 
+    // Focused refresh of a single waiting operation by hash (exposed to QML)
+    Q_INVOKABLE void refreshWaitingOperationDetails(const QString &operationHash);
+
 private:
     // Private method for soft update of selected fund
     void softUpdateSelectedSharedFund();
@@ -73,6 +77,7 @@ private:
     void updateOperationWithDetails(const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys);
     void updateExistingOperation(const QString &sharedFundHash, const QString &operationHash);
     void createNewWaitingOperation(const QString &sharedFundHash, const QString &operationHash, const QString &network);
+    void requestOperationDetails(const QString &operationHash);
 
 signals:
     // Shared Funds Response Signals (only for user actions)
@@ -82,6 +87,7 @@ signals:
     void sigSharedSign(const QVariant &result);
 
     // Waiting operations are handled automatically through model updates
+    void pendingCountForSelectedChanged();
 
 private slots:
     // Shared Funds Response Slots
@@ -121,6 +127,9 @@ private:
     // Current operation being requested
     QString m_currentOperationHash;
     QString m_currentNetwork;
+
+public:
+    int pendingCountForSelected() const;
 };
 
 #endif // DAPSHAREDFUNDSCONTROLLER_H

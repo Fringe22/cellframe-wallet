@@ -441,28 +441,31 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                         }
                     }
 
-                    // Parse waiting operations
+                    // Parse waiting operations count
+                    int waitingOpsCount = -1;
                     if (obj.contains("waiting_operations_count"))
                     {
-                        details["waitingOperationsCount"] = obj["waiting_operations_count"].toInt();
+                        waitingOpsCount = obj["waiting_operations_count"].toInt();
+                        details["waitingOperationsCount"] = waitingOpsCount;
                     }
 
-                    // Parse waiting operations hashes
+                    // Parse waiting operations hashes (may be empty)
+                    QStringList waitingHashes;
                     if (obj.contains("waiting_operations_hashes"))
                     {
                         QJsonArray hashesArray = obj["waiting_operations_hashes"].toArray();
-                        QStringList waitingHashes;
                         for (const QJsonValue &hashValue : hashesArray)
                         {
                             waitingHashes.append(hashValue.toString());
                         }
                         details["waitingOperationsHashes"] = waitingHashes;
+                    }
 
-                        // Simple update: create basic operations without complex requests
-                        if (!waitingHashes.isEmpty())
-                        {
-                            updateWaitingOperations(txHash, waitingHashes);
-                        }
+                    // Always synchronize waiting operations model, even if list is empty
+                    // This guarantees removal of stale operations when the count becomes zero
+                    if (m_waitingOpsModel)
+                    {
+                        updateWaitingOperations(txHash, waitingHashes);
                     }
 
                     // Parse tx_hash_final if provided
@@ -735,6 +738,7 @@ void DapSharedFundsController::setSelectedSharedFund(const QString &txHash, cons
                 m_selectedSharedFundModel->addItem(item);
 
                 qDebug() << "[DapSharedFundsController] Selected shared fund:" << txHash << "network:" << network;
+                emit pendingCountForSelectedChanged();
                 break;
             }
         }
@@ -747,6 +751,7 @@ void DapSharedFundsController::clearSelectedSharedFund()
     {
         m_selectedSharedFundModel->clear();
         qDebug() << "[DapSharedFundsController] Cleared selected shared fund";
+        emit pendingCountForSelectedChanged();
     }
 }
 
@@ -789,6 +794,7 @@ void DapSharedFundsController::softUpdateSelectedSharedFund()
                 m_selectedSharedFundModel->updateSingleItem(0, mainItem);
 
                 qDebug() << "[DapSharedFundsController] Soft updated selected shared fund:" << selectedItem.txHash;
+                emit pendingCountForSelectedChanged();
             }
             break;
         }
@@ -873,6 +879,9 @@ void DapSharedFundsController::updateWaitingOperations(
 
     qDebug() << "[DapSharedFundsController] Updated waiting operations for"
              << sharedFundHash << "count:" << operationHashes.size();
+
+    // Notify UI that counter could change
+    emit pendingCountForSelectedChanged();
 }
 
 void DapSharedFundsController::onMempoolCheckReceived(const QString &operationHash, const QString &network, const QVariant &data)
@@ -1038,6 +1047,7 @@ void DapSharedFundsController::updateOperationWithDetails(
 
             // Soft update: update existing operation in place
             m_waitingOpsModel->updateOperation(operationHash, updatedItem);
+            emit pendingCountForSelectedChanged();
             break;
         }
     }
@@ -1051,6 +1061,7 @@ void DapSharedFundsController::setWaitingOperationsUserFilter(const QString &use
     {
         m_waitingOpsProxyModel->setUserPublicKeyHash(userPublicKeyHash);
         qDebug() << "[WaitingOps] Set user filter:" << userPublicKeyHash;
+        emit pendingCountForSelectedChanged();
     }
 }
 
@@ -1060,6 +1071,7 @@ void DapSharedFundsController::setWaitingOperationsTxFilter(const QString &txHas
     {
         m_waitingOpsProxyModel->setTxHash(txHash);
         qDebug() << "[WaitingOps] Set tx filter:" << txHash;
+        emit pendingCountForSelectedChanged();
     }
 }
 
@@ -1069,6 +1081,7 @@ void DapSharedFundsController::setWaitingOperationsShowOnlyUser(bool showOnly)
     {
         m_waitingOpsProxyModel->setShowOnlyUserOperations(showOnly);
         qDebug() << "[WaitingOps] Show only user operations:" << showOnly;
+        emit pendingCountForSelectedChanged();
     }
 }
 
@@ -1223,6 +1236,7 @@ void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString 
     }
 
     qDebug() << "[DapSharedFundsController] Finished requesting details for user operations";
+    emit pendingCountForSelectedChanged();
 }
 
 QStringList DapSharedFundsController::getOwnerHashesFromSharedFund(const QString &sharedFundHash) const
@@ -1287,4 +1301,61 @@ void DapSharedFundsController::onAccountDetailsUpdated(const QString &txHash, co
         qDebug() << "[DapSharedFundsController] Selected fund details updated, triggering soft update";
         softUpdateSelectedSharedFund();
     }
+}
+
+void DapSharedFundsController::refreshWaitingOperationDetails(const QString &operationHash)
+{
+    requestOperationDetails(operationHash);
+}
+
+void DapSharedFundsController::requestOperationDetails(const QString &operationHash)
+{
+    if (!m_waitingOpsModel || operationHash.isEmpty())
+        return;
+
+    // Locate operation and resolve network
+    QString network;
+    QString parentHash;
+    for (int i = 0; i < m_waitingOpsModel->size(); ++i)
+    {
+        auto item = m_waitingOpsModel->getItem(i);
+        if (item.operationHash == operationHash)
+        {
+            network = item.network;
+            parentHash = item.parentSharedFundHash;
+            break;
+        }
+    }
+
+    if (network.isEmpty() && !parentHash.isEmpty())
+    {
+        network = getNetworkForSharedFund(parentHash);
+    }
+    if (network.isEmpty())
+        return;
+
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, network},
+        {Dap::KeysParam::TX_HASH, operationHash},
+        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
+
+    // Use lambda to pass context (hash, network)
+    DapTaskRunner::run("MempoolCheckCommand", request, [this, operationHash, network](const QVariant &rcv)
+                       { onMempoolCheckReceived(operationHash, network, rcv); }, this);
+}
+
+int DapSharedFundsController::pendingCountForSelected() const
+{
+    if (!m_selectedSharedFundModel || m_selectedSharedFundModel->size() == 0 || !m_waitingOpsModel)
+        return 0;
+
+    const auto selected = m_selectedSharedFundModel->getItem(0);
+    int count = 0;
+    for (int i = 0; i < m_waitingOpsModel->size(); ++i)
+    {
+        const auto item = m_waitingOpsModel->getItem(i);
+        if (item.parentSharedFundHash == selected.txHash)
+            ++count;
+    }
+    return count;
 }

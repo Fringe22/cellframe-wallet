@@ -64,6 +64,7 @@ Rectangle {
 
     //TX popups
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
+    property alias refillSharedFundsPopup: refillSharedFundsPopup
     property alias doneCreateTxPopup: doneCreateTxPopup
 
     property var vpnClientTokenModel: []
@@ -277,6 +278,13 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 15
+    }
+
+    PopupRefillSharedFundsTransaction {
+        id: refillSharedFundsPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
     }
 
     PopupDoneCreateTX {
@@ -806,7 +814,8 @@ Rectangle {
             settingsModule.resetNodeVersion();
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
             settingsModule.checkNodeVersion();
-            if (app.nodeMode === 0) settingsModule.checkNeedDownload();
+            if (app.nodeMode === 0)
+                settingsModule.checkNeedDownload();
         }
     }
 
@@ -855,18 +864,15 @@ Rectangle {
             if (app.nodeMode === 0 && !cellframeNodeWrapper.nodeInstalled) {
                 // Node was uninstalled - show download dialog
                 console.log("Node was uninstalled, showing download dialog");
-                nodeInstallationCheckTimer.start()
+                nodeInstallationCheckTimer.start();
                 settingsModule.nodeUpdateType = 5;
                 settingsModule.setNeedDownloadNode();
                 openPopupUpdateNode();
-            }
-            else if(app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled)
-            {
-                if(messagePopupUpdateNode.isNeedInstallNode)
-                {
-                    nodeInstallationCheckTimer.stop()
-                    messagePopupUpdateNode.close()
-                    messagePopupUpdateNode.isNeedInstallNode = false
+            } else if (app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled) {
+                if (messagePopupUpdateNode.isNeedInstallNode) {
+                    nodeInstallationCheckTimer.stop();
+                    messagePopupUpdateNode.close();
+                    messagePopupUpdateNode.isNeedInstallNode = false;
                 }
                 settingsModule.checkNodeVersion();
             }
@@ -900,18 +906,15 @@ Rectangle {
             console.log("onSignalIsNeedInstallNode", isNeed, url);
             if (isNeed) {
                 console.log("Node needs installation (from settingsModule)");
-                nodeInstallationCheckTimer.start()
-                settingsModule.nodeUpdateType = 5
-                settingsModule.setNeedDownloadNode()
+                nodeInstallationCheckTimer.start();
+                settingsModule.nodeUpdateType = 5;
+                settingsModule.setNeedDownloadNode();
                 openPopupUpdateNode();
-            }
-            else
-            {
-                if(messagePopupUpdateNode.isNeedInstallNode)
-                {
-                    nodeInstallationCheckTimer.stop()
-                    messagePopupUpdateNode.close()
-                    messagePopupUpdateNode.isNeedInstallNode = false
+            } else {
+                if (messagePopupUpdateNode.isNeedInstallNode) {
+                    nodeInstallationCheckTimer.stop();
+                    messagePopupUpdateNode.close();
+                    messagePopupUpdateNode.isNeedInstallNode = false;
                 }
                 settingsModule.checkNodeVersion();
             }
@@ -1045,7 +1048,7 @@ Rectangle {
     function openPopupUpdateNode() {
         var type = settingsModule.nodeUpdateType;
         if (type === 1) {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
             messagePopupUpdateNode.dapButtonCancel.visible = true;
             messagePopupUpdateNode.dapButtonOk.visible = false;
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
@@ -1056,7 +1059,7 @@ Rectangle {
             var text = qsTr("You're using the most up-to-date version of node.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 2) {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
             messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
@@ -1068,7 +1071,7 @@ Rectangle {
             var text = qsTr("Your current node version ") + settingsModule.nodeVersion + qsTr(" is not compatible. Please update to the latest supported version to continue.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 3) {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade");
@@ -1083,7 +1086,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 4) // Update
         {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
@@ -1101,7 +1104,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {
-            messagePopupUpdateNode.isNeedInstallNode = true
+            messagePopupUpdateNode.isNeedInstallNode = true;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
