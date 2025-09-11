@@ -35,6 +35,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
 
     connect(walletsManager, &DapWalletsManager::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
+    connect(walletsManager, &DapWalletsManager::walletInfoUpdated, this, &DapModuleWallet::walletInfoUpdatedSlot);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletConfigSaveRequired, this, &DapModuleWallet::saveWalletConfig);
     connect(walletsManager, &DapWalletsManager::walletModelUpdateRequired, this, &DapModuleWallet::updateWalletModels);
@@ -655,6 +656,17 @@ DapWalletsManager *DapModuleWallet::getWalletManager() const
     Q_ASSERT_X(s_serviceCtrl->getDataManager(), "DapModuleWallet", "ManagerController not found");
     Q_ASSERT_X(s_serviceCtrl->getDataManager()->getWalletManager(), "DapModuleWallet", "WalletManager not found");
     return s_serviceCtrl->getDataManager()->getWalletManager();
+}
+
+void DapModuleWallet::updateWalletInfoByName(const QString &walletName)
+{
+    getWalletManager()->updateWalletInfo(walletName);
+}
+
+void DapModuleWallet::walletInfoUpdatedSlot(const QString &walletName)
+{
+    // auto info = getWalletManager()->getWalletsInfo();
+    /// Wallet info updated
 }
 
 void DapModuleWallet::rcvPasswordCreated(const QVariant &rcvData)

@@ -79,6 +79,7 @@ public:
     // Public access to wallet manager for controller
     DapWalletsManager *getWalletManager() const;
 
+    Q_INVOKABLE void updateWalletInfoByName(const QString &walletName);
 private:
     const QMap<QString, CommonWallet::WalletInfo> &getWalletsInfo() const;
 
@@ -136,7 +137,7 @@ private slots:
     void checkCurrentNetwork();
 
     void rcvActivateOrDeActivateNode(const QVariant &rcvData);
-
+    void walletInfoUpdatedSlot(const QString& walletName);
 private:
     const QStringList &getNetworkList() const;
     const QPair<int, QString> &getCurrentWallet() const;
