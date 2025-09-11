@@ -208,6 +208,7 @@ Item {
                                 visible: outdatedMouseArea.containsMouse
                                 contentText: qsTr("Outdated signature!")
                                 backgroundToolTip.color: currTheme.red
+                                scaleFactor: guiApp.scaleFactor
                                 onVisibleChanged: updatePos()
 
                                 Component.onCompleted: {
@@ -268,6 +269,7 @@ Item {
                                 contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
                                 // if the signature is outdated, the tooltip should be red, otherwise it should be default
                                 backgroundToolTip.color: modelData.isOutdated ? currTheme.red : currTheme.mainBackground
+                                scaleFactor: guiApp.scaleFactor
                             }
                         }
                     }
