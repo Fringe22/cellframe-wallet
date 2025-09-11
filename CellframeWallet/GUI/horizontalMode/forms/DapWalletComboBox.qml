@@ -268,17 +268,10 @@ Item
                                     DapImageRender {
                                         id: warningIconHovered
                                         anchors.fill: parent
-                                        source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                        source: pathResources + pathTheme + "/icons/other/warning_black.svg"
                                         sourceSize.width: 24 * guiApp.scaleFactor
                                         sourceSize.height: 24 * guiApp.scaleFactor
                                         visible: area.containsMouse || outdatedMouseArea.containsMouse
-                                        
-                                        // Apply color tint using ColorOverlay
-                                        ColorOverlay {
-                                            anchors.fill: parent
-                                            source: parent
-                                            color: currTheme.mainBackground
-                                        }
                                     }
                                 }
 

@@ -222,13 +222,15 @@ Item
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/warning.svg"
                                 sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                            }
 
-                                ColorOverlay {
-                                    anchors.fill: outdatedIcon
-                                    source: outdatedIcon
-                                    visible: area.containsMouse || outdatedMouseArea.containsMouse
-                                    color: currTheme.mainBackground
-                                }
+                            DapImageRender {
+                                id: outdatedIconBlack
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning_black.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                visible: area.containsMouse || outdatedMouseArea.containsMouse
                             }
 
                             MouseArea {
