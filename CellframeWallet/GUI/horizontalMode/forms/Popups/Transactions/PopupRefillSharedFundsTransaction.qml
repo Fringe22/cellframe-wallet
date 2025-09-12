@@ -140,23 +140,26 @@ BasePopupTransaction {
                         }
                         placeholderText: qsTr("Select wallet")
 
-                        Component.onCompleted:
-                        {
+                        Component.onCompleted: {
                             // setCurrentIndex(walletModule.currentWalletIndex)
-                            currentIndex = walletModule.currentWalletIndex
+                            currentIndex = walletModule.currentWalletIndex;
                         }
 
                         onCurrentTextChanged: {
-                            walletModule.updateWalletInfoByName(currentText)
+                            walletModule.updateWalletInfoByName(currentText);
                             // Update balance when wallet selection changes
                             updateWalletBalance();
                         }
                     }
 
                     Rectangle {
+                        id: buttonActivate
+                        property bool statusProtected: false
+
                         visible: (function () {
                                 var item = walletModelList.getBy("walletName", walletCombobox.currentText);
-                                return item ? item.statusProtected === "non-Active" : false;
+                                statusProtected = item ? item.statusProtected === "non-Active" : false;
+                                return statusProtected;
                             })()
                         Layout.preferredWidth: 48 * guiApp.scaleFactor
                         Layout.preferredHeight: 48 * guiApp.scaleFactor
@@ -176,7 +179,9 @@ BasePopupTransaction {
                             hoverEnabled: true
                             onClicked: {
                                 forceActiveFocus();
-                                copyText("Hash copied", txHash);
+                                if (buttonActivate.statusProtected && walletCombobox.currentIndex !== -1) {
+                                    walletActivatePopup.show(walletCombobox.currentText, false);
+                                }
                             }
                         }
                     }
@@ -370,7 +375,19 @@ BasePopupTransaction {
                             anchors.fill: parent
                             hoverEnabled: true
                             onClicked: {
-                                textValue.text = balance;
+                                // Set max amount; subtract validator fee only if fee ticker equals token
+                                var bal = ensureDecimalFormat(balance);
+                                var candidate = bal;
+
+                                if (feeController && feeController.valueName === token) {
+                                    var fee = ensureDecimalFormat(feeController.currentValue || "0.0");
+                                    candidate = coinCalculator.subtract(bal, fee);
+                                    if (coinCalculator.isLess(candidate, "0.0")) {
+                                        candidate = "0.0";
+                                    }
+                                }
+
+                                textValue.text = candidate;
                             }
                         }
                     }

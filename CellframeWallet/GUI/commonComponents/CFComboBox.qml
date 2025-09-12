@@ -1,7 +1,6 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
-import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
 Item {
@@ -20,7 +19,7 @@ Item {
     property int count: listView.model ? listView.model.count : 0
 
     // Styling
-    property color fieldBorderColor: currTheme.secondaryBackground
+    property color fieldBorderColor: currTheme.input
     property color fieldBgColor: currTheme.secondaryBackground
     property color popupBgColor: currTheme.secondaryBackground
     property color popupHighlightColor: currTheme.primaryBackgroundPurple
@@ -31,6 +30,7 @@ Item {
     property color highlitedTextColor: currTheme.primaryPurple
 
     property int radius: 12 * guiApp.scaleFactor
+    property int borderWidth: 1 * guiApp.scaleFactor
     property int delegateHeight: 40 * guiApp.scaleFactor
     property int sidePadding: 16 * guiApp.scaleFactor
     property font fontText: mainFont.dapFont.semiBold14
@@ -70,6 +70,8 @@ Item {
         id: field
         anchors.fill: parent
         color: fieldBgColor
+        border.width: borderWidth
+        border.color: fieldBorderColor
         radius: root.radius
 
         RowLayout {
@@ -137,17 +139,7 @@ Item {
                 radius: root.radius
             }
 
-            // Shadow to match spec (must be sibling/child of source)
-            DropShadow {
-                anchors.fill: borderRect
-                source: borderRect
-                horizontalOffset: currTheme.hOffset
-                verticalOffset: currTheme.vOffset
-                radius: currTheme.radiusShadow
-                color: currTheme.shadowColor
-                samples: 10
-                cached: true
-            }
+            // No shadow
         }
 
         contentItem: ListView {
@@ -225,6 +217,31 @@ Item {
         }
 
         onClosed: root.forceActiveFocus()
+    }
+
+    // Close combo on wheel scroll outside the popup
+    Item {
+        // Uses application overlay to observe wheel events outside of the component
+        parent: Overlay.overlay
+        anchors.fill: parent
+        visible: popup.visible
+        z: 0
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: false
+            // Do not consume clicks; popup already closes on press outside via closePolicy
+            acceptedButtons: Qt.NoButton
+            propagateComposedEvents: true
+            onWheel: function (w) {
+                // Map wheel position from overlay to popup background coords
+                var p = popupBgRoot.mapFromItem(Overlay.overlay, w.x, w.y);
+                var inside = p.x >= 0 && p.y >= 0 && p.x <= popupBgRoot.width && p.y <= popupBgRoot.implicitHeight;
+                if (!inside) {
+                    popup.close();
+                }
+            }
+        }
     }
 
     function getModelData(i, role) {

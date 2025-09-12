@@ -176,28 +176,28 @@ Rectangle {
         id: tryCreatePasswordWalletPopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapCreatePasswordWalletPopup {
         id: createPasswordWalletPopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapActivateWalletPopup {
         id: walletActivatePopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapDeactivateWalletPopup {
         id: walletDeactivatePopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapWalletsDuplicatePopup {

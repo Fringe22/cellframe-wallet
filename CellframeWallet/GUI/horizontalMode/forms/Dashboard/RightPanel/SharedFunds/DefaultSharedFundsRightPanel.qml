@@ -26,10 +26,10 @@ Rectangle
         DapButton
         {
             implicitHeight: 36 * guiApp.scaleFactor
-            enabled: modulesController.nodeIsConnected && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+            enabled: modulesController.nodeIsConnected && modulesController.isNodeWorking && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
             Layout.fillWidth: true
             Layout.topMargin: 4 * guiApp.scaleFactor
-            textButton: qsTr("Create shared funds")
+            textButton: qsTr("Create shared fund")
             horizontalAligmentText: Text.AlignHCenter
             indentTextRight: 0
             fontButton: mainFont.dapFont.medium14

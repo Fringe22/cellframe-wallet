@@ -30,8 +30,8 @@ protected:
     Q_PROPERTY(int signatureThreshold READ signatureThreshold NOTIFY signatureThresholdChanged)
     Q_PROPERTY(int verificators READ verificators NOTIFY verificatorsChanged)
     Q_PROPERTY(int waitingOperationsCount READ waitingOperationsCount NOTIFY waitingOperationsCountChanged)
-    Q_PROPERTY(QStringList waitingOperationsHashes READ waitingOperationsHashes NOTIFY waitingOperationsHashesChanged)
     Q_PROPERTY(QString txHashFinal READ txHashFinal NOTIFY txHashFinalChanged)
+    Q_PROPERTY(QStringList waitingOperationsHashes READ waitingOperationsHashes NOTIFY waitingOperationsHashesChanged)
     Q_PROPERTY(QStringList ownerHashes READ ownerHashes NOTIFY ownerHashesChanged)
     Q_PROPERTY(bool haveFunds READ haveFunds NOTIFY haveFundsChanged)
 

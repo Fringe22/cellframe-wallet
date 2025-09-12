@@ -64,6 +64,8 @@ DapRectangleLitAndShaded {
             ScrollBar.vertical.policy: ScrollBar.AlwaysOn
             clip: true
 
+
+
             contentData: ColumnLayout {
                 id: column
                 width: Math.max(implicitWidth, scrollView.availableWidth)
@@ -88,6 +90,7 @@ DapRectangleLitAndShaded {
                 DapTextField {
                     id: inputTag
                     Layout.fillWidth: true
+                    Layout.maximumWidth: 278 * guiApp.scaleFactor
                     Layout.leftMargin: 36 * guiApp.scaleFactor
                     Layout.rightMargin: 36 * guiApp.scaleFactor
                     Layout.topMargin: 20 * guiApp.scaleFactor
@@ -95,12 +98,15 @@ DapRectangleLitAndShaded {
                     defaultPlaceholderText: qsTr("Input the shared fund tag")
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
-                    regExpValidator: /[0-9A-Za-z\_\-]+/
+                    regExpValidator: /[0-9A-Za-z_-]{0,256}/
                     bottomLineVisible: true
                     bottomLineSpacing: 6 * guiApp.scaleFactor
                     bottomLineLeftRightMargins: 2 * guiApp.scaleFactor
 
                     selectByMouse: true
+                    Keys.onReturnPressed: focus = false
+                    Keys.onEnterPressed: focus = false
+                    onEditingFinished: cursorPosition = 0
 
                     DapContextMenu {}
                 }
@@ -165,11 +171,11 @@ DapRectangleLitAndShaded {
                 }
 
                 Rectangle {
-                    height: 42 * guiApp.scaleFactor
+                    height: 43 * guiApp.scaleFactor
                     color: "transparent"
                     Layout.fillWidth: true
-                    Layout.margins: 20 * guiApp.scaleFactor
-                    Layout.leftMargin: 36 * guiApp.scaleFactor
+                    Layout.margins: 10 * guiApp.scaleFactor
+                    Layout.leftMargin: 21 * guiApp.scaleFactor
                     Layout.rightMargin: buttonActivate.visible ? 36 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
 
                     Connections {
@@ -193,7 +199,7 @@ DapRectangleLitAndShaded {
 
                     RowLayout {
                         anchors.fill: parent
-                        spacing: 18
+                        spacing: 18 * guiApp.scaleFactor
 
                         DapCustomComboBox {
                             id: comboboxWallet
@@ -225,7 +231,7 @@ DapRectangleLitAndShaded {
                             visible: enabled
                             width: 32 * guiApp.scaleFactor
                             height: 32 * guiApp.scaleFactor
-                            radius: 4
+                            radius: 4 * guiApp.scaleFactor
                             color: area.containsMouse ? currTheme.disabledClickableObjects : currTheme.rowHover
 
                             Image {
@@ -297,6 +303,7 @@ DapRectangleLitAndShaded {
 
                         Keys.onReturnPressed: focus = false
                         Keys.onEnterPressed: focus = false
+                        onEditingFinished: cursorPosition = 0
 
                         onTextChanged: {}
 
@@ -396,6 +403,7 @@ DapRectangleLitAndShaded {
 
                         Keys.onReturnPressed: focus = false
                         Keys.onEnterPressed: focus = false
+                        onEditingFinished: cursorPosition = 0
 
                         DapContextMenu {}
                     }
@@ -561,7 +569,7 @@ DapRectangleLitAndShaded {
         for (var i = 0; i < hashArray.length; i++) {
             var hash = hashArray[i].trim();
             if (!hashRegex.test(hash)) {
-                return (qsTr("Invalid verificator hash format: ") + hash);
+                return (qsTr("Invalid verificator hash format"));
             }
         }
 
