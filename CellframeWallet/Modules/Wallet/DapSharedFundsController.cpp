@@ -218,7 +218,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
         {"DapSharedSignCommand", "DapTxSharedSign"},
         request,
         this,
-        &DapSharedFundsController::rcvSharedSign);
+        &DapSharedFundsController::rcvSharedSign, true);
 }
 
 void DapSharedFundsController::sharedInfo(const QVariantMap &args)
