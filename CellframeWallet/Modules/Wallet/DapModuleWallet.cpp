@@ -156,6 +156,7 @@ void DapModuleWallet::walletInfoChangedSlot(const QString &walletName, const QSt
     if (walletsInfo.contains(walletName))
     {
         m_walletModel->updateWallet(walletsInfo.value(walletName));
+        emit walletsModelChanged(walletName);
     }
 
     auto curWall = getCurrentWallet().second;

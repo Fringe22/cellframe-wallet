@@ -17,7 +17,6 @@ BasePopupTransaction {
     titleText: qsTr("Request withdrawal")
 
     property bool isAddressValid: false
-    property var commandResult: null
 
     onTxHashChanged: {
         // Force text update when txHash changes
@@ -472,6 +471,10 @@ BasePopupTransaction {
                                 });
                                 updateRecipientsCalculation();
                             }
+                            else
+                            {
+                                cursorPosition = 0
+                            }
                         }
 
                         onEditingFinished: {
@@ -502,7 +505,7 @@ BasePopupTransaction {
                         enabled: false
                         textColor: currTheme.white
                         defaultPlaceholderText: ""
-                        text: (index + 1 + ". " + address)
+                        text: (recipientModel.count > 1 ? (index + 1 + ". " + address) : address ? address : "")
                         regExpValidator: /^null$|^[0-9A-Za-z]{104}$/
                         inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                         font: mainFont.dapFont.semiBold15
@@ -510,6 +513,9 @@ BasePopupTransaction {
                         borderWidth: 1 * guiApp.scaleFactor
                         borderRadius: 4 * guiApp.scaleFactor
                         leftPadding: 12 * guiApp.scaleFactor
+                        onTextChanged: {
+                            cursorPosition = 0
+                        }
                     }
 
                     Rectangle {
@@ -626,6 +632,7 @@ BasePopupTransaction {
             Layout.rightMargin: popupMargin
             Layout.fillWidth: true
             height: 76 * guiApp.scaleFactor
+            visible: recipientModel.count > 1
 
             ColumnLayout {
                 anchors.fill: parent
@@ -737,34 +744,19 @@ BasePopupTransaction {
                         font: mainFont.dapFont.semiBold14
                         horizontalAlignment: Text.AlignLeft
                     }
-                    Item {
-                        Layout.fillWidth: true
-                    }
 
-                    RowLayout {
+                    DapBigText {
+                        id: balanceText
+
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        Layout.maximumWidth: 150 * guiApp.scaleFactor
-                        spacing: 0
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 150 * guiApp.scaleFactor
 
-                        Text {
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            color: currTheme.white
-                            text: qsTr("Balance: ")
-                            font: mainFont.dapFont.semiBold14
-                            horizontalAlignment: Text.AlignLeft
-                        }
-
-                        DapBigText {
-                            id: balanceText
-                            textElement.horizontalAlignment: Text.AlignLeft
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            Layout.rightMargin: 16 * guiApp.scaleFactor
-                            textFont: mainFont.dapFont.semiBold14
-                            textColor: currTheme.white
-                            fullText: balance + " " + token
-                        }
+                        textElement.horizontalAlignment: Text.AlignRight
+                        Layout.fillHeight: true
+                        textFont: mainFont.dapFont.semiBold14
+                        textColor: currTheme.white
+                        fullText: qsTr("Balance: ") + balance + " " + token
                     }
                 }
 
@@ -1035,7 +1027,9 @@ BasePopupTransaction {
 
         // Reset summary values
         totalRecipientsValue.fullText = "0.0";
-        summaryValue.text = "";
+        summaryValue.text = "Each address will receive: 0.0";
+        modeList.currentIndex = 0
+        currentMode = "Total amount"
 
         // Update calculations
         updateRecipientsCalculation();
@@ -1097,7 +1091,7 @@ BasePopupTransaction {
     function totalModeRecipientsCalculate() {
         if (recipientModel.count === 0) {
             totalRecipientsValue.fullText = "0.0" + " " + token;
-            summaryValue.text = "";
+            summaryValue.text = "Each address will receive: 0.0";
             return;
         }
 
@@ -1112,7 +1106,7 @@ BasePopupTransaction {
                 });
             }
             totalRecipientsValue.fullText = "0.0" + " " + token;
-            summaryValue.text = qsTr("Total: 0.0 ") + token;
+            summaryValue.text = qsTr("Each address will receive: 0.0 ") + token;
             return;
         }
 
@@ -1130,13 +1124,13 @@ BasePopupTransaction {
         }
 
         totalRecipientsValue.fullText = totalAmount + " " + token;
-        summaryValue.text = qsTr("Each gets: ") + amountPerRecipient + " " + token;
+        summaryValue.text = qsTr("Each address will receive: ") + amountPerRecipient + " " + token;
     }
 
     function equalModeRecipientsCalculate() {
         if (recipientModel.count === 0) {
             totalRecipientsValue.fullText = "0.0" + " " + token;
-            summaryValue.text = "";
+            summaryValue.text = "Total amount: 0.0";
             return;
         }
 
@@ -1157,14 +1151,14 @@ BasePopupTransaction {
         let countStr = ensureDecimalFormat(recipientModel.count.toString());
         let totalAmount = coinCalculator.multiply(amountPerRecipient, countStr);
         totalRecipientsValue.fullText = totalAmount + " " + token;
-        summaryValue.text = qsTr("Total: ") + totalAmount + " " + token;
+        summaryValue.text = qsTr("Total amount: ") + totalAmount + " " + token;
     }
 
     function customModeRecipientsCalculate() {
         if (recipientModel.count === 0) {
             textValue.text = "0.0";
             totalRecipientsValue.fullText = "0.0" + " " + token;
-            summaryValue.text = "";
+            summaryValue.text = "Total amount: 0.0";
             return;
         }
 
@@ -1192,7 +1186,7 @@ BasePopupTransaction {
 
         textValue.text = totalAmount;
         totalRecipientsValue.fullText = totalAmount + " " + token;
-        summaryValue.text = qsTr("Total: ") + totalAmount + " " + token;
+        summaryValue.text = qsTr("Total amount: ") + totalAmount + " " + token;
     }
 
     function generateTx() {
@@ -1248,6 +1242,7 @@ BasePopupTransaction {
             "transaction_hash": txHash,
             "to_addr": addresses.join(","),
             "value": values.join(","),
+            "token": token,
             "fee": validator_fee
         };
 
@@ -1365,27 +1360,32 @@ BasePopupTransaction {
         target: sharedFundsController
 
         function onSigSharedTake(result) {
-            commandResult = result;
-            console.log("Shared funds withdrawal result:", result);
+            var mainMessage = "";
+            var secondMessage = "";
 
-            // Handle successful withdrawal
-            if (result && result.success) {
-                // Close popup and show success message
-                closePopup();
-            } else {
-                // Show error message
-                warningText.visible = true;
-                warningText.text = result ? result.error : qsTr("Unknown error occurred");
+            if(result.idQueue)
+            {
+                mainMessage =  qsTr("Shared funds\nPlaced to queue")
+                secondMessage = qsTr("Id queue:\n")
             }
-        }
+            else
+            {
+                mainMessage = result.success ? qsTr("Shared funds\nCreated successfully!")
+                                             : qsTr("Shared funds\nError create!")
 
-        function onSigSharedTakeError(error) {
-            commandResult = {
-                "success": false,
-                "error": error || qsTr("Transaction failed")
-            };
-            warningText.visible = true;
-            warningText.text = error || qsTr("Transaction failed");
+                secondMessage = result.success ? qsTr("Hash:\n")
+                                               : qsTr("")
+            }
+
+            doneCreateTxPopup.show({
+                status: result.success,
+                mainMessage: mainMessage,
+                secondMessage: secondMessage,
+                txHash: result.idQueue ? result.idQueue : result.tx_hash,
+                isQueue: result.idQueue ? true : false
+            });
+
+            hide()
         }
     }
 }
