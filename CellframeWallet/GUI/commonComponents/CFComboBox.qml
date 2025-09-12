@@ -59,6 +59,7 @@ Item {
     }
 
     onCurrentIndexChanged: {
+        listView.currentIndex = currentIndex;
         var txt = getModelData(currentIndex, textRole);
         if (txt !== "")
             displayText = txt;
@@ -116,27 +117,44 @@ Item {
         topPadding: root.radius
         bottomPadding: root.radius
         focus: true
-        width: popupBg.width
-        height: popupBg.height
+        width: root.width
         modal: false
         dim: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
-        background: Rectangle {
-            id: popupBg
-            width: root.width
-            height: listView.height + popup.topPadding + popup.bottomPadding + 2 * border.width
-            color: popupBgColor
-            border.width: 1 * guiApp.scaleFactor
-            border.color: popupBorderColor
-            radius: root.radius
+        background: Item {
+            id: popupBgRoot
+            implicitWidth: root.width
+            implicitHeight: listView.implicitHeight + (root.radius * 2) + 2 * borderRect.border.width
+
+            Rectangle {
+                id: borderRect
+                width: popupBgRoot.width
+                height: popupBgRoot.implicitHeight
+                color: popupBgColor
+                border.width: 1 * guiApp.scaleFactor
+                border.color: popupBorderColor
+                radius: root.radius
+            }
+
+            // Shadow to match spec (must be sibling/child of source)
+            DropShadow {
+                anchors.fill: borderRect
+                source: borderRect
+                horizontalOffset: currTheme.hOffset
+                verticalOffset: currTheme.vOffset
+                radius: currTheme.radiusShadow
+                color: currTheme.shadowColor
+                samples: 10
+                cached: true
+            }
         }
 
         contentItem: ListView {
             id: listView
-            width: popupBg.width
+            width: root.width
             interactive: true
-            height: Math.min(delegateHeight * root.count, root.maximumHeight)
+            implicitHeight: Math.min(delegateHeight * root.count, root.maximumHeight)
             clip: true
 
             ScrollBar.vertical: ScrollBar {
@@ -204,18 +222,6 @@ Item {
                     }
                 }
             }
-        }
-
-        // Shadow to match spec
-        DropShadow {
-            anchors.fill: popupBg
-            source: popupBg
-            horizontalOffset: currTheme.hOffset
-            verticalOffset: currTheme.vOffset
-            radius: currTheme.radiusShadow
-            color: currTheme.shadowColor
-            samples: 10
-            cached: true
         }
 
         onClosed: root.forceActiveFocus()

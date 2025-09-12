@@ -140,9 +140,14 @@ BasePopupTransaction {
                         }
                         placeholderText: qsTr("Select wallet")
 
-                        Component.onCompleted: currentIndex = walletModule.currentWalletIndex
+                        Component.onCompleted:
+                        {
+                            // setCurrentIndex(walletModule.currentWalletIndex)
+                            currentIndex = walletModule.currentWalletIndex
+                        }
 
                         onCurrentTextChanged: {
+                            walletModule.updateWalletInfoByName(currentText)
                             // Update balance when wallet selection changes
                             updateWalletBalance();
                         }

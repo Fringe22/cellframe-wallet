@@ -125,21 +125,93 @@ void DapInfoWalletModel::addClearNetwork(const QString &networkName)
 
 void DapInfoWalletModel::updateModel(const QMap<QString, CommonWallet::WalletNetworkInfo> &networksInfo)
 {
-    beginResetModel();
-    m_items.clear();
+    // Soft update: update existing rows, insert new ones, remove missing
 
-    for (const CommonWallet::WalletNetworkInfo &network : networksInfo)
+    // Map existing items by network name for quick lookup
+    QHash<QString, int> existingIndexByNetwork;
+    for (int i = 0; i < m_items.size(); ++i)
     {
-        DapInfoWalletModel::Item *item = new DapInfoWalletModel::Item();
-        item->networkName = network.network;
-        item->address = network.address;
-        item->isLoad = true;
-        item->networkTokensModel = new DapTokensWalletModel();
-        item->networkTokensModel->updateAllToken(network.networkInfo);
-        m_items.append(std::move(item));
+        existingIndexByNetwork.insert(m_items[i]->networkName, i);
     }
-    emit dataChanged(index(0, 0), index(m_items.size(), 0));
-    endResetModel();
+
+    QSet<QString> processedNetworks;
+
+    // Update existing or insert new
+    for (auto it = networksInfo.constBegin(); it != networksInfo.constEnd(); ++it)
+    {
+        const CommonWallet::WalletNetworkInfo &network = it.value();
+        const QString &netName = network.network;
+
+        int row = existingIndexByNetwork.value(netName, -1);
+        if (row >= 0)
+        {
+            // Update in place
+            DapInfoWalletModel::Item *item = m_items[row];
+            bool changed = false;
+
+            if (item->address != network.address)
+            {
+                item->address = network.address;
+                changed = true;
+            }
+            if (!item->isLoad)
+            {
+                item->isLoad = true;
+                changed = true;
+            }
+
+            if (!item->networkTokensModel)
+            {
+                item->networkTokensModel = new DapTokensWalletModel();
+                changed = true;
+            }
+            // Update tokens model content (emits its own signals)
+            item->networkTokensModel->updateAllToken(network.networkInfo);
+
+            if (changed)
+            {
+                emit sigItemChanged(row);
+                emit dataChanged(index(row, 0), index(row, 0));
+            }
+
+            processedNetworks.insert(netName);
+        }
+        else
+        {
+            // Insert new row
+            int insertRow = m_items.size();
+            beginInsertRows(QModelIndex(), insertRow, insertRow);
+
+            DapInfoWalletModel::Item *item = new DapInfoWalletModel::Item();
+            item->networkName = netName;
+            item->address = network.address;
+            item->isLoad = true;
+            if (!item->networkTokensModel)
+                item->networkTokensModel = new DapTokensWalletModel();
+            item->networkTokensModel->updateAllToken(network.networkInfo);
+            m_items.append(item);
+
+            endInsertRows();
+            emit sigItemAdded(insertRow);
+            emit sigSizeChanged(size());
+
+            processedNetworks.insert(netName);
+        }
+    }
+
+    // Remove rows that are no longer present in networksInfo
+    for (int row = m_items.size() - 1; row >= 0; --row)
+    {
+        if (!processedNetworks.contains(m_items[row]->networkName))
+        {
+            beginRemoveRows(QModelIndex(), row, row);
+            DapInfoWalletModel::Item *ptr = m_items.takeAt(row);
+            endRemoveRows();
+            emit sigItemRemoved(row);
+            emit sigSizeChanged(size());
+            delete ptr;
+        }
+    }
 }
 
 void DapInfoWalletModel::remove(int a_index)
