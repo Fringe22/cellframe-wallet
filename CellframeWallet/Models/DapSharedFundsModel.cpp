@@ -550,6 +550,8 @@ void DapSharedFundsModel::updateAccountDetails(const QString &txHash, const QStr
                 m_items[i].verificators = details["verificators"].toInt();
             if (details.contains("waitingOperationsCount"))
                 m_items[i].waitingOperationsCount = details["waitingOperationsCount"].toInt();
+            if (details.contains("waitingOperationsHashes"))
+                m_items[i].waitingOperationsHashes = details["waitingOperationsHashes"].toStringList();
             if (details.contains("txHashFinal"))
                 m_items[i].txHashFinal = details["txHashFinal"].toString();
             if (details.contains("ownerHashes"))

@@ -154,9 +154,13 @@ BasePopupTransaction {
                     }
 
                     Rectangle {
+                        property bool statusProtected: false
+                        id: buttonActivate
+
                         visible: (function () {
                                 var item = walletModelList.getBy("walletName", walletCombobox.currentText);
-                                return item ? item.statusProtected === "non-Active" : false;
+                                statusProtected = item ? item.statusProtected === "non-Active" : false;
+                                return statusProtected
                             })()
                         Layout.preferredWidth: 48 * guiApp.scaleFactor
                         Layout.preferredHeight: 48 * guiApp.scaleFactor
@@ -176,7 +180,9 @@ BasePopupTransaction {
                             hoverEnabled: true
                             onClicked: {
                                 forceActiveFocus();
-                                copyText("Hash copied", txHash);
+                                if (buttonActivate.statusProtected && walletCombobox.currentIndex !== -1) {
+                                    walletActivatePopup.show(walletCombobox.currentText, false);
+                                }
                             }
                         }
                     }

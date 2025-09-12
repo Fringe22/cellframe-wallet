@@ -61,7 +61,7 @@ Page {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 48 * guiApp.scaleFactor
 
-                enabled: modulesController.nodeIsConnected && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+                enabled: modulesController.nodeIsConnected && modulesController.isNodeWorking && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
 
                 implicitWidth: 184 * guiApp.scaleFactor
                 implicitHeight: 36 * guiApp.scaleFactor
