@@ -38,6 +38,7 @@ private slots:
 
 private:
     inline bool checkText(const HistoryItem &item, const QString& str) const;
+    void initializeDaysSet();
 private:
     QString m_networkFilter = "All";
     QString m_currentStatus = "All statuses";

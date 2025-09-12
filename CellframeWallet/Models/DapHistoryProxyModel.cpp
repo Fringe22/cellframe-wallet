@@ -5,6 +5,9 @@
 DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     : QSortFilterProxyModel{parent}
 {
+    // Initialize days set for default period
+    initializeDaysSet();
+    
     connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]() {
         if (sourceModel()) {
             connect(sourceModel(), &QAbstractItemModel::modelAboutToBeReset,
@@ -20,28 +23,11 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     if(source_row == 0)
     {
         m_count = 0;
-
-        m_daysSet.clear();
         m_tmpDataLastActions.clear();
         m_countDays = 0;
-        if(!m_isRange)
-        {
-            QDateTime currDate = QDateTime::currentDateTime();
-
-            if(m_currentPeriod == TODAY_TEXT)
-            {
-                m_daysSet.insert(currDate.toString("yyyy-MM-dd"));
-            }
-            else if(m_currentPeriod == YESTERDAY_TEXT)
-            {
-                m_daysSet.insert(currDate.addDays(-1).toString("yyyy-MM-dd"));
-            }
-            else if(m_currentPeriod == LAST_WEEK_TEXT)
-            {
-                for (auto i = 0; i < 7; ++i)
-                    m_daysSet.insert(currDate.addDays(-i).toString("yyyy-MM-dd"));
-            }
-        }
+        
+        // Initialize days set for period filtering
+        const_cast<DapHistoryProxyModel*>(this)->initializeDaysSet();
     }
     if(m_count > source_row)
         m_count = 0;
@@ -172,6 +158,11 @@ void DapHistoryProxyModel::setCurrentPeriod(const QVariant& str)
             m_end = getDate(m_currentPeriod.mid(index+1));
             m_end = m_end.addMSecs(86399999); // 00:00:00 + 23:59:59:9999
         }
+        else
+        {
+            // Initialize days set for non-range periods
+            initializeDaysSet();
+        }
 
         invalidateFilter();
     }
@@ -252,4 +243,28 @@ QString DapHistoryProxyModel::getNetworkFiltr()
 void DapHistoryProxyModel::resetCountOnModelReset()
 {
     resetCount();
+}
+
+void DapHistoryProxyModel::initializeDaysSet()
+{
+    m_daysSet.clear();
+    
+    if(!m_isRange)
+    {
+        QDateTime currDate = QDateTime::currentDateTime();
+
+        if(m_currentPeriod == TODAY_TEXT)
+        {
+            m_daysSet.insert(currDate.toString("yyyy-MM-dd"));
+        }
+        else if(m_currentPeriod == YESTERDAY_TEXT)
+        {
+            m_daysSet.insert(currDate.addDays(-1).toString("yyyy-MM-dd"));
+        }
+        else if(m_currentPeriod == LAST_WEEK_TEXT)
+        {
+            for (auto i = 0; i < 7; ++i)
+                m_daysSet.insert(currDate.addDays(-i).toString("yyyy-MM-dd"));
+        }
+    }
 }
