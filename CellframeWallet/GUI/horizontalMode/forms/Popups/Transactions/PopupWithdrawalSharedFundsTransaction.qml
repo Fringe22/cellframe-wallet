@@ -27,12 +27,15 @@ BasePopupTransaction {
 
     function getTotalSendAmount() {
         if (currentMode === qsTr("Total amount")) {
-            return textValue.text || "0";
+            // Treat input as token amount string and normalize format
+            return ensureDecimalFormat(textValue.text || "0");
         } else if (currentMode === qsTr("Equal split")) {
             // For equal split, calculate total: amount per recipient * count
             if (recipientModel.count > 0 && textValue.text !== "") {
                 let countStr = ensureDecimalFormat(recipientModel.count.toString());
-                return coinCalculator.multiply(textValue.text, countStr);
+                // Normalize per-recipient amount to token format before multiplication
+                let perRecipient = ensureDecimalFormat(textValue.text);
+                return coinCalculator.multiply(perRecipient, countStr);
             }
             return "0";
         } else if (currentMode === qsTr("Custom amounts")) {
@@ -470,10 +473,8 @@ BasePopupTransaction {
                                     value: newValue || ""  // Keep empty as empty for display
                                 });
                                 updateRecipientsCalculation();
-                            }
-                            else
-                            {
-                                cursorPosition = 0
+                            } else {
+                                cursorPosition = 0;
                             }
                         }
 
@@ -514,7 +515,7 @@ BasePopupTransaction {
                         borderRadius: 4 * guiApp.scaleFactor
                         leftPadding: 12 * guiApp.scaleFactor
                         onTextChanged: {
-                            cursorPosition = 0
+                            cursorPosition = 0;
                         }
                     }
 
@@ -1028,8 +1029,8 @@ BasePopupTransaction {
         // Reset summary values
         totalRecipientsValue.fullText = "0.0";
         summaryValue.text = "Each address will receive: 0.0";
-        modeList.currentIndex = 0
-        currentMode = "Total amount"
+        modeList.currentIndex = 0;
+        currentMode = "Total amount";
 
         // Update calculations
         updateRecipientsCalculation();
@@ -1095,6 +1096,7 @@ BasePopupTransaction {
             return;
         }
 
+        // Treat input as token amount string and normalize format
         let totalAmount = ensureDecimalFormat(textValue.text.trim());
 
         if (totalAmount === "" || totalAmount === "0.0") {
@@ -1134,6 +1136,7 @@ BasePopupTransaction {
             return;
         }
 
+        // Treat input as token amount string and normalize format
         let amountPerRecipient = ensureDecimalFormat(textValue.text.trim());
         if (amountPerRecipient === "" || amountPerRecipient === "0.0") {
             amountPerRecipient = "0.0";
@@ -1162,10 +1165,12 @@ BasePopupTransaction {
             return;
         }
 
-        // Calculate sum of all recipient values
+        // Calculate sum of all recipient values (treat inputs as token amounts)
         let totalAmount = "0.0";
         for (let i = 0; i < recipientModel.count; i++) {
-            let recipientValue = recipientModel.get(i).value || "0.0";
+            let recipientValueRaw = recipientModel.get(i).value || "0.0";
+            // Normalize to coin format so arithmetic treats it as token, not datoshi
+            let recipientValue = ensureDecimalFormat(recipientValueRaw);
             totalAmount = coinCalculator.add(totalAmount, recipientValue);
         }
 
@@ -1363,18 +1368,13 @@ BasePopupTransaction {
             var mainMessage = "";
             var secondMessage = "";
 
-            if(result.idQueue)
-            {
-                mainMessage =  qsTr("Shared funds\nPlaced to queue")
-                secondMessage = qsTr("Id queue:\n")
-            }
-            else
-            {
-                mainMessage = result.success ? qsTr("Shared funds\nCreated successfully!")
-                                             : qsTr("Shared funds\nError create!")
+            if (result.idQueue) {
+                mainMessage = qsTr("Shared funds\nPlaced to queue");
+                secondMessage = qsTr("Id queue:\n");
+            } else {
+                mainMessage = result.success ? qsTr("Shared funds\nCreated successfully!") : qsTr("Shared funds\nError create!");
 
-                secondMessage = result.success ? qsTr("Hash:\n")
-                                               : qsTr("")
+                secondMessage = result.success ? qsTr("Hash:\n") : qsTr("");
             }
 
             doneCreateTxPopup.show({
@@ -1385,7 +1385,7 @@ BasePopupTransaction {
                 isQueue: result.idQueue ? true : false
             });
 
-            hide()
+            hide();
         }
     }
 }
