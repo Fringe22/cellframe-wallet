@@ -1051,32 +1051,27 @@ BasePopupTransaction {
         return cleanAddress === "null" || cleanAddress.length === 104;
     }
 
-    // Helper function to ensure number has decimal format
+    // Helper function to ensure number has decimal format (string-based, no float)
     function ensureDecimalFormat(value) {
-        if (value === "" || value === undefined || value === null) {
+        if (value === "" || value === undefined || value === null)
             return value;
+
+        var strValue = value.toString().trim();
+
+        // If already has decimal point, normalize via coin operations
+        if (strValue.indexOf('.') !== -1) {
+            // If invalid, return as-is; otherwise normalize to coins string
+            if (!coinCalculator.isValid(strValue))
+                return strValue;
+            return coinCalculator.add(strValue, "0.0");
         }
 
-        let strValue = value.toString();
+        // No decimal point → treat as coin amount by appending ".0"
+        var coinsLike = strValue + ".0";
+        if (coinCalculator.isValid(coinsLike))
+            return coinCalculator.add(coinsLike, "0.0");
 
-        // Remove leading zeros for integer part
-        if (strValue.indexOf('.') === -1 && !isNaN(parseFloat(strValue))) {
-            let numValue = parseFloat(strValue); // This removes leading zeros
-            return numValue.toString() + ".0";
-        }
-
-        // For decimal numbers, also normalize
-        if (strValue.indexOf('.') !== -1 && !isNaN(parseFloat(strValue))) {
-            let numValue = parseFloat(strValue); // This normalizes the number
-            let result = numValue.toString();
-            // Preserve .0 for whole numbers (like 124.0)
-            if (result.indexOf('.') === -1 && strValue.indexOf('.') !== -1) {
-                result += ".0";
-            }
-            return result;
-        }
-
-        return strValue;
+        return coinsLike;
     }
 
     function updateRecipientsCalculation() {
@@ -1311,24 +1306,25 @@ BasePopupTransaction {
                 return qsTr("Valid amount is required for recipient #") + (i + 1);
             }
 
-            // Check value format
-            var numericValue = parseFloat(recipient.value);
-            if (isNaN(numericValue) || numericValue <= 0) {
+            // Check value format using coin calculator (string-based)
+            var trimmed = recipient.value.trim();
+            var normalizedRecipientValue = ensureDecimalFormat(trimmed);
+            // Must be a valid coin string and greater than zero
+            if (!coinCalculator.isValid(normalizedRecipientValue) || coinCalculator.isLessOrEqual(normalizedRecipientValue, "0.0")) {
                 return qsTr("Invalid amount for recipient #") + (i + 1);
             }
         }
 
-        // Check total amount
+        // Check total amount using coin calculator
         var totalAmount = getTotalSendAmount();
-        if (totalAmount === "0" || totalAmount === "0.0") {
+        var normalizedTotalAmount = ensureDecimalFormat(totalAmount);
+        if (!coinCalculator.isValid(normalizedTotalAmount) || coinCalculator.isLessOrEqual(normalizedTotalAmount, "0.0")) {
             return qsTr("Total amount must be greater than zero");
         }
 
-        // Check shared funds balance
-        var numericTotalAmount = parseFloat(totalAmount);
-        var numericBalance = parseFloat(balance);
-
-        if (numericTotalAmount > numericBalance) {
+        // Check shared funds balance using coin calculator
+        var normalizedBalance = ensureDecimalFormat(balance);
+        if (coinCalculator.isGreater(normalizedTotalAmount, normalizedBalance)) {
             return qsTr("Insufficient shared funds balance. Available: %1 %2, Requested: %3 %2").arg(balance).arg(token).arg(totalAmount);
         }
 
