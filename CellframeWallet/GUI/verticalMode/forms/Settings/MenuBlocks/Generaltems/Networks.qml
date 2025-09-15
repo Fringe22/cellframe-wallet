@@ -63,5 +63,38 @@ ColumnLayout
             }
             mainWindow.changeCurrentNetwork()
         }
+
+        function updateCurrentIndex()
+        {
+            if(isInit)
+            {
+                if(walletModule.currentNetworkName !== displayText)
+                {
+                    for(var i=0; i<model.count; ++i)
+                    {
+                        if(model.get(i).name === walletModule.currentNetworkName)
+                        {
+                            setCurrentIndex(i)
+                            displayText = walletModule.currentNetworkName
+                            break
+                        }
+                    }
+                }
+            }
+        }
+
+        Connections {
+            target: walletModule
+            function onCurrentNetworkChanged() {
+                comboBoxCurrentNetwork.updateCurrentIndex()
+            }
+        }
+
+        Connections {
+            target: networksModule
+            function onSigNetListUpdated() {
+                comboBoxCurrentNetwork.updateCurrentIndex()
+            }
+        }
     }
 }

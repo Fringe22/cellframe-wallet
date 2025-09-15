@@ -139,6 +139,9 @@ ColumnLayout {
                                 function onCurrentNetworkChanged() {
                                     textMetworkAddress.updateAddress();
                                 }
+                                function onWalletsModelChanged() {
+                                    textMetworkAddress.updateAddress();
+                                }
                             }
 
                             function updateAddress() {
@@ -179,8 +182,7 @@ ColumnLayout {
 
                         Image {
                             anchors.centerIn: parent
-                            source: createPasswordArea.containsMouse ? pathResources + pathTheme + "/icons/other/add_pass_hover.svg"
-                                                                     : pathResources + pathTheme + "/icons/other/add_pass.svg"
+                            source: createPasswordArea.containsMouse ? pathResources + pathTheme + "/icons/other/add_pass_hover.svg" : pathResources + pathTheme + "/icons/other/add_pass.svg"
                             sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                             mipmap: true
                         }
