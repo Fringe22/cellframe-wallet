@@ -381,7 +381,11 @@ BasePopupTransaction {
 
                                 if (feeController && feeController.valueName === token) {
                                     var fee = ensureDecimalFormat(feeController.currentValue || "0.0");
-                                    candidate = coinCalculator.subtract(bal, fee);
+                                    // Include network fee as well (same fee ticker)
+                                    var feeInfo = walletModule.getFee(network);
+                                    var netFee = ensureDecimalFormat((feeInfo && feeInfo.network_fee) ? feeInfo.network_fee : "0.0");
+                                    var totalFee = coinCalculator.add(fee, netFee);
+                                    candidate = coinCalculator.subtract(bal, totalFee);
                                     if (coinCalculator.isLess(candidate, "0.0")) {
                                         candidate = "0.0";
                                     }

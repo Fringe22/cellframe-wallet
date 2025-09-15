@@ -826,7 +826,7 @@ BasePopupTransaction {
                             hoverEnabled: true
                             onClicked: {
                                 if (currentMode === qsTr("Equal split")) {
-                                    // For equal split: divide balance among recipients
+                                    // For equal split: divide FULL shared fund balance among recipients
                                     if (recipientModel.count > 0) {
                                         let countStr = ensureDecimalFormat(recipientModel.count.toString());
                                         let amountPerRecipient = coinCalculator.divide(balance, countStr);
@@ -835,7 +835,7 @@ BasePopupTransaction {
                                         textValue.text = balance;
                                     }
                                 } else {
-                                    // For total amount: use full balance
+                                    // For total amount: use FULL shared fund balance
                                     textValue.text = balance;
                                 }
                             }
