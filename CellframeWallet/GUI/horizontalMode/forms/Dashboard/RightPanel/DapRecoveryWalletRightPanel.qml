@@ -24,7 +24,7 @@ DapRecoveryWalletRightPanelForm
 
         function onClipboardError()
         {
-            dapButtonNext.enabled = false
+            dapButtonNext.setEnableNext(false)
 
             mainWindow.infoItem.showInfo(
                         220 * guiApp.scaleFactor,60 * guiApp.scaleFactor,
@@ -37,7 +37,7 @@ DapRecoveryWalletRightPanelForm
 
         function onFileError()
         {
-            dapButtonNext.enabled = false
+            dapButtonNext.setEnableNext(false)
 
             var result
             if (!logicWallet.restoreWalletMode)
@@ -183,7 +183,7 @@ DapRecoveryWalletRightPanelForm
         {
             if (!logicWallet.restoreWalletMode)
             {
-                dapButtonNext.enabled = true
+                dapButtonNext.setEnableNext(true)
                 walletHashManager.copyWordsToClipboard()
 
                 mainWindow.infoItem.showInfo(
@@ -212,7 +212,7 @@ DapRecoveryWalletRightPanelForm
                     }
                 } else {
                     // If multiple words, use pasteWordsFromClipboard
-                    dapButtonNext.enabled= walletHashManager.pasteWordsFromClipboard()
+                    dapButtonNext.setEnableNext(walletHashManager.pasteWordsFromClipboard())
                 }
             }
         }
@@ -242,7 +242,7 @@ DapRecoveryWalletRightPanelForm
         onAccepted:
         {
             var path = saveFileDialog.file.toString();
-            dapButtonNext.enabled = true
+            dapButtonNext.setEnableNext(true)
             walletHashManager.saveFile(path)
         }
     }
@@ -259,7 +259,7 @@ DapRecoveryWalletRightPanelForm
         onAccepted:
         {
             var path = openFileDialog.file.toString();
-            dapButtonNext.enabled = true
+            dapButtonNext.setEnableNext(true)
             walletHashManager.openFile(path, walletInfo.password)
         }
     }
