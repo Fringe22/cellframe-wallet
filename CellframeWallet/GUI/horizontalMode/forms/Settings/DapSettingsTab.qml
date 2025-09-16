@@ -22,6 +22,15 @@ DapPage {
         id: timer
     }
 
+    MouseArea {
+        anchors.fill: parent
+        onPressed: function(mouse) {
+            settingsScreen.control.forceActiveFocus()
+            mouse.accepted = false
+        }
+        propagateComposedEvents: true
+    }
+
     QtObject {
         id: navigator
 
@@ -44,6 +53,15 @@ DapPage {
 
     dapHeader.initialItem: DapSettingsTopPanel {
         id: topPanel
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                topPanel.forceActiveFocus()
+                mouse.accepted = false
+            }
+            propagateComposedEvents: true
+        }
     }
 
     dapScreen.initialItem: DapSettingsScreen {

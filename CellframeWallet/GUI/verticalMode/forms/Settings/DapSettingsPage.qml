@@ -162,4 +162,13 @@ Page
             }
         }
     }
+
+    MouseArea {
+        anchors.fill: parent
+        propagateComposedEvents: true
+        onPressed: function(mouse) {
+            parent.forceActiveFocus();
+            mouse.accepted = false;
+        }
+    }
 }

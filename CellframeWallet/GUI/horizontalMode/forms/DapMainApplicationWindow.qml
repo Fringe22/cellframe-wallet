@@ -693,6 +693,16 @@ Rectangle {
                     }
                 }
             }
+
+            MouseArea {
+                anchors.fill: parent
+                propagateComposedEvents: true
+                onClicked: {
+                    mainRowLayout.forceActiveFocus();
+                    mainRowLayout.focus = true;
+                    mouse.accepted = false;
+                }
+            }
         }
 
         Rectangle {
