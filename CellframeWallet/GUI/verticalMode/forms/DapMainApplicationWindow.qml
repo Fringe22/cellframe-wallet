@@ -247,7 +247,7 @@ Page {
                             target: walletModule
                             function onCurrentWalletChanged() {
                                 var currentWallet = walletModule.getCurrentWalletName();
-                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : defaultText;
+                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : comboBoxCurrentWallet.defaultText;
                             }
                         }
 

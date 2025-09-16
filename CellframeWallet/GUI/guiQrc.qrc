@@ -104,9 +104,7 @@
         <file>verticalMode/forms/Settings/BottomForms/DapRecoveryWallet.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordConfirmation.qml</file>
         <file>verticalMode/forms/Settings/BottomForms/DapCreatePasswordForm.qml</file>
-        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/ChooseWallet.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Info.qml</file>
-        <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Networks.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/NodeConnectionMode.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/Orientation.qml</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/WindowScale.qml</file>
@@ -743,5 +741,4 @@
         <file>otherQrc/gui_icons/minus-circle.svg</file>
         <file>otherQrc/gui_icons/plus-circle.svg</file>
     </qresource>
-
 </RCC>

@@ -697,7 +697,7 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 propagateComposedEvents: true
-                onClicked: {
+                onClicked: function (mouse){
                     mainRowLayout.forceActiveFocus();
                     mainRowLayout.focus = true;
                     mouse.accepted = false;
