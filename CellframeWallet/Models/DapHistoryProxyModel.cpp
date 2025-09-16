@@ -1,47 +1,58 @@
 #include "DapHistoryProxyModel.h"
 #include "models/transactionHistory/HistoryItemStruct.h"
 #include "models/generic/DapGenericModel.h"
+#include <QTimer>
 
 DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     : QSortFilterProxyModel{parent}
 {
     // Initialize days set for default period
     initializeDaysSet();
-    
-    connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]() {
+
+    connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]()
+            {
         if (sourceModel()) {
             connect(sourceModel(), &QAbstractItemModel::modelAboutToBeReset,
                     this, &DapHistoryProxyModel::resetCountOnModelReset);
         }
-    });
+        // Reset pass state when source model changes
+        m_passInitialized = false;
+        scheduleCountUpdate(); });
+
+    // Recalculate count after structural changes
+    connect(this, &QSortFilterProxyModel::rowsInserted, this, [this](const QModelIndex &, int, int)
+            { scheduleCountUpdate(); });
+    connect(this, &QSortFilterProxyModel::rowsRemoved, this, [this](const QModelIndex &, int, int)
+            { scheduleCountUpdate(); });
+    connect(this, &QSortFilterProxyModel::modelReset, this, [this]()
+            { scheduleCountUpdate(); });
+    connect(this, &QSortFilterProxyModel::layoutChanged, this, [this]()
+            { scheduleCountUpdate(); });
 }
 
 bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
     Q_UNUSED(source_parent)
 
-    if(source_row == 0)
+    // Initialize per-pass state once per filtering pass, not tied to source_row index
+    if (!m_passInitialized)
     {
-        m_count = 0;
+        m_acceptedInPass = 0;
         m_tmpDataLastActions.clear();
         m_countDays = 0;
-        
-        // Initialize days set for period filtering
-        const_cast<DapHistoryProxyModel*>(this)->initializeDaysSet();
+        // Initialize days set for period filtering (non-range)
+        const_cast<DapHistoryProxyModel *>(this)->initializeDaysSet();
+        m_passInitialized = true;
     }
-    if(m_count > source_row)
-        m_count = 0;
 
-    const DapGenericModel<HistoryItem>* model = static_cast<DapGenericModel<HistoryItem>*>(sourceModel());
-    if(!model)
+    const DapGenericModel<HistoryItem> *model = static_cast<DapGenericModel<HistoryItem> *>(sourceModel());
+    if (!model)
     {
         return true;
     }
-    else if(m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT
-        && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
+    else if (m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
     {
-        m_count = model->size();
-        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
+        // Fast path: no filtering needed other than identity
         return true;
     }
 
@@ -52,95 +63,93 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     bool isStatus = false;
     bool isFilter = false;
 
-    if(m_networkFilter == "All" || item.network == m_networkFilter)
+    if (m_networkFilter == "All" || item.network == m_networkFilter)
     {
         isNetwork = true;
     }
 
-    if(m_isRange)
+    if (m_isRange)
     {
         QDateTime payDay = QDateTime::fromSecsSinceEpoch(item.date_to_secs);
-        if(payDay >= m_begin && payDay <= m_end)
+        if (payDay >= m_begin && payDay <= m_end)
             isPeriod = true;
     }
     else
     {
         if (m_currentPeriod == ALL_DAY_TEXT ||
-            (MAIN_PERIOD_TYPE.contains(m_currentPeriod) && m_daysSet.contains(item.date)) )
+            (MAIN_PERIOD_TYPE.contains(m_currentPeriod) && m_daysSet.contains(item.date)))
         {
             isPeriod = true;
         }
     }
 
-    if((m_isLastActions && m_count < MAX_TRANSACTIONS_LAST_ACTIONS) && isNetwork)
+    if (m_isLastActions && isNetwork)
     {
-        if(m_tmpDataLastActions != item.date)
+        if (m_tmpDataLastActions != item.date)
         {
             m_tmpDataLastActions = item.date;
             m_countDays++;
         }
 
-        if(m_countDays <= MAX_DAYS_LAST_ACTIONS)
+        if (m_countDays <= MAX_DAYS_LAST_ACTIONS && m_acceptedInPass < MAX_TRANSACTIONS_LAST_ACTIONS)
         {
             isLast = true;
         }
-
     }
-    else if(!m_isLastActions)
+    else if (!m_isLastActions)
     {
         isLast = true;
     }
 
-    if(m_currentStatus == "All statuses")
+    if (m_currentStatus == "All statuses")
     {
         isStatus = true;
     }
     else
     {
-        if(m_currentStatus == "Declined")
+        if (m_currentStatus == "Declined")
         {
-            if("DECLINED" == item.tx_status)
+            if ("DECLINED" == item.tx_status)
             {
                 isStatus = true;
             }
         }
-        else if(item.status == m_currentStatus && "DECLINED" != item.tx_status)
+        else if (item.status == m_currentStatus && "DECLINED" != item.tx_status)
         {
             isStatus = true;
         }
     }
 
-    if(m_filterString.isEmpty() || checkText(item, m_filterString))
+    if (m_filterString.isEmpty() || checkText(item, m_filterString))
     {
         isFilter = true;
     }
 
-    if(isNetwork && isPeriod && isLast && isStatus && isFilter)
+    const bool accept = isNetwork && isPeriod && isLast && isStatus && isFilter;
+    if (accept)
     {
-        m_count++;
-        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
-    }
-    if(source_row ==  model->size() - 1)
-    {
-        const_cast<DapHistoryProxyModel*>(this)->tryCountChanged();
+        // Count only accepted items within this filtering pass for limiting
+        ++m_acceptedInPass;
     }
 
-    return isNetwork && isPeriod && isLast && isStatus && isFilter;
+    return accept;
 }
 
-void DapHistoryProxyModel::setNetworkFilter(const QString& value)
+void DapHistoryProxyModel::setNetworkFilter(const QString &value)
 {
-    if(m_networkFilter != value)
+    if (m_networkFilter != value)
     {
         m_networkFilter = value;
+        m_passInitialized = false; // force new pass init
         invalidateFilter();
+        scheduleCountUpdate();
         emit sigUpdatedFiltrNetwork();
     }
 }
 
-void DapHistoryProxyModel::setCurrentPeriod(const QVariant& str)
+void DapHistoryProxyModel::setCurrentPeriod(const QVariant &str)
 {
-    if (m_currentPeriod != str.toStringList()[0] || m_isRange != (str.toStringList()[1] == "true" ))
+    if (m_currentPeriod != str.toStringList()[0] || m_isRange != (str.toStringList()[1] == "true"))
     {
         m_currentPeriod = str.toStringList()[0];
         m_isRange = str.toStringList()[1] == "true";
@@ -149,13 +158,13 @@ void DapHistoryProxyModel::setCurrentPeriod(const QVariant& str)
         {
             int index = m_currentPeriod.indexOf('-');
 
-            auto getDate = [](const QString& date) -> QDateTime
+            auto getDate = [](const QString &date) -> QDateTime
             {
                 return QDateTime::fromString(date, "dd.MM.yyyy");
             };
 
             m_begin = getDate(m_currentPeriod.mid(0, index));
-            m_end = getDate(m_currentPeriod.mid(index+1));
+            m_end = getDate(m_currentPeriod.mid(index + 1));
             m_end = m_end.addMSecs(86399999); // 00:00:00 + 23:59:59:9999
         }
         else
@@ -164,7 +173,9 @@ void DapHistoryProxyModel::setCurrentPeriod(const QVariant& str)
             initializeDaysSet();
         }
 
+        m_passInitialized = false; // force new pass init
         invalidateFilter();
+        scheduleCountUpdate();
     }
 }
 
@@ -173,35 +184,39 @@ void DapHistoryProxyModel::setLastActions(bool flag)
     if (m_isLastActions != flag)
     {
         m_isLastActions = flag;
+        m_passInitialized = false; // force new pass init
         invalidateFilter();
+        scheduleCountUpdate();
     }
 }
 
-void DapHistoryProxyModel::setCurrentStatus(const QString& str)
+void DapHistoryProxyModel::setCurrentStatus(const QString &str)
 {
     if (m_currentStatus != str)
     {
         m_currentStatus = str;
-
+        m_passInitialized = false; // force new pass init
         invalidateFilter();
+        scheduleCountUpdate();
     }
 }
 
-void DapHistoryProxyModel::setFilterString(const QString& str)
+void DapHistoryProxyModel::setFilterString(const QString &str)
 {
     if (m_filterString != str)
     {
         m_filterString = str;
-
+        m_passInitialized = false; // force new pass init
         invalidateFilter();
+        scheduleCountUpdate();
     }
 }
 
-bool DapHistoryProxyModel::checkText(const HistoryItem& item, const QString& str) const
+bool DapHistoryProxyModel::checkText(const HistoryItem &item, const QString &str) const
 {
     QString fstr = str.toLower();
 
-    if(item.network.isEmpty() || ( item.token.isEmpty() && item.tx_status != "PROCESSING") || item.tx_status.isEmpty() ||
+    if (item.network.isEmpty() || (item.token.isEmpty() && item.tx_status != "PROCESSING") || item.tx_status.isEmpty() ||
         item.status.isEmpty() || item.value.isEmpty() || item.date.isEmpty())
         return false;
 
@@ -211,14 +226,14 @@ bool DapHistoryProxyModel::checkText(const HistoryItem& item, const QString& str
     if (item.token.toLower().indexOf(fstr) >= 0)
         return true;
 
-    QString statusStr = item.tx_status == "ACCEPTED" || item.tx_status == "PROCESSING"  ? item.status : "Declined";
+    QString statusStr = item.tx_status == "ACCEPTED" || item.tx_status == "PROCESSING" ? item.status : "Declined";
     if (statusStr.toLower().indexOf(fstr) >= 0)
         return true;
 
     if (item.value.toLower().indexOf(fstr) >= 0)
         return true;
 
-    if(item.tx_hash.toLower().indexOf(fstr) >= 0)
+    if (item.tx_hash.toLower().indexOf(fstr) >= 0)
         return true;
 
     return false;
@@ -243,28 +258,39 @@ QString DapHistoryProxyModel::getNetworkFiltr()
 void DapHistoryProxyModel::resetCountOnModelReset()
 {
     resetCount();
+    m_passInitialized = false;
+    scheduleCountUpdate();
 }
 
 void DapHistoryProxyModel::initializeDaysSet()
 {
     m_daysSet.clear();
-    
-    if(!m_isRange)
+
+    if (!m_isRange)
     {
         QDateTime currDate = QDateTime::currentDateTime();
 
-        if(m_currentPeriod == TODAY_TEXT)
+        if (m_currentPeriod == TODAY_TEXT)
         {
             m_daysSet.insert(currDate.toString("yyyy-MM-dd"));
         }
-        else if(m_currentPeriod == YESTERDAY_TEXT)
+        else if (m_currentPeriod == YESTERDAY_TEXT)
         {
             m_daysSet.insert(currDate.addDays(-1).toString("yyyy-MM-dd"));
         }
-        else if(m_currentPeriod == LAST_WEEK_TEXT)
+        else if (m_currentPeriod == LAST_WEEK_TEXT)
         {
             for (auto i = 0; i < 7; ++i)
                 m_daysSet.insert(currDate.addDays(-i).toString("yyyy-MM-dd"));
         }
     }
+}
+
+void DapHistoryProxyModel::scheduleCountUpdate()
+{
+    // Update count asynchronously to reflect the final filtered rowCount
+    QTimer::singleShot(0, this, [this]()
+                       {
+        m_count = rowCount();
+        tryCountChanged(); });
 }
