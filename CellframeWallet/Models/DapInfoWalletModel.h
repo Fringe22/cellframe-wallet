@@ -18,6 +18,7 @@ protected:
 
     Q_PROPERTY (QString networkName                         READ networkName        NOTIFY networkNameChanged)
     Q_PROPERTY (QString address                             READ address            NOTIFY addressChanged)
+    Q_PROPERTY (QString walletSign                          READ walletSign         NOTIFY walletSignChanged)
     Q_PROPERTY (bool isLoad                                 READ isLoad             NOTIFY isLoadChanged)
     Q_PROPERTY (DapTokensWalletModel* networkTokensModel    READ networkTokensModel NOTIFY networkTokensChanged)
 
@@ -35,12 +36,14 @@ public:
 public:
     Q_INVOKABLE QString networkName() const;
     Q_INVOKABLE QString address() const;
+    Q_INVOKABLE QString walletSign() const;
     Q_INVOKABLE bool isLoad() const;
     Q_INVOKABLE DapTokensWalletModel *networkTokensModel() const;
 
 signals:
     void networkNameChanged();
     void addressChanged();
+    void walletSignChanged();
     void isLoadChanged();
     void networkTokensChanged();
 
@@ -64,6 +67,7 @@ public:
         invalid = -1,
         networkName = Qt::DisplayRole,
         address     = Qt::UserRole,
+        walletSign,
         isLoad,
         networkTokensModel
     };
@@ -73,6 +77,7 @@ public:
     {
         QString networkName = QString();
         QString address = QString();
+        QString walletSign = QString();
         bool isLoad = false;
         DapTokensWalletModel* networkTokensModel = nullptr;
 
