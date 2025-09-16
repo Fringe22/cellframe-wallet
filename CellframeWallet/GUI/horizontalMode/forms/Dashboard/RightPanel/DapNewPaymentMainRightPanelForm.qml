@@ -637,18 +637,7 @@ DapRectangleLitAndShaded {
                     Layout.fillHeight: true
                 }
 
-                DapLoadIndicator {
-                    id: loadIndicator
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.bottomMargin: 12 * guiApp.scaleFactor
 
-                    indicatorSize: 32 * guiApp.scaleFactor
-                    countElements: 6 * guiApp.scaleFactor
-                    elementSize: 5 * guiApp.scaleFactor
-                    visible: running
-
-                    running: true
-                }
 
                 // Button "Send"
                 DapButton {
@@ -665,8 +654,11 @@ DapRectangleLitAndShaded {
                     indentTextRight: 0
                     fontButton: mainFont.dapFont.medium14
                     textButton: ""
+                    
+                    property bool isHovered: false
 
                     Text {
+                        id: sendButtonText
                         anchors.fill: parent
                         anchors.leftMargin: 6 * guiApp.scaleFactor
                         anchors.rightMargin: 6 * guiApp.scaleFactor
@@ -676,9 +668,42 @@ DapRectangleLitAndShaded {
                         font: mainFont.dapFont.medium14
                         color: currTheme.white
 
+                        visible: !loadIndicator.running
+
                         text: textInputAmountPayment.text === "" ? qsTr("Send") + " 0 " + comboboxToken.displayText : qsTr("Send") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
 
                         elide: Text.ElideMiddle
+                    }
+
+                    DapLoadIndicator {
+                        id: loadIndicator
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        indicatorSize: 24 * guiApp.scaleFactor
+
+                        countElements: 5
+                        elementSize: 6 * guiApp.scaleFactor
+                        visible: running
+                        
+                        colorElement: currTheme.green
+
+                        running: true
+                        
+                        // Forward mouse events to parent button
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: parent.visible
+                            onEntered: buttonSend.isHovered = true
+                            onExited: buttonSend.isHovered = false
+                        }
+                    }
+
+                    DapCustomToolTip{
+                        visible: (buttonSend.containsMouse || buttonSend.isHovered) && loadIndicator.running && textInputAmountPayment.text !== ""
+                        contentText: qsTr("Sending") + " " + textInputAmountPayment.text + " " + comboboxToken.displayText
+                        onVisibleChanged: updatePos()
                     }
                 }
             }

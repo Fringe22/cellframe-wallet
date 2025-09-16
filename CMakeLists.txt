@@ -15,7 +15,7 @@ if(NOT IOS)
     endif()
 
     if(NOT DEFINED TEST_GROUPS)
-        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes,HttpClient)")
+        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes,HttpClient,Handler)")
     endif()
 
     set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")

@@ -37,8 +37,8 @@ if(NOT CMAKE_OSX_SYSROOT)
 endif()
 set(CMAKE_OSX_SYSROOT "${CMAKE_OSX_SYSROOT}" CACHE PATH "" FORCE)
 
-# Set deployment target
-set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0" CACHE STRING "Minimum iOS deployment version" FORCE)
+# Set deployment target - aligned with Apple's iOS 18.x requirement
+set(CMAKE_OSX_DEPLOYMENT_TARGET "18.0" CACHE STRING "Minimum iOS deployment version" FORCE)
 
 # Disable AES for iOS builds
 set(NO_AES true)
@@ -97,11 +97,49 @@ endif()
 set(OPENSSL_LIBRARIES OpenSSL::SSL OpenSSL::Crypto)
 find_package(OpenSSL REQUIRED)
 
-# Bundle configuration
+# Bundle configuration with legacy iOS icon approach for simulator
 set_target_properties(${PROJECT_NAME} PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/os/ios/Info.plist"
 )
+
+# Legacy iOS approach: Create individual PNG files with EXACT Apple naming conventions (same as device)
+set(ASSET_CATALOG_PATH "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets")
+set(APP_BUNDLE_PATH "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.app")
+set(SOURCE_ICON "${ASSET_CATALOG_PATH}/AppIcon.appiconset/icon-1024.png")
+
+# Create the EXACT icon files Apple expects with correct naming for simulator
+add_custom_command(
+    OUTPUT 
+        "${APP_BUNDLE_PATH}/Icon-60@2x.png"
+        "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png" 
+        "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
+        "${APP_BUNDLE_PATH}/Icon-1024.png"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_BUNDLE_PATH}"
+    # Create 120x120 icon for iPhone using Apple's exact naming convention
+    COMMAND magick "${SOURCE_ICON}" -resize 120x120 "${APP_BUNDLE_PATH}/Icon-60@2x.png"
+    # Create 167x167 icon for iPad Pro using Apple's exact naming convention  
+    COMMAND magick "${SOURCE_ICON}" -resize 167x167 "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png"
+    # Create 152x152 icon for iPad using Apple's exact naming convention
+    COMMAND magick "${SOURCE_ICON}" -resize 152x152 "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
+    # Create 1024x1024 icon for App Store using Apple's exact naming convention
+    COMMAND magick "${SOURCE_ICON}" -resize 1024x1024 "${APP_BUNDLE_PATH}/Icon-1024.png"
+    DEPENDS "${SOURCE_ICON}"
+    COMMENT "Creating iOS icons with Apple's exact legacy naming conventions for iOS Simulator"
+    VERBATIM
+)
+
+# Add custom target to ensure icons are built
+add_custom_target(ios_legacy_icons ALL
+    DEPENDS 
+        "${APP_BUNDLE_PATH}/Icon-60@2x.png"
+        "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png" 
+        "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
+        "${APP_BUNDLE_PATH}/Icon-1024.png"
+)
+
+# Add dependencies
+add_dependencies(${PROJECT_NAME} ios_legacy_icons)
 
 # Xcode attributes for simulator
 set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO")

@@ -88,6 +88,8 @@ Rectangle {
         property string currentWalletName: logicMainApp.currentWalletName
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
+        property bool showUpdatePopup
+        property bool showNodeUpdatePopup
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
@@ -97,6 +99,8 @@ Rectangle {
             console.log("Settings", "currentWalletName", currentWalletName);
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
             console.log("Settings", "currentLanguageName", currentLanguageName);
+            console.log("Settings", "showUpdatePopup", showUpdatePopup);
+            console.log("Settings", "showNodeUpdatePopup", showNodeUpdatePopup);
 
             logicMainApp.currentWalletName = currentWalletName;
             logicMainApp.currentLanguageIndex = currentLanguageIndex;
@@ -265,6 +269,13 @@ Rectangle {
 
     DapTransactionInfoPopup {
         id: transactionInfoPopup
+    }
+
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopup
+        anchors.fill: parent
+        visible: false
+        z: 30
     }
 
     property alias infoItem: popupInfo
@@ -682,6 +693,16 @@ Rectangle {
                     }
                 }
             }
+
+            MouseArea {
+                anchors.fill: parent
+                propagateComposedEvents: true
+                onClicked: {
+                    mainRowLayout.forceActiveFocus();
+                    mainRowLayout.focus = true;
+                    mouse.accepted = false;
+                }
+            }
         }
 
         Rectangle {
@@ -817,6 +838,11 @@ Rectangle {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     Connections {
@@ -1008,6 +1034,10 @@ Rectangle {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
         }
+        
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopup.smartOpen(title, message, wallets);
+        }
     }
 
     Connections {
@@ -1019,11 +1049,17 @@ Rectangle {
     }
 
     onShowPopupUpdateNode: {
-        openPopupUpdateNode();
+        openPopupUpdateNode(false);
     }
 
-    function openPopupUpdateNode() {
+    function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
+
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+            console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
+            return;
+        }
+
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonCancel.visible = true;
