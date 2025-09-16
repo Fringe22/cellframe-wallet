@@ -437,7 +437,9 @@ QtObject {
         messagePopupVersion.dapButtonOk.textButton = "Update"
         messagePopupVersion.dapButtonCancel.textButton = "Cancel"
 
-        messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), currVer, lastVersion, "")
+        if (settingsWallet.showUpdatePopup) {
+            messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), currVer, lastVersion, "")
+        }
     }
 
     function rcvReplyVersion()

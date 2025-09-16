@@ -1,8 +1,9 @@
 #include "DapWaitingPermission.h"
 #include "../DapMasterNodeKeys.h"
+#include <QJsonObject>
 
-DapWaitingPermission::DapWaitingPermission(DapServiceController *serviceController)
-    :DapStakeListCommand(serviceController)
+DapWaitingPermission::DapWaitingPermission()
+    :DapStakeListCommand()
     , m_listKeysTimer(new QTimer())
 {
     connect(m_listKeysTimer, &QTimer::timeout, this, &DapWaitingPermission::getListKeysRequest);
@@ -44,12 +45,12 @@ void DapWaitingPermission::nodeFound(const QJsonObject& nodeInfo)
     }
     else
     {
-        qWarning() << "[DapWaitingPermission] Unexpected problem, key -pKey hash- was not found.";
+        qWarning() << "[MasterNode] [DapWaitingPermission] Unexpected problem, key -pKey hash- was not found";
     }
 
     if(pKey == curPKey)
     {
-        qInfo() << "-------The node has been added to the list.-----";
+        qInfo() << "[MasterNode] The node has been added to the list";
         m_listKeysTimer->stop();
         stageComplated();
         return;

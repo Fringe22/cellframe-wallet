@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtCore
 import "qrc:/widgets"
 import "../../../"
 import "../../"
@@ -9,8 +10,7 @@ import "../../controls"
 import "../../Settings/NodeSettings"
 import DapCertificateManager.Commands 1.0
 
-DapRectangleLitAndShaded
-{
+DapRectangleLitAndShaded {
     id: root
 
     property string certificateLogic: "newCertificate"
@@ -23,33 +23,29 @@ DapRectangleLitAndShaded
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
 
-    Item
-    {
+    Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         height: 42 * guiApp.scaleFactor
 
-        HeaderButtonForRightPanels
-        {
+        HeaderButtonForRightPanels {
+            id: itemButtonClose
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             anchors.leftMargin: 16 * guiApp.scaleFactor
-
-            id: itemButtonClose
             height: 20 * guiApp.scaleFactor
             width: 20 * guiApp.scaleFactor
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
 
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
+            hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
             onClicked: dapRightPanel.push(baseMasterNodePanel)
         }
 
-        Text
-        {
+        Text {
             id: textHeader
             text: qsTr("Start master node")
             verticalAlignment: Qt.AlignLeft
@@ -61,9 +57,7 @@ DapRectangleLitAndShaded
             color: currTheme.white
         }
     }
-    contentData:
-    ScrollView
-    {
+    contentData: ScrollView {
         id: scrollView
         anchors.left: parent.left
         anchors.right: parent.right
@@ -75,21 +69,17 @@ DapRectangleLitAndShaded
         ScrollBar.vertical.policy: ScrollBar.AlwaysOn
         clip: true
 
-        contentData:
-            ColumnLayout
-        {
-//            anchors.fill: parent
+        contentData: ColumnLayout {
+            //            anchors.fill: parent
             width: scrollView.width
             spacing: 0
 
             /// Certificate
-            Rectangle
-            {
+            Rectangle {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: qsTr("Certificate")
                     font: mainFont.dapFont.regular12
@@ -100,29 +90,24 @@ DapRectangleLitAndShaded
                 }
             }
 
-            ListModel
-            {
+            ListModel {
                 id: typeCreateCerificateModel
 
-                ListElement
-                {
+                ListElement {
                     name: qsTr("Create new certificate")
                     techName: "newCertificate"
                 }
-                ListElement
-                {
+                ListElement {
                     name: qsTr("Upload certificate")
                     techName: "uploadCertificate"
                 }
-                ListElement
-                {
+                ListElement {
                     name: qsTr("Select existing certificate")
                     techName: "existingCertificate"
                 }
             }
 
-            DapCustomComboBox
-            {
+            DapCustomComboBox {
                 id: newCertificateCombobox
                 Layout.fillWidth: true
                 Layout.leftMargin: 20 * guiApp.scaleFactor
@@ -133,21 +118,18 @@ DapRectangleLitAndShaded
                 font: mainFont.dapFont.regular16
                 backgroundColorShow: currTheme.secondaryBackground
                 model: typeCreateCerificateModel
-                onCurrentIndexChanged:
-                {
-                    certificateLogic = typeCreateCerificateModel.get(currentIndex).techName
-                    certificateTextLogic = typeCreateCerificateModel.get(currentIndex).name
+                onCurrentIndexChanged: {
+                    certificateLogic = typeCreateCerificateModel.get(currentIndex).techName;
+                    certificateTextLogic = typeCreateCerificateModel.get(currentIndex).name;
                 }
             }
 
             /// Create new certificate
-            Rectangle
-            {
+            Rectangle {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: certificateTextLogic
                     font: mainFont.dapFont.regular12
@@ -158,8 +140,7 @@ DapRectangleLitAndShaded
                 }
             }
 
-            Rectangle
-            {
+            Rectangle {
                 id: newCertRect
                 Layout.fillWidth: true
                 height: 113 * guiApp.scaleFactor
@@ -167,8 +148,7 @@ DapRectangleLitAndShaded
 
                 visible: certificateLogic === "newCertificate"
 
-                DapTextField
-                {
+                DapTextField {
                     id: newCertificateName
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -188,11 +168,10 @@ DapRectangleLitAndShaded
                     bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
 
                     selectByMouse: true
-                    DapContextMenu{}
+                    DapContextMenu {}
                 }
 
-                DapCertificatesComboBox
-                {
+                DapCertificatesComboBox {
                     id: typeCertificateCombobox
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -204,22 +183,16 @@ DapRectangleLitAndShaded
                     font: mainFont.dapFont.regular16
                     backgroundColorShow: currTheme.secondaryBackground
                 }
-                Component.onCompleted:
-                {
-
-                }
-
+                Component.onCompleted: {}
             }
 
-            Rectangle
-            {
+            Rectangle {
                 id: uploadCertRect
                 Layout.fillWidth: true
                 height: 146 * guiApp.scaleFactor
                 color: currTheme.secondaryBackground
                 visible: certificateLogic === "uploadCertificate"
-                RowLayout
-                {
+                RowLayout {
                     id: certLayout
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -229,18 +202,15 @@ DapRectangleLitAndShaded
                     anchors.topMargin: 20 * guiApp.scaleFactor
                     height: 15 * guiApp.scaleFactor
 
-                    Text
-                    {
+                    Text {
                         color: currTheme.gray
                         text: qsTr("Certificate")
                         font: mainFont.dapFont.regular12
                         horizontalAlignment: Text.AlignLeft
                         Layout.alignment: Qt.AlignLeft
-
                     }
 
-                    Text
-                    {
+                    Text {
                         id: certificateName
                         color: currTheme.white
                         text: nodeMasterModule.certName
@@ -250,8 +220,7 @@ DapRectangleLitAndShaded
                     }
                 }
 
-                RowLayout
-                {
+                RowLayout {
                     id: sigLayout
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -261,18 +230,15 @@ DapRectangleLitAndShaded
                     height: 15 * guiApp.scaleFactor
                     anchors.topMargin: 16 * guiApp.scaleFactor
 
-                    Text
-                    {
+                    Text {
                         color: currTheme.gray
                         text: qsTr("Signature")
                         font: mainFont.dapFont.regular12
                         horizontalAlignment: Text.AlignLeft
                         Layout.alignment: Qt.AlignLeft
-
                     }
 
-                    Text
-                    {
+                    Text {
                         id: signatureName
                         color: currTheme.white
                         text: nodeMasterModule.signature
@@ -282,8 +248,7 @@ DapRectangleLitAndShaded
                     }
                 }
 
-                DapButtonWithImage
-                {
+                DapButtonWithImage {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -294,48 +259,40 @@ DapRectangleLitAndShaded
                     pathImage: !isUpload ? pathResources + pathTheme + "/icons/other/upload_icon.svg" : pathResources + pathTheme + "/icons/other/detach_icon.svg"
                     buttonText: !isUpload ? qsTr("Upload certificate") : qsTr("Unpin certificate")
 
-                    onClicked:
-                    {
-                        fileDialog.updateFilter()
-                        if(!isUpload)
-                        {
-                            fileDialog.open()
-                        }
-                        else
-                        {
+                    onClicked: {
+                        fileDialog.updateFilter();
+                        if (!isUpload) {
+                            fileDialog.open();
+                        } else {
                             nodeMasterModule.clearCertificate();
                             isUpload = false;
                         }
-                        console.log("upload certificate clicked")
+                        console.log("upload certificate clicked");
                     }
                 }
             }
 
-            FileDialog
-            {
+            FileDialog {
                 id: fileDialog
-                currentFolder: shortcuts.home
+                currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
                 onAccepted:
                 {
-                    console.log("File: ", fileUrl)
-                    if(nodeMasterModule.tryGetInfoCertificate(fileUrl)) isUpload = true
+                    console.log("File: ", selectedFile)
+                    if(nodeMasterModule.tryGetInfoCertificate(selectedFile)) isUpload = true
                     else isUpload = false
                 }
 
-                Component.onCompleted:
-                {
-                    updateFilter()
+                Component.onCompleted: {
+                    updateFilter();
                 }
 
-                function updateFilter()
-                {
-                    var filter = "Certifiacates (" + nodeMasterModule.currentNetwork.toLowerCase() + ".*.dcert)"
-                    fileDialog.nameFilters = [filter]
+                function updateFilter() {
+                    var filter = "Certifiacates (" + nodeMasterModule.currentNetwork.toLowerCase() + ".*.dcert)";
+                    fileDialog.nameFilters = [filter];
                 }
             }
 
-            DapCustomComboBox
-            {
+            DapCustomComboBox {
                 id: existCertificateCombobox
                 Layout.fillWidth: true
                 Layout.leftMargin: 16 * guiApp.scaleFactor
@@ -352,20 +309,15 @@ DapRectangleLitAndShaded
                 defaultText: qsTr("Certificates")
                 mainTextRole: "completeBaseName"
                 visible: certificateLogic === "existingCertificate"
-                model: ListModel
-                {
-                    id: certificatesModel
-                }
+                model: certificatesModel
             }
 
             /// Wallet
-            Rectangle
-            {
+            Rectangle {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: qsTr("Wallet")
                     font: mainFont.dapFont.regular12
@@ -376,8 +328,7 @@ DapRectangleLitAndShaded
                 }
             }
 
-            DapWalletComboBox
-            {
+            DapWalletComboBox {
                 id: comboBoxCurrentWallet
 
                 Layout.fillWidth: true
@@ -391,26 +342,26 @@ DapRectangleLitAndShaded
 
                 model: walletModelList
 
-                enabledIcon:  pathResources + pathTheme + "/icons/other/icon_activate.svg"
+                enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
                 disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+                enabledIconBlack: pathResources + pathTheme + "/icons/other/unlock_black.svg"
+                disabledIconBlack: pathResources + pathTheme + "/icons/other/lock_black.svg"
+                
                 backgroundColorShow: currTheme.secondaryBackground
-                Component.onCompleted:
-                {
-                    setCurrentIndex(walletModule.currentWalletIndex)
-                    displayText = walletModule.currentWalletName
+                Component.onCompleted: {
+                    setCurrentIndex(walletModule.currentWalletIndex);
+                    displayText = walletModule.currentWalletName;
                 }
 
                 defaultText: qsTr("Wallets")
             }
 
             /// Fee value
-            Rectangle
-            {
+            Rectangle {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: qsTr("Fee value")
                     font: mainFont.dapFont.regular12
@@ -421,28 +372,38 @@ DapRectangleLitAndShaded
                 }
             }
 
-            Item
-            {
+            DapFeeComponent {
+                id: feeController
                 Layout.fillWidth: true
-                height: 122 * guiApp.scaleFactor
+                Layout.topMargin: 20 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
 
-                DapFeeComponent
-                {
-                    id: feeController
-                    anchors.centerIn: parent
-                    valueName: nodeMasterModule.mainTokenName
+                valueName: nodeMasterModule.mainTokenName
+
+                function getFeeData() {
+                    var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                    var validatorFee = resFee.validator_fee
+                    if(validatorFee === "0.0")
+                    {
+                        validatorFee = "0.05"
+                    }
+                    valueName = nodeMasterModule.mainTokenName;
+                    minimalValue = "0.000000000000000001";
+                    maximumValue = "100.0";
+                    var median = validatorFee;
+                    updateMedian(median);
                 }
             }
 
             /// Node IP
-            Rectangle
-            {
+            Rectangle {
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 0 //30
                 visible: false
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: qsTr("Node IP")
                     font: mainFont.dapFont.regular12
@@ -453,15 +414,13 @@ DapRectangleLitAndShaded
                 }
             }
 
-            Item
-            {
+            Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 30 * guiApp.scaleFactor
                 Layout.rightMargin: 35 * guiApp.scaleFactor
                 height: 0 //69
                 visible: false
-                DapTextField
-                {
+                DapTextField {
                     id: nodeIpText
                     width: parent.width
                     height: 29 * guiApp.scaleFactor
@@ -477,19 +436,18 @@ DapRectangleLitAndShaded
                     bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
                     text: "127.0.0.1"
                     selectByMouse: true
-                    DapContextMenu{}
+                    DapContextMenu {}
                 }
             }
 
             /// Node port
-            Rectangle
-            {
+            Rectangle {
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 0 //30
                 visible: false
-                Text
-                {
+                Text {
                     color: currTheme.white
                     text: qsTr("Node port")
                     font: mainFont.dapFont.regular12
@@ -500,15 +458,13 @@ DapRectangleLitAndShaded
                 }
             }
 
-            Item
-            {
+            Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 30 * guiApp.scaleFactor
                 Layout.rightMargin: 35 * guiApp.scaleFactor
                 height: 0 //69
                 visible: false
-                DapTextField
-                {
+                DapTextField {
                     id: nodePortText
                     width: parent.width
                     height: 29 * guiApp.scaleFactor
@@ -524,18 +480,17 @@ DapRectangleLitAndShaded
                     bottomLineLeftRightMargins: 7 * guiApp.scaleFactor
                     text: "8079"
                     selectByMouse: true
-                    DapContextMenu{}
+                    DapContextMenu {}
                 }
             }
 
             /// Stake value
-            Rectangle
-            {
+            Rectangle {
+                Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30 * guiApp.scaleFactor
-                Text
-                {
+                Text {
                     id: stakeValueHeaderText
                     color: currTheme.white
                     text: qsTr("Stake value")
@@ -546,8 +501,7 @@ DapRectangleLitAndShaded
                     anchors.leftMargin: 16 * guiApp.scaleFactor
                 }
 
-                DapBalanceComponent
-                {
+                DapBalanceComponent {
                     id: textBalance
                     height: 16 * guiApp.scaleFactor
                     anchors.left: stakeValueHeaderText.right
@@ -562,8 +516,7 @@ DapRectangleLitAndShaded
                     text: walletModule.getTokenBalance(nodeMasterModule.currentNetwork, nodeMasterModule.stakeTokenName, walletModule.currentWalletName)
                 }
 
-                Image
-                {
+                Image {
                     id: stakeInfoIcon
                     visible: false
                     anchors.verticalCenter: parent.verticalCenter
@@ -576,19 +529,16 @@ DapRectangleLitAndShaded
                 }
             }
 
-            RowLayout
-            {
+            RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 36 * guiApp.scaleFactor
                 Layout.rightMargin: 36 * guiApp.scaleFactor
                 Layout.topMargin: 20 * guiApp.scaleFactor
                 spacing: 32 * guiApp.scaleFactor
-                DapTextField
-                {
+                DapTextField {
+                    id: textInputStakeValue
                     property string realAmount: "0.00"
                     property string abtAmount: "0.00"
-
-                    id: textInputStakeValue
 
                     Layout.minimumWidth: 171 * guiApp.scaleFactor
                     Layout.maximumWidth: 171 * guiApp.scaleFactor
@@ -601,24 +551,21 @@ DapRectangleLitAndShaded
                     borderWidth: 1 * guiApp.scaleFactor
                     borderRadius: 4 * guiApp.scaleFactor
                     selectByMouse: true
-                    DapContextMenu{}
+                    DapContextMenu {}
                 }
 
-                Text
-                {
+                Text {
                     id: textInputStakeToken
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignHCenter
                     text: nodeMasterModule.stakeTokenName
                     color: currTheme.white
                     font: mainFont.dapFont.regular16
-
                 }
             }
 
             // Error message
-            Item
-            {
+            Item {
                 id: errorMsgRect
                 implicitHeight: textError.implicitHeight + 24 * guiApp.scaleFactor
                 Layout.fillWidth: true
@@ -626,8 +573,7 @@ DapRectangleLitAndShaded
                 Layout.rightMargin: 35 * guiApp.scaleFactor
                 Layout.topMargin: 20 * guiApp.scaleFactor
                 visible: false
-                Rectangle
-                {
+                Rectangle {
 
                     anchors.fill: parent
                     color: "transparent"
@@ -636,16 +582,14 @@ DapRectangleLitAndShaded
                     border.color: messageRectColor
                 }
 
-                Rectangle
-                {
+                Rectangle {
                     anchors.fill: parent
                     color: messageRectColor
                     opacity: 0.12
                     radius: 4
                 }
 
-                Text
-                {
+                Text {
                     id: textError
                     width: errorMsgRect.width
                     anchors.left: parent.left
@@ -661,8 +605,7 @@ DapRectangleLitAndShaded
             }
 
             // Button "Start Master Node"
-            DapButton
-            {
+            DapButton {
                 id: buttonStartMasterNode
 
                 implicitHeight: 36 * guiApp.scaleFactor
@@ -677,136 +620,104 @@ DapRectangleLitAndShaded
                 fontButton: mainFont.dapFont.medium14
                 textButton: "Start Master Node"
 
-                onClicked:
-                {
-                    var certPath = certificateLogic === "existingCertificate" ? certificatesModel.get(existCertificateCombobox.currentIndex)["filePath"] : ""
+                onClicked: {
+                    // Commit any pending input in fee field before starting master node
+                    feeController.commitInput();
+
+                    var certPath = certificateLogic === "existingCertificate" ? certificatesModel.get(existCertificateCombobox.currentIndex)["filePath"] : "";
                     var result = {
-                        "certLogic" : certificateLogic,
-                        "certPath" : certPath,
-                        "isUploadCert" : certificateLogic !== "newCertificate",
-                        "certName" : certificateLogic === "newCertificate" ? newCertificateName.text : certificateLogic === "uploadCertificate" ? certificateName.text : existCertificateCombobox.displayText,
-                        "sign" : certificateLogic === "newCertificate" ? typeCertificateCombobox.selectedSignature : certificateLogic === "uploadCertificate" ? signatureName.text : "",
-                        "walletName" : walletModule.currentWalletName,
-                        "walletAddress" : walletModule.getAddressWallet(nodeMasterModule.currentNetwork, walletModule.currentWalletName),
-                        "network" : nodeMasterModule.currentNetwork,
-                        "fee" : feeController.currentValue,
-                        "feeToken" : feeController.valueName,
-                        "nodeIP" : nodeIpText.text,
-                        "port" : nodePortText.text,
-                        "stakeValue" : textInputStakeValue.text,
-                        "stakeToken" : textInputStakeToken.text,
+                        "certLogic": certificateLogic,
+                        "certPath": certPath,
+                        "isUploadCert": certificateLogic !== "newCertificate",
+                        "certName": certificateLogic === "newCertificate" ? newCertificateName.text : certificateLogic === "uploadCertificate" ? certificateName.text : existCertificateCombobox.displayText,
+                        "sign": certificateLogic === "newCertificate" ? typeCertificateCombobox.selectedSignature : certificateLogic === "uploadCertificate" ? signatureName.text : "",
+                        "walletName": walletModule.currentWalletName,
+                        "walletAddress": walletModule.getAddressWallet(nodeMasterModule.currentNetwork, walletModule.currentWalletName),
+                        "network": nodeMasterModule.currentNetwork,
+                        "fee": feeController.currentValue,
+                        "feeToken": feeController.valueName,
+                        "nodeIP": nodeIpText.text,
+                        "port": nodePortText.text,
+                        "stakeValue": textInputStakeValue.text,
+                        "stakeToken": textInputStakeToken.text,
                         "stakeFee": walletModule.getFee(nodeMasterModule.currentNetwork).validator_fee
-                    }
-                    var message = ""
-                    var walletBalance = walletModule.getTokenBalance(nodeMasterModule.currentNetwork, nodeMasterModule.stakeTokenName, walletModule.currentWalletName)
+                    };
+                    var message = "";
+                    var walletBalance = walletModule.getTokenBalance(nodeMasterModule.currentNetwork, nodeMasterModule.stakeTokenName, walletModule.currentWalletName);
 
-                    if(certificateLogic === "existingCertificate" && certPath === "")
-                    {
-                        message = qsTr("There is no path to the certificate.")
-                        updateErrorField(message)
-                        return
-                    }
-
-                    var diffNeedValue = dexModule.diffNumber(textInputStakeValue.text, "10.0")
-                    if (diffNeedValue === 0)
-                    {
-                        message = qsTr("The specified value is less than the minimum required.")
-                        updateErrorField(message)
-                        return
+                    if (certificateLogic === "existingCertificate" && certPath === "") {
+                        message = qsTr("There is no path to the certificate.");
+                        updateErrorField(message);
+                        return;
                     }
 
-                    diffNeedValue = dexModule.diffNumber(walletBalance, textInputStakeValue.text)
-                    if (diffNeedValue === 0)
-                    {
-                        message = qsTr("There are fewer funds on the balance sheet than indicated.")
-                        updateErrorField(message)
-                        return
+                    var diffNeedValue = dexModule.diffNumber(textInputStakeValue.text, "10.0");
+                    if (diffNeedValue === 0) {
+                        message = qsTr("The specified value is less than the minimum required.");
+                        updateErrorField(message);
+                        return;
                     }
-                  
-                    var startInfo = nodeMasterModule.startMasterNode(result)
 
-                    if(startInfo > 0)
-                    {
+                    diffNeedValue = dexModule.diffNumber(walletBalance, textInputStakeValue.text);
+                    if (diffNeedValue === 0) {
+                        message = qsTr("There are fewer funds on the balance sheet than indicated.");
+                        updateErrorField(message);
+                        return;
+                    }
 
-                        switch(startInfo) {
-                            case 1:
-                                message = qsTr("The previous master node has not been registered yet.")
-                                break
-                            case 2:
-                                message = qsTr("The certificate name is not specified correctly")
-                                break
-                            case 3:
-                                message = qsTr("There is no path to the certificate.")
-                                break
-                            case 4:
-                                message = qsTr("The wallet name is not specified.")
-                                break
-                            case 5:
-                                message = qsTr("This wallet name was not found in the list of wallets.")
-                                break
-                            case 6:
-                                message = qsTr("You need to unlock your wallet.")
-                                break                                
-                            case 7:
-                                message = qsTr("The wallet must belong to the node.")
-                                break                                                                                            
-                            default:
-                                break
+                    var startInfo = nodeMasterModule.startMasterNode(result);
+
+                    if (startInfo > 0) {
+                        switch (startInfo) {
+                        case 1:
+                            message = qsTr("The previous master node has not been registered yet.");
+                            break;
+                        case 2:
+                            message = qsTr("The certificate name is not specified correctly");
+                            break;
+                        case 3:
+                            message = qsTr("There is no path to the certificate.");
+                            break;
+                        case 4:
+                            message = qsTr("The wallet name is not specified.");
+                            break;
+                        case 5:
+                            message = qsTr("This wallet name was not found in the list of wallets.");
+                            break;
+                        case 6:
+                            message = qsTr("You need to unlock your wallet.");
+                            break;
+                        case 7:
+                            message = qsTr("The wallet must belong to the node.");
+                            break;
+                        default:
+                            break;
                         }
-                        updateErrorField(message)
+                        updateErrorField(message);
                     }
                 }
             }
         }
-
     }
 
     Component.onCompleted:
     {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList}) // 1 - Get List Certificates
+        certificatesModule.statusProcessing = true
         defaultNewCertificateName()
+        feeController.getFeeData();
     }
-    
+
     Component.onDestruction:
     {
+        certificatesModule.statusProcessing = false
         nodeMasterModule.clearCertificate();
     }
 
-    Connections
-    {
+    Connections {
         target: walletModule
 
-        function onCurrentWalletChanged()
-        {
-            textBalance.text = walletModule.getTokenBalance(nodeMasterModule.currentNetwork, nodeMasterModule.stakeTokenName, walletModule.currentWalletName)
-        }
-    }
-
-    Connections
-    {
-        target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData)
-        {
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            var foundIndex = 0
-            var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode
-            certificatesModel.clear()
-            if(result.command === DapCertificateCommands.GetSertificateList)
-            {
-                var certList = result.data
-                for (var i = 0; i < certList.length; ++i)
-                {
-                    var item = certList[i]
-                    if(item.completeBaseName === certNameFromStartMasterNode) foundIndex = i
-
-                    certificatesModel.append(item)
-                }
-                if(certList.length > 0)
-                {
-                    existCertificateCombobox.setCurrentIndex(foundIndex)
-                }
-            }
+        function onCurrentWalletChanged() {
+            textBalance.text = walletModule.getTokenBalance(nodeMasterModule.currentNetwork, nodeMasterModule.stakeTokenName, walletModule.currentWalletName);
         }
     }
 
@@ -814,11 +725,10 @@ DapRectangleLitAndShaded
     {
         newCertificateName.text = nodeMasterModule.currentNetwork.toLowerCase() + "."
     }
-    
-    function updateErrorField(message)
-    {
-        messageRectColor = currTheme.red
-        errorMsgRect.visible = true
-        textError.text = message
+
+    function updateErrorField(message) {
+        messageRectColor = currTheme.red;
+        errorMsgRect.visible = true;
+        textError.text = message;
     }
 }

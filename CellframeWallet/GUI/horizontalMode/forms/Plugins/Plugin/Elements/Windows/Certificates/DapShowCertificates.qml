@@ -72,7 +72,7 @@ Item {
     }
 
     Component.onCompleted: {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList}) // 1 - Get List Certificates
+        certificatesModule.getCertificateList({}) // 1 - Get List Certificates
     }
 
     InnerShadow {
@@ -102,7 +102,7 @@ Item {
     Connections
     {
         target: certificatesModule
-        onCertificateManagerOperationResult:
+        onGetCertificateListResult:
         {
             for (var i = 0; i < result.data.length; ++i) {
                 certificatesModel.append(result.data[i])

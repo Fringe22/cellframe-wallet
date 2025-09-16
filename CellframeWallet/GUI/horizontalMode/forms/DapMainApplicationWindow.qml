@@ -54,6 +54,7 @@ Rectangle {
     property alias walletsControllerPopup: walletsControllerPopup
     property alias removeWalletPopup: removeWalletPopup
     property alias removeMasterNodePopup: removeMasterNodePopup
+    property alias masterNodeNotFoundPopup: masterNodeNotFoundPopup
     property alias removeOrderPopup: removeOrderPopup
     property alias settingsWallet: settingsWallet
     property alias walletSettingsPopup: walletSettingsPopup
@@ -87,6 +88,8 @@ Rectangle {
         property string currentWalletName: logicMainApp.currentWalletName
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
+        property bool showUpdatePopup
+        property bool showNodeUpdatePopup
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
@@ -96,6 +99,8 @@ Rectangle {
             console.log("Settings", "currentWalletName", currentWalletName);
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
             console.log("Settings", "currentLanguageName", currentLanguageName);
+            console.log("Settings", "showUpdatePopup", showUpdatePopup);
+            console.log("Settings", "showNodeUpdatePopup", showNodeUpdatePopup);
 
             logicMainApp.currentWalletName = currentWalletName;
             logicMainApp.currentLanguageIndex = currentLanguageIndex;
@@ -214,6 +219,13 @@ Rectangle {
         z: 10
     }
 
+    DapMasterNodeNotFoundPopup {
+        id: masterNodeNotFoundPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
     DapFirstSelectMode {
         id: firstSelectNodeModePopup
         anchors.fill: parent
@@ -257,6 +269,13 @@ Rectangle {
 
     DapTransactionInfoPopup {
         id: transactionInfoPopup
+    }
+
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopup
+        anchors.fill: parent
+        visible: false
+        z: 30
     }
 
     property alias infoItem: popupInfo
@@ -819,6 +838,11 @@ Rectangle {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     Connections {
@@ -913,7 +937,7 @@ Rectangle {
         var count = text.length;
         metrics.font = font;
 
-        var widthStr = metrics.boundingRect(text).width + 60;
+        var widthStr = metrics.boundingRect(text).width + 60 * guiApp.scaleFactor;
         return widthStr;
     }
 
@@ -928,12 +952,14 @@ Rectangle {
         for (var j = 0; j < modelMenuTab.count; ++j) {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (tabsHiddenInNodeMode.indexOf(tabTag) !== -1) {
-                modelMenuTab.setProperty(j, "showTab", !app.nodeMode);
-            } else if (tabTag === "Console") {
-                modelMenuTab.setProperty(j, "showTab", app.nodeMode !== 2);
+            if (app.nodeMode !== 0) {
+                if (tabTag === "Console" && app.nodeMode === 2) {
+                    modelMenuTab.setProperty(j, "showTab", false);
+                } else {
+                    modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
+                }
             } else {
-                modelMenuTab.setProperty(j, "showTab", true);
+                logicMainApp.initTabs();
             }
         }
         menuTabChanged();
@@ -1008,6 +1034,10 @@ Rectangle {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
         }
+        
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopup.smartOpen(title, message, wallets);
+        }
     }
 
     Connections {
@@ -1019,11 +1049,17 @@ Rectangle {
     }
 
     onShowPopupUpdateNode: {
-        openPopupUpdateNode();
+        openPopupUpdateNode(false);
     }
 
-    function openPopupUpdateNode() {
+    function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
+
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+            console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
+            return;
+        }
+
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonCancel.visible = true;

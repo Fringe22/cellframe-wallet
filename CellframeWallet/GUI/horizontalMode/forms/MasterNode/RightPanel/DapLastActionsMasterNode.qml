@@ -340,7 +340,7 @@ DapRectangleLitAndShaded
                             }
                             else
                             {
-                                Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash)
+                                Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + tx_hash + "?net=" + network)
                             }
                         }
                     }

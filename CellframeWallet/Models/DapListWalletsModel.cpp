@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QList>
 #include <QMetaEnum>
+#include "../Modules/Wallet/DapWalletOutdatedChecker.h"
 
 struct ItemListWalletBridge::Data
 {
@@ -23,10 +24,12 @@ struct ItemListWalletBridge::Data
 static const QHash<QString, DapListWalletsModel::DapListWalletsModel::FieldId> s_fieldIdMap =
     {
         {"walletName",      DapListWalletsModel::FieldId::walletName},
+        {"signature",       DapListWalletsModel::FieldId::signature},
         {"statusProtected", DapListWalletsModel::FieldId::statusProtected},
         {"isLoad",          DapListWalletsModel::FieldId::isLoad},
         {"isMigrate",       DapListWalletsModel::FieldId::isMigrate},
         {"isNodeWallet",    DapListWalletsModel::FieldId::isNodeWallet},
+        {"isSignatureOutdated", DapListWalletsModel::FieldId::isSignatureOutdated},
     };
 
 DapListWalletsModel::DapListWalletsModel (QObject *a_parent)
@@ -81,10 +84,12 @@ QVariant DapListWalletsModel::data (const QModelIndex &index, int role) const
     case DapListWalletsModel::FieldId::invalid: break;
 
     case DapListWalletsModel::FieldId::walletName:      return item.walletName;
+    case DapListWalletsModel::FieldId::signature:       return item.signature;
     case DapListWalletsModel::FieldId::statusProtected: return item.statusProtected;
     case DapListWalletsModel::FieldId::isLoad:          return item.isLoad;
     case DapListWalletsModel::FieldId::isMigrate:       return item.isMigrate;
     case DapListWalletsModel::FieldId::isNodeWallet:    return item.isNodeWallet;
+    case DapListWalletsModel::FieldId::isSignatureOutdated: return item.isSignatureOutdated;
     }
     return QVariant();
 }
@@ -128,6 +133,12 @@ const DapListWalletsModel::Item &DapListWalletsModel::_get(int a_index) const
     return const_cast<DapListWalletsModel*>(this)->_get (a_index);
 }
 
+bool DapListWalletsModel::isSignatureOutdated(const QString &signature) const
+{
+    // Use centralized logic from DapWalletOutdatedChecker to avoid code duplication
+    return DapWalletOutdatedChecker::isSignatureOutdated(signature);
+}
+
 void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::WalletInfo>& wallets)
 {
     beginResetModel ();
@@ -137,10 +148,12 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
         DapListWalletsModel::Item item;
         const auto& tmpWallet = wallets[walletName];
         item.walletName = tmpWallet.walletName;
+        item.signature = tmpWallet.walletInfo.isEmpty() ? QString() : tmpWallet.walletInfo.begin()->walletSign;
         item.statusProtected = tmpWallet.status;
         item.isLoad = tmpWallet.isLoad;
         item.isMigrate = tmpWallet.isMigrate;
         item.isNodeWallet = tmpWallet.isNodeWallet;
+        item.isSignatureOutdated = isSignatureOutdated(item.signature);
         m_items.append(std::move(item));
     }
 
@@ -151,23 +164,75 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
 
 void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
 {
-    for(auto& item: m_items)
+    for(int i = 0; i < m_items.size(); ++i)
     {
+        auto& item = m_items[i];
         if(item.walletName != wallet.walletName)
         {
             continue;
         }
+        bool hasChanges = false;
+        
         if(item.statusProtected != wallet.status)
         {
-            beginResetModel();
             item.statusProtected = wallet.status;
-            endResetModel();
+            hasChanges = true;
         }
         if(item.isLoad != wallet.isLoad)
         {
             item.isLoad = wallet.isLoad;
+            hasChanges = true;
+        }
+        
+        // Update signature and outdated status if wallet info is available
+        if(!wallet.walletInfo.isEmpty())
+        {
+            QString newSignature = wallet.walletInfo.begin()->walletSign;
+            if(item.signature != newSignature)
+            {
+                item.signature = newSignature;
+                item.isSignatureOutdated = isSignatureOutdated(newSignature);
+                hasChanges = true;
+            }
+        }
+        
+        if(hasChanges)
+        {
+            // Notify that this specific row has changed
+            emit dataChanged(index(i, 0), index(i, 0));
         }
         break;
+    }
+}
+
+void DapListWalletsModel::updateSignatures(const QMap<QString, CommonWallet::WalletInfo>& wallets)
+{
+    bool hasChanges = false;
+    
+    for(auto& item: m_items)
+    {
+        if(wallets.contains(item.walletName))
+        {
+            const auto& walletInfo = wallets[item.walletName];
+            // since signature is the same for all networks, we can use the first one
+            QString newSignature = walletInfo.walletInfo.isEmpty() ? QString() : walletInfo.walletInfo.begin()->walletSign;
+            
+            if(item.signature != newSignature)
+            {
+                item.signature = newSignature;
+                bool newIsOutdated = isSignatureOutdated(newSignature);
+                if(item.isSignatureOutdated != newIsOutdated)
+                {
+                    item.isSignatureOutdated = newIsOutdated;
+                }
+                hasChanges = true;
+            }
+        }
+    }
+    
+    if(hasChanges)
+    {
+        emit dataChanged(index(0, 0), index(m_items.size() - 1, 0));
     }
 }
 
@@ -185,10 +250,12 @@ ItemListWalletBridge::ItemListWalletBridge (ItemListWalletBridge::Data *a_data)
     if (!d || !d->model)
         return;
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::walletNameChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::signatureChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isLoadChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isMigrateChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isNodeWalletChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::statusProtectedChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isSignatureOutdatedChanged);
 }
 
 ItemListWalletBridge::ItemListWalletBridge (QObject *a_parent)
@@ -218,6 +285,11 @@ QString ItemListWalletBridge::walletName() const
     return (d && d->item) ? d->item->walletName : QString();
 }
 
+QString ItemListWalletBridge::signature() const
+{
+    return (d && d->item) ? d->item->signature : QString();
+}
+
 QString ItemListWalletBridge::statusProtected() const
 {
     return (d && d->item) ? d->item->statusProtected : QString();
@@ -236,6 +308,11 @@ bool ItemListWalletBridge::isMigrate() const
 bool ItemListWalletBridge::isNodeWallet() const
 {
     return (d && d->item) ? d->item->isNodeWallet : false;
+}
+
+bool ItemListWalletBridge::isSignatureOutdated() const
+{
+    return (d && d->item) ? d->item->isSignatureOutdated : false;
 }
 
 ItemListWalletBridge &ItemListWalletBridge::operator =(const ItemListWalletBridge &a_src)

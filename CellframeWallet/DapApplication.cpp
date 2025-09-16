@@ -2,7 +2,6 @@
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
 #include "handlers/Factory/DapCommandRegistrar.h"
-#include "handlers/DapCertificateManagerCommands.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "Helpers/DapCoinCalculator.h"
 #include <QThreadPool>
@@ -10,6 +9,8 @@
 #include "CellframeNodeQmlWrapper.h"
 #include "CellframeNodeHttpClient.h"
 #include "IPAddressHistoryManager.h"
+#include "handlers/CertificateManager/DapCertificateCommands.h"
+#include "handlers/CertificateManager/DapCertificateType.h"
 
 using namespace Dap::WalletDefines;
 
@@ -188,10 +189,9 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     initMigrateWallets();
     dateWorker = new DateWorker(this);
-
-    m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, m_countRestart);
-    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
+    m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, this, m_countRestart);
+    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
 
     registerQmlTypes();
 }

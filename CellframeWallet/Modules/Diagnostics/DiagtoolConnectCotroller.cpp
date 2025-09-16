@@ -9,7 +9,7 @@ DiagtoolConnectCotroller::DiagtoolConnectCotroller(QObject *parent)
 
     qDebug() << "Tcp diagtool config: 127.0.0.1:"  << s_listenPort;
 
-    m_socket = new QTcpSocket();
+    m_socket = new QTcpSocket(this);
     connect(m_socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::errorOccurred),
             this, &DiagtoolConnectCotroller::slotError);
 
@@ -18,10 +18,6 @@ DiagtoolConnectCotroller::DiagtoolConnectCotroller(QObject *parent)
 
     connect(m_socket, &QTcpSocket::readyRead,
             this, &DiagtoolConnectCotroller::slotReadyRead);
-
-    m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
-    m_socket->waitForConnected();
-
 }
 
 quint64 DiagtoolConnectCotroller::writeSocket(QByteArray data)
@@ -29,6 +25,19 @@ quint64 DiagtoolConnectCotroller::writeSocket(QByteArray data)
     quint64 resBytes = m_socket->write(data);
     m_socket->flush();
     return resBytes;
+}
+
+void DiagtoolConnectCotroller::disconnectFromHost()
+{
+    m_isDisconnected = true;
+    m_socket->disconnectFromHost();
+}
+
+void DiagtoolConnectCotroller::connectToHost()
+{
+    m_isDisconnected = false;
+    m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
+    m_socket->waitForConnected();
 }
 
 void DiagtoolConnectCotroller::slotError()
@@ -42,21 +51,32 @@ void DiagtoolConnectCotroller::slotStateChanged(QAbstractSocket::SocketState soc
 
     if (socketState == QTcpSocket::SocketState::UnconnectedState)
     {
-        qWarning() << "Diagtool socket disconnected";
+        qInfo() << "Diagtool socket disconnected";
 
-        QTimer::singleShot(5000, [this](){
-            qDebug() << "=== Diagtool try reconnect "<<"127.0.0.1:"<<s_listenPort;
-            m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
-        });
+        if(!m_isDisconnected)
+        {
+            // Use QPointer to safely check if object still exists when lambda executes
+            QPointer<DiagtoolConnectCotroller> safeThis = this;
+            QTimer::singleShot(5000, [safeThis](){
+                if (safeThis && safeThis->m_socket) {
+                    qDebug() << "=== Diagtool try reconnect "<<"127.0.0.1:"<<s_listenPort;
+                    safeThis->m_socket->connectToHost(QHostAddress("127.0.0.1"), s_listenPort);
+                } else {
+                    qDebug() << "Diagtool controller destroyed, skipping reconnect";
+                }
+            });
+        }
     }
 
     if(socketState != QTcpSocket::SocketState::ConnectedState)
     {
-        qWarning() << "Diagtool socket connected";
         m_connectStatus = false;
     }
     else
+    {
+        qInfo() << "Diagtool socket connected";
         m_connectStatus = true;
+    }
 
     signalSocketChangeStatus(m_connectStatus);
 }

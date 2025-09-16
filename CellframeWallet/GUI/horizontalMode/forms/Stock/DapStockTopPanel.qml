@@ -14,12 +14,11 @@ Controls.DapTopPanel {
     //    radius: currTheme.frameRadius
     //    color: currTheme.backgroundPanel
 
+    // Enable loading progress display for this panel
+    isShowLoadProgress: true
+
     ListModel {
         id: stockModelTokens
-    }
-
-    Controls.DapLoadingTopPanel {
-        id: loadingTopPanel
     }
 
     RowLayout {
@@ -72,6 +71,9 @@ Controls.DapTopPanel {
 
             enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
             disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+            enabledIconBlack: pathResources + pathTheme + "/icons/other/unlock_black.svg"
+            disabledIconBlack: pathResources + pathTheme + "/icons/other/lock_black.svg"
+            
 
             Component.onCompleted: {
                 console.log("DapDexTopPanel onCompleted", "logicMainApp.currentWalletIndex", walletModule.currentWalletIndex);

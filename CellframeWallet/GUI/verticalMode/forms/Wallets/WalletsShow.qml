@@ -123,7 +123,7 @@ Page {
                 spacing: 0
 
                 Text{
-                    text: walletModule.currentNetworkName + qsTr(" address:")
+                    text: walletModule.currentNetworkName + qsTr(" address: ")
                     font: mainFont.dapFont.regular14
                     horizontalAlignment: Text.AlignHCenter
                     color: currTheme.gray
@@ -135,7 +135,7 @@ Page {
                     Layout.preferredWidth: 80 * guiApp.scaleFactor
                     text: walletModule.getCurrentAddressWallet()
                     font: mainFont.dapFont.regular14
-                    horizontalAlignment: Text.AlignHCenter
+                    horizontalAlignment: Text.AlignLeft
                     color: currTheme.white
                     elide: Text.ElideMiddle
                 }

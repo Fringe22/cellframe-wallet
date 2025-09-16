@@ -35,6 +35,9 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
+    connect(walletsManager, &DapWalletsManager::walletConfigSaveRequired, this, &DapModuleWallet::saveWalletConfig);
+    connect(walletsManager, &DapWalletsManager::walletModelUpdateRequired, this, &DapModuleWallet::updateWalletModels);
+    connect(walletsManager, &DapWalletsManager::allWalletsInfoUpdated, this, &DapModuleWallet::updateAllWalletsInfoSlot);
 
     DapTransactionQueueController *controller =
         DapTransactionQueueController::getTransactionController();
@@ -49,12 +52,35 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         checkCurrentNetwork();
     });
 
+    // Connect to node mode change signal to reset outdated popup flag
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this] ()
+    {
+        qDebug() << "[DapModuleWallet] Node mode changed, resetting outdated popup flag";
+        if (m_outdatedChecker) {
+            m_outdatedChecker->resetPopupShownFlag();
+        }
+    });
+    connect(dataManager->getFeeManager(), &DapFeeManagerBase::feeUpdated,
+            this, &DapModuleWallet::slotFeeUpdated);
+
     // Connect wallet controller signals
     connect(m_walletController, &DWalletController::operationSuccess, this, &DapModuleWallet::walletOperationSuccess);
     connect(m_walletController, &DWalletController::operationError, this, &DapModuleWallet::walletOperationError);
 
     m_walletHashManager->setContext(m_modulesCtrl->getAppEngine()->rootContext());
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletHashManager", m_walletHashManager);
+
+    // Initialize outdated wallets checker
+    m_outdatedChecker = new DapWalletOutdatedChecker(this);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("walletOutdatedChecker", m_outdatedChecker);
+
+    // Connect signal for popup display
+    connect(m_outdatedChecker, &DapWalletOutdatedChecker::showPopupRequested,
+            this, &DapModuleWallet::onShowOutdatedWalletsPopupRequested);
+
+    // Connect signal for wallet updates
+    connect(this, &DapModuleWallet::updateAllWalletsInfoSlot,
+            m_outdatedChecker, &DapWalletOutdatedChecker::onWalletsUpdated);
 }
 
 DapModuleWallet::~DapModuleWallet()
@@ -63,15 +89,55 @@ DapModuleWallet::~DapModuleWallet()
 
     delete m_walletController;
     delete m_walletHashManager;
+    delete m_outdatedChecker;
     delete m_walletModel;
     delete m_infoWallet;
     delete m_tokenModel;
+}
+
+void DapModuleWallet::updateAllWalletsInfoSlot()
+{
+    qDebug() << "[DapModuleWallet] updateAllWalletsInfoSlot - all wallets info updated";
+
+    // Update models to display signatures
+    auto& walletsInfo = getWalletsInfo();
+    for(const auto& walletName : walletsInfo.keys())
+    {
+        const auto& walletInfo = walletsInfo[walletName];
+        for(const auto& networkName : walletInfo.walletInfo.keys())
+        {
+            const auto& networkInfo = walletInfo.walletInfo[networkName];
+            if(!networkInfo.walletSign.isEmpty())
+            {
+                qDebug() << "[DapModuleWallet] Wallet" << walletName << "network" << networkName << "sign:" << networkInfo.walletSign;
+            }
+        }
+    }
+
+    // Update wallet model signatures
+    m_walletModel->updateSignatures(walletsInfo);
+
+    // Update UI models
+    if(!getCurrentWallet().second.isEmpty())
+    {
+        walletInfoChangedSlot(getCurrentWallet().second, getCurrentNetworkName());
+    }
+
+    // Trigger outdated wallets check after all updates are complete
+    if (m_outdatedChecker) {
+        m_outdatedChecker->checkWallets();
+    }
 }
 
 void DapModuleWallet::slotUpdateData()
 {
     m_walletModel->clear();
     m_infoWallet->clear();
+}
+
+void DapModuleWallet::slotFeeUpdated()
+{
+    emit sigFeeUpdated();
 }
 
 void DapModuleWallet::walletListChangedSlot()
@@ -120,6 +186,13 @@ void DapModuleWallet::walletListChangedSlot()
         m_isSendDoubleWallets = true;
         emit duplicateWalletsAppeared(duplicateWallets);
     }
+
+    // Update signature information for all wallets on update list
+    if(!walletsInfo.isEmpty())
+    {
+        qDebug() << "[DapModuleWallet] Triggering all wallets info update";
+        getWalletManager()->updateAllWalletsInfo();
+    }
 }
 
 void DapModuleWallet::walletInfoChangedSlot(const QString& walletName, const QString& networkName)
@@ -139,6 +212,18 @@ void DapModuleWallet::walletInfoChangedSlot(const QString& walletName, const QSt
     if(walletsInfo.contains(curWall))
     {
         auto walletInfo = walletsInfo[curWall].walletInfo;
+
+        // Debug information about signatures
+        for(const auto& network : walletInfo.keys())
+        {
+            const auto& networkInfo = walletInfo[network];
+            if(!networkInfo.walletSign.isEmpty())
+            {
+                qDebug() << "[DapModuleWallet::walletInfoChangedSlot] Wallet" << walletName
+                         << "network" << network << "sign:" << networkInfo.walletSign;
+            }
+        }
+
         m_infoWallet->updateModel(walletInfo);
         emit walletsModelChanged(walletName);
 
@@ -155,6 +240,34 @@ void DapModuleWallet::currentWalletChangedSlot()
     setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
 
     emit currentWalletChanged();
+}
+
+void DapModuleWallet::saveWalletConfig(const QString &walletName)
+{
+    ConfigDataManger().getSettings()->setValue("walletName", walletName);
+}
+
+void DapModuleWallet::updateWalletModels(const QString &walletName, const QString &networkName)
+{
+    if(!walletName.isEmpty())
+    {
+        auto& walletsInfo = getWalletsInfo();
+        if(walletsInfo.contains(walletName))
+        {
+            auto walletInfo = walletsInfo[walletName].walletInfo;
+            m_infoWallet->updateModel(walletInfo);
+
+            setDataIsLoad(walletInfo[networkName.isEmpty() ? getCurrentNetworkName() : networkName].isLoad);
+
+            setWalletTokenModel(networkName.isEmpty() ? getCurrentNetworkName() : networkName);
+        }
+    }
+    else
+    {
+        qDebug()<<"[DapModuleWallet::updateWalletModels] m_infoWallet->set empty model";
+        m_infoWallet->updateModel({});
+        setWalletTokenModel(networkName.isEmpty() ? getCurrentNetworkName() : networkName);
+    }
 }
 
 const QMap<QString, CommonWallet::WalletInfo>& DapModuleWallet::getWalletsInfo() const
@@ -187,100 +300,19 @@ QString DapModuleWallet::getSavedNetwork()
 
 void DapModuleWallet::setCurrentWallet(int index)
 {
-    QPair<int,QString> newWallet;
-    auto& walletsInfo = getWalletsInfo();
-    if(index == -1 || walletsInfo.isEmpty())
-    {
-        newWallet = {-1, ""};
-    }
-    else if(walletsInfo.size() > index)
-    {
-        QStringList list = walletsInfo.keys();
-        newWallet = {index, list[index]};
-    }
-    else
-    {
-        newWallet = {0, walletsInfo.first().walletName};
-    }
-    setNewCurrentWallet(std::move(newWallet));
+    auto* walletsManager = getWalletManager();
+    walletsManager->setCurrentWallet(index);
 }
 
 void DapModuleWallet::setCurrentWallet(const QString& walletName)
 {
-    QPair<int,QString> newWallet;
-    auto& walletsInfo = getWalletsInfo();
-    if(walletsInfo.isEmpty())
-    {
-        newWallet = {-1, ""};
-    }
-    else if(walletName.isEmpty() || walletName.trimmed().isEmpty())
-    {
-        newWallet = {0, walletsInfo.first().walletName};
-    }
-    else if(walletsInfo.contains(walletName))
-    {
-        int index = getIndexWallet(walletName);
-        newWallet = {index, walletName};
-    }
-    else
-    {
-        newWallet = {0, walletsInfo.first().walletName};
-    }
-    setNewCurrentWallet(std::move(newWallet));
+    auto* walletsManager = getWalletManager();
+    walletsManager->setCurrentWallet(walletName);
 }
 
 int DapModuleWallet::getIndexWallet(const QString& walletName) const
 {
-    auto& walletsInfo = getWalletsInfo();
-    QStringList walletsList = walletsInfo.keys();
-    int index = -1;
-    for(int i = 0; i < walletsList.size(); i++)
-    {
-        if(walletName == walletsList[i])
-        {
-            index = i;
-            break;
-        }
-    }
-    return index;
-}
-
-void DapModuleWallet::setNewCurrentWallet(const QPair<int,QString> newWallet)
-{
-    QString currentWalletName = getCurrentWallet().second;
-    QString newWalletName = newWallet.second;
-
-    if(currentWalletName == newWalletName)
-    {
-        if(newWallet.first != getCurrentWallet().first)
-        {
-            auto currentWallet = getCurrentWallet();
-            currentWallet.first = newWallet.first;
-            setCurrentWallet(std::move(currentWallet));
-        }
-        return;
-    }
-    setCurrentWallet(newWallet);
-    ConfigDataManger().getSettings()->setValue("walletName", newWalletName);
-    if(!newWalletName.isEmpty())
-    {
-        auto& walletsInfo = getWalletsInfo();
-        if(walletsInfo.contains(newWalletName))
-        {
-            auto walletInfo = walletsInfo[newWalletName].walletInfo;
-            m_infoWallet->updateModel(walletInfo);
-
-            setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
-
-            setWalletTokenModel(getCurrentNetworkName());
-        }
-    }
-    else
-    {
-        qDebug()<<"[DapModuleWallet::setNewCurrentWallet] m_infoWallet->set empty model";
-        m_infoWallet->updateModel({});
-        setWalletTokenModel(getCurrentNetworkName());
-    }
+    return getWalletManager()->getIndexWallet(walletName);
 }
 
 void DapModuleWallet::createTx(const QVariantMap& args)
@@ -359,7 +391,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         {
             continue;
         }
-        
+
         // Check if wallet belongs to node - node wallets cannot be removed
         if(walletsInfo.value(wallet).isNodeWallet)
         {
@@ -367,7 +399,7 @@ void DapModuleWallet::removeWallet(QStringList args)
             emit walletOperationError(tr("Remove error"));
             return;
         }
-        
+
         QString path = walletsInfo.value(wallet).path;
         if(!path.isEmpty())
         {
@@ -475,7 +507,7 @@ void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
 void DapModuleWallet::rcvRemoveWallet(const QVariant &rcvData)
 {
     emit sigWalletRemove(rcvData);
-    
+
     // Force wallet list update to refresh statuses and paths
     updateWalletList();
 }
@@ -644,7 +676,7 @@ bool DapModuleWallet::isConteinListWallets(const QString& walletName)
 QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QString &exportPath)
 {
     QVariantMap result = m_walletController->exportWallet(walletName, exportPath);
-    
+
     // Only emit signals if result is not empty (for non-async operations)
     if (!result.isEmpty()) {
         if (result.value("success").toBool()) {
@@ -654,14 +686,14 @@ QVariantMap DapModuleWallet::exportWallet(const QString &walletName, const QStri
         }
     }
     // For async operations (Android Intent), signals will be emitted via controller callbacks
-    
+
     return result;
 }
 
 QVariantMap DapModuleWallet::importWallet(const QString &importPath)
 {
     QVariantMap result = m_walletController->importWallet(importPath);
-    
+
     // Only emit signals if result is not empty (for non-async operations)
     if (!result.isEmpty()) {
         if (result.value("success").toBool()) {
@@ -672,8 +704,15 @@ QVariantMap DapModuleWallet::importWallet(const QString &importPath)
         }
     }
     // For async operations (Android Intent), signals will be emitted via controller callbacks
-    
+
     return result;
+}
+
+void DapModuleWallet::updateFee(const QString &network)
+{
+    auto feeManager = s_serviceCtrl->getDataManager()->getFeeManager();
+    if(feeManager->isFeeNetEmpty(network))
+        feeManager->requestFeeForNetwork(network);
 }
 
 DapWalletsManager* DapModuleWallet::getWalletManager() const
@@ -730,6 +769,12 @@ void DapModuleWallet::checkCurrentNetwork()
 void DapModuleWallet::rcvActivateOrDeActivateNode(const QVariant &rcvData)
 {
     emit rcvActivateOrDeactivateReply(rcvData);
+}
+
+void DapModuleWallet::onShowOutdatedWalletsPopupRequested(const QString& title, const QString& message, const QVariantList& wallets)
+{
+    qDebug() << "[DapModuleWallet] Emitting showOutdatedWalletsPopup signal with" << wallets.size() << "wallets";
+    emit showOutdatedWalletsPopup(title, message, wallets);
 }
 
 const QStringList &DapModuleWallet::getNetworkList() const

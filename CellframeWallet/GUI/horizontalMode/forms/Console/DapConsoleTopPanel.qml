@@ -7,10 +7,8 @@ import "../controls" as Controls
 import "qrc:/widgets"
 
 Controls.DapTopPanel {
-
-    Controls.DapLoadingTopPanel {
-        id: loadingTopPanel
-    }
+    // Enable loading progress display for this panel
+    isShowLoadProgress: true
 
     RowLayout {
         id: layout
@@ -39,12 +37,23 @@ Controls.DapTopPanel {
             itemHorisontalBorder: 16 * guiApp.scaleFactor
             onToggled: consoleModule.Mode = !consoleModule.Mode
 
-            Component.onCompleted: setSelected(consoleModule.Mode ? "first" : "second")
-
-            DapCustomToolTip {
-                contentText: qsTr("Switching between Cli or Tool mode")
+            Component.onCompleted: {
+                setSelected(consoleModule.Mode ? "first" : "second")
+                setDisabled(false, app.nodeMode !== 0)
             }
         }
+
+        Item {
+            anchors.horizontalCenter: modeSelector.horizontalCenter
+            anchors.top: modeSelector.bottom
+            anchors.topMargin: modeSelector.height + 5 * guiApp.scaleFactor
+            
+            DapCustomToolTip {
+                visible: modeSelector.isHovered
+                contentText: app.nodeMode === 0 ? qsTr("Switching between Cli or Tool mode") : qsTr("Tool mode is only available in local node mode")
+            }
+        }
+
         Item {
             Layout.fillWidth: true
         }
