@@ -20,8 +20,10 @@ DapDoneScreen
         if(logicMainApp.commandResult.success)
         {
             messageImage = iconOk
-            headerText = qsTr("Placed to mempool")
-            messageText = qsTr("Pending")
+
+            var isQueue = logicMainApp.commandResult.idQueue ? true : false
+            headerText = isQueue ? qsTr("Placed to queue") : qsTr("Placed to mempool")
+            messageText = isQueue ? qsTr("") : qsTr("Pending")
         }
         else
         {
