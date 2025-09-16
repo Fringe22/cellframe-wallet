@@ -6,192 +6,279 @@ Item {
     id: root
 
 //    property bool requestRunning: false
+    property var currentInfo: ({})
 
     Component.onCompleted: {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
+        certificatesModule.statusProcessing = true
     }
 
-    Connections
+    Component.onDestruction:
     {
+        certificatesModule.statusProcessing = false
+    }
+
+    Connections {
         target: certificatesModule
 
-        function onCertificateManagerOperationResult(rcvData) {
+        // Individual signal handlers - no more switch statements!
+
+        function onCreateCertificateResult(rcvData) {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
+            var error = jsonDocument.error
+            
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
+            if (!result) {
+                console.error("createCertificate result is empty")
+                return
+            }
+
+            if (result.status !== DapCertificateCommands.statusOK) {
+                console.error("createCertificate failed: %1".arg(result.errorMessage))
+                messagePopup.smartOpen("Error", result.errorMessage)
+                return
+            }
+
+            if (!(typeof result.data === "object")) {
+                console.error("createCertificate result.data not object")
+                return
+            }
+
+            certificateNavigator.openCreateFinishedItem()
+        }
+
+        function onCopyCertificateResult(rcvData)
+        {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
+            var error = jsonDocument.error
+            
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
+            if(!result)
+            {
+                console.error("importCertificate result is empty")
+                return
+            }
+
+            if(result.status === DapCertificateCommands.statusOK)
+            {
+                showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
+            }
+            else
+            {
+                console.error("importCertificate failed: %1".arg(result.errorMessage))
+                showResultPopup(false, qsTr("Error import certificate"), 210 * guiApp.scaleFactor)
+            }
+        }
+
+        function onExportCertificateResult(rcvData) {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
+            var error = jsonDocument.error
+            
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
+            if (!result) {
+                console.error("exportPublicCertificateToFile result is empty")
+                return
+            }
+
+            if (result.status === DapCertificateCommands.statusOK) {
+                if (!(typeof result.data === "object")) {
+                    console.error("exportPublicCertificateToFile result.data not object")
+                    return
+                }
+                
+                showResultPopup(true, qsTr("Certificate exported"), 210 * guiApp.scaleFactor)
+            } else {
+                console.error("exportPublicCertificateToFile failed: %1".arg(result.errorMessage))
+                showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
+            }
+        }
+
+        function onExportPublicCertificateToMempoolResult(rcvData) {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
+            var error = jsonDocument.error
+            
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
+            if (!result) {
+                console.error("exportPublicCertificateToMempool result is empty")
+                return
+            }
+
+            if (result.status === DapCertificateCommands.statusOK) {
+                if (!(typeof result.data === "object")) {
+                    console.error("exportPublicCertificateToMempool result.data not object")
+                    return
+                }
+                
+                // Success - certificate exported to mempool
+            } else {
+                console.error("exportPublicCertificateToMempool failed: %1".arg(result.errorMessage))
+                messagePopup.smartOpen("Error", result.errorMessage)
+            }
+        }
+
+        function onAddSignatureToCertificateResult(rcvData) {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             
             if (!result) {
-                console.error("result is empty")
+                console.error("addSignatureToCertificate result is empty")
                 return
             }
 
-//            utils.beatifulerJSONKeys(result, "onCertificateManagerOperationResult");    //for test
-
-//            requestRunning = false
-
-            //common error message box
-            if (result.status !== DapCertificateCommands.statusOK) {
-                console.error("execute command %1, message %2"
-                              .arg(DapCertificateCommands.commandToString(result.command)).arg(result.errorMessage))
+            if (result.status === DapCertificateCommands.statusOK) {
+                // TODO: Implement signature addition logic
+                console.log("addSignatureToCertificate completed successfully")
+            } else {
+                console.error("addSignatureToCertificate failed: %1".arg(result.errorMessage))
                 messagePopup.smartOpen("Error", result.errorMessage)
             }
-
-
-            switch (result.command) {
-                case DapCertificateCommands.UnknownCommand:    //0
-                    console.warn("DapCertificateCommands.UnknownCommand")
-                    break;
-                case DapCertificateCommands.GetSertificateList:
-                    if (!Array.isArray(result.data)) {
-                        console.error("result.data not array")
-                        return
-                    }
-
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        models.certificates.parseFromCertList(result.data)
-                    }
-
-                    break;
-                case DapCertificateCommands.CreateCertificate:
-                    if (!(typeof result.data === "object")) {
-                        console.error("result.data not object")
-                        return
-                    }
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        models.certificates.prependFromObject(result.data)
-                        models.certificates.clearSelected()
-                        certificateNavigator.openCreateFinishedItem()
-                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-                    }
-                    break;
-                case DapCertificateCommands.DumpCertifiacate:
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        models.certificateInfo.clear()
-
-                        models.certificateInfo.append({   key: "signature",
-                                                          keyView: qsTr("Signature type")
-                                                        , value: models.signatureKeyToViewName[result.data.signature] } )
-                        models.certificateInfo.append({   key: "name",
-                                                          keyView: qsTr("Title")
-                                                        , value: result.data.name } )
-
-                        for (var i in result.data.metadata) {
-                            var metadataElement = result.data.metadata[i]
-
-                            var keyView = models.metadataKeyToViewKey[metadataElement.key]
-                             models.certificateInfo.append({
-                                                                 key: metadataElement.key
-                                                               , keyView: keyView ? keyView : metadataElement.key
-                                                               , value: metadataElement.value
-                                                           })
-                        }
-                    }
-                    break;
-                case DapCertificateCommands.ImportCertificate:
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        models.certificates.clearSelected()
-                        models.certificates.prependFromObject(result.data)
-                        showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
-                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-                    }
-                    else
-                    {
-                        showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
-                    }
-                    break;
-                case DapCertificateCommands.ExportPublicCertificateToFile:
-                    if (!(typeof result.data === "object")) {
-                        console.error("result.data not object")
-                        return
-                    }
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        models.certificates.clearSelected()
-                        models.certificates.prependFromObject(result.data)
-                        showResultPopup(true, qsTr("Certificate exported"), 210 * guiApp.scaleFactor)
-                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-                    }
-                    else
-                    {
-                        showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
-                    }
-
-
-
-                    break;
-                case DapCertificateCommands.ExportPublicCertificateToMempool:
-
-                    if (!(typeof result.data === "object")) {
-                        console.error("result.data not object")
-                        return
-                    }
-
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-//                        messagePopup.smartOpen("Certificate", "Success export to mempool\ncertificate: %1\nnetwork: %2"
-//                                               .arg(result.data.certName).arg(result.data.network))
-                    }
-
-                    break;
-                case DapCertificateCommands.AddSignatureToCertificate:
-                    //TODO
-                    break;
-                case DapCertificateCommands.DeleteCertificate:
-                    if (result.status === DapCertificateCommands.statusOK) {
-//                        messagePopup.smartOpen("Certificate", qsTr("Certificate deleted\n%1").arg(result.data.deletedFilePath))
-                        models.certificates.removeByProperty("filePath", result.data.deletedFilePath)
-                        models.certificates.clearSelected()
-                        showResultPopup(true, qsTr("Certificate deleted"), 210 * guiApp.scaleFactor)
-
-                        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-                        return
-                    }
-                    else
-                    {
-                        showResultPopup(false, qsTr("Error delete certificate"), 210 * guiApp.scaleFactor)
-                    }
-
-                    break;
-                case DapCertificateCommands.UpdateCertificateList:
-                    if (!Array.isArray(result.data)) {
-                        console.error("result.data not array")
-                        return
-                    }
-                    if (result.status === DapCertificateCommands.statusOK) {
-                        models.certificates.parseFromCertList(result.data)
-                    }
-
-                    break;
-                default:
-                    console.error("onCertificateManagerOperationResult not valid command")
-                    break;
-            }   //switch
-        }   //onCertificateManagerOperationResult:
-    }   //target: dapServiceController
-
-    function createCertificate(certName, certType, metaData){     //metaData  is array of { type, , value }
-        console.info("FLOWPOINT createCertificate", certName, certType)
-
-        var createCertRequest = {"certCommandNumber": DapCertificateCommands.CreateCertificate,
-                                "certName": certName,
-                                "signCert": certType
-                                }
-
-        for (var key in metaData) {
-            createCertRequest[key] = metaData[key]
         }
-        certificatesModule.requestCommand(createCertRequest)
+
+        function onRemoveCertificateResult(rcvData) {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
+            var error = jsonDocument.error
+            
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
+            if (!result) {
+                console.error("deleteCertificate result is empty")
+                return
+            }
+
+            if (result.status === DapCertificateCommands.statusOK) {
+                showResultPopup(true, qsTr("Certificate deleted"), 210 * guiApp.scaleFactor)
+            } else {
+                console.error("deleteCertificate failed: %1".arg(result.errorMessage))
+                showResultPopup(false, qsTr("Error delete certificate"), 210 * guiApp.scaleFactor)
+            }
+        }
+
+        function onPkeyShowResult(rcvData) {
+            var jsonDocument = JSON.parse(rcvData)
+            var result = jsonDocument.result
+            var error = jsonDocument.error
+            
+            if(error)
+            {
+                console.error("createCertificate error: %1".arg(error))
+                messagePopup.smartOpen("Error", error.errorMessage)
+                return
+            }
+
+            if (!result) {
+                console.error("pkeyShow result is empty")
+                return
+            }
+
+            if (result.status === DapCertificateCommands.statusOK) {
+                // TODO: Implement pkey show logic
+                console.log("pkeyShow completed successfully")
+            } else {
+                console.error("pkeyShow failed: %1".arg(result.errorMessage))
+                messagePopup.smartOpen("Error", result.errorMessage)
+            }
+        }
+
+        function onDumUpdated(filePath)
+        {
+            updateInfoModel(filePath)
+        }
+
+        function onErrorMessageSignal(message)
+        {
+            console.error("ERROR: %1".arg(result.errorMessage))
+            messagePopup.smartOpen("Error", message)
+        }
     }
 
-    function dumpCertificate(index){
-        var cert = models.certificates.get(index)
-        console.info("FLOWPOINT dumpCertificate, index", index)
+    function updateInfoModel(filePath)
+    {
+        if(filePath === "")
+        {
+            return;
+        }
+        var a = models.certificateInfo.filePath
 
-        if (cert) {
+        if(models.certificateInfo.filePath !== filePath && models.certificateInfo.filePath !== undefined)
+        {
+            return;
+        }
 
-            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.DumpCertifiacate,
-                                              "certName": cert.completeBaseName,
-                                              "pathCert": cert.filePath})
-        } else
-            console.error("not valid index", index)
+        models.certificateInfo.clear()
+        var object = certificatesModel.getObjectByFilePath(filePath)
+
+        models.certificateInfo.append({
+            key: "signature",
+            keyView: qsTr("Signature type"),
+            value: models.signatureKeyToViewName[object.signature]
+        })
+
+        models.certificateInfo.append({
+            key: "name",
+            keyView: qsTr("Title"),
+            value: object.completeBaseName
+        })
+
+        models.certificateInfo.append({
+            key: "privacy",
+            keyView: qsTr("Privacy"),
+            value: object.privacy
+        })
+          
+        models.certificateInfo.append({
+            key: "ownership",
+            keyView: qsTr("Ownership"),
+            value: object.ownership
+        })
+
+        for (var i in object.metadata) {
+            var metadataElement = object.metadata[i]
+            var keyView = models.metadataKeyToViewKey[metadataElement.key]
+
+            models.certificateInfo.append({
+                key: metadataElement.key,
+                keyView: keyView ? keyView : metadataElement.key,
+                value: metadataElement.value
+            })
+        }
+
+        models.certificateInfo.append({
+            key: "filePath",
+            value: object.filePath
+        })
     }
 
 
@@ -202,7 +289,7 @@ Item {
         if (cert) {
             var certName = cert.completeBaseName
 
-            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.ExportPublicCertificateToFile,
+            certificatesModule.exportPublicCertificateToFile({
                                               "certName": certName,
                                               "newCertName": certName + "_public"})
         } else
@@ -228,8 +315,7 @@ Item {
 
         if (cert)
         {
-            certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.DeleteCertificate,
-                                              "pathCert": cert.filePath})
+            certificatesModule.deleteCertificate({"pathCert": cert.filePath})
         }
 
         else

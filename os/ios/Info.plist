@@ -3,8 +3,12 @@
  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <!-- Modern App Icon Configuration for iOS 11+ (REQUIRED for TestFlight) -->
+    <key>CFBundleIconName</key>
+    <string>AppIcon</string>
+
     <key>CFBundleIdentifier</key>
-    <string>com.cellframe.wallet</string>
+    <string>net.cellframe.wallet</string>
 
     <key>CFBundleName</key>
     <string>Cellframe Wallet</string>
@@ -12,11 +16,46 @@
     <key>CFBundleExecutable</key>
     <string>Cellframe-Wallet</string>
 
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+
     <key>CFBundleVersion</key>
     <string>@IOS_BUILD_NUMBER@</string>
 
     <key>CFBundleShortVersionString</key>
     <string>@IOS_APP_VERSION@</string>
+
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>iPhoneOS</string>
+    </array>
+
+    <key>MinimumOSVersion</key>
+    <string>16.0</string>
+
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>1</integer>
+        <integer>2</integer>
+    </array>
+
+    <key>DTPlatformName</key>
+    <string>iphoneos</string>
+
+    <key>DTPlatformVersion</key>
+    <string>18.5</string>
+
+    <key>DTSDKName</key>
+    <string>iphoneos18.5</string>
+
+    <key>DTSDKBuild</key>
+    <string>22F76</string>
+
+    <key>DTXcode</key>
+    <string>1640</string>
+
+    <key>DTXcodeBuild</key>
+    <string>16F6</string>
 
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>
@@ -34,6 +73,8 @@
     <array>
         <string>UIInterfaceOrientationPortrait</string>
         <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
 
     <key>UIRequiresFullScreen</key>
@@ -55,6 +96,9 @@
 
     <key>NSDocumentsFolderUsageDescription</key>
     <string>For save logs and other data app</string>
+
+    <key>NSCameraUsageDescription</key>
+    <string>Camera access is used to scan QR codes for wallet addresses and transactions.</string>
     
     <key>UILaunchScreen</key>
     <dict>
@@ -62,8 +106,5 @@
         <string>LaunchScreenBackground</string>
     </dict>
 
-    <!-- App Icon Configuration -->
-    <key>CFBundleIconName</key>
-    <string>AppIcon</string>
 </dict>
 </plist>

@@ -21,6 +21,7 @@ static const QHash<QString, DapInfoWalletModel::DapInfoWalletModel::FieldId> s_f
     {
         {"networkName",         DapInfoWalletModel::FieldId::networkName},
         {"address",             DapInfoWalletModel::FieldId::address},
+        {"walletSign",          DapInfoWalletModel::FieldId::walletSign},
         {"isLoad",              DapInfoWalletModel::FieldId::isLoad},
         {"networkTokensModel",  DapInfoWalletModel::FieldId::networkTokensModel}
         };
@@ -114,6 +115,7 @@ void DapInfoWalletModel::updateModel(const QMap<QString, CommonWallet::WalletNet
         DapInfoWalletModel::Item* item = new DapInfoWalletModel::Item();
         item->networkName = network.network;
         item->address = network.address;
+        item->walletSign = network.walletSign;
         item->isLoad = true;
         item->networkTokensModel = new DapTokensWalletModel();
         item->networkTokensModel->updateAllToken(network.networkInfo);
@@ -243,6 +245,7 @@ QVariant DapInfoWalletModel::_getValue (const DapInfoWalletModel::Item &a_item, 
 
     case DapInfoWalletModel::FieldId::networkName:          return a_item.networkName;
     case DapInfoWalletModel::FieldId::address:              return a_item.address;
+    case DapInfoWalletModel::FieldId::walletSign:           return a_item.walletSign;
     case DapInfoWalletModel::FieldId::isLoad:               return a_item.isLoad;
     case DapInfoWalletModel::FieldId::networkTokensModel:   return QVariant::fromValue(a_item.networkTokensModel);
     }
@@ -289,6 +292,8 @@ ItemItemBridge::ItemItemBridge (ItemItemBridge::Data *a_data)
     connect (d->model, &QAbstractTableModel::dataChanged,
             this, &ItemItemBridge::addressChanged);
     connect (d->model, &QAbstractTableModel::dataChanged,
+            this, &ItemItemBridge::walletSignChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged,
             this, &ItemItemBridge::isLoadChanged);
     connect (d->model, &QAbstractTableModel::dataChanged,
             this, &ItemItemBridge::networkTokensChanged);
@@ -324,6 +329,11 @@ QString ItemItemBridge::networkName() const
 QString ItemItemBridge::address() const
 {
     return (d && d->item) ? d->item->address : QString();
+}
+
+QString ItemItemBridge::walletSign() const
+{
+    return (d && d->item) ? d->item->walletSign : QString();
 }
 
 bool ItemItemBridge::isLoad() const

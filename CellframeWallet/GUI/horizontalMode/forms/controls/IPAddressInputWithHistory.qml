@@ -208,81 +208,87 @@ ColumnLayout {
     }
 
     // Set and Reset History buttons row
-    RowLayout {
+    Item {
         Layout.fillWidth: true
-        Layout.margins: 16 * guiApp.scaleFactor
-        Layout.topMargin: 0
-        height: 40 * guiApp.scaleFactor
-        spacing: 16 * guiApp.scaleFactor
+        Layout.preferredHeight: 42 * guiApp.scaleFactor
+        Layout.topMargin: -8 * guiApp.scaleFactor
+        Layout.bottomMargin: 8 * guiApp.scaleFactor
         visible: (showSetButton && showResetButton) && app.nodeMode === 1
 
-        // Clear history button
-        DapButton {
-            id: setAddress
-            Layout.fillWidth: true
-            Layout.minimumHeight: 26 * guiApp.scaleFactor
-            Layout.maximumHeight: 26 * guiApp.scaleFactor
-            visible: showSetButton
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.rightMargin: 16 * guiApp.scaleFactor
+            spacing: 16 * guiApp.scaleFactor
 
-            enabled: app.getRPCAddress() !== inputRpcAddress.text
+            // Clear history button
+            DapButton {
+                id: setAddress
+                Layout.fillWidth: true
+                Layout.minimumHeight: 26 * guiApp.scaleFactor
+                Layout.maximumHeight: 26 * guiApp.scaleFactor
+                visible: showSetButton
 
-            textButton: qsTr("Set")
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Text.AlignHCenter
+                enabled: app.getRPCAddress() !== inputRpcAddress.text
 
-            onVisibleChanged: {
-                if (visible)
+                textButton: qsTr("Set")
+                fontButton: mainFont.dapFont.medium14
+                horizontalAligmentText: Text.AlignHCenter
+
+                onVisibleChanged: {
+                    if (visible)
+                        enabled = app.getRPCAddress() !== inputRpcAddress.text;
+                }
+
+                onClicked: {
+                    app.setRPCAddress(inputRpcAddress.text);
+                    resetAddress.enabled = inputRpcAddress.text !== "";
                     enabled = app.getRPCAddress() !== inputRpcAddress.text;
+                    inputRpcAddress.focus = false
+
+                    mainWindow.infoItem.showInfo(235 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Address setting successful"), pathResources + pathTheme + "/icons/other/check_icon.png");
+                }
+
+                DapCustomToolTip {
+                    contentText: qsTr("Set remote address")
+                    visible: parent.containsMouse
+                    onVisibleChanged: updatePos()
+                }
             }
 
-            onClicked: {
-                app.setRPCAddress(inputRpcAddress.text);
-                resetAddress.enabled = inputRpcAddress.text !== "";
-                enabled = app.getRPCAddress() !== inputRpcAddress.text;
-                inputRpcAddress.focus = false
+            // Reset button
+            DapButton {
+                id: resetAddress
+                focus: false
+                Layout.fillWidth: true
+                Layout.minimumHeight: 26 * guiApp.scaleFactor
+                Layout.maximumHeight: 26 * guiApp.scaleFactor
+                enabled: app.getRPCAddress() !== ""
+                visible: showResetButton
 
-                mainWindow.infoItem.showInfo(235 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Address setting successful"), pathResources + pathTheme + "/icons/other/check_icon.png");
-            }
+                textButton: qsTr("Reset")
+                fontButton: mainFont.dapFont.medium14
+                horizontalAligmentText: Text.AlignHCenter
 
-            DapCustomToolTip {
-                contentText: qsTr("Set remote address")
-                visible: parent.containsMouse
-                onVisibleChanged: updatePos()
-            }
-        }
+                onVisibleChanged: {
+                    if (visible)
+                        enabled = app.getRPCAddress() !== "";
+                }
 
-        // Reset button
-        DapButton {
-            id: resetAddress
-            focus: false
-            Layout.fillWidth: true
-            Layout.minimumHeight: 26 * guiApp.scaleFactor
-            Layout.maximumHeight: 26 * guiApp.scaleFactor
-            enabled: app.getRPCAddress() !== ""
-            visible: showResetButton
+                onClicked: {
+                    app.resetRPCAddress();
+                    inputRpcAddress.text = app.getRPCAddress();
+                    resetAddress.enabled = inputRpcAddress.text !== "";
+                    inputRpcAddress.focus = false
 
-            textButton: qsTr("Reset")
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Text.AlignHCenter
+                    mainWindow.infoItem.showInfo(235 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Address reset successful"), pathResources + pathTheme + "/icons/other/check_icon.png");
+                }
 
-            onVisibleChanged: {
-                if (visible)
-                    enabled = app.getRPCAddress() !== "";
-            }
-
-            onClicked: {
-                app.resetRPCAddress();
-                inputRpcAddress.text = app.getRPCAddress();
-                resetAddress.enabled = inputRpcAddress.text !== "";
-                inputRpcAddress.focus = false
-
-                mainWindow.infoItem.showInfo(235 * guiApp.scaleFactor, 0, mainWindow.width * 0.5, 8 * guiApp.scaleFactor, qsTr("Address reset successful"), pathResources + pathTheme + "/icons/other/check_icon.png");
-            }
-
-            DapCustomToolTip {
-                contentText: qsTr("Reset remote address")
-                visible: parent.containsMouse
-                onVisibleChanged: updatePos()
+                DapCustomToolTip {
+                    contentText: qsTr("Reset remote address")
+                    visible: parent.containsMouse
+                    onVisibleChanged: updatePos()
+                }
             }
         }
     }

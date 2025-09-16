@@ -42,6 +42,8 @@ Page
                 anchors.fill: parent
                 ListView
                 {
+                    property bool initialPositioningDone: false
+                    
                     id: listViewHistory
                     anchors.fill: parent
                     visible: txExplorerModule.statusInit
@@ -59,6 +61,17 @@ Page
                         active: true
                     }
                     currentIndex: logicExplorer.selectTxIndex
+                    
+                    onModelChanged: {
+                        if (!initialPositioningDone && modelHistory.count > 0) {
+                            visible = false
+                            Qt.callLater(() => {
+                                positionViewAtBeginning()
+                                initialPositioningDone = true
+                                visible = true
+                            })
+                        }
+                    }
                 }
 
                 ColumnLayout{
@@ -337,7 +350,7 @@ Page
                         }
                         else
                         {
-                            Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash)
+                            Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + tx_hash + "?net=" + network)
                         }
                     else if(logicExplorer.selectTxIndex !== index)
                     {

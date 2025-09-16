@@ -18,8 +18,19 @@ def main(staged_files=None):
     version_patch = re.search(r'VERSION_PATCH=(\d+)', version_data).group(1)
 
     # Construct the version strings
+    # version_name keeps existing naming scheme
     version_name = f"{version_major}.{version_minor}-{version_patch}"
-    version_code = f"{version_major}{version_minor}{version_patch}"
+    # Version code in X.XX.XXX format → Mmmppp encoded as integer without dots
+    # Example: 4.3.1 → 4|03|001 = 403001
+    try:
+        mj = int(version_major)
+        mn = int(version_minor)
+        pt = int(version_patch)
+    except ValueError:
+        print("Invalid version numbers in version.mk; expecting integers")
+        return 1
+
+    version_code = f"{mj}{mn:02d}{pt:03d}"
 
     # Read AndroidManifest.xml
     with open('os/android/AndroidManifest.xml', 'r') as f:
