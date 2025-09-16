@@ -7,7 +7,6 @@ import "../../controls"
 Item {
     property string nameWallet: ""
     property bool isMigrate: false
-    property bool hasBeenCanceled: false
 
     Rectangle {
         id: backgroundFrame
@@ -20,7 +19,6 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: {
-                hasBeenCanceled = true;
                 hide();
             }
         }
@@ -67,7 +65,6 @@ Item {
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
             hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked: {
-                hasBeenCanceled = true;
                 hide();
             }
         }

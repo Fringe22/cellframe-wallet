@@ -7,8 +7,6 @@ Item{
 
     property string nameWallet:""
 
-    property bool hasBeenCanceled: false
-
     signal deactivatingSignal(var nameWallet, var statusRequest)
 
     id: popup
@@ -25,7 +23,6 @@ Item{
             anchors.fill: parent
             hoverEnabled: true
             onClicked: {
-                hasBeenCanceled = true;
                 hide();
             }
         }
@@ -65,7 +62,6 @@ Item{
             hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
 
             onClicked: {
-                hasBeenCanceled = true;
                 hide();
             }
         }
