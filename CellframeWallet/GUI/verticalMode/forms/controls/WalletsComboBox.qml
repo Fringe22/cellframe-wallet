@@ -137,7 +137,7 @@ Item
         {
             id: popupBackground
             width: mainItem.width
-            height: popupListView.height + border.width * 2
+            height: popupListView.height + border.width * 2 + buttonItem.height
             color: currTheme.secondaryBackground
             radius: 4
             border.width: 1 * guiApp.scaleFactor
@@ -285,6 +285,43 @@ Item
 
             }
 
+            Item
+            {
+                id: buttonItem
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 64 * guiApp.scaleFactor
+                width: parent.width
+
+                Rectangle
+                {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: 1 * guiApp.scaleFactor
+                    color: "#1E1E1E" //todo: update to primary black
+                }
+
+                DapButton {
+                    anchors.fill: parent
+                    anchors.margins: 14 * guiApp.scaleFactor
+                    height: 36 * guiApp.scaleFactor
+                    hoverEnabled: true
+
+                    textButton: qsTr("Wallet Controls")
+                    enabled: modulesController.nodeIsConnected
+
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked: {
+                        dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
+                        popup.close()
+                    }
+                }
+            }
         }
 
         DropShadow

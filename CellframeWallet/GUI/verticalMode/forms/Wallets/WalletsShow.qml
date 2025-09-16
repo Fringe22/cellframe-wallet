@@ -241,27 +241,6 @@ Page {
                     }
                 }
 
-                DapButton {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 16 * guiApp.scaleFactor
-                    Layout.rightMargin: 16 * guiApp.scaleFactor
-                    Layout.topMargin: 40 * guiApp.scaleFactor
-                    Layout.minimumHeight: 36 * guiApp.scaleFactor
-                    Layout.maximumHeight: 36 * guiApp.scaleFactor
-                    hoverEnabled: true
-
-                    textButton: qsTr("Wallet Controls")
-                    enabled: modulesController.nodeIsConnected
-
-                    implicitHeight: 36 * guiApp.scaleFactor
-                    fontButton: mainFont.dapFont.medium14
-                    horizontalAligmentText: Text.AlignHCenter
-
-                    onClicked: {
-                        dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
-                    }
-                }
-
                 ListView {
                     property int heightDelegate: 70 * guiApp.scaleFactor
 
