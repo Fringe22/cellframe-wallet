@@ -40,12 +40,26 @@ any:ios:build:
     script:
       - export PATH=/opt/homebrew/bin:$PATH
       - export QT_ROOT=/usr/local/Qt-6.8.2-ios/
-      - export IOS_SSL=/usr/local/openssl-ios/
+      - export IOS_SSL=/usr/local/openssl-ios-device/
       - ./prod_build/build.sh --target ios release
       - ./prod_build/pack.sh --target ios release --sign /opt/buildtools/sign/demlabs.sh
       - /opt/buildtools/deploy_files.sh pub_cellframe ios/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.ipa --redirect-with-link ios/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal
       - /opt/buildtools/deploy_files.sh pub_cellframe ios/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.zip 
       
+any:ios:testflight:build:
+    extends: .build
+    tags:
+      - macos-native
+    rules:
+     - when: manual
+       allow_failure: true
+    script:
+      - export PATH=/opt/homebrew/bin:$PATH
+      - export QT_ROOT=/usr/local/Qt-6.8.2-ios/
+      - export IOS_SSL=/usr/local/openssl-ios-device/
+      - ./prod_build/build.sh --target ios release
+      - ./prod_build/pack.sh --target ios release --sign /opt/buildtools/sign/demlabs_appstore_testflight.sh
+      - ./prod_build/publish.sh build_ios_release/cellframe-wallet_4.2-17_universal.ipa /opt/buildtools/sign/demlabs_appstore_testflight.sh --build-notes prod_build/example_build_notes.txt
 
 
 # Debian AMD64
