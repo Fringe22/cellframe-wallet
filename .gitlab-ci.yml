@@ -59,7 +59,7 @@ any:ios:testflight:build:
       - export IOS_SSL=/usr/local/openssl-ios-device/
       - ./prod_build/build.sh --target ios release
       - ./prod_build/pack.sh --target ios release --sign /opt/buildtools/sign/demlabs_appstore_testflight.sh
-      - ./prod_build/publish.sh build_ios_release/cellframe-wallet_4.2-17_universal.ipa /opt/buildtools/sign/demlabs_appstore_testflight.sh --build-notes prod_build/example_build_notes.txt
+      - ./prod_build/publish.sh build_ios_release/*.ipa /opt/buildtools/sign/demlabs_appstore_testflight.sh --build-notes prod_build/example_build_notes.txt
 
 
 # Debian AMD64
