@@ -88,6 +88,8 @@ Rectangle {
         property string currentWalletName: logicMainApp.currentWalletName
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
+        property bool showUpdatePopup
+        property bool showNodeUpdatePopup
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
@@ -97,6 +99,8 @@ Rectangle {
             console.log("Settings", "currentWalletName", currentWalletName);
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
             console.log("Settings", "currentLanguageName", currentLanguageName);
+            console.log("Settings", "showUpdatePopup", showUpdatePopup);
+            console.log("Settings", "showNodeUpdatePopup", showNodeUpdatePopup);
 
             logicMainApp.currentWalletName = currentWalletName;
             logicMainApp.currentLanguageIndex = currentLanguageIndex;
@@ -1035,11 +1039,17 @@ Rectangle {
     }
 
     onShowPopupUpdateNode: {
-        openPopupUpdateNode();
+        openPopupUpdateNode(false);
     }
 
-    function openPopupUpdateNode() {
+    function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
+
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+            console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
+            return;
+        }
+
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonCancel.visible = true;

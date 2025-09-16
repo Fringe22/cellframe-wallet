@@ -458,6 +458,7 @@
         <file>horizontalMode/forms/Settings/MenuBlocks/DapExtensionsBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapGeneralBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapLinksBlock.qml</file>
+        <file>horizontalMode/forms/Settings/MenuBlocks/DapPopupWindowsBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapSupportBlock.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/ComboBoxPopupItem.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/HeaderItem.qml</file>
