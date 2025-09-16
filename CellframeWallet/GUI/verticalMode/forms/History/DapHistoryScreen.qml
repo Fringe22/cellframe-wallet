@@ -125,12 +125,21 @@ Page
                 bottomPadding: mainMenu.height
             }
 
+            Timer {
+                id: resetScrollTimer
+                interval: rootWindow.isMobile ? 150 : 10
+                repeat: false
+                onTriggered: {
+                    listViewHistory.positionViewAtBeginning()
+                    listViewHistory.initialPositioningDone = true
+                    listViewHistory.visible = true
+                }
+            }
+    
             onModelChanged: {
                 if (!initialPositioningDone && modelHistory.count > 0) {
-                    Qt.callLater(() => {
-                        positionViewAtBeginning()
-                        initialPositioningDone = true
-                    })
+                    visible = false
+                    resetScrollTimer.start()
                 }
             }
 
