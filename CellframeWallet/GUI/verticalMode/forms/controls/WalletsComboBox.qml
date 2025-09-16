@@ -33,6 +33,8 @@ Item
 
     property string enabledIcon:""
     property string disabledIcon:""
+    property string enabledIconBlack:""
+    property string disabledIconBlack:""
 
     signal itemSelected(var index)
 
@@ -157,12 +159,29 @@ Item
                     id: menuDelegate
                     width: mainItem.width - 2 * guiApp.scaleFactor
                     height: 40 * guiApp.scaleFactor
-                    color: area.containsMouse ? currTheme.lime : currTheme.secondaryBackground
+                    color: (area.containsMouse || outdatedMouseArea.containsMouse) ? currTheme.lime : currTheme.secondaryBackground
 
                     // Cache model data access for better performance
                     readonly property string itemText: walletName || ""
                     readonly property string itemSecondText: getModelData(index, secondTextRole)
                     readonly property bool itemVisible: statusProtected !== ""
+                    readonly property bool itemOutdated: signature !== "" && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
+                    readonly property bool itemSignatureVisible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
+                    readonly property string itemSignature: signature || ""
+
+                    MouseArea
+                    {
+                        id: area
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        propagateComposedEvents: true
+                        acceptedButtons: Qt.LeftButton
+                        onClicked: function(mouse) {
+                            popupListView.currentIndex = index
+                            popup.visible = false
+                            itemSelected(index)
+                        }
+                    }
 
                     RowLayout
                     {
@@ -175,7 +194,7 @@ Item
                         {
                             Layout.fillWidth: true
                             text: menuDelegate.itemText
-                            color: area.containsMouse ? currTheme.mainBackground : currTheme.white
+                            color: (area.containsMouse || outdatedMouseArea.containsMouse) ? currTheme.mainBackground : currTheme.white
                             font: mainItem.font
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
@@ -191,23 +210,69 @@ Item
                             verticalAlignment: Text.AlignVCenter
                         }
 
+                        // Outdated icon
+                        Item {
+                            Layout.alignment: Qt.AlignRight
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            visible: menuDelegate.itemOutdated
+
+                            DapImageRender {
+                                id: outdatedIcon
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                            }
+
+                            DapImageRender {
+                                id: outdatedIconBlack
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning_black.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                visible: area.containsMouse || outdatedMouseArea.containsMouse
+                            }
+
+                            MouseArea {
+                                id: outdatedMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                propagateComposedEvents: true
+                                preventStealing: true
+                                onClicked: {
+                                    if (menuDelegate.itemOutdated) {
+                                        popup.visible = false;
+                                        outdatedWalletsPopupVertical.show();
+                                    }
+                                }
+
+                                DapCustomToolTip {
+                                    visible: outdatedMouseArea.containsMouse
+                                    contentText: qsTr("Outdated signature!")
+                                    backgroundToolTip.color: currTheme.red
+                                    onVisibleChanged: updatePos()
+                                    
+                                    Component.onCompleted: {
+                                        bottomRect.visible = false
+                                        bottomRect.height = 0
+                                        bottomRect.width = 0
+                                    }
+                                }
+                            }
+                        }
+
                         DapImageRender {
                             id: statusIcon
-                            visible: menuDelegate.itemVisible
+                            visible: menuDelegate.itemVisible && area.containsMouse === false && outdatedMouseArea.containsMouse === false
                             source: statusProtected === "Active" ? enabledIcon : disabledIcon
                             sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                         }
-                    }
 
-                    MouseArea
-                    {
-                        id: area
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: {
-                            popupListView.currentIndex = index
-                            popup.visible = false
-                            itemSelected(index)
+                        DapImageRender {
+                            id: statusIconHovered
+                            visible: menuDelegate.itemVisible && (area.containsMouse || outdatedMouseArea.containsMouse)
+                            source: statusProtected === "Active" ? enabledIconBlack : disabledIconBlack
+                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                         }
                     }
                 }
@@ -247,6 +312,28 @@ Item
         if (index >= 0 && index < count) {
             popupListView.currentIndex = index
             mainItem.currentIndex = index
+        }
+    }
+
+    function getSignatureIcon(signature) {
+        if (!signature) return "";
+        switch (signature) {
+            case "sig_dil":
+                return pathResources + pathTheme + "/icons/other/sign_di.svg"
+            case "sig_picnic":
+                return pathResources + pathTheme + "/icons/other/sign_pi.svg"
+            case "sig_sphincs":
+                return pathResources + pathTheme + "/icons/other/sign_sp.svg"
+            case "sig_falcon":
+                return pathResources + pathTheme + "/icons/other/sign_fa.svg"
+            case "sig_bliss":
+                return pathResources + pathTheme + "/icons/other/sign_bl.svg"
+            case "sig_tesla":
+                return pathResources + pathTheme + "/icons/other/sign_te.svg"
+            case "sig_multi_chained":
+                return pathResources + pathTheme + "/icons/other/sign_m.svg"
+            default:
+                return "";
         }
     }
 }

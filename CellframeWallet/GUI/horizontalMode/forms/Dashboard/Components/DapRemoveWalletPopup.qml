@@ -18,7 +18,9 @@ Item {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: hide()
+            onClicked: {
+                hide();
+            }
         }
 
         Behavior on opacity {
@@ -62,7 +64,9 @@ Item {
             widthImage: 20 * guiApp.scaleFactor
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
             hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
-            onClicked: hide()
+            onClicked: {
+                hide();
+            }
         }
 
         ColumnLayout {
@@ -168,8 +172,6 @@ Item {
                     walletModule.removeWallet([nameWallet]);
                     walletModule.updateWalletList();
                     hide();
-                    // Show wallets controller popup
-                    mainWindow.walletsControllerPopup.show();
                 }
             }
         }
