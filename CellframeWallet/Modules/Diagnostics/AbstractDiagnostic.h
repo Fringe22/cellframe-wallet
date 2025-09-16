@@ -4,9 +4,9 @@
 #include <QObject>
 #include <QtMath>
 #include <QtConcurrent/QtConcurrent>
-#include <QMutex>
 #include <QEventLoop>
 #include <QTimer>
+#include <atomic>
 
 #include "DiagtoolConnectCotroller.h"
 #include "HttpClient.h"
@@ -36,8 +36,14 @@ public:
     void changeDataSending(bool flagSendData);
 
     bool getConnectDiagStatus() { return m_diagConnectCtrl->getConncetState(); }
+    void disconnectDiag() { m_diagConnectCtrl->disconnectFromHost(); }
+    void connectDiag() { m_diagConnectCtrl->connectToHost(); }
     void update_full_data();
     void send_http_request(QString method);
+    
+    // Operations control
+    void pauseDiagnostics();
+    void resumeDiagnostics();
 
 private:
     QJsonObject get_diagnostic_data_item(const QJsonDocument &jsonDoc);
@@ -45,10 +51,9 @@ private:
     QString s_uptime{"00:00:00"};
 
     std::atomic<bool> s_wait_http_req{false};
+    std::atomic<bool> m_destroyed{false};
 
     DiagtoolConnectCotroller *m_diagConnectCtrl;
-    QMutex m_mtxTelemetryReq;
-    QFuture<void> m_future;
 
 public:
     QJsonArray s_selected_nodes_list;
@@ -60,12 +65,14 @@ private slots:
     void on_telemetry_data_rcv(QString method, QByteArray result);
 
 protected:
-    const QString NETWORK_ADDR = "https://telemetry.cellframe.net";
+    const QString NETWORK_ADDR = "http://telemetry.cellframe.net";
     const QString GET_VIEW = "/diag?method=view";
     const QString GET_KEYS = "/diag?method=keys";
 
     QJsonDocument *m_jsonListNode;
     QJsonDocument *m_jsonData;
+    
+    std::atomic<bool> m_paused{false};
 
 signals:
     void data_updated(QJsonDocument);

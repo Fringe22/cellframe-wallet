@@ -2,7 +2,6 @@
 #define DAPMODULEDIAGNOSTICS_H
 
 #include <QObject>
-#include <QThread>
 
 #include "Models/DapDiagnosticModel.h"
 
@@ -66,8 +65,7 @@ private slots:
 private:
     AbstractDiagnostic* m_diagnostic = nullptr;
     QJsonDocument s_node_list, s_node_list_selected, s_data_selected_nodes;
-    QTimer  *s_node_list_timer = nullptr;
-    QThread *s_thread = nullptr;
+    QPointer<QTimer>  s_node_list_timer = nullptr;
 
     QString m_node_version{""};
 

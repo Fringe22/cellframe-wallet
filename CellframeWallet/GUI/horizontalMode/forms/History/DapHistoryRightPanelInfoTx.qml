@@ -124,13 +124,13 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("From")
                     content.text: detailsModel.get(0).status === "Sent" || detailsModel.get(0).status === "Queued" ? detailsModel.get(0).wallet_name : detailsModel.get(0).address
                     title.color: currTheme.gray
-                    copyButton.visible: detailsModel.get(0).direction === "to" ? false : detailsModel.get(0).address.length === 104 ? true : false
+                    copyButton.visible: content.text.length === 104 ? true : false
                 }
                 TextDetailsTx {
                     title.text: qsTr("To")
                     content.text: detailsModel.get(0).status === "Sent" || detailsModel.get(0).status === "Queued" ? detailsModel.get(0).address : detailsModel.get(0).wallet_name
                     title.color: currTheme.gray
-                    copyButton.visible: content.text === "null" ? false : detailsModel.get(0).direction === "to" && detailsModel.get(0).address !== "null" ? true : false
+                    copyButton.visible: content.text.length === 104 ? true : false
                 }
                 TextDetailsTx {
                     title.text: qsTr("Token")
@@ -157,16 +157,19 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("Validator fee")
                     content.text: detailsModel.get(0).fee_validator + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
+                    visible: detailsModel.get(0).fee_validator !== "0.0"
                 }
                 TextDetailsTx {
                     title.text: qsTr("Network fee")
                     content.text: detailsModel.get(0).fee_net + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
+                    visible: detailsModel.get(0).fee_net !== "0.0"
                 }
                 TextDetailsTx {
                     title.text: qsTr("Total fee")
                     content.text: detailsModel.get(0).fee + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
+                    visible: detailsModel.get(0).fee_net !== "0.0" && detailsModel.get(0).fee_validator !== "0.0"
                 }
                 TextDetailsTx {
                     title.text: qsTr("Atom")
@@ -178,7 +181,7 @@ DapRectangleLitAndShaded {
                 }
 
                 TextDetailsTx {
-                    title.text: qsTr("Receive from xchange")
+                    title.text: qsTr("Receive from exchange")
                     content.text:
                     {
                         var str = detailsModel.get(0).x_direction === "from" ? "+" : "-"

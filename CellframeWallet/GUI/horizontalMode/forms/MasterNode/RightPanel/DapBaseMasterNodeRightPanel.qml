@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtCore
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -14,6 +15,48 @@ Rectangle
     id: root
 
     color: currTheme.mainBackground
+
+    // Handle model updates from DapModuleMasterNode
+    Connections
+    {
+        target: nodeMasterModule
+        
+        function onMasterNodeModelDataChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onCurrentNetworkChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onMasterNodeDataChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onCurrentIndexModelChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onRegistrationNodeChanged()
+        {
+            updateMasterNodeStatus()
+        }
+        
+        function onMasterNodeChanged()
+        {
+            updateMasterNodeStatus()
+        }
+    }
+
+    function updateMasterNodeStatus()
+    {
+        // Force update of isMasterNode property
+        isMasterNode = nodeMasterModule.isMasterNode
+    }
 
     ColumnLayout
     {
@@ -47,7 +90,7 @@ Rectangle
         FileDialog
         {
             id: walletDialog
-            currentFolder: shortcuts.home
+            currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
             nameFilters: ["Wallets (*.dwallet)"]
             onAccepted:
             {
@@ -73,7 +116,7 @@ Rectangle
         FileDialog
         {
             id: certDialog
-            currentFolder: shortcuts.home
+            currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
             nameFilters: ["Certifiacates (*.dcert)"]
             onAccepted:
             {
@@ -191,7 +234,7 @@ Rectangle
 
     Component.onCompleted:
     {
-
+        updateMasterNodeStatus()
     }
 
     Component.onDestruction:

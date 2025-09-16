@@ -228,6 +228,19 @@ void DapOrdersModel::clear()
     endResetModel();
 }
 
+void DapOrdersModel::replaceAll(const QList<DapOrdersModel::Item> &items)
+{
+    beginResetModel();
+
+    {
+        m_items->clear();
+        *m_items = items;
+        emit sigSizeChanged (size());
+    }
+
+    endResetModel();
+}
+
 QVariant DapOrdersModel::get (int a_index)
 {
     //  ItemOrdersBridge item (new ItemOrdersBridge::Data (this, &_get (a_index)));

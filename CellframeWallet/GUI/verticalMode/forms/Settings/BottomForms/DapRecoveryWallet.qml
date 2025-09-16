@@ -147,6 +147,9 @@ DapBottomScreen{
                                 }
 
                                 DapContextMenu{
+                                    Component.onCompleted: {
+                                        setCustomPasteHandler(true)
+                                    }
                                     onCustomPaste: {
                                         if (recoveryType === "Words") {
                                             var words = clipboard.getText().split(" ")
@@ -382,7 +385,12 @@ DapBottomScreen{
 
                 onClicked: {
                     if (logicMainApp.restoreWalletMode) {
-                        walletHashManager.getHashForWords(logicMainApp.walletPass)
+                        if (recoveryType === qsTr("Words")) {
+                            walletHashManager.getHashForWords(logicMainApp.walletPass)
+                        }
+                        else {
+                            walletHashManager.getHashForFile(logicMainApp.walletPass)
+                        }
                         createWalletFunc()
                     }
                     else {
@@ -405,12 +413,13 @@ DapBottomScreen{
         {
             var path = saveFileDialog.file.toString();
             walletHashManager.saveFile(path)
+            nextButton.enabled = true
         }
         onRejected:
         {
             textBottomMessage.text = ""
             actionButton.enabled = true
-            nextButton.enabled = false
+            nextButton.enabled = saveFileDialog.file.toString() !== ""
         }
     }
 
@@ -427,12 +436,13 @@ DapBottomScreen{
         {
             var path = openFileDialog.file.toString();
             walletHashManager.openFile(path, logicMainApp.walletPass)
+            nextButton.enabled = true
         }
         onRejected:
         {
             textBottomMessage.text = ""
             actionButton.enabled = true
-            nextButton.enabled = false
+            nextButton.enabled = openFileDialog.file.toString() !== ""
         }
     }
 

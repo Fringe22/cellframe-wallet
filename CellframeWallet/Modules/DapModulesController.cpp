@@ -22,9 +22,10 @@
 
 static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 
-DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, int countRestart, QObject *parent)
+DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, DapServiceController* serviceController, DapApplication* dapApplication, int countRestart, QObject *parent)
     : QObject(parent)
     , s_serviceCtrl(serviceController)
+    , m_dapApplication(dapApplication)
     , s_appEngine(appEngine)
     , m_transuctionsManager(DapTransactionUIManager::instance())
     , m_configData(new ConfigDataManger())
@@ -53,6 +54,15 @@ DapModulesController::~DapModulesController()
     for(;it_w != m_listWorkers.end(); ++it_w)
         delete it_w.value();
 
+}
+
+void DapModulesController::setNodeIsConnected(const bool &isConnected)
+{
+    if(isConnected != m_nodeIsConnected)
+    {
+        m_nodeIsConnected = isConnected;
+        emit nodeIsConnectedChanged();
+    }
 }
 
 void DapModulesController::notifyTimeOutSlot()

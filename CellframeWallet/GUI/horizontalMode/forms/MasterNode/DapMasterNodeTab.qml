@@ -6,6 +6,7 @@ import "../../"
 import "../controls"
 import "qrc:/widgets"
 import "RightPanel"
+import "."
 
 DapPage {
 
@@ -16,6 +17,9 @@ DapPage {
     readonly property string lastActionsMasterNode: pathForms + "/MasterNode/RightPanel/DapLastActionsMasterNode.qml"
     readonly property string baseMasterNodePanel: pathForms + "/MasterNode/RightPanel/DapBaseMasterNodeRightPanel.qml"
     readonly property string orderCreateMasterNodePanel: pathForms + "/MasterNode/RightPanel/DapCreateOrderMasterNode.qml"
+
+    // Track current right panel state to avoid unnecessary switches
+    property string currentPanelType: "unknown"
 
     Component{id: emptyRightPanel; Item{}}
 
@@ -40,17 +44,45 @@ DapPage {
 
     Component.onCompleted:
     {
-        if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
+        currentPanelType = "unknown"
+        updateRightPanelState()
+    }
+
+    function updateRightPanelState()
+    {
+        var targetPanelType = ""
+        var targetPanel = ""
+        
+        if(nodeMasterModule.isMasterNode)
         {
-            dapRightPanel.push(createMasterNodeDone)
+            targetPanelType = "base"
+            targetPanel = baseMasterNodePanel
+        }
+        else if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
+        {
+            targetPanelType = "done" 
+            targetPanel = createMasterNodeDone
         }
         else if(nodeMasterModule.creationStage > 0 && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
         {
-            dapRightPanel.push(loaderMasterNodePanel)
+            targetPanelType = "loader"
+            targetPanel = loaderMasterNodePanel
+        }
+        else if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
+        {
+            targetPanelType = "loader"
+            targetPanel = loaderMasterNodePanel
         }
         else
         {
-            dapRightPanel.push(baseMasterNodePanel)
+            targetPanelType = "base"
+            targetPanel = baseMasterNodePanel
+        }
+        
+        if(currentPanelType !== targetPanelType)
+        {
+            currentPanelType = targetPanelType
+            dapRightPanel.push(targetPanel)
         }
     }
 
@@ -65,41 +97,43 @@ DapPage {
 
         function onRegistrationNodeChanged()
         {
-            dapRightPanel.push(loaderMasterNodePanel)
+            updateRightPanelState()
         }
 
         function onCreationStageChanged()
         {
-            if(nodeMasterModule.isSandingDataStage && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
-            {
-                dapRightPanel.push(createMasterNodeDone)
-            }
+            updateRightPanelState()
+        }
+
+        function onMasterNodeModelDataChanged()
+        {
+            updateRightPanelState()
+        }
+
+        function onMasterNodeDataChanged()
+        {
+            updateRightPanelState()
         }
 
         function onCurrentNetworkChanged()
         {
-            if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
-            {
-                dapRightPanel.push(loaderMasterNodePanel)
-            }
-            else
-            {
-                dapRightPanel.push(baseMasterNodePanel)
-            }
-
+            updateRightPanelState()
             nodeMasterModule.clearCertificate();
         }
 
         function onMasterNodeCreated()
         {
-            if(nodeMasterModule.isRegistrationNode && nodeMasterModule.currentNetwork === nodeMasterModule.getDataRegistration("network"))
-            {
-                dapRightPanel.push(loaderMasterNodePanel)
-            }
-            else
-            {
-                dapRightPanel.push(baseMasterNodePanel)
-            }
+            updateRightPanelState()
+        }
+
+        function onFullStageListUpdate()
+        {
+            updateRightPanelState()
+        }
+
+        function onIsStartRegistrationChanged()
+        {
+            updateRightPanelState()
         }
 
         function onCertMovedSignal(numberMessage)

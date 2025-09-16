@@ -1,7 +1,7 @@
-import QtQuick 2.7
+import QtQuick
 import Qt5Compat.GraphicalEffects
-import QtQuick.Controls 2.7
-import QtQuick.Layouts 1.2
+import QtQuick.Controls
+import QtQuick.Layouts
 
 import "qrc:/widgets"
 
@@ -49,7 +49,7 @@ DapRectangleLitAndShaded {
                 font:  mainFont.dapFont.medium12
                 elide: Text.ElideRight
                 color: currTheme.white
-                text: (logicOrders.currentTabTechName + qsTr(" Order ") + model.index)
+                text: (logicOrders.currentTabTechName + qsTr(" Order ") + (model.index + 1))
             }
 
             Image {
@@ -59,6 +59,14 @@ DapRectangleLitAndShaded {
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 mipmap: true
                 source: pathResources + pathTheme + "/icons/other/ic_info.svg"
+            }
+        }
+
+        Timer {
+            id: autoScrollTimer
+            interval: 50
+            onTriggered: {
+                positionViewAtIndex(currentIndex, GridView.Contain);
             }
         }
 
@@ -75,7 +83,10 @@ DapRectangleLitAndShaded {
 
                     logicOrders.initDetailsModel(model)
                     navigator.orderInfo()
-//                    orderDetailsShow(model.index)
+
+                    if (currentIndex >= 0) {
+                        autoScrollTimer.restart();
+                    }
                 }
             }
         }

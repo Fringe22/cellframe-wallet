@@ -473,6 +473,11 @@ DapModuledApps::DapModuledApps(DapModulesController *parent)
 {
     initPlatformPaths();
 
+    // Create objects ONCE - don't destroy/recreate them
+    m_pDapNetworkManager = QSharedPointer<DapDappsNetworkManager>::create(m_repoPlugins, m_dappsDownloadFolder);
+    m_pPluginManager     = PluginManagerPtr::create(m_pDapNetworkManager);
+    m_pDownloadManager   = DownloadManagerPtr::create(m_pDapNetworkManager);
+
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this] ()
     {
         setStatusInit(true);
@@ -493,10 +498,9 @@ void DapModuledApps::setStatusProcessing(bool status)
 {
     if(status)
     {
-        m_pDapNetworkManager = QSharedPointer<DapDappsNetworkManager>::create(m_repoPlugins, m_dappsDownloadFolder);
-        m_pPluginManager     = PluginManagerPtr::create(m_pDapNetworkManager);
-        m_pDownloadManager   = DownloadManagerPtr::create(m_pDapNetworkManager);
-
+        // ACTIVATE - resume operations and connect signals
+        m_pDapNetworkManager->resumeOperations();
+        
         connect(m_pPluginManager.data(),   &PluginManager::isFetched, this, &DapModuledApps::onPluginManagerInit);
         connect(m_pDownloadManager.data(), &DownloadManager::downloadCompleted, this, &DapModuledApps::onDownloadCompleted);
         connect(m_pDownloadManager.data(), &DownloadManager::downloadProgress, this, &DapModuledApps::onDownloadProgress);
@@ -507,14 +511,13 @@ void DapModuledApps::setStatusProcessing(bool status)
     }
     else
     {
+        // DEACTIVATE - pause operations and disconnect signals
+        m_pDapNetworkManager->pauseOperations();
+        
         setDataIsLoad(false);
 
         if(m_pPluginManager)   disconnect(m_pPluginManager.data(), nullptr, this, nullptr);
         if(m_pDownloadManager) disconnect(m_pDownloadManager.data(), nullptr, this, nullptr);
-
-        m_pPluginManager.reset();
-        m_pDownloadManager.reset();
-        m_pDapNetworkManager.reset();
     }
 }
 

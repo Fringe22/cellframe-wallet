@@ -85,11 +85,11 @@ DapRectangleLitAndShaded
                 var tachName = model.get(currentIndex).techName
                 if(tachName === "All")
                 {
-                    ordersModule.setPkeyFilterText(tachName)
+                    modelOrdersProxy.setFilter(nodeMasterModule.currentNetwork, tachName)
                 }
                 else
                 {
-                    ordersModule.setPkeyFilterText(nodeMasterModule.getMasterNodeData("certHash"))
+                    modelOrdersProxy.setFilter(nodeMasterModule.currentNetwork, nodeMasterModule.getMasterNodeData("certHash"))
                 }
             }
         }
@@ -131,7 +131,6 @@ DapRectangleLitAndShaded
                 {
                     width: listView.width
                     height: 94 * guiApp.scaleFactor
-                    anchors.left: listView.left
 
                     Rectangle
                     {
@@ -286,12 +285,22 @@ DapRectangleLitAndShaded
     {
         ordersModule.currentTab = 2
         ordersModule.statusProcessing = true
-
+        modelOrdersProxy.setFilter(nodeMasterModule.currentNetwork, "All")
     }
 
     Component.onDestruction:
     {
         ordersModule.statusProcessing = false
+        modelOrdersProxy.setFilter("All", "All")
+    }
+
+    Connections
+    {
+        target: nodeMasterModule
+        function onCurrentNetworkChanged()
+        {
+            dapRightPanel.push(baseMasterNodePanel)
+        }
     }
 }
 

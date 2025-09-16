@@ -18,6 +18,7 @@
 #include "Helpers/CommandKeys.h"
 #include "DataManager/WalletsManager/DapWalletsManagerBase.h"
 #include "DataManager/DapDataManager.h"
+#include "DapWalletOutdatedChecker.h"
 
 class DapWalletsManagerBase;
 class DWalletController;
@@ -72,6 +73,7 @@ public:
     // Wallet export/import methods - now use controller
     Q_INVOKABLE QVariantMap exportWallet(const QString &walletName, const QString &exportPath);
     Q_INVOKABLE QVariantMap importWallet(const QString &importPath);
+    Q_INVOKABLE void updateFee(const QString &network);
 
     // Public access to wallet manager for controller
     DapWalletsManager* getWalletManager() const;
@@ -80,7 +82,6 @@ private:
     const QMap<QString, CommonWallet::WalletInfo>& getWalletsInfo() const;
 
 protected:
-    virtual void setNewCurrentWallet(const QPair<int, QString> newWallet);
     QString getSavedWallet();
     int getIndexWallet(const QString& walletName) const;
     QString getSavedNetwork();
@@ -91,6 +92,7 @@ signals:
     void sigTxCreate(const QVariant& result);
     void sigWalletCreate(const QVariant& result);
     void sigWalletRemove(const QVariant& result);
+    void sigFeeUpdated();
 
     void walletsModelChanged(QString walletName);
     void listWalletChanged();
@@ -108,12 +110,16 @@ signals:
     void walletOperationSuccess(const QString& message);
     void walletOperationError(const QString& error);
 
+    // Outdated wallets signals
+    void showOutdatedWalletsPopup(const QString& title, const QString& message, const QVariantList& wallets);
+
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
     void rcvCreateWallet(const QVariant &rcvData);
     void rcvRemoveWallet(const QVariant &rcvData);
 private slots:
     void slotUpdateData() override;
+    void slotFeeUpdated();
 
     void createTx(const QVariantMap &args);
 
@@ -122,6 +128,9 @@ private slots:
     void walletListChangedSlot();
     void walletInfoChangedSlot(const QString &walletName, const QString &networkName);
     void currentWalletChangedSlot();
+    void saveWalletConfig(const QString &walletName);
+    void updateWalletModels(const QString &walletName, const QString &networkName);
+    void updateAllWalletsInfoSlot();
 
     //new slot
     void rcvDefatultTxReply(const QVariant &rcvData);
@@ -130,6 +139,9 @@ private slots:
     void checkCurrentNetwork();
 
     void rcvActivateOrDeActivateNode(const QVariant &rcvData);
+    
+    // Outdated wallets slot
+    void onShowOutdatedWalletsPopupRequested(const QString& title, const QString& message, const QVariantList& wallets);
 
 private:
     const QStringList& getNetworkList() const;
@@ -148,6 +160,7 @@ protected:
 private:
     WalletHashManager *m_walletHashManager;
     DWalletController *m_walletController;
+    DapWalletOutdatedChecker *m_outdatedChecker = nullptr;
     bool m_isFirstUpdate = false;
     bool m_isSendDoubleWallets = false;
     QString m_currentNetworkName = "";

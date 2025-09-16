@@ -8,7 +8,7 @@ class DapWaitingPermission : public DapStakeListCommand
 {
     Q_OBJECT
 public:
-    DapWaitingPermission(DapServiceController *serviceController);
+    DapWaitingPermission();
     ~DapWaitingPermission();
 
     void startWaitingPermission(const QVariantMap& masterNodeInfo);
