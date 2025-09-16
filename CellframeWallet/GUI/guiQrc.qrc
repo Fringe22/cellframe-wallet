@@ -40,6 +40,7 @@
         <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
         <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
+        <file>verticalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
@@ -228,6 +229,7 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/indicator_error.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/indicator_offline.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/indicator_online.png</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/lock_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/left_arrow.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/next-page.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/next-page_hover.png</file>
@@ -241,8 +243,18 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/receipt_normal.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/right_arrow.png</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/search.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_bl.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_di.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_fa.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_m.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_pi.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/sign_te.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/sync.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/unlock_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/Verified.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/warning.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/warning_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
@@ -550,6 +562,7 @@
         <file>horizontalMode/forms/UnderConstructions.qml</file>
         <file>horizontalMode/forms/DapMainApplicationWindow.qml</file>
         <file>horizontalMode/forms/DapMessagePopup.qml</file>
+        <file>horizontalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>horizontalMode/forms/DapWalletComboBox.qml</file>
         <file>horizontalMode/logic/MainApplicationLogic.qml</file>
         <file>horizontalMode/Resources/BlackTheme/icons/navigation/icon_certificates.png</file>
@@ -655,6 +668,7 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/gear_icon.png</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/loader_orange.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/lock_black.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/lock_hover_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/next-page.png</file>
@@ -670,12 +684,22 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/receipt_normal.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/remove_wallet.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/search.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_bl.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_di.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_fa.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_m.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_pi.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_sp.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/sign_te.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/spinner_network.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/sync_15x15.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_black.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/unlock_hover_20.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/upload_icon.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/warning.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/warning_black.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/comingsoon_illustration.png</file>
         <file>horizontalMode/Resources/BlackTheme/Illustratons/illustration_vpn-service.svg</file>

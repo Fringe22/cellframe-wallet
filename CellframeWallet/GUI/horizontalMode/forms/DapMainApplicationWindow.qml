@@ -271,6 +271,13 @@ Rectangle {
         id: transactionInfoPopup
     }
 
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopup
+        anchors.fill: parent
+        visible: false
+        z: 30
+    }
+
     property alias infoItem: popupInfo
 
     signal menuTabChanged
@@ -821,6 +828,11 @@ Rectangle {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     Connections {
@@ -1011,6 +1023,10 @@ Rectangle {
         function onDuplicateWalletsAppeared(wallets) {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
+        }
+        
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopup.smartOpen(title, message, wallets);
         }
     }
 
