@@ -1,4 +1,4 @@
-#include "randomfile.h"
+#include "RandomFile.h"
 
 #include <QFile>
 #include <QVector>

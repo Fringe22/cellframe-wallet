@@ -178,7 +178,7 @@ DapRectangleLitAndShaded {
                             recoveryWidget.setWordsModel(wordsModel);
                         }
                     });
-                    var allFilled = walletHashManager.pasteWordsFromClipboard();
+                    var allFilled = walletHashManager.pasteClipboardWords();
                     recoveryWidget.setEnableNext(allFilled);
                 }
             }
@@ -212,7 +212,7 @@ DapRectangleLitAndShaded {
             onWordChanged: function(index, word) {
                 if(logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) 
                 {
-                    afgwalletHashManager.updateWord(word, index);
+                    walletHashManager.updateWord(word, index);
                 }
             }
         }

@@ -34,12 +34,14 @@ DapPage
     QtObject {
         id: certificateNavigator
 
-        function openCreateCertificateItem()
+        function openCreateCertificateItem(isRecovery)
         {
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanelFrame.visible = true
-            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateCertificateItem.qml")
-            openedRightPanelPage = "createCertificate"
+            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateCertificateItem.qml", {
+                "isRecoveryMode": isRecovery || false
+            })
+            openedRightPanelPage = isRecovery ? "recoveryCertificate" : "createCertificate"
         }
 
         function openCreateFinishedItem()
@@ -49,6 +51,16 @@ DapPage
             dapRightPanelFrame.visible = true
             dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateFinishedItem.qml", {"accept": "true", "titleText": "Certificate created\nsuccessfully"})
             openedRightPanelPage = "createFinished"
+        }
+
+        function openCreateCertificateWithSeedItem(createCertRequest)
+        {
+            certScreen.dapDefaultRightPanel.visible = false
+            dapRightPanelFrame.visible = true
+            dapRightPanel.push(pathForms + "/Certificates/RightPanels/DapCreateCertificateWithSeedForm.qml", {
+                "createCertRequest": createCertRequest
+            });
+            openedRightPanelPage = "createCertificateWithSeed"
         }
 
         function openInfoItem(filePath)

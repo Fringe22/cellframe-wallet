@@ -211,8 +211,7 @@ DapRecoveryWalletRightPanelForm
                         currentField.paste()
                     }
                 } else {
-                    // If multiple words, use pasteWordsFromClipboard
-                    dapButtonNext.setEnableNext(walletHashManager.pasteWordsFromClipboard())
+                    dapButtonNext.setEnableNext(walletHashManager.pasteClipboardWords())
                 }
             }
         }

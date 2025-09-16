@@ -8,6 +8,7 @@
 #include "DapWalletPathDefines.h"
 #include "Modules/DapAbstractModule.h"
 #include <QFileSystemWatcher>
+#include "Workers/HashManager/DapHashManager.h"
 
 class DapModulesController;
 
@@ -83,6 +84,7 @@ private:
 private:
     DapGenericModel<DapCertificateItem>* m_certificatesModel;
     DapCertificatesProxyModel* m_certificatesProxyModel;
+    DapHashManager* m_hashManager = nullptr;
     QString m_pathCert;
     QString m_filePrefix;
     

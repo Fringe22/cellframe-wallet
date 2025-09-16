@@ -13,7 +13,7 @@
 #include "../../Models/DapListWalletsModel.h"
 #include "../../Models/DapInfoWalletModel.h"
 
-#include "WalletRestore/wallethashmanager.h"
+#include "WalletRestore/WalletHashManager.h"
 #include "DataManager/WalletInfo.h"
 #include "Helpers/CommandKeys.h"
 #include "DataManager/WalletsManager/DapWalletsManagerBase.h"

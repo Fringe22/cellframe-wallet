@@ -20,12 +20,14 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_certificatesModel(new DapGenericModel<DapCertificateItem>(this))
     , m_certificatesProxyModel(new DapCertificatesProxyModel(this))
+    , m_hashManager(new DapHashManager())
     , m_certListTimer(new QTimer())
 {
     m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
 
     m_certificatesProxyModel->setSourceModel(m_certificatesModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certSeedManager", m_hashManager);
 
     connect(m_certListTimer, &QTimer::timeout, this, &DapModuleCertificates::onTimerCheckCertList);
 

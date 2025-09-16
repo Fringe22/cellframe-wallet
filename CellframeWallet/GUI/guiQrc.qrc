@@ -280,6 +280,7 @@
         <file>horizontalMode/forms/Certificates/RightPanels/CertificateInfoItem.qml</file>
         <file>horizontalMode/forms/Certificates/RightPanels/CreateCertificateItem.qml</file>
         <file>horizontalMode/forms/Certificates/RightPanels/CreateFinishedItem.qml</file>
+        <file>horizontalMode/forms/Certificates/RightPanels/DapCreateCertificateWithSeedForm.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesActionsButtonList.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesListView.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesLogic.qml</file>

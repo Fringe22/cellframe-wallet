@@ -220,6 +220,31 @@ DapRectangleLitAndShaded {
             }
 
             DapButton {
+                id: recoveryCertificateButton
+                textButton: qsTr("Recovery certificate")
+
+                Layout.preferredHeight: 36 * guiApp.scaleFactor
+
+                Layout.alignment: Qt.AlignHCenter
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 318 * guiApp.scaleFactor
+
+                horizontalAligmentText: Text.AlignHCenter
+                indentTextRight: 0
+                fontButton: mainFont.dapFont.medium14
+                enabled: modulesController.nodeIsConnected
+
+                onClicked:
+                {
+                    certificateNavigator.openCreateCertificateItem(true) // recovery mode
+                }
+
+                DapCustomToolTip{
+                    contentText: qsTr("Recovery certificate from seed phrase")
+                }
+            }
+
+            DapButton {
                 id: importCertificateButton
                 textButton: qsTr("Import certificate")
                 Layout.preferredHeight: 36 * guiApp.scaleFactor
