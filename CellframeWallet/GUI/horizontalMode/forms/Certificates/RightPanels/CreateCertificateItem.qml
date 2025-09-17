@@ -523,18 +523,17 @@ DapRectangleLitAndShaded {
                 onClicked: {   //enabled when requiredFieldValid
                     if (checkOptionalField())
                     {
+                        var metaData = models.createCertificateOptional.getDataToJson()
                         var createCertRequest = {
                             "certName": titleCertificateTextInput.text,
                             "signCert": signatureTypeCertificateComboBox.selectedSignature,
-                            "storage": storageLocation
+                            "storage": storageLocation,
+                            "metaData": metaData
                         }
-                        var metaData = models.createCertificateOptional.getDataToJson()
-                        for (var key in metaData) {
-                            createCertRequest[key] = metaData[key]
-                        }
-                        
+
                         // Check if seed phrase generation is selected OR recovery mode
-                        if (isRecoveryMode || buttonSelectionExportSeed.checked) {
+                        if(isRecoveryMode || buttonSelectionExportSeed.checked)
+                        {
                             // Determine number of words based on selection
                             var wordsCount = buttonSelectionWords12.checked ? 12 : 24;
 
@@ -542,7 +541,9 @@ DapRectangleLitAndShaded {
                             createCertRequest.wordsCount = wordsCount;
                             createCertRequest.isRecovery = isRecoveryMode;
                             certificateNavigator.openCreateCertificateWithSeedItem(createCertRequest);
-                        } else {
+                        }
+                        else
+                        {
                             // Use old direct certificate creation
                             certificatesModule.createCertificate(createCertRequest)
                         }

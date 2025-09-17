@@ -95,17 +95,14 @@ DapRectangleLitAndShaded {
                     spacing: 2 * guiApp.scaleFactor
 
                     // DapBigText with value - calculate width to leave space for copy button
-                    Text {
+                    DapBigText {
                         id: bigTextContent
                         Layout.fillWidth: true
                         height: 18 * guiApp.scaleFactor
-                        font: mainFont.dapFont.regular14
-                        color: model.isCopy && copyButtonMouseArea.containsMouse ? currTheme.lime : currTheme.white
-                        horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
-                        wrapMode: Text.NoWrap
-                        elide: Text.ElideMiddle
-                        text: {
+                        textFont: mainFont.dapFont.regular14
+                        textColor: model.isCopy && copyButtonMouseArea.containsMouse ? currTheme.lime : currTheme.white
+                        // showToolTip: model.isCopy !== true  // Enable tooltip only for non-copyable fields (optional)
+                        fullText: {
                             if (model.keyView === qsTr("Expiration date") || model.keyView === qsTr("Date of creation"))
                             {
                                 var m_date = Date.fromLocaleDateString(Qt.locale(), model.value, "dd.MM.yyyy")
