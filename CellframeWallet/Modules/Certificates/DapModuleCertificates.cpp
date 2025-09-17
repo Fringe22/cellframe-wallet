@@ -32,6 +32,8 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
 
     connect(m_certListTimer, &QTimer::timeout, this, &DapModuleCertificates::onTimerCheckCertList);
 
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, &DapModuleCertificates::clearData);
+
 #if !defined(Q_OS_WIN)
     m_filePrefix = "file://";
 #else
@@ -367,6 +369,14 @@ void DapModuleCertificates::onTimerCheckCertList()
 
     qDebug() << "[DapModuleCertificates] [onTimerCheckCertList] refreshing certificates";
     getCertificateList();
+}
+
+void DapModuleCertificates::clearData()
+{
+    if(m_certificatesModel)
+    {
+        m_certificatesModel->clear();
+    }
 }
 
 QString DapModuleCertificates::determinePrivacy(const int accessKeyType) const

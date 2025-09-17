@@ -66,6 +66,8 @@ private slots:
 
     void onWatchedDirectoryChanged(const QString& path);
     void onTimerCheckCertList();
+
+    void clearData();
 private:
     void processCertificateListResult(const QVariant& result);
     void updateCertificateDetails(const QVariant& result);

@@ -60,6 +60,43 @@ DapRectangleLitAndShaded {
         }
     }
 
+    function populateAccessKeyType()
+    {
+        accessKeyType.clear();
+        if(app.nodeMode === 0)
+        {
+            accessKeyType.append({ name: qsTr("All"), type: "all" });
+            accessKeyType.append({ name: qsTr("Wallet certificates"), type: "w_cert" });
+            accessKeyType.append({ name: qsTr("Node certificates"), type: "n_cert" });
+            accessKeyType.append({ name: qsTr("Public Wallet certificates"), type: "pub_w_cert" });
+            accessKeyType.append({ name: qsTr("Private Wallet certificates"), type: "priv_w_cert" });
+            accessKeyType.append({ name: qsTr("Public node certificates"), type: "pub_n_cert" });
+            accessKeyType.append({ name: qsTr("Private node certificates"), type: "priv_n_cert" });
+            comboboxNetwork.currentIndex = 0;
+            certificatesModel.setFilterType("all");
+        }
+        else
+        {
+            // Keep original order subset: w_cert, then pub_w_cert, then priv_w_cert
+            accessKeyType.append({ name: qsTr("Wallet certificates"), type: "w_cert" });
+            accessKeyType.append({ name: qsTr("Public Wallet certificates"), type: "pub_w_cert" });
+            accessKeyType.append({ name: qsTr("Private Wallet certificates"), type: "priv_w_cert" });
+            comboboxNetwork.currentIndex = 0;
+            certificatesModel.setFilterType("w_cert");
+        }
+    }
+
+    Connections {
+        target: app
+        function onNodeModeChanged() {
+            populateAccessKeyType();
+        }
+    }
+
+    Component.onCompleted: {
+        populateAccessKeyType();
+    }
+
     // Import location selection popup
     DapCertificateImportPopup
     {
@@ -166,7 +203,10 @@ DapRectangleLitAndShaded {
 
                 Component.onCompleted:
                 {
-                    certificatesModel.setFilterType("all")
+                    if(app.nodeMode === 0)
+                        certificatesModel.setFilterType("all")
+                    else
+                        certificatesModel.setFilterType("w_cert")
                 }
             }
         }
