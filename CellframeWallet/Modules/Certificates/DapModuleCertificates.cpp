@@ -15,6 +15,7 @@
 #include <QFileSystemWatcher>
 #include <QDir>
 #include <QRegularExpression>
+#include <QUrl>
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -109,6 +110,64 @@ void DapModuleCertificates::copyCertificate(const QString& path, const QString& 
         qDebug() << "[DapModuleCertificates][copy] Incorrect certificate path specified";
         emit errorMessageSignal(tr("Incorrect certificate path"));
     }
+}
+
+void DapModuleCertificates::exportCertificateToDirectory(const QString& certFilePath, const QString& destinationDir)
+{
+    if(certFilePath.isEmpty() || destinationDir.isEmpty())
+    {
+        emit errorMessageSignal(tr("Invalid source or destination path"));
+        return;
+    }
+
+    QString src = certFilePath;
+    if (src.startsWith("file:"))
+        src = QUrl(src).toLocalFile();
+
+    QString destDir = destinationDir;
+    if (destDir.startsWith("file:"))
+        destDir = QUrl(destDir).toLocalFile();
+
+    QFileInfo srcInfo(src);
+    if(!srcInfo.exists() || !srcInfo.isFile())
+    {
+        emit errorMessageSignal(tr("Source certificate file does not exist"));
+        return;
+    }
+
+    QDir dir(destDir);
+    if(!dir.exists())
+    {
+        if(!dir.mkpath("."))
+        {
+            emit errorMessageSignal(tr("Cannot create destination directory"));
+            return;
+        }
+    }
+
+    QString destPath = dir.filePath(srcInfo.fileName());
+    qDebug() << "[DapModuleCertificates][exportToDir] Copy" << src << "->" << destPath;
+    if(QFile::exists(destPath))
+    {
+        emit errorMessageSignal(tr("Destination file already exists"));
+        return;
+    }
+    bool ok = QFile::copy(src, destPath);
+    if(!ok)
+    {
+        emit errorMessageSignal(tr("Failed to copy certificate"));
+        return;
+    }
+
+    // Build minimal success result JSON
+    QJsonObject data;
+    data.insert("filePath", destPath);
+    data.insert("fileName", srcInfo.fileName());
+    data.insert("status", "OK");
+    QJsonObject result;
+    result.insert("result", data);
+    QJsonDocument doc(result);
+    emit copyCertificateResult(doc.toJson());
 }
 
 

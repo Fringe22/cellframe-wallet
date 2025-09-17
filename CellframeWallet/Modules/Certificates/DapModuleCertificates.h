@@ -24,6 +24,7 @@ public:
     Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
     Q_INVOKABLE void removeCertificate(const QString& path);
     Q_INVOKABLE void exportCertificate(const QString& path);
+    Q_INVOKABLE void exportCertificateToDirectory(const QString& certFilePath, const QString& destinationDir);
     Q_INVOKABLE void getCertificateList();
 
     Q_INVOKABLE void dumpCertificate(const QVariantMap& params);

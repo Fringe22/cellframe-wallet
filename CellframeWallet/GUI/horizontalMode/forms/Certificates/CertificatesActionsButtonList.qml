@@ -381,6 +381,46 @@ DapRectangleLitAndShaded {
                 }
             }
 
+            DapButton {
+                id: exportCertificateButton
+                textButton: qsTr("Export certificate")
+                Layout.preferredHeight: 36 * guiApp.scaleFactor
+
+                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0 //&& logics.currentInfo.ownership !== "node"
+                Layout.alignment: Qt.AlignHCenter
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 318 * guiApp.scaleFactor
+
+                horizontalAligmentText: Text.AlignHCenter
+
+                indentTextRight: 0
+                fontButton: mainFont.dapFont.medium14
+                onClicked:
+                {
+                    exportFolderDialog.open()
+                }
+
+                DapCustomToolTip{
+                    contentText: qsTr("Export certificate")
+                }
+            }
+
+            FolderDialog
+            {
+                visible: false
+                id: exportFolderDialog
+                title: qsTr("Select destination folder")
+                folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+                onAccepted:
+                {
+                    if(logics.currentInfo && logics.currentInfo.filePath)
+                    {
+                        var dest = exportFolderDialog.folder.toString();
+                        certificatesModule.exportCertificateToDirectory(logics.currentInfo.filePath, dest);
+                    }
+                }
+            }
+
             Item {
                 Layout.fillHeight: true
             }

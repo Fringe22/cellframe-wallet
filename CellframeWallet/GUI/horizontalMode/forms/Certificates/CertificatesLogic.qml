@@ -74,12 +74,12 @@ Item {
 
             if(result.status === DapCertificateCommands.statusOK)
             {
-                showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
+                showResultPopup(true, qsTr("Certificate copied"), 210 * guiApp.scaleFactor)
             }
             else
             {
                 console.error("importCertificate failed: %1".arg(result.errorMessage))
-                showResultPopup(false, qsTr("Error import certificate"), 210 * guiApp.scaleFactor)
+                showResultPopup(false, qsTr("Error copy certificate"), 210 * guiApp.scaleFactor)
             }
         }
 
