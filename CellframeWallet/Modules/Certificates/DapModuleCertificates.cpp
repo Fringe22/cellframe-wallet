@@ -360,6 +360,7 @@ DapCertificateItem DapModuleCertificates::createCertificateItem(const QVariantMa
     item.filePath = data.value(Dap::CertKeys::FILE_PATH).toString();
     item.directory = data.value(Dap::CertKeys::DIRECTORY).toString();
     item.accessKeyType = data.value(Dap::CertKeys::ACCESS_KEY_TYPE).toLongLong();
+    item.publicKey = data.value(Dap::CertKeys::PUBLIC_KEY).toString();
     item.isDetailed = false; // This is basic data from GetCertificateListCommand
     
     // Set privacy and ownership based on directory
@@ -378,6 +379,8 @@ void DapModuleCertificates::updateCertificateItemWithDetails(DapCertificateItem&
     item.metaSectionCount = detailData.value(Dap::CertKeys::META_SECTION_COUNT).toLongLong();
     item.signatureChainSize = detailData.value(Dap::CertKeys::SIGNATURE_CHAIN_SIZE).toLongLong();
     item.metadata = detailData.value(Dap::CertKeys::METADATA).toList();
+    item.publicKey = detailData.value(Dap::CertKeys::PUBLIC_KEY).toString();
+
     item.isDetailed = true; // Mark as having detailed data
     
     qDebug() << "[DapModuleCertificates] Updated certificate item with details:"

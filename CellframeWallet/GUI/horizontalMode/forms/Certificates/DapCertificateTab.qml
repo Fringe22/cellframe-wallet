@@ -110,9 +110,8 @@ DapPage
     dapRightPanelFrame.visible: false
 
     Connections{
-        target:certificatesModule
-        function onSignalImportFinished(status)
-        {
+        target: certificatesModule
+        function onCopyCertificateResult(rcvData) {
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             if(status)
             {
@@ -122,9 +121,7 @@ DapPage
                             8 * guiApp.scaleFactor,
                             "Certificate is imported",
                             pathResources + pathTheme + "/icons/other/check_icon.png")
-            }
-            else
-            {
+            } else {
                 mainWindow.infoItem.showInfo(
                             240 * guiApp.scaleFactor,0,
                             mainWindow.width*0.5,

@@ -230,7 +230,6 @@ Item {
         {
             return;
         }
-        var a = models.certificateInfo.filePath
 
         if(models.certificateInfo.filePath !== filePath && models.certificateInfo.filePath !== undefined)
         {
@@ -243,25 +242,36 @@ Item {
         models.certificateInfo.append({
             key: "signature",
             keyView: qsTr("Signature type"),
-            value: models.signatureKeyToViewName[object.signature]
+            value: models.signatureKeyToViewName[object.signature],
+            isCopy: false
         })
 
         models.certificateInfo.append({
             key: "name",
             keyView: qsTr("Title"),
-            value: object.completeBaseName
+            value: object.completeBaseName,
+            isCopy: false
         })
 
         models.certificateInfo.append({
             key: "privacy",
             keyView: qsTr("Privacy"),
-            value: object.privacy
+            value: object.privacy,
+            isCopy: false
         })
           
         models.certificateInfo.append({
             key: "ownership",
             keyView: qsTr("Ownership"),
-            value: object.ownership
+            value: object.ownership,
+            isCopy: false
+        })
+
+        models.certificateInfo.append({
+            key: "publicKey",
+            keyView: qsTr("Public key"),
+            value: object.publicKey,
+            isCopy: true
         })
 
         for (var i in object.metadata) {
@@ -271,13 +281,15 @@ Item {
             models.certificateInfo.append({
                 key: metadataElement.key,
                 keyView: keyView ? keyView : metadataElement.key,
-                value: metadataElement.value
+                value: metadataElement.value,
+                isCopy: false
             })
         }
 
         models.certificateInfo.append({
             key: "filePath",
-            value: object.filePath
+            value: object.filePath,
+            isCopy: false
         })
     }
 
