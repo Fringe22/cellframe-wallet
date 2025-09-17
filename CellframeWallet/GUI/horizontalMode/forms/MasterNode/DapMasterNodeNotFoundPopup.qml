@@ -6,53 +6,55 @@ import qmlclipboard
 import "qrc:/widgets"
 import "../controls"
 
-Item
-{
+Item {
     property var nodeModel: ({})
 
-    QMLClipboard{
+    QMLClipboard {
         id: clipboard
     }
 
-    Rectangle
-    {
+    Rectangle {
         id: backgroundFrame
         anchors.fill: parent
         visible: opacity
         color: currTheme.popup
         opacity: 0.0
 
-        MouseArea
-        {
+        MouseArea {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: hide()
         }
 
-        Behavior on opacity {NumberAnimation{duration: 100}}
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 100
+            }
+        }
     }
 
-    Rectangle
-    {
+    Rectangle {
         id: frameNotFoundDialog
         anchors.centerIn: parent
         visible: opacity
         opacity: 0
 
-        Behavior on opacity {NumberAnimation{duration: 200}}
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
+            }
+        }
 
         width: 400 * guiApp.scaleFactor
         height: 370 * guiApp.scaleFactor
         color: currTheme.popup
         radius: currTheme.popupRadius
 
-        MouseArea
-        {
+        MouseArea {
             anchors.fill: parent
         }
 
-        HeaderButtonForRightPanels
-        {
+        HeaderButtonForRightPanels {
             id: closeButton
             anchors.top: parent.top
             anchors.right: parent.right
@@ -63,12 +65,11 @@ Item
             heightImage: 20 * guiApp.scaleFactor
             widthImage: 20 * guiApp.scaleFactor
             normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
-            hoverImage:  pathResources + pathTheme + "/icons/other/cross_hover.svg"
+            hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
             onClicked: hide()
         }
 
-        Item
-        {
+        Item {
             id: titleBlock
             anchors.left: parent.left
             anchors.right: parent.right
@@ -78,8 +79,7 @@ Item
             anchors.topMargin: 24 * guiApp.scaleFactor
             height: titleText.contentHeight
 
-            Text
-            {
+            Text {
                 id: titleText
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -94,32 +94,28 @@ Item
             }
         }
 
-        ColumnLayout
-        {
+        ColumnLayout {
             anchors.top: titleBlock.bottom
             anchors.bottom: buttonFrame.top
             anchors.left: parent.left
             anchors.right: parent.right
 
             // Warning text about node not found
-            Item
-            {
+            Item {
                 Layout.fillWidth: true
                 Layout.topMargin: 16 * guiApp.scaleFactor
                 Layout.leftMargin: 24 * guiApp.scaleFactor
                 Layout.rightMargin: 24 * guiApp.scaleFactor
                 height: 90 * guiApp.scaleFactor
 
-                Rectangle
-                {
+                Rectangle {
                     anchors.fill: parent
                     color: currTheme.orange
                     radius: 8 * guiApp.scaleFactor
                     opacity: 0.1
                 }
 
-                Text
-                {
+                Text {
                     anchors.fill: parent
                     anchors.margins: 12 * guiApp.scaleFactor
                     text: qsTr("⚠️ Your master node was not found in the list of master nodes. This may indicate that the node is inactive or has been removed from the network.\n\nIf you did not request this action, please contact technical support.")
@@ -131,34 +127,29 @@ Item
             }
 
             // Node information display
-            Item
-            {
+            Item {
                 Layout.fillWidth: true
                 Layout.topMargin: 10 * guiApp.scaleFactor
                 Layout.leftMargin: 24 * guiApp.scaleFactor
                 Layout.rightMargin: 24 * guiApp.scaleFactor
                 height: 90 * guiApp.scaleFactor
 
-                ColumnLayout
-                {
+                ColumnLayout {
                     anchors.fill: parent
                     spacing: 8 * guiApp.scaleFactor
 
-                    RowLayout
-                    {
+                    RowLayout {
                         Layout.fillWidth: true
                         spacing: 8 * guiApp.scaleFactor
 
-                        Text
-                        {
+                        Text {
                             text: qsTr("Network:")
                             color: currTheme.gray
                             font: mainFont.dapFont.medium12
                             Layout.preferredWidth: 80 * guiApp.scaleFactor
                         }
 
-                        Text
-                        {
+                        Text {
                             text: nodeModel.network || ""
                             color: currTheme.white
                             font: mainFont.dapFont.medium12
@@ -166,43 +157,37 @@ Item
                         }
                     }
 
-                    RowLayout
-                    {
+                    RowLayout {
                         Layout.fillWidth: true
                         spacing: 8 * guiApp.scaleFactor
 
-                        Text
-                        {
+                        Text {
                             text: qsTr("Address:")
                             color: currTheme.gray
                             font: mainFont.dapFont.medium12
                             Layout.preferredWidth: 80 * guiApp.scaleFactor
                         }
 
-                        Text
-                        {
+                        Text {
                             text: nodeModel.nodeAddress || ""
                             color: currTheme.white
                             font: mainFont.dapFont.medium12
                             Layout.fillWidth: true
                         }
                     }
-                    
-                    RowLayout
-                    {
+
+                    RowLayout {
                         Layout.fillWidth: true
                         spacing: 8 * guiApp.scaleFactor
 
-                        Text
-                        {
+                        Text {
                             text: qsTr("TX hash:")
                             color: currTheme.gray
                             font: mainFont.dapFont.medium12
                             Layout.preferredWidth: 80 * guiApp.scaleFactor
                         }
 
-                        Text
-                        {
+                        Text {
                             id: stakeHashText
                             text: nodeModel.stakeHash || ""
                             color: currTheme.white
@@ -211,14 +196,13 @@ Item
                             Layout.fillWidth: true
                         }
 
-                        DapCopyButton
-                        {
+                        DapCopyButton {
                             width: 20 * guiApp.scaleFactor
                             height: 20 * guiApp.scaleFactor
                             popupText: qsTr("Value copied")
-                            visible: (nodeModel && nodeModel.stakeHash && nodeModel.stakeHash !== "")
+                            visible: !!(nodeModel && nodeModel.stakeHash && nodeModel.stakeHash !== "")
                             onCopyClicked: {
-                                clipboard.setText(stakeHashText.text)
+                                clipboard.setText(stakeHashText.text);
                             }
                         }
                     }
@@ -226,8 +210,7 @@ Item
             }
         }
 
-        Item
-        {
+        Item {
             id: buttonFrame
             anchors.left: parent.left
             anchors.right: parent.right
@@ -237,8 +220,7 @@ Item
             anchors.bottomMargin: 24 * guiApp.scaleFactor
             height: 36 * guiApp.scaleFactor
 
-            DapButton
-            {
+            DapButton {
                 anchors.fill: parent
                 textButton: qsTr("Delete Master Node")
                 horizontalAligmentText: Text.AlignHCenter
@@ -248,18 +230,16 @@ Item
                 defaultColorNormal1: currTheme.red
                 defaultColorHovered0: currTheme.redHover
                 defaultColorHovered1: currTheme.redHover
-                onClicked:
-                {
-                    console.log("Deleting master node: " + (nodeModel.network || "unknown"))
-                    nodeMasterModule.cencelRegistration()
-                    hide()
+                onClicked: {
+                    console.log("Deleting master node: " + (nodeModel.network || "unknown"));
+                    nodeMasterModule.cencelRegistration();
+                    hide();
                 }
             }
         }
     }
 
-    InnerShadow
-    {
+    InnerShadow {
         anchors.fill: frameNotFoundDialog
         source: frameNotFoundDialog
         color: currTheme.reflection
@@ -272,8 +252,7 @@ Item
         cached: true
     }
 
-    DropShadow
-    {
+    DropShadow {
         anchors.fill: frameNotFoundDialog
         source: frameNotFoundDialog
         color: currTheme.shadowMain
@@ -285,19 +264,17 @@ Item
         cached: true
     }
 
-    function hide()
-    {
-        backgroundFrame.opacity = 0.0
-        frameNotFoundDialog.opacity = 0.0
-        visible = false
+    function hide() {
+        backgroundFrame.opacity = 0.0;
+        frameNotFoundDialog.opacity = 0.0;
+        visible = false;
     }
 
-    function show(model)
-    {
-        visible = true
-        nodeModel = model
+    function show(model) {
+        visible = true;
+        nodeModel = model;
 
-        backgroundFrame.opacity = 0.4
-        frameNotFoundDialog.opacity = 1
+        backgroundFrame.opacity = 0.4;
+        frameNotFoundDialog.opacity = 1;
     }
-} 
+}

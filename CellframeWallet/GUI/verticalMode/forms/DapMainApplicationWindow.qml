@@ -223,14 +223,16 @@ Page {
                         mainTextRole: "walletName"
                         imageRole: "statusProtected"
                         font: mainFont.dapFont.regular14
-                        backgroundColor: "#282A33"
+                        backgroundColor: currTheme.thirdBackground
 
                         model: walletModelList
 
-                        enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                        disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-                        enabledIconBlack: pathResources + pathTheme + "/icons/other/unlock_black.svg"
-                        disabledIconBlack: pathResources + pathTheme + "/icons/other/lock_black.svg"
+                        enabledIcon: "qrc:/otherQrc/otherQrc/gui_icons/wallet_activated_icon.svg"
+                        enabledIconHover: "qrc:/otherQrc/otherQrc/gui_icons/wallet_activated_hover_icon.svg"
+                        disabledIcon: "qrc:/otherQrc/otherQrc/gui_icons/wallet_deactivated_icon.svg"
+                        disabledIconHover: "qrc:/otherQrc/otherQrc/gui_icons/wallet_deactivated_hover_icon.svg"
+                        addPassIcon: "qrc:/otherQrc/otherQrc/gui_icons/wallet_add_pass_icon.svg"
+                        addPassIconHover: "qrc:/otherQrc/otherQrc/gui_icons/wallet_add_pass_hover_icon.svg"
                         
                         Component.onCompleted: {
                             comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText;

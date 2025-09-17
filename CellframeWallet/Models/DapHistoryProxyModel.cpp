@@ -10,24 +10,20 @@ DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     initializeDaysSet();
 
     connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]()
-    {
+            {
         if (sourceModel()) {
             connect(sourceModel(), &QAbstractItemModel::modelAboutToBeReset,
                     this, &DapHistoryProxyModel::resetCountOnModelReset);
         }
         // Reset pass state when source model changes
         m_passInitialized = false;
-        scheduleCountUpdate();
-    });
+        scheduleCountUpdate(); });
 
     // Recalculate count after structural changes
+    // Keep only necessary hooks; final count published at end of pass
     connect(this, &QSortFilterProxyModel::rowsInserted, this, [this](const QModelIndex &, int, int)
             { scheduleCountUpdate(); });
     connect(this, &QSortFilterProxyModel::rowsRemoved, this, [this](const QModelIndex &, int, int)
-            { scheduleCountUpdate(); });
-    connect(this, &QSortFilterProxyModel::modelReset, this, [this]()
-            { scheduleCountUpdate(); });
-    connect(this, &QSortFilterProxyModel::layoutChanged, this, [this]()
             { scheduleCountUpdate(); });
 }
 
@@ -42,16 +38,15 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
         m_tmpDataLastActions.clear();
         m_countDays = 0;
         // Initialize days set for period filtering (non-range)
-        const_cast<DapHistoryProxyModel *>(this)->initializeDaysSet();
+        auto self = const_cast<DapHistoryProxyModel *>(this);
+        self->initializeDaysSet();
         m_passInitialized = true;
+        // Start a new pass id to guard async updates
+        ++self->m_passId;
     }
 
     const DapGenericModel<HistoryItem> *model = static_cast<DapGenericModel<HistoryItem> *>(sourceModel());
     if (!model)
-    {
-        return true;
-    }
-    else if (m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
     {
         return true;
     }
@@ -130,6 +125,24 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     {
         // Count only accepted items within this filtering pass for limiting
         ++m_acceptedInPass;
+    }
+
+    // Ensure count refresh after a full pass over source rows
+    if (model && source_row == model->size() - 1)
+    {
+        // Immediately publish the counted number of accepted rows for this pass
+        auto self = const_cast<DapHistoryProxyModel *>(this);
+        const quint64 currentPass = self->m_passId;
+        self->m_count = m_acceptedInPass;
+        self->tryCountChanged();
+
+        // Then asynchronously sync with actual rowCount once proxy finishes applying mapping
+        QTimer::singleShot(0, self, [self, currentPass]()
+                           {
+            if (currentPass != self->m_passId)
+                return;
+            self->m_count = self->rowCount();
+            self->tryCountChanged(); });
     }
 
     return accept;
@@ -259,8 +272,6 @@ void DapHistoryProxyModel::resetCountOnModelReset()
 {
     resetCount();
     m_passInitialized = false;
-    invalidateFilter();
-    scheduleCountUpdate();
 }
 
 void DapHistoryProxyModel::initializeDaysSet()
@@ -291,7 +302,14 @@ void DapHistoryProxyModel::scheduleCountUpdate()
 {
     // Update count asynchronously to reflect the final filtered rowCount
     QTimer::singleShot(0, this, [this]()
-                       {
-        m_count = rowCount();
-        tryCountChanged(); });
+    {
+        int newCount = rowCount();
+        // Guard: avoid overriding a valid non-zero count with transient zero during resets
+        if (newCount == 0 && m_count > 0)
+        {
+            return;
+        }
+        m_count = newCount;
+        tryCountChanged();
+    });
 }

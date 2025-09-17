@@ -210,12 +210,7 @@ Item {
                                 backgroundToolTip.color: currTheme.red
                                 scaleFactor: guiApp.scaleFactor
                                 onVisibleChanged: updatePos()
-
-                                Component.onCompleted: {
-                                    bottomRect.visible = false
-                                    bottomRect.height = 0
-                                    bottomRect.width = 0
-                                }
+                                bottomRect.visible: false
                             }
                         }
 

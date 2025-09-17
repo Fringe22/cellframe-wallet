@@ -61,6 +61,7 @@ private:
     mutable QString m_tmpDataLastActions = "";
     mutable bool m_passInitialized = false;
     mutable int m_acceptedInPass = 0;
+    mutable quint64 m_passId = 0;
 
     const QString LAST_ACTIONS_TEXT = "LastActions";
     const QString ALL_DAY_TEXT = "All time";
