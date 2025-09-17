@@ -10,14 +10,15 @@ DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
     initializeDaysSet();
 
     connect(this, &QSortFilterProxyModel::sourceModelChanged, this, [this]()
-            {
+    {
         if (sourceModel()) {
             connect(sourceModel(), &QAbstractItemModel::modelAboutToBeReset,
                     this, &DapHistoryProxyModel::resetCountOnModelReset);
         }
         // Reset pass state when source model changes
         m_passInitialized = false;
-        scheduleCountUpdate(); });
+        scheduleCountUpdate();
+    });
 
     // Recalculate count after structural changes
     connect(this, &QSortFilterProxyModel::rowsInserted, this, [this](const QModelIndex &, int, int)
@@ -52,7 +53,6 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     }
     else if (m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty())
     {
-        // Fast path: no filtering needed other than identity
         return true;
     }
 
@@ -259,6 +259,7 @@ void DapHistoryProxyModel::resetCountOnModelReset()
 {
     resetCount();
     m_passInitialized = false;
+    invalidateFilter();
     scheduleCountUpdate();
 }
 

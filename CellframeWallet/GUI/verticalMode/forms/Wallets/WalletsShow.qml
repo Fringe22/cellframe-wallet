@@ -246,7 +246,7 @@ Page {
 
                     id: transactionListView
                     visible: !loadHistory.visible && !loadData.visible
-                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    Layout.topMargin: loadWallet.visible ? 62 * guiApp.scaleFactor : 20 * guiApp.scaleFactor
                     Layout.preferredHeight: Math.min(contentHeight, 15 * heightDelegate)
                     Layout.fillWidth: true
                     model: modelHistory
