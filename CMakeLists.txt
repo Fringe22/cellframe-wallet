@@ -15,7 +15,7 @@ if(NOT IOS)
     endif()
 
     if(NOT DEFINED TEST_GROUPS)
-        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes,HttpClient)")
+        set(TEST_GROUPS "all" CACHE STRING "Comma-separated list of test groups to enable (all, or combination of: Helpers,handlers,Requests,SDKInterface,DapTypes,HttpClient,Handler)")
     endif()
 
     set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
@@ -97,8 +97,8 @@ add_definitions(
     -DDAP_BRAND="${BRAND}"
     -DDAP_BRAND_BASE_LO="${BRAND_BASE_LO}"
     -DDAP_BRAND_LO="${BRAND_LO}"
-    -DMIN_NODE_VERSION="5.4-24"
-    -DMAX_NODE_VERSION="5.4-24"
+    -DMIN_NODE_VERSION="5.4-28"
+    -DMAX_NODE_VERSION="5.4-28"
 )
 
 # Recursively find all source files

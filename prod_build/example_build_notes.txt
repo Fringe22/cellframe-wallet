@@ -1,0 +1,24 @@
+Cellframe Wallet v4.1-7 - TestFlight Build
+
+What's New:
+- Fixed iOS compatibility issues
+- Improved wallet performance
+- Enhanced security features
+- Updated UI/UX elements
+
+Bug Fixes:
+- Resolved crash on app launch
+- Fixed transaction display issues
+- Improved network connectivity
+
+Known Issues:
+- Some UI elements may appear differently on older devices
+- Network sync may take longer on slow connections
+
+Testing Notes:
+- Test wallet creation and import
+- Verify transaction sending and receiving
+- Check network connectivity
+- Test on different iOS versions (16.0+)
+
+For support or bug reports, please contact the development team. 

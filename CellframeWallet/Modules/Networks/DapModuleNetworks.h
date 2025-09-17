@@ -28,6 +28,7 @@ signals:
     void sigNetsLoading(bool isLoading);
     void sigNetLoadProgress(int progress);
     void sigUpdateItemNetLoad();
+    void sigNetListUpdated();
 
 private slots:
     void deleteNetworksSlot(const QStringList& list);

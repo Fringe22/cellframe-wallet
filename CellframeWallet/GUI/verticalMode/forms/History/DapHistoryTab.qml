@@ -40,7 +40,7 @@ Page
     {
         id:historyScreen
         anchors.fill: parent
-        dapHistoryTopPanel.onSelected: {
+        dapHistoryTopPanel.onSelected: function(status) {
             currentStatus = status
             modelHistory.setCurrentStatus(currentStatus)
         }

@@ -115,6 +115,8 @@ void DapModuleNetworks::networkListChangedSlot()
         m_modulesCtrl->setNodeIsConnected(false);
     else
         m_modulesCtrl->setNodeIsConnected(true);
+
+    emit sigNetListUpdated();
 }
 
 void DapModuleNetworks::deleteNetworksSlot(const QStringList& list)

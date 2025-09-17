@@ -229,7 +229,9 @@ Page {
 
                         enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
                         disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-
+                        enabledIconBlack: pathResources + pathTheme + "/icons/other/unlock_black.svg"
+                        disabledIconBlack: pathResources + pathTheme + "/icons/other/lock_black.svg"
+                        
                         Component.onCompleted: {
                             comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText;
                         }
@@ -245,7 +247,7 @@ Page {
                             target: walletModule
                             function onCurrentWalletChanged() {
                                 var currentWallet = walletModule.getCurrentWalletName();
-                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : defaultText;
+                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : comboBoxCurrentWallet.defaultText;
                             }
                         }
 
@@ -264,6 +266,15 @@ Page {
             anchors.fill: headerWindow
             source: headerWindow
             radius: 16
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            propagateComposedEvents: true
+            onPressed: function(mouse) {
+                parent.forceActiveFocus();
+                mouse.accepted = false;
+            }
         }
     }
 
@@ -349,6 +360,11 @@ Page {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     DapWebMessagePopup {
@@ -391,6 +407,21 @@ Page {
 
         onOpened: blurBackground = true
         onClosed: blurBackground = false
+    }
+
+    // Outdated wallets popup (vertical)
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopupVertical
+        anchors.fill: parent
+        visible: false
+        z: 1000
+    }
+
+    Connections {
+        target: walletModule
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopupVertical.smartOpen(title, message, wallets);
+        }
     }
 
     Connections {

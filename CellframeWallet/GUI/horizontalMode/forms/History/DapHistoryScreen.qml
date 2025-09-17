@@ -42,6 +42,8 @@ Page
                 anchors.fill: parent
                 ListView
                 {
+                    property bool initialPositioningDone: false
+                    
                     id: listViewHistory
                     anchors.fill: parent
                     visible: txExplorerModule.statusInit
@@ -59,6 +61,17 @@ Page
                         active: true
                     }
                     currentIndex: logicExplorer.selectTxIndex
+                    
+                    onModelChanged: {
+                        if (!initialPositioningDone && modelHistory.count > 0) {
+                            visible = false
+                            Qt.callLater(() => {
+                                positionViewAtBeginning()
+                                initialPositioningDone = true
+                                visible = true
+                            })
+                        }
+                    }
                 }
 
                 ColumnLayout{
