@@ -15,63 +15,6 @@ Page {
     // Internal loading state
     property bool isLoading: !app.nodeMode ? (isShowLoadProgress && ((percentLoading < 100 || doneDelay))) : false
 
-    // Decoupled status text to avoid binding loop on Text.text
-    property string statusText: ""
-    // Trackers to trigger recompute without deep binding chains
-    property int _plTracker: percentLoading
-    on_PlTrackerChanged: recalcStatusText()
-    property bool _dlTracker: doneDelay
-    on_DlTrackerChanged: recalcStatusText()
-    property bool _nwTracker: isNodeWorking
-    on_NwTrackerChanged: recalcStatusText()
-    property bool _installedTracker: cellframeNodeWrapper.nodeInstalled
-    on_InstalledTrackerChanged: recalcStatusText()
-    property bool _serviceLoadedTracker: cellframeNodeWrapper.nodeServiceLoaded
-    on_ServiceLoadedTrackerChanged: recalcStatusText()
-    property int _nodeModeTracker: app.nodeMode
-    on_NodeModeTrackerChanged: recalcStatusText()
-    Component.onCompleted: recalcStatusText()
-
-    // Image source decoupled to break binding loops
-    property string loaderSource: ""
-
-    function recalcStatusText() {
-        // compute loader source too to avoid binding loops
-        if (app.nodeMode === 0) {
-            if (!cellframeNodeWrapper.nodeServiceLoaded) {
-                loaderSource = pathResources + pathTheme + "/icons/other/disabled-node_icon.svg";
-            } else if (percentLoading >= 100 || doneDelay) {
-                loaderSource = pathResources + pathTheme + "/icons/other/check_icon.svg";
-            } else {
-                loaderSource = pathResources + pathTheme + "/icons/other/loader_orange.svg";
-            }
-        } else {
-            loaderSource = pathResources + pathTheme + "/icons/other/loader_orange.svg";
-        }
-
-        if (app.nodeMode === 0) {
-            if (!cellframeNodeWrapper.nodeInstalled) {
-                statusText = qsTr("Node is not installed.");
-            } else if (!cellframeNodeWrapper.nodeServiceLoaded) {
-                statusText = qsTr("The node services are disabled. They can be enabled in the Settings tab.");
-            } else if (percentLoading >= 100 || doneDelay) {
-                statusText = qsTr("The node has loaded.");
-            } else if (percentLoading) {
-                statusText = qsTr("The node is currently being launched ") + percentLoading + "/100%";
-            } else if (isNodeWorking) {
-                statusText = qsTr("The node is currently being launched. Receving data from the node...");
-            } else if (!isNodeWorking) {
-                statusText = qsTr("The node has stopped. Please start it to continue using the wallet.");
-            } else {
-                statusText = qsTr("Unknown status node.");
-            }
-        } else if (!isNodeWorking) {
-            statusText = qsTr("No connection to the node. Trying to connect...");
-        } else {
-            statusText = "";
-        }
-    }
-
     height: 60 * guiApp.scaleFactor
     background: Rectangle {
         color: "transparent"
@@ -134,7 +77,17 @@ Page {
             smooth: true
             antialiasing: true
             fillMode: Image.PreserveAspectFit
-            source: loaderSource
+            source: {
+                if (app.nodeMode === 0) {
+                    if (!cellframeNodeWrapper.nodeServiceLoaded)
+                        return pathResources + pathTheme + "/icons/other/disabled-node_icon.svg";
+                    else if (percentLoading >= 100 || doneDelay)
+                        return pathResources + pathTheme + "/icons/other/check_icon.svg";
+                    else
+                        return pathResources + pathTheme + "/icons/other/loader_orange.svg";
+                } else
+                    return pathResources + pathTheme + "/icons/other/loader_orange.svg";
+            }
 
             RotationAnimator {
                 target: loader
@@ -171,7 +124,27 @@ Page {
             anchors.rightMargin: 8 * guiApp.scaleFactor
             font: mainFont.dapFont.regular14
             color: currTheme.white
-            text: statusText
+            text: {
+                if (app.nodeMode === 0) {
+                    if (!cellframeNodeWrapper.nodeInstalled)
+                        return qsTr("Node is not installed.");
+                    else if (!cellframeNodeWrapper.nodeServiceLoaded)
+                        return qsTr("The node services are disabled. They can be enabled in the Settings tab.");
+                    else if (percentLoading >= 100 || doneDelay)
+                        return qsTr("The node has loaded.");
+                    else if (percentLoading)
+                        return qsTr("The node is currently being launched ") + percentLoading + "/100%";
+                    else if (isNodeWorking)
+                        return qsTr("The node is currently being launched. Receving data from the node...");
+                    else if (!isNodeWorking)
+                        return qsTr("The node has stopped. Please start it to continue using the wallet.");
+                    else
+                        return qsTr("Unknown status node.");
+                } else if (!isNodeWorking) {
+                    return qsTr("No connection to the node. Trying to connect...");
+                } else
+                    return "";
+            }
         }
     }
 
