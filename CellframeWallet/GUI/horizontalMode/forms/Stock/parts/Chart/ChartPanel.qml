@@ -490,7 +490,7 @@ Item
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            candleLogic.onChandleSelected:
+            candleLogic.onChandleSelected: function(timeValue)
             {
                 var date = new Date(timeValue)
 

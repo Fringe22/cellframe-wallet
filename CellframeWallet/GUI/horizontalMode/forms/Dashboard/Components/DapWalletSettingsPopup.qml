@@ -280,7 +280,7 @@ Item {
     {
         if(mainWindow.currentActivePage !== dashboardScreenPath)
         {
-            mainWindow.openOtherPage(dashboardScreenPath)
+            mainWindow.openWalletPage()
         }
     }
 

@@ -288,6 +288,7 @@ Rectangle {
     signal modelPairsUpdated
     signal modelTokenPriceHistoryUpdated
     signal checkWebRequest
+    signal openWalletScreen
     signal openRequests
 
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
@@ -1119,8 +1120,8 @@ Rectangle {
         }
     }
 
-    function openOtherPage(page)
+    function openWalletPage()
     {
-        mainScreenStack.setInitialItem(page);
+        openWalletScreen()
     }
 }
