@@ -51,6 +51,28 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
         return true;
     }
 
+    bool fastMode = (m_networkFilter == "All" && m_currentPeriod == ALL_DAY_TEXT && !m_isLastActions && m_currentStatus == "All statuses" && m_filterString.isEmpty());
+
+    if (fastMode)
+    {
+        // Accept immediately and maintain counts without heavy checks
+        ++m_acceptedInPass;
+        if (source_row == model->size() - 1)
+        {
+            auto self = const_cast<DapHistoryProxyModel *>(this);
+            const quint64 currentPass = self->m_passId;
+            self->m_count = m_acceptedInPass;
+            self->tryCountChanged();
+            QTimer::singleShot(0, self, [self, currentPass]()
+                               {
+                if (currentPass != self->m_passId)
+                    return;
+                self->m_count = self->rowCount();
+                self->tryCountChanged(); });
+        }
+        return true;
+    }
+
     HistoryItem item = model->getItem(source_row);
     bool isNetwork = false;
     bool isPeriod = false;
@@ -302,7 +324,7 @@ void DapHistoryProxyModel::scheduleCountUpdate()
 {
     // Update count asynchronously to reflect the final filtered rowCount
     QTimer::singleShot(0, this, [this]()
-    {
+                       {
         int newCount = rowCount();
         // Guard: avoid overriding a valid non-zero count with transient zero during resets
         if (newCount == 0 && m_count > 0)
@@ -310,6 +332,5 @@ void DapHistoryProxyModel::scheduleCountUpdate()
             return;
         }
         m_count = newCount;
-        tryCountChanged();
-    });
+        tryCountChanged(); });
 }
