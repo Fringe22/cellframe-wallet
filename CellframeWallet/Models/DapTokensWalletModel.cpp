@@ -10,55 +10,52 @@ struct ItemTokensBridge::Data
     DapTokensWalletModel::Item *item;
     QModelIndex begin, end;
 
-    Data (DapTokensWalletModel *a_model, DapTokensWalletModel::Item *a_item) : model (a_model), item (a_item) {}
-    Data (const Data &a_src) = default;
-    Data (Data &&a_src) = default;
+    Data(DapTokensWalletModel *a_model, DapTokensWalletModel::Item *a_item) : model(a_model), item(a_item) {}
+    Data(const Data &a_src) = default;
+    Data(Data &&a_src) = default;
 
-    Data &operator =(const Data &a_src) = default;
-    Data &operator =(Data &&a_src) = default;
+    Data &operator=(const Data &a_src) = default;
+    Data &operator=(Data &&a_src) = default;
 };
 
-static const QHash<QString, DapTokensWalletModel::DapTokensWalletModel::FieldId> s_fieldIdMap = 
+static const QHash<QString, DapTokensWalletModel::DapTokensWalletModel::FieldId> s_fieldIdMap =
     {
-        {"isLoad",              DapTokensWalletModel::FieldId::isLoad},
-        {"tokenName",           DapTokensWalletModel::FieldId::tokenName},
-        {"value",               DapTokensWalletModel::FieldId::value},
-        {"valueDatoshi",        DapTokensWalletModel::FieldId::valueDatoshi},
-        {"tiker",               DapTokensWalletModel::FieldId::tiker},
-        {"network",             DapTokensWalletModel::FieldId::network},
-        {"availableDatoshi",    DapTokensWalletModel::FieldId::availableDatoshi},
-        {"availableCoins",      DapTokensWalletModel::FieldId::availableCoins}        
-        };
+        {"isLoad", DapTokensWalletModel::FieldId::isLoad},
+        {"tokenName", DapTokensWalletModel::FieldId::tokenName},
+        {"value", DapTokensWalletModel::FieldId::value},
+        {"valueDatoshi", DapTokensWalletModel::FieldId::valueDatoshi},
+        {"tiker", DapTokensWalletModel::FieldId::tiker},
+        {"network", DapTokensWalletModel::FieldId::network},
+        {"availableDatoshi", DapTokensWalletModel::FieldId::availableDatoshi},
+        {"availableCoins", DapTokensWalletModel::FieldId::availableCoins}};
 
 static DapTokensWalletModel::Item _dummy();
 
-DapTokensWalletModel::DapTokensWalletModel (QObject *a_parent)
-    : QAbstractTableModel (a_parent)
+DapTokensWalletModel::DapTokensWalletModel(QObject *a_parent)
+    : QAbstractTableModel(a_parent)
 {
-    connect (this, &DapTokensWalletModel::sigSizeChanged,
+    connect(this, &DapTokensWalletModel::sigSizeChanged,
             this, [this]
-            {
-                emit sizeChanged();
-            });
+            { emit sizeChanged(); });
 }
 
-DapTokensWalletModel::DapTokensWalletModel (const DapTokensWalletModel &a_src)
-    : QAbstractTableModel (a_src.parent())
+DapTokensWalletModel::DapTokensWalletModel(const DapTokensWalletModel &a_src)
+    : QAbstractTableModel(a_src.parent())
 {
-    operator= (a_src);
+    operator=(a_src);
 }
 
-DapTokensWalletModel::DapTokensWalletModel (DapTokensWalletModel &&a_src)
-    : QAbstractTableModel (a_src.parent())
+DapTokensWalletModel::DapTokensWalletModel(DapTokensWalletModel &&a_src)
+    : QAbstractTableModel(a_src.parent())
 {
-    operator= (a_src);
+    operator=(a_src);
 }
 
 DapTokensWalletModel::~DapTokensWalletModel()
 {
 }
 
-int DapTokensWalletModel::rowCount (const QModelIndex &parent) const
+int DapTokensWalletModel::rowCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
         return 0;
@@ -66,7 +63,7 @@ int DapTokensWalletModel::rowCount (const QModelIndex &parent) const
     return m_items.size();
 }
 
-int DapTokensWalletModel::columnCount (const QModelIndex &parent) const
+int DapTokensWalletModel::columnCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
         return 0;
@@ -74,14 +71,14 @@ int DapTokensWalletModel::columnCount (const QModelIndex &parent) const
     return s_fieldIdMap.size();
 }
 
-QVariant DapTokensWalletModel::data (const QModelIndex &index, int role) const
+QVariant DapTokensWalletModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    auto field        = DapTokensWalletModel::FieldId (role);
-    const auto &item  = m_items.at (index.row());
-    return _getValue (item, int (field));
+    auto field = DapTokensWalletModel::FieldId(role);
+    const auto &item = m_items.at(index.row());
+    return _getValue(item, int(field));
 }
 
 QHash<int, QByteArray> DapTokensWalletModel::roleNames() const
@@ -90,9 +87,31 @@ QHash<int, QByteArray> DapTokensWalletModel::roleNames() const
 
     if (names.isEmpty())
         for (auto i = s_fieldIdMap.cbegin(), e = s_fieldIdMap.cend(); i != e; i++)
-            names[int (i.value())] = i.key().toUtf8();
+            names[int(i.value())] = i.key().toUtf8();
 
     return names;
+}
+
+int DapTokensWalletModel::indexOf(const QString &a_roleName, const QVariant &a_value) const
+{
+    int role = fieldId(a_roleName);
+    if (role < 0)
+        return -1;
+
+    for (int i = 0; i < m_items.size(); ++i)
+    {
+        if (data(index(i, 0), role) == a_value)
+            return i;
+    }
+    return -1;
+}
+
+QVariant DapTokensWalletModel::getBy(const QString &a_roleName, const QVariant &a_value) const
+{
+    int idx = indexOf(a_roleName, a_value);
+    if (idx < 0)
+        return QVariant();
+    return get(idx);
 }
 
 void DapTokensWalletModel::updateAllToken(const QList<CommonWallet::WalletTokensInfo> &tokens)
@@ -100,40 +119,40 @@ void DapTokensWalletModel::updateAllToken(const QList<CommonWallet::WalletTokens
     beginResetModel();
     m_items.clear();
 
-    for(const CommonWallet::WalletTokensInfo& item: tokens)
+    for (const CommonWallet::WalletTokensInfo &item : tokens)
     {
         m_items.append(DapTokensWalletModel::Item(item));
     }
-    
+
     // Sort tokens by name after population
     sortTokensByName();
-    
+
     endResetModel();
 }
 
-void DapTokensWalletModel::addToken(const CommonWallet::WalletTokensInfo& token)
+void DapTokensWalletModel::addToken(const CommonWallet::WalletTokensInfo &token)
 {
     int index = m_items.size();
 
-    beginInsertRows (QModelIndex(), index, index);
+    beginInsertRows(QModelIndex(), index, index);
     m_items.append(DapTokensWalletModel::Item(token));
     endInsertRows();
 }
 
-void DapTokensWalletModel::setDataFromOtherModel(const QList<DapTokensWalletModel::Item>& items)
+void DapTokensWalletModel::setDataFromOtherModel(const QList<DapTokensWalletModel::Item> &items)
 {
     beginResetModel();
     m_items.clear();
     m_items.append(items);
-    
+
     // Sort tokens by name after setting data
     sortTokensByName();
-    
+
     emit sizeChanged();
     endResetModel();
 }
 
-int DapTokensWalletModel::indexOf (const DapTokensWalletModel::Item &a_item) const
+int DapTokensWalletModel::indexOf(const DapTokensWalletModel::Item &a_item) const
 {
     int index = 0;
 
@@ -144,14 +163,14 @@ int DapTokensWalletModel::indexOf (const DapTokensWalletModel::Item &a_item) con
     return -1;
 }
 
-const DapTokensWalletModel::Item &DapTokensWalletModel::at (int a_index) const
+const DapTokensWalletModel::Item &DapTokensWalletModel::at(int a_index) const
 {
-    return const_cast<DapTokensWalletModel *> (this)->_get (a_index);
+    return const_cast<DapTokensWalletModel *>(this)->_get(a_index);
 }
 
-DapTokensWalletModel::Item DapTokensWalletModel::value (int a_index) const
+DapTokensWalletModel::Item DapTokensWalletModel::value(int a_index) const
 {
-    return at (a_index);
+    return at(a_index);
 }
 
 int DapTokensWalletModel::size() const
@@ -159,29 +178,29 @@ int DapTokensWalletModel::size() const
     return m_items.size();
 }
 
-QVariant DapTokensWalletModel::get (int a_index)
+QVariant DapTokensWalletModel::get(int a_index)
 {
-    return QVariant::fromValue (new ItemTokensBridge (new ItemTokensBridge::Data (this, &_get (a_index))));
+    return QVariant::fromValue(new ItemTokensBridge(new ItemTokensBridge::Data(this, &_get(a_index))));
 }
 
 const QVariant DapTokensWalletModel::get(int a_index) const
 {
-    return const_cast<DapTokensWalletModel*>(this)->get (a_index);
+    return const_cast<DapTokensWalletModel *>(this)->get(a_index);
 }
 
-QVariant DapTokensWalletModel::get(const QString& tokenName) const
+QVariant DapTokensWalletModel::get(const QString &tokenName) const
 {
     int size = m_items.size();
     int index = -1;
     for (int i = 0; i < size; i++)
     {
-        if(m_items[i].tokenName == tokenName)
+        if (m_items[i].tokenName == tokenName)
         {
             index = i;
             break;
         }
     }
-    return  get(index);
+    return get(index);
 }
 
 DapTokensWalletModel::Item &DapTokensWalletModel::_get(int a_index)
@@ -199,12 +218,12 @@ DapTokensWalletModel::Item &DapTokensWalletModel::_get(int a_index)
 
 const DapTokensWalletModel::Item &DapTokensWalletModel::_get(int a_index) const
 {
-    return const_cast<DapTokensWalletModel*>(this)->_get (a_index);
+    return const_cast<DapTokensWalletModel *>(this)->_get(a_index);
 }
 
-int DapTokensWalletModel::fieldId (const QString &a_fieldName) const
+int DapTokensWalletModel::fieldId(const QString &a_fieldName) const
 {
-    return int (s_fieldIdMap.value (a_fieldName, DapTokensWalletModel::FieldId::invalid));
+    return int(s_fieldIdMap.value(a_fieldName, DapTokensWalletModel::FieldId::invalid));
 }
 
 const DapTokensWalletModel::Item &DapTokensWalletModel::getItem(int a_index) const
@@ -230,46 +249,55 @@ DapTokensWalletModel::ConstIterator DapTokensWalletModel::cend()
     return m_items.cend();
 }
 
-QVariant DapTokensWalletModel::_getValue (const DapTokensWalletModel::Item &a_item, int a_fieldId)
+QVariant DapTokensWalletModel::_getValue(const DapTokensWalletModel::Item &a_item, int a_fieldId)
 {
-    switch (DapTokensWalletModel::FieldId (a_fieldId))
+    switch (DapTokensWalletModel::FieldId(a_fieldId))
     {
-    case DapTokensWalletModel::FieldId::invalid: break;
+    case DapTokensWalletModel::FieldId::invalid:
+        break;
 
-    case DapTokensWalletModel::FieldId::isLoad:          return a_item.isLoad;
-    case DapTokensWalletModel::FieldId::tokenName:          return a_item.tokenName;
-    case DapTokensWalletModel::FieldId::value:              return a_item.value;
-    case DapTokensWalletModel::FieldId::valueDatoshi:       return a_item.valueDatoshi;
-    case DapTokensWalletModel::FieldId::tiker:              return a_item.tiker;
-    case DapTokensWalletModel::FieldId::network:            return a_item.network;
-    case DapTokensWalletModel::FieldId::availableDatoshi:   return a_item.availableDatoshi;
-    case DapTokensWalletModel::FieldId::availableCoins:     return a_item.availableCoins;
+    case DapTokensWalletModel::FieldId::isLoad:
+        return a_item.isLoad;
+    case DapTokensWalletModel::FieldId::tokenName:
+        return a_item.tokenName;
+    case DapTokensWalletModel::FieldId::value:
+        return a_item.value;
+    case DapTokensWalletModel::FieldId::valueDatoshi:
+        return a_item.valueDatoshi;
+    case DapTokensWalletModel::FieldId::tiker:
+        return a_item.tiker;
+    case DapTokensWalletModel::FieldId::network:
+        return a_item.network;
+    case DapTokensWalletModel::FieldId::availableDatoshi:
+        return a_item.availableDatoshi;
+    case DapTokensWalletModel::FieldId::availableCoins:
+        return a_item.availableCoins;
     }
 
     return QVariant();
 }
 
-QVariant DapTokensWalletModel::operator[] (int a_index)
+QVariant DapTokensWalletModel::operator[](int a_index)
 {
-    return get (a_index);
+    return get(a_index);
 }
 
-const QVariant DapTokensWalletModel::operator[] (int a_index) const
+const QVariant DapTokensWalletModel::operator[](int a_index) const
 {
-    return get (a_index);
+    return get(a_index);
 }
 
-DapTokensWalletModel &DapTokensWalletModel::operator= (const DapTokensWalletModel &a_src)
+DapTokensWalletModel &DapTokensWalletModel::operator=(const DapTokensWalletModel &a_src)
 {
-    m_items  = a_src.m_items;
+    m_items = a_src.m_items;
     return *this;
 }
 
-DapTokensWalletModel &DapTokensWalletModel::operator= (DapTokensWalletModel &&a_src)
+DapTokensWalletModel &DapTokensWalletModel::operator=(DapTokensWalletModel &&a_src)
 {
     if (this != &a_src)
     {
-        m_items       = a_src.m_items;
+        m_items = a_src.m_items;
     }
     return *this;
 }
@@ -279,36 +307,34 @@ DapTokensWalletModel::Item _dummy()
     return DapTokensWalletModel::Item();
 }
 
-ItemTokensBridge::ItemTokensBridge (ItemTokensBridge::Data *a_data)
-    : d (a_data)
+ItemTokensBridge::ItemTokensBridge(ItemTokensBridge::Data *a_data)
+    : d(a_data)
 {
     if (!d || !d->model)
         return;
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::isLoadChanged);
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::tokenNameChanged);
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::valueChanged);
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::valueDatoshiChanged);
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::tikerChanged);
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::networkChanged); 
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::availableDatoshiChanged); 
-    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::availableCoinsChanged); 
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::isLoadChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::tokenNameChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::valueChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::valueDatoshiChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::tikerChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::networkChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::availableDatoshiChanged);
+    connect(d->model, &QAbstractTableModel::dataChanged, this, &ItemTokensBridge::availableCoinsChanged);
 }
 
-ItemTokensBridge::ItemTokensBridge (QObject *a_parent)
-    : QObject (a_parent)
-    , d (nullptr)
+ItemTokensBridge::ItemTokensBridge(QObject *a_parent)
+    : QObject(a_parent), d(nullptr)
 {
-
 }
 
-ItemTokensBridge::ItemTokensBridge (const ItemTokensBridge &a_src)
+ItemTokensBridge::ItemTokensBridge(const ItemTokensBridge &a_src)
 {
-    operator = (a_src);
+    operator=(a_src);
 }
 
-ItemTokensBridge::ItemTokensBridge (ItemTokensBridge &&a_src)
+ItemTokensBridge::ItemTokensBridge(ItemTokensBridge &&a_src)
 {
-    operator = (std::move (a_src));
+    operator=(std::move(a_src));
 }
 
 ItemTokensBridge::~ItemTokensBridge()
@@ -356,18 +382,18 @@ QString ItemTokensBridge::availableCoins() const
     return (d && d->item) ? d->item->availableCoins : QString();
 }
 
-ItemTokensBridge &ItemTokensBridge::operator =(const ItemTokensBridge &a_src)
+ItemTokensBridge &ItemTokensBridge::operator=(const ItemTokensBridge &a_src)
 {
     if (this != &a_src)
-        d = new Data (*a_src.d);
+        d = new Data(*a_src.d);
     return *this;
 }
 
-ItemTokensBridge &ItemTokensBridge::operator =(ItemTokensBridge &&a_src)
+ItemTokensBridge &ItemTokensBridge::operator=(ItemTokensBridge &&a_src)
 {
     if (this != &a_src)
     {
-        d = std::move (a_src.d);
+        d = std::move(a_src.d);
         a_src.d = nullptr;
     }
     return *this;
@@ -377,11 +403,11 @@ void DapTokensWalletModel::sortTokensByName()
 {
     if (m_items.isEmpty())
         return;
-    
-    // Sort tokens by name in alphabetical order (case-insensitive)
-    std::sort(m_items.begin(), m_items.end(), 
-        [](const DapTokensWalletModel::Item& a, const DapTokensWalletModel::Item& b) {
-            return a.tokenName.toLower() < b.tokenName.toLower();
-        });
-}
 
+    // Sort tokens by name in alphabetical order (case-insensitive)
+    std::sort(m_items.begin(), m_items.end(),
+              [](const DapTokensWalletModel::Item &a, const DapTokensWalletModel::Item &b)
+              {
+                  return a.tokenName.toLower() < b.tokenName.toLower();
+              });
+}

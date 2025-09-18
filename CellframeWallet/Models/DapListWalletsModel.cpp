@@ -13,12 +13,12 @@ struct ItemListWalletBridge::Data
     DapListWalletsModel::Item *item;
     QModelIndex begin, end;
 
-    Data (DapListWalletsModel *a_model, DapListWalletsModel::Item *a_item) : model (a_model), item (a_item) {}
-    Data (const Data &a_src) = default;
-    Data (Data &&a_src) = default;
+    Data(DapListWalletsModel *a_model, DapListWalletsModel::Item *a_item) : model(a_model), item(a_item) {}
+    Data(const Data &a_src) = default;
+    Data(Data &&a_src) = default;
 
-    Data &operator =(const Data &a_src) = default;
-    Data &operator =(Data &&a_src) = default;
+    Data &operator=(const Data &a_src) = default;
+    Data &operator=(Data &&a_src) = default;
 };
 
 static const QHash<QString, DapListWalletsModel::DapListWalletsModel::FieldId> s_fieldIdMap =
@@ -32,23 +32,21 @@ static const QHash<QString, DapListWalletsModel::DapListWalletsModel::FieldId> s
         {"isSignatureOutdated", DapListWalletsModel::FieldId::isSignatureOutdated},
     };
 
-DapListWalletsModel::DapListWalletsModel (QObject *a_parent)
-    : QAbstractTableModel (a_parent)
+DapListWalletsModel::DapListWalletsModel(QObject *a_parent)
+    : QAbstractTableModel(a_parent)
 {
-    connect (this, &DapListWalletsModel::sigSizeChanged,
+    connect(this, &DapListWalletsModel::sigSizeChanged,
             this, [this]
-            {
-                emit sizeChanged();
-            });
+            { emit sizeChanged(); });
 }
 
-DapListWalletsModel::DapListWalletsModel (const DapListWalletsModel &a_src)
-    : QAbstractTableModel (a_src.parent())
+DapListWalletsModel::DapListWalletsModel(const DapListWalletsModel &a_src)
+    : QAbstractTableModel(a_src.parent())
 {
 }
 
-DapListWalletsModel::DapListWalletsModel (DapListWalletsModel &&a_src)
-    : QAbstractTableModel (a_src.parent())
+DapListWalletsModel::DapListWalletsModel(DapListWalletsModel &&a_src)
+    : QAbstractTableModel(a_src.parent())
 {
 }
 
@@ -56,7 +54,7 @@ DapListWalletsModel::~DapListWalletsModel()
 {
 }
 
-int DapListWalletsModel::rowCount (const QModelIndex &parent) const
+int DapListWalletsModel::rowCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
         return 0;
@@ -64,7 +62,7 @@ int DapListWalletsModel::rowCount (const QModelIndex &parent) const
     return m_items.size();
 }
 
-int DapListWalletsModel::columnCount (const QModelIndex &parent) const
+int DapListWalletsModel::columnCount(const QModelIndex &parent) const
 {
     if (parent.isValid())
         return 0;
@@ -72,16 +70,17 @@ int DapListWalletsModel::columnCount (const QModelIndex &parent) const
     return s_fieldIdMap.size();
 }
 
-QVariant DapListWalletsModel::data (const QModelIndex &index, int role) const
+QVariant DapListWalletsModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    const auto &item  = m_items.at (index.row());
+    const auto &item = m_items.at(index.row());
 
-    switch (DapListWalletsModel::FieldId (DapListWalletsModel::FieldId (role)))
+    switch (DapListWalletsModel::FieldId(DapListWalletsModel::FieldId(role)))
     {
-    case DapListWalletsModel::FieldId::invalid: break;
+    case DapListWalletsModel::FieldId::invalid:
+        break;
 
     case DapListWalletsModel::FieldId::walletName:      return item.walletName;
     case DapListWalletsModel::FieldId::signature:       return item.signature;
@@ -100,19 +99,42 @@ QHash<int, QByteArray> DapListWalletsModel::roleNames() const
 
     if (names.isEmpty())
         for (auto i = s_fieldIdMap.cbegin(), e = s_fieldIdMap.cend(); i != e; i++)
-            names[int (i.value())] = i.key().toUtf8();
+            names[int(i.value())] = i.key().toUtf8();
 
     return names;
 }
 
-QVariant DapListWalletsModel::get (int a_index)
+int DapListWalletsModel::indexOf(const QString &a_roleName, const QVariant &a_value) const
 {
-    return QVariant::fromValue (new ItemListWalletBridge (new ItemListWalletBridge::Data (this, &_get (a_index))));
+    auto it = s_fieldIdMap.constFind(a_roleName);
+    if (it == s_fieldIdMap.cend())
+        return -1;
+
+    int role = static_cast<int>(it.value());
+    for (int i = 0; i < m_items.size(); ++i)
+    {
+        if (data(index(i, 0), role) == a_value)
+            return i;
+    }
+    return -1;
+}
+
+QVariant DapListWalletsModel::getBy(const QString &a_roleName, const QVariant &a_value) const
+{
+    int idx = indexOf(a_roleName, a_value);
+    if (idx < 0)
+        return QVariant();
+    return get(idx);
+}
+
+QVariant DapListWalletsModel::get(int a_index)
+{
+    return QVariant::fromValue(new ItemListWalletBridge(new ItemListWalletBridge::Data(this, &_get(a_index))));
 }
 
 const QVariant DapListWalletsModel::get(int a_index) const
 {
-    return const_cast<DapListWalletsModel*>(this)->get (a_index);
+    return const_cast<DapListWalletsModel *>(this)->get(a_index);
 }
 
 DapListWalletsModel::Item &DapListWalletsModel::_get(int a_index)
@@ -130,7 +152,7 @@ DapListWalletsModel::Item &DapListWalletsModel::_get(int a_index)
 
 const DapListWalletsModel::Item &DapListWalletsModel::_get(int a_index) const
 {
-    return const_cast<DapListWalletsModel*>(this)->_get (a_index);
+    return const_cast<DapListWalletsModel *>(this)->_get(a_index);
 }
 
 bool DapListWalletsModel::isSignatureOutdated(const QString &signature) const
@@ -141,15 +163,16 @@ bool DapListWalletsModel::isSignatureOutdated(const QString &signature) const
 
 void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::WalletInfo>& wallets)
 {
-    beginResetModel ();
+    beginResetModel();
     m_items.clear();
-    for(const QString& walletName: wallets.keys())
+    for (const QString &walletName : wallets.keys())
     {
         DapListWalletsModel::Item item;
-        const auto& tmpWallet = wallets[walletName];
+        const auto &tmpWallet = wallets[walletName];
         item.walletName = tmpWallet.walletName;
         item.signature = tmpWallet.walletInfo.isEmpty() ? QString() : tmpWallet.walletInfo.begin()->walletSign;
         item.statusProtected = tmpWallet.status;
+        item.publicKeyHash = tmpWallet.publicKeyHash;
         item.isLoad = tmpWallet.isLoad;
         item.isMigrate = tmpWallet.isMigrate;
         item.isNodeWallet = tmpWallet.isNodeWallet;
@@ -158,7 +181,7 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
     }
 
     endResetModel();
-    emit dataChanged(index (0, 0), index (m_items.size(), 0));
+    emit dataChanged(index(0, 0), index(m_items.size(), 0));
     emit sizeChanged();
 }
 
@@ -171,17 +194,22 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
         {
             continue;
         }
-        bool hasChanges = false;
+        bool needsUpdate = false;
         
         if(item.statusProtected != wallet.status)
         {
             item.statusProtected = wallet.status;
-            hasChanges = true;
+            needsUpdate = true;
         }
-        if(item.isLoad != wallet.isLoad)
+        if (item.publicKeyHash != wallet.publicKeyHash)
+        {
+            item.publicKeyHash = wallet.publicKeyHash;
+            needsUpdate = true;
+        }
+        if (item.isLoad != wallet.isLoad)
         {
             item.isLoad = wallet.isLoad;
-            hasChanges = true;
+            needsUpdate = true;
         }
         
         // Update signature and outdated status if wallet info is available
@@ -192,11 +220,11 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
             {
                 item.signature = newSignature;
                 item.isSignatureOutdated = isSignatureOutdated(newSignature);
-                hasChanges = true;
+                needsUpdate = true;
             }
         }
         
-        if(hasChanges)
+        if(needsUpdate)
         {
             // Notify that this specific row has changed
             emit dataChanged(index(i, 0), index(i, 0));
@@ -244,8 +272,8 @@ void DapListWalletsModel::clear()
     emit sizeChanged();
 }
 
-ItemListWalletBridge::ItemListWalletBridge (ItemListWalletBridge::Data *a_data)
-    : d (a_data)
+ItemListWalletBridge::ItemListWalletBridge(ItemListWalletBridge::Data *a_data)
+    : d(a_data)
 {
     if (!d || !d->model)
         return;
@@ -258,21 +286,19 @@ ItemListWalletBridge::ItemListWalletBridge (ItemListWalletBridge::Data *a_data)
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemListWalletBridge::isSignatureOutdatedChanged);
 }
 
-ItemListWalletBridge::ItemListWalletBridge (QObject *a_parent)
-    : QObject (a_parent)
-    , d (nullptr)
+ItemListWalletBridge::ItemListWalletBridge(QObject *a_parent)
+    : QObject(a_parent), d(nullptr)
 {
-
 }
 
-ItemListWalletBridge::ItemListWalletBridge (const ItemListWalletBridge &a_src)
+ItemListWalletBridge::ItemListWalletBridge(const ItemListWalletBridge &a_src)
 {
-    operator = (a_src);
+    operator=(a_src);
 }
 
-ItemListWalletBridge::ItemListWalletBridge (ItemListWalletBridge &&a_src)
+ItemListWalletBridge::ItemListWalletBridge(ItemListWalletBridge &&a_src)
 {
-    operator = (std::move (a_src));
+    operator=(std::move(a_src));
 }
 
 ItemListWalletBridge::~ItemListWalletBridge()
@@ -293,6 +319,11 @@ QString ItemListWalletBridge::signature() const
 QString ItemListWalletBridge::statusProtected() const
 {
     return (d && d->item) ? d->item->statusProtected : QString();
+}
+
+QString ItemListWalletBridge::publicKeyHash() const
+{
+    return (d && d->item) ? d->item->publicKeyHash : QString();
 }
 
 bool ItemListWalletBridge::isLoad() const
@@ -318,15 +349,15 @@ bool ItemListWalletBridge::isSignatureOutdated() const
 ItemListWalletBridge &ItemListWalletBridge::operator =(const ItemListWalletBridge &a_src)
 {
     if (this != &a_src)
-        d = new Data (*a_src.d);
+        d = new Data(*a_src.d);
     return *this;
 }
 
-ItemListWalletBridge &ItemListWalletBridge::operator =(ItemListWalletBridge &&a_src)
+ItemListWalletBridge &ItemListWalletBridge::operator=(ItemListWalletBridge &&a_src)
 {
     if (this != &a_src)
     {
-        d = std::move (a_src.d);
+        d = std::move(a_src.d);
         a_src.d = nullptr;
     }
     return *this;

@@ -27,6 +27,19 @@ DapPage {
     ///@detalis Path to the right panel of new payment done.
     readonly property string newPaymentAddToQueue: pathForms + "/Dashboard/RightPanel/DapNewPaymentAddedQueueRightPanel.qml"
 
+    //Shared funds
+    readonly property string defaultSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml"
+    readonly property string createSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml"
+    readonly property string doneCreateSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DoneCreateSharedFunds.qml"
+    readonly property string actionsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/SharedFundsActionsRightPanel.qml"
+    readonly property string verificatorsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/VerificatorsSharedFundsRightPanel.qml"
+    readonly property string pendingSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml"
+    readonly property string detailsSharedFunds: pathForms + "/Dashboard/RightPanel/SharedFunds/DetailsSharedFundsRightPanel.qml"
+
+    property bool isDefaultFrameVisible: true
+    property bool isCreateFrameVisible: false
+    property bool isShowFrameVisible: false
+
     property string currentRightPanel: "lastActionsWallet"
 
     property alias dapDashboardScreen: dashboardScreen
@@ -122,6 +135,48 @@ DapPage {
             else
                 state = "WALLETSHOW";
         }
+
+        //Shared funds right panel
+
+        function openDefaultSharedFundsPanel()
+        {
+            dapRightPanel.clear();
+            dapRightPanel.push(defaultSharedFunds);
+            currentRightPanel = "defaultSharedFunds";
+        }
+
+        function openCreateSharedFundsPanel()
+        {
+            dapRightPanel.push(createSharedFunds);
+            currentRightPanel = "createSharedFunds";
+        }
+
+        function openDoneCreateSharedFunds()
+        {
+            dapRightPanel.push(doneCreateSharedFunds);
+            currentRightPanel = "doneCreateSharedFunds";
+        }
+
+        function openActionsSharedFunds()
+        {
+            dapRightPanel.push(actionsSharedFunds);
+            currentRightPanel = "actionsSharedFunds";
+        }
+        function openVerificatorsSharedFunds()
+        {
+            dapRightPanel.push(verificatorsSharedFunds);
+            currentRightPanel = "verificatorsSharedFunds";
+        }
+        function openPendingSharedFunds()
+        {
+            dapRightPanel.push(pendingSharedFunds);
+            currentRightPanel = "pendingSharedFunds";
+        }
+        function openDetailsSharedFunds()
+        {
+            dapRightPanel.push(detailsSharedFunds);
+            currentRightPanel = "detailsSharedFunds";
+        }
     }
 
     dapHeader.initialItem: DapDashboardTopPanel {
@@ -155,14 +210,12 @@ DapPage {
         dashboardTopPanel.layout.visible = walletModelList.count;
 
         // If there are no wallets or the data has not loaded.
-        dashboardScreen.walletDefaultFrame.visible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active");
+        isDefaultFrameVisible = (state === "WALLETDEFAULT" && !walletModelList.count);
+        isCreateFrameVisible = (state === "WALLETCREATE" && !walletModelList.count);
+        isShowFrameVisible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad || walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"));
+        // isDefaultFrameVisible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active");
 
-        dashboardScreen.walletShowFrame.visible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad || walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"));
 
-        dashboardScreen.walletCreateFrame.visible = (state === "WALLETCREATE" && !walletModelList.count);
-
-        if (dashboardScreen.walletShowFrame.visible)
-            dashboardScreen.walletShowFrame.listViewWallet.visible = walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active";
     }
 
     Connections {
@@ -231,6 +284,7 @@ DapPage {
         walletModule.statusProcessing = false;
         txExplorerModule.statusProcessing = false;
         modelHistory.setLastActions(false);
+        sharedFundsController.clearSelectedSharedFund();
         dapRightPanel.clear();
     }
 

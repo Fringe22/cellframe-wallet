@@ -9,6 +9,7 @@ HEADERS += \
     $$PWD/DapDiagnosticModel.h \
     $$PWD/DapListWalletsModel.h \
     $$PWD/DapTokensWalletModel.h \
+    $$PWD/DapSharedFundsModel.h \
     $$PWD/OrdersProxyModel.h \
     $$PWD/TokenProxyModel.h \
     $$PWD/DapStringListModel.h \
@@ -34,6 +35,7 @@ SOURCES += \
     $$PWD/DapDiagnosticModel.cpp \
     $$PWD/DapTokensWalletModel.cpp \
     $$PWD/DapListWalletsModel.cpp \
+    $$PWD/DapSharedFundsModel.cpp \
     $$PWD/OrdersProxyModel.cpp \
     $$PWD/TokenProxyModel.cpp \
     $$PWD/DapStringListModel.cpp \

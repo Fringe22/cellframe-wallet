@@ -127,7 +127,7 @@ bool DapWalletOutdatedChecker::isSignatureOutdated(const QString &signature)
     if (signature.isEmpty()) {
         return false;
     }
-    return dap_sign_type_is_depricated(dap_sign_type_from_str(signature.toStdString().c_str()));
+    return dap_sign_type_is_deprecated(dap_sign_type_from_str(signature.toStdString().c_str()));
 }
 
 bool DapWalletOutdatedChecker::isWalletOutdated(const QString &walletSign)

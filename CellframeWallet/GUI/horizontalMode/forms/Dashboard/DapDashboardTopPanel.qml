@@ -86,7 +86,11 @@ Controls.DapTopPanel {
             }
 
             Widgets.DapCustomToolTip {
+                visible: area.containsMouse
                 contentText: logicWallet.walletStatus === "" ? qsTr("Create password for this wallet") : (logicWallet.walletStatus === "non-Active" ? qsTr("Unlock wallet") : qsTr("Deactivate wallet"))
+                onVisibleChanged: {
+                    updatePos();
+                }
             }
 
             MouseArea {
@@ -124,7 +128,11 @@ Controls.DapTopPanel {
             }
 
             Widgets.DapCustomToolTip {
+                visible: settingsArea.containsMouse
                 contentText: qsTr("Wallet settings")
+                onVisibleChanged: {
+                    updatePos();
+                }
             }
 
             MouseArea {
