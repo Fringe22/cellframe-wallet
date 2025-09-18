@@ -223,13 +223,17 @@ Page {
                         mainTextRole: "walletName"
                         imageRole: "statusProtected"
                         font: mainFont.dapFont.regular14
-                        backgroundColor: "#282A33"
+                        backgroundColor: currTheme.thirdBackground
 
                         model: walletModelList
 
-                        enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                        disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
-
+                        enabledIcon: "qrc:/otherQrc/otherQrc/gui_icons/wallet_activated_icon.svg"
+                        enabledIconHover: "qrc:/otherQrc/otherQrc/gui_icons/wallet_activated_hover_icon.svg"
+                        disabledIcon: "qrc:/otherQrc/otherQrc/gui_icons/wallet_deactivated_icon.svg"
+                        disabledIconHover: "qrc:/otherQrc/otherQrc/gui_icons/wallet_deactivated_hover_icon.svg"
+                        addPassIcon: "qrc:/otherQrc/otherQrc/gui_icons/wallet_add_pass_icon.svg"
+                        addPassIconHover: "qrc:/otherQrc/otherQrc/gui_icons/wallet_add_pass_hover_icon.svg"
+                        
                         Component.onCompleted: {
                             comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText;
                         }
@@ -245,7 +249,7 @@ Page {
                             target: walletModule
                             function onCurrentWalletChanged() {
                                 var currentWallet = walletModule.getCurrentWalletName();
-                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : defaultText;
+                                comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : comboBoxCurrentWallet.defaultText;
                             }
                         }
 
@@ -264,6 +268,15 @@ Page {
             anchors.fill: headerWindow
             source: headerWindow
             radius: 16
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            propagateComposedEvents: true
+            onPressed: function(mouse) {
+                parent.forceActiveFocus();
+                mouse.accepted = false;
+            }
         }
     }
 
@@ -349,6 +362,11 @@ Page {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     DapWebMessagePopup {
@@ -391,6 +409,21 @@ Page {
 
         onOpened: blurBackground = true
         onClosed: blurBackground = false
+    }
+
+    // Outdated wallets popup (vertical)
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopupVertical
+        anchors.fill: parent
+        visible: false
+        z: 1000
+    }
+
+    Connections {
+        target: walletModule
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopupVertical.smartOpen(title, message, wallets);
+        }
     }
 
     Connections {

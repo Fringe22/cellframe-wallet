@@ -17,10 +17,12 @@ protected:
     struct Data;
 
     Q_PROPERTY (QString walletName         READ walletName        NOTIFY walletNameChanged)
+    Q_PROPERTY (QString signature          READ signature         NOTIFY signatureChanged)
     Q_PROPERTY (QString statusProtected    READ statusProtected   NOTIFY statusProtectedChanged)
     Q_PROPERTY (bool isLoad                READ isLoad            NOTIFY isLoadChanged)
     Q_PROPERTY (bool isMigrate             READ isMigrate         NOTIFY isMigrateChanged)
     Q_PROPERTY (bool isNodeWallet          READ isNodeWallet      NOTIFY isNodeWalletChanged)
+    Q_PROPERTY (bool isSignatureOutdated  READ isSignatureOutdated NOTIFY isSignatureOutdatedChanged)
 
 protected:
     Data *d;   
@@ -35,8 +37,10 @@ public:
 
 public:
     Q_INVOKABLE QString walletName() const;
+    Q_INVOKABLE QString signature() const;
 
     Q_INVOKABLE QString statusProtected() const;
+    Q_INVOKABLE bool isSignatureOutdated() const;
 
     Q_INVOKABLE bool isLoad() const;
     Q_INVOKABLE bool isMigrate() const;
@@ -44,10 +48,12 @@ public:
 
 signals:
     void walletNameChanged();
+    void signatureChanged();
     void statusProtectedChanged();
     void isLoadChanged();
     void isMigrateChanged();
     void isNodeWalletChanged();
+    void isSignatureOutdatedChanged();
 
 public:
     ItemListWalletBridge &operator = (const ItemListWalletBridge &a_src);
@@ -66,20 +72,24 @@ public:
     {
         invalid    = -1,
         walletName = Qt::DisplayRole,
+        signature,
         isLoad     = Qt::UserRole,
         isMigrate,
         isNodeWallet,
-        statusProtected
+        statusProtected,
+        isSignatureOutdated
     };
     Q_ENUM(FieldId)
 
     struct Item
     {
         QString walletName = QString();
+        QString signature = QString();
         QString statusProtected = QString();
         bool isLoad = false;
         bool isMigrate = false;
         bool isNodeWallet = false;
+        bool isSignatureOutdated = false;
     };
 
     using itemListType = QList<DapListWalletsModel::Item>;
@@ -98,6 +108,7 @@ public:
     Q_INVOKABLE int size() const { return m_items.size(); }
     Q_INVOKABLE QVariant get(int a_index);
     Q_INVOKABLE const QVariant get(int a_index) const;
+    Q_INVOKABLE bool isSignatureOutdated(const QString &signature) const;
 
     int rowCount (const QModelIndex &parent = QModelIndex()) const override;
     int columnCount (const QModelIndex &parent = QModelIndex()) const override;
@@ -106,6 +117,7 @@ public:
 
     void updateWallets(const QMap<QString, CommonWallet::WalletInfo> &wallets);
     void updateWallet(const CommonWallet::WalletInfo& wallet);
+    void updateSignatures(const QMap<QString, CommonWallet::WalletInfo> &wallets);
     void clear();
 private:
 

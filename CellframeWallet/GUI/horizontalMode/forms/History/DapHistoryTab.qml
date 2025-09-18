@@ -90,6 +90,8 @@ DapPage
 
     Component.onCompleted:
     {
+        logicExplorer.selectTxIndex = -1
+
         modelHistory.setFilterString()
         modelHistory.setCurrentStatus(currentStatus)
         modelHistory.setLastActions(false)

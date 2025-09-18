@@ -172,7 +172,6 @@ Page {
             ColumnLayout {
                 id: mainLayout
                 width: parent.width
-                spacing: 16 * guiApp.scaleFactor
 
                 ListView {
                     property bool expanded: false
@@ -193,6 +192,7 @@ Page {
 
                 ShowButton {
                     id: buttonExpandTokens
+                    Layout.topMargin: 20 * guiApp.scaleFactor
                     Layout.fillWidth: true
                     visible: walletTokensModel.count > 3 && !loadWallet.visible
                     text: tokenListView.expanded ? qsTr("Show less tokens") : qsTr("Show all tokens")
@@ -203,8 +203,8 @@ Page {
                 {
                     visible: !loadData.visible && !loadWallet.visible && !walletTokensModel.count
                     Layout.fillWidth: true
-                    Layout.topMargin: 16
-                    height: 30 * guiApp.scaleFactor
+                    Layout.topMargin: 20 * guiApp.scaleFactor
+                    height: 20 * guiApp.scaleFactor
 
                     verticalAlignment: Qt.AlignVCenter
                     horizontalAlignment: Qt.AlignHCenter
@@ -246,6 +246,7 @@ Page {
 
                     id: transactionListView
                     visible: !loadHistory.visible && !loadData.visible
+                    Layout.topMargin: loadWallet.visible ? 62 * guiApp.scaleFactor : 20 * guiApp.scaleFactor
                     Layout.preferredHeight: Math.min(contentHeight, 15 * heightDelegate)
                     Layout.fillWidth: true
                     model: modelHistory

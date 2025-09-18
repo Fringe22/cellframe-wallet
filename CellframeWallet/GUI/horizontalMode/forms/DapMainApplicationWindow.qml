@@ -16,36 +16,26 @@ import "MasterNode"
 Rectangle {
     id: mainWindow
 
-    ///@detalis Path to the dashboard tab.
     readonly property string dashboardScreenPath: pathForms + "/Dashboard/DapDashboardTab.qml"
-    ///@detalis Path to the stock tab.
     readonly property string stockScreenPath: pathForms + "/Stock/DapStockTab.qml"
-    ///@detalis Path to the history tab.
     readonly property string historyScreenPath: pathForms + "/History/DapHistoryTab.qml"
-    ///@detalis Path to the VPN service tab.
     readonly property string vpnServiceScreenPath: pathForms + "/VPNService/DapVPNServiceTab.qml"
-    ///@detalis Path to the VPN client tab.
     readonly property string vpnClientScreenPath: pathForms + "/VPNClient/DapVpnClientTab.qml"
-    ///@detalis Path to the settings tab.
     readonly property string settingsScreenPath: pathForms + "/Settings/DapSettingsTab.qml"
-    ///@detalis Path to the logs tab.
     readonly property string logsScreenPath: pathForms + "/Logs/DapLogsTab.qml"
-    ///@detalis Path to the console tab.
     readonly property string consoleScreenPath: pathForms + "/Console/DapConsoleTab.qml"
-    ///@detalis Path to the certificates tab.
     readonly property string certificatesScreenPath: pathForms + "/Certificates/DapCertificateTab.qml"
-    ///@detalis Path to the tokens tab.
-    readonly property string tokensScreenPath: pathForms + "/Tokens/DapTokensTab.qml"
-    ///@detalis Path to the plugins tab.
+    readonly property string tokensScreenPath: pathForms + "/Tokens/TokensTab.qml"
     readonly property string pluginsScreen: pathForms + "/Plugins/Plugin/DapApp.qml"
-    ///@detalis Path to the plugins tab.
     readonly property string miniGameScreen: pathForms + "/Plugins/MiniGame/MiniGame.qml"
-    ///@detalis Path to the dApps tab.
-    readonly property string dAppsScreen: pathForms + "/dApps/DapAppsTab.qml"
-
-    readonly property string ordersScreen: pathForms + "/Orders/DapOrdersTab.qml"
-
+    readonly property string dAppsScreenPath: pathForms + "/dApps/DapAppsTab.qml"
+    readonly property string ordersScreenPath: pathForms + "/Orders/DapOrdersTab.qml"
+    readonly property string masterNodeScreenPath: pathForms + "/MasterNode/DapMasterNodeTab.qml"
+    readonly property string diagnosticScreenPath: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
     readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
+
+    property string currentActivePage: dashboardScreenPath
+
 
     property alias tryCreatePasswordWalletPopup: tryCreatePasswordWalletPopup
     property alias createPasswordWalletPopup: createPasswordWalletPopup
@@ -88,6 +78,8 @@ Rectangle {
         property string currentWalletName: logicMainApp.currentWalletName
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
+        property bool showUpdatePopup
+        property bool showNodeUpdatePopup
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
@@ -97,6 +89,8 @@ Rectangle {
             console.log("Settings", "currentWalletName", currentWalletName);
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
             console.log("Settings", "currentLanguageName", currentLanguageName);
+            console.log("Settings", "showUpdatePopup", showUpdatePopup);
+            console.log("Settings", "showNodeUpdatePopup", showNodeUpdatePopup);
 
             logicMainApp.currentWalletName = currentWalletName;
             logicMainApp.currentLanguageIndex = currentLanguageIndex;
@@ -267,6 +261,13 @@ Rectangle {
         id: transactionInfoPopup
     }
 
+    DapOutdatedWalletsPopup {
+        id: outdatedWalletsPopup
+        anchors.fill: parent
+        visible: false
+        z: 30
+    }
+
     property alias infoItem: popupInfo
 
     signal menuTabChanged
@@ -287,6 +288,7 @@ Rectangle {
     signal modelPairsUpdated
     signal modelTokenPriceHistoryUpdated
     signal checkWebRequest
+    signal openWalletScreen
     signal openRequests
 
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
@@ -420,7 +422,7 @@ Rectangle {
                 name: qsTr("Wallet"),
                 bttnIco: "icon_wallet.svg",
                 showTab: true,
-                page: pathForms + "/Dashboard/DapDashboardTab.qml"
+                page: dashboardScreenPath
             });
 
             append({
@@ -428,7 +430,7 @@ Rectangle {
                 name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
                 showTab: true,
-                page: pathForms + "/Stock/DapStockTab.qml"
+                page: stockScreenPath
             });
 
             append({
@@ -436,7 +438,7 @@ Rectangle {
                 name: qsTr("TX explorer"),
                 bttnIco: "icon_history.svg",
                 showTab: true,
-                page: pathForms + "/History/DapHistoryTab.qml"
+                page: historyScreenPath
             });
 
             append({
@@ -444,7 +446,7 @@ Rectangle {
                 name: qsTr("Tokens"),
                 bttnIco: "icon_tokens.svg",
                 showTab: true,
-                page: pathForms + "/Tokens/TokensTab.qml"
+                page: tokensScreenPath
             });
 
             append({
@@ -452,7 +454,7 @@ Rectangle {
                 name: qsTr("Certificates"),
                 bttnIco: "icon_certificates.svg",
                 showTab: true,
-                page: pathForms + "/Certificates/DapCertificateTab.qml"
+                page: certificatesScreenPath
             });
 
             append({
@@ -460,7 +462,7 @@ Rectangle {
                 name: qsTr("Orders"),
                 bttnIco: "icon_vpn_service.svg",
                 showTab: true,
-                page: pathForms + "//Orders/DapOrdersTab.qml"
+                page: ordersScreenPath
             });
 
             append({
@@ -468,7 +470,7 @@ Rectangle {
                 name: qsTr("Console"),
                 bttnIco: "icon_console.svg",
                 showTab: true,
-                page: pathForms + "/Console/DapConsoleTab.qml"
+                page: consoleScreenPath
             });
 
             append({
@@ -476,7 +478,7 @@ Rectangle {
                 name: qsTr("Logs"),
                 bttnIco: "icon_logs.svg",
                 showTab: true,
-                page: pathForms + "/Logs/DapLogsTab.qml"
+                page: logsScreenPath
             });
 
             append({
@@ -484,7 +486,7 @@ Rectangle {
                 name: qsTr("Master Node"),
                 bttnIco: "icon_master_node.svg",
                 showTab: true,
-                page: pathForms + "/MasterNode/DapMasterNodeTab.qml"
+                page: masterNodeScreenPath
             });
 
             append({
@@ -492,7 +494,7 @@ Rectangle {
                 name: qsTr("dApps"),
                 bttnIco: "icon_daaps.svg",
                 showTab: true,
-                page: pathForms + "/dApps/DapAppsTab.qml"
+                page: dAppsScreenPath
             });
 
             append({
@@ -500,8 +502,7 @@ Rectangle {
                 name: qsTr("Diagnostics"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
-                // page: pathForms + "/UnderConstructions.qml"
+                page: diagnosticScreenPath
             });
 
             append({
@@ -509,7 +510,7 @@ Rectangle {
                 name: qsTr("Settings"),
                 bttnIco: "icon_settings.svg",
                 showTab: true,
-                page: pathForms + "/Settings/DapSettingsTab.qml"
+                page: settingsScreenPath
             });
 
             //        append ({ tag: "VPN client",
@@ -676,10 +677,22 @@ Rectangle {
                         id: menuButton
                         pathScreen: page
                         onPushPage: function (pageUrl) {
-                            if (pageUrl !== mainScreenStack.currPage)
+                            if (pageUrl !== mainScreenStack.currentActivePage)
+                            {
                                 mainScreenStack.setInitialItem(pageUrl);
+                            }
                         }
                     }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                propagateComposedEvents: true
+                onClicked: function (mouse){
+                    mainRowLayout.forceActiveFocus();
+                    mainRowLayout.focus = true;
+                    mouse.accepted = false;
                 }
             }
         }
@@ -694,9 +707,7 @@ Rectangle {
 
             StackView {
                 id: mainScreenStack
-                property string currPage: dashboardScreenPath
                 anchors.fill: parent
-
                 initialItem: dashboardScreenPath
 
                 function clearAll() {
@@ -707,7 +718,7 @@ Rectangle {
                 function setInitialItem(item) {
                     mainScreenStack.initialItem = item;
                     mainScreenStack.clearAll();
-                    currPage = item;
+                    currentActivePage = item;
                 }
             }
         }
@@ -817,6 +828,11 @@ Rectangle {
             logicMainApp.loadSettingsTab();
 
         timerVersion.restart();
+        
+        // Reshow outdated wallets popup if needed after mode switch
+        if (walletOutdatedChecker) {
+            walletOutdatedChecker.reshowPopupIfNeeded();
+        }
     }
 
     Connections {
@@ -1008,6 +1024,10 @@ Rectangle {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
         }
+        
+        function onShowOutdatedWalletsPopup(title, message, wallets) {
+            outdatedWalletsPopup.smartOpen(title, message, wallets);
+        }
     }
 
     Connections {
@@ -1019,11 +1039,17 @@ Rectangle {
     }
 
     onShowPopupUpdateNode: {
-        openPopupUpdateNode();
+        openPopupUpdateNode(false);
     }
 
-    function openPopupUpdateNode() {
+    function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
+
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+            console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
+            return;
+        }
+
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false
             messagePopupUpdateNode.dapButtonCancel.visible = true;
@@ -1092,5 +1118,10 @@ Rectangle {
             var text = qsTr("Your device is missing cellframe-node. Click \"Download\" to download the latest supported version.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         }
+    }
+
+    function openWalletPage()
+    {
+        openWalletScreen()
     }
 }

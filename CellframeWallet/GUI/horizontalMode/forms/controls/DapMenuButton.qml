@@ -108,6 +108,19 @@ Item
                 })
             }
         }
+
+        function onOpenWalletScreen() {
+            console.log(pathScreen, dashboardScreenPath)
+            if(pathScreen === dashboardScreenPath)
+            {
+                if(!buttonDelegate.isPushed)
+                {
+                    mainButtonsList.currentIndex = index;
+                    backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
+                    pushPage(page)
+                }
+            }
+        }
     }
 
     MouseArea

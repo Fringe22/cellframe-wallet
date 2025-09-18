@@ -49,9 +49,6 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    comboBoxCurrentNetwork.popupVisible = false;
-                    comboBoxCurrentNetwork.popup.visible = false;
-
                     settingsModule.checkGuiVersion(true);
                 }
             }

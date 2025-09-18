@@ -6,8 +6,7 @@ import "qrc:/widgets"
 import "../DapPairComboBox"
 import "../../../controls"
 
-Item
-{
+Item {
     id: root
     property real roundValue: 1000000
     property alias tokenPriceText: tokenPriceText
@@ -68,19 +67,16 @@ Item
         }
     }
 
-    ColumnLayout
-    {
+    ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16 * guiApp.scaleFactor
         spacing: 0
 
-        Item
-        {
+        Item {
             Layout.fillWidth: true
             height: 24 * guiApp.scaleFactor
 
-            DapCustomComboBox
-            {
+            DapCustomComboBox {
                 id: comboboxNetwork
                 width: 100 * guiApp.scaleFactor
                 implicitHeight: 24 * guiApp.scaleFactor
@@ -104,116 +100,91 @@ Item
                 mainTextRole: "name"
                 font: mainFont.dapFont.medium14
 
-                Component.onCompleted:
-                {
-                    if(comboboxNetwork.displayText !== dexModule.networkPair)
-                    {
-                        comboboxNetwork.displayText = dexModule.networkPair
+                Component.onCompleted: {
+                    if (comboboxNetwork.displayText !== dexModule.networkPair) {
+                        comboboxNetwork.displayText = dexModule.networkPair;
                     }
                 }
 
-                onModelChanged:
-                {
-                    if(count > 0)
-                    {
-                        var f_network = dexModule.networkFilter
-                        for(var i = 0; i < model.count; i++)
-                        {
-                            if(f_network === model.get(i).name)
-                            {
-                                setCurrentIndex(i)
-                                return
+                onModelChanged: {
+                    if (count > 0) {
+                        var f_network = dexModule.networkFilter;
+                        for (var i = 0; i < model.count; i++) {
+                            if (f_network === model.get(i).name) {
+                                setCurrentIndex(i);
+                                return;
                             }
                         }
                     }
                 }
 
-                onCountChanged:
-                {
-                    if(count > 0 && currentIndex < 0)
-                    {
-                        if(dexModule.networkPair !== "")
-                        {
-                            for(var i = 0; i < model.count; i++)
-                            {
-                                if(dexModule.networkPair=== model.get(i).name)
-                                {
-                                    setCurrentIndex(i)
-                                    return
+                onCountChanged: {
+                    if (count > 0 && currentIndex < 0) {
+                        if (dexModule.networkPair !== "") {
+                            for (var i = 0; i < model.count; i++) {
+                                if (dexModule.networkPair === model.get(i).name) {
+                                    setCurrentIndex(i);
+                                    return;
                                 }
                             }
-                        }
-                        else
-                        {
-                            setCurrentIndex(0)
+                        } else {
+                            setCurrentIndex(0);
                         }
                     }
                 }
 
-                onItemSelected:
-                {
-                    dexModule.networkFilter = displayText
+                onItemSelected: {
+                    dexModule.networkFilter = displayText;
                 }
 
                 defaultText: qsTr("Networks")
 
-                Connections
-                {
+                Connections {
                     target: dexModule
 
-                    function onDexNetListChanged()
-                    {
+                    function onDexNetListChanged() {
                         comboboxNetwork.model = dexNetModel;
-                        var oldNetwork = comboboxNetwork.displayText
-                        var isFound = false
-                        for(var i=0; i<dexNetModel.count; ++i)
-                        {
-                            if(dexNetModel.get(i).name === oldNetwork)
-                            {
-                                isFound = true
-                                break
+                        var oldNetwork = comboboxNetwork.displayText;
+                        var isFound = false;
+                        for (var i = 0; i < dexNetModel.count; ++i) {
+                            if (dexNetModel.get(i).name === oldNetwork) {
+                                isFound = true;
+                                break;
                             }
                         }
-                        if(!isFound)
-                        {
-                            if(dexNetModel.count > 0) comboboxNetwork.setCurrentIndex(0)
+                        if (!isFound) {
+                            if (dexNetModel.count > 0)
+                                comboboxNetwork.setCurrentIndex(0);
                         }
                     }
 
-                    function onNetworkFilterChanged(network)
-                    {
-                        comboboxNetwork.displayText = network
-                        var pair = modelTokenPair.getFirstItem()
-                        dexModule.setCurrentTokenPair(pair, comboboxNetwork.displayText)
+                    function onNetworkFilterChanged(network) {
+                        comboboxNetwork.displayText = network;
+                        var pair = modelTokenPair.getFirstItem();
+                        dexModule.setCurrentTokenPair(pair, comboboxNetwork.displayText);
                     }
 
-                    function onCurrentNetworkChanged()
-                    {
-                        if( dexModule.networkPair !== comboboxNetwork.displayText)
-                        {
-                            comboboxNetwork.displayText = dexModule.networkPair
+                    function onCurrentNetworkChanged() {
+                        if (dexModule.networkPair !== comboboxNetwork.displayText) {
+                            comboboxNetwork.displayText = dexModule.networkPair;
 
-                            for(var i = 0; i < comboboxNetwork.model.count; i++)
-                            {
-                                if(dexModule.networkPair === comboboxNetwork.model.get(i).name)
-                                {
-                                    comboboxNetwork.setCurrentIndex(i)
-                                    return
+                            for (var i = 0; i < comboboxNetwork.model.count; i++) {
+                                if (dexModule.networkPair === comboboxNetwork.model.get(i).name) {
+                                    comboboxNetwork.setCurrentIndex(i);
+                                    return;
                                 }
                             }
                         }
                     }
                 }
 
-                DapLoadingPanel
-                {
+                DapLoadingPanel {
                     visible: !dexModule.dataIsLoad
                     radiusEnabled: true
                 }
             }
 
-            DapPairComboBox
-            {
+            DapPairComboBox {
                 id: pairBox
                 width: 137 * guiApp.scaleFactor
                 implicitHeight: 24 * guiApp.scaleFactor
@@ -223,92 +194,74 @@ Item
                 searchVisible: !dexModule.isRegularTypePanel
                 model: dexModule.isRegularTypePanel ? modelTokenPairRegular : modelTokenPair
 
-                onCurrentIndexChanged:
-                {
-                    dexModule.updateBalance()
+                onCurrentIndexChanged: {
+                    dexModule.updateBalance();
                 }
 
-                Component.onCompleted:
-                {
-                    dexTokenModel.setNewPairFilter(dexModule.token1, dexModule.token2, dexModule.networkPair)
-                    dexModule.updateBalance()
+                Component.onCompleted: {
+                    dexTokenModel.setNewPairFilter(dexModule.token1, dexModule.token2, dexModule.networkPair);
+                    dexModule.updateBalance();
                 }
 
-                onPairClicked:
-                {
-                    if(dexModule.typePanel === "regular")
-                    {
-                        regularPairSwap()
-                    }
-                    else
-                    {
-                        if((token1  === dexModule.token1 || token1 === dexModule.token2) &&
-                           (token2  === dexModule.token1 || token2 === dexModule.token2) &&
-                            network === dexModule.networkPair)
-                        {
-                            pairBox.popup.close()
-                            return
+                onPairClicked: {
+                    if (dexModule.typePanel === "regular") {
+                        regularPairSwap();
+                    } else {
+                        if ((token1 === dexModule.token1 || token1 === dexModule.token2) && (token2 === dexModule.token1 || token2 === dexModule.token2) && network === dexModule.networkPair) {
+                            pairBox.popup.close();
+                            return;
                         }
 
-                        dexModule.setCurrentTokenPair(displayText, network)
-                        dexTokenModel.setNewPairFilter(token1, token2, network)
-                        dexModule.updateBalance()
+                        dexModule.setCurrentTokenPair(displayText, network);
+                        dexTokenModel.setNewPairFilter(token1, token2, network);
+                        dexModule.updateBalance();
                     }
 
-                    pairBox.popup.close()
+                    pairBox.popup.close();
                 }
 
-                DapLoadingPanel
-                {
+                DapLoadingPanel {
                     visible: !dexModule.dataIsLoad
                     radiusEnabled: true
                 }
             }
 
-            DapSelector
-            {
+            DapSelector {
                 id: modeSelector
                 height: 24 * guiApp.scaleFactor
                 anchors.right: parent.right
                 textFont: mainFont.dapFont.regular13
-                defaultIndex:
-                {
-                    for(var i = 0; i < typePanelModel.count; i++)
-                    {
-                        if(typePanelModel.get(i).workName === dexModule.typePanel)
-                        {
-                            return i
+                defaultIndex: {
+                    for (var i = 0; i < typePanelModel.count; i++) {
+                        if (typePanelModel.get(i).workName === dexModule.typePanel) {
+                            return i;
                         }
                     }
-                    return 0
+                    return 0;
                 }
 
                 selectorModel: typePanelModel
                 selectorListView.interactive: false
 
-                onItemSelected:
-                {
-                    dexModule.typePanel = typePanelModel.get(modeSelector.currentIndex).workName
+                onItemSelected: {
+                    dexModule.typePanel = typePanelModel.get(modeSelector.currentIndex).workName;
                 }
             }
         }
 
-        Item
-        {
+        Item {
             height: 33 * guiApp.scaleFactor
             Layout.topMargin: 16 * guiApp.scaleFactor
             Layout.fillWidth: true
-            
-            Item
-            {
+
+            Item {
                 id: rateArea
                 width: dexModule.isReadyDataPair ? 240 * guiApp.scaleFactor : 500 * guiApp.scaleFactor
                 height: 30 * guiApp.scaleFactor
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
 
-                Text
-                {
+                Text {
                     id: textItem
                     height: 30 * guiApp.scaleFactor
                     anchors.left: parent.left
@@ -318,8 +271,7 @@ Item
                     verticalAlignment: Qt.AlignVCenter
                 }
 
-                DapBigText
-                {
+                DapBigText {
                     id: tokenPriceText
                     height: 30 * guiApp.scaleFactor
                     anchors.left: textItem.right
@@ -327,13 +279,11 @@ Item
                     textFont: mainFont.dapFont.regular24
                     textColor: currTheme.green
                     textElement.elide: Text.ElideRight
-                    fullText: dexModule.isReadyDataPair ? dexModule.currentRate
-                                                        : "Preparing data..."
+                    fullText: dexModule.isReadyDataPair ? dexModule.currentRate : "Preparing data..."
                 }
             }
 
-            Item
-            {
+            Item {
                 id: hightArea
                 width: 55 * guiApp.scaleFactor
                 height: 33 * guiApp.scaleFactor
@@ -341,8 +291,7 @@ Item
                 anchors.leftMargin: 37 * guiApp.scaleFactor
                 visible: dexModule.isReadyDataPair
 
-                Text
-                {
+                Text {
                     font: mainFont.dapFont.regular12
                     color: currTheme.gray
                     text: qsTr("24h High")
@@ -350,8 +299,7 @@ Item
                     anchors.top: parent.top
                 }
 
-                DapBigText
-                {
+                DapBigText {
                     id: max24hText
                     height: textElement.contentHeight
                     anchors.left: parent.left
@@ -363,8 +311,7 @@ Item
                 }
             }
 
-            Item
-            {
+            Item {
                 id: lowArea
                 width: 55 * guiApp.scaleFactor
                 height: 33 * guiApp.scaleFactor
@@ -372,8 +319,7 @@ Item
                 anchors.leftMargin: 40 * guiApp.scaleFactor
                 visible: dexModule.isReadyDataPair
 
-                Text
-                {
+                Text {
                     font: mainFont.dapFont.regular12
                     color: currTheme.gray
                     text: qsTr("24h Low")
@@ -381,8 +327,7 @@ Item
                     anchors.top: parent.top
                 }
 
-                DapBigText
-                {
+                DapBigText {
                     id: min24hText
                     height: textElement.contentHeight
                     anchors.left: parent.left
@@ -394,8 +339,7 @@ Item
                 }
             }
 
-            Item
-            {
+            Item {
                 id: volumeArea
                 width: 60 * guiApp.scaleFactor
                 height: 33 * guiApp.scaleFactor
@@ -403,8 +347,7 @@ Item
                 anchors.left: lowArea.right
                 anchors.leftMargin: 40 * guiApp.scaleFactor
 
-                Text
-                {
+                Text {
                     font: mainFont.dapFont.medium12
                     color: currTheme.gray
                     text: qsTr("24h Volume")
@@ -412,8 +355,7 @@ Item
                     anchors.top: parent.top
                 }
 
-                DapBigText
-                {
+                DapBigText {
                     height: textElement.contentHeight
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -424,17 +366,15 @@ Item
                 }
             }
 
-            Item
-            {
+            Item {
+                id: changeArea
                 width: 60 * guiApp.scaleFactor
                 height: 33 * guiApp.scaleFactor
                 visible: false
-                id: changeArea
                 anchors.left: volumeArea.right
                 anchors.leftMargin: 40 * guiApp.scaleFactor
 
-                Text
-                {
+                Text {
                     font: mainFont.dapFont.medium12
                     color: currTheme.gray
                     text: qsTr("24h Change")
@@ -442,8 +382,7 @@ Item
                     anchors.top: parent.top
                 }
 
-                DapBigText
-                {
+                DapBigText {
                     height: textElement.contentHeight
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -455,15 +394,13 @@ Item
                 }
             }
 
-            DapLoadingPanel
-            {
+            DapLoadingPanel {
                 visible: !dexModule.dataIsLoad
                 radiusEnabled: true
             }
         }
 
-        DapSelector
-        {
+        DapSelector {
             Layout.topMargin: 16 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
             defaultIndex: dexModule.stepChart
@@ -471,83 +408,69 @@ Item
             selectorListView.interactive: false
             textFont: mainFont.dapFont.regular14
 
-            onItemSelected:
-            {
-                chartItem.setCandleSize(currentIndex)
-                dexModule.setStepChart(currentIndex)
+            onItemSelected: {
+                chartItem.setCandleSize(currentIndex);
+                dexModule.setStepChart(currentIndex);
             }
 
-            Component.onCompleted:
-            {
-                chartItem.setCandleSize(currentIndex)
+            Component.onCompleted: {
+                chartItem.setCandleSize(currentIndex);
             }
         }
 
-        CandleChart
-        {
+        CandleChart {
             id: chartItem
             Layout.topMargin: 5 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            candleLogic.onChandleSelected:
-            {
-                var date = new Date(timeValue)
+            candleLogic.onChandleSelected: function (timeValue, openValue, highValue, lowValue, closeValue) {
+                var date = new Date(timeValue);
 
-                textDate.text = date.toLocaleString(Qt.locale("en_EN"), "yyyy/MM/dd hh:mm")
-                openValue !== undefined ? textOpen.text = openValue : textOpen.text = "0.0"//.toFixed(roundPower)
-                openValue !== highValue ? textHigh.text = highValue : textHigh.text = "0.0"//.toFixed(roundPower)
-                openValue !== lowValue ? textLow.text = lowValue : textLow.text = "0.0"//.toFixed(roundPower)
-                openValue !== closeValue ? textClose.text = closeValue : textClose.text = "0.0"//.toFixed(roundPower)
+                textDate.text = date.toLocaleString(Qt.locale("en_EN"), "yyyy/MM/dd hh:mm");
+                openValue !== undefined ? textOpen.text = openValue : textOpen.text = "0.0";
+                highValue !== undefined ? textHigh.text = highValue : textHigh.text = "0.0";
+                lowValue !== undefined ? textLow.text = lowValue : textLow.text = "0.0";
+                closeValue !== undefined ? textClose.text = closeValue : textClose.text = "0.0";
 
-                if (openValue > 0.0000000000000000001)
-                {
-                    var change = closeValue/openValue*100 - 100
+                if (openValue > 0.0000000000000000001) {
+                    var change = closeValue / openValue * 100 - 100;
                     if (change > -0.000001 && change < 0.000001)
-                        textChange.text = "0%"
+                        textChange.text = "0%";
+                    else if (change > -0.00001 && change < 0.00001)
+                        textChange.text = change.toFixed(8) + "%";
+                    else if (change > -0.001 && change < 0.001)
+                        textChange.text = change.toFixed(6) + "%";
+                    else if (change > -0.1 && change < 0.1)
+                        textChange.text = change.toFixed(4) + "%";
                     else
-                    if (change > -0.00001 && change < 0.00001)
-                        textChange.text = change.toFixed(8) + "%"
-                    else
-                    if (change > -0.001 && change < 0.001)
-                        textChange.text = change.toFixed(6) + "%"
-                    else
-                    if (change > -0.1 && change < 0.1)
-                        textChange.text = change.toFixed(4) + "%"
-                    else
-                        textChange.text = change.toFixed(2) + "%"
-                }
-                else
-                    textChange.text = "0%"
+                        textChange.text = change.toFixed(2) + "%";
+                } else
+                    textChange.text = "0%";
 
-                if (openValue > closeValue)
-                {
-                    textOpen.textColor = currTheme.red
-                    textHigh.textColor = currTheme.red
-                    textLow.textColor = currTheme.red
-                    textClose.textColor = currTheme.red
-                    textChange.textColor = currTheme.red
-                }
-                else
-                {
-                    textOpen.textColor = currTheme.green
-                    textHigh.textColor = currTheme.green
-                    textLow.textColor = currTheme.green
-                    textClose.textColor = currTheme.green
-                    textChange.textColor = currTheme.green
+                if (openValue > closeValue) {
+                    textOpen.textColor = currTheme.red;
+                    textHigh.textColor = currTheme.red;
+                    textLow.textColor = currTheme.red;
+                    textClose.textColor = currTheme.red;
+                    textChange.textColor = currTheme.red;
+                } else {
+                    textOpen.textColor = currTheme.green;
+                    textHigh.textColor = currTheme.green;
+                    textLow.textColor = currTheme.green;
+                    textClose.textColor = currTheme.green;
+                    textChange.textColor = currTheme.green;
                 }
             }
 
-            DapLoadingPanel
-            {
+            DapLoadingPanel {
                 visible: !dexModule.dataIsLoad
-                spinerEnabled:  !dexModule.dataIsLoad
+                spinerEnabled: !dexModule.dataIsLoad
             }
         }
     }
 
-    Rectangle
-    {
+    Rectangle {
         parent: chartItem
         x: 0
         y: 16 * guiApp.scaleFactor
@@ -555,19 +478,16 @@ Item
         height: childrenRect.height
         color: "#a0363A42"
 
-        Component.onCompleted:
-        {
-            candleLogic.topInfoTextField = y
-            candleLogic.bottomInfoTextField = y + 16 * guiApp.scaleFactor
+        Component.onCompleted: {
+            candleLogic.topInfoTextField = y;
+            candleLogic.bottomInfoTextField = y + 16 * guiApp.scaleFactor;
         }
 
-        Item
-        {
+        Item {
             anchors.fill: parent
             z: parent.z + 1
 
-            ChartTextBlock
-            {
+            ChartTextBlock {
                 id: textDate
                 width: 110 * guiApp.scaleFactor
                 anchors.left: parent.left
@@ -576,8 +496,7 @@ Item
                 text: "-"
                 textColor: currTheme.gray
             }
-            ChartBigTextBlock
-            {
+            ChartBigTextBlock {
                 id: textOpen
                 width: 80 * guiApp.scaleFactor
                 anchors.left: textDate.right
@@ -586,8 +505,7 @@ Item
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
             }
-            ChartBigTextBlock
-            {
+            ChartBigTextBlock {
                 id: textHigh
                 width: 80 * guiApp.scaleFactor
                 anchors.left: textOpen.right
@@ -596,8 +514,7 @@ Item
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
             }
-            ChartBigTextBlock
-            {
+            ChartBigTextBlock {
                 id: textLow
                 width: 80 * guiApp.scaleFactor
                 anchors.left: textHigh.right
@@ -606,8 +523,7 @@ Item
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
             }
-            ChartBigTextBlock
-            {
+            ChartBigTextBlock {
                 id: textClose
                 width: 80 * guiApp.scaleFactor
                 anchors.left: textLow.right
@@ -616,8 +532,7 @@ Item
                 text: "-"
                 fontComponent: mainFont.dapFont.regular13
             }
-            ChartTextBlock
-            {
+            ChartTextBlock {
                 id: textChange
                 width: 80 * guiApp.scaleFactor
                 anchors.left: textClose.right
@@ -627,28 +542,23 @@ Item
                 textFont: mainFont.dapFont.regular13
             }
         }
-        MouseArea
-        {
+        MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            onEntered:
-            {
-                chartItem.areaCanvas.hoverEnabled = false
+            onEntered: {
+                chartItem.areaCanvas.hoverEnabled = false;
             }
-            onExited:
-            {
-                chartItem.areaCanvas.hoverEnabled = true
+            onExited: {
+                chartItem.areaCanvas.hoverEnabled = true;
             }
         }
     }
 
-    Connections
-    {
+    Connections {
         target: candleChartWorker
 
-        function onChartInfoChanged()
-        {
-            candleLogic.updateChart()
+        function onChartInfoChanged() {
+            candleLogic.updateChart();
         }
 
         // function onCurrentTokenPairChanged()
@@ -657,13 +567,10 @@ Item
         // }
     }
 
-    function updateTokenPrice()
-    {
-        if (candleChartWorker.currentTokenPrice <
-                candleChartWorker.previousTokenPrice)
-            tokenPriceText.textColor = currTheme.red
+    function updateTokenPrice() {
+        if (candleChartWorker.currentTokenPrice < candleChartWorker.previousTokenPrice)
+            tokenPriceText.textColor = currTheme.red;
         else
-            tokenPriceText.textColor = currTheme.green
+            tokenPriceText.textColor = currTheme.green;
     }
-
 }

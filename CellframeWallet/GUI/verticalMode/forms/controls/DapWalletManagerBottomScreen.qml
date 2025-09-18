@@ -8,6 +8,16 @@ import "qrc:/widgets"
 DapBottomScreen {
     id: walletManagerScreen
 
+    readonly property var signatureKeyToViewName: ({
+        "sig_dil": "Crystal-Dilithium",
+        "sig_bliss": "Bliss",
+        "sig_picnic": "Picnic",
+        "sig_tesla": "Tesla",
+        "sig_falcon": "Falcon",
+        "sig_sphincs": "Sphincs",
+        "sig_multi_chained": "Multi-signature"
+    })
+
     heightForm: 500 * guiApp.scaleFactor
     header.text: qsTr("Wallet Manager")
     backButton.visible: true
@@ -48,7 +58,7 @@ DapBottomScreen {
             }
 
             delegate: Item {
-                height: 104 * guiApp.scaleFactor
+                height: signatureOutdatedText.visible ? 126 * guiApp.scaleFactor : 104 * guiApp.scaleFactor
                 width: walletsListView.width
 
                 Rectangle {
@@ -65,7 +75,7 @@ DapBottomScreen {
                     ColumnLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 8 * guiApp.scaleFactor
-                        anchors.rightMargin: 8 * guiApp.scaleFactor
+                        anchors.rightMargin: 12 * guiApp.scaleFactor
                         anchors.topMargin: 12 * guiApp.scaleFactor
                         anchors.bottomMargin: 12 * guiApp.scaleFactor
                         spacing: 8 * guiApp.scaleFactor
@@ -73,7 +83,7 @@ DapBottomScreen {
                         // Wallet info row
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8 * guiApp.scaleFactor
+                            spacing: 4 * guiApp.scaleFactor
 
                             // Wallet name and type
                             Column {
@@ -97,6 +107,75 @@ DapBottomScreen {
                                 }
                             }
 
+                            Item {
+                                Layout.alignment: Qt.AlignRight
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                visible: signature && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
+
+                                DapImageRender {
+                                    anchors.centerIn: parent
+                                    source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                }
+
+                                MouseArea {
+                                    id: warningMouseArea
+                                    hoverEnabled: true
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (isSignatureOutdated) {
+                                            dapBottomPopup.hide();
+                                            outdatedWalletsPopupVertical.show();
+                                        }
+                                    }
+                                }
+
+                                DapCustomToolTip {
+                                    id: outdatedToolTip
+                                    bottomRect.visible: false
+                                    visible: warningMouseArea.containsMouse
+                                    contentText: qsTr("Outdated signature!")
+                                    backgroundToolTip.color: currTheme.red
+                                    onVisibleChanged: updatePos()
+                                }
+                            }
+
+                            Item {
+                                Layout.alignment: Qt.AlignRight
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                visible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
+
+                                DapImageRender {
+                                    anchors.centerIn: parent
+                                    source: getSignatureIcon(signature)
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                }
+
+                                MouseArea {
+                                    id: signatureMouseArea
+                                    hoverEnabled: true
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (signature && isSignatureOutdated) {
+                                            dapBottomPopup.hide();
+                                            outdatedWalletsPopupVertical.show();
+                                        }
+                                    }
+                                }
+
+                                DapCustomToolTip {
+                                    id: signatureToolTip
+                                    bottomRect.visible: false
+                                    visible: signatureMouseArea.containsMouse
+                                    contentText: signature ? (signatureKeyToViewName[signature] || signature) : ""
+                                    backgroundToolTip.color: isSignatureOutdated ? currTheme.red : currTheme.mainBackground
+                                }
+                            }
+
                             // Lock status icon
                             Item {
                                 Layout.alignment: Qt.AlignRight
@@ -107,8 +186,8 @@ DapBottomScreen {
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                                    sourceSize.width: 20 * guiApp.scaleFactor
-                                    sourceSize.height: 20 * guiApp.scaleFactor
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
                                 }
                             }
 
@@ -139,6 +218,21 @@ DapBottomScreen {
                                     anchors.fill: parent
                                 }
                             }
+                        }
+
+                        // Signature outdated warning text
+                        Text {
+                            id: signatureOutdatedText
+                            text: qsTr("Signature outdated!") + " (" + (signatureKeyToViewName[signature] || signature) + ")"
+                            font: mainFont.dapFont.regular11
+                            color: currTheme.red
+                            verticalAlignment: Text.AlignVCenter
+                            horizontalAlignment: Text.AlignHCenter
+                            Layout.fillWidth: true
+                            Layout.minimumHeight: 15 * guiApp.scaleFactor
+                            Layout.maximumHeight: 15 * guiApp.scaleFactor
+
+                            visible: signature && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
                         }
 
                         // Action buttons row
@@ -255,6 +349,28 @@ DapBottomScreen {
             if (walletModelList.count === 0 && visible) {
                 dapBottomPopup.hide();
             }
+        }
+    }
+
+    function getSignatureIcon(signature) {
+        if (!signature) return "";
+        switch (signature) {
+            case "sig_dil":
+                return pathResources + pathTheme + "/icons/other/sign_di.svg"
+            case "sig_picnic":
+                return pathResources + pathTheme + "/icons/other/sign_pi.svg"
+            case "sig_sphincs":
+                return pathResources + pathTheme + "/icons/other/sign_sp.svg"
+            case "sig_falcon":
+                return pathResources + pathTheme + "/icons/other/sign_fa.svg"
+            case "sig_bliss":
+                return pathResources + pathTheme + "/icons/other/sign_bl.svg"
+            case "sig_tesla":
+                return pathResources + pathTheme + "/icons/other/sign_te.svg"
+            case "sig_multi_chained":
+                return pathResources + pathTheme + "/icons/other/sign_m.svg"
+            default:
+                return "";
         }
     }
 }

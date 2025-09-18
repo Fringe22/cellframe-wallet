@@ -12,9 +12,6 @@ ColumnLayout {
     property bool isDeactivate: false
     property string popupMode: ""
     property real newScale: 1.0
-    property alias comboBoxCurrentNetwork: networks.comboBoxCurrentNetwork
-
-    anchors.fill: parent
 
     ListModel {
         id: modelLanguages
@@ -48,17 +45,9 @@ ColumnLayout {
         id: flickElement
         Layout.fillWidth: true
         Layout.fillHeight: true
-        contentHeight: mainLay.implicitHeight + chooseWalet.walletView.contentHeight
+        contentHeight: mainLay.implicitHeight/* + chooseWalet.walletView.contentHeight*/
         interactive: true
         clip: true
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                comboBoxCurrentNetwork.popupVisible = false;
-                comboBoxCurrentNetwork.popup.visible = false;
-            }
-        }
 
         ColumnLayout {
             id: mainLay
@@ -132,18 +121,6 @@ ColumnLayout {
                 visible: app.nodeMode === 1 //Remote
             }
 
-            ChooseWallet {
-                id: chooseWalet
-                Layout.fillWidth: true
-            }
-
-            Networks {
-                id: networks
-                height: 90 * guiApp.scaleFactor
-                Layout.fillWidth: true
-                z: 1
-            }
-
             Orientation {
                 height: 96 * guiApp.scaleFactor
                 Layout.fillWidth: true
@@ -165,14 +142,6 @@ ColumnLayout {
         Layout.fillWidth: true
         height: 108 * guiApp.scaleFactor
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                comboBoxCurrentNetwork.popupVisible = false;
-                comboBoxCurrentNetwork.popup.visible = false;
-            }
-        }
-
         ColumnLayout {
             anchors.fill: parent
             anchors.leftMargin: 81 * guiApp.scaleFactor
@@ -180,52 +149,6 @@ ColumnLayout {
             anchors.topMargin: 12 * guiApp.scaleFactor
             anchors.bottomMargin: 12 * guiApp.scaleFactor
             spacing: 12 * guiApp.scaleFactor
-
-            // DapButton
-            // {
-            //     Layout.fillWidth: true
-
-            //     Layout.minimumHeight: 36 * guiApp.scaleFactor
-            //     Layout.maximumHeight: 36 * guiApp.scaleFactor
-            //     hoverEnabled: true
-
-            //     textButton: qsTr("Create a new wallet")
-
-            //     implicitHeight: 36 * guiApp.scaleFactor
-            //     fontButton: mainFont.dapFont.medium14
-            //     horizontalAligmentText: Text.AlignHCenter
-
-            //     onClicked:
-            //     {
-            //         comboBoxCurrentNetwork.popupVisible = false
-            //         comboBoxCurrentNetwork.popup.visible = false
-            //         logicMainApp.restoreWalletMode = false
-            //         dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
-            //     }
-            // }
-
-            // DapButton
-            // {
-            //     Layout.fillWidth: true
-
-            //     Layout.minimumHeight: 36 * guiApp.scaleFactor
-            //     Layout.maximumHeight: 36 * guiApp.scaleFactor
-            //     hoverEnabled: true
-
-            //     textButton: qsTr("Restore wallet")
-
-            //     implicitHeight: 36 * guiApp.scaleFactor
-            //     fontButton: mainFont.dapFont.medium14
-            //     horizontalAligmentText: Text.AlignHCenter
-
-            //     onClicked:
-            //     {
-            //         comboBoxCurrentNetwork.popupVisible = false
-            //         comboBoxCurrentNetwork.popup.visible = false
-            //         logicMainApp.restoreWalletMode = true
-            //         dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml")
-            //     }
-            // }
 
             DapButton {
                 Layout.fillWidth: true
@@ -242,8 +165,6 @@ ColumnLayout {
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked: {
-                    comboBoxCurrentNetwork.popupVisible = false;
-                    comboBoxCurrentNetwork.popup.visible = false;
                     console.log("Wallet Controls clicked - vertical mode");
                     dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
                 }

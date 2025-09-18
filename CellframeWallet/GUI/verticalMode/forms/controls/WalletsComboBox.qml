@@ -32,7 +32,11 @@ Item
     property color backgroundColor: currTheme.secondaryBackground
 
     property string enabledIcon:""
+    property string enabledIconHover:""
     property string disabledIcon:""
+    property string disabledIconHover:""
+    property string addPassIcon:""
+    property string addPassIconHover:""
 
     signal itemSelected(var index)
 
@@ -135,7 +139,7 @@ Item
         {
             id: popupBackground
             width: mainItem.width
-            height: popupListView.height + border.width * 2
+            height: popupListView.height + border.width * 2 + buttonItem.height
             color: currTheme.secondaryBackground
             radius: 4
             border.width: 1 * guiApp.scaleFactor
@@ -157,12 +161,29 @@ Item
                     id: menuDelegate
                     width: mainItem.width - 2 * guiApp.scaleFactor
                     height: 40 * guiApp.scaleFactor
-                    color: area.containsMouse ? currTheme.lime : currTheme.secondaryBackground
+                    color: (area.containsMouse || outdatedMouseArea.containsMouse) ? currTheme.lime : currTheme.secondaryBackground
 
                     // Cache model data access for better performance
                     readonly property string itemText: walletName || ""
                     readonly property string itemSecondText: getModelData(index, secondTextRole)
                     readonly property bool itemVisible: statusProtected !== ""
+                    readonly property bool itemOutdated: signature !== "" && isSignatureOutdated && (statusProtected === "Active" || statusProtected === "")
+                    readonly property bool itemSignatureVisible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
+                    readonly property string itemSignature: signature || ""
+
+                    MouseArea
+                    {
+                        id: area
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        propagateComposedEvents: true
+                        acceptedButtons: Qt.LeftButton
+                        onClicked: function(mouse) {
+                            popupListView.currentIndex = index
+                            popup.visible = false
+                            itemSelected(index)
+                        }
+                    }
 
                     RowLayout
                     {
@@ -175,7 +196,7 @@ Item
                         {
                             Layout.fillWidth: true
                             text: menuDelegate.itemText
-                            color: area.containsMouse ? currTheme.mainBackground : currTheme.white
+                            color: (area.containsMouse || outdatedMouseArea.containsMouse) ? currTheme.mainBackground : currTheme.white
                             font: mainItem.font
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
@@ -191,24 +212,110 @@ Item
                             verticalAlignment: Text.AlignVCenter
                         }
 
-                        DapImageRender {
-                            id: statusIcon
-                            visible: menuDelegate.itemVisible
-                            source: statusProtected === "Active" ? enabledIcon : disabledIcon
-                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
-                        }
-                    }
+                        // Outdated icon
+                        Item {
+                            Layout.alignment: Qt.AlignRight
+                            width: 24 * guiApp.scaleFactor
+                            height: 24 * guiApp.scaleFactor
+                            visible: menuDelegate.itemOutdated
 
-                    MouseArea
-                    {
-                        id: area
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: {
-                            popupListView.currentIndex = index
-                            popup.visible = false
-                            itemSelected(index)
+                            DapImageRender {
+                                id: outdatedIcon
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                            }
+
+                            DapImageRender {
+                                id: outdatedIconBlack
+                                anchors.centerIn: parent
+                                source: pathResources + pathTheme + "/icons/other/warning_black.svg"
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                visible: area.containsMouse || outdatedMouseArea.containsMouse
+                            }
+
+                            MouseArea {
+                                id: outdatedMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                propagateComposedEvents: true
+                                preventStealing: true
+                                onClicked: {
+                                    if (menuDelegate.itemOutdated) {
+                                        popup.visible = false;
+                                        outdatedWalletsPopupVertical.show();
+                                    }
+                                }
+
+                                DapCustomToolTip {
+                                    visible: outdatedMouseArea.containsMouse
+                                    contentText: qsTr("Outdated signature!")
+                                    backgroundToolTip.color: currTheme.red
+                                    onVisibleChanged: updatePos()
+
+                                    bottomRect.visible: false
+                                    
+                                }
+                            }
                         }
+
+                        Item {
+                            width: 32 * guiApp.scaleFactor
+                            height: menuDelegate.height
+
+                            Rectangle
+                            {
+                                property bool containsMouse: activeArea.containsMouse
+
+                                id: walletActiveStatus
+                                anchors.centerIn: parent
+                                width: 32 * guiApp.scaleFactor
+                                height: 32 * guiApp.scaleFactor
+                                color: containsMouse ? currTheme.thirdBackground : currTheme.mainBackground
+                                radius: 4 * guiApp.scaleFactor
+
+                                Image {
+                                    id: statusIcon
+                                    anchors.centerIn: parent
+                                    source: walletActiveStatus.setSourceStatus()
+                                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                }
+
+                                function setSourceStatus()
+                                {
+
+                                    if(statusProtected === "Active")
+                                        return containsMouse ? enabledIconHover : enabledIcon
+                                    else if(statusProtected === "non-Active")
+                                        return containsMouse ? disabledIconHover : disabledIcon
+                                    else if(statusProtected === "")
+                                        return containsMouse ? addPassIconHover : addPassIcon
+                                    else
+                                        return ""
+                                }
+                            }
+
+                            MouseArea
+                            {
+                                id: activeArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+
+                                onClicked:
+                                {
+                                    if(statusProtected === "Active")
+                                        dapBottomPopup.showDeactivateWallet(menuDelegate.itemText)
+                                    else if(statusProtected === "non-Active")
+                                        dapBottomPopup.showActivateWallet(menuDelegate.itemText, false)
+                                    else if(statusProtected === "")
+                                        dapBottomPopup.showCreatePassword(menuDelegate.itemText)
+
+                                    popup.close()
+                                }
+                            }
+                        }
+
                     }
                 }
 
@@ -220,6 +327,43 @@ Item
 
             }
 
+            Item
+            {
+                id: buttonItem
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 64 * guiApp.scaleFactor
+                width: parent.width
+
+                Rectangle
+                {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: 1 * guiApp.scaleFactor
+                    color: "#1E1E1E" //todo: update to primary black
+                }
+
+                DapButton {
+                    anchors.fill: parent
+                    anchors.margins: 14 * guiApp.scaleFactor
+                    height: 36 * guiApp.scaleFactor
+                    hoverEnabled: true
+
+                    textButton: qsTr("Wallet Controls")
+                    enabled: modulesController.nodeIsConnected
+
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked: {
+                        dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
+                        popup.close()
+                    }
+                }
+            }
         }
 
         DropShadow
@@ -247,6 +391,28 @@ Item
         if (index >= 0 && index < count) {
             popupListView.currentIndex = index
             mainItem.currentIndex = index
+        }
+    }
+
+    function getSignatureIcon(signature) {
+        if (!signature) return "";
+        switch (signature) {
+            case "sig_dil":
+                return pathResources + pathTheme + "/icons/other/sign_di.svg"
+            case "sig_picnic":
+                return pathResources + pathTheme + "/icons/other/sign_pi.svg"
+            case "sig_sphincs":
+                return pathResources + pathTheme + "/icons/other/sign_sp.svg"
+            case "sig_falcon":
+                return pathResources + pathTheme + "/icons/other/sign_fa.svg"
+            case "sig_bliss":
+                return pathResources + pathTheme + "/icons/other/sign_bl.svg"
+            case "sig_tesla":
+                return pathResources + pathTheme + "/icons/other/sign_te.svg"
+            case "sig_multi_chained":
+                return pathResources + pathTheme + "/icons/other/sign_m.svg"
+            default:
+                return "";
         }
     }
 }
