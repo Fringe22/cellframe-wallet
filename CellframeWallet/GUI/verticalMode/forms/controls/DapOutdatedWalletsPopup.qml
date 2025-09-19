@@ -195,18 +195,12 @@ Item {
                             }
 
                             DapCustomToolTip {
-                                bottomRect.visible: true
+                                bottomRect.visible: false
                                 visible: outdatedMouseArea.containsMouse
                                 contentText: qsTr("Outdated signature!")
                                 backgroundToolTip.color: currTheme.red
                                 scaleFactor: guiApp.scaleFactor
                                 onVisibleChanged: updatePos()
-
-                                Component.onCompleted: {
-                                    bottomRect.visible = false
-                                    bottomRect.height = 0
-                                    bottomRect.width = 0
-                                }
                             }
                         }
 

@@ -773,5 +773,11 @@
         <file>otherQrc/gui_icons/lock_icon.svg</file>
         <file>otherQrc/gui_icons/lock_small_icon.svg</file>
         <file>otherQrc/gui_icons/arrow_icon.svg</file>
+        <file>otherQrc/gui_icons/wallet_activated_hover_icon.svg</file>
+        <file>otherQrc/gui_icons/wallet_activated_icon.svg</file>
+        <file>otherQrc/gui_icons/wallet_add_pass_hover_icon.svg</file>
+        <file>otherQrc/gui_icons/wallet_add_pass_icon.svg</file>
+        <file>otherQrc/gui_icons/wallet_deactivated_hover_icon.svg</file>
+        <file>otherQrc/gui_icons/wallet_deactivated_icon.svg</file>
     </qresource>
 </RCC>

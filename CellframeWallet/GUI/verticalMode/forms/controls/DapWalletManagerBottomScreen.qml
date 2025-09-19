@@ -134,17 +134,11 @@ DapBottomScreen {
 
                                 DapCustomToolTip {
                                     id: outdatedToolTip
-                                    bottomRect.visible: true
+                                    bottomRect.visible: false
                                     visible: warningMouseArea.containsMouse
                                     contentText: qsTr("Outdated signature!")
                                     backgroundToolTip.color: currTheme.red
                                     onVisibleChanged: updatePos()
-
-                                    Component.onCompleted: {
-                                        bottomRect.visible = false
-                                        bottomRect.height = 0
-                                        bottomRect.width = 0
-                                    }
                                 }
                             }
 

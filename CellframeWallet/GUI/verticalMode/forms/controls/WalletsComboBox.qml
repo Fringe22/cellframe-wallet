@@ -32,9 +32,11 @@ Item
     property color backgroundColor: currTheme.secondaryBackground
 
     property string enabledIcon:""
+    property string enabledIconHover:""
     property string disabledIcon:""
-    property string enabledIconBlack:""
-    property string disabledIconBlack:""
+    property string disabledIconHover:""
+    property string addPassIcon:""
+    property string addPassIconHover:""
 
     signal itemSelected(var index)
 
@@ -251,29 +253,69 @@ Item
                                     contentText: qsTr("Outdated signature!")
                                     backgroundToolTip.color: currTheme.red
                                     onVisibleChanged: updatePos()
+
+                                    bottomRect.visible: false
                                     
-                                    Component.onCompleted: {
-                                        bottomRect.visible = false
-                                        bottomRect.height = 0
-                                        bottomRect.width = 0
-                                    }
                                 }
                             }
                         }
 
-                        DapImageRender {
-                            id: statusIcon
-                            visible: menuDelegate.itemVisible && area.containsMouse === false && outdatedMouseArea.containsMouse === false
-                            source: statusProtected === "Active" ? enabledIcon : disabledIcon
-                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                        Item {
+                            width: 32 * guiApp.scaleFactor
+                            height: menuDelegate.height
+
+                            Rectangle
+                            {
+                                property bool containsMouse: activeArea.containsMouse
+
+                                id: walletActiveStatus
+                                anchors.centerIn: parent
+                                width: 32 * guiApp.scaleFactor
+                                height: 32 * guiApp.scaleFactor
+                                color: containsMouse ? currTheme.thirdBackground : currTheme.mainBackground
+                                radius: 4 * guiApp.scaleFactor
+
+                                Image {
+                                    id: statusIcon
+                                    anchors.centerIn: parent
+                                    source: walletActiveStatus.setSourceStatus()
+                                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                }
+
+                                function setSourceStatus()
+                                {
+
+                                    if(statusProtected === "Active")
+                                        return containsMouse ? enabledIconHover : enabledIcon
+                                    else if(statusProtected === "non-Active")
+                                        return containsMouse ? disabledIconHover : disabledIcon
+                                    else if(statusProtected === "")
+                                        return containsMouse ? addPassIconHover : addPassIcon
+                                    else
+                                        return ""
+                                }
+                            }
+
+                            MouseArea
+                            {
+                                id: activeArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+
+                                onClicked:
+                                {
+                                    if(statusProtected === "Active")
+                                        dapBottomPopup.showDeactivateWallet(menuDelegate.itemText)
+                                    else if(statusProtected === "non-Active")
+                                        dapBottomPopup.showActivateWallet(menuDelegate.itemText, false)
+                                    else if(statusProtected === "")
+                                        dapBottomPopup.showCreatePassword(menuDelegate.itemText)
+
+                                    popup.close()
+                                }
+                            }
                         }
 
-                        DapImageRender {
-                            id: statusIconHovered
-                            visible: menuDelegate.itemVisible && (area.containsMouse || outdatedMouseArea.containsMouse)
-                            source: statusProtected === "Active" ? enabledIconBlack : disabledIconBlack
-                            sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
-                        }
                     }
                 }
 
