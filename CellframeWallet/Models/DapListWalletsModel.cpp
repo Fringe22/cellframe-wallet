@@ -155,12 +155,6 @@ const DapListWalletsModel::Item &DapListWalletsModel::_get(int a_index) const
     return const_cast<DapListWalletsModel *>(this)->_get(a_index);
 }
 
-bool DapListWalletsModel::isSignatureOutdated(const QString &signature) const
-{
-    // Use centralized logic from DapWalletOutdatedChecker to avoid code duplication
-    return DapWalletOutdatedChecker::isSignatureOutdated(signature);
-}
-
 void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::WalletInfo>& wallets)
 {
     beginResetModel();
@@ -170,13 +164,13 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
         DapListWalletsModel::Item item;
         const auto &tmpWallet = wallets[walletName];
         item.walletName = tmpWallet.walletName;
-        item.signature = tmpWallet.walletInfo.isEmpty() ? QString() : tmpWallet.walletInfo.begin()->walletSign;
+        item.signature = tmpWallet.walletSign;
         item.statusProtected = tmpWallet.status;
         item.publicKeyHash = tmpWallet.publicKeyHash;
         item.isLoad = tmpWallet.isLoad;
         item.isMigrate = tmpWallet.isMigrate;
         item.isNodeWallet = tmpWallet.isNodeWallet;
-        item.isSignatureOutdated = isSignatureOutdated(item.signature);
+        item.isSignatureOutdated = tmpWallet.isSignDeprecated;
         m_items.append(std::move(item));
     }
 
@@ -212,16 +206,12 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
             needsUpdate = true;
         }
         
-        // Update signature and outdated status if wallet info is available
-        if(!wallet.walletInfo.isEmpty())
+        QString newSignature = wallet.walletSign;
+        if(item.signature != newSignature)
         {
-            QString newSignature = wallet.walletInfo.begin()->walletSign;
-            if(item.signature != newSignature)
-            {
-                item.signature = newSignature;
-                item.isSignatureOutdated = isSignatureOutdated(newSignature);
-                needsUpdate = true;
-            }
+            item.signature = newSignature;
+            item.isSignatureOutdated = wallet.isSignDeprecated;
+            needsUpdate = true;
         }
         
         if(needsUpdate)
@@ -230,37 +220,6 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
             emit dataChanged(index(i, 0), index(i, 0));
         }
         break;
-    }
-}
-
-void DapListWalletsModel::updateSignatures(const QMap<QString, CommonWallet::WalletInfo>& wallets)
-{
-    bool hasChanges = false;
-    
-    for(auto& item: m_items)
-    {
-        if(wallets.contains(item.walletName))
-        {
-            const auto& walletInfo = wallets[item.walletName];
-            // since signature is the same for all networks, we can use the first one
-            QString newSignature = walletInfo.walletInfo.isEmpty() ? QString() : walletInfo.walletInfo.begin()->walletSign;
-            
-            if(item.signature != newSignature)
-            {
-                item.signature = newSignature;
-                bool newIsOutdated = isSignatureOutdated(newSignature);
-                if(item.isSignatureOutdated != newIsOutdated)
-                {
-                    item.isSignatureOutdated = newIsOutdated;
-                }
-                hasChanges = true;
-            }
-        }
-    }
-    
-    if(hasChanges)
-    {
-        emit dataChanged(index(0, 0), index(m_items.size() - 1, 0));
     }
 }
 

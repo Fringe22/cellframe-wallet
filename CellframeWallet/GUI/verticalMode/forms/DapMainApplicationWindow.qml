@@ -420,8 +420,10 @@ Page {
     }
 
     Connections {
-        target: walletModule
-        function onShowOutdatedWalletsPopup(title, message, wallets) {
+        target: walletOutdatedChecker
+        
+        function onShowPopupRequested(title, message, wallets) 
+        {
             outdatedWalletsPopupVertical.smartOpen(title, message, wallets);
         }
     }

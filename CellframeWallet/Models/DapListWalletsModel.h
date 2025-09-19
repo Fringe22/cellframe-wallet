@@ -110,7 +110,6 @@ public:
     Q_INVOKABLE int size() const { return m_items.size(); }
     Q_INVOKABLE QVariant get(int a_index);
     Q_INVOKABLE const QVariant get(int a_index) const;
-    Q_INVOKABLE bool isSignatureOutdated(const QString &signature) const;
     // Find item by role name and value. Returns index or -1 if not found.
     Q_INVOKABLE int indexOf(const QString &a_roleName, const QVariant &a_value) const;
     // Return bridged item by role/value or invalid QVariant if not found.
@@ -123,7 +122,6 @@ public:
 
     void updateWallets(const QMap<QString, CommonWallet::WalletInfo> &wallets);
     void updateWallet(const CommonWallet::WalletInfo& wallet);
-    void updateSignatures(const QMap<QString, CommonWallet::WalletInfo> &wallets);
     void clear();
 
 private:

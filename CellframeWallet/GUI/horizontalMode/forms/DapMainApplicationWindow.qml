@@ -1047,8 +1047,12 @@ Rectangle {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
         }
+    }
+
+    Connections {
+        target: walletOutdatedChecker
         
-        function onShowOutdatedWalletsPopup(title, message, wallets) {
+        function onShowPopupRequested(title, message, wallets) {
             outdatedWalletsPopup.smartOpen(title, message, wallets);
         }
     }
