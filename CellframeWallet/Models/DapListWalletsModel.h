@@ -19,6 +19,7 @@ protected:
     Q_PROPERTY (QString walletName         READ walletName        NOTIFY walletNameChanged)
     Q_PROPERTY (QString signature          READ signature         NOTIFY signatureChanged)
     Q_PROPERTY (QString statusProtected    READ statusProtected   NOTIFY statusProtectedChanged)
+    Q_PROPERTY (QString publicKeyHash      READ publicKeyHash     NOTIFY publicKeyHashChanged)
     Q_PROPERTY (bool isLoad                READ isLoad            NOTIFY isLoadChanged)
     Q_PROPERTY (bool isMigrate             READ isMigrate         NOTIFY isMigrateChanged)
     Q_PROPERTY (bool isNodeWallet          READ isNodeWallet      NOTIFY isNodeWalletChanged)
@@ -78,6 +79,7 @@ public:
         isMigrate,
         isNodeWallet,
         statusProtected,
+        publicKeyHash,
         isSignatureOutdated
     };
     Q_ENUM(FieldId)

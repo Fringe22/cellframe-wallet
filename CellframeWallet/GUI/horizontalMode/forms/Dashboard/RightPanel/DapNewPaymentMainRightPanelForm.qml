@@ -684,7 +684,7 @@ DapRectangleLitAndShaded {
                         elementSize: 6 * guiApp.scaleFactor
                         visible: running
                         
-                        colorElement: currTheme.green
+                        colorElement: currTheme.primaryDark
 
                         running: true
                         

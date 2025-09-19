@@ -967,7 +967,7 @@ BasePopupTransaction {
             indentTextRight: 0
             textButton: ""
 
-            enabled: recipientModel.count && textValue.text !== ""
+            enabled: recipientModel.count && textValue.text !== "" && !loadIndicator.visible
 
             onClicked: {
                 generateTx();
@@ -984,11 +984,29 @@ BasePopupTransaction {
                 color: currTheme.primaryBlack
 
                 text: {
+                    if(loadIndicator.visible)
+                        return "";
                     let totalAmount = getTotalSendAmount();
                     return totalAmount === "0" || totalAmount === "0.0" ? qsTr("Send") + " 0 " + token : qsTr("Send") + " " + totalAmount + " " + token;
                 }
 
                 elide: Text.ElideMiddle
+            }
+
+            DapLoadIndicator {
+                id: loadIndicator
+
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+                indicatorSize: 24 * guiApp.scaleFactor
+
+                countElements: 5
+                elementSize: 6 * guiApp.scaleFactor
+                visible: running
+
+                colorElement: currTheme.primaryDark
+
+                running: false
             }
         }
     }
@@ -1031,6 +1049,7 @@ BasePopupTransaction {
         summaryValue.text = "Each address will receive: 0.0";
         modeList.currentIndex = 0;
         currentMode = "Total amount";
+        loadIndicator.running = false
 
         // Update calculations
         updateRecipientsCalculation();
@@ -1247,6 +1266,7 @@ BasePopupTransaction {
         };
 
         sharedFundsController.sharedTake(args);
+        loadIndicator.running = true
     }
 
     function validateInputs() {
