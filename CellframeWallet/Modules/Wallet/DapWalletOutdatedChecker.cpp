@@ -40,16 +40,22 @@ void DapWalletOutdatedChecker::resetPopupShownFlag()
 {
     qDebug() << "[DapWalletOutdatedChecker] Resetting popup shown flag";
     m_hasShownPopup = false;
+    m_isWindowClosed = false;
 }
 
 void DapWalletOutdatedChecker::reshowPopupIfNeeded()
 {
     qDebug() << "[DapWalletOutdatedChecker] Checking if popup should be reshown";
 
-    if(!m_outdatedWallets.isEmpty())
+    if(!m_outdatedWallets.isEmpty() && !m_isWindowClosed)
     {
         showPopup();
     }
+}
+
+void DapWalletOutdatedChecker::windowClosed()
+{
+    m_isWindowClosed = true;
 }
 
 void DapWalletOutdatedChecker::showPopup()

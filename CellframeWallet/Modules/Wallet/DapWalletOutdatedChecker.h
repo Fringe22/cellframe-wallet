@@ -19,6 +19,7 @@ public:
     Q_INVOKABLE void checkWallets();
     Q_INVOKABLE void resetPopupShownFlag();
     Q_INVOKABLE void reshowPopupIfNeeded();
+    Q_INVOKABLE void windowClosed();
 
 public slots:
     void walletsUpdatedSlot();
@@ -34,6 +35,7 @@ private:
 private:
     QVariantList m_outdatedWallets;
     bool m_hasShownPopup = false;
+    bool m_isWindowClosed = false;
     DapModulesController *m_controller = nullptr;
 };
 
