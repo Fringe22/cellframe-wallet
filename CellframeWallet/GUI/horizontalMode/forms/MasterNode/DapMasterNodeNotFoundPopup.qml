@@ -216,7 +216,7 @@ Item
                             width: 20 * guiApp.scaleFactor
                             height: 20 * guiApp.scaleFactor
                             popupText: qsTr("Value copied")
-                            visible: (nodeModel.stakeHash && nodeModel.stakeHash !== "")
+                            visible: nodeModel.stakeHash && nodeModel.stakeHash !== ""
                             onCopyClicked: {
                                 clipboard.setText(stakeHashText.text)
                             }

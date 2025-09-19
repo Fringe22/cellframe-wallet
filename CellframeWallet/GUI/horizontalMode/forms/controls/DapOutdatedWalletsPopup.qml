@@ -120,7 +120,7 @@ Item {
                         anchors.top: parent.top
                         horizontalAlignment: Text.AlignHCenter
                         text: popupTitle
-                        font: mainFont.dapFont.bold16
+                        font: mainFont.dapFont.bold14
                         lineHeight: 24
                         lineHeightMode: Text.FixedHeight
                         color: currTheme.white
@@ -440,8 +440,10 @@ Item {
     }
 
     Connections {
-        target: walletModule
-        function onShowOutdatedWalletsPopup(title, message, wallets) {
+        target: walletOutdatedChecker
+        
+        function onShowPopupRequested(title, message, wallets) 
+        {
             console.log("Outdated wallets popup requested with", wallets.length, "wallets");
             popupTitle = title;
             popupMessage = message;
@@ -453,6 +455,9 @@ Item {
                 walletsListView.model = null;
                 walletsListView.model = outdatedWallets;
             }
+
+            // Ensure popup is shown when requested
+            show();
         }
     }
 

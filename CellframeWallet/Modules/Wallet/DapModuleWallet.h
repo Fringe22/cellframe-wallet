@@ -113,9 +113,6 @@ signals:
     void walletOperationSuccess(const QString &message);
     void walletOperationError(const QString &error);
 
-    // Outdated wallets signals
-    void showOutdatedWalletsPopup(const QString& title, const QString& message, const QVariantList& wallets);
-
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
     void rcvCreateWallet(const QVariant &rcvData);
@@ -133,7 +130,6 @@ private slots:
     void currentWalletChangedSlot();
     void saveWalletConfig(const QString &walletName);
     void updateWalletModels(const QString &walletName, const QString &networkName);
-    void updateAllWalletsInfoSlot();
 
     // new slot
     void rcvDefatultTxReply(const QVariant &rcvData);
@@ -142,9 +138,6 @@ private slots:
     void checkCurrentNetwork();
 
     void rcvActivateOrDeActivateNode(const QVariant &rcvData);
-    
-    // Outdated wallets slot
-    void onShowOutdatedWalletsPopupRequested(const QString& title, const QString& message, const QVariantList& wallets);
 
     void walletInfoUpdatedSlot(const QString& walletName);
 private:

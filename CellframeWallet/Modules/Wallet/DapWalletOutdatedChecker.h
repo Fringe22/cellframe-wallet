@@ -1,39 +1,40 @@
 #ifndef DAPWALLETOUTDATEDCHECKER_H
 #define DAPWALLETOUTDATEDCHECKER_H
 
+#include "WalletsManager/DapWalletsManager.h"
 #include <QObject>
 #include <QTimer>
 #include <QVariantList>
+
+class DapModulesController;
 
 class DapWalletOutdatedChecker : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit DapWalletOutdatedChecker(QObject *parent = nullptr);
+    explicit DapWalletOutdatedChecker(DapModulesController *parent);
     ~DapWalletOutdatedChecker();
 
     Q_INVOKABLE void checkWallets();
     Q_INVOKABLE void resetPopupShownFlag();
     Q_INVOKABLE void reshowPopupIfNeeded();
 
-    // Static utility method for checking if signature is outdated
-    static bool isSignatureOutdated(const QString &signature);
-
 public slots:
-    void onWalletsUpdated();
+    void walletsUpdatedSlot();
 
 signals:
     void showPopupRequested(const QString &title, const QString &message, const QVariantList &wallets);
 
 private:
     void checkWalletSignatures();
-    bool isWalletOutdated(const QString &walletSign);
+    void showPopup();
 
+    DapWalletsManager *getWalletManager() const;
 private:
     QVariantList m_outdatedWallets;
-    QTimer *m_checkTimer = nullptr;
     bool m_hasShownPopup = false;
+    DapModulesController *m_controller = nullptr;
 };
 
 #endif // DAPWALLETOUTDATEDCHECKER_H
