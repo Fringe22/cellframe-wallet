@@ -5,14 +5,13 @@ import "../controls"
 import "qrc:/widgets"
 import "../../"
 
-
-
 Page
 {
     id: dapDashboardScreen
 
     property string tokensPage: pathForms + "/Dashboard/Components/TokensScreen.qml"
     property string sharedFundsPage: pathForms + "/Dashboard/Components/SharedFundsScreen.qml"
+    property string currentTab: tokensPage
 
     background: Item{}
 
@@ -86,14 +85,7 @@ Page
                 Layout.fillWidth: true
                 source: tokensPage
 
-                Component.onCompleted:
-                {
-                    var page = tabSelector.selectedTab === "Tokens" ? tokensPage : sharedFundsPage
-                    if(page !== source)
-                    {
-                        setSource(page)
-                    }
-                }
+                onSourceChanged: currentTab = source
 
                 onStatusChanged: {
 
