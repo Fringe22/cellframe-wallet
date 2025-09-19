@@ -16,7 +16,6 @@ DapPage {
 
 
     ListModel{id: detailsModel}
-    ListModel{id: certificatesModel}
     LogicOrders{id: logicOrders}
     Component{id: emptyRightPanel; Item{}}
 
@@ -80,7 +79,6 @@ DapPage {
 
     Component.onCompleted:
     {
-        certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
         tokensModule.updateListTokens()
         ordersModule.statusProcessing = true
     }
@@ -88,25 +86,5 @@ DapPage {
     Component.onDestruction:
     {
         ordersModule.statusProcessing = false
-    }
-
-    Connections{
-        target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData){
-            var jsonDocument = JSON.parse(rcvData)
-            var result = jsonDocument.result
-            if(result.command === DapCertificateCommands.GetSertificateList)
-            {
-                var certList = result.data
-
-                for (var i = 0; i < certList.length; ++i) {
-                    if(certList[i].accessKeyType === 1)
-                    {
-                        certList[i].selected = false
-                        certificatesModel.append(certList[i])
-                    }
-                }
-            }
-        }
     }
 }

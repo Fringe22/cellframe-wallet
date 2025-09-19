@@ -24,25 +24,6 @@ QtObject {
         }
     }
 
-    // function updateScreen()
-    // {
-    //     // top panel
-    //     // If there are no wallets, then remove the top panel
-    //     dashboardTopPanel.layout.visible = walletModelList.count
-
-    //     // If there are no wallets or the data has not loaded.
-    //     dashboardScreen.walletDefaultFrame.visible = ((walletModelList.count || !walletModelList.get(walletModule.currentWalletIndex).isLoad) &&
-    //                                         walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active")
-
-    //     dashboardScreen.walletShowFrame.visible = (walletModelList.count && (walletModelList.get(walletModule.currentWalletIndex).isLoad ||
-    //                                                 walletModelList.get(walletModule.currentWalletIndex).statusProtected === "non-Active"))
-
-    //     dashboardScreen.walletCreateFrame.visible = (state === "WALLETCREATE" &&  !walletModelList.count)
-
-    //     if(dashboardScreen.walletShowFrame.visible)
-    //         dashboardScreen.walletShowFrame.listViewWallet.visible = walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
-    // }
-
     function testAmount(balance, amount)
     {
         balance = clearZeros(balance)

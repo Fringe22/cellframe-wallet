@@ -157,7 +157,7 @@ DapBottomScreen{
                                                 parent.paste()
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
+                                                    nextButton.enabled = walletHashManager.pasteClipboardWords()
                                                 }
                                             }
                                         }
@@ -173,7 +173,7 @@ DapBottomScreen{
                                                 paste()
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
+                                                    nextButton.enabled = walletHashManager.pasteClipboardWords()
                                                 }
                                             }
                                         }
@@ -345,8 +345,7 @@ DapBottomScreen{
                                 }
                             }
                             else {
-                                // If multiple words, use pasteWordsFromClipboard
-                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
+                                nextButton.enabled = walletHashManager.pasteClipboardWords()
                             }
                         }
                     }
@@ -385,7 +384,12 @@ DapBottomScreen{
 
                 onClicked: {
                     if (logicMainApp.restoreWalletMode) {
-                        walletHashManager.getHashForWords(logicMainApp.walletPass)
+                        if (recoveryType === qsTr("Words")) {
+                            walletHashManager.getHashForWords(logicMainApp.walletPass)
+                        }
+                        else {
+                            walletHashManager.getHashForFile(logicMainApp.walletPass)
+                        }
                         createWalletFunc()
                     }
                     else {
@@ -408,12 +412,13 @@ DapBottomScreen{
         {
             var path = saveFileDialog.file.toString();
             walletHashManager.saveFile(path)
+            nextButton.enabled = true
         }
         onRejected:
         {
             textBottomMessage.text = ""
             actionButton.enabled = true
-            nextButton.enabled = false
+            nextButton.enabled = saveFileDialog.file.toString() !== ""
         }
     }
 
@@ -430,12 +435,13 @@ DapBottomScreen{
         {
             var path = openFileDialog.file.toString();
             walletHashManager.openFile(path, logicMainApp.walletPass)
+            nextButton.enabled = true
         }
         onRejected:
         {
             textBottomMessage.text = ""
             actionButton.enabled = true
-            nextButton.enabled = false
+            nextButton.enabled = openFileDialog.file.toString() !== ""
         }
     }
 

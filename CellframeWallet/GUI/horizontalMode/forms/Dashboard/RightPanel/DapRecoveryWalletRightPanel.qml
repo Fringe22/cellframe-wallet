@@ -24,7 +24,7 @@ DapRecoveryWalletRightPanelForm
 
         function onClipboardError()
         {
-            dapButtonNext.enabled = false
+            dapButtonNext.setEnableNext(false)
 
             mainWindow.infoItem.showInfo(
                         220 * guiApp.scaleFactor,60 * guiApp.scaleFactor,
@@ -37,7 +37,7 @@ DapRecoveryWalletRightPanelForm
 
         function onFileError()
         {
-            dapButtonNext.enabled = false
+            dapButtonNext.setEnableNext(false)
 
             var result
             if (!logicWallet.restoreWalletMode)
@@ -164,7 +164,12 @@ DapRecoveryWalletRightPanelForm
     dapButtonNext.onClicked:
     {
         if (logicWallet.restoreWalletMode) {
-            walletHashManager.getHashForWords(walletInfo.password)
+            if (logicWallet.walletRecoveryType === "Words") {
+                walletHashManager.getHashForWords(walletInfo.password)
+            }
+            else {
+                walletHashManager.getHashForFile(walletInfo.password)
+            }
             createWalletFunc()
         }
         else {
@@ -178,7 +183,7 @@ DapRecoveryWalletRightPanelForm
         {
             if (!logicWallet.restoreWalletMode)
             {
-                dapButtonNext.enabled = true
+                dapButtonNext.setEnableNext(true)
                 walletHashManager.copyWordsToClipboard()
 
                 mainWindow.infoItem.showInfo(
@@ -206,8 +211,7 @@ DapRecoveryWalletRightPanelForm
                         currentField.paste()
                     }
                 } else {
-                    // If multiple words, use pasteWordsFromClipboard
-                    dapButtonNext.enabled= walletHashManager.pasteWordsFromClipboard()
+                    dapButtonNext.setEnableNext(walletHashManager.pasteClipboardWords())
                 }
             }
         }
@@ -237,7 +241,7 @@ DapRecoveryWalletRightPanelForm
         onAccepted:
         {
             var path = saveFileDialog.file.toString();
-            dapButtonNext.enabled = true
+            dapButtonNext.setEnableNext(true)
             walletHashManager.saveFile(path)
         }
     }
@@ -254,7 +258,7 @@ DapRecoveryWalletRightPanelForm
         onAccepted:
         {
             var path = openFileDialog.file.toString();
-            dapButtonNext.enabled = true
+            dapButtonNext.setEnableNext(true)
             walletHashManager.openFile(path, walletInfo.password)
         }
     }

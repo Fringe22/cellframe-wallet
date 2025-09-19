@@ -285,7 +285,7 @@ DapRectangleLitAndShaded {
 
                                 txExplorerModule.tryRemoveTransactions(transaction);
                             } else {
-                                Qt.openUrlExternally("https://explorer.cellframe.net/transaction/" + network + "/" + tx_hash);
+                                Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + tx_hash + "?net=" + network);
                             }
                         }
                     }
@@ -302,7 +302,12 @@ DapRectangleLitAndShaded {
     }
 
     Component.onCompleted: {
+        modelHistory.setFilterString("");
+        modelHistory.setCurrentStatus("All statuses");
+        modelHistory.setCurrentPeriod(["All time", false]);
+        modelHistory.setNetworkFilter("All");
         modelHistory.setLastActions(true);
+        txExplorerModule.updateHistory();
     }
 
     function getStatusName(tx_status, status) {

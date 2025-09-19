@@ -30,6 +30,12 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     connect(walletManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
     // connect(walletManager, &DapWalletsManager::currentNetworkChanged, this, &DapModuleTxExplorer::slotDataIsLoadReset);
     connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork, this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
+
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this] ()
+    {
+        m_listsWallets.clear();
+        cleareData();
+    });
 }
 
 void DapModuleTxExplorer::initConnect()
@@ -144,6 +150,8 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     auto &networkByteArray = walletData.testCash[networkName];
     if (networkByteArray == historyByte)
     {
+        if(!statusInit())
+            setStatusInit(true);
         return;
     }
     networkByteArray = historyByte;
@@ -328,6 +336,7 @@ void DapModuleTxExplorer::cleareData()
     isSendReqeust = false;
     updateHistory();
     m_historyModel->clear();
+    // m_historyProxyModel
     if (!updateModelBySaves()) {       
         setStatusInit(false);
     }

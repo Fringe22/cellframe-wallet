@@ -77,12 +77,17 @@ DapRectangleLitAndShaded {
             valueName: nodeMasterModule.mainTokenName
 
             function getFeeData() {
-                var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
-                valueName = nodeMasterModule.mainTokenName;
-                minimalValue = "0.000000000000000001";
-                maximumValue = "100.0";
-                var median = resFee.validator_fee;
-                updateMedian(median);
+                    var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                    var validatorFee = resFee.validator_fee
+                    if(validatorFee === "0.0")
+                    {
+                        validatorFee = "0.05"
+                    }
+                    valueName = nodeMasterModule.mainTokenName;
+                    minimalValue = "0.000000000000000001";
+                    maximumValue = "100.0";
+                    var median = validatorFee;
+                    updateMedian(median);
             }
         }
 
@@ -126,9 +131,7 @@ DapRectangleLitAndShaded {
             backgroundColorShow: currTheme.secondaryBackground
             defaultText: qsTr("Certificates")
             mainTextRole: "completeBaseName"
-            model: ListModel {
-                id: certificatesModel
-            }
+            model: certificatesModel
         }
 
         Item {
@@ -159,33 +162,14 @@ DapRectangleLitAndShaded {
         }
     }
 
-    Component.onCompleted: {
-        certificatesModule.requestCommand({
-            "certCommandNumber": DapCertificateCommands.GetSertificateList
-        }); // 1 - Get List Certificates
+    Component.onCompleted:
+    {
+        certificatesModule.statusProcessing = true
     }
 
-    Connections {
-        target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData)
-        {
-            var jsonDocument = JSON.parse(rcvData);
-            var result = jsonDocument.result;
-            var masterNodeCertName = nodeMasterModule.getMasterNodeCertName();
-            var foundIndex = -1;
-            certificatesModel.clear();
-            for (var i = 0; i < result.data.length; ++i)
-            {
-                var item = result.data[i];
-                certificatesModel.append(item);
-                if (item.completeBaseName === masterNodeCertName) {
-                    foundIndex = i;
-                }
-            }
-            if (foundIndex >= 0) {
-                comboboxCert.setCurrentIndex(foundIndex);
-            }
-        }
+    Component.onDestruction:
+    {
+        certificatesModule.statusProcessing = false
     }
 
     Connections {

@@ -17,13 +17,30 @@ Page
 
         DapRectangleLitAndShaded
         {
+            id: popupWindowsBlock
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            Layout.minimumHeight: 222 * guiApp.scaleFactor
+            Layout.maximumHeight: (parent.height - parent.spacing) / 2
+            Layout.preferredHeight: contentData.implicitHeight
+
+            color: currTheme.secondaryBackground
+            radius: currTheme.frameRadius
+            shadowColor: currTheme.shadowColor
+            lightColor: currTheme.reflectionLight
+
+            contentData: DapPopupWindowsBlock{}
+        }
+
+        DapRectangleLitAndShaded
+        {
             visible: app.nodeMode === 0
             id:extensionsBlock
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
 
             Layout.minimumHeight:  105 * guiApp.scaleFactor
-            Layout.maximumHeight: (parent.height - parent.spacing) / 2
+            Layout.maximumHeight: (parent.height - parent.spacing) / 4
             Layout.preferredHeight: contentData.implicitHeight
 
             color: currTheme.secondaryBackground
@@ -196,7 +213,7 @@ Page
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
             Layout.minimumHeight:  105 * guiApp.scaleFactor
-            Layout.maximumHeight: !app.nodeMode ? (parent.height - parent.spacing) / 2
+            Layout.maximumHeight: !app.nodeMode ? (parent.height - parent.spacing) / 4
                                                      : parent.height
 
             Layout.preferredHeight: contentData.implicitHeight

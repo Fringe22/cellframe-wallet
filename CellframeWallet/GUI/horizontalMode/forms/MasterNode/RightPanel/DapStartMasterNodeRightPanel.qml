@@ -277,8 +277,8 @@ DapRectangleLitAndShaded {
                 currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
                 onAccepted:
                 {
-                    console.log("File: ", fileUrl)
-                    if(nodeMasterModule.tryGetInfoCertificate(fileUrl)) isUpload = true
+                    console.log("File: ", selectedFile)
+                    if(nodeMasterModule.tryGetInfoCertificate(selectedFile)) isUpload = true
                     else isUpload = false
                 }
 
@@ -309,9 +309,7 @@ DapRectangleLitAndShaded {
                 defaultText: qsTr("Certificates")
                 mainTextRole: "completeBaseName"
                 visible: certificateLogic === "existingCertificate"
-                model: ListModel {
-                    id: certificatesModel
-                }
+                model: certificatesModel
             }
 
             /// Wallet
@@ -346,6 +344,9 @@ DapRectangleLitAndShaded {
 
                 enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
                 disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+                enabledIconBlack: pathResources + pathTheme + "/icons/other/unlock_black.svg"
+                disabledIconBlack: pathResources + pathTheme + "/icons/other/lock_black.svg"
+                
                 backgroundColorShow: currTheme.secondaryBackground
                 Component.onCompleted: {
                     setCurrentIndex(walletModule.currentWalletIndex);
@@ -382,10 +383,15 @@ DapRectangleLitAndShaded {
 
                 function getFeeData() {
                     var resFee = walletModule.getFee(nodeMasterModule.currentNetwork);
+                    var validatorFee = resFee.validator_fee
+                    if(validatorFee === "0.0")
+                    {
+                        validatorFee = "0.05"
+                    }
                     valueName = nodeMasterModule.mainTokenName;
                     minimalValue = "0.000000000000000001";
                     maximumValue = "100.0";
-                    var median = resFee.validator_fee;
+                    var median = validatorFee;
                     updateMedian(median);
                 }
             }
@@ -694,15 +700,16 @@ DapRectangleLitAndShaded {
         }
     }
 
-    Component.onCompleted: {
-        certificatesModule.requestCommand({
-            "certCommandNumber": DapCertificateCommands.GetSertificateList
-        }); // 1 - Get List Certificates
-        defaultNewCertificateName();
+    Component.onCompleted:
+    {
+        certificatesModule.statusProcessing = true
+        defaultNewCertificateName()
         feeController.getFeeData();
     }
 
-    Component.onDestruction: {
+    Component.onDestruction:
+    {
+        certificatesModule.statusProcessing = false
         nodeMasterModule.clearCertificate();
     }
 
@@ -714,32 +721,9 @@ DapRectangleLitAndShaded {
         }
     }
 
-    Connections {
-        target: certificatesModule
-        function onCertificateManagerOperationResult(rcvData) {
-            var jsonDocument = JSON.parse(rcvData);
-            var result = jsonDocument.result;
-            var foundIndex = 0;
-            var certNameFromStartMasterNode = nodeMasterModule.certNameFromStartMasterNode;
-            certificatesModel.clear();
-            if (result.command === DapCertificateCommands.GetSertificateList) {
-                var certList = result.data;
-                for (var i = 0; i < certList.length; ++i) {
-                    var item = certList[i];
-                    if (item.completeBaseName === certNameFromStartMasterNode)
-                        foundIndex = i;
-
-                    certificatesModel.append(item);
-                }
-                if (certList.length > 0) {
-                    existCertificateCombobox.setCurrentIndex(foundIndex);
-                }
-            }
-        }
-    }
-
-    function defaultNewCertificateName() {
-        newCertificateName.text = nodeMasterModule.currentNetwork.toLowerCase() + ".";
+    function defaultNewCertificateName()
+    {
+        newCertificateName.text = nodeMasterModule.currentNetwork.toLowerCase() + "."
     }
 
     function updateErrorField(message) {
