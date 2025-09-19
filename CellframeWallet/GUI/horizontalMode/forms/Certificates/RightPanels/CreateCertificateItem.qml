@@ -530,22 +530,24 @@ DapRectangleLitAndShaded {
                             "storage": storageLocation,
                             "metaData": metaData
                         }
-
-                        // Check if seed phrase generation is selected OR recovery mode
-                        if(isRecoveryMode || buttonSelectionExportSeed.checked)
+                        if(certificatesModule.dataCheck(createCertRequest))
                         {
-                            // Determine number of words based on selection
-                            var wordsCount = buttonSelectionWords12.checked ? 12 : 24;
+                            // Check if seed phrase generation is selected OR recovery mode
+                            if(isRecoveryMode || buttonSelectionExportSeed.checked)
+                            {
+                                // Determine number of words based on selection
+                                var wordsCount = buttonSelectionWords12.checked ? 12 : 24;
 
-                            // Enrich single request container and open new panel
-                            createCertRequest.wordsCount = wordsCount;
-                            createCertRequest.isRecovery = isRecoveryMode;
-                            certificateNavigator.openCreateCertificateWithSeedItem(createCertRequest);
-                        }
-                        else
-                        {
-                            // Use old direct certificate creation
-                            certificatesModule.createCertificate(createCertRequest)
+                                // Enrich single request container and open new panel
+                                createCertRequest.wordsCount = wordsCount;
+                                createCertRequest.isRecovery = isRecoveryMode;
+                                certificateNavigator.openCreateCertificateWithSeedItem(createCertRequest);
+                            }
+                            else
+                            {
+                                // Use old direct certificate creation
+                                certificatesModule.createCertificate(createCertRequest)
+                            }
                         }
                     }
                     else

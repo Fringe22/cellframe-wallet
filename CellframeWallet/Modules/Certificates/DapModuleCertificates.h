@@ -32,6 +32,8 @@ public:
     Q_INVOKABLE void generateCsr();
     Q_INVOKABLE void signCsr();
 
+    Q_INVOKABLE bool dataCheck(const QVariantMap& params);
+
     DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
     DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
     

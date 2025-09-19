@@ -249,6 +249,37 @@ void DapModuleCertificates::signCsr()
     DapTaskRunner::run("SignCsrCommand", params, this, &DapModuleCertificates::signCsrSlot);
 }
 
+bool DapModuleCertificates::dataCheck(const QVariantMap &params)
+{
+    QString certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    if(certName.isEmpty())
+    {
+        emit errorMessageSignal(tr("The certificate name is not specified."));
+        return false;
+    }
+    if(!m_certificatesModel)
+    {
+        qWarning() << "[DapModuleCertificates] [dataCheck] The model is not initialized.";
+        return false;
+    }
+    auto& items = m_certificatesModel->getItems();
+
+    if(items.isEmpty())
+    {
+        return true;
+    }
+    auto found = std::find_if(items.begin(), items.end(), [&certName](const DapCertificateItem& item)
+        {
+        return item.completeBaseName == certName;
+    });
+    if(found != items.end())
+    {
+        emit errorMessageSignal(tr("A certificate with that name already exists."));
+        return false;
+    }
+    return true;
+}
+
 // Slots implementation
 void DapModuleCertificates::createCertificateSlot(const QVariant &rcvData)
 {
