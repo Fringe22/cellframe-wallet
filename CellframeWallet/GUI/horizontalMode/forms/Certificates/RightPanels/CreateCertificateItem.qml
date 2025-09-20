@@ -227,7 +227,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30
-                visible: app.nodeMode === 0
+                visible: app.nodeMode === 0 && modulesController.isNodeInstalled
 
                 Text {
                     color: currTheme.white
@@ -258,7 +258,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 Layout.leftMargin: 23
                 Layout.topMargin: 13
-                visible: app.nodeMode === 0
+                visible: app.nodeMode === 0 && modulesController.isNodeInstalled
 
                 ColumnLayout
                 {
@@ -524,6 +524,11 @@ DapRectangleLitAndShaded {
                     if (checkOptionalField())
                     {
                         var metaData = models.createCertificateOptional.getDataToJson()
+                        if(app.nodeMode === 0 && modulesController.isNodeInstalled)
+                        {
+                            storageLocation = "Wallet"
+                        }
+
                         var createCertRequest = {
                             "certName": titleCertificateTextInput.text,
                             "signCert": signatureTypeCertificateComboBox.selectedSignature,

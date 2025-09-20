@@ -44,16 +44,16 @@ public:
     QObject* getWorker(const QString &key);
     QQmlApplicationEngine* getAppEngine() {return s_appEngine;}
 
-    DapServiceController *s_serviceCtrl;   
-    DapApplication *m_dapApplication = nullptr;
+    DapServiceController *s_serviceCtrl;
 
-    Q_PROPERTY (bool isNodeWorking READ isNodeWorking NOTIFY nodeWorkingChanged)
+
+    Q_PROPERTY(bool isNodeWorking READ isNodeWorking NOTIFY nodeWorkingChanged)
     bool isNodeWorking(){return m_isNodeWorking;}
 
-    Q_PROPERTY (int nodeLoadProgress READ nodeLoadProgress NOTIFY nodeLoadProgressChanged)
+    Q_PROPERTY(int nodeLoadProgress READ nodeLoadProgress NOTIFY nodeLoadProgressChanged)
     int nodeLoadProgress(){return m_nodeLoadProgress;}
 
-    Q_PROPERTY (bool nodeIsConnected READ nodeIsConnected NOTIFY nodeIsConnectedChanged)
+    Q_PROPERTY(bool nodeIsConnected READ nodeIsConnected NOTIFY nodeIsConnectedChanged)
     int nodeIsConnected(){return m_nodeIsConnected;}
 
     Q_INVOKABLE bool isFirstLaunch() { return m_lastProgress == 0; }
@@ -66,6 +66,8 @@ public:
     int getCountRestart() const { return m_countRestart; }
 
     Q_INVOKABLE void userTransactionApproved(bool isApprove);
+
+    Q_PROPERTY(bool isNodeInstalled READ getIsNodeInstalled NOTIFY isNodeInstalledChanged)
 public slots:
     void setNodeLoadProgress(int progress);
     void setIsNodeWorking(bool);
@@ -84,11 +86,16 @@ signals:
 
     void sendTransactionDataToUI(const QVariantMap& transactionData);
     void transactionApproved(bool isApprove);
+
+    void isNodeInstalledChanged();
 private slots:
     void readyReceiveData();
     void notifyTimeOutSlot();
 private:
     void cleareProgressInfo();
+
+    void isNodeInastalledUpdate();
+    bool getIsNodeInstalled() { return m_isNodeInstalled; }
 private:
 
     //Other
@@ -103,8 +110,7 @@ private:
     DateWorker * m_dateWorker;
     StringWorker * m_stringWorker;
     MathWorker * m_mathWorker;
-
-    ConfigDataManger* m_configData;
+    DapApplication *m_dapApplication = nullptr;
 
     QMap<QString, QMap<int, int>> m_networksLoadProgress;
     QJsonArray nodeLoadProgressJson;
@@ -118,8 +124,9 @@ private:
 
     ConfigWorker *m_configWorker = nullptr;
 
-    bool m_firstDataLoad{false};
+    bool m_firstDataLoad = false;
     bool m_isNodeWorking = false;
+    bool m_isNodeInstalled = false;
 };
 
 #endif // DAPMODULESCONTROLLER_H
