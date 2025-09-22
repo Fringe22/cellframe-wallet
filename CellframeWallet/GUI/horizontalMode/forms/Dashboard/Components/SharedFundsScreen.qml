@@ -100,6 +100,26 @@ Page {
                 section.delegate: delegateNetwork
 
                 delegate: delegateSharedFund
+
+                Component.onCompleted: currentIndex = -1
+
+                Connections
+                {
+                    target: dashboardTab
+                    function onChangeCurrentRightPanel(panel) {
+                        if(panel === dashboardTab.defaultSharedFunds   ||
+                           panel === dashboardTab.createNewWallet      ||
+                           panel === dashboardTab.recoveryWallet       ||
+                           panel === dashboardTab.doneWallet           ||
+                           panel === dashboardTab.lastActionsWallet    ||
+                           panel === dashboardTab.newPaymentMain       ||
+                           panel === dashboardTab.newPaymentAddToQueue ||
+                           panel === dashboardTab.newPaymentDone)
+                        {
+                            listViewSharedFunds.currentIndex = -1
+                        }
+                    }
+                }
             }
 
             Component {
@@ -130,7 +150,7 @@ Page {
                     id: screenItem
                     width: listViewSharedFunds.width
                     height: 84 * guiApp.scaleFactor
-                    color: mouseArea.containsMouse || addrArea.containsMouse || addrImgArea.containsMouse || tagItm.hovered || balance.hovered || verificators.hovered || signs.hovered ? currTheme.thirdBackground : currTheme.secondaryBackground
+                    color: mouseArea.containsMouse || listViewSharedFunds.currentIndex === index || addrArea.containsMouse || addrImgArea.containsMouse || tagItm.hovered || balance.hovered || verificators.hovered || signs.hovered ? currTheme.thirdBackground : currTheme.secondaryBackground
 
                     MouseArea {
                         id: mouseArea
@@ -138,6 +158,7 @@ Page {
                         hoverEnabled: true
                         // cursorShape: Qt.PointingHandCursor
                         onClicked: {
+                            listViewSharedFunds.currentIndex = index
                             screenItem.openActions()
                         }
                     }
@@ -146,7 +167,7 @@ Page {
                     {
                         forceActiveFocus()
                         sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
-                        if(currentRightPanel !== "actionsSharedFunds")
+                        if(dashboardTab.currentRightPanel !== dashboardTab.actionsSharedFunds)
                             navigator.openActionsSharedFunds();
                     }
 

@@ -511,7 +511,7 @@ BasePopupTransaction {
             indentTextRight: 0
             textButton: ""
 
-            enabled: walletCombobox.currentText !== "" && textValue.text !== ""
+            enabled: walletCombobox.currentText !== "" && textValue.text !== "" || !loadIndicator.visible
 
             onClicked: {
                 generateTx();
@@ -528,10 +528,28 @@ BasePopupTransaction {
                 color: currTheme.primaryBlack
 
                 text: {
+                    if(loadIndicator.visible)
+                        return "";
                     return textValue.text === "" || textValue.text === "0" || textValue.text === "0.0" ? qsTr("Refill") + " 0 " + token : qsTr("Refill") + " " + textValue.text + " " + token;
                 }
 
                 elide: Text.ElideMiddle
+            }
+
+            DapLoadIndicator {
+                id: loadIndicator
+
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+                indicatorSize: 24 * guiApp.scaleFactor
+
+                countElements: 5
+                elementSize: 6 * guiApp.scaleFactor
+                visible: running
+
+                colorElement: currTheme.primaryDark
+
+                running: false
             }
         }
     }
@@ -591,6 +609,7 @@ BasePopupTransaction {
 
         warningText.text = "";
         warningText.visible = false;
+        loadIndicator.running = false
 
         textValue.text = "";
         textTo.text = "";
@@ -669,6 +688,7 @@ BasePopupTransaction {
         };
 
         sharedFundsController.sharedRefill(args);
+        loadIndicator.running = true
     }
 
     function validateInputs() {
@@ -768,6 +788,13 @@ BasePopupTransaction {
             });
 
             hide();
+        }
+    }
+
+    Connections {
+        target: modulesController
+        function onTransactionApproved(isAproved) {
+            loadIndicator.running = isAproved;
         }
     }
 }

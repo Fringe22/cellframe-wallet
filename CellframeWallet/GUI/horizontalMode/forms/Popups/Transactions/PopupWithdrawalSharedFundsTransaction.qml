@@ -1404,4 +1404,11 @@ BasePopupTransaction {
             hide();
         }
     }
+
+    Connections {
+        target: modulesController
+        function onTransactionApproved(isAproved) {
+            loadIndicator.running = isAproved;
+        }
+    }
 }
