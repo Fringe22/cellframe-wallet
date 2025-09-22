@@ -524,7 +524,7 @@ DapRectangleLitAndShaded {
                     if (checkOptionalField())
                     {
                         var metaData = models.createCertificateOptional.getDataToJson()
-                        if(app.nodeMode === 0 && modulesController.isNodeInstalled)
+                        if(app.nodeMode === 0 && !modulesController.isNodeInstalled)
                         {
                             storageLocation = "Wallet"
                         }
