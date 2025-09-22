@@ -4,6 +4,7 @@
 #include <QDebug>
 
 //***Modules***//
+#include "DapApplication.h"
 #include "Wallet/DapModuleWallet.h"
 #include "Dex/DapModuleDexLightPanel.h"
 #include "TxExplorer/DapModuleTxExplorer.h"
@@ -18,6 +19,8 @@
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
 
+#include "node_globals/NodeGlobals.h"
+
 #include "Models/DapWalletListModel.h"
 
 static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
@@ -28,7 +31,6 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     , m_dapApplication(dapApplication)
     , s_appEngine(appEngine)
     , m_transuctionsManager(DapTransactionUIManager::instance())
-    , m_configData(new ConfigDataManger())
     , m_countRestart(countRestart)
 {
     connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModulesController::readyReceiveData);
@@ -42,6 +44,8 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
 
     initWorkers();
     initModules();
+
+    isNodeInastalledUpdate();
 }
 
 DapModulesController::~DapModulesController()
@@ -62,6 +66,9 @@ void DapModulesController::setNodeIsConnected(const bool &isConnected)
     {
         m_nodeIsConnected = isConnected;
         emit nodeIsConnectedChanged();
+
+        if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
+            isNodeInastalledUpdate();
     }
 }
 
@@ -73,6 +80,8 @@ void DapModulesController::notifyTimeOutSlot()
 void DapModulesController::slotNodeModeChange()
 {
     emit sigNodeModeChagned();
+
+    isNodeInastalledUpdate();
 }
 
 void DapModulesController::readyReceiveData()
@@ -137,6 +146,23 @@ void DapModulesController::cleareProgressInfo()
     m_networksLoadProgress.clear();
     nodeLoadProgressJson = QJsonArray();
     setNodeLoadProgress(0);
+}
+
+void DapModulesController::isNodeInastalledUpdate()
+{
+    auto* appController = getDapApplication();
+
+    Q_ASSERT_X(appController, "DapModulesController::isNodeInastalledUpdate", "DapApplication pointer is null");
+
+    auto* wrapper = appController->nodeWrapper();
+    Q_ASSERT_X(wrapper, "DapModulesController::isNodeInastalledUpdate", "CellframeNodeQmlWrapper pointer is null");
+
+    bool installed = wrapper->nodeInstalled();
+    if(installed != m_isNodeInstalled)
+    {
+        m_isNodeInstalled = installed;
+        emit isNodeInstalledChanged();
+    }
 }
 
 void DapModulesController::setIsNodeWorking(bool isWorking)

@@ -227,7 +227,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30
-                visible: app.nodeMode === 0
+                visible: app.nodeMode === 0 && modulesController.isNodeInstalled
 
                 Text {
                     color: currTheme.white
@@ -258,7 +258,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 Layout.leftMargin: 23
                 Layout.topMargin: 13
-                visible: app.nodeMode === 0
+                visible: app.nodeMode === 0 && modulesController.isNodeInstalled
 
                 ColumnLayout
                 {
@@ -524,28 +524,35 @@ DapRectangleLitAndShaded {
                     if (checkOptionalField())
                     {
                         var metaData = models.createCertificateOptional.getDataToJson()
+                        if(app.nodeMode === 0 && !modulesController.isNodeInstalled)
+                        {
+                            storageLocation = "Wallet"
+                        }
+
                         var createCertRequest = {
                             "certName": titleCertificateTextInput.text,
                             "signCert": signatureTypeCertificateComboBox.selectedSignature,
                             "storage": storageLocation,
                             "metaData": metaData
                         }
-
-                        // Check if seed phrase generation is selected OR recovery mode
-                        if(isRecoveryMode || buttonSelectionExportSeed.checked)
+                        if(certificatesModule.dataCheck(createCertRequest))
                         {
-                            // Determine number of words based on selection
-                            var wordsCount = buttonSelectionWords12.checked ? 12 : 24;
+                            // Check if seed phrase generation is selected OR recovery mode
+                            if(isRecoveryMode || buttonSelectionExportSeed.checked)
+                            {
+                                // Determine number of words based on selection
+                                var wordsCount = buttonSelectionWords12.checked ? 12 : 24;
 
-                            // Enrich single request container and open new panel
-                            createCertRequest.wordsCount = wordsCount;
-                            createCertRequest.isRecovery = isRecoveryMode;
-                            certificateNavigator.openCreateCertificateWithSeedItem(createCertRequest);
-                        }
-                        else
-                        {
-                            // Use old direct certificate creation
-                            certificatesModule.createCertificate(createCertRequest)
+                                // Enrich single request container and open new panel
+                                createCertRequest.wordsCount = wordsCount;
+                                createCertRequest.isRecovery = isRecoveryMode;
+                                certificateNavigator.openCreateCertificateWithSeedItem(createCertRequest);
+                            }
+                            else
+                            {
+                                // Use old direct certificate creation
+                                certificatesModule.createCertificate(createCertRequest)
+                            }
                         }
                     }
                     else
