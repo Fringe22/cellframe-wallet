@@ -102,6 +102,7 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
     QString value = args.value("value").toString();
     QString userFee = args.value("fee").toString();
     QString txHash = args.value("transaction_hash").toString();
+    QString tokenTicker = args.value("token").toString();
 
     if (net.isEmpty() || walletAddr.isEmpty() || walletName.isEmpty() ||
         value.isEmpty() || txHash.isEmpty())
@@ -123,9 +124,9 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
         {Dap::KeysParam::AMOUNT, value},
         {Dap::KeysParam::FEE, validatorFee},
         {Dap::KeysParam::TX_HASH, txHash},
+        {Dap::KeysParam::TOKEN_TICKER, tokenTicker},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
-        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
-        {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
+        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
     DapTransactionRunner::run(
         {"DapSharedRefillCommand", "DapTxSharedRefill"},
@@ -164,8 +165,7 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
         {Dap::KeysParam::AMOUNT, value},
         {Dap::KeysParam::ADDR, toAddr},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
-        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
-        {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
+        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
     DapTransactionRunner::run(
         {"DapSharedTakeCommand", "DapTxSharedTake"},
@@ -202,8 +202,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, net},
         {Dap::KeysParam::TX_HASH, txHash},
-        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
-        {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
+        {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     if (!walletName.isEmpty())
     {
