@@ -219,7 +219,7 @@ Item {
 
         function onErrorMessageSignal(message)
         {
-            console.error("ERROR: %1".arg(result.errorMessage))
+            console.error("ERROR: %1".arg(message))
             messagePopup.smartOpen("Error", message)
         }
     }

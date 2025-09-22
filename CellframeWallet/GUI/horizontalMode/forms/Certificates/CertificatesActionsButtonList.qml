@@ -86,6 +86,15 @@ DapRectangleLitAndShaded {
         }
     }
 
+    function importCertificate(location)
+    {
+        if(location !== "" && selectedFilePath !== "")
+        {
+            certificatesModule.copyCertificate(selectedFilePath, location)
+            selectedFilePath = "" // Clear the stored file path
+        }
+    }
+
     Connections {
         target: app
         function onNodeModeChanged() {
@@ -104,12 +113,7 @@ DapRectangleLitAndShaded {
         
         onSignalLocationSelected: function(location)
         {
-            if(location !== "" && selectedFilePath !== "")
-            {
-                // Now call the import method with selected file and location
-                certificatesModule.copyCertificate(selectedFilePath, location)
-                selectedFilePath = "" // Clear the stored file path
-            }
+            importCertificate(location)
         }
     }
 
@@ -247,7 +251,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.nodeIsConnected
+                enabled: true
 
                 onClicked:
                 {
@@ -272,7 +276,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.nodeIsConnected
+                enabled: true
 
                 onClicked:
                 {
@@ -297,7 +301,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.nodeIsConnected
+                enabled: true
 
                 onClicked:
                 {
@@ -320,7 +324,14 @@ DapRectangleLitAndShaded {
                 onAccepted:
                 {
                     selectedFilePath = importFileDialog.files[0].toString();
-                    certificateImportPopup.showImportDialog("", selectedFilePath)
+                    if(app.nodeMode === 0 && modulesController.isNodeInstalled)
+                    {
+                        certificateImportPopup.showImportDialog("", selectedFilePath)
+                    }
+                    else
+                    {
+                        importCertificate("Wallet")
+                    }
                 }
             }
 
