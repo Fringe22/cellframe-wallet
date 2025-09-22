@@ -54,6 +54,8 @@ Controls.DapTopPanel {
 
             enabledIcon: pathResources + pathTheme + "/icons/other/icon_activate.svg"
             disabledIcon: pathResources + pathTheme + "/icons/other/icon_deactivate.svg"
+            enabledIconBlack: pathResources + pathTheme + "/icons/other/unlock_black.svg"
+            disabledIconBlack: pathResources + pathTheme + "/icons/other/lock_black.svg"
 
             Component.onCompleted: {
                 console.log("DapDashboardTopPanel onCompleted", "logicMainApp.currentWalletIndex", walletModule.currentWalletIndex);
@@ -84,7 +86,11 @@ Controls.DapTopPanel {
             }
 
             Widgets.DapCustomToolTip {
+                visible: area.containsMouse
                 contentText: logicWallet.walletStatus === "" ? qsTr("Create password for this wallet") : (logicWallet.walletStatus === "non-Active" ? qsTr("Unlock wallet") : qsTr("Deactivate wallet"))
+                onVisibleChanged: {
+                    updatePos();
+                }
             }
 
             MouseArea {
@@ -122,7 +128,11 @@ Controls.DapTopPanel {
             }
 
             Widgets.DapCustomToolTip {
+                visible: settingsArea.containsMouse
                 contentText: qsTr("Wallet settings")
+                onVisibleChanged: {
+                    updatePos();
+                }
             }
 
             MouseArea {

@@ -44,6 +44,9 @@ DapModuleMasterNode::DapModuleMasterNode(DapModulesController *parent)
     m_registrationMasterNode->setStatusProcessingCallback([this]() {
         return statusProcessing();
     });
+    m_registrationMasterNode->setSignatureUpdatedCallback([this](const QString& signature) {
+        setSignature(signature);
+    });
     
     connect(m_checkNetworkInfo, &DapCheckInfoNode::finished, this, &DapModuleMasterNode::checkInfoDataSlot);
     connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModuleMasterNode::networkListUpdateSlot);
@@ -87,6 +90,21 @@ DapModuleMasterNode::~DapModuleMasterNode()
     delete m_masterNodeModel;
     delete m_dataMasterNode;
     delete m_registrationMasterNode;
+}
+
+bool DapModuleMasterNode::tryGetInfoCertificate(const QString& filePath, const QString& type)
+{
+    auto cert = parsePath(filePath);
+    setCertName(cert.first);
+    m_certPath = cert.second;
+    
+    // Call the registration module to get certificate info and signature
+    if(m_registrationMasterNode)
+    {
+        return m_registrationMasterNode->tryGetInfoCertificateFromModule(filePath, type);
+    }
+    
+    return true;
 }
 
 void DapModuleMasterNode::cleareMasterNodeData()

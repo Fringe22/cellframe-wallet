@@ -51,6 +51,7 @@ public:
 
     Q_INVOKABLE int startMasterNode(const QVariantMap& value);
 
+    Q_INVOKABLE bool tryGetInfoCertificate(const QString& filePath, const QString &type = Dap::CategoryCert::USER_CERT);
     Q_INVOKABLE void clearCertificate();
 
     Q_INVOKABLE QString getMasterNodeCertName();

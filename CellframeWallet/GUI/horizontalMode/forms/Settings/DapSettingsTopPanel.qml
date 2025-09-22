@@ -225,8 +225,14 @@ Controls.DapTopPanel {
 
                 running: settingsModule.guiRequest
             }
-            onClicked: {
-                settingsModule.checkGuiVersion(true);
+
+            MouseArea {
+                anchors.fill: checkUpdate
+                z: checkUpdate.z + 1
+                acceptedButtons: Qt.LeftButton
+                preventStealing: true
+                propagateComposedEvents: false
+                onClicked: settingsModule.checkGuiVersion(true)
             }
 
             Widgets.DapCustomToolTip {

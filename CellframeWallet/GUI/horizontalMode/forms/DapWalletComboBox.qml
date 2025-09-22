@@ -1,8 +1,10 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 
 import "controls"
+import "qrc:/widgets"
 
 Item
 {
@@ -37,6 +39,8 @@ Item
 
     property string enabledIcon:""
     property string disabledIcon:""
+    property string enabledIconBlack:""
+    property string disabledIconBlack:""
 
     // signal itemSelected(var index)
 
@@ -195,9 +199,26 @@ Item
                         id: menuDelegate
                         width: mainItem.width
                         height: 40
-                        color: area.containsMouse ?
+                        color: (area.containsMouse || outdatedMouseArea.containsMouse) ?
                                    currTheme.lime :
                                    currTheme.mainBackground
+
+
+                        MouseArea
+                        {
+                            id: area
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            propagateComposedEvents: true
+                            acceptedButtons: Qt.LeftButton
+                            onClicked: function(mouse)
+                            {
+                                popupListView.currentIndex = index
+                                popup.visible = false
+                                walletModule.setCurrentWallet(walletName)
+                                displayText = walletName;
+                            }
+                        }
 
                         RowLayout
                         {
@@ -209,7 +230,7 @@ Item
                             {
                                 Layout.fillWidth: true
                                 text: walletName
-                                color: area.containsMouse ?
+                                color: (area.containsMouse || outdatedMouseArea.containsMouse) ?
                                            currTheme.boxes :
                                            currTheme.white
                                 font: mainItem.font
@@ -217,26 +238,92 @@ Item
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            Image{
-                                id: statusIcon
-                                visible: statusProtected === "" ? false : true
-                                // wallets combobox
-                                source: statusProtected === "Active" ? enabledIcon : disabledIcon
-                                mipmap: true
-                            }
-                        }
+                            // Outdated icon
+                            Rectangle {
+                                id: outdatedIcon
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: 6 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                radius: 4
+                                color: "transparent"
+                                visible: isSignatureOutdated
 
-                        MouseArea
-                        {
-                            id: area
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked:
-                            {
-                                popupListView.currentIndex = index
-                                popup.visible = false
-                                walletModule.setCurrentWallet(walletName)
-                                displayText = walletName;
+                                Item {
+                                    id: warningIconContainer
+                                    width: 24 * guiApp.scaleFactor
+                                    height: 24 * guiApp.scaleFactor
+                                    
+                                    // Normal warning icon
+                                    DapImageRender {
+                                        id: warningIcon
+                                        anchors.fill: parent
+                                        source: pathResources + pathTheme + "/icons/other/warning.svg"
+                                        sourceSize.width: 24 * guiApp.scaleFactor
+                                        sourceSize.height: 24 * guiApp.scaleFactor
+                                        visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                                    }
+                                    
+                                    // Hovered warning icon with color tint
+                                    DapImageRender {
+                                        id: warningIconHovered
+                                        anchors.fill: parent
+                                        source: pathResources + pathTheme + "/icons/other/warning_black.svg"
+                                        sourceSize.width: 24 * guiApp.scaleFactor
+                                        sourceSize.height: 24 * guiApp.scaleFactor
+                                        visible: area.containsMouse || outdatedMouseArea.containsMouse
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: outdatedMouseArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    propagateComposedEvents: true
+                                    preventStealing: true
+                                    onClicked: {
+                                        popup.visible = false;
+                                        popupVisible = false;
+                                        outdatedWalletsPopup.show();
+                                    }
+
+                                    DapCustomToolTip {
+                                        visible: outdatedMouseArea.containsMouse
+                                        contentText: qsTr("Outdated signature!")
+                                        backgroundToolTip.color: currTheme.red
+                                        onVisibleChanged: updatePos()
+                                        bottomRect.visible: false
+                                    }
+                                }
+                            }
+
+                            Item {
+                                id: statusIconContainer
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: 6 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                visible: statusProtected === "" ? false : true
+                                
+                                // Normal icon
+                                DapImageRender {
+                                    id: statusIcon
+                                    anchors.fill: parent
+                                    source: statusProtected === "Active" ?  enabledIcon : disabledIcon
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                                }
+                                
+                                // Hovered icon with color tint
+                                DapImageRender {
+                                    id: statusIconHovered
+                                    anchors.fill: parent
+                                    source: statusProtected === "Active" ? enabledIconBlack : disabledIconBlack
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    visible: area.containsMouse || outdatedMouseArea.containsMouse
+                                }
                             }
                         }
                     }

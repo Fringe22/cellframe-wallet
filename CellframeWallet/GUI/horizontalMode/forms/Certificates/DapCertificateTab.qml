@@ -15,6 +15,7 @@ DapPage
     property alias dapCertScreen: certScreen
     property string openedRightPanelPage: "emptyRightPanel"
     property int infoIndex: -1
+    property string filePathCash: ""
 
     Component{id: emptyRightPanel; Item{}}
 
@@ -33,14 +34,18 @@ DapPage
     QtObject {
         id: certificateNavigator
 
-        function openCreateCertificateItem() {
+        function openCreateCertificateItem(isRecovery)
+        {
             certScreen.dapDefaultRightPanel.visible = false
             dapRightPanelFrame.visible = true
-            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateCertificateItem.qml")
-            openedRightPanelPage = "createCertificate"
+            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CreateCertificateItem.qml", {
+                "isRecoveryMode": isRecovery || false
+            })
+            openedRightPanelPage = isRecovery ? "recoveryCertificate" : "createCertificate"
         }
 
-        function openCreateFinishedItem() {
+        function openCreateFinishedItem()
+        {
             certScreen.dapDefaultRightPanel.visible = false
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             dapRightPanelFrame.visible = true
@@ -48,23 +53,38 @@ DapPage
             openedRightPanelPage = "createFinished"
         }
 
-        function openInfoItem(index) {
-            dapRightPanel.pop()
-
-            if(!dapRightPanelFrame.visible)
-            {
-                dapRightPanelFrame.visible = true
-                certScreen.dapDefaultRightPanel.visible = false
-            }
-
-            dapRightPanelFrame.visible = true
+        function openCreateCertificateWithSeedItem(createCertRequest)
+        {
             certScreen.dapDefaultRightPanel.visible = false
-            dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
-            openedRightPanelPage = "Info"
-            infoIndex = index
+            dapRightPanelFrame.visible = true
+            dapRightPanel.push(pathForms + "/Certificates/RightPanels/DapCreateCertificateWithSeedForm.qml", {
+                "createCertRequest": createCertRequest
+            });
+            openedRightPanelPage = "createCertificateWithSeed"
         }
 
-        function clearRightPanel() {
+        function openInfoItem(filePath)
+        {
+            if(filePathCash !== filePath)
+            {
+                filePathCash = filePath
+                dapRightPanel.pop()
+                logics.updateInfoModel(filePath)
+                dapRightPanelFrame.visible = true
+                certScreen.dapDefaultRightPanel.visible = false
+                dapRightPanel.push(pathForms + "/Certificates/RightPanels/CertificateInfoItem.qml")
+                openedRightPanelPage = "Info"
+            }
+        }
+
+        function clearFilePath()
+        {
+            filePathCash = ""
+        }
+
+        function clearRightPanel()
+        {
+            clearFilePath()
             dapRightPanelFrame.visible = false
             certScreen.dapDefaultRightPanel.visible = true
             dapRightPanel.clear()
@@ -86,14 +106,12 @@ DapPage
     dapScreen.initialItem: DapCertificateScreen {id: certScreen}
 
     dapRightPanel.initialItem: emptyRightPanel
-//    dapRightPanel.initialItem: DapCertificateAtcions {}
 
     dapRightPanelFrame.visible: false
 
     Connections{
-        target:certificatesModule
-        function onSignalImportFinished(status)
-        {
+        target: certificatesModule
+        function onCopyCertificateResult(rcvData) {
             certScreen.dapScreen.infoTitleTextVisibleClick = false
             if(status)
             {
@@ -103,11 +121,7 @@ DapPage
                             8 * guiApp.scaleFactor,
                             "Certificate is imported",
                             pathResources + pathTheme + "/icons/other/check_icon.png")
-
-                certificatesModule.requestCommand({"certCommandNumber": DapCertificateCommands.GetSertificateList})
-            }
-            else
-            {
+            } else {
                 mainWindow.infoItem.showInfo(
                             240 * guiApp.scaleFactor,0,
                             mainWindow.width*0.5,

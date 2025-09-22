@@ -139,6 +139,7 @@ Item {
                     }
 
                     onClicked: {
+                        checkCurrentPageAndChange()
                         hide();
                         createWalletRequested();
                     }
@@ -161,6 +162,7 @@ Item {
                     }
 
                     onClicked: {
+                        checkCurrentPageAndChange()
                         hide();
                         restoreWalletRequested();
                     }
@@ -272,6 +274,14 @@ Item {
         samples: 20
         opacity: popupFrame.opacity ? 0.42 : 0
         cached: true
+    }
+
+    function checkCurrentPageAndChange()
+    {
+        if(mainWindow.currentActivePage !== dashboardScreenPath)
+        {
+            mainWindow.openWalletPage()
+        }
     }
 
     function hide() {

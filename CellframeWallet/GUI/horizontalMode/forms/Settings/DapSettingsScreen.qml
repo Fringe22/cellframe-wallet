@@ -12,6 +12,7 @@ Page
     id: settingScreen
 
     property alias dapGeneralBlock: generalBlock
+    property alias control: control
 
     signal createWalletSignal(bool restoreMode)
     signal nodeSettingsSignal()
