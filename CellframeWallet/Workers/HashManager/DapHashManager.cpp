@@ -12,14 +12,16 @@ DapHashManager::DapHashManager(QObject *parent)
 
 QString DapHashManager::calculateSHA3Hash(const QByteArray &data)
 {
+    qDebug() << "[TEST] calc data" << data;
     std::string out = DapCommonInterface::calculateSHA3Hash(data.constData(), static_cast<size_t>(data.size()));
+    qDebug() << "[TEST] out" << QString::fromStdString(out);
     return QString::fromStdString(out);
 }
 
 QString DapHashManager::calculateSHA3Hash(const QStringList &words)
 {
     QByteArray data;
-
+    qDebug() << "[TEST] words" << words;
     for (int i = 0; i < words.length(); ++i)
     {
         data.append(words[i].toLocal8Bit());
@@ -28,6 +30,7 @@ QString DapHashManager::calculateSHA3Hash(const QStringList &words)
             data.append(" ");
         }
     }
+    qDebug() << "[TEST] data" << data;
     return calculateSHA3Hash(data);
 }
 
