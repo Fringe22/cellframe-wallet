@@ -41,13 +41,6 @@ Controls.DapTopPanel {
                 setSelected(consoleModule.Mode ? "first" : "second")
                 setDisabled(false, app.nodeMode !== 0)
             }
-        }
-
-        Item {
-            anchors.horizontalCenter: modeSelector.horizontalCenter
-            anchors.top: modeSelector.bottom
-            anchors.topMargin: modeSelector.height + 5 * guiApp.scaleFactor
-            
             DapCustomToolTip {
                 visible: modeSelector.isHovered
                 contentText: app.nodeMode === 0 ? qsTr("Switching between Cli or Tool mode") : qsTr("Tool mode is only available in local node mode")
