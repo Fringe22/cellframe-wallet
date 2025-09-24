@@ -147,13 +147,11 @@ DapConsoleScreenForm
     {
         if(sendedCommand != "")
         {
-            sendCommand = "[" + dapConsoleRigthPanel.currentTime() + "] " + sendedCommand;
             consoleHistoryIndex = -1;
             runCommand(sendedCommand);
             sendedCommand = "";
             currentCommand = sendedCommand;
         }
-
     }
 
     //Send command fron right history panel
@@ -161,8 +159,7 @@ DapConsoleScreenForm
     {
         if(historyCommand != "")
         {
-            sendCommand = historyCommand;
-            runCommand(dapConsoleRigthPanel.parsingTime(sendCommand, 1));
+            runCommand(historyCommand);
             consoleHistoryIndex = -1;
         }
     }
@@ -177,8 +174,8 @@ DapConsoleScreenForm
             return;
         }
         else if(consoleHistoryIndex >= dapConsoleRigthPanel.dapModelHistoryConsole.count)
-            consoleHistoryIndex = dapConsoleRigthPanel.dapModelHistoryConsole.count;
-        currentCommand = dapConsoleRigthPanel.dapModelHistoryConsole.get(consoleHistoryIndex).query;
+            consoleHistoryIndex = dapConsoleRigthPanel.dapModelHistoryConsole.count - 1;
+        currentCommand = dapConsoleRigthPanel.dapModelHistoryConsole.getObject(consoleHistoryIndex).query;
         return;
     }
 }

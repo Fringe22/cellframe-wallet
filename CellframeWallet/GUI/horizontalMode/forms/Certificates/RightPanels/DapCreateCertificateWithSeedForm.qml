@@ -153,10 +153,18 @@ DapRectangleLitAndShaded {
                 );
             }
 
+            onAllWordsInserted: {
+                if(createCertRequest.isRecovery)
+                {
+                    var allFilled = certSeedManager.pasteWordsFromClipboard();
+                    recoveryWidget.setEnableNext(allFilled);
+                }
+            }
+
             onPasteWordsRequested: {
                 if(createCertRequest.isRecovery)
                 {
-                    var allFilled = certSeedManager.pasteClipboardWords();
+                    var allFilled = certSeedManager.pasteWordsFromClipboard();
                     recoveryWidget.setEnableNext(allFilled);
                 }
             }
@@ -210,6 +218,9 @@ DapRectangleLitAndShaded {
         {
             warning1 = qsTr("I'm aware that I need to enter the correct seed phrase to recover my certificate");
             warning2 = qsTr("I'm aware that an incorrect seed phrase will result in a different certificate");
+
+            // Ensure manager knows fields count for clipboard paste limits
+            certSeedManager.maxWordsCount = seedPhraseWidget.fieldsNumber;
         } 
         else 
         {
