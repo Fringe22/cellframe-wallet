@@ -23,6 +23,8 @@ Page
     property alias consoleInput: inputField
     property alias dapInputCommand: inputCommand
     property alias listView: listViewConsoleCommand
+    ///@details processing flag to disable input and show overlay while command runs
+    property bool processing: false
 
     background: Rectangle
     {
@@ -76,6 +78,28 @@ Page
                     positionViewAtEnd()
                 }
                 Component.onCompleted: positionViewAtEnd()
+            }
+
+            // Processing overlay
+            Item
+            {
+                anchors.fill: parent
+                visible: processing
+                z: 5
+
+                Rectangle
+                {
+                    anchors.fill: parent
+                    color: "#66000000"
+                }
+
+                Text
+                {
+                    anchors.centerIn: parent
+                    text: qsTr("Processing command...")
+                    font: mainFont.dapFont.medium14
+                    color: currTheme.white
+                }
             }
 
             SuggestionBox
@@ -187,6 +211,7 @@ Page
                             anchors.left: parent.left
                             anchors.right: parent.right
                             height: 30 * guiApp.scaleFactor
+                            enabled: !processing
 
                             Connections{
                                 target: commandHelperController
