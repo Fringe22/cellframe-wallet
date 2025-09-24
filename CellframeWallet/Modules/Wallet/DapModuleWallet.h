@@ -65,6 +65,7 @@ public:
     Q_INVOKABLE QString getTokenBalance(const QString &network, const QString &tokenName, const QString &walletName = "") const;
     Q_INVOKABLE QString getAddressWallet(const QString &network, const QString &walletName = "") const;
     Q_INVOKABLE QString getCurrentAddressWallet() const;
+    Q_INVOKABLE QString getCurrentPkeyWallet() const;
 
     Q_INVOKABLE void updateWalletList();
     Q_INVOKABLE void updateWalletInfo();

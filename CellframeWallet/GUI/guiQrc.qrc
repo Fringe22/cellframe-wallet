@@ -279,6 +279,12 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/IPAddressInputWithHistory.qml</file>
         <file>verticalMode/forms/controls/MultiSignVerticalComponent.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/TokensScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/SharedFundsScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/ActionsSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/DetailsSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/KeyValueRow.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/VerificatorsSharedFundsBottomScreen.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>

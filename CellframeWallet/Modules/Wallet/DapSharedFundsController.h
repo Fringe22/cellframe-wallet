@@ -31,6 +31,7 @@ public:
     Q_INVOKABLE void sharedList(const QVariantMap &args);
 
     Q_INVOKABLE void smartUpdateWalletsSharedFunds();
+    Q_INVOKABLE void updateSelectedWalletKeyData();
 
     // Timer control methods
     Q_INVOKABLE void startAutoUpdate();
