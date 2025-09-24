@@ -203,6 +203,7 @@ DapRectangleLitAndShaded {
                 {
                     var type = accessKeyType.get(currentIndex).type
                     certificatesModel.setFilterType(type)
+                    logics.currentFilter = accessKeyType.get(currentIndex).name
                 }
 
                 Component.onCompleted:

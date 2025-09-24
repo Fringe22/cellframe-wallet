@@ -143,14 +143,7 @@ DapRectangleLitAndShaded {
                 certSeedManager.copyWordsToClipboard();
                 seedPhraseWidget.setEnableNext(true);
 
-                // Show notification
-                mainWindow.infoItem.showInfo(
-                    0, 0,
-                    mainWindow.width * 0.5,
-                    8 * guiApp.scaleFactor,
-                    qsTr("Words copied"),
-                    pathResources + pathTheme + "/icons/other/check_icon.png"
-                );
+                showInfoNotification(qsTr("Words copied"), "check_icon.png")
             }
 
             onAllWordsInserted: {

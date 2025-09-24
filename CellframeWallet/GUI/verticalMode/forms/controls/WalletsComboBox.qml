@@ -244,7 +244,10 @@ Item
                                 onClicked: {
                                     if (menuDelegate.itemOutdated) {
                                         popup.visible = false;
-                                        outdatedWalletsPopupVertical.show();
+                                        if (walletOutdatedChecker) 
+                                        {
+                                            walletOutdatedChecker.reshowPopup()
+                                        }
                                     }
                                 }
 

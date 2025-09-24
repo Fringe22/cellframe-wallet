@@ -127,7 +127,10 @@ DapBottomScreen {
                                     onClicked: {
                                         if (isSignatureOutdated) {
                                             dapBottomPopup.hide();
-                                            outdatedWalletsPopupVertical.show();
+                                            if (walletOutdatedChecker) 
+                                            {
+                                                walletOutdatedChecker.reshowPopup()
+                                            }
                                         }
                                     }
                                 }
@@ -162,7 +165,10 @@ DapBottomScreen {
                                     onClicked: {
                                         if (signature && isSignatureOutdated) {
                                             dapBottomPopup.hide();
-                                            outdatedWalletsPopupVertical.show();
+                                            if (walletOutdatedChecker) 
+                                            {
+                                                walletOutdatedChecker.reshowPopup()
+                                            }
                                         }
                                     }
                                 }
