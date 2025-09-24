@@ -9,7 +9,7 @@ BasePopupTransaction {
 
     property string verifyIconSrc: "qrc:/otherQrc/otherQrc/gui_icons/verify_icon_88.svg"
     property string noVerifyIconSrc: "qrc:/otherQrc/otherQrc/gui_icons/no_verify_icon_88.svg"
-    property string queueIconSrc: "qrc:/otherQrc/otherQrc/gui_icons/no_verify_icon_88.svg"
+    property string queueIconSrc: "qrc:/otherQrc/otherQrc/gui_icons/queue_icon_88.svg"
     property string customIconSrc: ""
 
     property bool status: false

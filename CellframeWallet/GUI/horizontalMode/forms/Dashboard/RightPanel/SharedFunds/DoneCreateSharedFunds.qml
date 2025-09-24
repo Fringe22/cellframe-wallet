@@ -14,7 +14,7 @@ DapRightPanelDone
 
     onMessageTextClicked:
     {
-        clipboard.setText(commandResult.tx_hash)
+        clipboard.setText(commandResult.idQueue ? commandResult.idQueue : commandResult.tx_hash)
         showInfoNotification("Hash copied", "check_icon.png")
     }
 
@@ -22,10 +22,18 @@ DapRightPanelDone
     {
         if(commandResult.success)
         {
-            messageImage = iconOk
             bodyTextElement.width = 180
             bodyTextElement.wrapMode =  Text.WrapAnywhere
-            messageText = "Hash:\n" + commandResult.tx_hash
+
+            if (commandResult.idQueue) {
+                headerText = qsTr("Shared Fund\nPlaced to queue");
+                messageText = qsTr("Id queue:\n") + commandResult.idQueue;
+                messageImage = iconQueue
+            } else {
+                headerText = qsTr("Shared fund\nCreated successfully!")
+                messageText = qsTr("Hash:\n") + commandResult.tx_hash
+                messageImage = iconOk
+            }
         }
         else
         {

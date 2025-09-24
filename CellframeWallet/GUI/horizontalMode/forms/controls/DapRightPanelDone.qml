@@ -18,6 +18,7 @@ DapRectangleLitAndShaded {
 
     property string iconOk: pathResources + pathTheme + "/icons/other/check_icon.png"
     property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
+    property string iconQueue: "qrc:/otherQrc/otherQrc/gui_icons/queue_icon_88.svg"
     property string iconGear: pathResources + pathTheme + "/icons/other/gear_icon.png"
 
     signal messageTextClicked()
