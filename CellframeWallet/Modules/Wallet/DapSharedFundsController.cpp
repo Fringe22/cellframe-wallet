@@ -88,7 +88,7 @@ void DapSharedFundsController::sharedHold(const QVariantMap &args)
         {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
 
     DapTransactionRunner::run(
-        {"DapSharedHoldCommand", "DapTxSharedHold"},
+        "DapTxSharedHold",
         request,
         this,
         &DapSharedFundsController::rcvSharedHold);
@@ -129,7 +129,7 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
     DapTransactionRunner::run(
-        {"DapSharedRefillCommand", "DapTxSharedRefill"},
+        "DapTxSharedRefill",
         request,
         this,
         &DapSharedFundsController::rcvSharedRefill);
@@ -168,7 +168,7 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
     DapTransactionRunner::run(
-        {"DapSharedTakeCommand", "DapTxSharedTake"},
+        "DapTxSharedTake",
         request,
         this,
         &DapSharedFundsController::rcvSharedTake);
@@ -214,7 +214,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     }
 
     DapTransactionRunner::run(
-        {"DapSharedSignCommand", "DapTxSharedSign"},
+        "DapTxSharedSign",
         request,
         this,
         &DapSharedFundsController::rcvSharedSign, true);
