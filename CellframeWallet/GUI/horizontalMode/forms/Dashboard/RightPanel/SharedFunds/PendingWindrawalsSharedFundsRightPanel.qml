@@ -26,7 +26,7 @@ DapRectangleLitAndShaded {
 
     // Initialize component
     Component.onCompleted: {
-        currentUserPublicKeyHash = logicWallet.getCurrentWalletHashKey();
+        currentUserPublicKeyHash = walletModule.getCurrentPkeyWallet()
 
         sharedFundsController.setWaitingOperationsUserFilter(currentUserPublicKeyHash);
         sharedFundsController.setWaitingOperationsTxFilter(sharedFundsSelectedItemModel.getVariantListItem(0).txHash);

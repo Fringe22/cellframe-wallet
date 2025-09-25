@@ -47,9 +47,9 @@ Item {
             implicitHeight: 36 * guiApp.scaleFactor
             textButton: qsTr("Create shared fund")
             fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Qt.AlignCenter
+            horizontalAligmentText: Qt.AlignHCenter
             onClicked: {
-                // navigator.openCreateSharedFundsPanel(); todo
+                dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml");
             }
         }
         Item {
@@ -138,6 +138,25 @@ Item {
                 {
                     sharedFundsProxyModel.setNetworkFilter(walletModule.currentNetworkName);
                 }
+            }
+        }
+
+        DapButton {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 8 * guiApp.scaleFactor
+            Layout.bottomMargin: 8 * guiApp.scaleFactor
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+
+            enabled: modulesController.nodeIsConnected && modulesController.isNodeWorking && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+
+            Layout.fillWidth: true
+            implicitHeight: 36 * guiApp.scaleFactor
+            textButton: qsTr("Create shared fund")
+            fontButton: mainFont.dapFont.medium14
+            horizontalAligmentText: Qt.AlignHCenter
+            onClicked: {
+                dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml");
             }
         }
 

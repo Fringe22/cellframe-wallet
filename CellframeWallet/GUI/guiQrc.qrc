@@ -285,6 +285,9 @@
         <file>verticalMode/forms/Wallets/Parts/sharedFunds/DetailsSharedFundsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/KeyValueRow.qml</file>
         <file>verticalMode/forms/Wallets/Parts/sharedFunds/VerificatorsSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/AddHashComponent.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/DoneCreateSharedFundsBottomScreen.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
