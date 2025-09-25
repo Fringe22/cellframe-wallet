@@ -103,7 +103,7 @@ DapBottomScreen{
                     enabled: modulesController.nodeIsConnected
 
                     onClicked: {
-                        // refillSharedFundsPopup.show();
+                        dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/RefillBottomPopup.qml")
                     }
 
                     DapCustomToolTip {
@@ -188,7 +188,6 @@ DapBottomScreen{
 
                     onClicked: {
                         dapBottomPopup.push(pathForms + "/Wallets/Parts/sharedFunds/VerificatorsSharedFundsBottomScreen.qml")
-
                     }
 
                     DapCustomToolTip {
