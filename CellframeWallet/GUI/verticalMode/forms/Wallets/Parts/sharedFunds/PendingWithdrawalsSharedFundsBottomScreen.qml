@@ -9,6 +9,7 @@ DapBottomScreen{
 
     heightForm: 572 * guiApp.scaleFactor
     header.text: qsTr("Pending Withdrawals")
+    backButton.visible: true
 
     property string currentWalletPkey: walletModule.getCurrentPkeyWallet()
 
