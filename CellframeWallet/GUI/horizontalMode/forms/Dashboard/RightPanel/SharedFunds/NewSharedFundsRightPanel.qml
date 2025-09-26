@@ -8,9 +8,6 @@ import "../../Components"
 
 DapRectangleLitAndShaded {
 
-    // Add reference to signature threshold input
-    property alias inputSignatureThreshold: signatureThresholdInput
-
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
@@ -481,7 +478,7 @@ DapRectangleLitAndShaded {
             "token": comboboxToken.displayText,
             "amount": inputAmount.text,
             "fee": validator_fee.validator_fee,
-            "signs_minimum": inputSignatureThreshold.text,
+            "signs_minimum": signatureThresholdInput.text,
             "pkey_hashes": getVerificatorHashes(),
             "tag": inputTag.text
         };
@@ -500,7 +497,7 @@ DapRectangleLitAndShaded {
             return;
         }
 
-        var publicKeyHash = logicWallet.getCurrentWalletHashKey()
+        var publicKeyHash = walletModule.getCurrentPkeyWallet()
 
         // Add to hash component
         hashComponent.addCurrentUserHash(publicKeyHash);
@@ -553,10 +550,10 @@ DapRectangleLitAndShaded {
         }
 
         // Check signature threshold
-        if (inputSignatureThreshold.text.length === 0) {
+        if (signatureThresholdInput.text.length === 0) {
             return qsTr("Signature threshold is required");
         }
-        var signsMin = parseInt(inputSignatureThreshold.text);
+        var signsMin = parseInt(signatureThresholdInput.text);
         if (isNaN(signsMin) || signsMin <= 0) {
             return qsTr("Valid positive signature threshold is required");
         }
@@ -633,7 +630,7 @@ DapRectangleLitAndShaded {
             return;
         }
 
-        var publicKeyHash = logicWallet.getCurrentWalletHashKey()
+        var publicKeyHash = walletModule.getCurrentPkeyWallet()
 
         hashComponent.resetMyKeyFlag();
         hashComponent.setCurrentUserHash(publicKeyHash);

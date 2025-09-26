@@ -16,17 +16,9 @@ DapRectangleLitAndShaded {
     // Current user public key hash for filtering
     property string currentUserPublicKeyHash: ""
 
-    // Format timestamp to time string
-    function formatTime(dateTime) {
-        if (!dateTime || dateTime === "")
-            return "--:--:--";
-        var date = new Date(dateTime);
-        return date.toLocaleTimeString(Qt.locale(), "hh:mm:ss");
-    }
-
     // Initialize component
     Component.onCompleted: {
-        currentUserPublicKeyHash = logicWallet.getCurrentWalletHashKey();
+        currentUserPublicKeyHash = walletModule.getCurrentPkeyWallet()
 
         sharedFundsController.setWaitingOperationsUserFilter(currentUserPublicKeyHash);
         sharedFundsController.setWaitingOperationsTxFilter(sharedFundsSelectedItemModel.getVariantListItem(0).txHash);
