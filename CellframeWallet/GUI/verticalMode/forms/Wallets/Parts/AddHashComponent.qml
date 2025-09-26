@@ -250,7 +250,11 @@ ColumnLayout {
 
     function addAnotherUserHash() {
         if (inputHash.text.length > 0) {
-            if (addHashToList(inputHash.text, false)) {
+            var isMy = (currentUserHash.length > 0 && inputHash.text === currentUserHash);
+            if (addHashToList(inputHash.text, isMy)) {
+                if (isMy) {
+                    isSetCurrentUserHash = true;
+                }
                 inputHash.text = ""; // Clear input after successful addition
                 console.log("Another user hash added successfully");
             }

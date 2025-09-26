@@ -45,6 +45,8 @@ BasePopupTransaction {
             updateWalletBalance();
         }
         function onWalletsModelChanged(walletName) {
+            if(walletName === walletCombobox.currentText)
+                walletModule.updateWalletInfoByName(walletCombobox.currentText);
             // Update balance when any wallet model changes
             updateWalletBalance();
         }
