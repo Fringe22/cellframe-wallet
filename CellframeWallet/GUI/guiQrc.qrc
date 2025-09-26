@@ -43,7 +43,7 @@
         <file>verticalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/controls/BottomScreens/Transactions/BaseTxBottomScreen.qml</file>
-        <file>verticalMode/forms/controls/BottomScreens/Transactions/RefillBottomPopup.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/RefillBottomScreen.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
         <file>verticalMode/forms/dApps/Parts/DapProgressBar.qml</file>
@@ -290,7 +290,9 @@
         <file>verticalMode/forms/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml</file>
         <file>verticalMode/forms/Wallets/Parts/AddHashComponent.qml</file>
         <file>verticalMode/forms/Wallets/Parts/sharedFunds/DoneCreateSharedFundsBottomScreen.qml</file>
-        <file>verticalMode/forms/controls/BottomScreens/Transactions/DoneTxCreate.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/DoneTxCreateBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/WithdrawalBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/PendingWithdrawalsSharedFundsBottomScreen.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>

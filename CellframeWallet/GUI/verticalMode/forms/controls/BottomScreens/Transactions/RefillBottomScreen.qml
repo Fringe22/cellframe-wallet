@@ -53,12 +53,12 @@ BaseTxBottomScreen {
         spacing: 8 * guiApp.scaleFactor
 
         Item {
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.leftMargin: contenMargin
             Layout.rightMargin: contenMargin
 
             Layout.fillWidth: true
-            height: 30 * guiApp.scaleFactor
+            height: 48 * guiApp.scaleFactor
 
             Text {
                 anchors.fill: parent
@@ -86,7 +86,7 @@ BaseTxBottomScreen {
         }
 
         Item {
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 20 * guiApp.scaleFactor
             Layout.leftMargin: contenMargin
             Layout.rightMargin: contenMargin
             Layout.fillWidth: true
@@ -172,7 +172,7 @@ BaseTxBottomScreen {
         }
 
         Item {
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 24 * guiApp.scaleFactor
             Layout.leftMargin: contenMargin
             Layout.rightMargin: contenMargin
             Layout.fillWidth: true
@@ -226,6 +226,8 @@ BaseTxBottomScreen {
                         }
 
                         DapCustomToolTip {
+                            bottomRect.visible: false
+                            wrapEnabled: true
                             visible: toArea.containsMouse
                             contentText: txHash
                             onVisibleChanged: updatePos()
@@ -259,7 +261,7 @@ BaseTxBottomScreen {
         }
 
         Item {
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 24 * guiApp.scaleFactor
             Layout.leftMargin: contenMargin
             Layout.rightMargin: contenMargin
             Layout.fillWidth: true
@@ -311,8 +313,6 @@ BaseTxBottomScreen {
                     inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.semiBold15
                     horizontalAlignment: Text.AlignLeft
-                    borderWidth: 1 * guiApp.scaleFactor
-                    borderRadius: 4 * guiApp.scaleFactor
                     leftPadding: 12 * guiApp.scaleFactor
 
                     selectByMouse: true
@@ -384,7 +384,7 @@ BaseTxBottomScreen {
         }
 
         Item {
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 24 * guiApp.scaleFactor
             Layout.leftMargin: contenMargin
             Layout.rightMargin: contenMargin
             Layout.fillWidth: true
@@ -486,7 +486,7 @@ BaseTxBottomScreen {
         DapButton {
             id: buttonSend
 
-            Layout.topMargin: warningText.visible ? 16 * guiApp.scaleFactor : 46 * guiApp.scaleFactor
+            Layout.topMargin: warningText.visible ? 24 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
             Layout.bottomMargin: 24 * guiApp.scaleFactor
             implicitHeight: 48 * guiApp.scaleFactor
             Layout.fillWidth: true
@@ -727,11 +727,11 @@ BaseTxBottomScreen {
         target: sharedFundsController
 
         function onSigSharedRefill(result) {
-            console.log("Shared funds refill result:", result);
+            console.log("Shared funds Refill result:", result);
             result.type = "Refill"
             logicMainApp.commandResult = result
 
-            dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/DoneTxCreate.qml")
+            dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/DoneTxCreateBottomScreen.qml")
         }
     }
 

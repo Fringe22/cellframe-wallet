@@ -69,6 +69,8 @@ DapBottomScreen{
 
                             DapCustomToolTip {
                                 id: tooltip
+                                bottomRect.visible: false
+                                wrapEnabled: true
                                 parent: addrArea
                                 visible: addrArea.containsMouse ? textItem.implicitWidth > textItem.width ? true : false : false
                                 contentText: modelData

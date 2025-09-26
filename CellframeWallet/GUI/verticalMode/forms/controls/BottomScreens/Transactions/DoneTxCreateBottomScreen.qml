@@ -34,7 +34,7 @@ DapDoneScreen
                 messageText = qsTr("Id queue:\n") + logicMainApp.commandResult.idQueue;
                 messageImage = iconQueue
             } else {
-                headerText = type + qsTr("\nSuccessful!")
+                headerText = type + qsTr("\nSuccessfully!")
                 messageText = qsTr("Hash:\n") + logicMainApp.commandResult.tx_hash
                 messageImage = iconOk
             }

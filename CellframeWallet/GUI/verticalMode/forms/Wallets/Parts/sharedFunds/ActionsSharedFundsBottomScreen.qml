@@ -103,7 +103,7 @@ DapBottomScreen{
                     enabled: modulesController.nodeIsConnected
 
                     onClicked: {
-                        dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/RefillBottomPopup.qml")
+                        dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/RefillBottomScreen.qml")
                     }
 
                     DapCustomToolTip {
@@ -131,7 +131,7 @@ DapBottomScreen{
                     enabled: modulesController.nodeIsConnected
 
                     onClicked: {
-                        // withdrawalSharedFundsPopup.show();
+                        dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/WithdrawalBottomScreen.qml")
                     }
 
                     DapCustomToolTip {
@@ -159,7 +159,7 @@ DapBottomScreen{
                     enabled: modulesController.nodeIsConnected
 
                     onClicked: {
-                        // navigator.openPendingSharedFunds();
+                        dapBottomPopup.push(pathForms + "/Wallets/Parts/sharedFunds/PendingWithdrawalsSharedFundsBottomScreen.qml")
                     }
 
                     DapCustomToolTip {

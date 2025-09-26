@@ -37,6 +37,8 @@ Item {
             id: val
             Layout.leftMargin: 16 * guiApp.scaleFactor
 
+            tooltip.wrapEnabled: true
+
             width: 102 * guiApp.scaleFactor
             height: 16 * guiApp.scaleFactor
 
