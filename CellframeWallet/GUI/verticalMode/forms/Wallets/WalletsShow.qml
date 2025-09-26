@@ -8,6 +8,13 @@ import "../controls"
 import "qrc:/widgets"
 
 Page {
+
+    property alias clipboard: clipboard
+    property string tokensPage: pathForms + "/Wallets/Parts/TokensScreen.qml"
+    property string sharedFundsPage: pathForms + "/Wallets/Parts/SharedFundsScreen.qml"
+
+    property string currentTab: tokensPage
+
     id: page
     title: qsTr("Wallet")
     background: Rectangle {color: currTheme.mainBackground }
@@ -101,266 +108,103 @@ Page {
             }
         }
 
-        Rectangle
+        DapSelector
         {
-            id: addrWallet
-
+            id: tabSwitch
+            Layout.fillWidth: true
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
-            Layout.fillWidth: true
-            height: 40 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
 
-            color: currTheme.mainBackground
-            border.width: 1
-            border.color: currTheme.secondaryBackground
+            textFont: mainFont.dapFont.medium12
 
-            radius: 12
+            itemHorisontalBorder: 0
+            itemWidthEnabled: true
+            itemWidth: (width / 2) - viewerBorder / 2 - 1
+            itemRadius: 30 * guiApp.scaleFactor
 
-            RowLayout{
-                anchors.fill: parent
-                anchors.leftMargin: 16 * guiApp.scaleFactor
-                anchors.rightMargin: 16 * guiApp.scaleFactor
-                spacing: 0
+            defaultIndex: 0
 
-                Text{
-                    text: walletModule.currentNetworkName + qsTr(" address: ")
-                    font: mainFont.dapFont.regular14
-                    horizontalAlignment: Text.AlignHCenter
-                    color: currTheme.gray
+            selectorModel: ListModel{
+                ListElement{name: "Tokens"}
+                ListElement{name: "Shared funds"}
+            }
 
-                }
-
-                Text{
-                    id: addrWalletText
-                    Layout.preferredWidth: 80 * guiApp.scaleFactor
-                    text: walletModule.getCurrentAddressWallet()
-                    font: mainFont.dapFont.regular14
-                    horizontalAlignment: Text.AlignLeft
-                    color: currTheme.white
-                    elide: Text.ElideMiddle
-                }
-
-                Item{Layout.fillWidth: true}
-
-                CopyButton
+            onItemSelected:
+            {
+                if(tabSwitch.currentIndex === 0)
                 {
-                    id: networkAddressCopyButton
-                    Layout.alignment: Qt.AlignRight
-                    popupText: qsTr("Address copied")
-                    scale: guiApp.scaleFactor
-                    onCopyClicked:
-                        clipboard.setText(addrWalletText.text)
+                    sharedFundsController.clearSelectedSharedFund();
+                    loader.setSource(tokensPage)
+                }
+                else
+                {
+                    loader.setSource(sharedFundsPage)
                 }
             }
+
+            Component.onCompleted: loader.setSource(tokensPage)
         }
 
-        PullToRefreshFlickable {
-            id: flickableContainer
-
-            Layout.fillWidth: true
+        Loader
+        {
+            id: loader
             Layout.fillHeight: true
-            _contentHeight: mainLayout.height
+            Layout.fillWidth: true
+            source: tokensPage
 
-            onDataUpdateSignal:
-            {
-                walletModule.updateWalletInfo()
-                txExplorerModule.updateHistory()
-                console.log("Update history")
-                console.log("Update wallet")
-            }
+            onSourceChanged: currentTab = source
 
-            ColumnLayout {
-                id: mainLayout
-                width: parent.width
+            onStatusChanged: {
 
-                ListView {
-                    property bool expanded: false
-                    property int tokenIndex: -1
-
-                    id: tokenListView
-                    visible: !loadWallet.visible && !loadData.visible && walletTokensModel.count
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: expanded ? contentHeight : Math.min(contentHeight, (3 * 60 * guiApp.scaleFactor) + spacing * 2)
-                    model: walletTokensModel
-                    spacing: 20 * guiApp.scaleFactor
-                    delegate: TokensDelegate {}
-                    interactive: false
-                    clip: true
-
-                    Behavior on height { NumberAnimation { duration: 200 } }
-                }
-
-                ShowButton {
-                    id: buttonExpandTokens
-                    Layout.topMargin: 20 * guiApp.scaleFactor
-                    Layout.fillWidth: true
-                    visible: walletTokensModel.count > 3 && !loadWallet.visible
-                    text: tokenListView.expanded ? qsTr("Show less tokens") : qsTr("Show all tokens")
-                    onButtonClicked: tokenListView.expanded = !tokenListView.expanded
-                }
-
-                Text
-                {
-                    visible: !loadData.visible && !loadWallet.visible && !walletTokensModel.count
-                    Layout.fillWidth: true
-                    Layout.topMargin: 20 * guiApp.scaleFactor
-                    height: 20 * guiApp.scaleFactor
-
-                    verticalAlignment: Qt.AlignVCenter
-                    horizontalAlignment: Qt.AlignHCenter
-
-                    color: currTheme.gray
-                    text: qsTr("There are no tokens yet")
-                    font: mainFont.dapFont.medium14
-                }
-
-                AnimatedImage
-                {
-                    id: loadWallet
-                    Layout.alignment:  Qt.AlignHCenter
-                    visible: !walletModule.dataIsLoad && txExplorerModule.dataIsLoad
-                    source: pathResources + pathTheme + "/icons/Loader.gif"
-
-                    Layout.preferredHeight: 100 * guiApp.scaleFactor
-                    Layout.preferredWidth: 100 * guiApp.scaleFactor
-
-                    playing: visible
-
-                    mipmap: true
-
-                    Text{
-                        anchors.top: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: 42 * guiApp.scaleFactor
-
-                        text: qsTr("Wallet loading...")
-                        color: currTheme.gray
-                        font: mainFont.dapFont.medium14
-                        verticalAlignment: Text.AlignVCenter
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-
-                ListView {
-                    property int heightDelegate: 70 * guiApp.scaleFactor
-
-                    id: transactionListView
-                    visible: !loadHistory.visible && !loadData.visible
-                    Layout.topMargin: loadWallet.visible ? 62 * guiApp.scaleFactor : 20 * guiApp.scaleFactor
-                    Layout.preferredHeight: Math.min(contentHeight, 15 * heightDelegate)
-                    Layout.fillWidth: true
-                    model: modelHistory
-                    delegate: LastActionsDelegate {}
-                    clip: true
-                    interactive: false
-                    spacing: 8 * guiApp.scaleFactor
-
-                    section.property: "date"
-                    section.criteria: ViewSection.FullString
-                    section.delegate: SectionDelegate {}
-
-                    Behavior on height { NumberAnimation { duration: 200 } }
-                }
-
-                AnimatedImage
-                {
-                    id: loadHistory
-                    Layout.alignment:  Qt.AlignHCenter
-                    visible: !txExplorerModule.dataIsLoad && walletModule.dataIsLoad
-                    source: pathResources + pathTheme + "/icons/Loader.gif"
-
-                    Layout.preferredHeight: 100 * guiApp.scaleFactor
-                    Layout.preferredWidth: 100 * guiApp.scaleFactor
-
-                    playing: visible
-
-                    mipmap: true
-
-                    Text{
-                        anchors.top: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: 42 * guiApp.scaleFactor
-
-                        text: qsTr("Last Actions loading...")
-                        color: currTheme.gray
-                        font: mainFont.dapFont.medium14
-                        verticalAlignment: Text.AlignVCenter
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-
-
-                AnimatedImage
-                {
-                    id: loadData
-                    Layout.alignment:  Qt.AlignHCenter
-                    Layout.preferredHeight: 100 * guiApp.scaleFactor
-                    Layout.preferredWidth: 100 * guiApp.scaleFactor
-                    Layout.topMargin: 60 * guiApp.scaleFactor
-
-                    visible: !txExplorerModule.dataIsLoad && !walletModule.dataIsLoad
-                    source: pathResources + pathTheme + "/icons/Loader.gif"
-
-                    playing: visible
-
-                    mipmap: true
-
-                    Text{
-                        anchors.top: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.topMargin: 42 * guiApp.scaleFactor
-
-                        text: qsTr("Data loading...")
-                        color: currTheme.gray
-                        font: mainFont.dapFont.medium14
-                        verticalAlignment: Text.AlignVCenter
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
+                if (status === Loader.Null) console.log("Null")
+                if (status === Loader.Ready) console.log("Ready")
+                if (status === Loader.Loading) console.log("Loading")
+                if (status === Loader.Error) console.log("Error")
             }
         }
     }
 
 
-    Connections
-    {
-        target: walletModule
-        function onTokenModelChanged()
-        {
-            // updateTokens()
-        }
+    // Connections
+    // {
+    //     target: walletModule
+    //     function onTokenModelChanged()
+    //     {
+    //         // updateTokens()
+    //     }
 
-        function onWalletsModelChanged(walletName)
-        {
-            if(walletName !== "" && walletName === walletModule.currentWalletName)
-            {
-                // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
-                // updateTokens()
-                addrWalletText.text = walletModule.getCurrentAddressWallet()
-            }
-        }
+    //     function onWalletsModelChanged(walletName)
+    //     {
+    //         if(walletName !== "" && walletName === walletModule.currentWalletName)
+    //         {
+    //             // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
+    //             // updateTokens()
+    //             addrWalletText.text = walletModule.getCurrentAddressWallet()
+    //         }
+    //     }
 
-        function onCurrentWalletChanged()
-        {
-            // isHasDataWallet = false
-            // isHistoryRequest = false
-            // updateHistory()
+    //     function onCurrentWalletChanged()
+    //     {
+    //         // isHasDataWallet = false
+    //         // isHistoryRequest = false
+    //         // updateHistory()
 
-            // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
-            // updateTokens()
-            addrWalletText.text = walletModule.getCurrentAddressWallet()
-        }
+    //         // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
+    //         // updateTokens()
+    //         addrWalletText.text = walletModule.getCurrentAddressWallet()
+    //     }
 
-        function onCurrentNetworkChanged()
-        {
-            // isHasDataWallet = false
-            // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
-            addrWalletText.text = walletModule.getCurrentAddressWallet()
-        }
+    //     function onCurrentNetworkChanged()
+    //     {
+    //         // isHasDataWallet = false
+    //         // walletModule.setWalletTokenModel(walletModule.currentNetworkName)
+    //         addrWalletText.text = walletModule.getCurrentAddressWallet()
+    //     }
 
-        function onListWalletChanged()
-        {
-            // isHasDataWallet = true
-        }        
-    }
+    //     function onListWalletChanged()
+    //     {
+    //         // isHasDataWallet = true
+    //     }
+    // }
 }

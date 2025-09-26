@@ -647,6 +647,62 @@ void DapSharedFundsController::smartUpdateWalletsSharedFunds()
     }
 }
 
+void DapSharedFundsController::updateSelectedWalletKeyData()
+{
+	// Update accounts only for the currently selected wallet
+	auto dataManager = s_serviceCtrl ? s_serviceCtrl->getDataManager() : nullptr;
+	if (!dataManager)
+	{
+		qWarning() << "[DapSharedFundsController] Data manager not available";
+		return;
+	}
+
+	auto walletManager = dataManager->getWalletManager();
+	if (!walletManager)
+	{
+		qWarning() << "[DapSharedFundsController] Wallet manager not available";
+		return;
+	}
+
+	const auto currentWallet = walletManager->getCurrentWallet();
+	const QString walletName = currentWallet.second;
+	if (walletName.isEmpty())
+	{
+		qWarning() << "[DapSharedFundsController] Current wallet is empty";
+		return;
+	}
+
+	const auto walletsInfo = walletManager->getWalletsInfo();
+	if (!walletsInfo.contains(walletName))
+	{
+		qWarning() << "[DapSharedFundsController] Current wallet not found in walletsInfo" << walletName;
+		return;
+	}
+
+	const auto walletInfo = walletsInfo.value(walletName);
+	const QString publicKeyHash = walletInfo.publicKeyHash;
+	if (publicKeyHash.isEmpty())
+	{
+		qWarning() << "[DapSharedFundsController] Public key hash is empty for current wallet" << walletName;
+		return;
+	}
+
+	// Ensure wallet structure exists in the model
+	if (m_sharedFundsModel)
+	{
+		const QStringList existingWallets = m_sharedFundsModel->getCurrentWalletPublicKeys();
+		if (!existingWallets.contains(publicKeyHash))
+		{
+			m_sharedFundsModel->createWalletStructure(publicKeyHash, walletInfo.walletName, walletInfo.path);
+		}
+	}
+
+	// Request shared funds list only for the current wallet (by public key hash)
+	QVariantMap listArgs;
+	listArgs.insert(Dap::KeysParam::PKEY_HASH, publicKeyHash);
+	sharedList(listArgs);
+}
+
 void DapSharedFundsController::onUpdateTimer()
 {
     // Only update if tab is active

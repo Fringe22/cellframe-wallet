@@ -156,4 +156,10 @@ Item {
             data: dataItem
         }
     }
+
+    function copyData(title, data)
+    {
+        mainWindow.showInfoNotification(title, "Verified.svg")
+        clipboard.setText(data)
+    }
 }

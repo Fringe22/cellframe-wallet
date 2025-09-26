@@ -106,7 +106,7 @@ DapRectangleLitAndShaded {
                     setHovered: areaCopy.containsMouse
                     anchors.centerIn: parent
                     popupText: qsTr("Details copied")
-                    onCopyClicked: copyFullNodeData()
+                    onCopyClicked: copyFullData()
                 }
             }
         }
@@ -277,7 +277,7 @@ DapRectangleLitAndShaded {
         }
     }
 
-    function copyFullNodeData()
+    function copyFullData()
     {
         var text = sharedFundsSelectedItemModel.getJsonStringItem(0);
         clipboard.setText(text)

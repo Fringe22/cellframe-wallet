@@ -158,7 +158,6 @@ Page {
                         hoverEnabled: true
                         // cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            listViewSharedFunds.currentIndex = index
                             screenItem.openActions()
                         }
                     }
@@ -166,6 +165,7 @@ Page {
                     function openActions()
                     {
                         forceActiveFocus()
+                        listViewSharedFunds.currentIndex = index
                         sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
                         if(dashboardTab.currentRightPanel !== dashboardTab.actionsSharedFunds)
                             navigator.openActionsSharedFunds();

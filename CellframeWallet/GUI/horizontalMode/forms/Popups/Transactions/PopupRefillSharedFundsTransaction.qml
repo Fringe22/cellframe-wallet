@@ -627,30 +627,25 @@ BasePopupTransaction {
 
     // Helper function to ensure number has decimal format
     function ensureDecimalFormat(value) {
-        if (value === "" || value === undefined || value === null) {
+        if (value === "" || value === undefined || value === null)
             return value;
+
+        var strValue = value.toString().trim();
+
+        // If already has decimal point, normalize via coin operations
+        if (strValue.indexOf('.') !== -1) {
+            // If invalid, return as-is; otherwise normalize to coins string
+            if (!coinCalculator.isValid(strValue))
+                return strValue;
+            return coinCalculator.add(strValue, "0.0");
         }
 
-        let strValue = value.toString();
+        // No decimal point → treat as coin amount by appending ".0"
+        var coinsLike = strValue + ".0";
+        if (coinCalculator.isValid(coinsLike))
+            return coinCalculator.add(coinsLike, "0.0");
 
-        // Remove leading zeros for integer part
-        if (strValue.indexOf('.') === -1 && !isNaN(parseFloat(strValue))) {
-            let numValue = parseFloat(strValue); // This removes leading zeros
-            return numValue.toString() + ".0";
-        }
-
-        // For decimal numbers, also normalize
-        if (strValue.indexOf('.') !== -1 && !isNaN(parseFloat(strValue))) {
-            let numValue = parseFloat(strValue); // This normalizes the number
-            let result = numValue.toString();
-            // Preserve .0 for whole numbers (like 124.0)
-            if (result.indexOf('.') === -1 && strValue.indexOf('.') !== -1) {
-                result += ".0";
-            }
-            return result;
-        }
-
-        return strValue;
+        return coinsLike;
     }
 
     function generateTx() {
@@ -775,7 +770,7 @@ BasePopupTransaction {
                 mainMessage = qsTr("Refill\nPlaced to queue");
                 secondMessage = qsTr("Id queue:\n");
             } else {
-                mainMessage = result.success ? qsTr("Refill\nSuccessful!") : qsTr("Refill\nError!");
+                mainMessage = result.success ? qsTr("Refill\nSuccessfully!") : qsTr("Refill\nError!");
                 secondMessage = result.success ? qsTr("Hash:\n") : qsTr("");
             }
 
