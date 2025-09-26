@@ -53,6 +53,16 @@ void DapWalletOutdatedChecker::reshowPopupIfNeeded()
     }
 }
 
+void DapWalletOutdatedChecker::reshowPopup()
+{
+    qDebug() << "[DapWalletOutdatedChecker] Show popup";
+
+    if(!m_outdatedWallets.isEmpty())
+    {
+        showPopup();
+    }
+}
+
 void DapWalletOutdatedChecker::windowClosed()
 {
     m_isWindowClosed = true;

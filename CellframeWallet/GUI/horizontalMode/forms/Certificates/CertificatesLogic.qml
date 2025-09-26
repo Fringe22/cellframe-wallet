@@ -7,6 +7,7 @@ Item {
 
 //    property bool requestRunning: false
     property var currentInfo: ({})
+    property string currentFilter: "All"
 
     Component.onCompleted: {
         certificatesModule.statusProcessing = true

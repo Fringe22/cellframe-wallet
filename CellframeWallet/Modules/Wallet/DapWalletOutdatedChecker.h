@@ -19,6 +19,7 @@ public:
     Q_INVOKABLE void checkWallets();
     Q_INVOKABLE void resetPopupShownFlag();
     Q_INVOKABLE void reshowPopupIfNeeded();
+    Q_INVOKABLE void reshowPopup();
     Q_INVOKABLE void windowClosed();
 
 public slots:

@@ -25,7 +25,7 @@ Page {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            seletedCertificateAccessType: models.certificatesFind.accessKeyTypeIndex == 0 ? qsTr("Public") : models.certificatesFind.accessKeyTypeIndex == 1 ? qsTr("Private") : qsTr("Both")
+            seletedCertificateAccessType: !logics.currentFilter ? qsTr("All") : logics.currentFilter
 
             onSelectedIndex: function (index) {
                 models.certificates.setSelectedIndex(index);

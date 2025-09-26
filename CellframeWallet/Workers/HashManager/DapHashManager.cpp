@@ -28,6 +28,7 @@ QString DapHashManager::calculateSHA3Hash(const QStringList &words)
             data.append(" ");
         }
     }
+
     return calculateSHA3Hash(data);
 }
 

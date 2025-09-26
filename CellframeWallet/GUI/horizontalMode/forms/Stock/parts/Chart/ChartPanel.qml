@@ -428,10 +428,10 @@ Item {
                 var date = new Date(timeValue);
 
                 textDate.text = date.toLocaleString(Qt.locale("en_EN"), "yyyy/MM/dd hh:mm");
-                openValue !== undefined ? textOpen.text = openValue : textOpen.text = "0.0";
-                highValue !== undefined ? textHigh.text = highValue : textHigh.text = "0.0";
-                lowValue !== undefined ? textLow.text = lowValue : textLow.text = "0.0";
-                closeValue !== undefined ? textClose.text = closeValue : textClose.text = "0.0";
+                openValue !== undefined ? textOpen.text = openValue : textOpen.text = "0.0";//.toFixed(roundPower)
+                openValue !== highValue ? textHigh.text = highValue : textHigh.text = "0.0";//.toFixed(roundPower)
+                openValue !== lowValue ? textLow.text = lowValue : textLow.text = "0.0";//.toFixed(roundPower)
+                openValue !== closeValue ? textClose.text = closeValue : textClose.text = "0.0";//.toFixed(roundPower)
 
                 if (openValue > 0.0000000000000000001) {
                     var change = closeValue / openValue * 100 - 100;
