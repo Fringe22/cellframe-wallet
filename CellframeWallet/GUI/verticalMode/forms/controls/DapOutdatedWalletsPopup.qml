@@ -111,7 +111,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         Layout.alignment: Qt.AlignVCenter
                         text: popupTitle
-                        font: mainFont.dapFont.bold16
+                        font: mainFont.dapFont.bold15
                         lineHeight: 24
                         lineHeightMode: Text.FixedHeight
                         color: currTheme.white

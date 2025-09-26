@@ -2,11 +2,13 @@ import QtQuick 2.4
 import QtQuick.Controls 2.0
 import QtQuick.Layouts 1.3
 import Demlabs 1.0
+import qmlclipboard 1.0
 import "../../"
 import "../"
 import "../controls" as Controls
 import "qrc:/widgets" as Widgets
 import "Components"
+
 
 Controls.DapTopPanel {
     property alias layout: layout
@@ -18,9 +20,14 @@ Controls.DapTopPanel {
     // References to wallet popups
     property var walletSettingsPopup: null
     property var exportWalletPopup: null
+    property string currentWalletPkeyHash: walletModule.getCurrentPkeyWallet()
 
     // Enable loading progress display for this panel
     isShowLoadProgress: true
+
+    QMLClipboard {
+        id: clipboard
+    }
 
     RowLayout {
         id: layout
@@ -148,6 +155,64 @@ Controls.DapTopPanel {
             }
         }
 
+        Text {
+            text: qsTr("Wallet pkey hash: ")
+            font: mainFont.dapFont.regular14
+            color: currTheme.gray
+            Layout.leftMargin: 32 * guiApp.scaleFactor
+            Layout.alignment: Qt.AlignLeft
+            visible: isNodeWorking
+        }
+
+        Text {
+            id: walletPkey
+            text: currentWalletPkeyHash
+            font: mainFont.dapFont.regular14
+            color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
+            Layout.alignment: Qt.AlignLeft
+            Layout.leftMargin: 4 * guiApp.scaleFactor
+            Layout.maximumWidth: 300 * guiApp.scaleFactor
+            elide: Qt.ElideMiddle
+            visible: isNodeWorking
+
+            Widgets.DapCustomToolTip{
+                visible: addrArea.containsMouse || addrImgArea.containsMouse
+                contentText: currentWalletPkeyHash
+                onVisibleChanged: updatePos()
+            }
+            MouseArea{
+                id: addrArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    showInfoNotification("Hash copied", "check_icon.png")
+                    clipboard.setText(currentWalletPkeyHash)
+                }
+            }
+        }
+
+        Image
+        {
+            visible: walletPkey.visible
+            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+            width: 16 * guiApp.scaleFactor
+            height: 16 * guiApp.scaleFactor
+            mipmap: true
+            source: addrArea.containsMouse ||
+                    addrImgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg":
+                                                pathResources + pathTheme + "/icons/other/copy_small.svg"
+
+            MouseArea{
+                id: addrImgArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    showInfoNotification("Hash copied", "check_icon.png")
+                    clipboard.setText(currentWalletPkeyHash)
+                }
+            }
+        }
+
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -183,6 +248,7 @@ Controls.DapTopPanel {
         isModel = !walletModelList.count ? false : true;
         statusProtected = walletModelList.get(walletModule.currentWalletIndex).statusProtected;
         comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName();
+        currentWalletPkeyHash = walletModule.getCurrentPkeyWallet()
     }
 
     Connections {
