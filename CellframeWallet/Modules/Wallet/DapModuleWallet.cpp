@@ -563,6 +563,17 @@ QString DapModuleWallet::getCurrentAddressWallet() const
     return info.walletInfo[network].address;
 }
 
+QString DapModuleWallet::getCurrentPkeyWallet() const
+{
+    auto &walletsInfo = getWalletsInfo();
+    QString name = getCurrentWallet().second;
+    if (!walletsInfo.contains(name))
+    {
+        return QString();
+    }
+    return walletsInfo[name].publicKeyHash;
+}
+
 QString DapModuleWallet::getCurrentWalletName() const
 {
     return getCurrentWallet().second;

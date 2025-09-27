@@ -49,13 +49,13 @@ Page
                     if(tabSelector.selectedTab === "Tokens")
                     {
                         sharedFundsController.clearSelectedSharedFund();
-                        navigator.popPage()
                         loader.setSource(tokensPage)
+                        navigator.popPage()
                     }
                     else
                     {
-                        navigator.openDefaultSharedFundsPanel()
                         loader.setSource(sharedFundsPage)
+                        navigator.openDefaultSharedFundsPanel()
                     }
                 }
 

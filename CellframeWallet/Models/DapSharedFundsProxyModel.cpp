@@ -36,6 +36,16 @@ void DapSharedFundsProxyModel::setWalletFilter(const QString &walletName)
     }
 }
 
+void DapSharedFundsProxyModel::setNetworkFilter(const QString &networkName)
+{
+    if (m_networkFilter != networkName)
+    {
+        m_networkFilter = networkName;
+        invalidateFilter();
+        emit countChanged(rowCount());
+    }
+}
+
 void DapSharedFundsProxyModel::clearWalletFilter()
 {
     if (!m_walletFilter.isEmpty())
@@ -46,16 +56,31 @@ void DapSharedFundsProxyModel::clearWalletFilter()
     }
 }
 
+void DapSharedFundsProxyModel::clearNetworkFilter()
+{
+    if (!m_networkFilter.isEmpty())
+    {
+        m_networkFilter.clear();
+        invalidateFilter();
+        emit countChanged(rowCount());
+    }
+}
+
 QString DapSharedFundsProxyModel::getCurrentWalletFilter() const
 {
     return m_walletFilter;
+}
+
+QString DapSharedFundsProxyModel::getCurrentNetworkFilter() const
+{
+    return m_networkFilter;
 }
 
 bool DapSharedFundsProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
 {
     Q_UNUSED(source_parent)
 
-    if (m_walletFilter.isEmpty())
+    if (m_walletFilter.isEmpty() && m_networkFilter.isEmpty())
         return true;
 
     const DapSharedFundsModel *model = static_cast<const DapSharedFundsModel *>(sourceModel());
@@ -63,7 +88,13 @@ bool DapSharedFundsProxyModel::filterAcceptsRow(int source_row, const QModelInde
         return true;
 
     const auto item = model->getItem(source_row);
-    return (item.walletName == m_walletFilter && item.haveFunds);
+
+    if(m_networkFilter.isEmpty() && !m_walletFilter.isEmpty())
+        return (item.haveFunds && item.walletName == m_walletFilter);
+    else if(m_walletFilter.isEmpty() && !m_networkFilter.isEmpty())
+        return (item.haveFunds && item.network == m_networkFilter);
+    else
+        return (item.haveFunds && item.walletName == m_walletFilter && m_networkFilter == item.network);
 }
 
 bool DapSharedFundsProxyModel::lessThan(const QModelIndex &left, const QModelIndex &right) const

@@ -10,6 +10,7 @@
 #include "../../Models/DapSharedFundsWaitingOperationsModel.h"
 #include "../../Models/DapSharedFundsWaitingOperationsProxyModel.h"
 #include "DapServiceController.h"
+#include <QQueue>
 
 class DapModuleWallet;
 
@@ -17,6 +18,12 @@ class DapSharedFundsController : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(int pendingCountForSelected READ pendingCountForSelected NOTIFY pendingCountForSelectedChanged)
+
+    struct requestInfoShared
+    {
+        QString hash = "";
+        QString network = "";
+    };
 
 public:
     explicit DapSharedFundsController(DapServiceController *serviceCtrl, QObject *parent = nullptr);
@@ -31,6 +38,7 @@ public:
     Q_INVOKABLE void sharedList(const QVariantMap &args);
 
     Q_INVOKABLE void smartUpdateWalletsSharedFunds();
+    Q_INVOKABLE void updateSelectedWalletKeyData();
 
     // Timer control methods
     Q_INVOKABLE void startAutoUpdate();
@@ -65,19 +73,11 @@ public:
     // Focused refresh of a single waiting operation by hash (exposed to QML)
     Q_INVOKABLE void refreshWaitingOperationDetails(const QString &operationHash);
 
-private:
-    // Private method for soft update of selected fund
-    void softUpdateSelectedSharedFund();
+    int pendingCountForSelected() const;
 
-    // Waiting operations private methods
-    QStringList getOwnerHashesFromSharedFund(const QString &sharedFundHash) const;
-    QString getNetworkForSharedFund(const QString &sharedFundHash) const;
-    int getRequiredSignatures(const QString &sharedFundHash) const;
-    void onMempoolCheckReceived(const QString &operationHash, const QString &network, const QVariant &data);
-    void updateOperationWithDetails(const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys);
-    void updateExistingOperation(const QString &sharedFundHash, const QString &operationHash);
-    void createNewWaitingOperation(const QString &sharedFundHash, const QString &operationHash, const QString &network);
-    void requestOperationDetails(const QString &operationHash);
+public slots:
+    // Network changes handler
+    void onNetworkListChanged();
 
 signals:
     // Shared Funds Response Signals (only for user actions)
@@ -105,10 +105,22 @@ private slots:
     void onAccountDetailsUpdated(const QString &txHash, const QString &network,
                                  const QVariantMap &details);
 
-public slots:
-    // Network changes handler
-    void onNetworkListChanged();
+private:
+    // Private method for soft update of selected fund
+    void softUpdateSelectedSharedFund();
 
+    // Waiting operations private methods
+    QStringList getOwnerHashesFromSharedFund(const QString &sharedFundHash) const;
+    QString getNetworkForSharedFund(const QString &sharedFundHash) const;
+    int getRequiredSignatures(const QString &sharedFundHash) const;
+    void onMempoolCheckReceived(const QString &operationHash, const QString &network, const QVariant &data);
+    void updateOperationWithDetails(const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys);
+    void updateExistingOperation(const QString &sharedFundHash, const QString &operationHash);
+    void createNewWaitingOperation(const QString &sharedFundHash, const QString &operationHash, const QString &network);
+    void requestOperationDetails(const QString &operationHash);
+
+    void sendWalletRequest();
+    void sendInfoRequest();
 private:
     DapServiceController *s_serviceCtrl = nullptr;
     DapSharedFundsModel *m_sharedFundsModel = nullptr;
@@ -128,8 +140,11 @@ private:
     QString m_currentOperationHash;
     QString m_currentNetwork;
 
-public:
-    int pendingCountForSelected() const;
+    QQueue<QString> m_walletRequestConteiner = {};
+    bool m_isRequestWallet = false;
+    QQueue<requestInfoShared> m_infoRequestConteiner = {};
+    bool m_isRequestInfo = false;
+
 };
 
 #endif // DAPSHAREDFUNDSCONTROLLER_H

@@ -1,22 +1,37 @@
-import QtQuick 2.4
-import QtQml 2.12
-import QtQuick.Controls 2.5
+import QtQuick
+import QtQml
+import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
-import Qt.labs.settings 1.0
-import QtQuick.Layouts 1.3
+import Qt.labs.settings
+import QtQuick.Layouts
 import "qrc:/widgets"
+import qmlclipboard 1.0
 
 Item{
     property alias headerText: textHeader.text
     property alias messageText: textMessage.text
     property alias doneButton: buttonDone
     property alias messageImage: imageMessage.source
+    property alias headerTextElement: textHeader
+    property alias bodyTextElement: textMessage
     property alias pageHeight: page.height
 
+    property color messageTextNormalColor: currTheme.white
+    property color messageTextHoverlColor: currTheme.lime
+
+
+    property alias clipboard: clipboard
+    property bool messageTextAreaEnabled: false
 
     property string iconOk: pathResources + pathTheme + "/icons/other/Verified.svg"
-    property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
+    property string iconBad: pathResources + pathTheme + "/icons/other/no_icon.png"
+    property string iconQueue: "qrc:/otherQrc/otherQrc/gui_icons/queue_icon_88.svg"
 
+    signal messageTextClicked()
+
+    QMLClipboard{
+        id: clipboard
+    }
 
     Page {
         id: page
@@ -109,8 +124,17 @@ Item{
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                color: currTheme.white
+                color: messageTextArea.enabled ? messageTextArea.containsMouse? messageTextHoverlColor : messageTextNormalColor : messageTextNormalColor
                 font: mainFont.dapFont.medium14
+                MouseArea{
+                    id: messageTextArea
+                    enabled: messageTextAreaEnabled
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        messageTextClicked()
+                    }
+                }
             }
 
             Item {
