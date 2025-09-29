@@ -1067,7 +1067,7 @@ void DapSharedFundsController::onMempoolCheckReceived(const QString &operationHa
                 {
                     operationData["outputs"] = outputs;
                     // summary fields for backward compatibility
-                    operationData["amount_total"] = totalAmount.toCoinsString();
+                    operationData["amount_total"] = totalAmount.toCoinsString(); //todo: node is not completing update 'mempool check'
                     operationData["addresses"] = QStringList(uniqueAddrs.begin(), uniqueAddrs.end()).join(",");
                     if(!outputs.isEmpty())
                     {
