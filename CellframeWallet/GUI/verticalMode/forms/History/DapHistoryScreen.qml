@@ -79,7 +79,8 @@ Page
 
             font: mainFont.dapFont.regular14
 
-            backgroundColor: popupVisible? currTheme.secondaryBackground : "transparent"
+            backgroundColorNormal: "transparent"
+            backgroundColorShow: currTheme.secondaryBackground
             indicatorSource: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
 
             rightMarginIndicator: 4 * guiApp.scaleFactor

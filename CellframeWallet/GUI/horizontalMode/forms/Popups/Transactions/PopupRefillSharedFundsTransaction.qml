@@ -158,11 +158,12 @@ BasePopupTransaction {
                         id: buttonActivate
                         property bool statusProtected: false
 
-                        visible: (function () {
-                                var item = walletModelList.getBy("walletName", walletCombobox.currentText);
-                                statusProtected = item ? item.statusProtected === "non-Active" : false;
-                                return statusProtected;
-                            })()
+                        visible: (walletModelList.revision,
+                                  (function () {
+                                      var item = walletModelList.getBy("walletName", walletCombobox.currentText);
+                                      statusProtected = item ? item.statusProtected === "non-Active" : false;
+                                      return statusProtected;
+                                  })())
                         Layout.preferredWidth: 48 * guiApp.scaleFactor
                         Layout.preferredHeight: 48 * guiApp.scaleFactor
                         radius: 12 * guiApp.scaleFactor

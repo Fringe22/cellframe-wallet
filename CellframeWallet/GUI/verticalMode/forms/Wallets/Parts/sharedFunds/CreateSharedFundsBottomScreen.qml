@@ -50,10 +50,30 @@ DapBottomScreen{
                 regExpValidator: /[0-9A-Za-z_-]{0,256}/
                 leftPadding: 8 * guiApp.scaleFactor
 
+                placeholderColor: currTheme.gray
                 selectByMouse: true
+                contextMenuEnabled: true
+
                 Keys.onReturnPressed: focus = false
                 Keys.onEnterPressed: focus = false
                 onEditingFinished: cursorPosition = 0
+
+                onTextChanged: {
+                    // Update placeholder visibility
+                    if (!activeFocus) {
+                        if (text === "") {
+                            placeholderText = defaultPlaceholderText;
+                        } else {
+                            placeholderText = "";
+                        }
+                    }
+                }
+
+                onActiveFocusChanged: {
+                    if (!activeFocus && text === "") {
+                        placeholderText = defaultPlaceholderText;
+                    }
+                }
 
                 DapContextMenu {}
             }
@@ -69,15 +89,14 @@ DapBottomScreen{
                 horizontalAlignment: Text.AlignLeft
             }
 
-            DapCustomComboBox {
+            DefaultComboBox {
                 id: comboboxNetwork
+                z: 100
                 Layout.leftMargin: 16 * guiApp.scaleFactor
                 Layout.rightMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                leftMarginDisplayText: 8 * guiApp.scaleFactor
-                leftMarginPopupContain: 8 * guiApp.scaleFactor
+                leftMarginText: 8 * guiApp.scaleFactor
                 height: 40 * guiApp.scaleFactor
-                backgroundColorShow: currTheme.secondaryBackground
                 mainTextRole: "networkName"
                 font: mainFont.dapFont.regular16
                 model: walletModelInfo
@@ -99,15 +118,14 @@ DapBottomScreen{
                 horizontalAlignment: Text.AlignLeft
             }
 
-            DapCustomComboBox {
+            DefaultComboBox {
                 id: comboboxWallet
-
+                z: 90
                 backgroundColorShow: enabled ? currTheme.secondaryBackground : currTheme.disabledClickableObjects
                 Layout.leftMargin: 16 * guiApp.scaleFactor
                 Layout.rightMargin: 16 * guiApp.scaleFactor
                 Layout.fillWidth: true
-                leftMarginDisplayText: 8 * guiApp.scaleFactor
-                leftMarginPopupContain: 8 * guiApp.scaleFactor
+                leftMarginText: 8 * guiApp.scaleFactor
                 height: 40 * guiApp.scaleFactor
                 model: walletModelList
                 mainTextRole: "walletName"
@@ -156,6 +174,7 @@ DapBottomScreen{
                 Layout.minimumHeight: 40 * guiApp.scaleFactor
                 Layout.maximumHeight: 40 * guiApp.scaleFactor
                 spacing: 10 * guiApp.scaleFactor
+                z: 80
 
                 DapTextField {
                     id: inputAmount
@@ -167,19 +186,35 @@ DapBottomScreen{
                     regExpValidator: /[0-9]*\.?[0-9]{0,18}/
                     inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
+                    placeholderColor: currTheme.gray
                     selectByMouse: true
-
+                    contextMenuEnabled: true
                     Keys.onReturnPressed: focus = false
                     Keys.onEnterPressed: focus = false
                     onEditingFinished: cursorPosition = 0
 
-                    onTextChanged: {}
+                    onTextChanged: {
+                        // Update placeholder visibility
+                        if (!activeFocus) {
+                            if (text === "") {
+                                placeholderText = defaultPlaceholderText;
+                            } else {
+                                placeholderText = "";
+                            }
+                        }
+                    }
+
+                    onActiveFocusChanged: {
+                        if (!activeFocus && text === "") {
+                            placeholderText = defaultPlaceholderText;
+                        }
+                    }
 
                     DapContextMenu {}
                 }
 
-                DapCustomComboBox {
-                    id: comboboxToken
+                DefaultComboBox {
+                    id: comboboxToken                    
                     Layout.rightMargin: 16 * guiApp.scaleFactor
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
@@ -245,11 +280,29 @@ DapBottomScreen{
                 font: mainFont.dapFont.regular16
                 horizontalAlignment: Text.AlignLeft
                 regExpValidator: /[0-9]+/
+                placeholderColor: currTheme.gray
                 selectByMouse: true
-
+                contextMenuEnabled: true
                 Keys.onReturnPressed: focus = false
                 Keys.onEnterPressed: focus = false
                 onEditingFinished: cursorPosition = 0
+
+                onTextChanged: {
+                    // Update placeholder visibility
+                    if (!activeFocus) {
+                        if (text === "") {
+                            placeholderText = defaultPlaceholderText;
+                        } else {
+                            placeholderText = "";
+                        }
+                    }
+                }
+
+                onActiveFocusChanged: {
+                    if (!activeFocus && text === "") {
+                        placeholderText = defaultPlaceholderText;
+                    }
+                }
 
                 DapContextMenu {}
             }

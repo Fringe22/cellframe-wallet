@@ -179,7 +179,7 @@ BaseTxBottomScreen {
                             hoverEnabled: true
                             onClicked: {
                                 forceActiveFocus();
-                                copyText("Hash copied", txHash);
+                                copyData("Hash copied", txHash);
                             }
                         }
                     }
@@ -225,7 +225,9 @@ BaseTxBottomScreen {
                         inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                         font: mainFont.dapFont.semiBold15
                         horizontalAlignment: Text.AlignLeft
+                        placeholderColor: currTheme.gray
                         selectByMouse: true
+                        contextMenuEnabled: true
                         leftPadding: 12 * guiApp.scaleFactor
 
                         Keys.onReturnPressed: {
@@ -386,7 +388,9 @@ BaseTxBottomScreen {
                         horizontalAlignment: Text.AlignLeft
                         leftPadding: 12 * guiApp.scaleFactor
 
+                        placeholderColor: currTheme.gray
                         selectByMouse: true
+                        contextMenuEnabled: true
 
                         Keys.onReturnPressed: focus = false
                         Keys.onEnterPressed: focus = false
@@ -405,6 +409,15 @@ BaseTxBottomScreen {
                             } else {
                                 cursorPosition = 0;
                             }
+
+                            // Update placeholder visibility
+                            if (!activeFocus) {
+                                if (text === "") {
+                                    placeholderText = defaultPlaceholderText;
+                                } else {
+                                    placeholderText = "";
+                                }
+                            }
                         }
 
                         onEditingFinished: {
@@ -421,6 +434,12 @@ BaseTxBottomScreen {
                                     if (buttonSend)
                                         buttonSend.update();
                                 }
+                            }
+                        }
+
+                        onActiveFocusChanged: {
+                            if (!activeFocus && text === "") {
+                                placeholderText = defaultPlaceholderText;
                             }
                         }
 
@@ -506,7 +525,7 @@ BaseTxBottomScreen {
                             hoverEnabled: true
                             onClicked: {
                                 forceActiveFocus();
-                                copyText("Address copied", address);
+                                copyData("Address copied", address);
                             }
                         }
                     }
@@ -723,7 +742,9 @@ BaseTxBottomScreen {
                     horizontalAlignment: Text.AlignLeft
                     leftPadding: 12 * guiApp.scaleFactor
 
+                    placeholderColor: currTheme.gray
                     selectByMouse: true
+                    contextMenuEnabled: true
 
                     Keys.onReturnPressed: focus = false
                     Keys.onEnterPressed: focus = false
@@ -733,6 +754,21 @@ BaseTxBottomScreen {
                     onTextChanged: {
                         if (currentMode === qsTr("Total") || currentMode === qsTr("Equal")) {
                             updateRecipientsCalculation();
+                        }
+
+                        // Update placeholder visibility
+                        if (!activeFocus) {
+                            if (text === "") {
+                                placeholderText = defaultPlaceholderText;
+                            } else {
+                                placeholderText = "";
+                            }
+                        }
+                    }
+
+                    onActiveFocusChanged: {
+                        if (!activeFocus && text === "") {
+                            placeholderText = defaultPlaceholderText;
                         }
                     }
 

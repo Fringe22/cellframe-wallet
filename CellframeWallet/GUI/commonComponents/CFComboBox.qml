@@ -173,7 +173,7 @@ Item {
                         spacing: 6 * guiApp.scaleFactor
 
                         Text {
-                            text: getModelData(index, textRole)
+                            text: (listView.model && listView.model.revision, getModelData(index, textRole))
                             font: fontText
                             color: index === listView.currentIndex ? highlitedTextColor : textColor
                             elide: Text.ElideRight
@@ -181,7 +181,8 @@ Item {
                         }
 
                         DapImageRender {
-                            visible: (typeof afterTextIconWhen === "function") ? afterTextIconWhen(listView.model && listView.model.get ? listView.model.get(index) : undefined) : (afterTextIconRole !== "" ? !!getModelData(index, afterTextIconRole) : false)
+                            visible: (listView.model && listView.model.revision,
+                                      (typeof afterTextIconWhen === "function") ? afterTextIconWhen(listView.model && listView.model.get ? listView.model.get(index) : undefined) : (afterTextIconRole !== "" ? !!getModelData(index, afterTextIconRole) : false))
                             source: afterTextIcon
                             sourceSize: Qt.size(12 * guiApp.scaleFactor, 12 * guiApp.scaleFactor)
                         }

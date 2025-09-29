@@ -99,6 +99,7 @@ public:
     using itemListType = QList<DapListWalletsModel::Item>;
 
     Q_PROPERTY(int count READ size NOTIFY sizeChanged)
+    Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
 
     typedef QList<DapListWalletsModel::Item>::Iterator Iterator;
     typedef QList<DapListWalletsModel::Item>::ConstIterator ConstIterator;
@@ -117,6 +118,8 @@ public:
     // Return bridged item by role/value or invalid QVariant if not found.
     Q_INVOKABLE QVariant getBy(const QString &a_roleName, const QVariant &a_value) const;
 
+    int revision() const;
+
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
@@ -134,7 +137,12 @@ signals:
 
     void sizeChanged();
     void sigSizeChanged(int a_newSize);
+    void revisionChanged();
 
 protected:
     itemListType m_items;
+    int m_revision = 0;
+
+private:
+    void bumpRevision();
 };

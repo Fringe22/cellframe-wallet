@@ -104,9 +104,11 @@ DapBottomScreen{
 
                     onClicked: {
                         dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/RefillBottomScreen.qml")
+                        hideTooltips()
                     }
 
                     DapCustomToolTip {
+                        id: refillToolTip
                         visible: refillButton.hovered
                         contentText: qsTr("Refill")
                         onVisibleChanged: updatePos()
@@ -132,9 +134,11 @@ DapBottomScreen{
 
                     onClicked: {
                         dapBottomPopup.push(pathForms + "/controls/BottomScreens/Transactions/WithdrawalBottomScreen.qml")
+                        hideTooltips()
                     }
 
                     DapCustomToolTip {
+                        id: withdrawalToolTip
                         visible: withdrawalButton.hovered
                         contentText: qsTr("Request withdrawal")
                         onVisibleChanged: updatePos()
@@ -160,9 +164,11 @@ DapBottomScreen{
 
                     onClicked: {
                         dapBottomPopup.push(pathForms + "/Wallets/Parts/sharedFunds/PendingWithdrawalsSharedFundsBottomScreen.qml")
+                        hideTooltips()
                     }
 
                     DapCustomToolTip {
+                        id: pendingToolTip
                         visible: pendingButton.hovered
                         contentText: qsTr("Pending withdrawals")
                         onVisibleChanged: updatePos()
@@ -188,9 +194,11 @@ DapBottomScreen{
 
                     onClicked: {
                         dapBottomPopup.push(pathForms + "/Wallets/Parts/sharedFunds/VerificatorsSharedFundsBottomScreen.qml")
+                        hideTooltips()
                     }
 
                     DapCustomToolTip {
+                        id: verisicatorsToolTip
                         visible: verificators.hovered
                         contentText: qsTr("Verificators")
                         onVisibleChanged: updatePos()
@@ -217,9 +225,11 @@ DapBottomScreen{
 
                     onClicked: {
                         dapBottomPopup.push(pathForms + "/Wallets/Parts/sharedFunds/DetailsSharedFundsBottomScreen.qml")
+                        hideTooltips()
                     }
 
                     DapCustomToolTip {
+                        id: detailsToolTip
                         visible: details.hovered
                         contentText: qsTr("Details")
                         onVisibleChanged: updatePos()
@@ -227,5 +237,14 @@ DapBottomScreen{
                 }
             }
         }
+    }
+
+    function hideTooltips()
+    {
+        detailsToolTip.hide()
+        verisicatorsToolTip.hide()
+        pendingToolTip.hide()
+        withdrawalToolTip.hide()
+        refillToolTip.hide()
     }
 }
