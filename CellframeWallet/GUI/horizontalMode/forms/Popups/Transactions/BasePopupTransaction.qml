@@ -130,8 +130,10 @@ Item {
                 Layout.bottomMargin: popupMargin
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                contentWidth: width
                 clip: true
                 ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                ScrollBar.horizontal.interactive: false
                 ScrollBar.vertical.policy: verticalScrollMode
             }
         }

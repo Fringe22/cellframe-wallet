@@ -15,6 +15,10 @@ Item
     property int rightMarginText: 16 * guiApp.scaleFactor
     property int maximumPopupHeight: 200 * guiApp.scaleFactor
 
+    property color backgroundColorNormal: currTheme.secondaryBackground
+    property color backgroundColorShow: currTheme.secondaryBackground
+    property alias background: background
+
     property int bgRadius: 0
 
     property bool topOrientation: false
@@ -38,11 +42,10 @@ Item
 
     property string displayText: defaultText
 
-    property color backgroundColor: currTheme.secondaryBackground
-
     property alias popup: popup
 
     signal itemSelected(var index)
+    signal currentDisplayTextChanged(var text)
 
     onModelChanged:
     {
@@ -54,6 +57,8 @@ Item
             displayText = defaultText
         else
             displayText = getModelData(popupListView.currentIndex, mainTextRole)
+
+        currentDisplayTextChanged(displayText);
     }
 
     onCountChanged:
@@ -65,6 +70,8 @@ Item
             displayText = getModelData(0, mainTextRole)
         else
             displayText = getModelData(popupListView.currentIndex, mainTextRole)
+
+        currentDisplayTextChanged(displayText);
     }
 
     Rectangle
@@ -78,7 +85,8 @@ Item
 //                   currTheme.backgroundMainScreen :
 //                   backgroundColor
 
-        color: backgroundColor
+        color: popupVisible ? backgroundColorNormal : backgroundColorShow
+
 
         RowLayout
         {
@@ -307,6 +315,7 @@ Item
                 {
                     displayText = getModelData(currentIndex, mainTextRole)
                     mainItem.currentIndex = currentIndex
+                    currentDisplayTextChanged(displayText);
                 }
 
             }

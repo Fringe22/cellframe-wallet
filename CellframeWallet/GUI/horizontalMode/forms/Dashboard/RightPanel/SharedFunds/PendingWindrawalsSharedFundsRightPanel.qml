@@ -165,6 +165,7 @@ DapRectangleLitAndShaded {
 
                             DapBigText {
                                 id: val
+                                visible: false //todo: node is not completing update 'mempool check'
                                 width: 160 * guiApp.scaleFactor
                                 height: 20 * guiApp.scaleFactor
                                 tooltip.bottomRect.visible: false
@@ -180,6 +181,7 @@ DapRectangleLitAndShaded {
 
                             DapCopyButton {
                                 id: copyBtn
+                                visible: val.visible
                                 popupText: qsTr("Value copied")
                                 anchors.right: parent.right
                                 anchors.top: parent.top

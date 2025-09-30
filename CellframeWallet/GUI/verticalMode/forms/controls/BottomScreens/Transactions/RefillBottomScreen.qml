@@ -37,6 +37,9 @@ BaseTxBottomScreen {
             updateWalletBalance();
         }
         function onWalletsModelChanged(walletName) {
+            if(walletName === walletCombobox.currentText)
+                walletModule.updateWalletInfoByName(walletCombobox.currentText);
+            walletCombobox.update()
             // Update balance when any wallet model changes
             updateWalletBalance();
         }
@@ -138,11 +141,12 @@ BaseTxBottomScreen {
                         id: buttonActivate
                         property bool statusProtected: false
 
-                        visible: (function () {
-                                var item = walletModelList.getBy("walletName", walletCombobox.currentText);
-                                statusProtected = item ? item.statusProtected === "non-Active" : false;
-                                return statusProtected;
-                            })()
+                        visible: (walletModelList.revision,
+                                  (function () {
+                                      var item = walletModelList.getBy("walletName", walletCombobox.currentText);
+                                      statusProtected = item ? item.statusProtected === "non-Active" : false;
+                                      return statusProtected;
+                                  })())
                         Layout.preferredWidth: 48 * guiApp.scaleFactor
                         Layout.preferredHeight: 48 * guiApp.scaleFactor
                         radius: 12 * guiApp.scaleFactor
@@ -162,7 +166,8 @@ BaseTxBottomScreen {
                             onClicked: {
                                 forceActiveFocus();
                                 if (buttonActivate.statusProtected && walletCombobox.currentIndex !== -1) {
-                                    walletActivatePopup.show(walletCombobox.currentText, false);
+                                    dapBottomPopup.showActivateWallet(walletCombobox.currentText, false)
+
                                 }
                             }
                         }
@@ -252,7 +257,7 @@ BaseTxBottomScreen {
                             hoverEnabled: true
                             onClicked: {
                                 forceActiveFocus();
-                                copyText("Hash copied", txHash);
+                                copyData("Hash copied", txHash);
                             }
                         }
                     }
@@ -320,6 +325,22 @@ BaseTxBottomScreen {
                     onActiveFocusChanged: {
                         if (activeFocus) {
                             cursorPosition = 0; // Move cursor to the beginning
+                        }
+                        if (!activeFocus && text === "") {
+                            placeholderText = defaultPlaceholderText;
+                        }
+
+                    }
+
+
+                    onTextChanged: {
+                        // Update placeholder visibility
+                        if (!activeFocus) {
+                            if (text === "") {
+                                placeholderText = defaultPlaceholderText;
+                            } else {
+                                placeholderText = "";
+                            }
                         }
                     }
 

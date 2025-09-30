@@ -104,6 +104,11 @@ QHash<int, QByteArray> DapListWalletsModel::roleNames() const
     return names;
 }
 
+int DapListWalletsModel::revision() const
+{
+    return m_revision;
+}
+
 int DapListWalletsModel::indexOf(const QString &a_roleName, const QVariant &a_value) const
 {
     auto it = s_fieldIdMap.constFind(a_roleName);
@@ -177,6 +182,7 @@ void DapListWalletsModel::updateWallets(const QMap<QString, CommonWallet::Wallet
     endResetModel();
     emit dataChanged(index(0, 0), index(m_items.size(), 0));
     emit sizeChanged();
+    bumpRevision();
 }
 
 void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
@@ -218,6 +224,7 @@ void DapListWalletsModel::updateWallet(const CommonWallet::WalletInfo &wallet)
         {
             // Notify that this specific row has changed
             emit dataChanged(index(i, 0), index(i, 0));
+            bumpRevision();
         }
         break;
     }
@@ -229,6 +236,13 @@ void DapListWalletsModel::clear()
     m_items.clear();
     endResetModel();
     emit sizeChanged();
+    bumpRevision();
+}
+
+void DapListWalletsModel::bumpRevision()
+{
+    m_revision++;
+    emit revisionChanged();
 }
 
 ItemListWalletBridge::ItemListWalletBridge(ItemListWalletBridge::Data *a_data)

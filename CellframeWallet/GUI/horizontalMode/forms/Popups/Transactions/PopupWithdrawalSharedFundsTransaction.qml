@@ -295,7 +295,9 @@ BasePopupTransaction {
                         horizontalAlignment: Text.AlignLeft
                         borderWidth: 1 * guiApp.scaleFactor
                         borderRadius: 4 * guiApp.scaleFactor
+                        placeholderColor: currTheme.gray
                         selectByMouse: true
+                        contextMenuEnabled: true
                         leftPadding: 12 * guiApp.scaleFactor
 
                         Keys.onReturnPressed: {
@@ -457,7 +459,9 @@ BasePopupTransaction {
                         borderRadius: 4 * guiApp.scaleFactor
                         leftPadding: 12 * guiApp.scaleFactor
 
+                        placeholderColor: currTheme.gray
                         selectByMouse: true
+                        contextMenuEnabled: true
 
                         Keys.onReturnPressed: focus = false
                         Keys.onEnterPressed: focus = false
@@ -780,7 +784,9 @@ BasePopupTransaction {
                     borderRadius: 4 * guiApp.scaleFactor
                     leftPadding: 12 * guiApp.scaleFactor
 
+                    placeholderColor: currTheme.gray
                     selectByMouse: true
+                    contextMenuEnabled: true
 
                     Keys.onReturnPressed: focus = false
                     Keys.onEnterPressed: focus = false
