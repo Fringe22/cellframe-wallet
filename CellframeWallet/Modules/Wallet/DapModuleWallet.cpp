@@ -286,11 +286,9 @@ void DapModuleWallet::createTx(const QVariantMap &args)
     QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
     auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
     request.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
-    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    // DapQueueTransactionChooser::sendTx("DapCreateTransactionCommand", "DapTxCreate", request, walletInfo, this, &DapModuleWallet::rcvCreateTx);
 
     DapTransactionRunner::run(
-        {"DapCreateTransactionCommand", "DapTxCreate"},
+        "DapTxCreate",
         request,
         this,
         &DapModuleWallet::rcvCreateTx);
