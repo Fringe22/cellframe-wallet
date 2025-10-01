@@ -507,6 +507,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString amount = data.value("amount").toString();
     QString sendTicker = data.value("send_ticker").toString();
     QString userFee = data.value("validator_fee").toString();
+    QString lockBefore = data.value("lock_before").toString();
 
     const auto &feeInfo = s_serviceCtrl->getDataManager()->getFee(net);
     QString fee = feeInfo.validatorFee.value("median_fee_coins");
@@ -520,6 +521,13 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString nodeMode = DapNodeMode::getNodeModeString();
     QString url = DapNodeMode::getNodeUrl();
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::ADDR, addrTo}, {Dap::KeysParam::TOKEN_NAME, sendTicker}, {Dap::KeysParam::AMOUNT, amount}, {Dap::KeysParam::FEE, validatorFeeDatoshi}, {Dap::KeysParam::NODE_URL, url}, {Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+
+    // Add lock_before parameter if provided
+    if(!lockBefore.isEmpty())
+    {
+        request.insert("lock_before", lockBefore);
+    }
+
     createTx(request);
 }
 

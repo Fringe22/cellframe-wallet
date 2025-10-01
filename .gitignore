@@ -25,5 +25,6 @@ utils/hooks/**/__pycache__/
 .mcp/*
 .context/*
 slc
+context-main-variants-smart_layered_context
 .cursorrules
 .slc*
