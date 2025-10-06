@@ -19,47 +19,7 @@ Item {
     }
 
     ColumnLayout {
-        id: noSharedFundsLayout
         anchors.fill: parent
-        anchors.bottomMargin: 134 * guiApp.scaleFactor
-        spacing: 0
-        visible: !sharedFundsProxyModel.count
-
-        Item {
-            Layout.fillHeight: true
-        }
-
-        Image {
-            Layout.alignment: Qt.AlignHCenter
-            source: "qrc:/otherQrc/otherQrc/gui_illustrations/shared_funds.png"
-            mipmap: true
-            fillMode: Image.PreserveAspectFit
-        }
-
-        DapButton {
-            id: addSharedFund
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 48 * guiApp.scaleFactor
-
-            enabled: modulesController.nodeIsConnected && modulesController.isNodeWorking && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
-
-            implicitWidth: 184 * guiApp.scaleFactor
-            implicitHeight: 36 * guiApp.scaleFactor
-            textButton: qsTr("Create shared fund")
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Qt.AlignHCenter
-            onClicked: {
-                dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml");
-            }
-        }
-        Item {
-            Layout.fillHeight: true
-        }
-    }
-
-    ColumnLayout {
-        anchors.fill: parent
-        visible: sharedFundsProxyModel.count
         spacing: 16 * guiApp.scaleFactor
 
         Rectangle
@@ -141,30 +101,53 @@ Item {
             }
         }
 
-        DapButton {
+        ColumnLayout {
+            id: noSharedFundsLayout
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 8 * guiApp.scaleFactor
-            Layout.bottomMargin: 8 * guiApp.scaleFactor
-            Layout.leftMargin: 16 * guiApp.scaleFactor
-            Layout.rightMargin: 16 * guiApp.scaleFactor
-
-            enabled: modulesController.nodeIsConnected && modulesController.isNodeWorking && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
-
             Layout.fillWidth: true
-            implicitHeight: 36 * guiApp.scaleFactor
-            textButton: qsTr("Create shared fund")
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Qt.AlignHCenter
-            onClicked: {
-                dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml");
+            Layout.fillHeight: true
+            Layout.bottomMargin: 134 * guiApp.scaleFactor
+            spacing: 0
+            visible: !sharedFundsProxyModel.count
+
+            Item {
+                Layout.fillHeight: true
+            }
+
+            Image {
+                Layout.alignment: Qt.AlignHCenter
+                source: "qrc:/otherQrc/otherQrc/gui_illustrations/shared_funds.png"
+                mipmap: true
+                fillMode: Image.PreserveAspectFit
+            }
+
+            DapButton {
+                id: addSharedFund
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 48 * guiApp.scaleFactor
+
+                enabled: modulesController.nodeIsConnected && modulesController.isNodeWorking && walletModelList.get(walletModule.currentWalletIndex).statusProtected !== "non-Active"
+
+                implicitWidth: 184 * guiApp.scaleFactor
+                implicitHeight: 36 * guiApp.scaleFactor
+                textButton: qsTr("Create shared fund")
+                fontButton: mainFont.dapFont.medium14
+                horizontalAligmentText: Qt.AlignHCenter
+                onClicked: {
+                    dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml");
+                }
+            }
+            Item {
+                Layout.fillHeight: true
             }
         }
 
+        // Shared funds content - visible when there are shared funds
         PullToRefreshFlickable {
             id: flickableContainer
-
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: sharedFundsProxyModel.count
             _contentHeight: mainLayout.height
 
             onDataUpdateSignal:
@@ -216,30 +199,30 @@ Item {
             height: 78 * guiApp.scaleFactor
             color: mouseArea.containsMouse || addrArea.containsMouse || addrImgArea.containsMouse || tagItm.hovered || balance.hovered ? currTheme.thirdBackground : currTheme.mainBackground
 
-            MouseArea {
-                id: mouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                // cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    screenItem.openActions()
+                MouseArea {
+                    id: mouseArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    // cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        screenItem.openActions()
+                    }
                 }
-            }
 
-            function openActions()
-            {
-                forceActiveFocus()
-                sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
-                dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/ActionsSharedFundsBottomScreen.qml");
-            }
+                function openActions()
+                {
+                    forceActiveFocus()
+                    sharedFundsController.setSelectedSharedFund(model.txHash, model.network);
+                    dapBottomPopup.show(pathForms + "/Wallets/Parts/sharedFunds/ActionsSharedFundsBottomScreen.qml");
+                }
 
-            RowLayout
-            {
-                anchors.fill: parent
-                anchors.topMargin: 9 * guiApp.scaleFactor
-                anchors.bottomMargin: 9 * guiApp.scaleFactor
-                anchors.leftMargin: 14 * guiApp.scaleFactor
-                anchors.rightMargin: 14 * guiApp.scaleFactor
+                RowLayout
+                {
+                    anchors.fill: parent
+                    anchors.topMargin: 9 * guiApp.scaleFactor
+                    anchors.bottomMargin: 9 * guiApp.scaleFactor
+                    anchors.leftMargin: 14 * guiApp.scaleFactor
+                    anchors.rightMargin: 14 * guiApp.scaleFactor
 
                 ColumnLayout {
                     Layout.fillHeight: true
