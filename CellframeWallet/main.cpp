@@ -44,6 +44,8 @@ extern "C" {
 #include "dap_client_http.h"
 }
 
+#include "SafeHttpClientGuard.h"
+
 static DapGuiApplication* g_guiApp = nullptr;
 
 bool SingleApplicationTest(const QString &appName);
@@ -150,6 +152,9 @@ int main(int argc, char *argv[])
                 mainApp->stopServices();
                 mainApp->clearData();
             }
+
+            // Cleanup HTTP connection guard before destroying Qt objects
+            SafeHttpClientGuard::destroyInstance();
 
             // Controlled cleanup to avoid PCRE2 segfault
             try {
