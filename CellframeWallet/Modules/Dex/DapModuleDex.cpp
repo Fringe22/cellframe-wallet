@@ -236,8 +236,8 @@ void DapModuleDex::respondCurrentTokenPairs(const QVariant &rcvData)
     }
     if(!tokenPairObject.contains(Dap::KeysParam::TOKEN_FROM) ||
         !tokenPairObject.contains(Dap::KeysParam::TOKEN_TO) ||
-        !tokenPairObject.contains("network") ||
-        !tokenPairObject.contains("rate"))
+        !tokenPairObject.contains(Dap::KeysParam::NETWORK_NAME) ||
+        !tokenPairObject.contains(Dap::KeysParam::RATE))
     {
         qWarning() << "[respondCurrentTokenPairs] there have been changes in the response of the DapGetXchangeTokenPriceAverage command.";
         return;
@@ -272,12 +272,12 @@ void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
         return;
     }
     if(!tokenHistoryObject.contains("history") || !tokenHistoryObject.contains(Dap::KeysParam::TOKEN_FROM)
-        ||!tokenHistoryObject.contains(Dap::KeysParam::TOKEN_TO) ||!tokenHistoryObject.contains("network"))
+        ||!tokenHistoryObject.contains(Dap::KeysParam::TOKEN_TO) ||!tokenHistoryObject.contains(Dap::KeysParam::NETWORK_NAME))
     {
         qWarning() << "[respondHistoryTokenPairs] The signature of the story has probably changed";
         return;
     }
-    if(m_currentPair.network != tokenHistoryObject["network"].toString()
+    if(m_currentPair.network != tokenHistoryObject[Dap::KeysParam::NETWORK_NAME].toString()
             || m_currentPair.token1 != tokenHistoryObject[Dap::KeysParam::TOKEN_FROM].toString()
             || m_currentPair.token2 != tokenHistoryObject[Dap::KeysParam::TOKEN_TO].toString())
     {
