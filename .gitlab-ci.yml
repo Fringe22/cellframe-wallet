@@ -32,6 +32,21 @@ any:macos:build:
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
       - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg --redirect-with-link macos/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.universal --just-redirect
 
+any:macos.debug:build:
+    extends: .build
+    tags:
+      - macos-native
+    script:
+      - export PATH=/opt/homebrew/bin:$PATH
+      - export QT_ROOT=/usr/local/Qt-6.8.2/
+      - export MAC_SSL=/usr/local/openssl-mac/
+      - export OSX_SIGNING_IDENTITY=73E25BEA182342CCAF3A9E7FA1E2D82D8143C93F
+      - security unlock-keychain -p 1234
+      - ./prod_build/build.sh --target osx release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+      - ./prod_build/pack.sh --target osx release --sign /opt/buildtools/sign/demlabs.sh
+      - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.dmg
+    rules:
+      - when: manual
 # iOS
 any:ios:build:
     extends: .build
