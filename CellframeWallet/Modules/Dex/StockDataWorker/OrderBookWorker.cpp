@@ -111,21 +111,11 @@ QString OrderBookWorker::invertValue(const QString &price) {
     return "0.0";
   }
   
-  QString one = "1.0";
-  uint256_t oneDatoshi = dap_uint256_scan_decimal(one.toStdString().data());
-  uint256_t priceDatoshi = dap_uint256_scan_decimal(validatedPrice.toStdString().data());
+  Dap::Coin oneVal = QString("1.0");
+  Dap::Coin priceVal = validatedPrice;
+  Dap::Coin result = oneVal / priceVal;
   
-  if(IS_ZERO_256(priceDatoshi))
-  {
-    qWarning() << "[OrderBookWorker::invertValue] Price parsed as zero:" << price;
-    return "0.0";
-  }
-  
-  uint256_t accum = {};
-  DIV_256_COIN(oneDatoshi, priceDatoshi, &accum);
-  QString result = dap_chain_balance_to_coins(accum);
-  
-  return result;
+  return result.toCoinsString();
 }
 
 QString OrderBookWorker::sumCoins(const QString &val1, const QString &val2) {
@@ -137,12 +127,11 @@ QString OrderBookWorker::sumCoins(const QString &val1, const QString &val2) {
     return "0.0";
   }
   
-  uint256_t val1_t = dap_uint256_scan_decimal(validatedVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(validatedVal2.toStdString().data());
-  uint256_t accum = {};
-
-  SUM_256_256(val1_t, val2_t, &accum);
-  return dap_chain_balance_to_coins(accum);
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin result = coin1 + coin2;
+  
+  return result.toCoinsString();
 }
 
 QString OrderBookWorker::multCoins(const QString &val1, const QString &val2) {
@@ -154,12 +143,11 @@ QString OrderBookWorker::multCoins(const QString &val1, const QString &val2) {
     return "0.0";
   }
   
-  uint256_t val1_t = dap_uint256_scan_decimal(validatedVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(validatedVal2.toStdString().data());
-  uint256_t accum = {};
-
-  MULT_256_COIN(val1_t, val2_t, &accum);
-  return dap_chain_balance_to_coins(accum);
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin result = coin1 * coin2;
+  
+  return result.toCoinsString();
 }
 
 QString OrderBookWorker::divCoins(const QString &val1, const QString &val2) {
@@ -171,18 +159,11 @@ QString OrderBookWorker::divCoins(const QString &val1, const QString &val2) {
     return "0.0";
   }
   
-  uint256_t val1_t = dap_uint256_scan_decimal(validatedVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(validatedVal2.toStdString().data());
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin result = coin1 / coin2;
   
-  if(IS_ZERO_256(val2_t))
-  {
-    qWarning() << "[OrderBookWorker::divCoins] Division by zero detected:" << val1 << "/" << val2;
-    return "0.0";
-  }
-  
-  uint256_t accum = {};
-  DIV_256_COIN(val1_t, val2_t, &accum);
-  return dap_chain_balance_to_coins(accum);
+  return result.toCoinsString();
 }
 
 double OrderBookWorker::roundCoinsToDouble(const QString &value, int round) {
@@ -204,9 +185,12 @@ int OrderBookWorker::compareCoins(const QString &val1, const QString &val2) {
     return 0;
   }
   
-  uint256_t val1_t = dap_uint256_scan_decimal(validatedVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(validatedVal2.toStdString().data());
-  return compare256(val1_t, val2_t);
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  
+  if(coin1 < coin2) return -1;
+  if(coin1 > coin2) return 1;
+  return 0;
 }
 
 void OrderBookWorker::setBookModel(const QByteArray &json) {
