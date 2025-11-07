@@ -284,6 +284,9 @@ void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
         qDebug() << "[respondHistoryTokenPairs] The current pair has changed. The story is rejected";
         return;
     }
+
+    m_requestHistoryPair.clear();
+
     m_stockDataWorker->getCandleChartWorker()->respondTokenPairsHistory(tokenHistoryObject["history"].toArray());
 
     setDataIsLoad(true);
@@ -973,6 +976,14 @@ void DapModuleDex::requestHistoryTokenPairs()
 {
     if(isCurrentPair())
     {
+        if(m_requestHistoryPair.contains(m_currentPair.token1) && m_requestHistoryPair.contains(m_currentPair.token1))
+        {
+            return;
+        }
+        m_requestHistoryPair.clear();
+        m_requestHistoryPair.append(m_currentPair.token1);
+        m_requestHistoryPair.append(m_currentPair.token2);
+
         QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
         QVariantMap request = {
             {Dap::KeysParam::NODE_MODE_KEY, nodeMade}

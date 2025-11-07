@@ -107,7 +107,7 @@ QString OrderBookWorker::invertValue(const QString &price) {
   
   if(!isValidCoinString(price, validatedPrice))
   {
-    qWarning() << "[OrderBookWorker::invertValue] Invalid price value:" << price;
+    // qWarning() << "[OrderBookWorker::invertValue] Invalid price value:" << price;
     return "0.0";
   }
   
@@ -123,7 +123,7 @@ QString OrderBookWorker::sumCoins(const QString &val1, const QString &val2) {
   
   if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
   {
-    qWarning() << "[OrderBookWorker::sumCoins] Invalid value(s):" << val1 << "+" << val2;
+    // qWarning() << "[OrderBookWorker::sumCoins] Invalid value(s):" << val1 << "+" << val2;
     return "0.0";
   }
   
@@ -155,7 +155,7 @@ QString OrderBookWorker::divCoins(const QString &val1, const QString &val2) {
   
   if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
   {
-    qWarning() << "[OrderBookWorker::divCoins] Invalid value(s):" << val1 << "/" << val2;
+    // qWarning() << "[OrderBookWorker::divCoins] Invalid value(s):" << val1 << "/" << val2;
     return "0.0";
   }
   
@@ -181,7 +181,7 @@ int OrderBookWorker::compareCoins(const QString &val1, const QString &val2) {
   
   if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
   {
-    qWarning() << "[OrderBookWorker::compareCoins] Invalid value(s):" << val1 << "," << val2;
+    // qWarning() << "[OrderBookWorker::compareCoins] Invalid value(s):" << val1 << "," << val2;
     return 0;
   }
   
