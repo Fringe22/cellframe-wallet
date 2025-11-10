@@ -187,6 +187,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, net},
         {Dap::KeysParam::TX_HASH, txHash},
+        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     if(!walletName.isEmpty())
