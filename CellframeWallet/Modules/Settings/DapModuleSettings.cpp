@@ -52,7 +52,7 @@ void DapModuleSettings::slotUpdateData()
         disconnect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, nullptr, nullptr);
         
         connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, 
-                [this] (bool isReady) {
+                this, [this] (bool isReady) {
                     emit checkedUrlSignal(isReady);
                 }, Qt::UniqueConnection);
         
