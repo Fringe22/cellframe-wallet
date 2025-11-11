@@ -25,6 +25,17 @@ DapMessagePopup {
     width: 298 * guiApp.scaleFactor
     height: 234 * guiApp.scaleFactor
 
+    Timer {
+        id: urlCheckTimeout
+        interval: 60000
+        running: isCheckLayout && !settingsModule.isNodeUrlUpdated
+        onTriggered: {
+            console.error("[DapNodeVersionPopup] URL check timeout (60s) - forcing popup close");
+            settingsModule.isNodeUrlUpdated = true;
+            signalAccept(false);
+        }
+    }
+
     contentItem: Item{
         anchors.fill: parent
         id: content

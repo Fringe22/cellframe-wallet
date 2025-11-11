@@ -47,6 +47,20 @@ DapModuleSettings::~DapModuleSettings()
 
 void DapModuleSettings::slotUpdateData()
 {
+    if (DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
+    {
+        disconnect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, nullptr, nullptr);
+        
+        connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, 
+                [this] (bool isReady) {
+                    emit checkedUrlSignal(isReady);
+                }, Qt::UniqueConnection);
+        
+        updateUrlUpdateNode();
+        
+        qDebug() << "[DapModuleSettings] URL check reinitialized for LOCAL mode";
+    }
+    
     checkNodeVersion();
 }
 
