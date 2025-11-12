@@ -139,8 +139,22 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
 
     QString ver = resultObject["lastVersion"].toString();
-    if(ver.isEmpty() || m_nodeVersion == ver)
+    
+    qDebug() << "[DapModuleSettings::rcvVersionInfo] Received version:" << ver 
+             << "Current version:" << m_nodeVersion
+             << "MIN:" << QString(MIN_NODE_VERSION)
+             << "MAX:" << QString(MAX_NODE_VERSION);
+    
+    if(ver.isEmpty())
     {
+        qWarning() << "[DapModuleSettings::rcvVersionInfo] Version is EMPTY! Raw response:" 
+                   << resultObject;
+        return;
+    }
+    
+    if(m_nodeVersion == ver)
+    {
+        qDebug() << "[DapModuleSettings::rcvVersionInfo] Version unchanged, skipping check";
         return;
     }
 
@@ -223,37 +237,52 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         };
 
         auto majorType = comaperVer(maj, minMaj, maxMaj);
+        
+        qDebug() << "[DapModuleSettings::rcvVersionInfo] Version comparison:"
+                 << "Major:" << maj << "vs [" << minMaj << ".." << maxMaj << "] →" << static_cast<int>(majorType)
+                 << "Minor:" << min << "vs [" << minMinor << ".." << maxMinor << "]"
+                 << "Patch:" << pat << "vs [" << minPat << ".." << maxPat << "]";
+        
         auto emitNeedUpdate = [this]
         {
             /// Checking whether the node's local mode has been started.
             if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
             {
+                qWarning() << "[DapModuleSettings::rcvVersionInfo] Update signal blocked by getCountRestart():"
+                           << m_modulesCtrl->getCountRestart();
                 return;
             }
+            qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal";
             emit needNodeUpdateSignal();
         };
 
 
         if(majorType != nodeUpdateType::EQUAL)
         {
+            qDebug() << "[DapModuleSettings::rcvVersionInfo] Major version mismatch, type:" << static_cast<int>(majorType);
             setNodeUpdateType(majorType);
             emitNeedUpdate();
             return;
         }
         auto minorType = comaperVer(min, minMinor, maxMinor);
+        qDebug() << "[DapModuleSettings::rcvVersionInfo] Minor comparison result:" << static_cast<int>(minorType);
         if(minorType != nodeUpdateType::EQUAL)
         {
+            qDebug() << "[DapModuleSettings::rcvVersionInfo] Minor version mismatch, type:" << static_cast<int>(minorType);
             setNodeUpdateType(minorType);
             emitNeedUpdate();
             return;
         }
         auto patType = comaperVer(pat, minPat, maxPat);
+        qDebug() << "[DapModuleSettings::rcvVersionInfo] Patch comparison result:" << static_cast<int>(patType);
         if(patType != nodeUpdateType::EQUAL)
         {
+            qDebug() << "[DapModuleSettings::rcvVersionInfo] Patch version mismatch, type:" << static_cast<int>(patType);
             setNodeUpdateType(patType);
             emitNeedUpdate();
             return;
         }
+        qDebug() << "[DapModuleSettings::rcvVersionInfo] Version is EQUAL to MAX, no update needed";
         setNodeUpdateType(nodeUpdateType::EQUAL);
     }
     else
