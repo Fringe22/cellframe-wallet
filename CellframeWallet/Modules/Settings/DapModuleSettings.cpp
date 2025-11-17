@@ -73,6 +73,12 @@ void DapModuleSettings::updateUrlUpdateNode()
                 m_urlUpdateNode = getNodeUrl(ver);
                 m_isNodeUrlUpdated = true;
                 emit nodeUrlUpdated();
+                
+                if (!isReady) {
+                    qWarning() << "[DapModuleSettings] MAX version" << maxVer 
+                               << "not available on server (404), falling back to 'latest' as last resort";
+                    qWarning() << "[DapModuleSettings] WARNING: 'latest' version may be ABOVE max version!";
+                }
             });
 
     tryCheckUrl(getNodeUrl(QString(MAX_NODE_VERSION)));
