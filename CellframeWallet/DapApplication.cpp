@@ -107,7 +107,7 @@ void DapApplication::createPaths()
 
 void DapApplication::setRPCAddress(const QString& address)
 {
-    if(address == DapNodeMode::getRPCAddress())
+    if(address == QString::fromStdString(DapNodeMode::getRPCAddress()))
     {
         return;
     }
