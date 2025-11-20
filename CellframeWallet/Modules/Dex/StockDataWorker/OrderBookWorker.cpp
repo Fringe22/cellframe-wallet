@@ -12,6 +12,36 @@
 
 constexpr int bookRoundPowerDelta{7};
 
+static bool isValidCoinString(const QString& str, QString& validatedStr)
+{
+    if(str.isEmpty() || 
+       str == "0.0" || 
+       str == "0" || 
+       str == "nan" || 
+       str == "inf" || 
+       str == "-" ||
+       str.toLower() == "nan" ||
+       str.toLower().contains("inf"))
+    {
+        return false;
+    }
+    
+    bool ok = false;
+    double value = str.toDouble(&ok);
+    
+    if(!ok || value <= 0.0 || !std::isfinite(value))
+    {
+        return false;
+    }
+    
+    validatedStr = str;
+    if (!validatedStr.contains('.')) {
+        validatedStr.append(".0");
+    }
+    
+    return true;
+}
+
 OrderBookWorker::OrderBookWorker(QQmlContext *cont, QObject *parent)
     : QObject(parent), context(cont) {
   sendCurrentBookModels();
@@ -73,84 +103,67 @@ void OrderBookWorker::generateBookModel(double price, int length, double step) {
 }
 
 QString OrderBookWorker::invertValue(const QString &price) {
-  if (price.isEmpty() || price == "0.0" || price == "0") {
+  QString validatedPrice;
+  
+  if(!isValidCoinString(price, validatedPrice))
+  {
+    // qWarning() << "[OrderBookWorker::invertValue] Invalid price value:" << price;
     return "0.0";
   }
-  QString resPrice(price);
-  if (!price.contains('.')) {
-    resPrice.append(".0");
-  }
-  QString one = "1.0";
-  uint256_t oneDatoshi = dap_uint256_scan_decimal(one.toStdString().data());
-  uint256_t priceDatoshi =
-      dap_uint256_scan_decimal(resPrice.toStdString().data());
-  uint256_t accum = {};
-  DIV_256_COIN(oneDatoshi, priceDatoshi, &accum);
-  QString result = dap_chain_balance_to_coins(accum);
-
-  return result;
+  
+  Dap::Coin oneVal = QString("1.0");
+  Dap::Coin priceVal = validatedPrice;
+  Dap::Coin result = oneVal / priceVal;
+  
+  return result.toCoinsString();
 }
 
 QString OrderBookWorker::sumCoins(const QString &val1, const QString &val2) {
-  if (val1.isEmpty() || val1 == "0.0" || val1 == "0" || val2.isEmpty() ||
-      val2 == "0.0" || val2 == "0") {
+  QString validatedVal1, validatedVal2;
+  
+  if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
+  {
+    // qWarning() << "[OrderBookWorker::sumCoins] Invalid value(s):" << val1 << "+" << val2;
     return "0.0";
   }
-  QString resVal1(val1), resVal2(val2);
-  if (!resVal1.contains('.')) {
-    resVal1.append(".0");
-  }
-  if (!resVal2.contains('.')) {
-    resVal2.append(".0");
-  }
-
-  uint256_t val1_t = dap_uint256_scan_decimal(resVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(resVal2.toStdString().data());
-  uint256_t accum = {};
-
-  SUM_256_256(val1_t, val2_t, &accum);
-  return dap_chain_balance_to_coins(accum);
+  
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin result = coin1 + coin2;
+  
+  return result.toCoinsString();
 }
 
 QString OrderBookWorker::multCoins(const QString &val1, const QString &val2) {
-  if (val1.isEmpty() || val1 == "0.0" || val1 == "0" || val2.isEmpty() ||
-      val2 == "0.0" || val2 == "0") {
+  QString validatedVal1, validatedVal2;
+  
+  if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
+  {
+    qWarning() << "[OrderBookWorker::multCoins] Invalid value(s):" << val1 << "*" << val2;
     return "0.0";
   }
-  QString resVal1(val1), resVal2(val2);
-  if (!resVal1.contains('.')) {
-    resVal1.append(".0");
-  }
-  if (!resVal2.contains('.')) {
-    resVal2.append(".0");
-  }
-
-  uint256_t val1_t = dap_uint256_scan_decimal(resVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(resVal2.toStdString().data());
-  uint256_t accum = {};
-
-  MULT_256_COIN(val1_t, val2_t, &accum);
-  return dap_chain_balance_to_coins(accum);
+  
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin result = coin1 * coin2;
+  
+  return result.toCoinsString();
 }
 
 QString OrderBookWorker::divCoins(const QString &val1, const QString &val2) {
-  if (val1.isEmpty() || val1 == "0.0" || val1 == "0" || val2.isEmpty() ||
-      val2 == "0.0" || val2 == "0") {
+  QString validatedVal1, validatedVal2;
+  
+  if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
+  {
+    // qWarning() << "[OrderBookWorker::divCoins] Invalid value(s):" << val1 << "/" << val2;
     return "0.0";
   }
-  QString resVal1(val1), resVal2(val2);
-  if (!resVal1.contains('.')) {
-    resVal1.append(".0");
-  }
-  if (!resVal2.contains('.')) {
-    resVal2.append(".0");
-  }
-
-  uint256_t val1_t = dap_uint256_scan_decimal(resVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(resVal2.toStdString().data());
-  uint256_t accum = {};
-  DIV_256_COIN(val1_t, val2_t, &accum);
-  return dap_chain_balance_to_coins(accum);
+  
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin result = coin1 / coin2;
+  
+  return result.toCoinsString();
 }
 
 double OrderBookWorker::roundCoinsToDouble(const QString &value, int round) {
@@ -164,19 +177,20 @@ double OrderBookWorker::roundCoinsToDouble(const QString &value, int round) {
 }
 
 int OrderBookWorker::compareCoins(const QString &val1, const QString &val2) {
-  if (val1.isEmpty() || val2.isEmpty()) {
+  QString validatedVal1, validatedVal2;
+  
+  if(!isValidCoinString(val1, validatedVal1) || !isValidCoinString(val2, validatedVal2))
+  {
+    // qWarning() << "[OrderBookWorker::compareCoins] Invalid value(s):" << val1 << "," << val2;
     return 0;
   }
-  QString resVal1(val1), resVal2(val2);
-  if (!resVal1.contains('.')) {
-    resVal1.append(".0");
-  }
-  if (!resVal2.contains('.')) {
-    resVal2.append(".0");
-  }
-  uint256_t val1_t = dap_uint256_scan_decimal(resVal1.toStdString().data());
-  uint256_t val2_t = dap_uint256_scan_decimal(resVal2.toStdString().data());
-  return compare256(val1_t, val2_t);
+  
+  Dap::Coin coin1 = validatedVal1;
+  Dap::Coin coin2 = validatedVal2;
+  
+  if(coin1 < coin2) return -1;
+  if(coin1 > coin2) return 1;
+  return 0;
 }
 
 void OrderBookWorker::setBookModel(const QByteArray &json) {

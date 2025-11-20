@@ -56,9 +56,6 @@ ColumnLayout {
         textValue: createLogic.selectedTokenPrice
         onEdited: {
             createButton.enabled = setStatusCreateButton(total.textValue , price.textValue)
-//            if(amount.textValue !== "" || amount.textValue !== "0")
-//                total.textElement.setText(dapMath.multCoins(dapMath.coinsToBalance(amount.textValue),
-//                                                dapMath.coinsToBalance(tokenPairsWorker.tokenPrice),false))
         }
     }
 
@@ -92,15 +89,10 @@ ColumnLayout {
         textValue: ""
         onEdited:
         {
-//            total.textElement.setText(dapMath.multCoins(dapMath.coinsToBalance(textValue),
-//                                                dapMath.coinsToBalance(tokenPairsWorker.tokenPrice),false))
-
             button25.selected = false
             button50.selected = false
             button75.selected = false
             button100.selected = false
-
-//            createButton.enabled = setStatusCreateButton(total.textValue, tokenPairsWorker.tokenPrice)
         }
     }
 
@@ -205,51 +197,6 @@ ColumnLayout {
             }
         }
     }
-
-/*    Rectangle
-    {
-        Layout.fillWidth: true
-        Layout.topMargin: 12
-        color: currTheme.backgroundMainScreen
-        height: 30
-        Text
-        {
-            color: currTheme.textColor
-            text: qsTr("Total")
-            font: mainFont.dapFont.medium12
-            horizontalAlignment: Text.AlignLeft
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.topMargin: 20
-            anchors.bottomMargin: 5
-        }
-    }
-
-    OrderTextBlock
-    {
-        id: total
-        Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.minimumHeight: 40
-        Layout.maximumHeight: 40
-        textToken: tokenPairsWorker.tokenSell
-        textValue: ""
-        onEdited:
-        {
-            button25.selected = false
-            button50.selected = false
-            button75.selected = false
-            button100.selected = false
-
-            amount.textElement.setText(dapMath.divCoins(dapMath.coinsToBalance(textValue),
-                                                dapMath.coinsToBalance(tokenPairsWorker.tokenPrice),false))
-            createButton.enabled = setStatusCreateButton(total.textValue , price.textValue)
-        }
-        onTextValueChanged: createButton.enabled = setStatusCreateButton(total.textValue, tokenPairsWorker.tokenPrice)
-    }*/
 
     DapButton
     {

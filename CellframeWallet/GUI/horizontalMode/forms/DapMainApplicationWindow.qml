@@ -965,13 +965,27 @@ Rectangle {
         for (var j = 0; j < modelMenuTab.count; ++j) {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (app.nodeMode !== 0) {
-                if (tabTag === "Console" && app.nodeMode === 2) {
+            if (app.nodeMode !== 0) 
+            {
+                if (tabTag === "Console" && app.nodeMode === 2) 
+                {
                     modelMenuTab.setProperty(j, "showTab", false);
-                } else {
+                }
+                else 
+                {
                     modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
                 }
-            } else {
+                if (tabTag === "DEX" && app.nodeMode === 2) 
+                {
+                    modelMenuTab.setProperty(j, "showTab", false);
+                }
+                else 
+                {
+                    modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
+                }
+            }
+            else 
+            {
                 logicMainApp.initTabs();
             }
         }

@@ -163,8 +163,8 @@ void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
         DEX::InfoTokenPair tmpPair;
         QJsonObject pairObject = value.toObject();
 
-        tmpPair.token1  = pairObject[Dap::KeysParam::TOKEN_1].toString();
-        tmpPair.token2  = pairObject[Dap::KeysParam::TOKEN_2].toString();
+        tmpPair.token1  = pairObject[Dap::KeysParam::TOKEN_FROM].toString();
+        tmpPair.token2  = pairObject[Dap::KeysParam::TOKEN_TO].toString();
         tmpPair.rate    = "-";
         tmpPair.network = pairObject["network"].toString();
         tmpPair.displayText = tmpPair.token1 + "/" + tmpPair.token2;
@@ -234,15 +234,15 @@ void DapModuleDex::respondCurrentTokenPairs(const QVariant &rcvData)
     {
         return;
     }
-    if(!tokenPairObject.contains(Dap::KeysParam::TOKEN_1) ||
-        !tokenPairObject.contains(Dap::KeysParam::TOKEN_2) ||
-        !tokenPairObject.contains("network") ||
-        !tokenPairObject.contains("rate"))
+    if(!tokenPairObject.contains(Dap::KeysParam::TOKEN_FROM) ||
+        !tokenPairObject.contains(Dap::KeysParam::TOKEN_TO) ||
+        !tokenPairObject.contains(Dap::KeysParam::NETWORK_NAME) ||
+        !tokenPairObject.contains(Dap::KeysParam::RATE))
     {
         qWarning() << "[respondCurrentTokenPairs] there have been changes in the response of the DapGetXchangeTokenPriceAverage command.";
         return;
     }
-    QString pairName = tokenPairObject[Dap::KeysParam::TOKEN_1].toString() + "/" + tokenPairObject[Dap::KeysParam::TOKEN_2].toString();
+    QString pairName = tokenPairObject[Dap::KeysParam::TOKEN_FROM].toString() + "/" + tokenPairObject[Dap::KeysParam::TOKEN_TO].toString();
 
     if(m_currentPair.displayText == pairName)
     {
@@ -271,19 +271,22 @@ void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
     {
         return;
     }
-    if(!tokenHistoryObject.contains("history") || !tokenHistoryObject.contains(Dap::KeysParam::TOKEN_1)
-        ||!tokenHistoryObject.contains(Dap::KeysParam::TOKEN_2) ||!tokenHistoryObject.contains("network"))
+    if(!tokenHistoryObject.contains("history") || !tokenHistoryObject.contains(Dap::KeysParam::TOKEN_FROM)
+        ||!tokenHistoryObject.contains(Dap::KeysParam::TOKEN_TO) ||!tokenHistoryObject.contains(Dap::KeysParam::NETWORK_NAME))
     {
         qWarning() << "[respondHistoryTokenPairs] The signature of the story has probably changed";
         return;
     }
-    if(m_currentPair.network != tokenHistoryObject["network"].toString()
-            || m_currentPair.token1 != tokenHistoryObject[Dap::KeysParam::TOKEN_1].toString()
-            || m_currentPair.token2 != tokenHistoryObject[Dap::KeysParam::TOKEN_2].toString())
+    if(m_currentPair.network != tokenHistoryObject[Dap::KeysParam::NETWORK_NAME].toString()
+            || m_currentPair.token1 != tokenHistoryObject[Dap::KeysParam::TOKEN_FROM].toString()
+            || m_currentPair.token2 != tokenHistoryObject[Dap::KeysParam::TOKEN_TO].toString())
     {
         qDebug() << "[respondHistoryTokenPairs] The current pair has changed. The story is rejected";
         return;
     }
+
+    m_requestHistoryPair.clear();
+
     m_stockDataWorker->getCandleChartWorker()->respondTokenPairsHistory(tokenHistoryObject["history"].toArray());
 
     setDataIsLoad(true);
@@ -927,8 +930,8 @@ void DapModuleDex::requestCurrentTokenPairs()
             QVariantMap request = {
                 {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                 ,{Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
-                ,{Dap::KeysParam::TOKEN_1, m_currentPair.token1}
-                ,{Dap::KeysParam::TOKEN_2, m_currentPair.token2}
+                ,{Dap::KeysParam::TOKEN_FROM, m_currentPair.token1}
+                ,{Dap::KeysParam::TOKEN_TO, m_currentPair.token2}
                 ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
             };
 
@@ -973,12 +976,20 @@ void DapModuleDex::requestHistoryTokenPairs()
 {
     if(isCurrentPair())
     {
+        if(m_requestHistoryPair.contains(m_currentPair.token1) && m_requestHistoryPair.contains(m_currentPair.token1))
+        {
+            return;
+        }
+        m_requestHistoryPair.clear();
+        m_requestHistoryPair.append(m_currentPair.token1);
+        m_requestHistoryPair.append(m_currentPair.token2);
+
         QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
         QVariantMap request = {
             {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
             ,{Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
-            ,{Dap::KeysParam::TOKEN_1, m_currentPair.token1}
-            ,{Dap::KeysParam::TOKEN_2, m_currentPair.token2}
+            ,{Dap::KeysParam::TOKEN_FROM, m_currentPair.token1}
+            ,{Dap::KeysParam::TOKEN_TO, m_currentPair.token2}
             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
         };
         DapTaskRunner::run("DapGetXchangeTokenPriceHistory", request, this, &DapModuleDex::respondTokenPairsHistory);
