@@ -14,9 +14,25 @@ IGNORED_EXTENSIONS = {
     '.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.xz', '.ts'
 }
 
+# Directories to ignore
+IGNORED_DIRECTORIES = {
+    'docs',  # Documentation directory - Cyrillic allowed
+    'os',    # OS-specific resources directory - ignore from Cyrillic check
+}
+
 def should_ignore_file(filepath):
-    """Check if file should be ignored based on its extension"""
-    return os.path.splitext(filepath)[1].lower() in IGNORED_EXTENSIONS
+    """Check if file should be ignored based on its extension or directory"""
+    # Check extension
+    if os.path.splitext(filepath)[1].lower() in IGNORED_EXTENSIONS:
+        return True
+    
+    # Check if file is in ignored directory
+    path_parts = filepath.split(os.sep)
+    for ignored_dir in IGNORED_DIRECTORIES:
+        if ignored_dir in path_parts:
+            return True
+    
+    return False
 
 def is_binary_file(filepath):
     """Check if file is binary by looking for null bytes"""
@@ -140,3 +156,4 @@ def main(staged_files=None):
 
 if __name__ == '__main__':
     sys.exit(main(*sys.argv[1:])) 
+
