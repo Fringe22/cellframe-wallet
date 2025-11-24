@@ -296,6 +296,10 @@ Page
                     DapBigText
                     {
                         id: lblFee
+                        visible: direction !== "from" && 
+                                 (status === "Sent" || status === "Queued") && 
+                                 fee !== undefined &&
+                                 fee !== ""
                         anchors.fill: parent
                         textFont: mainFont.dapFont.regular12
                         textColor: currTheme.gray

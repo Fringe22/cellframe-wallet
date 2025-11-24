@@ -74,6 +74,10 @@ Item{
                 }
                 DapBigText
                 {
+                    visible: direction !== "from" && 
+                             (status === "Sent" || status === "Queued") && 
+                             fee !== undefined &&
+                             fee !== ""
                     Layout.fillWidth: true
                     height: 15 * guiApp.scaleFactor
                     textColor: currTheme.gray
