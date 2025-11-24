@@ -14,13 +14,10 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, &DapModuleSettings::slotUpdateData);
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
-        // Setup signal connection for URL check (will be used when version check determines update is needed)
         connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
                 {
                     emit checkedUrlSignal(isReady);
                 });
-        // URL check will be triggered only after version check determines update is needed
-        // Do not call updateUrlUpdateNode() here - it's premature
     }
 
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
@@ -49,8 +46,6 @@ DapModuleSettings::~DapModuleSettings()
 
 void DapModuleSettings::slotUpdateData()
 {
-    // Check node version first - URL check will be triggered only if version is not up-to-date
-    // Signal connection is already set up in constructor, no need to reconnect
     checkNodeVersion();
 }
 
@@ -162,7 +157,6 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         if(m_nodeVersion == QString(MAX_NODE_VERSION))
         {
             setNodeUpdateType(nodeUpdateType::EQUAL);
-            // Version is up-to-date, no need to check URL
             return;
         }
 
@@ -231,7 +225,6 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         
         auto emitNeedUpdate = [this]()
         {
-            /// Checking whether the node's local mode has been started.
             if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
             {
                 qWarning() << "[DapModuleSettings::rcvVersionInfo] Update signal blocked by getCountRestart():"
@@ -239,8 +232,6 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
                 return;
             }
             
-            // Check URL only after confirming version is not up-to-date
-            // This prevents unnecessary URL checks when version is already correct
             updateUrlUpdateNode();
             
             qDebug() << "[DapModuleSettings::rcvVersionInfo] Node version update needed";
