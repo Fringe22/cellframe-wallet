@@ -14,11 +14,13 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, &DapModuleSettings::slotUpdateData);
     if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
     {
+        // Setup signal connection for URL check (will be used when version check determines update is needed)
         connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, [this] (bool isReady)
                 {
                     emit checkedUrlSignal(isReady);
                 });
-        updateUrlUpdateNode();
+        // URL check will be triggered only after version check determines update is needed
+        // Do not call updateUrlUpdateNode() here - it's premature
     }
 
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
@@ -47,20 +49,8 @@ DapModuleSettings::~DapModuleSettings()
 
 void DapModuleSettings::slotUpdateData()
 {
-    if (DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-    {
-        disconnect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, nullptr, nullptr);
-        
-        connect(m_instMngr, &DapNodeInstallManager::singnalReadyUpdateToNode, 
-                this, [this] (bool isReady) {
-                    emit checkedUrlSignal(isReady);
-                });
-        
-        updateUrlUpdateNode();
-        
-        qDebug() << "[DapModuleSettings] URL check reinitialized for LOCAL mode";
-    }
-    
+    // Check node version first - URL check will be triggered only if version is not up-to-date
+    // Signal connection is already set up in constructor, no need to reconnect
     checkNodeVersion();
 }
 
@@ -146,11 +136,6 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
     QString ver = resultObject["lastVersion"].toString();
     
-    qDebug() << "[DapModuleSettings::rcvVersionInfo] Received version:" << ver 
-             << "Current version:" << m_nodeVersion
-             << "MIN:" << QString(MIN_NODE_VERSION)
-             << "MAX:" << QString(MAX_NODE_VERSION);
-    
     if(ver.isEmpty())
     {
         qWarning() << "[DapModuleSettings::rcvVersionInfo] Version is EMPTY! Raw response:" 
@@ -160,7 +145,6 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
     
     if(m_nodeVersion == ver)
     {
-        qDebug() << "[DapModuleSettings::rcvVersionInfo] Version unchanged, skipping check";
         return;
     }
 
@@ -178,6 +162,7 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         if(m_nodeVersion == QString(MAX_NODE_VERSION))
         {
             setNodeUpdateType(nodeUpdateType::EQUAL);
+            // Version is up-to-date, no need to check URL
             return;
         }
 
@@ -203,17 +188,17 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
         if(!separateData(QString(MIN_NODE_VERSION), minPat, minMinor, minMaj))
         {
-            qDebug() << "[DapModuleSettings] Problems parsing the minimum allowed version of a node";
+            qWarning() << "[DapModuleSettings] Problems parsing the minimum allowed version of a node";
             return;
         }
         if(!separateData(QString(MAX_NODE_VERSION), maxPat, maxMinor, maxMaj))
         {
-            qDebug() << "[DapModuleSettings] Problems parsing the maximum allowed version of a node";
+            qWarning() << "[DapModuleSettings] Problems parsing the maximum allowed version of a node";
             return;
         }
         if(!separateData(m_nodeVersion, pat, min, maj))
         {
-            qDebug() << "[DapModuleSettings] Problems parsing the current allowed version of a node";
+            qWarning() << "[DapModuleSettings] Problems parsing the current allowed version of a node";
             return;
         }
 
@@ -244,12 +229,7 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
         auto majorType = comaperVer(maj, minMaj, maxMaj);
         
-        qDebug() << "[DapModuleSettings::rcvVersionInfo] Version comparison:"
-                 << "Major:" << maj << "vs [" << minMaj << ".." << maxMaj << "] →" << static_cast<int>(majorType)
-                 << "Minor:" << min << "vs [" << minMinor << ".." << maxMinor << "]"
-                 << "Patch:" << pat << "vs [" << minPat << ".." << maxPat << "]";
-        
-        auto emitNeedUpdate = [this]
+        auto emitNeedUpdate = [this]()
         {
             /// Checking whether the node's local mode has been started.
             if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
@@ -258,37 +238,36 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
                            << m_modulesCtrl->getCountRestart();
                 return;
             }
-            qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal";
+            
+            // Check URL only after confirming version is not up-to-date
+            // This prevents unnecessary URL checks when version is already correct
+            updateUrlUpdateNode();
+            
+            qDebug() << "[DapModuleSettings::rcvVersionInfo] Node version update needed";
             emit needNodeUpdateSignal();
         };
 
 
         if(majorType != nodeUpdateType::EQUAL)
         {
-            qDebug() << "[DapModuleSettings::rcvVersionInfo] Major version mismatch, type:" << static_cast<int>(majorType);
             setNodeUpdateType(majorType);
             emitNeedUpdate();
             return;
         }
         auto minorType = comaperVer(min, minMinor, maxMinor);
-        qDebug() << "[DapModuleSettings::rcvVersionInfo] Minor comparison result:" << static_cast<int>(minorType);
         if(minorType != nodeUpdateType::EQUAL)
         {
-            qDebug() << "[DapModuleSettings::rcvVersionInfo] Minor version mismatch, type:" << static_cast<int>(minorType);
             setNodeUpdateType(minorType);
             emitNeedUpdate();
             return;
         }
         auto patType = comaperVer(pat, minPat, maxPat);
-        qDebug() << "[DapModuleSettings::rcvVersionInfo] Patch comparison result:" << static_cast<int>(patType);
         if(patType != nodeUpdateType::EQUAL)
         {
-            qDebug() << "[DapModuleSettings::rcvVersionInfo] Patch version mismatch, type:" << static_cast<int>(patType);
             setNodeUpdateType(patType);
             emitNeedUpdate();
             return;
         }
-        qDebug() << "[DapModuleSettings::rcvVersionInfo] Version is EQUAL to MAX, no update needed";
         setNodeUpdateType(nodeUpdateType::EQUAL);
     }
     else

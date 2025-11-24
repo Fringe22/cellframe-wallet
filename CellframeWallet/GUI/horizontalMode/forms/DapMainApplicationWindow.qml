@@ -937,7 +937,6 @@ Rectangle {
         }
 
         function onNeedNodeUpdateSignal() {
-            console.log("[DapMainApplicationWindow] onNeedNodeUpdateSignal received! nodeUpdateType:", settingsModule.nodeUpdateType);
             openPopupUpdateNode();
         }
     }
