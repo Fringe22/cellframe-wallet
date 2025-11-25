@@ -74,6 +74,25 @@ amd64:debian:build:
       - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb
       - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb --redirect-with-link linux/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.amd64 --just-redirect
 
+arm64:debian:build:
+    extends: .build
+    image: demlabs/debian/amd64:cross
+    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    script:
+      - ./prod_build/build.sh --target linux release --cross-arch arm64
+      - ./prod_build/pack.sh --target linux release --cross-arch arm64
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb --redirect-with-link linux/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.arm64 --just-redirect
+
+arm32:debian:build:
+    extends: .build
+    image: demlabs/debian/amd64:cross
+    before_script: /opt/buildtools/prepare_environment.sh amd64-linux
+    script:
+      - ./prod_build/build.sh --target linux release --cross-arch arm32
+      - ./prod_build/pack.sh --target linux release --cross-arch arm32
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-wallet/$CI_COMMIT_REF_NAME/ build_*/*.deb --redirect-with-link linux/cellframe-wallet/$CI_COMMIT_REF_NAME/latest.arm32 --just-redirect
 
 # Windows
 amd64:windows:build:

@@ -33,8 +33,10 @@ containsElement () {
 Help()
 {
    echo "cellframe-wallet pack"
-   echo "Usage: pack.sh [--target ${TARGETS}] [${BUILD_TYPES}]  [OPTIONS]"
-   echo "--sign PATH should provide a path to file with env variables"
+   echo "Usage: pack.sh [--target ${TARGETS}] [--cross-arch arm64|arm32] [${BUILD_TYPES}]  [OPTIONS]"
+   echo "options:"
+   echo "   --cross-arch arm64|arm32  Cross-compiled ARM architecture (Linux only)"
+   echo "   --sign PATH               path to file with env variables for signing"
 }
 
 POSITIONAL_ARGS=()
@@ -51,6 +53,11 @@ while [[ $# -gt 0 ]]; do
       shift # past argument
       shift # past value
       ;;
+    --cross-arch)
+      CROSS_ARCH="$2"
+      shift # past argument
+      shift # past value
+      ;;
     -s|--sign)
       SIGNCONFIG="$2"
       shift # past argument
@@ -62,6 +69,8 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+export CROSS_ARCH
 
 set -- "${POSITIONAL_ARGS[@]}" # restore positional parameters
 
@@ -99,9 +108,15 @@ BUILD_OPTIONS="${@:2}"
 VALIDATE_TARGET $TARGET
 VALIDATE_BUILD_TYPE $BUILD_TYPE
 
-DIST_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/dist
-BUILD_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/build
-OUT_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/
+if [ -n "$CROSS_ARCH" ]; then
+    DIST_DIR=${PWD}/build_${BUILD_TARGET}_${CROSS_ARCH}_${BUILD_TYPE}/dist
+    BUILD_DIR=${PWD}/build_${BUILD_TARGET}_${CROSS_ARCH}_${BUILD_TYPE}/build
+    OUT_DIR=${PWD}/build_${BUILD_TARGET}_${CROSS_ARCH}_${BUILD_TYPE}/
+else
+    DIST_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/dist
+    BUILD_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/build
+    OUT_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/
+fi
 
 #we care only about dist dir, i think
 [ ! -d ${DIST_DIR} ] && { echo "No build found: $BUILD_TARGET" && exit 255; }
