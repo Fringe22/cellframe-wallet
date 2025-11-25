@@ -233,7 +233,7 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
         auto majorType = comaperVer(maj, minMaj, maxMaj);
         
-        auto emitNeedUpdate = [this]()
+        auto emitNeedUpdate = [this](nodeUpdateType type)
         {
             if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
             {
@@ -242,34 +242,41 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
                 return;
             }
             
-            updateUrlUpdateNode();
-            
-            qDebug() << "[DapModuleSettings::rcvVersionInfo] Node version update needed, isManual:" << m_isManualNodeCheck;
+            bool isCriticalType = (type == nodeUpdateType::LESS || type == nodeUpdateType::MORE);
             bool isManual = m_isManualNodeCheck;
             m_isManualNodeCheck = false;
-            qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal with isManual:" << isManual;
-            emit needNodeUpdateSignal(isManual);
+            
+            updateUrlUpdateNode();
+            
+            if (isCriticalType) {
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Critical type" << type << "- showing popup always";
+                emit needNodeUpdateSignal(false);
+            } else {
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Node version update needed, isManual:" << isManual;
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal with isManual:" << isManual;
+                emit needNodeUpdateSignal(isManual);
+            }
         };
 
 
         if(majorType != nodeUpdateType::EQUAL)
         {
             setNodeUpdateType(majorType);
-            emitNeedUpdate();
+            emitNeedUpdate(majorType);
             return;
         }
         auto minorType = comaperVer(min, minMinor, maxMinor);
         if(minorType != nodeUpdateType::EQUAL)
         {
             setNodeUpdateType(minorType);
-            emitNeedUpdate();
+            emitNeedUpdate(minorType);
             return;
         }
         auto patType = comaperVer(pat, minPat, maxPat);
         if(patType != nodeUpdateType::EQUAL)
         {
             setNodeUpdateType(patType);
-            emitNeedUpdate();
+            emitNeedUpdate(patType);
             return;
         }
         setNodeUpdateType(nodeUpdateType::EQUAL);

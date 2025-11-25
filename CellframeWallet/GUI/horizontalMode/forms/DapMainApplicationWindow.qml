@@ -1089,7 +1089,8 @@ Rectangle {
         
         console.log("[DapMainApplicationWindow] openPopupUpdateNode called! type:", type, "checkShowPopup:", checkShowPopup, "showNodeUpdatePopup:", settingsWallet.showNodeUpdatePopup);
 
-        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+        var isCriticalType = (type === 2 || type === 3);
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup && !isCriticalType) {
             console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
             return;
         }
