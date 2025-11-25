@@ -936,8 +936,9 @@ Rectangle {
             }
         }
 
-        function onNeedNodeUpdateSignal() {
-            openPopupUpdateNode();
+        function onNeedNodeUpdateSignal(isManual) {
+            console.log("[DapMainApplicationWindow] onNeedNodeUpdateSignal called, isManual:", isManual);
+            openPopupUpdateNode(!isManual);
         }
     }
 
@@ -1095,6 +1096,7 @@ Rectangle {
 
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = false;
             messagePopupUpdateNode.dapButtonCancel.visible = true;
             messagePopupUpdateNode.dapButtonOk.visible = false;
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
@@ -1106,6 +1108,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 2) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
@@ -1119,6 +1122,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 3) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade");
@@ -1134,6 +1138,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 4) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
@@ -1153,6 +1158,7 @@ Rectangle {
         } else if (type === 5) //Download
         {
             messagePopupUpdateNode.isNeedInstallNode = true;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
