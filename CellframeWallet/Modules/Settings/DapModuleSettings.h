@@ -50,7 +50,7 @@ public:
     int getNodeUpdateType(){return static_cast<int>(m_nodeUpdateType);}
     void setNodeUpdateType(int type);
 
-    Q_INVOKABLE void checkNodeVersion();
+    Q_INVOKABLE void checkNodeVersion(bool isManual = false);
     Q_INVOKABLE void checkGuiVersion(bool isManual = false);
 
     Q_INVOKABLE void clearNodeData();
@@ -83,7 +83,7 @@ signals:
     void resultNodeRequest(QString);
     void errorNodeRequest(QString);
 
-    void needNodeUpdateSignal();
+    void needNodeUpdateSignal(bool isManual = false);
 
     void nodeUrlUpdated();
 
@@ -131,6 +131,7 @@ private:
     const QString SETTINGS_NODE_ENABLE_KEY = "nodeEnable";
 
     bool m_isManualCheck{false};
+    bool m_isManualNodeCheck{false};
     bool m_guiVersionAutoChecked{false};
 };
 

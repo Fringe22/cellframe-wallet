@@ -25,6 +25,17 @@ DapMessagePopup {
     width: 298 * guiApp.scaleFactor
     height: 234 * guiApp.scaleFactor
 
+    Timer {
+        id: urlCheckTimeout
+        interval: 60000
+        running: isCheckLayout && !settingsModule.isNodeUrlUpdated
+        onTriggered: {
+            console.error("[DapNodeVersionPopup] URL check timeout (60s) - forcing popup close");
+            settingsModule.isNodeUrlUpdated = true;
+            signalAccept(false);
+        }
+    }
+
     contentItem: Item{
         anchors.fill: parent
         id: content
@@ -52,39 +63,60 @@ DapMessagePopup {
             }
         }
 
-        Text {
-            id: title
+        ColumnLayout {
+            id: contentLayout
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-//            anchors.verticalCenter: parent.verticalCenter
-            anchors.topMargin: 32 * guiApp.scaleFactor
+            anchors.bottom: (buttonLayout.visible || checkLayout.visible) ? 
+                           (buttonLayout.visible ? buttonLayout.top : checkLayout.top) : 
+                           parent.bottom
             anchors.leftMargin: 32 * guiApp.scaleFactor
             anchors.rightMargin: 32 * guiApp.scaleFactor
-            font: mainFont.dapFont.medium16
-            color: currTheme.white
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-        }
-
-        Text {
-            id: otherText
-
-            anchors.top: title.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: buttonLayout.top
-            anchors.leftMargin: 32 * guiApp.scaleFactor
-            anchors.rightMargin: 32 * guiApp.scaleFactor
-            anchors.topMargin: 12 * guiApp.scaleFactor
+            anchors.topMargin: 24 * guiApp.scaleFactor
             anchors.bottomMargin: 24 * guiApp.scaleFactor
+            spacing: 12 * guiApp.scaleFactor
 
-            font: mainFont.dapFont.medium14
-            color: currTheme.white
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
+            Item {
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
+                Layout.preferredHeight: 0
+            }
+
+            Text {
+                id: title
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Layout.minimumHeight: 0
+                Layout.maximumHeight: contentLayout.height * 0.4
+                font: mainFont.dapFont.medium18
+                color: currTheme.white
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+            }
+
+            Text {
+                id: otherText
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Layout.minimumHeight: 0
+                Layout.maximumHeight: contentLayout.height * 0.5
+                font: mainFont.dapFont.medium14
+                color: currTheme.white
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                maximumLineCount: 5
+                elide: Text.ElideRight
+            }
+
+            Item {
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
+            }
         }
 
         RowLayout
@@ -153,7 +185,7 @@ DapMessagePopup {
             anchors.rightMargin: 32 * guiApp.scaleFactor
             anchors.leftMargin: 32 * guiApp.scaleFactor
             spacing: 10 * guiApp.scaleFactor
-            visible: isCheckLayout && settingsModule.isNodeUrlUpdated
+            visible: (!isCheckLayout) || (isCheckLayout && settingsModule.isNodeUrlUpdated)
 
             DapButton
             {
@@ -212,8 +244,6 @@ DapMessagePopup {
     {
         if(rootWindow.loadScreen.visible)
             return;
-
-//        console.log(_title, _currentVersion, _lastVersion, _otherText)
 
         title.text = _title
 
