@@ -52,10 +52,19 @@ Page
                         loader.setSource(tokensPage)
                         navigator.popPage()
                     }
-                    else
+                    else if(tabSelector.selectedTab === "Shared funds")
                     {
-                        loader.setSource(sharedFundsPage)
-                        navigator.openDefaultSharedFundsPanel()
+                        // Check if wallets exist before allowing access to Shared funds tab
+                        if(walletModelList && walletModelList.count > 0)
+                        {
+                            loader.setSource(sharedFundsPage)
+                            navigator.openDefaultSharedFundsPanel()
+                        }
+                        else
+                        {
+                            // No wallets - stay on Tokens tab
+                            tabSelector.selectItem(0)
+                        }
                     }
                 }
 

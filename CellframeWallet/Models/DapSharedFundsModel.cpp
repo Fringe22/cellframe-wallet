@@ -535,27 +535,28 @@ void DapSharedFundsModel::updateAccountDetails(const QString &txHash, const QStr
     {
         if (m_items[i].txHash == txHash && m_items[i].network == network)
         {
+            auto& item = m_items[i];
             // Update account details
             if (details.contains("tag"))
-                m_items[i].tag = details["tag"].toString();
+                item.tag = details["tag"].toString();
             if (details.contains("balance"))
-                m_items[i].balance = details["balance"].toString();
+                item.balance = details["balance"].toString();
             if (details.contains("token"))
-                m_items[i].token = details["token"].toString();
+                item.token = details["token"].toString();
             if (details.contains("creator"))
-                m_items[i].creator = details["creator"].toString();
+                item.creator = details["creator"].toString();
             if (details.contains("signatureThreshold"))
-                m_items[i].signatureThreshold = details["signatureThreshold"].toInt();
+                item.signatureThreshold = details["signatureThreshold"].toInt();
             if (details.contains("verificators"))
-                m_items[i].verificators = details["verificators"].toInt();
+                item.verificators = details["verificators"].toInt();
             if (details.contains("waitingOperationsCount"))
-                m_items[i].waitingOperationsCount = details["waitingOperationsCount"].toInt();
+                item.waitingOperationsCount = details["waitingOperationsCount"].toInt();
             if (details.contains("waitingOperationsHashes"))
-                m_items[i].waitingOperationsHashes = details["waitingOperationsHashes"].toStringList();
+                item.waitingOperationsHashes = details["waitingOperationsHashes"].toStringList();
             if (details.contains("txHashFinal"))
-                m_items[i].txHashFinal = details["txHashFinal"].toString();
+                item.txHashFinal = details["txHashFinal"].toString();
             if (details.contains("ownerHashes"))
-                m_items[i].ownerHashes = details["ownerHashes"].toStringList();
+                item.ownerHashes = details["ownerHashes"].toStringList();
 
             // Notify view about the update
             QModelIndex indexChanged = createIndex(i, 0);

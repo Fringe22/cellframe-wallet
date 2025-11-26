@@ -32,13 +32,11 @@ DapSharedFundsController::DapSharedFundsController(DapServiceController *service
     connect(m_updateTimer, &QTimer::timeout, this, &DapSharedFundsController::onUpdateTimer);
 
     // Connect to model changes for soft update of selected fund
-    connect(m_sharedFundsModel, &DapSharedFundsModel::accountDetailsUpdated,
-            this, &DapSharedFundsController::onAccountDetailsUpdated);
+    connect(m_sharedFundsModel, &DapSharedFundsModel::accountDetailsUpdated, this, &DapSharedFundsController::onAccountDetailsUpdated);
 }
 
 DapSharedFundsController::~DapSharedFundsController()
 {
-    // Stop the update timer
     if(m_updateTimer)
     {
         m_updateTimer->stop();
@@ -86,11 +84,7 @@ void DapSharedFundsController::sharedHold(const QVariantMap &args)
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
 
-    DapTransactionRunner::run(
-        {"DapSharedHoldCommand", "DapTxSharedHold"},
-        request,
-        this,
-        &DapSharedFundsController::rcvSharedHold);
+    DapTransactionRunner::run("DapTxSharedHold", request, this, &DapSharedFundsController::rcvSharedHold);
 }
 
 void DapSharedFundsController::sharedRefill(const QVariantMap &args)
@@ -127,11 +121,7 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    DapTransactionRunner::run(
-        {"DapSharedRefillCommand", "DapTxSharedRefill"},
-        request,
-        this,
-        &DapSharedFundsController::rcvSharedRefill);
+    DapTransactionRunner::run("DapTxSharedRefill", request, this, &DapSharedFundsController::rcvSharedRefill);
 }
 
 void DapSharedFundsController::sharedTake(const QVariantMap &args)
@@ -166,11 +156,7 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    DapTransactionRunner::run(
-        {"DapSharedTakeCommand", "DapTxSharedTake"},
-        request,
-        this,
-        &DapSharedFundsController::rcvSharedTake);
+    DapTransactionRunner::run("DapTxSharedTake", request, this, &DapSharedFundsController::rcvSharedTake);
 }
 
 void DapSharedFundsController::sharedSign(const QVariantMap &args)
@@ -201,6 +187,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, net},
         {Dap::KeysParam::TX_HASH, txHash},
+        {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     if(!walletName.isEmpty())
@@ -212,11 +199,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
         request.insert(Dap::KeysParam::CERT_NAME, certName);
     }
 
-    DapTransactionRunner::run(
-        {"DapSharedSignCommand", "DapTxSharedSign"},
-        request,
-        this,
-        &DapSharedFundsController::rcvSharedSign, true);
+    DapTransactionRunner::run("DapTxSharedSign", request, this, &DapSharedFundsController::rcvSharedSign, true);
 }
 
 void DapSharedFundsController::sharedList(const QVariantMap &args)
@@ -316,7 +299,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
         }
     }
 
-    // Update account details (third layer)
     if(m_sharedFundsModel && !m_pendingDetailRequests.isEmpty())
     {
         // Handle both formats: result as array OR result.data as array
@@ -338,7 +320,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
         }
         else if(replyObj.value("result").isArray())
         {
-            // New format: result is array directly
             dataArray = replyObj.value("result").toArray();
         }
         QString txHash;
@@ -353,7 +334,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
 
                     txHash = obj["tx_hash"].toString();
 
-                    // Get networks for this txHash from pending requests map (may be multiple)
                     const QList<QString> networks = m_pendingDetailRequests.values(txHash);
                     if(networks.isEmpty())
                     {
@@ -361,7 +341,6 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                         continue; // Skip this item
                     }
 
-                    // Create details map for third layer
                     QVariantMap details;
 
                     // Parse tags
@@ -446,12 +425,7 @@ void DapSharedFundsController::rcvSharedInfo(const QVariant &rcvData)
                         details["waitingOperationsHashes"] = waitingHashes;
                     }
 
-                    // Always synchronize waiting operations model, even if list is empty
-                    // This guarantees removal of stale operations when the count becomes zero
-                    if(m_waitingOpsModel)
-                    {
-                        updateWaitingOperations(txHash, waitingHashes);
-                    }
+                    updateWaitingOperations(txHash, waitingHashes);
 
                     // Parse tx_hash_final if provided
                     if(obj.contains("tx_hash_final"))
@@ -778,7 +752,6 @@ void DapSharedFundsController::setUpdateInterval(int seconds)
 
 void DapSharedFundsController::activateTab()
 {
-
     m_isTabActive = true;
     m_isFirstUpdateAfterActivation = true;
     m_isRequestInfo = false;
@@ -926,13 +899,15 @@ void DapSharedFundsController::onNetworkListChanged()
 }
 
 // Simple update waiting operations
-void DapSharedFundsController::updateWaitingOperations(
-    const QString &sharedFundHash, const QStringList &operationHashes)
+void DapSharedFundsController::updateWaitingOperations(const QString &sharedFundHash, const QStringList &operationHashes)
 {
-    // Get network for this shared fund
+    if(!m_waitingOpsModel)
+    {
+        return;
+    }
+
     QString network = getNetworkForSharedFund(sharedFundHash);
 
-    // Get current operations for this shared fund
     QList<DapSharedFundsWaitingOperationsModel::WaitingOperationItem> currentOps =
         m_waitingOpsModel->getOperationsForSharedFund(sharedFundHash);
 
@@ -971,8 +946,7 @@ void DapSharedFundsController::updateWaitingOperations(
         }
     }
 
-    qDebug() << "[DapSharedFundsController] Updated waiting operations for"
-             << sharedFundHash << "count:" << operationHashes.size();
+    qDebug() << "[DapSharedFundsController] Updated waiting operations for" << sharedFundHash << "count:" << operationHashes.size();
 
     // Notify UI that counter could change
     emit pendingCountForSelectedChanged();
@@ -1086,8 +1060,7 @@ void DapSharedFundsController::onMempoolCheckReceived(const QString &operationHa
     }
 }
 
-void DapSharedFundsController::updateOperationWithDetails(
-    const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys)
+void DapSharedFundsController::updateOperationWithDetails(const QString &operationHash, const QVariantMap &operationData, const QStringList &signedKeys)
 {
     // Find the operation in model
     for(int i = 0; i < m_waitingOpsModel->size(); ++i)
@@ -1326,7 +1299,7 @@ void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString 
         // Use MempoolCheckCommand to get operation details with captured context
         const QString opHash = item.operationHash;
         DapTaskRunner::run("MempoolCheckCommand", request, [this, opHash, network](const QVariant &rcv)
-                           { onMempoolCheckReceived(opHash, network, rcv); }, this);
+                           { onMempoolCheckReceived(opHash, network, rcv); });
     }
 
     qDebug() << "[DapSharedFundsController] Finished requesting details for user operations";
@@ -1435,7 +1408,7 @@ void DapSharedFundsController::requestOperationDetails(const QString &operationH
 
     // Use lambda to pass context (hash, network)
     DapTaskRunner::run("MempoolCheckCommand", request, [this, operationHash, network](const QVariant &rcv)
-                       { onMempoolCheckReceived(operationHash, network, rcv); }, this);
+                       { onMempoolCheckReceived(operationHash, network, rcv); });
 }
 
 void DapSharedFundsController::sendWalletRequest()

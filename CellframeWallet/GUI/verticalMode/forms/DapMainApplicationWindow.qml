@@ -236,6 +236,7 @@ Page {
                         
                         Component.onCompleted: {
                             comboBoxCurrentWallet.displayText = walletModule.getCurrentWalletName() !== "" ? walletModule.getCurrentWalletName() : defaultText;
+                            comboBoxCurrentWallet.setCurrentIndex(walletModule.currentWalletIndex);
                         }
 
                         onItemSelected: {
@@ -250,6 +251,7 @@ Page {
                             function onCurrentWalletChanged() {
                                 var currentWallet = walletModule.getCurrentWalletName();
                                 comboBoxCurrentWallet.displayText = currentWallet !== "" ? currentWallet : comboBoxCurrentWallet.defaultText;
+                                comboBoxCurrentWallet.setCurrentIndex(walletModule.currentWalletIndex);
                             }
                         }
 

@@ -194,7 +194,7 @@ Controls.DapTopPanel {
                         anchors.fill: parent
                         hoverEnabled: app.nodeMode === 0
                         onClicked: {
-                            mainWindow.showPopupUpdateNode();
+                            settingsModule.checkNodeVersion(true);
                         }
                     }
                 }

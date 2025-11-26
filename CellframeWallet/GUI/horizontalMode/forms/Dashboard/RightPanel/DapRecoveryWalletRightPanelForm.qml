@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Qt.labs.platform 1.0
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
@@ -125,13 +126,14 @@ DapRectangleLitAndShaded {
             height: 20 * guiApp.scaleFactor
         } 
 
-        // Main seed phrase widget (only fields and buttons)
+        // Main seed phrase widget (only for Words mode)
         DapSeedPhraseWidget {
             id: recoveryWidget
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
+            visible: logicWallet.walletRecoveryType === "Words"
             
             fieldsNumber: root.fieldsNumber
             restoreMode: logicWallet.restoreWalletMode
@@ -233,6 +235,74 @@ DapRectangleLitAndShaded {
             font.pixelSize: 14
         }
         
+        // Buttons for File mode
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            visible: logicWallet.walletRecoveryType === "File"
+            
+            ColumnLayout {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 16 * guiApp.scaleFactor
+                spacing: 16 * guiApp.scaleFactor
+                
+                // Action buttons for File mode
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 36 * guiApp.scaleFactor
+                    spacing: 8 * guiApp.scaleFactor
+                    
+                    DapButton {
+                        id: fileActionButton
+                        Layout.preferredWidth: 155 * guiApp.scaleFactor
+                        Layout.preferredHeight: 36 * guiApp.scaleFactor
+                        textButton: logicWallet.restoreWalletMode ? qsTr("Load") : qsTr("Save")
+                        enabled: true
+                        
+                        implicitWidth: 155 * guiApp.scaleFactor
+                        implicitHeight: 36 * guiApp.scaleFactor
+                        horizontalAligmentText: Text.AlignHCenter
+                        fontButton: mainFont.dapFont.medium14
+                        
+                        onClicked: {
+                            if (!logicWallet.restoreWalletMode) {
+                                saveFileDialog.open()
+                            } else {
+                                openFileDialog.open()
+                            }
+                        }
+                    }
+                    
+                    DapButton {
+                        id: fileNextButton
+                        Layout.preferredWidth: 155 * guiApp.scaleFactor
+                        Layout.preferredHeight: 36 * guiApp.scaleFactor
+                        textButton: qsTr("Next")
+                        enabled: false
+                        
+                        implicitWidth: 155 * guiApp.scaleFactor
+                        implicitHeight: 36 * guiApp.scaleFactor
+                        horizontalAligmentText: Text.AlignHCenter
+                        fontButton: mainFont.dapFont.medium14
+                        
+                        onClicked: {
+                            if (logicWallet.restoreWalletMode) {
+                                walletHashManager.getHashForFile(walletInfo.password)
+                                createWalletFunc()
+                            } else {
+                                mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
         // Bottom spacing
         Item {
             Layout.preferredHeight: 16 * guiApp.scaleFactor
@@ -266,6 +336,88 @@ DapRectangleLitAndShaded {
         }
         
         walletModule.createWallet(argsRequest);
+    }
+    
+    // File dialogs for File recovery mode
+    FileDialog {
+        visible: false
+        id: saveFileDialog
+        title: qsTr("Save wallet recovery file...")
+        fileMode: FileDialog.SaveFile
+        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
+        defaultSuffix: "walletbackup"
+        onAccepted: {
+            var path = saveFileDialog.file.toString();
+            walletHashManager.saveFile(path);
+            if (logicWallet.walletRecoveryType === "File") {
+                fileNextButton.enabled = true;
+            }
+        }
+        onRejected: {
+            if (logicWallet.walletRecoveryType === "File") {
+                fileActionButton.enabled = true;
+            }
+        }
+    }
+    
+    FileDialog {
+        visible: false
+        id: openFileDialog
+        title: qsTr("Open wallet recovery file...")
+        fileMode: FileDialog.OpenFile
+        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
+        onAccepted: {
+            var path = openFileDialog.file.toString();
+            walletHashManager.openFile(path, walletInfo.password);
+            if (logicWallet.walletRecoveryType === "File") {
+                fileNextButton.enabled = true;
+            }
+        }
+        onRejected: {
+            if (logicWallet.walletRecoveryType === "File") {
+                fileActionButton.enabled = true;
+            }
+        }
+    }
+    
+    // Connections for walletHashManager events
+    Connections {
+        target: walletHashManager
+        
+        function onSetHashString(hash) {
+            walletInfo.recovery_hash = hash;
+        }
+        
+        function onFileError() {
+            if (logicWallet.walletRecoveryType === "File") {
+                fileNextButton.enabled = false;
+                fileActionButton.enabled = true;
+                
+                var result = !logicWallet.restoreWalletMode 
+                    ? qsTr("File saving error.")
+                    : qsTr("File loading error.");
+                
+                mainWindow.infoItem.showInfo(
+                    185 * guiApp.scaleFactor, 0,
+                    mainWindow.width * 0.5,
+                    8 * guiApp.scaleFactor,
+                    result,
+                    pathResources + pathTheme + "/icons/other/no_icon.png"
+                );
+            }
+        }
+        
+        function onSetFileName(fileName) {
+            if (logicWallet.walletRecoveryType === "File") {
+                if (!logicWallet.restoreWalletMode) {
+                    backupFileName.text = qsTr("File saved") + "\n" + fileName;
+                } else {
+                    backupFileName.text = qsTr("File loaded") + "\n" + fileName;
+                }
+            }
+        }
     }
     
     // Initialize component
@@ -304,8 +456,8 @@ DapRectangleLitAndShaded {
         } 
         else if(logicWallet.walletRecoveryType === "File") 
         {
-            // warning1 = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation");
-            // warning2 = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it");
+            warning1 = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation");
+            warning2 = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it");
             
             if(!logicWallet.restoreWalletMode) 
             {

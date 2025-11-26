@@ -328,7 +328,7 @@ DapBottomScreen{
                 id: buttonCreate
                 Layout.topMargin: 20 * guiApp.scaleFactor
                 implicitHeight: 36 * guiApp.scaleFactor
-                implicitWidth: 132 * guiApp.scaleFactor
+                implicitWidth: 184 * guiApp.scaleFactor
 
                 Layout.bottomMargin: 40 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom

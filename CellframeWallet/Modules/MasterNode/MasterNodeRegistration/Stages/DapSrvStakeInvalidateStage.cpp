@@ -55,12 +55,9 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                         };
-
-    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    // DapQueueTransactionChooser::sendTx("DapSrvStakeInvalidate", "DapTxStakeInvalidate", request, walletInfo, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
     
     DapTransactionRunner::run(
-        {"DapSrvStakeInvalidate", "DapTxStakeInvalidate"},
+        "DapTxStakeInvalidate",
         request,
         this,
         &DapSrvStakeInvalidateStage::respondStakeInvalidate
