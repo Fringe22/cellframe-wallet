@@ -423,7 +423,7 @@ Rectangle {
                                         ListModel {
                                             id: model_tooltip
                                             Component.onCompleted: {
-                                                if (status === "Sent" || status === "Queued") {
+                                                if ((status === "Sent" || status === "Queued") && address !== "Reward") {
                                                     append({
                                                         name: qsTr("Network fee: "),
                                                         number: fee_net,
