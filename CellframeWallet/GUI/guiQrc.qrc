@@ -256,6 +256,10 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/warning.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/warning_black.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/other/x_mark.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/node_circle.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/wallet_circle.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/migrate_circle.svg</file>
+        <file>verticalMode/Resources/BlackTheme/icons/other/external_circle.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_closeWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/icon_hideWindow.svg</file>
         <file>verticalMode/Resources/BlackTheme/icons/Loader.gif</file>
@@ -729,6 +733,8 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/x_mark_white.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/node_circle.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/wallet_circle.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/migrate_circle.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/external_circle.svg</file>
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
         <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>

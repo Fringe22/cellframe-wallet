@@ -300,6 +300,60 @@ Item
                                 }
                             }
 
+                            // Wallet origin icon (Node/Migrated/App)
+                            Item {
+                                id: originIconContainer
+                                Layout.alignment: Qt.AlignRight
+                                Layout.rightMargin: 6 * guiApp.scaleFactor
+                                width: 24 * guiApp.scaleFactor
+                                height: 24 * guiApp.scaleFactor
+                                visible: true
+
+                                property string originIconSource: isNodeWallet 
+                                    ? pathResources + pathTheme + "/icons/other/node_circle.svg"
+                                    : (isMigrate 
+                                        ? pathResources + pathTheme + "/icons/other/migrate_circle.svg"
+                                        : pathResources + pathTheme + "/icons/other/wallet_circle.svg")
+
+                                property string originTooltipText: isNodeWallet 
+                                    ? qsTr("Node wallet")
+                                    : (isMigrate 
+                                        ? qsTr("Imported from node")
+                                        : qsTr("App wallet"))
+
+                                DapImageRender {
+                                    id: originIcon
+                                    anchors.fill: parent
+                                    source: originIconContainer.originIconSource
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
+                                }
+
+                                DapImageRender {
+                                    id: originIconHovered
+                                    anchors.fill: parent
+                                    source: originIconContainer.originIconSource
+                                    sourceSize.width: 24 * guiApp.scaleFactor
+                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    visible: area.containsMouse || outdatedMouseArea.containsMouse
+                                }
+
+                                MouseArea {
+                                    id: originMouseArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    propagateComposedEvents: true
+
+                                    DapCustomToolTip {
+                                        visible: originMouseArea.containsMouse
+                                        contentText: originIconContainer.originTooltipText
+                                        onVisibleChanged: updatePos()
+                                        bottomRect.visible: false
+                                    }
+                                }
+                            }
+
                             Item {
                                 id: statusIconContainer
                                 Layout.alignment: Qt.AlignRight
