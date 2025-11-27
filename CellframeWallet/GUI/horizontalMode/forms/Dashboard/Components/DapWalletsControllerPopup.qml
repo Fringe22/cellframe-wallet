@@ -282,7 +282,7 @@ Item {
 
                             DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: qsTr("Imported from node")
+                                contentText: qsTr("Migrated")
                                 visible: migrateArea.containsMouse
                             }
                             MouseArea {
@@ -308,7 +308,7 @@ Item {
 
                             DapCustomToolTip {
                                 bottomRect.visible: false
-                                contentText: qsTr("Node wallet cannot be modified")
+                                contentText: qsTr("Node internal wallet cannot be modified")
                                 visible: nodeWalletArea.containsMouse
                             }
                             MouseArea {

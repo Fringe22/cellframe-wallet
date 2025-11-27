@@ -100,7 +100,7 @@ DapBottomScreen {
                                 }
 
                                 Text {
-                                    text: isNodeWallet ? qsTr("Node wallet") : (isMigrate ? qsTr("Imported wallet") : qsTr("App wallet"))
+                                    text: isNodeWallet ? qsTr("Node internal") : (isMigrate ? qsTr("Migrated") : qsTr("Cellframe-wallet internal"))
                                     font: mainFont.dapFont.regular10
                                     color: currTheme.gray
                                     verticalAlignment: Text.AlignVCenter
@@ -214,7 +214,7 @@ DapBottomScreen {
                                 DapCustomToolTip {
                                     id: nodeToolTip
                                     bottomRect.visible: false
-                                    contentText: isMigrate ? qsTr("Imported from node") : qsTr("The wallet belongs to the node")
+                                    contentText: isMigrate ? qsTr("Migrated") : qsTr("Node internal")
                                     visible: nodeWalletArea.containsMouse
                                 }
 

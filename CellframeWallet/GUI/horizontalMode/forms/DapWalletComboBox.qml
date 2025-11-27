@@ -305,8 +305,8 @@ Item
                                 id: originIconContainer
                                 Layout.alignment: Qt.AlignRight
                                 Layout.rightMargin: 6 * guiApp.scaleFactor
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 visible: true
 
                                 property string originIconSource: isNodeWallet 
@@ -316,17 +316,17 @@ Item
                                         : pathResources + pathTheme + "/icons/other/wallet_circle.svg")
 
                                 property string originTooltipText: isNodeWallet 
-                                    ? qsTr("Node wallet")
+                                    ? qsTr("Node internal")
                                     : (isMigrate 
-                                        ? qsTr("Imported from node")
-                                        : qsTr("App wallet"))
+                                        ? qsTr("Migrated")
+                                        : qsTr("Cellframe-wallet internal"))
 
                                 DapImageRender {
                                     id: originIcon
                                     anchors.fill: parent
                                     source: originIconContainer.originIconSource
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    sourceSize.width: 18 * guiApp.scaleFactor
+                                    sourceSize.height: 18 * guiApp.scaleFactor
                                     visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
                                 }
 
@@ -334,8 +334,8 @@ Item
                                     id: originIconHovered
                                     anchors.fill: parent
                                     source: originIconContainer.originIconSource
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    sourceSize.width: 18 * guiApp.scaleFactor
+                                    sourceSize.height: 18 * guiApp.scaleFactor
                                     visible: area.containsMouse || outdatedMouseArea.containsMouse
                                 }
 

@@ -267,8 +267,8 @@ Item
                         Item {
                             id: originIconContainer
                             Layout.alignment: Qt.AlignRight
-                            width: 24 * guiApp.scaleFactor
-                            height: 24 * guiApp.scaleFactor
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
                             visible: true
 
                             property string originIconSource: isNodeWallet 
@@ -278,16 +278,16 @@ Item
                                     : pathResources + pathTheme + "/icons/other/wallet_circle.svg")
 
                             property string originTooltipText: isNodeWallet 
-                                ? qsTr("Node wallet")
+                                ? qsTr("Node internal")
                                 : (isMigrate 
-                                    ? qsTr("Imported from node")
-                                    : qsTr("App wallet"))
+                                    ? qsTr("Migrated")
+                                    : qsTr("Cellframe-wallet internal"))
 
                             DapImageRender {
                                 id: originIcon
                                 anchors.centerIn: parent
                                 source: originIconContainer.originIconSource
-                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                sourceSize: Qt.size(18 * guiApp.scaleFactor, 18 * guiApp.scaleFactor)
                                 visible: !(area.containsMouse || outdatedMouseArea.containsMouse)
                             }
 
@@ -295,7 +295,7 @@ Item
                                 id: originIconHovered
                                 anchors.centerIn: parent
                                 source: originIconContainer.originIconSource
-                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                                sourceSize: Qt.size(18 * guiApp.scaleFactor, 18 * guiApp.scaleFactor)
                                 visible: area.containsMouse || outdatedMouseArea.containsMouse
                             }
 
