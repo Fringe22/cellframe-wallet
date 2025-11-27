@@ -967,14 +967,22 @@ Rectangle {
 
     function updateTabsForNodeMode() {
         var tabsHiddenInNodeMode = ["Orders", "Master Node", "dApps", "Diagnostics"];
+        var tabsAlwaysHidden = ["DEX"]; // Always hidden tabs
 
         for(var j = 0; j < modelMenuTab.count; ++j) 
         {
             var tabTag = modelMenuTab.get(j).tag;
 
+            // Always hide DEX regardless of node mode
+            if(tabsAlwaysHidden.indexOf(tabTag) !== -1) 
+            {
+                modelMenuTab.setProperty(j, "showTab", false);
+                continue;
+            }
+
             if(app.nodeMode !== 0) 
             {
-                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
+                if(tabTag === "Console" && app.nodeMode === 2) 
                 {
                     modelMenuTab.setProperty(j, "showTab", false);
                 }
