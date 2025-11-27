@@ -416,7 +416,7 @@ Rectangle {
         ListElement {
             tag: "DEX"
             name: qsTr("DEX")
-            show: true
+            show: false // Hidden: DEX tab is disabled
         }
         ListElement {
             tag: "Logs"
@@ -461,7 +461,7 @@ Rectangle {
                 tag: "DEX",
                 name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
-                showTab: true,
+                showTab: false, // Hidden: DEX tab is disabled
                 page: stockScreenPath
             });
 

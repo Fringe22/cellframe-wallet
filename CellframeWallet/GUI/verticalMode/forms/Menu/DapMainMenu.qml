@@ -11,6 +11,9 @@ Item {
 
     property int pushedPage: 0
 
+    // Count of visible navigation buttons (DEX is hidden)
+    readonly property int visibleButtonsCount: 4
+
     property var mainButtonsModel: [
         {
             "name": qsTr("Wallet"),
@@ -104,7 +107,7 @@ Item {
             property bool isPushed: pushedPage === 0
             property var modelData: mainButtonsModel[0]
 
-            width: buttonRow.width / mainButtonsModel.length
+            width: buttonRow.width / visibleButtonsCount
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{
@@ -148,7 +151,7 @@ Item {
             property bool isPushed: pushedPage === 1
             property var modelData: mainButtonsModel[1]
 
-            width: buttonRow.width / mainButtonsModel.length
+            width: buttonRow.width / visibleButtonsCount
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{
@@ -186,12 +189,13 @@ Item {
             }
         }
 
-        // Static button 2 - DEX
+        // Static button 2 - DEX (Hidden)
         Item {
             id: button2
             property bool isPushed: pushedPage === 2
 
-            width: buttonRow.width / mainButtonsModel.length
+            visible: false // Hidden: DEX tab is disabled
+            width: visible ? buttonRow.width / visibleButtonsCount : 0
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{
@@ -234,7 +238,7 @@ Item {
             id: button3
             property bool isPushed: pushedPage === 3
 
-            width: buttonRow.width / mainButtonsModel.length
+            width: buttonRow.width / visibleButtonsCount
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{
@@ -277,7 +281,7 @@ Item {
             id: button4
             property bool isPushed: pushedPage === 4
 
-            width: buttonRow.width / mainButtonsModel.length
+            width: buttonRow.width / visibleButtonsCount
             height: 50 * guiApp.scaleFactor
 
             ColumnLayout{
