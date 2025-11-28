@@ -266,6 +266,48 @@ Item {
                             }
                         }
 
+                        // Wallet origin icon (Node/Migrated/App)
+                        Item {
+                            id: originIconContainer
+                            Layout.alignment: Qt.AlignRight
+                            Layout.rightMargin: 4 * guiApp.scaleFactor
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
+                            visible: true
+
+                            property string originIconSource: isNodeWallet 
+                                ? pathResources + pathTheme + "/icons/other/node_circle.svg"
+                                : (isMigrate 
+                                    ? pathResources + pathTheme + "/icons/other/migrate_circle.svg"
+                                    : pathResources + pathTheme + "/icons/other/wallet_circle.svg")
+
+                            property string originTooltipText: isNodeWallet 
+                                ? qsTr("Node internal")
+                                : (isMigrate 
+                                    ? qsTr("Migrated")
+                                    : qsTr("Cellframe-wallet internal"))
+
+                            Image {
+                                id: originIcon
+                                anchors.fill: parent
+                                source: originIconContainer.originIconSource
+                                sourceSize.width: 18 * guiApp.scaleFactor
+                                sourceSize.height: 18 * guiApp.scaleFactor
+                            }
+
+                            MouseArea {
+                                id: originMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+
+                                DapCustomToolTip {
+                                    visible: originMouseArea.containsMouse
+                                    contentText: originIconContainer.originTooltipText
+                                    bottomRect.visible: false
+                                }
+                            }
+                        }
+
                         Item {
                             id: migrateIcon
                             Layout.alignment: Qt.AlignRight
