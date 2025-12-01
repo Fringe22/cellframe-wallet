@@ -45,7 +45,7 @@ Item {
             inputFieldMask: ""
         }
         ListElement {
-            placeHolderText: qsTr("Expiration date")
+            placeHolderText: qsTr("Expiration date (DD.MM.YYYY)")
             key: "a1_expiration_date"
             data: ""
             inputFieldMask: "99.99.9999"

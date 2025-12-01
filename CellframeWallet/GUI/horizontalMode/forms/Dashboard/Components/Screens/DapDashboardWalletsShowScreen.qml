@@ -1,19 +1,23 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.2
-import QtQuick.Layouts 1.2
-import "../controls"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../../../controls"
 import "qrc:/widgets"
 
 import qmlclipboard 1.0
 
-DapRectangleLitAndShaded
+Page
 {
+
+    // Paths to currency emblems
+    // property string bitCoinImagePath:  pathResources + pathTheme + "/icons/tkn1_icon_light.png"
+    // property string ethereumImagePath: pathResources + pathTheme + "/icons/tkn2_icon.png"
+    // property string newGoldImagePath:  pathResources + pathTheme + "/icons/ng_icon.png"
+    // property string kelvinImagePath:   pathResources + pathTheme + "/icons/ic_klvn.png"
+
     property alias listViewWallet: listViewWallet
 
-    color: currTheme.secondaryBackground
-    radius: currTheme.frameRadius
-    shadowColor: currTheme.shadowColor
-    lightColor: currTheme.reflectionLight
+    background: Item{}
 
     QMLClipboard{
         id: clipboard
@@ -25,37 +29,6 @@ DapRectangleLitAndShaded
         anchors.fill: parent
         spacing: 0
 
-        Item
-        {
-            id: walletShowHeader
-            Layout.fillWidth: true
-            height: 42 * guiApp.scaleFactor
-            visible: listViewWallet.visible  && logicWallet.spiner !== true
-
-            Text
-            {
-                anchors.fill: parent
-                anchors.leftMargin: 16 * guiApp.scaleFactor
-                anchors.verticalCenter: parent.verticalCenter
-                font: mainFont.dapFont.bold14
-                color: currTheme.white
-                verticalAlignment: Qt.AlignVCenter
-                text: qsTr("Tokens")
-            }
-
-            DapUpdateButton
-            {
-                visible: app.nodeMode
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.rightMargin: 8 * guiApp.scaleFactor
-                onClickUpdate: {
-                    console.log("update wallets data")
-                    walletModule.updateWalletInfo();
-                }
-            }
-        }
-
         ColumnLayout
         {
             Layout.alignment: Qt.AlignCenter
@@ -63,7 +36,6 @@ DapRectangleLitAndShaded
             Layout.fillHeight: true
             spacing: 16 * guiApp.scaleFactor
             visible: !listViewWallet.visible && !addWalletButtonLayout.visible
-            //visible: logicWallet.spiner === true
 
             Item{Layout.fillHeight: true}
 
@@ -238,18 +210,6 @@ DapRectangleLitAndShaded
                                     }
                                 }
                             }
-
-
-
-
-
-//                            DapCopyButton
-//                            {
-//                                id: networkAddressCopyButton
-//                                Layout.alignment: Qt.AlignRight
-//                                onCopyClicked: clipboard.setText(address)
-//                                popupText: qsTr("Address copied")
-//                            }
                         }
                     }
                 }

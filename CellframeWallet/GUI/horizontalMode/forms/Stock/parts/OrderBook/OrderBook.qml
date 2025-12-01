@@ -81,8 +81,7 @@ Page
 
         var tempValue = Math.pow(10, -power)
 
-        console.log("tempValue",
-              tempValue)
+        console.log("tempValue", tempValue)
 
         accuracyModel.clear()
 

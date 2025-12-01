@@ -66,12 +66,9 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                           ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                           ,{Dap::KeysParam::NODE_ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}
                         };
-
-    /// If you need to use a transaction queue, then use DapQueueTransactionChooser if you need to send a transaction immediately, then DapTransactionChooser
-    // DapQueueTransactionChooser::sendTx("DapSrvStakeDelegateCommand", "DapTxStakeDelegate", request, walletInfo, this, &DapStakeDelegate::respondStakeDelegate);
     
     DapTransactionRunner::run(
-        {"DapSrvStakeDelegateCommand", "DapTxStakeDelegate"},
+        "DapTxStakeDelegate",
         request,
         this,
         &DapStakeDelegate::respondStakeDelegate

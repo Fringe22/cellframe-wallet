@@ -12,6 +12,7 @@ import "../logic"
 import "controls"
 import "Dashboard/Components"
 import "MasterNode"
+import "Popups/Transactions"
 
 Rectangle {
     id: mainWindow
@@ -50,6 +51,11 @@ Rectangle {
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
     property alias awareSeedPhrasePopup: awareSeedPhrasePopup
+
+    //TX popups
+    property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
+    property alias refillSharedFundsPopup: refillSharedFundsPopup
+    property alias doneCreateTxPopup: doneCreateTxPopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -164,28 +170,28 @@ Rectangle {
         id: tryCreatePasswordWalletPopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapCreatePasswordWalletPopup {
         id: createPasswordWalletPopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapActivateWalletPopup {
         id: walletActivatePopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapDeactivateWalletPopup {
         id: walletDeactivatePopup
         anchors.fill: parent
         visible: false
-        z: 10
+        z: 25
     }
 
     DapWalletsDuplicatePopup {
@@ -266,6 +272,27 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 30
+    }
+    
+    PopupWithdrawalSharedFundsTransaction {
+        id: withdrawalSharedFundsPopup
+        anchors.fill: parent
+        visible: false
+        z: 15
+    }
+
+    PopupRefillSharedFundsTransaction {
+        id: refillSharedFundsPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+    }
+
+    PopupDoneCreateTX {
+        id: doneCreateTxPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
     }
 
     property alias infoItem: popupInfo
@@ -384,6 +411,11 @@ Rectangle {
         ListElement {
             tag: "Console"
             name: qsTr("Console")
+            show: true
+        }
+        ListElement {
+            tag: "DEX"
+            name: qsTr("DEX")
             show: true
         }
         ListElement {
@@ -657,6 +689,7 @@ Rectangle {
                         height: parent.height
                         hoverEnabled: true
                         propagateComposedEvents: true
+                        cursorShape: Qt.PointingHandCursor
 
                         onClicked: Qt.openUrlExternally(toolTip.contentText)
                         //                        onEntered: canCompactLeftMenu ? mainRowLayout.expandOrCompress(true) : {}
@@ -797,7 +830,8 @@ Rectangle {
             settingsModule.resetNodeVersion();
             settingsModule.checkGuiVersion(); // Automatic check - logic handled in C++
             settingsModule.checkNodeVersion();
-            if (app.nodeMode === 0) settingsModule.checkNeedDownload();
+            if (app.nodeMode === 0)
+                settingsModule.checkNeedDownload();
         }
     }
 
@@ -851,18 +885,15 @@ Rectangle {
             if (app.nodeMode === 0 && !cellframeNodeWrapper.nodeInstalled) {
                 // Node was uninstalled - show download dialog
                 console.log("Node was uninstalled, showing download dialog");
-                nodeInstallationCheckTimer.start()
+                nodeInstallationCheckTimer.start();
                 settingsModule.nodeUpdateType = 5;
                 settingsModule.setNeedDownloadNode();
                 openPopupUpdateNode();
-            }
-            else if(app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled)
-            {
-                if(messagePopupUpdateNode.isNeedInstallNode)
-                {
-                    nodeInstallationCheckTimer.stop()
-                    messagePopupUpdateNode.close()
-                    messagePopupUpdateNode.isNeedInstallNode = false
+            } else if (app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled) {
+                if (messagePopupUpdateNode.isNeedInstallNode) {
+                    nodeInstallationCheckTimer.stop();
+                    messagePopupUpdateNode.close();
+                    messagePopupUpdateNode.isNeedInstallNode = false;
                 }
                 settingsModule.checkNodeVersion();
             }
@@ -896,25 +927,23 @@ Rectangle {
             console.log("onSignalIsNeedInstallNode", isNeed, url);
             if (isNeed) {
                 console.log("Node needs installation (from settingsModule)");
-                nodeInstallationCheckTimer.start()
-                settingsModule.nodeUpdateType = 5
-                settingsModule.setNeedDownloadNode()
+                nodeInstallationCheckTimer.start();
+                settingsModule.nodeUpdateType = 5;
+                settingsModule.setNeedDownloadNode();
                 openPopupUpdateNode();
-            }
-            else
-            {
-                if(messagePopupUpdateNode.isNeedInstallNode)
-                {
-                    nodeInstallationCheckTimer.stop()
-                    messagePopupUpdateNode.close()
-                    messagePopupUpdateNode.isNeedInstallNode = false
+            } else {
+                if (messagePopupUpdateNode.isNeedInstallNode) {
+                    nodeInstallationCheckTimer.stop();
+                    messagePopupUpdateNode.close();
+                    messagePopupUpdateNode.isNeedInstallNode = false;
                 }
                 settingsModule.checkNodeVersion();
             }
         }
 
-        function onNeedNodeUpdateSignal() {
-            openPopupUpdateNode();
+        function onNeedNodeUpdateSignal(isManual) {
+            console.log("[DapMainApplicationWindow] onNeedNodeUpdateSignal called, isManual:", isManual);
+            openPopupUpdateNode(!isManual);
         }
     }
 
@@ -937,18 +966,25 @@ Rectangle {
     }
 
     function updateTabsForNodeMode() {
-        var tabsHiddenInNodeMode = ["Certificates", "Orders", "Master Node", "dApps", "Diagnostics"];
+        var tabsHiddenInNodeMode = ["Orders", "Master Node", "dApps", "Diagnostics"];
 
-        for (var j = 0; j < modelMenuTab.count; ++j) {
+        for(var j = 0; j < modelMenuTab.count; ++j) 
+        {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (app.nodeMode !== 0) {
-                if (tabTag === "Console" && app.nodeMode === 2) {
+            if(app.nodeMode !== 0) 
+            {
+                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
+                {
                     modelMenuTab.setProperty(j, "showTab", false);
-                } else {
+                }
+                else 
+                {
                     modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
                 }
-            } else {
+            }
+            else 
+            {
                 logicMainApp.initTabs();
             }
         }
@@ -1024,8 +1060,12 @@ Rectangle {
             walletsDuplicatePopup.duplicateModel.append(wallets);
             walletsDuplicatePopup.show();
         }
+    }
+
+    Connections {
+        target: walletOutdatedChecker
         
-        function onShowOutdatedWalletsPopup(title, message, wallets) {
+        function onShowPopupRequested(title, message, wallets) {
             outdatedWalletsPopup.smartOpen(title, message, wallets);
         }
     }
@@ -1044,14 +1084,18 @@ Rectangle {
 
     function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
+        
+        console.log("[DapMainApplicationWindow] openPopupUpdateNode called! type:", type, "checkShowPopup:", checkShowPopup, "showNodeUpdatePopup:", settingsWallet.showNodeUpdatePopup);
 
-        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+        var isCriticalType = (type === 2 || type === 3);
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup && !isCriticalType) {
             console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
             return;
         }
 
         if (type === 1) {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = false;
             messagePopupUpdateNode.dapButtonCancel.visible = true;
             messagePopupUpdateNode.dapButtonOk.visible = false;
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
@@ -1062,7 +1106,8 @@ Rectangle {
             var text = qsTr("You're using the most up-to-date version of node.");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 2) {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
@@ -1072,9 +1117,11 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
             var header = "<font color='" + currTheme.red + "'>" + qsTr("Current node version is unsupported") + "</font>";
             var text = qsTr("Your current node version ") + settingsModule.nodeVersion + qsTr(" is not compatible. Please update to the latest supported version to continue.");
+            console.log("[DapMainApplicationWindow] Showing LESS popup: version", settingsModule.nodeVersion, "is below minimum");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 3) {
-            messagePopupUpdateNode.isNeedInstallNode = false
+            messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade");
@@ -1086,10 +1133,11 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
             var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>";
             var text = qsTr("You're using version ") + settingsModule.nodeVersion + qsTr(", which isn't tested with this application and may cause issues. Downgrade to a compatible version?");
+            console.log("[DapMainApplicationWindow] Showing MORE popup: version", settingsModule.nodeVersion, "is above maximum");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
-        } else if (type === 4) // Update
-        {
-            messagePopupUpdateNode.isNeedInstallNode = false
+        } else if (type === 4) {
+            messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
@@ -1104,10 +1152,12 @@ Rectangle {
             var curVer = settingsModule.nodeVersion;
             var maxVer = settingsModule.getMaxNodeVersion();
             var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
+            console.log("[DapMainApplicationWindow] Showing UPDATE popup: version", curVer, "can be updated to", maxVer);
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {
-            messagePopupUpdateNode.isNeedInstallNode = true
+            messagePopupUpdateNode.isNeedInstallNode = true;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;

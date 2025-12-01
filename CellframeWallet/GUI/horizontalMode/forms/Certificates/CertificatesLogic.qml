@@ -7,6 +7,7 @@ Item {
 
 //    property bool requestRunning: false
     property var currentInfo: ({})
+    property string currentFilter: "All"
 
     Component.onCompleted: {
         certificatesModule.statusProcessing = true
@@ -74,12 +75,12 @@ Item {
 
             if(result.status === DapCertificateCommands.statusOK)
             {
-                showResultPopup(true, qsTr("Certificate imported"), 210 * guiApp.scaleFactor)
+                showResultPopup(true, qsTr("Certificate copied"), 210 * guiApp.scaleFactor)
             }
             else
             {
                 console.error("importCertificate failed: %1".arg(result.errorMessage))
-                showResultPopup(false, qsTr("Error import certificate"), 210 * guiApp.scaleFactor)
+                showResultPopup(false, qsTr("Error copy certificate"), 210 * guiApp.scaleFactor)
             }
         }
 
@@ -219,7 +220,7 @@ Item {
 
         function onErrorMessageSignal(message)
         {
-            console.error("ERROR: %1".arg(result.errorMessage))
+            console.error("ERROR: %1".arg(message))
             messagePopup.smartOpen("Error", message)
         }
     }
@@ -230,7 +231,6 @@ Item {
         {
             return;
         }
-        var a = models.certificateInfo.filePath
 
         if(models.certificateInfo.filePath !== filePath && models.certificateInfo.filePath !== undefined)
         {
@@ -243,25 +243,36 @@ Item {
         models.certificateInfo.append({
             key: "signature",
             keyView: qsTr("Signature type"),
-            value: models.signatureKeyToViewName[object.signature]
+            value: models.signatureKeyToViewName[object.signature],
+            isCopy: false
         })
 
         models.certificateInfo.append({
             key: "name",
             keyView: qsTr("Title"),
-            value: object.completeBaseName
+            value: object.completeBaseName,
+            isCopy: false
         })
 
         models.certificateInfo.append({
             key: "privacy",
             keyView: qsTr("Privacy"),
-            value: object.privacy
+            value: object.privacy,
+            isCopy: false
         })
           
         models.certificateInfo.append({
             key: "ownership",
             keyView: qsTr("Ownership"),
-            value: object.ownership
+            value: object.ownership,
+            isCopy: false
+        })
+
+        models.certificateInfo.append({
+            key: "publicKey",
+            keyView: qsTr("Public key"),
+            value: object.publicKey,
+            isCopy: true
         })
 
         for (var i in object.metadata) {
@@ -271,13 +282,15 @@ Item {
             models.certificateInfo.append({
                 key: metadataElement.key,
                 keyView: keyView ? keyView : metadataElement.key,
-                value: metadataElement.value
+                value: metadataElement.value,
+                isCopy: false
             })
         }
 
         models.certificateInfo.append({
             key: "filePath",
-            value: object.filePath
+            value: object.filePath,
+            isCopy: false
         })
     }
 

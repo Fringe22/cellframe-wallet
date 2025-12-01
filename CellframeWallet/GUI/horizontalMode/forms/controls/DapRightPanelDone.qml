@@ -3,6 +3,7 @@ import QtQml
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.4
 import "qrc:/widgets"
+import qmlclipboard 1.0
 
 DapRectangleLitAndShaded {
     property alias headerText: textHeader.text
@@ -12,15 +13,24 @@ DapRectangleLitAndShaded {
     property alias headerTextElement: textHeader
     property alias bodyTextElement: textMessage
     property alias gearIcon: gearIcon
+    property alias clipboard: clipboard
+    property bool messageTextAreaEnabled: false
 
     property string iconOk: pathResources + pathTheme + "/icons/other/check_icon.png"
     property string iconBad:pathResources + pathTheme + "/icons/other/no_icon.png"
+    property string iconQueue: "qrc:/otherQrc/otherQrc/gui_icons/queue_icon_88.svg"
     property string iconGear: pathResources + pathTheme + "/icons/other/gear_icon.png"
+
+    signal messageTextClicked()
 
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
+
+    QMLClipboard{
+        id: clipboard
+    }
 
     contentData:
     ColumnLayout
@@ -59,6 +69,9 @@ DapRectangleLitAndShaded {
             property alias color: messageText.color
             property alias wrapMode: messageText.wrapMode
             property alias horizontalAlignment: messageText.horizontalAlignment
+
+            property color colorText: currTheme.gray
+            property color colorTextHover: currTheme.lime
             
             Text
             {
@@ -67,8 +80,18 @@ DapRectangleLitAndShaded {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                color: currTheme.gray
+                color: messageTextArea.enabled ? messageTextArea.containsMouse? textMessage.colorTextHover : textMessage.colorText : textMessage.colorText
                 font: mainFont.dapFont.regular16
+
+                MouseArea{
+                    id: messageTextArea
+                    enabled: messageTextAreaEnabled
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        messageTextClicked()
+                    }
+                }
             }
             
             Text

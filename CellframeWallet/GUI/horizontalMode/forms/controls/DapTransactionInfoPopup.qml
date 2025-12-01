@@ -105,28 +105,45 @@ DapMessagePopup
                         property var itemData: modelData
 
                         Layout.fillWidth: true
-                        height: 24 * guiApp.scaleFactor
+                        // Auto height: one row for single value, N rows for array-like
+                        height: (hasMultiple ? Math.max(1, infoArray.length) : 1) * (24 * guiApp.scaleFactor)
 
                         color: "transparent"
                         // for debug
                         // border.color: "green"
                         // border.width: 1 * guiApp.scaleFactor
 
+                        // Prepare array-like data for QJsonArray/QStringList/QVariantList
+                        readonly property var infoArray: (function(){
+                            var v = itemData.info;
+                            if(Array.isArray(v)) return v;
+                            if(v !== null && v !== undefined && typeof v !== "string" && v.length !== undefined) {
+                                var res = [];
+                                for(var i=0; i<v.length; ++i) res.push(v[i]);
+                                return res;
+                            }
+                            return [];
+                        })()
+                        readonly property bool hasMultiple: infoArray.length > 0
+                        readonly property int nameColumnWidth: 95 * guiApp.scaleFactor
+
+                        // Single-line variant (info is string)
                         RowLayout
                         {
+                            id: singleRow
                             anchors.fill: parent
                             spacing: 4 * guiApp.scaleFactor
+                            visible: !hasMultiple
 
                             // Name
                             Text
                             {
                                 id: nameText
-                                Layout.minimumWidth: 95 * guiApp.scaleFactor
-                                Layout.maximumWidth: 95 * guiApp.scaleFactor
+                                Layout.minimumWidth: nameColumnWidth
+                                Layout.maximumWidth: nameColumnWidth
                                 text: itemData.name || ""
                                 font: mainFont.dapFont.medium13
                                 color: currTheme.gray
-                                // wrapMode: Text.WordWrap
                                 verticalAlignment: Text.AlignTop
                             }
 
@@ -136,9 +153,14 @@ DapMessagePopup
                                 Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.preferredWidth: textElement.implicitWidth
-                                Layout.maximumWidth: parent.width - nameText.width - additionalInfoText.width - (copyButton.visible ? (copyButton.width * 2) : 0 ) - spacing * 2
+                                Layout.maximumWidth: parent.width
+                                                    - nameColumnWidth
+                                                    - (additionalInfoText.visible ? Math.min(additionalInfoText.implicitWidth, 100 * guiApp.scaleFactor) : 0)
+                                                    - (copyButton.visible ? copyButton.implicitWidth : 0)
+                                                    - (parent.spacing * (2 + (additionalInfoText.visible ? 1 : 0) + (copyButton.visible ? 1 : 0)))
 
-                                fullText: itemData.info || ""
+                                // Preserve 0/false values, stringify non-null values
+                                fullText: (itemData.info === null || itemData.info === undefined) ? "" : String(itemData.info)
                                 textFont: mainFont.dapFont.regular13
                                 textColor: itemData.copyButton !== true ? currTheme.white :
                                                                           isHover ? currTheme.lime : currTheme.white
@@ -153,10 +175,10 @@ DapMessagePopup
 
                                     onClicked:
                                     {
-                                        if (itemData.copyButton === true)
+                                        if(itemData.copyButton === true)
                                         {
                                             showInfoNotification("Copied", "check_icon.png")
-                                            clipboard.setText(itemData.info || "")
+                                            clipboard.setText((itemData.info === null || itemData.info === undefined) ? "" : String(itemData.info))
                                         }
                                     }
                                 }
@@ -200,12 +222,121 @@ DapMessagePopup
                                     onClicked:
                                     {
                                         showInfoNotification("Copied", "check_icon.png")
-                                        clipboard.setText(itemData.info || "")
+                                        clipboard.setText((itemData.info === null || itemData.info === undefined) ? "" : String(itemData.info))
                                     }
                                 }
                             }
-                            Item {
+                            Item
+                            {
                                 Layout.fillWidth: true
+                            }
+                        }
+
+                        // Multi-line variant (info is array) - duplicate UI for each element
+                        ColumnLayout
+                        {
+                            id: multiRows
+                            anchors.fill: parent
+                            spacing: 4 * guiApp.scaleFactor
+                            visible: hasMultiple
+
+                            Repeater
+                            {
+                                model: infoArray
+
+                                delegate: RowLayout
+                                {
+                                    spacing: 4 * guiApp.scaleFactor
+
+                                    Text
+                                    {
+                                        Layout.minimumWidth: nameColumnWidth
+                                        Layout.maximumWidth: nameColumnWidth
+                                        text: index === 0 ? (itemData.name || "") : ""
+                                        font: mainFont.dapFont.medium13
+                                        color: currTheme.gray
+                                        verticalAlignment: Text.AlignTop
+                                    }
+
+                                    // Info for each element
+                                    DapBigText
+                                    {
+                                        Layout.fillHeight: true
+                                        Layout.alignment: Qt.AlignLeft
+                                        Layout.preferredWidth: textElement.implicitWidth
+                                        Layout.maximumWidth: multiRows.width - nameColumnWidth
+                                                             - (multyAdditionalInfoText.visible ? Math.min(multyAdditionalInfoText.implicitWidth, 100 * guiApp.scaleFactor) : 0)
+                                                             - (miltyCopyButton.visible ? miltyCopyButton.implicitWidth : 0)
+                                                             - (parent.spacing * (2 + (multyAdditionalInfoText.visible ? 1 : 0) + (miltyCopyButton.visible ? 1 : 0)))
+
+                                        // Preserve 0/false values, stringify non-null values
+                                        fullText: (modelData === null || modelData === undefined) ? "" : String(modelData)
+                                        textFont: mainFont.dapFont.regular13
+                                        textColor: itemData.copyButton !== true ? currTheme.white :
+                                                                                  isHover ? currTheme.lime : currTheme.white
+                                        horizontalAlign: Qt.AlignLeft
+                                        verticalAlign: Qt.AlignVCenter
+
+                                        MouseArea
+                                        {
+                                            anchors.fill: parent
+                                            enabled: itemData.copyButton === true
+                                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+                                            onClicked:
+                                            {
+                                                if(itemData.copyButton === true)
+                                                {
+                                                    showInfoNotification("Copied", "check_icon.png")
+                                                    clipboard.setText((modelData === null || modelData === undefined) ? "" : String(modelData))
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Text
+                                    {
+                                        id: multyAdditionalInfoText
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.maximumWidth: 100 * guiApp.scaleFactor
+                                        text: itemData.additionalInfo || ""
+                                        font: mainFont.dapFont.regular13
+                                        color: currTheme.gray
+                                        verticalAlignment: Text.AlignVCenter
+                                        horizontalAlignment: Text.AlignLeft
+
+                                        elide: Text.ElideRight
+                                        visible: text !== ""
+                                    }
+
+                                    // Copy button per line
+                                    Image
+                                    {
+                                        id: miltyCopyButton
+                                        Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                                        Layout.maximumWidth: 16 * guiApp.scaleFactor
+                                        Layout.maximumHeight: 16 * guiApp.scaleFactor
+                                        Layout.minimumWidth: 16 * guiApp.scaleFactor
+                                        Layout.minimumHeight: 16 * guiApp.scaleFactor
+
+                                        mipmap: true
+                                        visible: itemData.copyButton === true
+                                        source: multyImgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg":
+                                                                             pathResources + pathTheme + "/icons/other/copy_small.svg"
+
+                                        MouseArea
+                                        {
+                                            id: multyImgArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            onClicked:
+                                            {
+                                                showInfoNotification("Copied", "check_icon.png")
+                                                clipboard.setText((modelData === null || modelData === undefined) ? "" : String(modelData))
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

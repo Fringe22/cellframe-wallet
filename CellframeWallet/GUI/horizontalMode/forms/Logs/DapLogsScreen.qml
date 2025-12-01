@@ -57,46 +57,43 @@ Page
                 RowLayout
                 {
                     id: titleItem
-                    Layout.minimumHeight: 45 * guiApp.scaleFactor
-                    Layout.maximumHeight: 45 * guiApp.scaleFactor
+                    Layout.minimumHeight: 42 * guiApp.scaleFactor
+                    Layout.maximumHeight: 42 * guiApp.scaleFactor
 //                    Layout.leftMargin: 16
 
                     spacing: 0
 
                     SelectorItem
                     {
-                        id: selectorGUI
-                        text: qsTr("Wallet logs")
-                        current: false
+                        id: tabSelector
+
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+
+                        updateButton.visible: false
+
+                        tabModel: ListModel{
+                            id: listModel
+                            ListElement{tabName: "Wallet logs"; iconSrc: ""}
+                            ListElement{tabName: "Cellframe node logs"; iconSrc: ""}
+                        }
+
                         onItemClicked:
                         {
-                            if (!current)
+                            if(tabSelector.selectedTab === "Wallet logs")
                                 selectLog("GUI")
+                            else
+                                selectLog("Node")
                         }
 
                         Component.onCompleted:
                         {
                             if(app.nodeMode)
-                                selectorGUI.itemClicked()
+                            {
+                                listModel.remove(1)
+                                selectItem(0)
+                            }
                         }
-                    }
-
-                    SelectorItem
-                    {
-                        id: selectorNode
-                        text: qsTr("Cellframe node logs")
-                        visible: !app.nodeMode
-                        current: true
-                        onItemClicked:
-                        {
-                            if (!current)
-                              selectLog("Node")
-                        }
-                    }
-
-                    Item
-                    {
-                        Layout.fillWidth: true
                     }
 
                     Image{
@@ -250,11 +247,8 @@ Page
         isModelLoaded = true
         dapLogsListViewIndex = -1
 
-        selectorNode.current = (logsModule.currentType === 0)
-//        selectorService.current = (logsModule.currentType === 1)
-        selectorGUI.current = (logsModule.currentType === 1)
-//        var timeString = new Date();
-//        var day = new Date(86400);
+        if(!app.nodeMode)
+            tabSelector.selectItem(logsModule.currentType === 0 ? 1 : 0)
     }
 
     Component.onDestruction:
@@ -456,9 +450,6 @@ Page
 
     function selectLog(name)
     {
-        selectorNode.current = (name === "Node")
-        selectorGUI.current = (name === "GUI")
-
         logsModule.selectLog(name)
 
         dapLogsListViewIndex = -1;

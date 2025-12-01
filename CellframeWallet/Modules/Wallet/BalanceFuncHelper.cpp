@@ -113,7 +113,7 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
         int feeTokenIndex = getTokenIndex(walletNetworkInfo, feeTicker);
         if(feeTokenIndex == -1)
         {
-            mapResult.insert("error", (int)DAP_NO_TOKENS);
+            mapResult.insert("error", (int)DAP_NOT_ENOUGHT_TOKENS_FOR_PAY_FEE);
             mapResult.insert("availBalance", "0.00");
             return mapResult;
         }
@@ -170,6 +170,7 @@ QVariantMap DapModuleWallet::getFee(QString network)
         mapResult.insert("error", (int)DAP_RCV_FEE_ERROR);
         mapResult.insert("fee_ticker", m_nativeTokens.value(network));
         mapResult.insert("network_fee", "0.00");
+        mapResult.insert("network_fee_addr", "");
         mapResult.insert("validator_fee", "0.05");
         mapResult.insert("min_fee_coins", "0.000000000000000001");
         mapResult.insert("max_validator_fee", "100.0");
@@ -179,6 +180,7 @@ QVariantMap DapModuleWallet::getFee(QString network)
     mapResult.insert("error", (int)DAP_NO_ERROR);
     mapResult.insert("fee_ticker", fee.validatorFee.value("fee_ticker"));
     mapResult.insert("network_fee", fee.netFee.value("fee_coins"));
+    mapResult.insert("network_fee_addr", fee.netFee.value(Dap::FeeKeys::FEE_ADDR));
     mapResult.insert("validator_fee", fee.validatorFee.value("median_fee_coins"));
     mapResult.insert("min_validator_fee",
                      fee.validatorFee.value("min_fee_coins"));

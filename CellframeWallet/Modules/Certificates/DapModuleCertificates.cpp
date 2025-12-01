@@ -15,19 +15,24 @@
 #include <QFileSystemWatcher>
 #include <QDir>
 #include <QRegularExpression>
+#include <QUrl>
 
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_certificatesModel(new DapGenericModel<DapCertificateItem>(this))
     , m_certificatesProxyModel(new DapCertificatesProxyModel(this))
+    , m_hashManager(new DapHashManager())
     , m_certListTimer(new QTimer())
 {
     m_pathCert = CellframeNodeConfig::instance()->getDefaultCADir() + "/";
 
     m_certificatesProxyModel->setSourceModel(m_certificatesModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certificatesModel", m_certificatesProxyModel);
+    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("certSeedManager", m_hashManager);
 
     connect(m_certListTimer, &QTimer::timeout, this, &DapModuleCertificates::onTimerCheckCertList);
+
+    connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, &DapModuleCertificates::clearData);
 
 #if !defined(Q_OS_WIN)
     m_filePrefix = "file://";
@@ -109,6 +114,64 @@ void DapModuleCertificates::copyCertificate(const QString& path, const QString& 
     }
 }
 
+void DapModuleCertificates::exportCertificateToDirectory(const QString& certFilePath, const QString& destinationDir)
+{
+    if(certFilePath.isEmpty() || destinationDir.isEmpty())
+    {
+        emit errorMessageSignal(tr("Invalid source or destination path"));
+        return;
+    }
+
+    QString src = certFilePath;
+    if (src.startsWith("file:"))
+        src = QUrl(src).toLocalFile();
+
+    QString destDir = destinationDir;
+    if (destDir.startsWith("file:"))
+        destDir = QUrl(destDir).toLocalFile();
+
+    QFileInfo srcInfo(src);
+    if(!srcInfo.exists() || !srcInfo.isFile())
+    {
+        emit errorMessageSignal(tr("Source certificate file does not exist"));
+        return;
+    }
+
+    QDir dir(destDir);
+    if(!dir.exists())
+    {
+        if(!dir.mkpath("."))
+        {
+            emit errorMessageSignal(tr("Cannot create destination directory"));
+            return;
+        }
+    }
+
+    QString destPath = dir.filePath(srcInfo.fileName());
+    qDebug() << "[DapModuleCertificates][exportToDir] Copy" << src << "->" << destPath;
+    if(QFile::exists(destPath))
+    {
+        emit errorMessageSignal(tr("Destination file already exists"));
+        return;
+    }
+    bool ok = QFile::copy(src, destPath);
+    if(!ok)
+    {
+        emit errorMessageSignal(tr("Failed to copy certificate"));
+        return;
+    }
+
+    // Build minimal success result JSON
+    QJsonObject data;
+    data.insert("filePath", destPath);
+    data.insert("fileName", srcInfo.fileName());
+    data.insert("status", "OK");
+    QJsonObject result;
+    result.insert("result", data);
+    QJsonDocument doc(result);
+    emit copyCertificateResult(doc.toJson());
+}
+
 
 void DapModuleCertificates::removeCertificate(const QString& path)
 {
@@ -184,6 +247,37 @@ void DapModuleCertificates::signCsr()
 {
     QVariantMap params;
     DapTaskRunner::run("SignCsrCommand", params, this, &DapModuleCertificates::signCsrSlot);
+}
+
+bool DapModuleCertificates::dataCheck(const QVariantMap &params)
+{
+    QString certName = params.value(Dap::KeysParam::CERT_NAME).toString();
+    if(certName.isEmpty())
+    {
+        emit errorMessageSignal(tr("The certificate name is not specified."));
+        return false;
+    }
+    if(!m_certificatesModel)
+    {
+        qWarning() << "[DapModuleCertificates] [dataCheck] The model is not initialized.";
+        return false;
+    }
+    auto& items = m_certificatesModel->getItems();
+
+    if(items.isEmpty())
+    {
+        return true;
+    }
+    auto found = std::find_if(items.begin(), items.end(), [&certName](const DapCertificateItem& item)
+        {
+        return item.completeBaseName == certName;
+    });
+    if(found != items.end())
+    {
+        emit errorMessageSignal(tr("A certificate with that name already exists."));
+        return false;
+    }
+    return true;
 }
 
 // Slots implementation
@@ -308,6 +402,14 @@ void DapModuleCertificates::onTimerCheckCertList()
     getCertificateList();
 }
 
+void DapModuleCertificates::clearData()
+{
+    if(m_certificatesModel)
+    {
+        m_certificatesModel->clear();
+    }
+}
+
 QString DapModuleCertificates::determinePrivacy(const int accessKeyType) const
 {
     if(accessKeyType)
@@ -358,6 +460,7 @@ DapCertificateItem DapModuleCertificates::createCertificateItem(const QVariantMa
     item.filePath = data.value(Dap::CertKeys::FILE_PATH).toString();
     item.directory = data.value(Dap::CertKeys::DIRECTORY).toString();
     item.accessKeyType = data.value(Dap::CertKeys::ACCESS_KEY_TYPE).toLongLong();
+    item.publicKey = data.value(Dap::CertKeys::PUBLIC_KEY).toString();
     item.isDetailed = false; // This is basic data from GetCertificateListCommand
     
     // Set privacy and ownership based on directory
@@ -376,6 +479,8 @@ void DapModuleCertificates::updateCertificateItemWithDetails(DapCertificateItem&
     item.metaSectionCount = detailData.value(Dap::CertKeys::META_SECTION_COUNT).toLongLong();
     item.signatureChainSize = detailData.value(Dap::CertKeys::SIGNATURE_CHAIN_SIZE).toLongLong();
     item.metadata = detailData.value(Dap::CertKeys::METADATA).toList();
+    item.publicKey = detailData.value(Dap::CertKeys::PUBLIC_KEY).toString();
+
     item.isDetailed = true; // Mark as having detailed data
     
     qDebug() << "[DapModuleCertificates] Updated certificate item with details:"

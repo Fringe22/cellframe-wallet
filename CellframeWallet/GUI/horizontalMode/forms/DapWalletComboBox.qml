@@ -284,7 +284,10 @@ Item
                                     onClicked: {
                                         popup.visible = false;
                                         popupVisible = false;
-                                        outdatedWalletsPopup.show();
+                                        if (walletOutdatedChecker) 
+                                        {
+                                            walletOutdatedChecker.reshowPopup()
+                                        }
                                     }
 
                                     DapCustomToolTip {

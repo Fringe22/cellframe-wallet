@@ -5,47 +5,105 @@ import "../controls"
 import "qrc:/widgets"
 import "../../"
 
-
 Page
 {
     id: dapDashboardScreen
 
-    background: Rectangle
+    property string tokensPage: pathForms + "/Dashboard/Components/TokensScreen.qml"
+    property string sharedFundsPage: pathForms + "/Dashboard/Components/SharedFundsScreen.qml"
+    property string currentTab: tokensPage
+
+    background: Item{}
+
+    anchors.fill: parent
+
+    DapRectangleLitAndShaded
     {
-        color: currTheme.mainBackground
-    }
-
-    // Paths to currency emblems
-    // property string bitCoinImagePath:  pathResources + pathTheme + "/icons/tkn1_icon_light.png"
-    // property string ethereumImagePath: pathResources + pathTheme + "/icons/tkn2_icon.png"
-    // property string newGoldImagePath:  pathResources + pathTheme + "/icons/ng_icon.png"
-    // property string kelvinImagePath:   pathResources + pathTheme + "/icons/ic_klvn.png"
-    ///@param dapButtonNewPayment Button to create a new payment.
-//    property alias dapButtonNewPayment: buttonNewPayment
-    // property alias listViewWallet: walletShowFrame.listViewWallet
-//    property alias dapNameWalletTitle: titleText
-    property alias walletDefaultFrame: walletDefaultFrame
-//    property alias dapTitleBlock: titleBlock
-    property alias walletCreateFrame: walletCreateFrame
-    property alias walletShowFrame : walletShowFrame
-
-
-    DapDashboardNoWalletsScreen
-    {
-        id: walletDefaultFrame
         anchors.fill: parent
-    }
+        color: currTheme.secondaryBackground
+        radius: currTheme.frameRadius
+        shadowColor: currTheme.shadowColor
+        lightColor: currTheme.reflectionLight
 
-    DapDashboardCreateWalletsScreen
-    {
-        id: walletCreateFrame
-        anchors.fill: parent
-    }
+        contentData: ColumnLayout
+        {
+            anchors.fill: parent
+            spacing: 0
 
-    DapDashboardWalletsShowScreen
-    {
-        id: walletShowFrame
-        anchors.fill: parent
-    }
+            SelectorItem
+            {
+                id: tabSelector
 
+                Layout.minimumHeight: 42 * guiApp.scaleFactor
+                Layout.maximumHeight: 42 * guiApp.scaleFactor
+                Layout.fillWidth: true
+
+                tabModel: ListModel{
+                    ListElement{tabName: "Tokens"; iconSrc: ""}
+                    ListElement{tabName: "Shared funds"; iconSrc: ""}
+                }
+
+
+                onItemClicked:
+                {
+                    if(tabSelector.selectedTab === "Tokens")
+                    {
+                        sharedFundsController.clearSelectedSharedFund();
+                        loader.setSource(tokensPage)
+                        navigator.popPage()
+                    }
+                    else if(tabSelector.selectedTab === "Shared funds")
+                    {
+                        // Check if wallets exist before allowing access to Shared funds tab
+                        if(walletModelList && walletModelList.count > 0)
+                        {
+                            loader.setSource(sharedFundsPage)
+                            navigator.openDefaultSharedFundsPanel()
+                        }
+                        else
+                        {
+                            // No wallets - stay on Tokens tab
+                            tabSelector.selectItem(0)
+                        }
+                    }
+                }
+
+                onUpdateClicked:
+                {
+                    if(tabSelector.selectedTab === "Tokens")
+                    {
+                        walletModule.updateWalletInfo();
+                    }
+                    else
+                    {
+                        sharedFundsController.smartUpdateWalletsSharedFunds();
+                    }
+                }
+
+                Component.onCompleted:
+                {
+                    if(tabModel.count)
+                        selectItem(0)
+                }
+            }
+
+            Loader
+            {
+                id: loader
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                source: tokensPage
+
+                onSourceChanged: currentTab = source
+
+                onStatusChanged: {
+
+                    if (status === Loader.Null) console.log("Null")
+                    if (status === Loader.Ready) console.log("Ready")
+                    if (status === Loader.Loading) console.log("Loading")
+                    if (status === Loader.Error) console.log("Error")
+                }
+            }
+        }
+    }
 }

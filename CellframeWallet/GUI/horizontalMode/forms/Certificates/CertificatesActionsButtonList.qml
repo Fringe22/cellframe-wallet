@@ -60,6 +60,52 @@ DapRectangleLitAndShaded {
         }
     }
 
+    function populateAccessKeyType()
+    {
+        accessKeyType.clear();
+        if(app.nodeMode === 0)
+        {
+            accessKeyType.append({ name: qsTr("All"), type: "all" });
+            accessKeyType.append({ name: qsTr("Wallet certificates"), type: "w_cert" });
+            accessKeyType.append({ name: qsTr("Node certificates"), type: "n_cert" });
+            accessKeyType.append({ name: qsTr("Public Wallet certificates"), type: "pub_w_cert" });
+            accessKeyType.append({ name: qsTr("Private Wallet certificates"), type: "priv_w_cert" });
+            accessKeyType.append({ name: qsTr("Public node certificates"), type: "pub_n_cert" });
+            accessKeyType.append({ name: qsTr("Private node certificates"), type: "priv_n_cert" });
+            comboboxNetwork.currentIndex = 0;
+            certificatesModel.setFilterType("all");
+        }
+        else
+        {
+            // Keep original order subset: w_cert, then pub_w_cert, then priv_w_cert
+            accessKeyType.append({ name: qsTr("Wallet certificates"), type: "w_cert" });
+            accessKeyType.append({ name: qsTr("Public Wallet certificates"), type: "pub_w_cert" });
+            accessKeyType.append({ name: qsTr("Private Wallet certificates"), type: "priv_w_cert" });
+            comboboxNetwork.currentIndex = 0;
+            certificatesModel.setFilterType("w_cert");
+        }
+    }
+
+    function importCertificate(location)
+    {
+        if(location !== "" && selectedFilePath !== "")
+        {
+            certificatesModule.copyCertificate(selectedFilePath, location)
+            selectedFilePath = "" // Clear the stored file path
+        }
+    }
+
+    Connections {
+        target: app
+        function onNodeModeChanged() {
+            populateAccessKeyType();
+        }
+    }
+
+    Component.onCompleted: {
+        populateAccessKeyType();
+    }
+
     // Import location selection popup
     DapCertificateImportPopup
     {
@@ -67,12 +113,7 @@ DapRectangleLitAndShaded {
         
         onSignalLocationSelected: function(location)
         {
-            if(location !== "" && selectedFilePath !== "")
-            {
-                // Now call the import method with selected file and location
-                certificatesModule.copyCertificate(selectedFilePath, location)
-                selectedFilePath = "" // Clear the stored file path
-            }
+            importCertificate(location)
         }
     }
 
@@ -162,11 +203,15 @@ DapRectangleLitAndShaded {
                 {
                     var type = accessKeyType.get(currentIndex).type
                     certificatesModel.setFilterType(type)
+                    logics.currentFilter = accessKeyType.get(currentIndex).name
                 }
 
                 Component.onCompleted:
                 {
-                    certificatesModel.setFilterType("all")
+                    if(app.nodeMode === 0)
+                        certificatesModel.setFilterType("all")
+                    else
+                        certificatesModel.setFilterType("w_cert")
                 }
             }
         }
@@ -207,7 +252,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.nodeIsConnected
+                enabled: true
 
                 onClicked:
                 {
@@ -216,6 +261,31 @@ DapRectangleLitAndShaded {
 
                 DapCustomToolTip{
                     contentText: qsTr("Create certificate")
+                }
+            }
+
+            DapButton {
+                id: recoveryCertificateButton
+                textButton: qsTr("Recovery certificate")
+
+                Layout.preferredHeight: 36 * guiApp.scaleFactor
+
+                Layout.alignment: Qt.AlignHCenter
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 318 * guiApp.scaleFactor
+
+                horizontalAligmentText: Text.AlignHCenter
+                indentTextRight: 0
+                fontButton: mainFont.dapFont.medium14
+                enabled: true
+
+                onClicked:
+                {
+                    certificateNavigator.openCreateCertificateItem(true) // recovery mode
+                }
+
+                DapCustomToolTip{
+                    contentText: qsTr("Recovery certificate from seed phrase")
                 }
             }
 
@@ -232,7 +302,7 @@ DapRectangleLitAndShaded {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
-                enabled: modulesController.nodeIsConnected
+                enabled: true
 
                 onClicked:
                 {
@@ -255,7 +325,14 @@ DapRectangleLitAndShaded {
                 onAccepted:
                 {
                     selectedFilePath = importFileDialog.files[0].toString();
-                    certificateImportPopup.showImportDialog("", selectedFilePath)
+                    if(app.nodeMode === 0 && modulesController.isNodeInstalled)
+                    {
+                        certificateImportPopup.showImportDialog("", selectedFilePath)
+                    }
+                    else
+                    {
+                        importCertificate("Wallet")
+                    }
                 }
             }
 
@@ -353,6 +430,46 @@ DapRectangleLitAndShaded {
 
                 DapCustomToolTip{
                     contentText: qsTr("Delete certificate")
+                }
+            }
+
+            DapButton {
+                id: exportCertificateButton
+                textButton: qsTr("Export certificate")
+                Layout.preferredHeight: 36 * guiApp.scaleFactor
+
+                enabled: logics.currentInfo && Object.keys(logics.currentInfo).length > 0 //&& logics.currentInfo.ownership !== "node"
+                Layout.alignment: Qt.AlignHCenter
+                implicitHeight: 36 * guiApp.scaleFactor
+                implicitWidth: 318 * guiApp.scaleFactor
+
+                horizontalAligmentText: Text.AlignHCenter
+
+                indentTextRight: 0
+                fontButton: mainFont.dapFont.medium14
+                onClicked:
+                {
+                    exportFolderDialog.open()
+                }
+
+                DapCustomToolTip{
+                    contentText: qsTr("Export certificate")
+                }
+            }
+
+            FolderDialog
+            {
+                visible: false
+                id: exportFolderDialog
+                title: qsTr("Select destination folder")
+                folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+                onAccepted:
+                {
+                    if(logics.currentInfo && logics.currentInfo.filePath)
+                    {
+                        var dest = exportFolderDialog.folder.toString();
+                        certificatesModule.exportCertificateToDirectory(logics.currentInfo.filePath, dest);
+                    }
                 }
             }
 
