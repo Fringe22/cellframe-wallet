@@ -83,7 +83,12 @@ void DapModuleSettings::checkNeedDownload()
      // && !m_modulesCtrl->getCountRestart()
     if (!isInstalled)
     {
-        emit signalIsNeedInstallNode(true, getUrlForNodeDownload());
+        QString maxVersion = QString(MAX_NODE_VERSION);
+        QString downloadUrl = getNodeUrl(maxVersion);
+        m_urlUpdateNode = downloadUrl;
+        m_isNodeUrlUpdated = true;
+        emit nodeUrlUpdated();
+        emit signalIsNeedInstallNode(true, downloadUrl);
     }
     else {
         emit signalIsNeedInstallNode(false, "");
