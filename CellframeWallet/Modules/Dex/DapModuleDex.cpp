@@ -908,7 +908,7 @@ void DapModuleDex::requestTokenPairs()
     {
         QStringList netList = getListNetwork();
 
-        QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+        QString nodeMade = DapNodeMode::getNodeModeString();
         QVariantMap request = {
              {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
             ,{Dap::KeysParam::NETWORK_LIST, netList}
@@ -926,7 +926,7 @@ void DapModuleDex::requestCurrentTokenPairs()
     {
         if(!m_isSandXchangeTokenPriceAverage)
         {
-            QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+            QString nodeMade = DapNodeMode::getNodeModeString();
             QVariantMap request = {
                 {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
                 ,{Dap::KeysParam::NETWORK_NAME, m_currentPair.network}
@@ -984,7 +984,7 @@ void DapModuleDex::requestHistoryTokenPairs()
         m_requestHistoryPair.append(m_currentPair.token1);
         m_requestHistoryPair.append(m_currentPair.token2);
 
-        QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
+        QString nodeMade = DapNodeMode::getNodeModeString();
         QVariantMap request = {
             {Dap::KeysParam::NODE_MODE_KEY, nodeMade}
             ,{Dap::KeysParam::NETWORK_NAME, m_currentPair.network}

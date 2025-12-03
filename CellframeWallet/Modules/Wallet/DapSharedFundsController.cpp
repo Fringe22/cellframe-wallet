@@ -469,6 +469,8 @@ void DapSharedFundsController::rcvSharedList(const QVariant &rcvData)
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
 
+    qDebug() << "[DapSharedFundsController] [rcvSharedList] Raw response:" << replyDoc.toJson(QJsonDocument::Compact);
+
     // Parse the response and add networks/accounts (second layer)
     if(!m_sharedFundsModel)
     {

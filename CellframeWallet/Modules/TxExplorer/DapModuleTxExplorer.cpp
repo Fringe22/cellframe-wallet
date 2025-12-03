@@ -402,9 +402,7 @@ void DapModuleTxExplorer::updateHistory()
         return;
     }
 
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
-                           ? Dap::NodeMode::LOCAL_MODE
-                           : Dap::NodeMode::REMOTE_MODE;
+    QString nodeMade = DapNodeMode::getNodeModeString();
 
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network},
                            {Dap::KeysParam::WALLET_ADDRESS, walletAddr},

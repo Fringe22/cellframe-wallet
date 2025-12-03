@@ -56,9 +56,7 @@ QString DapModuleConsole::normalizeQuery(const QString &str)
 
 void DapModuleConsole::runCommand(const QString &command)
 {
-  QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
-                         ? Dap::NodeMode::LOCAL_MODE
-                         : Dap::NodeMode::REMOTE_MODE;
+  QString nodeMode = DapNodeMode::getNodeModeString();
 
   QVariantMap request = {
       {Dap::KeysParam::COMMAND_KEY, command},
@@ -145,9 +143,7 @@ void DapModuleConsole::setMode(int mode)
 
 void DapModuleConsole::getHistoryCommand(int historySize)
 {
-  QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
-                         ? Dap::NodeMode::LOCAL_MODE
-                         : Dap::NodeMode::REMOTE_MODE;
+  QString nodeMode = DapNodeMode::getNodeModeString();
 
   QVariantMap request = {{Dap::KeysParam::NODE_MODE_KEY, nodeMode},
                          {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
