@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.cellframe.wallet" android:installLocation="auto" android:versionCode="404043" android:versionName="4.4-43">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.cellframe.wallet" android:installLocation="auto" android:versionCode="404044" android:versionName="4.4-44">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
 
