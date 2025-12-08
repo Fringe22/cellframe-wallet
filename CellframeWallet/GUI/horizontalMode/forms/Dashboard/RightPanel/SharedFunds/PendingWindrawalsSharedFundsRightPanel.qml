@@ -15,16 +15,13 @@ DapRectangleLitAndShaded {
 
     // Current user public key hash for filtering
     property string currentUserPublicKeyHash: ""
+    property string sharedFundToken: sharedFundsSelectedItemModel.getVariantListItem(0).token
 
-    // Initialize component
     Component.onCompleted: {
         currentUserPublicKeyHash = walletModule.getCurrentPkeyWallet()
-
         sharedFundsController.setWaitingOperationsUserFilter(currentUserPublicKeyHash);
         sharedFundsController.setWaitingOperationsTxFilter(sharedFundsSelectedItemModel.getVariantListItem(0).txHash);
         sharedFundsController.setWaitingOperationsShowOnlyUser(true);
-
-        // Load details for user's waiting operations only
         sharedFundsController.loadWaitingOperationDetailsForUser(currentUserPublicKeyHash);
     }
 
@@ -165,13 +162,15 @@ DapRectangleLitAndShaded {
 
                             DapBigText {
                                 id: val
-                                visible: false //todo: node is not completing update 'mempool check'
+                                property var opData: model.operationData || operationData
+                                property string amountTotal: opData && opData["amount_total"] ? opData["amount_total"] : (opData && opData.amount_total ? opData.amount_total : "")
+                                visible: opData && amountTotal !== "" && amountTotal !== "0.00"
                                 width: 160 * guiApp.scaleFactor
                                 height: 20 * guiApp.scaleFactor
                                 tooltip.bottomRect.visible: false
                                 horizontalAlign: Qt.AlignRight
                                 verticalAlign: Qt.AlignVCenter
-                                fullText: (operationData && operationData.amount_total ? "- " + operationData.amount_total : "0.00") + " " + (operationData && operationData.token ? operationData.token : "CELL")
+                                fullText: amountTotal !== "" ? "- " + amountTotal + " " + sharedFundToken : ""
                                 textFont: mainFont.dapFont.regular13
                                 anchors.right: copyBtn.left
                                 anchors.top: parent.top
@@ -181,13 +180,15 @@ DapRectangleLitAndShaded {
 
                             DapCopyButton {
                                 id: copyBtn
+                                property var opData: model.operationData || operationData
+                                property string amountTotal: opData && opData["amount_total"] ? opData["amount_total"] : (opData && opData.amount_total ? opData.amount_total : "")
                                 visible: val.visible
                                 popupText: qsTr("Value copied")
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 anchors.topMargin: 13 * guiApp.scaleFactor
                                 onCopyClicked: {
-                                    clipboard.setText(operationData && operationData.amount_total ? operationData.amount_total : "0.00");
+                                    clipboard.setText(amountTotal !== "" ? amountTotal : "0.00");
                                 }
                             }
 

@@ -414,6 +414,11 @@ Rectangle {
             show: true
         }
         ListElement {
+            tag: "DEX"
+            name: qsTr("DEX")
+            show: true
+        }
+        ListElement {
             tag: "Logs"
             name: qsTr("Logs")
             show: true
@@ -963,20 +968,13 @@ Rectangle {
     function updateTabsForNodeMode() {
         var tabsHiddenInNodeMode = ["Orders", "Master Node", "dApps", "Diagnostics"];
 
-        for (var j = 0; j < modelMenuTab.count; ++j) {
+        for(var j = 0; j < modelMenuTab.count; ++j) 
+        {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (app.nodeMode !== 0) 
+            if(app.nodeMode !== 0) 
             {
-                if (tabTag === "Console" && app.nodeMode === 2) 
-                {
-                    modelMenuTab.setProperty(j, "showTab", false);
-                }
-                else 
-                {
-                    modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
-                }
-                if (tabTag === "DEX" && app.nodeMode === 2) 
+                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
                 {
                     modelMenuTab.setProperty(j, "showTab", false);
                 }
