@@ -25,12 +25,12 @@ public:
      */
     struct Defaults
     {
-        static constexpr int MAIN_SCREEN_LIMIT = 100;          ///< Main screen: transactions per network
-        static constexpr int MAIN_SCREEN_VERTICAL_LIMIT = 50;  ///< Vertical mode: transactions per network
+        static constexpr int MAIN_SCREEN_LIMIT = 15;           ///< Main screen: transactions per network
+        static constexpr int MAIN_SCREEN_VERTICAL_LIMIT = 1;   ///< Vertical mode: transactions per network
         static constexpr int TX_EXPLORER_INITIAL_LIMIT = 200;  ///< TxExplorer: initial load
         static constexpr int TX_EXPLORER_BATCH_SIZE = 100;     ///< TxExplorer: batch size
-        static constexpr int REFRESH_LIMIT = 50;               ///< Refresh: max transactions
-        static constexpr int REFRESH_MIN_LIMIT = 10;           ///< Refresh: min transactions
+        static constexpr int REFRESH_LIMIT = 15;               ///< Refresh: max transactions
+        static constexpr int REFRESH_MIN_LIMIT = 5;            ///< Refresh: min transactions
     };
 
     explicit TxHistoryConfig(QObject *parent = nullptr);

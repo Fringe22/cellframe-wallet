@@ -107,23 +107,13 @@ Page
 
         }
 
-        DapRectangleLitAndShaded
+        DapHistoryRightPanel
         {
+            id: historyRightPanel
+
             Layout.fillHeight: true
             Layout.minimumWidth: 350 * guiApp.scaleFactor
             Layout.maximumWidth: 350 * guiApp.scaleFactor
-
-            color: currTheme.secondaryBackground
-            radius: currTheme.frameRadius
-            shadowColor: currTheme.shadowColor
-            lightColor: currTheme.reflectionLight
-
-            contentData:
-            DapHistoryRightPanel
-            {
-                id: historyRightPanel
-                anchors.fill: parent
-            }
         }
 
     }
