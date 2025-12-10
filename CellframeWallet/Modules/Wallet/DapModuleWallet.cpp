@@ -58,12 +58,16 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         checkCurrentNetwork();
     });
 
-    // Connect to node mode change signal to reset outdated popup flag
+    // Connect to node mode change signal to reset outdated popup flag and clear SharedFunds cache
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this] ()
     {
-        qDebug() << "[DapModuleWallet] Node mode changed, resetting outdated popup flag";
+        qDebug() << "[DapModuleWallet] Node mode changed, resetting outdated popup flag and clearing SharedFunds cache";
         if (m_outdatedChecker) {
             m_outdatedChecker->resetPopupShownFlag();
+        }
+        // Clear SharedFunds cache when node mode changes to load fresh data from new mode
+        if (m_sharedFundsController) {
+            m_sharedFundsController->forceFullUpdate();
         }
     });
     connect(dataManager->getFeeManager(), &DapFeeManagerBase::feeUpdated,

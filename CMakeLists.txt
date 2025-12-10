@@ -110,7 +110,7 @@ add_definitions(
     -DMAX_NODE_VERSION="5.6-0"
 )
 
-# Recursively find all source files
+# Recursively find all source files (excluding Test directories)
 file(GLOB_RECURSE SOURCES
     CellframeWallet/*.cpp
     CellframeWallet/*.c
@@ -120,6 +120,10 @@ file(GLOB_RECURSE HEADERS
     CellframeWallet/*.h
     CellframeWallet/*.hpp
 )
+
+# Exclude test files from main application build
+list(FILTER SOURCES EXCLUDE REGEX ".*/Test/.*")
+list(FILTER HEADERS EXCLUDE REGEX ".*/Test/.*")
 
 # Add QML resources
 qt_add_resources(SOURCES
@@ -232,6 +236,24 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     sdk-interface
     ${OPENSSL_LIBRARIES}
 )
+
+# =============================================================================
+# TxExplorer Tests
+# =============================================================================
+if(WALLET_TEST_ENABLED AND NOT IOS)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet/Modules/TxExplorer/Test")
+        message(STATUS "Adding TxExplorer tests")
+        
+        # Set required variables for TxExplorer tests
+        set(ENABLE_UNIT_TESTS ON)
+        set(ENABLE_REGRESSION_TESTS ON)
+        if(NOT DEFINED WALLET_TEST_TIMEOUT)
+            set(WALLET_TEST_TIMEOUT 30)
+        endif()
+        
+        add_subdirectory(CellframeWallet/Modules/TxExplorer/Test TxExplorer_Test_build)
+    endif()
+endif()
 
 # Add a custom target to run the tests at the very end of the build
 # add_custom_target(run_all_tests ALL

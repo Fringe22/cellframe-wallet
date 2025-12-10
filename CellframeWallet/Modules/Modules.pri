@@ -1,4 +1,7 @@
-HEADERS += $$PWD/TxExplorer/DapModuleTxExplorer.h \
+HEADERS += $$PWD/TxExplorer/Cache/TransactionHistoryCache.h \
+    $$PWD/TxExplorer/Queue/TransactionRequestQueue.h \
+    $$PWD/TxExplorer/Config/TxHistoryConfig.h \
+    $$PWD/TxExplorer/DapModuleTxExplorer.h \
     $$PWD/DapModulesController.h \
     $$PWD/Dex/DapModuleDexLightPanel.h \
     $$PWD/Dex/DapRegularTokenType.h \
@@ -45,7 +48,10 @@ HEADERS += $$PWD/TxExplorer/DapModuleTxExplorer.h \
     $$PWD/Wallet/DapWalletOutdatedChecker.h \
     $$PWD/MasterNode/DapModuleMasterNode.h
 
- SOURCES += $$PWD/TxExplorer/DapModuleTxExplorer.cpp \
+SOURCES += $$PWD/TxExplorer/Cache/TransactionHistoryCache.cpp \
+    $$PWD/TxExplorer/Queue/TransactionRequestQueue.cpp \
+    $$PWD/TxExplorer/Config/TxHistoryConfig.cpp \
+    $$PWD/TxExplorer/DapModuleTxExplorer.cpp \
     $$PWD/Dex/DapModuleDexLightPanel.cpp \
     $$PWD/Dex/DapRegularTokenType.cpp \
     $$PWD/Dex/StockDataWorker/CreateCandleChart.cpp \
