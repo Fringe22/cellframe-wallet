@@ -116,6 +116,40 @@ protected:
      */
     bool m_isModuleInitialized = false;
     
+    /**
+     * @brief Wallet name for which requests are currently loading
+     * @details Used to prevent updating model with wrong wallet data
+     *          if user switches wallet during loading
+     */
+    QString m_loadingWalletName;
+    
+    /**
+     * @brief Counter for wallet change reloads
+     * @details Prevents infinite reload loop if user rapidly switches wallets
+     */
+    int m_walletChangeReloadCount = 0;
+    static constexpr int MAX_WALLET_CHANGE_RELOADS = 3;
+    
+    /**
+     * @brief Counter for refresh retries when addresses not ready
+     */
+    int m_refreshRetryCount = 0;
+    static constexpr int MAX_REFRESH_RETRIES = 10;
+    static constexpr int REFRESH_RETRY_INTERVAL_MS = 200;
+    
+    /**
+     * @brief Counter for auto-pagination batches
+     * @details Used for logging progress and detecting infinite loops
+     */
+    int m_autoPaginationCount = 0;
+    int m_lastLoadedCount = 0;  // For infinite loop detection
+    
+    /**
+     * @brief Flag indicating background pagination is in progress
+     * @details When true, model updates are deferred until pagination completes
+     */
+    bool m_isBackgroundPagination = false;
+    
     QTimer *m_walletRetryTimer = nullptr;
     QString m_pendingWalletName;
     int m_walletRetryCount = 0;

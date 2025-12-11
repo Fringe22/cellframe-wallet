@@ -43,6 +43,7 @@ Page
                 ListView
                 {
                     property bool initialPositioningDone: false
+                    property bool loadMorePending: false
                     
                     id: listViewHistory
                     anchors.fill: parent
@@ -62,6 +63,16 @@ Page
                     }
                     currentIndex: logicExplorer.selectTxIndex
                     
+                    // Debounce timer for load more requests
+                    Timer {
+                        id: loadMoreDebounce
+                        interval: 500
+                        repeat: false
+                        onTriggered: {
+                            listViewHistory.loadMorePending = false
+                        }
+                    }
+                    
                     onModelChanged: {
                         if (!initialPositioningDone && modelHistory.count > 0) {
                             visible = false
@@ -70,6 +81,16 @@ Page
                                 initialPositioningDone = true
                                 visible = true
                             })
+                        }
+                    }
+                    
+                    // Pagination: load more when scrolled to bottom (with debounce)
+                    onAtYEndChanged: {
+                        if (atYEnd && count > 0 && !loadMorePending) {
+                            loadMorePending = true
+                            loadMoreDebounce.restart()
+                            console.log("[TxExplorer] Scrolled to end, loading more history...")
+                            txExplorerModule.loadMoreHistory()
                         }
                     }
                 }

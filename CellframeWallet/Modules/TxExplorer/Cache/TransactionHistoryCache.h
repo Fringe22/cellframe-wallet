@@ -36,6 +36,7 @@ public:
         bool endReached = false;    ///< End of list reached
         qint64 lastUpdateTime = 0;  ///< Last update time (Unix timestamp)
         QByteArray rawDataHash;     ///< Raw data hash for comparison
+        int lastRequestedOffset = 0; ///< Last requested offset (for pagination)
     };
 
     /**
@@ -106,9 +107,32 @@ public:
     // ==================== Pagination ====================
 
     /**
-     * @brief Get loaded transactions count
+     * @brief Get next offset for pagination requests
+     * @details Returns lastRequestedOffset, updated after each successful request
+     * @note This is NOT the same as cached transaction count!
+     */
+    int getNextPaginationOffset(const QString &walletName, const QString &networkName) const;
+    
+    /**
+     * @brief Get actual count of cached transactions
+     * @deprecated Use getNextPaginationOffset() for pagination logic
      */
     int loadedCount(const QString &walletName, const QString &networkName) const;
+
+    /**
+     * @brief Update the last requested offset after a successful pagination request
+     * @param walletName - wallet name
+     * @param networkName - network name  
+     * @param offset - the offset that was requested
+     * @param receivedCount - how many transactions were received
+     */
+    void updatePaginationOffset(const QString &walletName, const QString &networkName,
+                                int offset, int receivedCount);
+
+    /**
+     * @brief Reset pagination state for a network (for fresh load)
+     */
+    void resetPaginationState(const QString &walletName, const QString &networkName);
 
     /**
      * @brief Check if more data is available for loading

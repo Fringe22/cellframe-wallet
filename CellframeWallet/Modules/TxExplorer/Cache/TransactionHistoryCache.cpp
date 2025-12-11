@@ -173,7 +173,7 @@ bool TransactionHistoryCache::hasData(const QString &walletName, const QString &
 
 // ==================== Pagination ====================
 
-int TransactionHistoryCache::loadedCount(const QString &walletName, const QString &networkName) const
+int TransactionHistoryCache::getNextPaginationOffset(const QString &walletName, const QString &networkName) const
 {
     QMutexLocker locker(&m_mutex);
 
@@ -183,7 +183,57 @@ int TransactionHistoryCache::loadedCount(const QString &walletName, const QStrin
         return 0;
     }
 
-    return m_cache[walletName].networks[networkName].metadata.loadedCount;
+    // Return lastRequestedOffset for proper pagination
+    // This ensures we request the next batch even if previous response had duplicates
+    return m_cache[walletName].networks[networkName].metadata.lastRequestedOffset;
+}
+
+int TransactionHistoryCache::loadedCount(const QString &walletName, const QString &networkName) const
+{
+    // For backward compatibility, redirect to the new method
+    return getNextPaginationOffset(walletName, networkName);
+}
+
+void TransactionHistoryCache::updatePaginationOffset(const QString &walletName, 
+                                                      const QString &networkName,
+                                                      int offset, int receivedCount)
+{
+    QMutexLocker locker(&m_mutex);
+    
+    if (!m_cache.contains(walletName) ||
+        !m_cache[walletName].networks.contains(networkName))
+    {
+        return;
+    }
+    
+    auto &metadata = m_cache[walletName].networks[networkName].metadata;
+    
+    // Update to next offset (current offset + received count)
+    int newOffset = offset + receivedCount;
+    if (newOffset > metadata.lastRequestedOffset)
+    {
+        metadata.lastRequestedOffset = newOffset;
+        qDebug() << "[TransactionHistoryCache] Pagination offset for" 
+                 << networkName << ":" << metadata.lastRequestedOffset;
+    }
+}
+
+void TransactionHistoryCache::resetPaginationState(const QString &walletName, 
+                                                    const QString &networkName)
+{
+    QMutexLocker locker(&m_mutex);
+    
+    if (!m_cache.contains(walletName) ||
+        !m_cache[walletName].networks.contains(networkName))
+    {
+        return;
+    }
+    
+    auto &metadata = m_cache[walletName].networks[networkName].metadata;
+    metadata.lastRequestedOffset = 0;
+    metadata.endReached = false;
+    
+    qDebug() << "[TransactionHistoryCache] Reset pagination state for" << networkName;
 }
 
 bool TransactionHistoryCache::hasMoreData(const QString &walletName, const QString &networkName) const
