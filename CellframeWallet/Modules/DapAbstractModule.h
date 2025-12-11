@@ -4,7 +4,7 @@
 #include <QObject>
 
 #include "DapServiceController.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 class DapModulesController;
 
