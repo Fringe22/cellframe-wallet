@@ -35,6 +35,12 @@ private slots:
 
     // Pagination and metadata
     void test_loadedCount();
+    void test_getNextPaginationOffset();
+    void test_cachedTransactionCount();
+    void test_updatePaginationOffset();
+    void test_updatePaginationOffset_multipleBatches();
+    void test_updatePaginationOffset_nonExistentNetwork();
+    void test_hasMoreData_withDuplicates();
     void test_hasMoreData_endNotReached();
     void test_hasMoreData_endReached();
     void test_hasMoreData_withTotalAvailable();

@@ -31,7 +31,7 @@ public:
      */
     struct CacheMetadata
     {
-        int loadedCount = 0;        ///< Number of loaded transactions
+        int cachedCount = 0;        ///< Actual number of transactions in cache
         int totalAvailable = -1;    ///< Total count on node (-1 = unknown)
         bool endReached = false;    ///< End of list reached
         qint64 lastUpdateTime = 0;  ///< Last update time (Unix timestamp)
@@ -114,10 +114,18 @@ public:
     int getNextPaginationOffset(const QString &walletName, const QString &networkName) const;
     
     /**
-     * @brief Get actual count of cached transactions
-     * @deprecated Use getNextPaginationOffset() for pagination logic
+     * @brief Legacy method - now returns pagination offset, NOT cached count
+     * @deprecated Use getNextPaginationOffset() instead. 
+     *             For actual cached count use getMetadata().cachedCount or getTransactions().size()
+     * @warning Name is misleading - this returns lastRequestedOffset for backward compatibility
      */
     int loadedCount(const QString &walletName, const QString &networkName) const;
+    
+    /**
+     * @brief Get actual count of cached transactions for a network
+     * @return Number of transactions currently in cache
+     */
+    int cachedTransactionCount(const QString &walletName, const QString &networkName) const;
 
     /**
      * @brief Update the last requested offset after a successful pagination request
@@ -129,10 +137,6 @@ public:
     void updatePaginationOffset(const QString &walletName, const QString &networkName,
                                 int offset, int receivedCount);
 
-    /**
-     * @brief Reset pagination state for a network (for fresh load)
-     */
-    void resetPaginationState(const QString &walletName, const QString &networkName);
 
     /**
      * @brief Check if more data is available for loading

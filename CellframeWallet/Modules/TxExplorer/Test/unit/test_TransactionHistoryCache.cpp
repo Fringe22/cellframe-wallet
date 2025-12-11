@@ -218,6 +218,9 @@ void Test_TransactionHistoryCache::test_hasData_withData()
 
 void Test_TransactionHistoryCache::test_loadedCount()
 {
+    // loadedCount now returns lastRequestedOffset (next pagination offset)
+    // not the actual count of transactions in cache
+    
     TransactionHistoryCache::HistoryList transactions;
     for (int i = 0; i < 5; i++) {
         HistoryItem tx;
@@ -227,8 +230,180 @@ void Test_TransactionHistoryCache::test_loadedCount()
     
     m_cache->setTransactions("wallet1", "Backbone", transactions);
     
-    QCOMPARE(m_cache->loadedCount("wallet1", "Backbone"), 5);
+    // Initially offset is 0 (no pagination requests made yet)
+    QCOMPARE(m_cache->loadedCount("wallet1", "Backbone"), 0);
     QCOMPARE(m_cache->loadedCount("wallet1", "KelVPN"), 0);
+    
+    // After updatePaginationOffset, offset increases
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 5);
+    QCOMPARE(m_cache->loadedCount("wallet1", "Backbone"), 5);
+    
+    // Simulate second pagination batch
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 5, 100);
+    QCOMPARE(m_cache->loadedCount("wallet1", "Backbone"), 105);
+}
+
+void Test_TransactionHistoryCache::test_getNextPaginationOffset()
+{
+    // Test getNextPaginationOffset returns correct values
+    
+    // Initially 0 for non-existent network
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 0);
+    
+    // Add some transactions
+    TransactionHistoryCache::HistoryList transactions;
+    for (int i = 0; i < 10; i++) {
+        HistoryItem tx;
+        tx.tx_hash = QString("hash%1").arg(i);
+        transactions.append(tx);
+    }
+    m_cache->setTransactions("wallet1", "Backbone", transactions);
+    
+    // Still 0 - setTransactions doesn't update pagination offset
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 0);
+    
+    // Update pagination offset
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 10);
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 10);
+}
+
+void Test_TransactionHistoryCache::test_cachedTransactionCount()
+{
+    // Test cachedTransactionCount returns actual count in cache
+    
+    // Non-existent returns 0
+    QCOMPARE(m_cache->cachedTransactionCount("nonexistent", "Network"), 0);
+    
+    // Add transactions
+    TransactionHistoryCache::HistoryList transactions;
+    for (int i = 0; i < 15; i++) {
+        HistoryItem tx;
+        tx.tx_hash = QString("hash%1").arg(i);
+        transactions.append(tx);
+    }
+    m_cache->setTransactions("wallet1", "Backbone", transactions);
+    
+    // Should return actual count
+    QCOMPARE(m_cache->cachedTransactionCount("wallet1", "Backbone"), 15);
+    
+    // Append more (some duplicates)
+    TransactionHistoryCache::HistoryList more;
+    for (int i = 10; i < 25; i++) {  // 5 duplicates (10-14), 10 new (15-24)
+        HistoryItem tx;
+        tx.tx_hash = QString("hash%1").arg(i);
+        more.append(tx);
+    }
+    m_cache->setTransactions("wallet1", "Backbone", more, 
+                            TransactionHistoryCache::MergeMode::Append);
+    
+    // Should be 25 (15 original + 10 new unique)
+    QCOMPARE(m_cache->cachedTransactionCount("wallet1", "Backbone"), 25);
+    
+    // Compare with getNextPaginationOffset - they should be different!
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 15);
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 15, 15);
+    
+    // cachedCount=25, paginationOffset=30
+    QCOMPARE(m_cache->cachedTransactionCount("wallet1", "Backbone"), 25);
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 30);
+}
+
+void Test_TransactionHistoryCache::test_updatePaginationOffset()
+{
+    // Test basic updatePaginationOffset functionality
+    
+    // Need to have network in cache first
+    TransactionHistoryCache::HistoryList transactions;
+    HistoryItem tx;
+    tx.tx_hash = "hash1";
+    transactions.append(tx);
+    m_cache->setTransactions("wallet1", "Backbone", transactions);
+    
+    // Update with first batch
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 50);
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 50);
+    
+    // Offset should only increase
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 10);  // Try lower
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 50);  // Should stay at 50
+}
+
+void Test_TransactionHistoryCache::test_updatePaginationOffset_multipleBatches()
+{
+    // Test pagination across multiple batches
+    
+    TransactionHistoryCache::HistoryList transactions;
+    HistoryItem tx;
+    tx.tx_hash = "hash1";
+    transactions.append(tx);
+    m_cache->setTransactions("wallet1", "Backbone", transactions);
+    
+    // First batch: offset=0, received=100
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 100);
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 100);
+    
+    // Second batch: offset=100, received=100
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 100, 100);
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 200);
+    
+    // Third batch: offset=200, received=50 (partial - end reached)
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 200, 50);
+    QCOMPARE(m_cache->getNextPaginationOffset("wallet1", "Backbone"), 250);
+    
+    // Verify metadata tracks correctly
+    auto metadata = m_cache->getMetadata("wallet1", "Backbone");
+    QCOMPARE(metadata.lastRequestedOffset, 250);
+}
+
+void Test_TransactionHistoryCache::test_updatePaginationOffset_nonExistentNetwork()
+{
+    // Calling on non-existent wallet/network should not crash
+    // This is a no-op - should return silently
+    
+    m_cache->updatePaginationOffset("nonexistent", "Network", 0, 100);
+    
+    // Verify nothing was created
+    QVERIFY(!m_cache->hasData("nonexistent", "Network"));
+    QCOMPARE(m_cache->getNextPaginationOffset("nonexistent", "Network"), 0);
+}
+
+void Test_TransactionHistoryCache::test_hasMoreData_withDuplicates()
+{
+    // Test that hasMoreData uses lastRequestedOffset, not cachedCount
+    // Scenario: duplicates filtered means cachedCount < lastRequestedOffset
+    
+    // Setup: add initial transactions
+    TransactionHistoryCache::HistoryList initial;
+    for (int i = 0; i < 100; i++) {
+        HistoryItem tx;
+        tx.tx_hash = QString("hash%1").arg(i);
+        initial.append(tx);
+    }
+    m_cache->setTransactions("wallet1", "Backbone", initial);
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 100);
+    
+    // Simulate second batch where 30 are duplicates (only 70 unique added)
+    TransactionHistoryCache::HistoryList secondBatch;
+    for (int i = 70; i < 170; i++) {  // 30 duplicates (70-99), 70 new (100-169)
+        HistoryItem tx;
+        tx.tx_hash = QString("hash%1").arg(i);
+        secondBatch.append(tx);
+    }
+    m_cache->setTransactions("wallet1", "Backbone", secondBatch, 
+                            TransactionHistoryCache::MergeMode::Append);
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 100, 100);
+    
+    // Set total available
+    m_cache->setTotalAvailable("wallet1", "Backbone", 200);
+    
+    // Now: cachedCount = 170 (100 + 70 unique), lastRequestedOffset = 200
+    auto metadata = m_cache->getMetadata("wallet1", "Backbone");
+    QCOMPARE(metadata.cachedCount, 170);  // Actual in cache
+    QCOMPARE(metadata.lastRequestedOffset, 200);  // What was requested
+    
+    // hasMoreData should return FALSE because we've requested up to 200
+    // (even though only 170 are in cache due to deduplication)
+    QVERIFY(!m_cache->hasMoreData("wallet1", "Backbone"));
 }
 
 void Test_TransactionHistoryCache::test_hasMoreData_endNotReached()
@@ -258,6 +433,9 @@ void Test_TransactionHistoryCache::test_hasMoreData_endReached()
 
 void Test_TransactionHistoryCache::test_hasMoreData_withTotalAvailable()
 {
+    // Test hasMoreData with totalAvailable set
+    // hasMoreData uses lastRequestedOffset (not loadedCount) for comparison
+    
     TransactionHistoryCache::HistoryList transactions;
     for (int i = 0; i < 50; i++) {
         HistoryItem tx;
@@ -266,18 +444,24 @@ void Test_TransactionHistoryCache::test_hasMoreData_withTotalAvailable()
     }
     
     m_cache->setTransactions("wallet1", "Backbone", transactions);
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 0, 50);  // Requested 50
     m_cache->setTotalAvailable("wallet1", "Backbone", 100);
     
+    // lastRequestedOffset=50, totalAvailable=100 → hasMoreData=true
     QVERIFY(m_cache->hasMoreData("wallet1", "Backbone"));
     
+    // Simulate second pagination batch
+    TransactionHistoryCache::HistoryList moreTransactions;
     for (int i = 50; i < 100; i++) {
         HistoryItem tx;
         tx.tx_hash = QString("hash%1").arg(i);
-        transactions.append(tx);
+        moreTransactions.append(tx);
     }
-    m_cache->setTransactions("wallet1", "Backbone", transactions, 
-                             TransactionHistoryCache::MergeMode::Replace);
+    m_cache->setTransactions("wallet1", "Backbone", moreTransactions, 
+                             TransactionHistoryCache::MergeMode::Append);
+    m_cache->updatePaginationOffset("wallet1", "Backbone", 50, 50);  // Requested 50 more
     
+    // lastRequestedOffset=100, totalAvailable=100 → hasMoreData=false
     QVERIFY(!m_cache->hasMoreData("wallet1", "Backbone"));
 }
 
@@ -327,7 +511,7 @@ void Test_TransactionHistoryCache::test_getMetadata()
     qint64 afterTime = QDateTime::currentSecsSinceEpoch();
     
     auto metadata = m_cache->getMetadata("wallet1", "Backbone");
-    QCOMPARE(metadata.loadedCount, 1);
+    QCOMPARE(metadata.cachedCount, 1);
     QCOMPARE(metadata.totalAvailable, -1);
     QVERIFY(!metadata.endReached);
     QVERIFY(metadata.lastUpdateTime >= beforeTime);
@@ -618,7 +802,7 @@ void Test_TransactionHistoryCache::test_replace_resetsMetadata()
                              TransactionHistoryCache::MergeMode::Replace);
     
     auto metaAfter = m_cache->getMetadata("wallet1", "Backbone");
-    QCOMPARE(metaAfter.loadedCount, 1);
+    QCOMPARE(metaAfter.cachedCount, 1);
 }
 
 void Test_TransactionHistoryCache::test_signal_cacheUpdated()
@@ -738,7 +922,8 @@ void Test_TransactionHistoryCache::test_threadSafety_concurrentWrite()
     
     for (const QString &net : networks) {
         QVERIFY(m_cache->hasData("wallet1", net));
-        QCOMPARE(m_cache->loadedCount("wallet1", net), 50);
+        // Use getTransactions().size() to check actual transaction count
+        QCOMPARE(m_cache->getTransactions("wallet1", net).size(), 50);
     }
 }
 
@@ -778,10 +963,12 @@ void Test_TransactionHistoryCache::test_threadSafety_sameNetworkWrite()
     QVERIFY(noExceptions.load());
     
     QVERIFY(m_cache->hasData("wallet1", "SharedNetwork"));
-    int count = m_cache->loadedCount("wallet1", "SharedNetwork");
-    QCOMPARE(count, 100);
     
+    // Use getTransactions().size() to check actual transaction count
+    // (loadedCount returns pagination offset, not transaction count)
     auto transactions = m_cache->getTransactions("wallet1", "SharedNetwork");
+    int count = transactions.size();
+    QCOMPARE(count, 100);
     QSet<QString> hashes;
     for (const auto &tx : transactions) {
         hashes.insert(tx.tx_hash);

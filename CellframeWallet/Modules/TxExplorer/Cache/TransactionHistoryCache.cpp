@@ -88,7 +88,7 @@ void TransactionHistoryCache::setTransactions(const QString &walletName,
     }
     }
 
-    networkData.metadata.loadedCount = networkData.transactions.size();
+    networkData.metadata.cachedCount = networkData.transactions.size();
     networkData.metadata.lastUpdateTime = QDateTime::currentSecsSinceEpoch();
     
     // Trim if exceeded limit
@@ -96,7 +96,7 @@ void TransactionHistoryCache::setTransactions(const QString &walletName,
     {
         int toRemove = networkData.transactions.size() - m_maxCachePerNetwork;
         networkData.transactions.remove(m_maxCachePerNetwork, toRemove);
-        networkData.metadata.loadedCount = networkData.transactions.size();
+        networkData.metadata.cachedCount = networkData.transactions.size();
         qDebug() << QString("[TransactionHistoryCache] Auto-trimmed %1 transactions for %2/%3")
                         .arg(toRemove)
                         .arg(walletName, networkName);
@@ -190,8 +190,22 @@ int TransactionHistoryCache::getNextPaginationOffset(const QString &walletName, 
 
 int TransactionHistoryCache::loadedCount(const QString &walletName, const QString &networkName) const
 {
-    // For backward compatibility, redirect to the new method
+    // DEPRECATED: For backward compatibility, redirect to pagination offset
+    // WARNING: This is misleading - name suggests count but returns offset
     return getNextPaginationOffset(walletName, networkName);
+}
+
+int TransactionHistoryCache::cachedTransactionCount(const QString &walletName, const QString &networkName) const
+{
+    QMutexLocker locker(&m_mutex);
+    
+    if (!m_cache.contains(walletName) ||
+        !m_cache[walletName].networks.contains(networkName))
+    {
+        return 0;
+    }
+    
+    return m_cache[walletName].networks[networkName].metadata.cachedCount;
 }
 
 void TransactionHistoryCache::updatePaginationOffset(const QString &walletName, 
@@ -218,24 +232,6 @@ void TransactionHistoryCache::updatePaginationOffset(const QString &walletName,
     }
 }
 
-void TransactionHistoryCache::resetPaginationState(const QString &walletName, 
-                                                    const QString &networkName)
-{
-    QMutexLocker locker(&m_mutex);
-    
-    if (!m_cache.contains(walletName) ||
-        !m_cache[walletName].networks.contains(networkName))
-    {
-        return;
-    }
-    
-    auto &metadata = m_cache[walletName].networks[networkName].metadata;
-    metadata.lastRequestedOffset = 0;
-    metadata.endReached = false;
-    
-    qDebug() << "[TransactionHistoryCache] Reset pagination state for" << networkName;
-}
-
 bool TransactionHistoryCache::hasMoreData(const QString &walletName, const QString &networkName) const
 {
     QMutexLocker locker(&m_mutex);
@@ -255,7 +251,9 @@ bool TransactionHistoryCache::hasMoreData(const QString &walletName, const QStri
 
     if (metadata.totalAvailable >= 0)
     {
-        return metadata.loadedCount < metadata.totalAvailable;
+        // Use lastRequestedOffset, not cachedCount!
+        // cachedCount may be lower due to duplicate filtering
+        return metadata.lastRequestedOffset < metadata.totalAvailable;
     }
 
     return true; // Unknown total count - assume more available
@@ -466,7 +464,7 @@ void TransactionHistoryCache::trimCache()
                 int toRemove = currentSize - m_maxCachePerNetwork;
                 // Remove oldest (at list end, since newest at beginning)
                 networkData.transactions.remove(m_maxCachePerNetwork, toRemove);
-                networkData.metadata.loadedCount = networkData.transactions.size();
+                networkData.metadata.cachedCount = networkData.transactions.size();
                 trimmedTotal += toRemove;
             }
         }

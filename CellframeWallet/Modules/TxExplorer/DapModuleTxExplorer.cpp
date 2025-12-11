@@ -1056,20 +1056,15 @@ void DapModuleTxExplorer::onRequestCompleted(const TransactionRequestQueue::Requ
         
         m_cache->setTransactions(params.walletName, params.networkName, resultList, mode);
         
-        // Update pagination offset (offset + received count = next offset)
+        // For pagination requests (not refresh): update offset and check end
         if (!params.isRefresh)
         {
+            // Update pagination offset (offset + received count = next offset)
             m_cache->updatePaginationOffset(params.walletName, params.networkName, 
                                             params.offset, resultList.size());
-        }
-        
-        // Mark end reached if:
-        // 1. Not a refresh request AND
-        // 2. Received fewer transactions than requested (including 0)
-        if (!params.isRefresh)
-        {
-            bool isEndReached = (resultList.size() < params.limit);
-            if (isEndReached)
+            
+            // Mark end reached if received fewer transactions than requested
+            if (resultList.size() < params.limit)
             {
                 m_cache->setEndReached(params.walletName, params.networkName, true);
                 qDebug() << "[TxOpt] End reached for" << params.networkName 
