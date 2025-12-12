@@ -9,6 +9,7 @@ import "qrc:/widgets"
 import "Menu"
 import "controls"
 import "Wallets/Parts"
+import "qrc:/mode/horizontal/horizontalMode/forms/Dashboard/Components"
 
 Page {
     id: mainWindow
@@ -178,10 +179,44 @@ Page {
                         //                     }
                         //                 }
 
-                        Item {
+                        // WalletConnect button
+                        Rectangle {
+                            id: buttonWalletConnect
                             Layout.alignment: Qt.AlignTop
                             Layout.preferredHeight: 24 * guiApp.scaleFactor
                             Layout.preferredWidth: 24 * guiApp.scaleFactor
+                            radius: 4
+                            color: wcArea.containsMouse ? currTheme.rowHover : "transparent"
+                            visible: typeof walletConnectModule !== "undefined"
+
+                            // Status indicator
+                            Rectangle {
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                width: 6 * guiApp.scaleFactor
+                                height: 6 * guiApp.scaleFactor
+                                radius: 3 * guiApp.scaleFactor
+                                color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isSessionActive) ? "#22c55e" : 
+                                       (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#f59e0b" : "#6b7280"
+                                visible: typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "🔗"
+                                font.pixelSize: 14 * guiApp.scaleFactor
+                            }
+
+                            MouseArea {
+                                id: wcArea
+                                hoverEnabled: true
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (walletConnectPopupVertical) {
+                                        walletConnectPopupVertical.open()
+                                    }
+                                }
+                            }
                         }
 
                         Label {
@@ -567,5 +602,15 @@ Page {
     function showInfoNotification(text, icon) {
         var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text) + 20;
         mainWindow.infoItem.showInfo(widthWindow, 0, text, pathResources + pathTheme + "/icons/other/" + icon);
+    }
+
+    // WalletConnect Popup
+    DapWalletConnectPopup {
+        id: walletConnectPopupVertical
+        z: 100
+        
+        onVisibleChanged: {
+            blurBackground = visible
+        }
     }
 }

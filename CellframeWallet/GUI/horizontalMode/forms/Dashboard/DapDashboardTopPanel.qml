@@ -155,6 +155,63 @@ Controls.DapTopPanel {
             }
         }
 
+        // WalletConnect button
+        Rectangle {
+            id: buttonWalletConnect
+            Layout.leftMargin: 8 * guiApp.scaleFactor
+            width: 32 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
+            radius: 4
+            color: wcArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
+            visible: isNodeWorking && typeof walletConnectModule !== "undefined"
+
+            // WalletConnect status indicator
+            Rectangle {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.topMargin: 2 * guiApp.scaleFactor
+                anchors.rightMargin: 2 * guiApp.scaleFactor
+                width: 8 * guiApp.scaleFactor
+                height: 8 * guiApp.scaleFactor
+                radius: 4 * guiApp.scaleFactor
+                color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isSessionActive) ? "#22c55e" : 
+                       (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#f59e0b" : "#6b7280"
+                visible: typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: "🔗"
+                font.pixelSize: 14 * guiApp.scaleFactor
+            }
+
+            Widgets.DapCustomToolTip {
+                visible: wcArea.containsMouse
+                contentText: {
+                    if (typeof walletConnectModule === "undefined") return qsTr("WalletConnect");
+                    return walletConnectModule.isSessionActive ? 
+                        qsTr("WalletConnect: Connected to ") + walletConnectModule.peerName :
+                        walletConnectModule.isConnected ? 
+                        qsTr("WalletConnect: Ready") : qsTr("WalletConnect: Connect to dApp");
+                }
+                onVisibleChanged: {
+                    updatePos();
+                }
+            }
+
+            MouseArea {
+                id: wcArea
+                hoverEnabled: true
+                anchors.fill: parent
+
+                onClicked: {
+                    if (mainWindow.walletConnectPopup) {
+                        mainWindow.walletConnectPopup.open()
+                    }
+                }
+            }
+        }
+
         Text {
             text: qsTr("Wallet pkey hash: ")
             font: mainFont.dapFont.regular14

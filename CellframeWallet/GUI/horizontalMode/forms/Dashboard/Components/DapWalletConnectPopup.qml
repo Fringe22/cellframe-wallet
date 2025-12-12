@@ -1,0 +1,810 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
+import QtQuick.Dialogs
+import "../../../"
+import "../../"
+import "../../controls"
+import "qrc:/widgets" as Widgets
+
+Item {
+    id: walletConnectPopup
+    anchors.fill: parent
+
+    // Check if WalletConnect module is available
+    readonly property bool wcAvailable: typeof walletConnectModule !== "undefined"
+    readonly property bool wcConnected: wcAvailable && walletConnectModule.isConnected
+    readonly property bool wcSessionActive: wcAvailable && walletConnectModule.isSessionActive
+
+    // Pending proposal/request data
+    property var pendingProposal: null
+    property var pendingRequest: null
+    
+    // Connection state
+    property bool isConnecting: false
+
+    Connections {
+        target: wcAvailable ? walletConnectModule : null
+        enabled: wcAvailable
+
+        function onSessionProposalReceived(proposalInfo) {
+            isConnecting = false
+            pendingProposal = proposalInfo
+            sessionProposalView.visible = true
+            connectView.visible = false
+        }
+
+        function onSessionEstablished(sessionInfo) {
+            isConnecting = false
+            sessionProposalView.visible = false
+            connectView.visible = true
+            // Auto-close popup after successful connection
+            closeTimer.start()
+        }
+
+        function onRequestReceived(requestInfo) {
+            pendingRequest = requestInfo
+            requestPopup.open()
+        }
+
+        function onErrorOccurred(error) {
+            isConnecting = false
+            errorText.text = error
+            errorText.visible = true
+            errorTimer.restart()
+        }
+        
+        function onConnectionStatusChanged() {
+            // Reset connecting state if relay disconnected
+            if (!wcConnected) {
+                isConnecting = false
+            }
+        }
+    }
+    
+    // Timer for auto-closing after successful session
+    Timer {
+        id: closeTimer
+        interval: 1500
+        onTriggered: hide()
+    }
+
+    Timer {
+        id: errorTimer
+        interval: 5000
+        onTriggered: errorText.visible = false
+    }
+
+    Rectangle {
+        id: backgroundFrame
+        anchors.fill: parent
+        visible: opacity
+        color: currTheme.popup
+        opacity: 0.0
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onWheel: {}
+            onClicked: hide()
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 100
+            }
+        }
+    }
+
+    Rectangle {
+        id: popupFrame
+        anchors.centerIn: parent
+        visible: opacity
+        opacity: 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
+            }
+        }
+
+        // Adaptive size for vertical/mobile mode
+        width: Math.min(480 * guiApp.scaleFactor, parent.width - 32 * guiApp.scaleFactor)
+        height: Math.min(520 * guiApp.scaleFactor, parent.height - 100 * guiApp.scaleFactor)
+        color: currTheme.secondaryBackground
+        radius: currTheme.popupRadius
+
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        // Close button
+        HeaderButtonForRightPanels {
+            id: closeButton
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: 12 * guiApp.scaleFactor
+            anchors.rightMargin: 12 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
+            width: 20 * guiApp.scaleFactor
+            heightImage: 20 * guiApp.scaleFactor
+            widthImage: 20 * guiApp.scaleFactor
+            normalImage: pathResources + pathTheme + "/icons/other/cross.svg"
+            hoverImage: pathResources + pathTheme + "/icons/other/cross_hover.svg"
+            onClicked: hide()
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 24 * guiApp.scaleFactor
+            spacing: 16 * guiApp.scaleFactor
+
+            // Header
+            Text {
+                text: qsTr("WalletConnect")
+                font: mainFont.dapFont.bold18
+                color: currTheme.white
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            // Error/status message (shown only when not connected)
+            Rectangle {
+                Layout.fillWidth: true
+                height: 60 * guiApp.scaleFactor
+                radius: 8 * guiApp.scaleFactor
+                color: "#ef444420"
+                visible: !wcConnected
+                
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    spacing: 4 * guiApp.scaleFactor
+                    
+                    Text {
+                        text: !wcAvailable ? qsTr("⚠️ Module not loaded") : qsTr("⚠️ Can't connect to relay")
+                        font: mainFont.dapFont.medium12
+                        color: "#ef4444"
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                    
+                    Text {
+                        text: qsTr("Check your internet connection")
+                        font: mainFont.dapFont.regular10
+                        color: currTheme.gray
+                        Layout.alignment: Qt.AlignHCenter
+                        visible: wcAvailable
+                    }
+                }
+            }
+
+            // Error message (temporary)
+            Text {
+                id: errorText
+                visible: false
+                text: ""
+                color: "#ef4444"
+                font: mainFont.dapFont.medium12
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            // Connecting View (spinner)
+            ColumnLayout {
+                id: connectingView
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 16 * guiApp.scaleFactor
+                visible: isConnecting && !sessionProposalView.visible
+                
+                Item { Layout.fillHeight: true }
+                
+                DapLoadIndicator {
+                    Layout.alignment: Qt.AlignHCenter
+                    indicatorSize: 64 * guiApp.scaleFactor
+                    countElements: 8
+                    elementSize: 10 * guiApp.scaleFactor
+                    colorElement: "#3b82f6"
+                    running: isConnecting
+                }
+                
+                Text {
+                    text: qsTr("Connecting...")
+                    font: mainFont.dapFont.bold16
+                    color: currTheme.white
+                    Layout.alignment: Qt.AlignHCenter
+                }
+                
+                Text {
+                    text: qsTr("Don't close the app")
+                    font: mainFont.dapFont.regular12
+                    color: currTheme.gray
+                    Layout.alignment: Qt.AlignHCenter
+                }
+                
+                Item { Layout.fillHeight: true }
+            }
+            
+            // Connect View (default)
+            ColumnLayout {
+                id: connectView
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 12 * guiApp.scaleFactor
+                visible: !sessionProposalView.visible && !isConnecting && wcConnected
+
+                Text {
+                    text: qsTr("Connect to dApp")
+                    font: mainFont.dapFont.bold14
+                    color: currTheme.white
+                }
+
+                Text {
+                    text: qsTr("Paste WalletConnect URI or scan QR code:")
+                    font: mainFont.dapFont.regular12
+                    color: currTheme.gray
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+
+                // URI Input row with scan button
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8 * guiApp.scaleFactor
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 44 * guiApp.scaleFactor
+                        color: currTheme.mainBackground
+                        radius: 8 * guiApp.scaleFactor
+                        border.color: uriInput.focus ? "#3b82f6" : currTheme.gray
+                        border.width: 1
+
+                        TextInput {
+                            id: uriInput
+                            anchors.fill: parent
+                            anchors.margins: 12 * guiApp.scaleFactor
+                            font: mainFont.dapFont.regular12
+                            color: currTheme.white
+                            clip: true
+                            verticalAlignment: Text.AlignVCenter
+
+                            Text {
+                                anchors.fill: parent
+                                verticalAlignment: Text.AlignVCenter
+                                text: "wc:..."
+                                color: currTheme.gray
+                                font: mainFont.dapFont.regular12
+                                visible: !uriInput.text && !uriInput.focus
+                            }
+                        }
+                    }
+
+                    // Scan QR from image button
+                    Rectangle {
+                        width: 44 * guiApp.scaleFactor
+                        height: 44 * guiApp.scaleFactor
+                        radius: 8 * guiApp.scaleFactor
+                        color: scanArea.containsMouse ? currTheme.rowHover : currTheme.mainBackground
+                        border.color: currTheme.gray
+                        border.width: 1
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "📷"
+                            font.pixelSize: 18 * guiApp.scaleFactor
+                        }
+
+                        MouseArea {
+                            id: scanArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: qrFileDialog.open()
+                        }
+
+                        Widgets.DapCustomToolTip {
+                            visible: scanArea.containsMouse
+                            contentText: qsTr("Scan QR from image file")
+                        }
+                    }
+                }
+
+                // Buttons row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8 * guiApp.scaleFactor
+
+                    Widgets.DapButton {
+                        Layout.fillWidth: true
+                        implicitHeight: 44 * guiApp.scaleFactor
+                        textButton: qsTr("Connect")
+                        fontButton: mainFont.dapFont.medium14
+                        horizontalAligmentText: Text.AlignHCenter
+                        enabled: wcAvailable && uriInput.text.startsWith("wc:")
+
+                        onClicked: {
+                            if (wcAvailable && walletConnectModule.pair(uriInput.text)) {
+                                isConnecting = true
+                                uriInput.text = ""
+                            }
+                        }
+                    }
+                }
+
+                // Separator
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: currTheme.gray
+                    opacity: 0.3
+                    Layout.topMargin: 8 * guiApp.scaleFactor
+                }
+
+                // Active Sessions
+                Text {
+                    text: qsTr("Active Sessions")
+                    font: mainFont.dapFont.bold14
+                    color: currTheme.white
+                    Layout.topMargin: 8 * guiApp.scaleFactor
+                }
+
+                // Sessions list
+                ScrollView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+
+                    ColumnLayout {
+                        width: parent.width
+                        spacing: 8 * guiApp.scaleFactor
+
+                        // No sessions placeholder
+                        ColumnLayout {
+                            visible: !wcSessionActive
+                            Layout.fillWidth: true
+                            spacing: 8 * guiApp.scaleFactor
+
+                            Text {
+                                text: "🔗"
+                                font.pixelSize: 32 * guiApp.scaleFactor
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.topMargin: 16 * guiApp.scaleFactor
+                            }
+
+                            Text {
+                                text: qsTr("No active sessions")
+                                font: mainFont.dapFont.medium12
+                                color: currTheme.gray
+                                Layout.alignment: Qt.AlignHCenter
+                            }
+                        }
+
+                        // Active session card
+                        Rectangle {
+                            id: activeSessionCard
+                            visible: wcSessionActive
+                            Layout.fillWidth: true
+                            implicitHeight: 72 * guiApp.scaleFactor
+                            radius: 8 * guiApp.scaleFactor
+                            color: currTheme.mainBackground
+                            border.color: "#22c55e"
+                            border.width: 1
+
+                            Row {
+                                id: sessionRow
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.leftMargin: 12 * guiApp.scaleFactor
+                                anchors.rightMargin: 12 * guiApp.scaleFactor
+                                spacing: 12 * guiApp.scaleFactor
+
+                                // Status icon
+                                Rectangle {
+                                    width: 40 * guiApp.scaleFactor
+                                    height: 40 * guiApp.scaleFactor
+                                    radius: 8 * guiApp.scaleFactor
+                                    color: "#22c55e20"
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "✓"
+                                        font.pixelSize: 18 * guiApp.scaleFactor
+                                        color: "#22c55e"
+                                    }
+                                }
+
+                                // dApp info - calculated width
+                                Column {
+                                    width: sessionRow.width - 40 * guiApp.scaleFactor - 32 * guiApp.scaleFactor - 36 * guiApp.scaleFactor
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 2 * guiApp.scaleFactor
+
+                                    Text {
+                                        width: parent.width
+                                        text: (wcAvailable && walletConnectModule.peerName) ? walletConnectModule.peerName : "Connected dApp"
+                                        font: mainFont.dapFont.bold12
+                                        color: currTheme.white
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        width: parent.width
+                                        text: (wcAvailable && walletConnectModule.peerUrl) ? walletConnectModule.peerUrl : qsTr("Session active")
+                                        font: mainFont.dapFont.regular10
+                                        color: currTheme.gray
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                // Disconnect button
+                                Rectangle {
+                                    width: 32 * guiApp.scaleFactor
+                                    height: 32 * guiApp.scaleFactor
+                                    radius: 4 * guiApp.scaleFactor
+                                    color: disconnectArea.containsMouse ? "#ef444440" : "transparent"
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "✕"
+                                        font.pixelSize: 14 * guiApp.scaleFactor
+                                        color: "#ef4444"
+                                    }
+
+                                    MouseArea {
+                                        id: disconnectArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: disconnectConfirmPopup.open()
+                                    }
+                                    
+                                    Widgets.DapCustomToolTip {
+                                        visible: disconnectArea.containsMouse
+                                        contentText: qsTr("Disconnect session")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Session Proposal View
+            ColumnLayout {
+                id: sessionProposalView
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 16 * guiApp.scaleFactor
+                visible: false
+
+                Text {
+                    text: qsTr("Connection Request")
+                    font: mainFont.dapFont.bold18
+                    color: currTheme.white
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                // dApp info
+                ColumnLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: 8 * guiApp.scaleFactor
+
+                    Rectangle {
+                        width: 64 * guiApp.scaleFactor
+                        height: 64 * guiApp.scaleFactor
+                        radius: 12 * guiApp.scaleFactor
+                        color: currTheme.mainBackground
+                        Layout.alignment: Qt.AlignHCenter
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "🌐"
+                            font.pixelSize: 32 * guiApp.scaleFactor
+                        }
+                    }
+
+                    Text {
+                        text: pendingProposal ? (pendingProposal.peerName || "Unknown") : ""
+                        font: mainFont.dapFont.bold14
+                        color: currTheme.white
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    Text {
+                        text: pendingProposal ? (pendingProposal.peerUrl || "") : ""
+                        font: mainFont.dapFont.regular12
+                        color: currTheme.gray
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 1
+                    color: currTheme.gray
+                    opacity: 0.3
+                }
+
+                Text {
+                    text: qsTr("This dApp wants to:")
+                    font: mainFont.dapFont.medium14
+                    color: currTheme.white
+                }
+
+                ColumnLayout {
+                    spacing: 6 * guiApp.scaleFactor
+                    Layout.leftMargin: 16 * guiApp.scaleFactor
+
+                    Text { text: "• " + qsTr("View your wallet addresses"); font: mainFont.dapFont.regular12; color: currTheme.gray }
+                    Text { text: "• " + qsTr("Request transaction signatures"); font: mainFont.dapFont.regular12; color: currTheme.gray }
+                    Text { text: "• " + qsTr("Access network information"); font: mainFont.dapFont.regular12; color: currTheme.gray }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12 * guiApp.scaleFactor
+
+                    Widgets.DapButton {
+                        Layout.fillWidth: true
+                        implicitHeight: 44 * guiApp.scaleFactor
+                        textButton: qsTr("Reject")
+                        fontButton: mainFont.dapFont.medium14
+                        horizontalAligmentText: Text.AlignHCenter
+
+                        onClicked: {
+                            if (pendingProposal && wcAvailable) {
+                                walletConnectModule.rejectSession(pendingProposal.id)
+                            }
+                            sessionProposalView.visible = false
+                            connectView.visible = true
+                        }
+                    }
+
+                    Widgets.DapButton {
+                        Layout.fillWidth: true
+                        implicitHeight: 44 * guiApp.scaleFactor
+                        textButton: qsTr("Approve")
+                        fontButton: mainFont.dapFont.medium14
+                        horizontalAligmentText: Text.AlignHCenter
+
+                        onClicked: {
+                            if (pendingProposal && wcAvailable) {
+                                walletConnectModule.approveSession(
+                                    pendingProposal.id,
+                                    walletConnectModule.getAvailableWallets()
+                                )
+                            }
+                            sessionProposalView.visible = false
+                            connectView.visible = true
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Transaction Request Popup
+    Popup {
+        id: requestPopup
+        modal: true
+        anchors.centerIn: parent
+        width: 420 * guiApp.scaleFactor
+        padding: 24 * guiApp.scaleFactor
+
+        background: Rectangle {
+            color: currTheme.secondaryBackground
+            radius: currTheme.popupRadius
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 16 * guiApp.scaleFactor
+
+            Text {
+                text: qsTr("Transaction Request")
+                font: mainFont.dapFont.bold18
+                color: currTheme.white
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            Text {
+                text: pendingRequest ? (pendingRequest.method || "") : ""
+                font: mainFont.dapFont.bold14
+                color: "#3b82f6"
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: currTheme.gray
+                opacity: 0.3
+            }
+
+            Text {
+                text: qsTr("Parameters:")
+                font: mainFont.dapFont.medium12
+                color: currTheme.gray
+            }
+
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 120 * guiApp.scaleFactor
+
+                TextArea {
+                    text: pendingRequest ? JSON.stringify(pendingRequest.params, null, 2) : ""
+                    readOnly: true
+                    font: mainFont.dapFont.regular12
+                    color: currTheme.white
+                    wrapMode: Text.WrapAnywhere
+                    background: Rectangle {
+                        color: currTheme.mainBackground
+                        radius: 8 * guiApp.scaleFactor
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12 * guiApp.scaleFactor
+
+                Widgets.DapButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 44 * guiApp.scaleFactor
+                    textButton: qsTr("Reject")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked: {
+                        if (pendingRequest && wcAvailable) {
+                            walletConnectModule.rejectRequest(pendingRequest.id)
+                        }
+                        requestPopup.close()
+                    }
+                }
+
+                Widgets.DapButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 44 * guiApp.scaleFactor
+                    textButton: qsTr("Confirm")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked: {
+                        if (pendingRequest && wcAvailable) {
+                            walletConnectModule.approveRequest(pendingRequest.id)
+                        }
+                        requestPopup.close()
+                    }
+                }
+            }
+        }
+    }
+
+    // Disconnect Confirmation Popup
+    Popup {
+        id: disconnectConfirmPopup
+        modal: true
+        anchors.centerIn: parent
+        width: 320 * guiApp.scaleFactor
+        padding: 24 * guiApp.scaleFactor
+
+        background: Rectangle {
+            color: currTheme.secondaryBackground
+            radius: currTheme.popupRadius
+            border.color: currTheme.gray
+            border.width: 1
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 16 * guiApp.scaleFactor
+
+            Text {
+                text: qsTr("Disconnect Session?")
+                font: mainFont.dapFont.bold16
+                color: currTheme.white
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            Text {
+                text: qsTr("Are you sure you want to disconnect from") + "\n" + 
+                      ((wcAvailable && walletConnectModule.peerName) ? walletConnectModule.peerName : "this dApp") + "?"
+                font: mainFont.dapFont.regular12
+                color: currTheme.gray
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+                Layout.fillWidth: true
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12 * guiApp.scaleFactor
+
+                Widgets.DapButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 40 * guiApp.scaleFactor
+                    textButton: qsTr("Cancel")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+
+                    onClicked: disconnectConfirmPopup.close()
+                }
+
+                Widgets.DapButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 40 * guiApp.scaleFactor
+                    textButton: qsTr("Disconnect")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Text.AlignHCenter
+                    colorBackgroundNormal: "#ef4444"
+                    colorBackgroundHover: "#dc2626"
+                    colorButtonTextNormal: currTheme.white
+
+                    onClicked: {
+                        if (wcAvailable) {
+                            walletConnectModule.disconnectSession()
+                        }
+                        disconnectConfirmPopup.close()
+                    }
+                }
+            }
+        }
+    }
+
+    function hide() {
+        backgroundFrame.opacity = 0.0;
+        popupFrame.opacity = 0.0;
+        visible = false;
+        isConnecting = false;
+    }
+
+    function show() {
+        visible = true;
+        backgroundFrame.opacity = 0.4;
+        popupFrame.opacity = 1;
+        
+        // Auto-initialize WalletConnect if not done
+        if (wcAvailable && !walletConnectModule.isInitialized()) {
+            walletConnectModule.initialize()
+        }
+    }
+
+    function open() {
+        show();
+    }
+
+    function close() {
+        hide();
+    }
+
+    // File dialog for selecting QR code image
+    FileDialog {
+        id: qrFileDialog
+        title: qsTr("Select QR Code Image")
+        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.bmp *.gif)"), qsTr("All files (*)")]
+        
+        onAccepted: {
+            console.log("[WalletConnect] Selected QR image:", selectedFile)
+            if (wcAvailable) {
+                // Call C++ method to decode QR from image
+                var uri = walletConnectModule.decodeQRFromImage(selectedFile)
+                if (uri && uri.startsWith("wc:")) {
+                    uriInput.text = uri
+                    console.log("[WalletConnect] QR decoded successfully")
+                } else {
+                    console.log("[WalletConnect] Failed to decode QR or invalid URI")
+                    // Show error notification
+                    if (typeof mainWindow !== "undefined" && mainWindow.showInfoNotification) {
+                        mainWindow.showInfoNotification(qsTr("Could not read QR code from image"), "no_icon.png")
+                    }
+                }
+            }
+        }
+    }
+}
+

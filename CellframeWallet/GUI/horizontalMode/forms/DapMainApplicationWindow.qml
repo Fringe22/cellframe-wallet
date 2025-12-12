@@ -32,6 +32,7 @@ Rectangle {
     readonly property string dAppsScreenPath: pathForms + "/dApps/DapAppsTab.qml"
     readonly property string ordersScreenPath: pathForms + "/Orders/DapOrdersTab.qml"
     readonly property string masterNodeScreenPath: pathForms + "/MasterNode/DapMasterNodeTab.qml"
+    readonly property string walletConnectScreenPath: pathForms + "/WalletConnect/DapWalletConnectTab.qml"
     readonly property string diagnosticScreenPath: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
     readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
 
@@ -51,6 +52,7 @@ Rectangle {
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
     property alias awareSeedPhrasePopup: awareSeedPhrasePopup
+    property alias walletConnectPopup: walletConnectPopup
 
     //TX popups
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
@@ -240,6 +242,13 @@ Rectangle {
 
     DapExportWalletPopup {
         id: exportWalletPopup
+        anchors.fill: parent
+        visible: false
+        z: 10
+    }
+
+    DapWalletConnectPopup {
+        id: walletConnectPopup
         anchors.fill: parent
         visible: false
         z: 10
@@ -528,6 +537,8 @@ Rectangle {
                 showTab: true,
                 page: dAppsScreenPath
             });
+
+            // WalletConnect moved to Dashboard header button + Settings
 
             append({
                 tag: "Diagnostics",

@@ -82,6 +82,21 @@ Page
 
                     contentData: DapSupportBlock{id:content1}
                 }
+
+                DapRectangleLitAndShaded
+                {
+                    id: walletConnectBlock
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 240 * guiApp.scaleFactor
+                    color: currTheme.secondaryBackground
+                    radius: currTheme.frameRadius
+                    shadowColor: currTheme.shadowColor
+                    lightColor: currTheme.reflectionLight
+
+                    Layout.minimumHeight: 200 * guiApp.scaleFactor
+
+                    contentData: DapWalletConnectBlock{}
+                }
             }
             DapRectangleLitAndShaded
             {

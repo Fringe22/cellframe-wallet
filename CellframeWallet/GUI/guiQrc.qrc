@@ -377,6 +377,7 @@
         <file>horizontalMode/forms/Dashboard/DapDashboardTab.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTopPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapWalletSettingsPopup.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/DapWalletConnectPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapExportWalletPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapRemoveWalletPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapWalletsControllerPopup.qml</file>
@@ -469,6 +470,7 @@
         <file>horizontalMode/forms/Settings/MenuBlocks/DapLinksBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapPopupWindowsBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapSupportBlock.qml</file>
+        <file>horizontalMode/forms/Settings/MenuBlocks/DapWalletConnectBlock.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/ComboBoxPopupItem.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/HeaderItem.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/NodeBlock.qml</file>
