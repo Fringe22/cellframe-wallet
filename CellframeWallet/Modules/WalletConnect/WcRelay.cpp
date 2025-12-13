@@ -12,8 +12,11 @@
 #include <QNetworkRequest>
 #include <QDateTime>
 #include <QDebug>
-#include <QSslConfiguration>
-#include <QSslSocket>
+
+// SSL headers - required for WalletConnect (wss:// connections)
+#include <QtNetwork/QSslConfiguration>
+#include <QtNetwork/QSslSocket>
+#include <QtNetwork/QSslError>
 
 namespace WalletConnect {
 
@@ -27,7 +30,7 @@ WcRelay::WcRelay(const QString& projectId, QObject* parent)
     // Generate Ed25519 key pair for relay authentication
     m_authKeyPair = generateEd25519KeyPair();
     
-    // Check SSL support
+    // Check SSL support - required for WalletConnect
     if (!QSslSocket::supportsSsl()) {
         qCritical() << "[WcRelay] SSL NOT SUPPORTED on this platform!";
         qCritical() << "[WcRelay] SSL Library Build Version:" << QSslSocket::sslLibraryBuildVersionString();
@@ -41,13 +44,13 @@ WcRelay::WcRelay(const QString& projectId, QObject* parent)
     connect(m_socket, &QWebSocket::errorOccurred, this, &WcRelay::onError);
     connect(m_socket, &QWebSocket::textMessageReceived, this, &WcRelay::onTextMessageReceived);
     
-    // Handle SSL errors (log them but don't ignore by default)
+    // Handle SSL errors
     connect(m_socket, &QWebSocket::sslErrors, this, [this](const QList<QSslError>& errors) {
         for (const QSslError& e : errors) {
             qWarning() << "[WcRelay] SSL Error:" << e.errorString();
         }
-        // On Android, we may need to ignore certificate errors for some configurations
 #ifdef Q_OS_ANDROID
+        // On Android, we may need to ignore certificate errors for some configurations
         qWarning() << "[WcRelay] Ignoring SSL errors on Android (debug mode)";
         m_socket->ignoreSslErrors();
 #endif
