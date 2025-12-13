@@ -12,6 +12,9 @@
 #include <QNetworkRequest>
 #include <QDateTime>
 #include <QDebug>
+#include <QSslConfiguration>
+#include <QSslSocket>
+#include <QSslError>
 
 namespace WalletConnect {
 
@@ -25,12 +28,26 @@ WcRelay::WcRelay(const QString& projectId, QObject* parent)
     // Generate Ed25519 key pair for relay authentication
     m_authKeyPair = generateEd25519KeyPair();
     
-    qInfo() << "[WcRelay] Initialized, using platform native SSL for wss:// connections";
+    // Verify SSL support at runtime
+    if (!QSslSocket::supportsSsl()) {
+        qCritical() << "[WcRelay] SSL NOT SUPPORTED!";
+        qCritical() << "[WcRelay] Build version:" << QSslSocket::sslLibraryBuildVersionString();
+        qCritical() << "[WcRelay] Runtime version:" << QSslSocket::sslLibraryVersionString();
+    } else {
+        qInfo() << "[WcRelay] SSL supported:" << QSslSocket::sslLibraryVersionString();
+    }
     
     connect(m_socket, &QWebSocket::connected, this, &WcRelay::onConnected);
     connect(m_socket, &QWebSocket::disconnected, this, &WcRelay::onDisconnected);
     connect(m_socket, &QWebSocket::errorOccurred, this, &WcRelay::onError);
     connect(m_socket, &QWebSocket::textMessageReceived, this, &WcRelay::onTextMessageReceived);
+    
+    // Handle SSL errors
+    connect(m_socket, &QWebSocket::sslErrors, this, [this](const QList<QSslError>& errors) {
+        for (const QSslError& err : errors) {
+            qWarning() << "[WcRelay] SSL Error:" << err.errorString();
+        }
+    });
     
     m_pingTimer->setInterval(PING_INTERVAL_MS);
     connect(m_pingTimer, &QTimer::timeout, this, &WcRelay::onPingTimeout);
@@ -56,6 +73,16 @@ void WcRelay::connectToRelay(const QString& relayUrl) {
     QString url = relayUrl.isEmpty() ? DEFAULT_RELAY_URL : relayUrl;
     m_relayUrl = url;
     
+    // Verify SSL support for wss:// connections
+    if (url.startsWith("wss://") && !QSslSocket::supportsSsl()) {
+        QString errorMsg = "SSL not supported. Build: " + 
+                          QSslSocket::sslLibraryBuildVersionString() +
+                          ", Runtime: " + QSslSocket::sslLibraryVersionString();
+        qCritical() << "[WcRelay]" << errorMsg;
+        emit error(errorMsg);
+        return;
+    }
+    
     // Build authenticated URL with JWT
     QString authenticatedUrl = buildAuthenticatedRelayUrl(url, m_projectId, m_authKeyPair);
     
@@ -70,10 +97,18 @@ void WcRelay::connectToRelay(const QString& relayUrl) {
     QUrl wsUrl(authenticatedUrl);
     
     // Create request with required headers
-    // Note: SSL is handled by platform native implementation on Android
     QNetworkRequest request(wsUrl);
     request.setRawHeader("Origin", "https://cellframe.net");
     request.setRawHeader("User-Agent", "Cellframe-Wallet/1.0");
+    
+    // Configure SSL for secure connections
+    if (wsUrl.scheme() == "wss") {
+        QSslConfiguration sslConfig = QSslConfiguration::defaultConfiguration();
+        sslConfig.setPeerVerifyMode(QSslSocket::VerifyPeer);
+        sslConfig.setProtocol(QSsl::TlsV1_2OrLater);
+        request.setSslConfiguration(sslConfig);
+        qDebug() << "[WcRelay] SSL configured for wss:// connection";
+    }
     
     m_socket->open(request);
 }
