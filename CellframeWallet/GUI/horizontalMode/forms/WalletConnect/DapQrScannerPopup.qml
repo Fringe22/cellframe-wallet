@@ -69,12 +69,48 @@ Popup {
         stopCamera()
     }
     
+    // Connection for permission result from walletConnectModule
+    Connections {
+        target: typeof walletConnectModule !== "undefined" ? walletConnectModule : null
+        
+        function onCameraPermissionResult(granted) {
+            console.log("[QrScanner] Permission result:", granted)
+            hasPermission = granted
+            if (granted && qrScannerPopup.visible) {
+                startCamera()
+            }
+        }
+    }
+    
     function checkAndRequestPermission() {
-        // For Qt6 Multimedia, permission is handled automatically
-        // but we can check via platform-specific code
-        hasPermission = true  // Assume granted, will fail gracefully if not
-        permissionRequested = true
-        startCamera()
+        console.log("[QrScanner] Checking camera permission...")
+        
+        if (typeof walletConnectModule === "undefined") {
+            console.log("[QrScanner] walletConnectModule not available")
+            hasPermission = false
+            permissionRequested = true
+            return
+        }
+        
+        // Check if camera is available on this platform
+        if (!walletConnectModule.isCameraScannerAvailable()) {
+            console.log("[QrScanner] Camera not available on this platform")
+            hasPermission = false
+            permissionRequested = true
+            return
+        }
+        
+        // Check current permission
+        if (walletConnectModule.hasCameraPermission()) {
+            console.log("[QrScanner] Camera permission already granted")
+            hasPermission = true
+            permissionRequested = true
+            startCamera()
+        } else {
+            console.log("[QrScanner] Requesting camera permission...")
+            permissionRequested = true
+            walletConnectModule.requestCameraPermission()
+        }
     }
     
     function startCamera() {
@@ -85,7 +121,18 @@ Popup {
         
         console.log("[QrScanner] Starting camera...")
         cameraActive = true  // This will trigger camera.active = true via binding
-        scanTimer.start()
+        // Delay scan timer start to give camera time to initialize
+        scanStartDelay.start()
+    }
+    
+    Timer {
+        id: scanStartDelay
+        interval: 1500  // Wait 1.5 seconds for camera to initialize
+        repeat: false
+        onTriggered: {
+            console.log("[QrScanner] Starting scan timer, camera ready:", camera.active, "capture ready:", imageCapture.readyForCapture)
+            scanTimer.start()
+        }
     }
     
     function stopCamera() {
@@ -97,6 +144,17 @@ Popup {
     function captureAndProcessFrame() {
         if (!cameraActive || isProcessing)
             return
+        
+        // Check if camera and capture are ready
+        if (!camera.active) {
+            console.log("[QrScanner] Camera not active, skipping capture")
+            return
+        }
+        
+        if (!imageCapture.readyForCapture) {
+            console.log("[QrScanner] ImageCapture not ready, skipping")
+            return
+        }
         
         isProcessing = true
         imageCapture.captureToFile()
@@ -131,6 +189,10 @@ Popup {
     
     ImageCapture {
         id: imageCapture
+        
+        onReadyForCaptureChanged: {
+            console.log("[QrScanner] ImageCapture readyForCapture:", readyForCapture)
+        }
         
         onImageSaved: function(id, fileName) {
             // Process captured image with ZXing

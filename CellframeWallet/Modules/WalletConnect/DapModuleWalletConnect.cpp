@@ -24,6 +24,10 @@
 #include <QTimer>
 #include <QGuiApplication>
 
+#ifdef CAMERA_SCANNER_ENABLED
+#include <QPermissions>
+#endif
+
 // Transaction system
 #include "wallet/Helpers/CommandKeys.h"
 #include "node_globals/NodeGlobals.h"
@@ -1216,6 +1220,39 @@ QString DapModuleWalletConnect::buildCaip10Account(const QString& network, const
 QString DapModuleWalletConnect::decodeQRFromImage(const QString& imagePath) {
     // Delegate to isolated decoder to avoid header conflicts
     return decodeQRFromImageFile(imagePath);
+}
+
+void DapModuleWalletConnect::requestCameraPermission() {
+    qInfo() << LOG_TAG << "Requesting camera permission...";
+    
+#ifdef CAMERA_SCANNER_ENABLED
+    QCameraPermission cameraPermission;
+    qApp->requestPermission(cameraPermission, this, [this](const QPermission& permission) {
+        bool granted = (permission.status() == Qt::PermissionStatus::Granted);
+        qInfo() << LOG_TAG << "Camera permission result:" << granted;
+        emit cameraPermissionResult(granted);
+    });
+#else
+    qInfo() << LOG_TAG << "Camera scanner not available on this platform";
+    emit cameraPermissionResult(false);
+#endif
+}
+
+bool DapModuleWalletConnect::hasCameraPermission() const {
+#ifdef CAMERA_SCANNER_ENABLED
+    QCameraPermission cameraPermission;
+    return qApp->checkPermission(cameraPermission) == Qt::PermissionStatus::Granted;
+#else
+    return false;
+#endif
+}
+
+bool DapModuleWalletConnect::isCameraScannerAvailable() const {
+#ifdef CAMERA_SCANNER_ENABLED
+    return true;
+#else
+    return false;
+#endif
 }
 
 // ============================================================================

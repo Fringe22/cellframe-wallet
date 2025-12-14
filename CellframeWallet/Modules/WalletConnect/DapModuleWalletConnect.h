@@ -119,6 +119,24 @@ public slots:
     Q_INVOKABLE QString decodeQRFromImage(const QString& imagePath);
     
     /**
+     * @brief Request camera permission for QR scanning
+     * Emits cameraPermissionResult signal when done
+     */
+    Q_INVOKABLE void requestCameraPermission();
+    
+    /**
+     * @brief Check if camera permission is granted
+     * @return true if permission granted
+     */
+    Q_INVOKABLE bool hasCameraPermission() const;
+    
+    /**
+     * @brief Check if camera scanning is available on this platform
+     * @return true if camera scanning is supported (mobile platforms)
+     */
+    Q_INVOKABLE bool isCameraScannerAvailable() const;
+    
+    /**
      * @brief Reject a pending request
      * @param requestId Request ID to reject
      * @param reason Rejection reason
@@ -170,6 +188,12 @@ signals:
      * @brief Emitted when relay connection status changes
      */
     void connectionStatusChanged();
+    
+    /**
+     * @brief Emitted when camera permission request completes
+     * @param granted true if permission was granted
+     */
+    void cameraPermissionResult(bool granted);
     
     /**
      * @brief Emitted when session status changes
