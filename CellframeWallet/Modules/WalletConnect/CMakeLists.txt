@@ -23,6 +23,8 @@ set(WALLETCONNECT_SOURCES
     WcRelay.cpp
     WcRelayWorker.h
     WcRelayWorker.cpp
+    WcMessageHandler.h
+    WcMessageHandler.cpp
     DapModuleWalletConnect.h
     DapModuleWalletConnect.cpp
     QrDecoder.h

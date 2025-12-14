@@ -13,6 +13,7 @@
 #include <QWaitCondition>
 
 #include "WcRelay.h"
+#include "WcMessageHandler.h"
 
 namespace WalletConnect {
 
@@ -54,6 +55,31 @@ public:
      * @brief Get auth key pair from relay
      */
     Ed25519KeyPair authKeyPair() const;
+    
+    /**
+     * @brief Get message handler for configuration
+     */
+    WcMessageHandler* messageHandler() const { return m_messageHandler; }
+    
+    /**
+     * @brief Set session key for message encryption/decryption
+     */
+    void setSessionKey(const QByteArray& symKey);
+    
+    /**
+     * @brief Set session topic
+     */
+    void setSessionTopic(const QString& topic);
+    
+    /**
+     * @brief Set pairing key
+     */
+    void setPairingKey(const QString& topic, const QByteArray& symKey);
+    
+    /**
+     * @brief Set callback for method execution (called on worker thread!)
+     */
+    void setMethodCallback(WcMessageHandler::MethodCallback callback);
 
 public slots:
     // Thread-safe slots that forward to WcRelay
@@ -72,6 +98,12 @@ signals:
     void messageReceived(const QString& topic, const QString& message);
     void subscribed(const QString& topic);
     
+    // Signals from WcMessageHandler (processed on worker thread)
+    void sessionProposalReceived(const QJsonObject& proposal);
+    void sessionRequestReceived(const QString& method, const QJsonObject& params, qint64 requestId);
+    void responseSent(qint64 requestId, const QJsonValue& result);
+    void processingError(const QString& error);
+    
     // Internal signals for thread communication (connected to relay via lambdas)
     void doConnect(const QString& relayUrl);
     void doDisconnect();
@@ -83,6 +115,7 @@ signals:
 private:
     QThread* m_thread = nullptr;
     WcRelay* m_relay = nullptr;
+    WcMessageHandler* m_messageHandler = nullptr;
     QString m_projectId;
     mutable QMutex m_mutex;
     bool m_started = false;

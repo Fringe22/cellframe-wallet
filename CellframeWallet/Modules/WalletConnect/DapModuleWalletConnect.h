@@ -263,8 +263,14 @@ private slots:
     void onRelayError(const QString& error);
     void onRelayMessage(const QString& topic, const QString& message);
     void onTopicSubscribed(const QString& topic);
+    
+    // Worker thread message handling
+    void onWorkerSessionProposal(const QJsonObject& payload);
+    void onWorkerSessionRequest(const QString& method, const QJsonObject& params, qint64 requestId);
 
 private:
+    // Thread-safe method execution (can be called from worker thread)
+    QJsonValue executeMethodThreadSafe(const QString& method, const QJsonObject& params);
     void processSessionProposal(const QJsonObject& payload);
     void processSessionSettle(const QJsonObject& payload);
     void processSessionRequest(const QJsonObject& payload);

@@ -141,11 +141,28 @@ void DapModuleWalletConnect::initialize(const QString& projectId) {
     // Create relay worker - runs in dedicated thread for background operation
     m_relay = new WcRelayWorker(m_projectId, this);
     
+    // Relay connection signals
     connect(m_relay, &WcRelayWorker::connected, this, &DapModuleWalletConnect::onRelayConnected);
     connect(m_relay, &WcRelayWorker::disconnected, this, &DapModuleWalletConnect::onRelayDisconnected);
     connect(m_relay, &WcRelayWorker::error, this, &DapModuleWalletConnect::onRelayError);
-    connect(m_relay, &WcRelayWorker::messageReceived, this, &DapModuleWalletConnect::onRelayMessage);
     connect(m_relay, &WcRelayWorker::subscribed, this, &DapModuleWalletConnect::onTopicSubscribed);
+    
+    // Message handling signals (processed on worker thread, forwarded here)
+    connect(m_relay, &WcRelayWorker::sessionProposalReceived, this, &DapModuleWalletConnect::onWorkerSessionProposal);
+    connect(m_relay, &WcRelayWorker::sessionRequestReceived, this, &DapModuleWalletConnect::onWorkerSessionRequest);
+    connect(m_relay, &WcRelayWorker::responseSent, this, [this](qint64 id, const QJsonValue& result) {
+        qInfo() << "[WalletConnect] Response sent for request:" << id;
+        emit requestCompleted(id, true, result.toVariant());
+    });
+    connect(m_relay, &WcRelayWorker::processingError, this, [this](const QString& error) {
+        qWarning() << "[WalletConnect] Processing error:" << error;
+        emit errorOccurred(error);
+    });
+    
+    // Keep raw message signal for monitoring/debugging
+    connect(m_relay, &WcRelayWorker::messageReceived, this, [](const QString& topic, const QString& msg) {
+        qDebug() << "[WalletConnect] Raw message on topic:" << topic.left(16) << "len:" << msg.length();
+    });
     
     m_initialized = true;
     qInfo() << "[WalletConnect] Module initialized with project ID:" << m_projectId;
@@ -153,8 +170,14 @@ void DapModuleWalletConnect::initialize(const QString& projectId) {
     // Load saved session before connecting
     loadSession();
     
-    // Start worker thread and connect
+    // Start worker thread
     m_relay->start();
+    
+    // Set up method callback for read-only methods (called on worker thread!)
+    m_relay->setMethodCallback([this](const QString& method, const QJsonObject& params) -> QJsonValue {
+        return executeMethodThreadSafe(method, params);
+    });
+    
     m_relay->connectToRelay();
 }
 
@@ -434,6 +457,9 @@ bool DapModuleWalletConnect::pair(const QString& uri) {
     // Store pairing
     m_pairings[topic] = symKeyBytes;
     
+    // Tell worker about the pairing key for background decryption
+    m_relay->setPairingKey(topic, symKeyBytes);
+    
     // Subscribe to pairing topic
     m_relay->subscribe(topic);
     
@@ -487,6 +513,10 @@ void DapModuleWalletConnect::approveSession(qint64 proposalId, const QStringList
     QString sessionTopic = QString::fromLatin1(topicHash.toHex());
     
     qInfo() << "[WalletConnect] Session topic (SHA256 of symKey):" << sessionTopic;
+    
+    // Configure worker with session key and topic for background decryption
+    m_relay->setSessionKey(m_sessionSymKey);
+    m_relay->setSessionTopic(sessionTopic);
     
     qInfo() << "[WalletConnect] Session topic (full):" << sessionTopic;
     qDebug() << "[WalletConnect] Proposer pub key:" << proposal.proposerPublicKey.left(16) << "...";
@@ -876,6 +906,129 @@ void DapModuleWalletConnect::onRelayMessage(const QString& topic, const QString&
 
 void DapModuleWalletConnect::onTopicSubscribed(const QString& topic) {
     qInfo() << "[WalletConnect] Successfully subscribed to topic:" << topic.left(16) << "- waiting for dApp session proposal...";
+}
+
+// Worker thread message handlers (received from WcMessageHandler via WcRelayWorker)
+void DapModuleWalletConnect::onWorkerSessionProposal(const QJsonObject& payload) {
+    qInfo() << "[WalletConnect] Received protocol message from worker thread";
+    QString method = payload["method"].toString();
+    
+    if (method == "wc_sessionPropose") {
+        processSessionProposal(payload);
+    } else if (method == "wc_sessionSettle") {
+        processSessionSettle(payload);
+    } else if (method == "wc_sessionDelete") {
+        processSessionDelete(payload);
+    } else {
+        qDebug() << "[WalletConnect] Protocol message:" << method;
+    }
+}
+
+void DapModuleWalletConnect::onWorkerSessionRequest(const QString& method, const QJsonObject& params, qint64 requestId) {
+    qInfo() << "[WalletConnect] Write request from worker thread:" << method << "id:" << requestId;
+    
+    // Store request for later approval
+    SessionRequest request;
+    request.id = requestId;
+    request.topic = m_activeSession.topic;
+    request.method = method;
+    request.params = params;
+    
+    m_pendingRequests[requestId] = request;
+    
+    // Emit to UI for user approval
+    QVariantMap requestInfo;
+    requestInfo["id"] = requestId;
+    requestInfo["method"] = method;
+    requestInfo["chainId"] = params["chainId"].toString();
+    requestInfo["params"] = params;
+    
+    emit requestReceived(requestInfo);
+}
+
+QJsonValue DapModuleWalletConnect::executeMethodThreadSafe(const QString& method, const QJsonObject& params) {
+    // This is called from worker thread - use only thread-safe operations!
+    // Read-only wallet data is accessed through getWalletsManager() which should be thread-safe
+    qInfo() << "[WalletConnect] Executing method on worker thread:" << method;
+    
+    // Map WalletConnect methods to internal handlers
+    if (method == "cellframe_listWallets" || method == "cellframe_getWallets") {
+        QStringList wallets = getAvailableWallets();
+        QJsonArray result;
+        for (const QString& w : wallets) {
+            result.append(w);
+        }
+        return result;
+    }
+    
+    if (method == "cellframe_getWalletData") {
+        QString walletName = params["wallet"].toString();
+        if (walletName.isEmpty()) {
+            return QJsonObject{{"error", "Missing wallet parameter"}};
+        }
+        return getWalletData(walletName);
+    }
+    
+    if (method == "cellframe_getWalletsWithData") {
+        QJsonArray result;
+        QStringList wallets = getAvailableWallets();
+        for (const QString& walletName : wallets) {
+            result.append(getWalletData(walletName));
+        }
+        return result;
+    }
+    
+    if (method == "cellframe_listNetworks" || method == "cellframe_getNetworks") {
+        QStringList networks = getAvailableNetworks();
+        QJsonArray result;
+        for (const QString& n : networks) {
+            result.append(n);
+        }
+        return result;
+    }
+    
+    if (method == "cellframe_getBalance") {
+        QString wallet = params["wallet"].toString();
+        QString network = params["network"].toString();
+        
+        auto* wm = getWalletsManager();
+        if (!wm) {
+            return QJsonObject{{"error", "Wallet manager not available"}};
+        }
+        
+        const auto& walletsInfo = wm->getWalletsInfo();
+        if (!walletsInfo.contains(wallet)) {
+            return QJsonObject{{"error", "Wallet not found"}};
+        }
+        
+        const auto& walletInfo = walletsInfo[wallet];
+        if (!walletInfo.walletInfo.contains(network)) {
+            return QJsonObject{{"error", "Network not found"}};
+        }
+        
+        const auto& netInfo = walletInfo.walletInfo[network];
+        QJsonArray balances;
+        for (const auto& token : netInfo.networkInfo) {
+            if (!token.tokenName.isEmpty()) {
+                QJsonObject tokenObj;
+                tokenObj["token"] = token.tokenName;
+                tokenObj["value"] = token.value;
+                tokenObj["datoshi"] = token.datoshi;
+                balances.append(tokenObj);
+            }
+        }
+        
+        QJsonObject result;
+        result["wallet"] = wallet;
+        result["network"] = network;
+        result["address"] = netInfo.address;
+        result["balances"] = balances;
+        return result;
+    }
+    
+    // Unknown method
+    qWarning() << "[WalletConnect] Unknown method in worker:" << method;
+    return QJsonObject{{"error", QString("Unknown method: %1").arg(method)}};
 }
 
 void DapModuleWalletConnect::processSessionProposal(const QJsonObject& payload) {
@@ -1383,6 +1536,17 @@ void DapModuleWalletConnect::loadSession() {
     if (sessionObj.contains("pairingSymKey")) {
         QByteArray pairingKey = QByteArray::fromHex(sessionObj["pairingSymKey"].toString().toLatin1());
         m_pairings[m_activeSession.pairingTopic] = pairingKey;
+        
+        // Configure worker with pairing key (for background decryption)
+        if (m_relay) {
+            m_relay->setPairingKey(m_activeSession.pairingTopic, pairingKey);
+        }
+    }
+    
+    // Configure worker with session key and topic (for background decryption)
+    if (m_relay && !m_sessionSymKey.isEmpty()) {
+        m_relay->setSessionKey(m_sessionSymKey);
+        m_relay->setSessionTopic(m_activeSession.topic);
     }
     
     qInfo() << "[WalletConnect] Session restored from disk - peer:" << m_activeSession.peerMetadata.name

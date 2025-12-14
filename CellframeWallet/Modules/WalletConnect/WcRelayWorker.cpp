@@ -5,6 +5,7 @@
  */
 
 #include "WcRelayWorker.h"
+#include "WcMessageHandler.h"
 #include <QDebug>
 
 #define LOG_TAG "[WcRelayWorker]"
@@ -38,18 +39,39 @@ void WcRelayWorker::start() {
     
     qInfo() << LOG_TAG << "Starting worker thread...";
     
-    // Create relay here but it will be moved to thread
+    // Create relay and message handler - they will be moved to thread
     m_relay = new WcRelay(m_projectId);  // no parent - will be moved
+    m_messageHandler = new WcMessageHandler();  // no parent - will be moved
     
-    // Move relay to worker thread
+    // Move both to worker thread
     m_relay->moveToThread(m_thread);
+    m_messageHandler->moveToThread(m_thread);
     
-    // Forward all signals from relay (auto connection will use queued)
+    // Configure message handler
+    m_messageHandler->setRelay(m_relay);
+    
+    // Forward relay signals
     connect(m_relay, &WcRelay::connected, this, &WcRelayWorker::connected);
     connect(m_relay, &WcRelay::disconnected, this, &WcRelayWorker::disconnected);
     connect(m_relay, &WcRelay::error, this, &WcRelayWorker::error);
-    connect(m_relay, &WcRelay::messageReceived, this, &WcRelayWorker::messageReceived);
     connect(m_relay, &WcRelay::subscribed, this, &WcRelayWorker::subscribed);
+    
+    // Connect relay messages to handler (both on worker thread - direct connection)
+    connect(m_relay, &WcRelay::messageReceived, 
+            m_messageHandler, &WcMessageHandler::processMessage, Qt::DirectConnection);
+    
+    // Also forward raw messages for monitoring
+    connect(m_relay, &WcRelay::messageReceived, this, &WcRelayWorker::messageReceived);
+    
+    // Forward message handler signals to main thread
+    connect(m_messageHandler, &WcMessageHandler::sessionProposalReceived, 
+            this, &WcRelayWorker::sessionProposalReceived);
+    connect(m_messageHandler, &WcMessageHandler::sessionRequestReceived,
+            this, &WcRelayWorker::sessionRequestReceived);
+    connect(m_messageHandler, &WcMessageHandler::responseSent,
+            this, &WcRelayWorker::responseSent);
+    connect(m_messageHandler, &WcMessageHandler::processingError,
+            this, &WcRelayWorker::processingError);
     
     // Connect internal signals for thread-safe method invocation (queued to run on relay's thread)
     connect(this, &WcRelayWorker::doConnect, m_relay, [this](const QString& url) {
@@ -73,14 +95,15 @@ void WcRelayWorker::start() {
             m_relay->publish(topic, msg, tag, ttl, prompt);
         }, Qt::QueuedConnection);
     
-    // Cleanup relay when thread finishes
+    // Cleanup when thread finishes
     connect(m_thread, &QThread::finished, m_relay, &QObject::deleteLater);
+    connect(m_thread, &QThread::finished, m_messageHandler, &QObject::deleteLater);
     
     // Start the thread
     m_thread->start(QThread::HighPriority);
     m_started = true;
     
-    qInfo() << LOG_TAG << "Worker thread started";
+    qInfo() << LOG_TAG << "Worker thread started with message handler";
 }
 
 void WcRelayWorker::stop() {
@@ -120,6 +143,37 @@ Ed25519KeyPair WcRelayWorker::authKeyPair() const {
         return m_relay->authKeyPair();
     }
     return Ed25519KeyPair();
+}
+
+// Configuration methods (thread-safe)
+void WcRelayWorker::setSessionKey(const QByteArray& symKey) {
+    if (m_messageHandler) {
+        QMetaObject::invokeMethod(m_messageHandler, [this, symKey]() {
+            m_messageHandler->setSessionKey(symKey);
+        }, Qt::QueuedConnection);
+    }
+}
+
+void WcRelayWorker::setSessionTopic(const QString& topic) {
+    if (m_messageHandler) {
+        QMetaObject::invokeMethod(m_messageHandler, [this, topic]() {
+            m_messageHandler->setSessionTopic(topic);
+        }, Qt::QueuedConnection);
+    }
+}
+
+void WcRelayWorker::setPairingKey(const QString& topic, const QByteArray& symKey) {
+    if (m_messageHandler) {
+        QMetaObject::invokeMethod(m_messageHandler, [this, topic, symKey]() {
+            m_messageHandler->setPairingKey(topic, symKey);
+        }, Qt::QueuedConnection);
+    }
+}
+
+void WcRelayWorker::setMethodCallback(WcMessageHandler::MethodCallback callback) {
+    if (m_messageHandler) {
+        m_messageHandler->setMethodCallback(callback);
+    }
 }
 
 // Public thread-safe slots that emit internal signals
