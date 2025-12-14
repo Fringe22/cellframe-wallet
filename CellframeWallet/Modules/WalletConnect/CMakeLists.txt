@@ -55,20 +55,6 @@ target_link_libraries(dap-walletconnect PUBLIC
     ${SODIUM_LIBRARIES}
 )
 
-# Platform-specific libraries for camera permissions
-if(ANDROID)
-    target_link_libraries(dap-walletconnect PUBLIC
-        Qt6::CorePrivate
-    )
-endif()
-
-if(IOS)
-    find_library(AVFOUNDATION AVFoundation REQUIRED)
-    target_link_libraries(dap-walletconnect PUBLIC
-        ${AVFOUNDATION}
-    )
-endif()
-
 # Compile definitions
 target_compile_definitions(dap-walletconnect PUBLIC
     QT_DEPRECATED_WARNINGS

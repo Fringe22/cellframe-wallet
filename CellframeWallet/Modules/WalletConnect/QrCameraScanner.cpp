@@ -11,16 +11,12 @@
 #include <QUrl>
 #include <QFile>
 #include <QGuiApplication>
+#include <QPermissions>
 
 #ifdef Q_OS_ANDROID
 #include <QCoreApplication>
 #include <QJniObject>
 #include <QJniEnvironment>
-#include <QtCore/private/qandroidextras_p.h>
-#endif
-
-#ifdef Q_OS_IOS
-#include <AVFoundation/AVFoundation.h>
 #endif
 
 // ZXing headers (isolated to avoid conflicts)
@@ -94,14 +90,12 @@ void QrCameraScanner::setTorchEnabled(bool enabled)
 
 void QrCameraScanner::checkPermission()
 {
-#ifdef Q_OS_ANDROID
-    auto result = QtAndroidPrivate::checkPermission("android.permission.CAMERA");
-    m_hasPermission = (result.result() == QtAndroidPrivate::Authorized);
-    qInfo() << LOG_TAG << "Android camera permission:" << m_hasPermission;
-#elif defined(Q_OS_IOS)
-    AVAuthorizationStatus status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
-    m_hasPermission = (status == AVAuthorizationStatusAuthorized);
-    qInfo() << LOG_TAG << "iOS camera permission:" << m_hasPermission;
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    // Use Qt 6.5+ QPermissions API for both Android and iOS
+    QCameraPermission cameraPermission;
+    Qt::PermissionStatus status = qApp->checkPermission(cameraPermission);
+    m_hasPermission = (status == Qt::PermissionStatus::Granted);
+    qInfo() << LOG_TAG << "Camera permission status:" << static_cast<int>(status);
 #else
     // Desktop - assume permission granted
     m_hasPermission = true;
@@ -114,10 +108,13 @@ void QrCameraScanner::requestPermission()
 {
     qInfo() << LOG_TAG << "Requesting camera permission...";
     
-#ifdef Q_OS_ANDROID
-    requestAndroidPermission();
-#elif defined(Q_OS_IOS)
-    requestIOSPermission();
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    // Use Qt 6.5+ QPermissions API
+    QCameraPermission cameraPermission;
+    qApp->requestPermission(cameraPermission, this, [this](const QPermission& permission) {
+        bool granted = (permission.status() == Qt::PermissionStatus::Granted);
+        onPermissionResult(granted);
+    });
 #else
     // Desktop - permission always granted
     onPermissionResult(true);
@@ -127,13 +124,8 @@ void QrCameraScanner::requestPermission()
 #ifdef Q_OS_ANDROID
 void QrCameraScanner::requestAndroidPermission()
 {
-    auto future = QtAndroidPrivate::requestPermission("android.permission.CAMERA");
-    future.then([this](QtAndroidPrivate::PermissionResult result) {
-        bool granted = (result == QtAndroidPrivate::Authorized);
-        QMetaObject::invokeMethod(this, [this, granted]() {
-            onPermissionResult(granted);
-        }, Qt::QueuedConnection);
-    });
+    // Use unified requestPermission() method above
+    requestPermission();
 }
 
 void QrCameraScanner::openAndroidImagePicker()
@@ -161,11 +153,8 @@ void QrCameraScanner::openAndroidImagePicker()
 #ifdef Q_OS_IOS
 void QrCameraScanner::requestIOSPermission()
 {
-    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL granted) {
-        QMetaObject::invokeMethod(this, [this, granted]() {
-            onPermissionResult(granted);
-        }, Qt::QueuedConnection);
-    }];
+    // Use unified requestPermission() method
+    requestPermission();
 }
 
 void QrCameraScanner::openIOSImagePicker()
