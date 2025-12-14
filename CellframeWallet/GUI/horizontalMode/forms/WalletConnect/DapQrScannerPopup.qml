@@ -23,7 +23,27 @@ Popup {
     width: parent.width
     height: parent.height
     padding: 0
-    closePolicy: Popup.CloseOnEscape
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    focus: true
+    
+    // Handle Android back button - stop camera first, then close
+    Shortcut {
+        sequence: "Back"
+        onActivated: {
+            console.log("[QrScanner] Back button pressed, closing scanner...")
+            stopCamera()
+            cancelled()
+            qrScannerPopup.close()
+        }
+    }
+    
+    // Also handle Escape key for desktop
+    Keys.onEscapePressed: {
+        console.log("[QrScanner] Escape pressed, closing scanner...")
+        stopCamera()
+        cancelled()
+        qrScannerPopup.close()
+    }
     
     // Properties
     property bool cameraActive: false
@@ -64,16 +84,14 @@ Popup {
         }
         
         console.log("[QrScanner] Starting camera...")
-        cameraActive = true
-        camera.active = true
+        cameraActive = true  // This will trigger camera.active = true via binding
         scanTimer.start()
     }
     
     function stopCamera() {
         console.log("[QrScanner] Stopping camera...")
-        cameraActive = false
-        camera.active = false
         scanTimer.stop()
+        cameraActive = false  // This will trigger camera.active = false via binding
     }
     
     function captureAndProcessFrame() {
@@ -92,11 +110,19 @@ Popup {
     Camera {
         id: camera
         cameraDevice: mediaDevices.defaultVideoInput
-        active: false
+        active: cameraActive  // Bind to our property
         focusMode: Camera.FocusModeAutoNear
         
+        onActiveChanged: {
+            console.log("[QrScanner] Camera active changed:", active)
+        }
+        
+        onCameraDeviceChanged: {
+            console.log("[QrScanner] Camera device:", cameraDevice.description)
+        }
+        
         onErrorOccurred: function(error, errorString) {
-            console.log("[QrScanner] Camera error:", errorString)
+            console.log("[QrScanner] Camera error:", error, errorString)
             errorText.text = errorString
             errorText.visible = true
             hasPermission = false
@@ -351,7 +377,7 @@ Popup {
                 Text {
                     Layout.fillWidth: true
                     text: qsTr("Scan QR Code")
-                    font: mainFont.dapFont.bold16
+                    font.pixelSize: 16; font.bold: true
                     color: "white"
                     horizontalAlignment: Text.AlignHCenter
                 }
@@ -370,7 +396,7 @@ Popup {
             anchors.top: scanOverlay.top
             anchors.topMargin: scanOverlay.frameY + scanOverlay.frameSize + 24 * guiApp.scaleFactor
             text: qsTr("Point camera at WalletConnect QR code")
-            font: mainFont.dapFont.regular14
+            font.pixelSize: 14
             color: "white"
             opacity: 0.8
         }
@@ -383,7 +409,7 @@ Popup {
             anchors.topMargin: scanOverlay.frameY + scanOverlay.frameSize + 60 * guiApp.scaleFactor
             visible: false
             color: "#ef4444"
-            font: mainFont.dapFont.medium12
+            font.pixelSize: 12
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             width: parent.width - 48 * guiApp.scaleFactor
@@ -422,7 +448,7 @@ Popup {
                         
                         Text {
                             text: qsTr("Choose from Gallery")
-                            font: mainFont.dapFont.medium14
+                            font.pixelSize: 14
                             color: "white"
                         }
                     }
@@ -446,7 +472,7 @@ Popup {
                     Text {
                         anchors.centerIn: parent
                         text: qsTr("Cancel")
-                        font: mainFont.dapFont.medium14
+                        font.pixelSize: 14
                         color: "white"
                     }
                     
@@ -481,14 +507,14 @@ Popup {
                 
                 Text {
                     text: qsTr("Camera Permission Required")
-                    font: mainFont.dapFont.bold18
+                    font.pixelSize: 18; font.bold: true
                     color: "white"
                     Layout.alignment: Qt.AlignHCenter
                 }
                 
                 Text {
                     text: qsTr("Please allow camera access in your device settings to scan QR codes.")
-                    font: mainFont.dapFont.regular14
+                    font.pixelSize: 14
                     color: "#999999"
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
@@ -505,7 +531,7 @@ Popup {
                     Text {
                         anchors.centerIn: parent
                         text: qsTr("Open Settings")
-                        font: mainFont.dapFont.medium14
+                        font.pixelSize: 14
                         color: "white"
                     }
                     
@@ -538,7 +564,7 @@ Popup {
                         
                         Text {
                             text: qsTr("Choose from Gallery Instead")
-                            font: mainFont.dapFont.medium14
+                            font.pixelSize: 14
                             color: "white"
                         }
                     }
@@ -581,7 +607,7 @@ Popup {
                 
                 Text {
                     text: qsTr("QR Code Detected!")
-                    font: mainFont.dapFont.bold18
+                    font.pixelSize: 18; font.bold: true
                     color: "white"
                     Layout.alignment: Qt.AlignHCenter
                 }
