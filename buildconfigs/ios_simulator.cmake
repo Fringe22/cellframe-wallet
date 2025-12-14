@@ -141,6 +141,13 @@ add_custom_target(ios_legacy_icons ALL
 # Add dependencies
 add_dependencies(${PROJECT_NAME} ios_legacy_icons)
 
+# Add iOS-specific source files
+set(IOS_SOURCES
+    "${CMAKE_SOURCE_DIR}/os/ios/IOSDocumentPicker.mm"
+    "${CMAKE_SOURCE_DIR}/os/ios/IOSWalletConnect.mm"
+)
+target_sources(${PROJECT_NAME} PRIVATE ${IOS_SOURCES})
+
 # Xcode attributes for simulator
 set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO")
 set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "")

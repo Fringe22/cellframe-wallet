@@ -143,6 +143,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 # Add iOS-specific source files
 set(IOS_SOURCES
     "${CMAKE_SOURCE_DIR}/os/ios/IOSDocumentPicker.mm"
+    "${CMAKE_SOURCE_DIR}/os/ios/IOSWalletConnect.mm"
 )
 
 # Legacy iOS approach: Create individual PNG files with EXACT Apple naming conventions
