@@ -6,14 +6,15 @@
 
 #include "WcMessageHandler.h"
 #include "WcRelay.h"
-#include "WcTypes.h"
+#include "WcAuth.h"  // For encrypt/decrypt functions (OpenSSL-based)
 
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QDebug>
-#include <sodium.h>
 
 #define LOG_TAG "[WcMessageHandler]"
+
+using namespace WalletConnect;
 
 namespace WalletConnect {
 
@@ -75,47 +76,8 @@ QByteArray WcMessageHandler::decryptMessage(const QString& topic, const QString&
     
     QByteArray ciphertext = QByteArray::fromBase64(encryptedBase64.toLatin1());
     
-    // ChaCha20-Poly1305 decryption
-    // Format: nonce (12 bytes) + tag (16 bytes) + ciphertext
-    if (ciphertext.size() < crypto_aead_chacha20poly1305_ietf_NPUBBYTES + 
-                            crypto_aead_chacha20poly1305_ietf_ABYTES) {
-        qWarning() << LOG_TAG << "Ciphertext too short";
-        return QByteArray();
-    }
-    
-    const unsigned char* nonce = reinterpret_cast<const unsigned char*>(ciphertext.constData());
-    const unsigned char* tag = nonce + crypto_aead_chacha20poly1305_ietf_NPUBBYTES;
-    const unsigned char* encrypted = tag + crypto_aead_chacha20poly1305_ietf_ABYTES;
-    
-    int encryptedLen = ciphertext.size() - crypto_aead_chacha20poly1305_ietf_NPUBBYTES - 
-                       crypto_aead_chacha20poly1305_ietf_ABYTES;
-    
-    // Combine tag + ciphertext for libsodium (it expects ciphertext + tag)
-    QByteArray combined;
-    combined.append(reinterpret_cast<const char*>(encrypted), encryptedLen);
-    combined.append(reinterpret_cast<const char*>(tag), crypto_aead_chacha20poly1305_ietf_ABYTES);
-    
-    QByteArray plaintext(encryptedLen, 0);
-    unsigned long long plaintextLen;
-    
-    int result = crypto_aead_chacha20poly1305_ietf_decrypt(
-        reinterpret_cast<unsigned char*>(plaintext.data()),
-        &plaintextLen,
-        nullptr,  // nsec (not used)
-        reinterpret_cast<const unsigned char*>(combined.constData()),
-        combined.size(),
-        nullptr, 0,  // additional data
-        nonce,
-        reinterpret_cast<const unsigned char*>(symKey.constData())
-    );
-    
-    if (result != 0) {
-        qWarning() << LOG_TAG << "Decryption failed";
-        return QByteArray();
-    }
-    
-    plaintext.resize(plaintextLen);
-    return plaintext;
+    // Use the existing decrypt function from WcAuth (OpenSSL-based)
+    return decrypt(ciphertext, symKey);
 }
 
 QByteArray WcMessageHandler::encryptMessage(const QString& topic, const QByteArray& plaintext) {
@@ -125,38 +87,8 @@ QByteArray WcMessageHandler::encryptMessage(const QString& topic, const QByteArr
         return QByteArray();
     }
     
-    // Generate random nonce
-    unsigned char nonce[crypto_aead_chacha20poly1305_ietf_NPUBBYTES];
-    randombytes_buf(nonce, sizeof(nonce));
-    
-    // Encrypt
-    QByteArray ciphertext(plaintext.size() + crypto_aead_chacha20poly1305_ietf_ABYTES, 0);
-    unsigned long long ciphertextLen;
-    
-    crypto_aead_chacha20poly1305_ietf_encrypt(
-        reinterpret_cast<unsigned char*>(ciphertext.data()),
-        &ciphertextLen,
-        reinterpret_cast<const unsigned char*>(plaintext.constData()),
-        plaintext.size(),
-        nullptr, 0,  // additional data
-        nullptr,     // nsec
-        nonce,
-        reinterpret_cast<const unsigned char*>(symKey.constData())
-    );
-    
-    ciphertext.resize(ciphertextLen);
-    
-    // Extract tag from end of ciphertext
-    QByteArray tag = ciphertext.right(crypto_aead_chacha20poly1305_ietf_ABYTES);
-    QByteArray encryptedData = ciphertext.left(ciphertext.size() - crypto_aead_chacha20poly1305_ietf_ABYTES);
-    
-    // Format: nonce + tag + ciphertext
-    QByteArray result;
-    result.append(reinterpret_cast<const char*>(nonce), sizeof(nonce));
-    result.append(tag);
-    result.append(encryptedData);
-    
-    return result;
+    // Use the existing encrypt function from WcAuth (OpenSSL-based)
+    return encrypt(plaintext, symKey);
 }
 
 void WcMessageHandler::processMessage(const QString& topic, const QString& encryptedMessage) {
