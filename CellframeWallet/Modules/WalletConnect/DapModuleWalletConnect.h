@@ -16,6 +16,7 @@
 #include "../DapAbstractModule.h"
 #include "WcTypes.h"
 #include "WcRelay.h"
+#include "WcRelayWorker.h"
 #include "WcAuth.h"
 
 // Transaction system
@@ -303,7 +304,7 @@ private:
     QTimer* m_backgroundKeepAliveTimer = nullptr;
 #endif
     
-    WalletConnect::WcRelay* m_relay = nullptr;
+    WalletConnect::WcRelayWorker* m_relay = nullptr;
     WalletConnect::X25519KeyPair m_sessionKeyPair;
     DapModulesController* m_modulesController = nullptr;
     QString m_projectId;

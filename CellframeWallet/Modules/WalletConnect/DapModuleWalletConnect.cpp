@@ -5,6 +5,7 @@
  */
 
 #include "DapModuleWalletConnect.h"
+#include "WcRelayWorker.h"
 #include "../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
@@ -137,13 +138,14 @@ void DapModuleWalletConnect::initialize(const QString& projectId) {
         m_relay->deleteLater();
     }
     
-    m_relay = new WcRelay(m_projectId, this);
+    // Create relay worker - runs in dedicated thread for background operation
+    m_relay = new WcRelayWorker(m_projectId, this);
     
-    connect(m_relay, &WcRelay::connected, this, &DapModuleWalletConnect::onRelayConnected);
-    connect(m_relay, &WcRelay::disconnected, this, &DapModuleWalletConnect::onRelayDisconnected);
-    connect(m_relay, &WcRelay::error, this, &DapModuleWalletConnect::onRelayError);
-    connect(m_relay, &WcRelay::messageReceived, this, &DapModuleWalletConnect::onRelayMessage);
-    connect(m_relay, &WcRelay::subscribed, this, &DapModuleWalletConnect::onTopicSubscribed);
+    connect(m_relay, &WcRelayWorker::connected, this, &DapModuleWalletConnect::onRelayConnected);
+    connect(m_relay, &WcRelayWorker::disconnected, this, &DapModuleWalletConnect::onRelayDisconnected);
+    connect(m_relay, &WcRelayWorker::error, this, &DapModuleWalletConnect::onRelayError);
+    connect(m_relay, &WcRelayWorker::messageReceived, this, &DapModuleWalletConnect::onRelayMessage);
+    connect(m_relay, &WcRelayWorker::subscribed, this, &DapModuleWalletConnect::onTopicSubscribed);
     
     m_initialized = true;
     qInfo() << "[WalletConnect] Module initialized with project ID:" << m_projectId;
@@ -151,6 +153,8 @@ void DapModuleWalletConnect::initialize(const QString& projectId) {
     // Load saved session before connecting
     loadSession();
     
+    // Start worker thread and connect
+    m_relay->start();
     m_relay->connectToRelay();
 }
 
