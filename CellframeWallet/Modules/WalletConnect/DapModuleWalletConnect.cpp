@@ -1464,25 +1464,6 @@ void DapModuleWalletConnect::stopBackgroundService() {
     }
 }
 
-void DapModuleWalletConnect::handleDeepLinkUri(const QString& wcUri) {
-    qInfo() << "[WalletConnect] Deep link received:" << wcUri.left(50) << "...";
-    
-    // Ensure module is initialized
-    if (!m_initialized) {
-        qInfo() << "[WalletConnect] Module not initialized, initializing now...";
-        initialize();
-    }
-    
-    // Process the WalletConnect URI
-    if (pair(wcUri)) {
-        qInfo() << "[WalletConnect] Deep link pairing initiated successfully";
-        emit deepLinkReceived(wcUri);
-    } else {
-        qWarning() << "[WalletConnect] Failed to process deep link URI";
-        emit errorOccurred(tr("Invalid WalletConnect link"));
-    }
-}
-
 // JNI Callback - called from Java when deep link is received
 extern "C" JNIEXPORT void JNICALL
 Java_com_cellframe_wallet_WalletExportActivity_handleWalletConnectUri(JNIEnv *env, jclass clazz, jstring wcUri)
@@ -1525,4 +1506,24 @@ extern "C" void handleIOSWalletConnectUri(const char* uri)
 }
 
 #endif // Q_OS_IOS
+
+// ============= Cross-platform Deep Link Handler =============
+void DapModuleWalletConnect::handleDeepLinkUri(const QString& wcUri) {
+    qInfo() << "[WalletConnect] Deep link received:" << wcUri.left(50) << "...";
+    
+    // Ensure module is initialized
+    if (!m_initialized) {
+        qInfo() << "[WalletConnect] Module not initialized, initializing now...";
+        initialize();
+    }
+    
+    // Process the WalletConnect URI
+    if (pair(wcUri)) {
+        qInfo() << "[WalletConnect] Deep link pairing initiated successfully";
+        emit deepLinkReceived(wcUri);
+    } else {
+        qWarning() << "[WalletConnect] Failed to process deep link URI";
+        emit errorOccurred(tr("Invalid WalletConnect link"));
+    }
+}
 

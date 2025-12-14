@@ -289,22 +289,11 @@ Item {
                         border.color: currTheme.gray
                         border.width: 1
 
-                        Image {
-                            anchors.centerIn: parent
-                            width: 20 * guiApp.scaleFactor
-                            height: 20 * guiApp.scaleFactor
-                            source: pathResources + pathTheme + "/icons/other/qr.svg"
-                            sourceSize: Qt.size(width, height)
-                            visible: status === Image.Ready
-                        }
-                        
-                        // Fallback text if icon not found
                         Text {
                             anchors.centerIn: parent
-                            text: "QR"
-                            font: mainFont.dapFont.bold10
+                            text: "\u25A3"  // Unicode QR-like symbol
+                            font.pixelSize: 18 * guiApp.scaleFactor
                             color: currTheme.white
-                            visible: parent.children[0].status !== Image.Ready
                         }
 
                         MouseArea {
@@ -421,29 +410,18 @@ Item {
 
                                 // Status icon
                                 Rectangle {
-                                    Layout.preferredWidth: 40 * guiApp.scaleFactor
-                                    Layout.preferredHeight: 40 * guiApp.scaleFactor
+                                    Layout.preferredWidth: 36 * guiApp.scaleFactor
+                                    Layout.preferredHeight: 36 * guiApp.scaleFactor
                                     Layout.alignment: Qt.AlignVCenter
                                     radius: 8 * guiApp.scaleFactor
                                     color: "#22c55e20"
 
-                                    Image {
-                                        anchors.centerIn: parent
-                                        width: 20 * guiApp.scaleFactor
-                                        height: 20 * guiApp.scaleFactor
-                                        source: pathResources + pathTheme + "/icons/other/check.svg"
-                                        sourceSize: Qt.size(width, height)
-                                        visible: status === Image.Ready
-                                    }
-                                    
-                                    // Fallback if icon not found
                                     Text {
                                         anchors.centerIn: parent
-                                        text: "OK"
-                                        font.pixelSize: 12 * guiApp.scaleFactor
+                                        text: "\u2713"  // Unicode checkmark
+                                        font.pixelSize: 18 * guiApp.scaleFactor
                                         font.bold: true
                                         color: "#22c55e"
-                                        visible: parent.children[0].status !== Image.Ready
                                     }
                                 }
 
@@ -490,23 +468,12 @@ Item {
                                     radius: 4 * guiApp.scaleFactor
                                     color: disconnectArea.containsMouse ? "#ef444440" : "transparent"
 
-                                    Image {
-                                        anchors.centerIn: parent
-                                        width: 14 * guiApp.scaleFactor
-                                        height: 14 * guiApp.scaleFactor
-                                        source: pathResources + pathTheme + "/icons/other/cross.svg"
-                                        sourceSize: Qt.size(width, height)
-                                        visible: status === Image.Ready
-                                    }
-                                    
-                                    // Fallback X
                                     Text {
                                         anchors.centerIn: parent
-                                        text: "X"
+                                        text: "\u2715"  // Unicode X mark
                                         font.pixelSize: 14 * guiApp.scaleFactor
                                         font.bold: true
                                         color: "#ef4444"
-                                        visible: parent.children[0].status !== Image.Ready
                                     }
 
                                     MouseArea {
