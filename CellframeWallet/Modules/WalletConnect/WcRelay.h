@@ -2,19 +2,22 @@
  * Authors:
  * Copyright (c) DeM Labs Inc.
  * License: GNU General Public License
+ * 
+ * WalletConnect Relay Client - WebSocket client with WalletConnect-specific
+ * IRN protocol (JSON-RPC based) and Ed25519 JWT authentication
  */
 
 #ifndef WC_RELAY_H
 #define WC_RELAY_H
 
 #include <QObject>
-#include <QWebSocket>
 #include <QString>
-#include <QJsonObject>
 #include <QHash>
-#include <QTimer>
+#include <QJsonObject>
+#include <QJsonValue>
 #include <functional>
 
+#include "DapWsClient.h"
 #include "WcAuth.h"
 #include "WcTypes.h"
 
@@ -23,15 +26,28 @@ namespace WalletConnect {
 /**
  * @brief WalletConnect Relay Client
  * 
- * Connects to WalletConnect relay server via WebSocket.
- * Handles subscription, publishing, and message routing.
+ * WebSocket client for WalletConnect relay servers with:
+ * - Ed25519 JWT authentication
+ * - IRN protocol methods (subscribe, publish, unsubscribe)
+ * - JSON-RPC request/response handling
+ * - Subscription management
  */
-class WcRelay : public QObject {
+class WcRelay : public DapWebSocket::DapWsClient {
     Q_OBJECT
 
 public:
+    /**
+     * @brief Callback for JSON-RPC responses
+     * @param result Result value (or null if error)
+     * @param error Error object (or null if success)
+     * @param id Request ID
+     */
+    using ResponseCallback = std::function<void(const QJsonValue& result, 
+                                                 const QJsonObject& error,
+                                                 qint64 id)>;
+
     explicit WcRelay(const QString& projectId, QObject* parent = nullptr);
-    ~WcRelay();
+    ~WcRelay() override;
     
     /**
      * @brief Connect to relay server
@@ -43,12 +59,6 @@ public:
      * @brief Disconnect from relay server
      */
     void disconnectFromRelay();
-    
-    /**
-     * @brief Check if connected
-     * @return true if connected
-     */
-    bool isConnected() const;
     
     /**
      * @brief Subscribe to a topic
@@ -81,22 +91,6 @@ public:
 
 signals:
     /**
-     * @brief Emitted when connected to relay
-     */
-    void connected();
-    
-    /**
-     * @brief Emitted when disconnected from relay
-     */
-    void disconnected();
-    
-    /**
-     * @brief Emitted on connection error
-     * @param error Error message
-     */
-    void error(const QString& error);
-    
-    /**
      * @brief Emitted when a message is received
      * @param topic Message topic
      * @param message Encrypted message (base64)
@@ -108,38 +102,68 @@ signals:
      * @param topic Topic subscribed to
      */
     void subscribed(const QString& topic);
+    
+    /**
+     * @brief Emitted on error
+     */
+    void error(const QString& error);
+
+protected:
+    /**
+     * @brief Build authenticated URL with JWT
+     */
+    QUrl buildConnectionUrl(const QString& baseUrl) override;
+    
+    /**
+     * @brief Configure request headers
+     */
+    void configureRequest(QNetworkRequest& request) override;
+    
+    /**
+     * @brief Handle reconnection - clear stale subscriptions
+     */
+    void onConnectedInternal() override;
+    
+    /**
+     * @brief Handle disconnection - clear state
+     */
+    void onDisconnectedInternal() override;
 
 private slots:
-    void onConnected();
-    void onDisconnected();
-    void onError(QAbstractSocket::SocketError error);
     void onTextMessageReceived(const QString& message);
-    void onPingTimeout();
 
 private:
-    void sendRequest(const QString& method, const QJsonObject& params, 
-                    std::function<void(const QJsonObject&)> callback = nullptr);
-    void handleResponse(const QJsonObject& response);
-    void handleSubscriptionMessage(const QJsonObject& message);
+    // JSON-RPC methods (IRN protocol specific)
+    qint64 sendJsonRpcRequest(const QString& method, const QJsonObject& params, 
+                               ResponseCallback callback = nullptr);
+    void sendJsonRpcResponse(qint64 id, const QJsonValue& result);
+    void handleJsonRpcMessage(const QJsonObject& msg);
+    void handleJsonRpcResponse(const QJsonObject& response);
+    void handleJsonRpcNotification(const QJsonObject& notification);
     
-    QWebSocket* m_socket;
+    // IRN protocol handlers
+    void handleSubscriptionMessage(const QJsonValue& params);
+    void sendAcknowledgement(qint64 id);
+    
+    // Generate unique request ID (timestamp-based for WalletConnect compatibility)
+    qint64 generateRequestId();
+    
     QString m_projectId;
     QString m_relayUrl;
-    QTimer* m_pingTimer;
-    QTimer* m_reconnectTimer;
     Ed25519KeyPair m_authKeyPair;
     
-    qint64 m_requestId = 1;
-    QHash<qint64, std::function<void(const QJsonObject&)>> m_pendingRequests;
-    QHash<QString, QString> m_subscriptions;  // topic -> subscriptionId
+    // topic -> subscriptionId
+    QHash<QString, QString> m_subscriptions;
     
-    bool m_shouldReconnect = true;
-    int m_reconnectAttempts = 0;
-    static constexpr int MAX_RECONNECT_ATTEMPTS = 5;
-    static constexpr int PING_INTERVAL_MS = 30000;
+    // Pending JSON-RPC requests
+    struct PendingRequest {
+        qint64 id;
+        QString method;
+        ResponseCallback callback;
+    };
+    QHash<qint64, PendingRequest> m_pendingRequests;
 };
 
 } // namespace WalletConnect
 
 #endif // WC_RELAY_H
-

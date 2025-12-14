@@ -208,13 +208,6 @@ add_subdirectory(cellframe-sdk)
 add_subdirectory(cpp-cellframe/SDKInterface)
 add_subdirectory(cellframe-ui-sdk)
 
-# ZXing-cpp for QR code decoding
-set(BUILD_WRITERS OFF CACHE BOOL "" FORCE)
-set(BUILD_READERS ON CACHE BOOL "" FORCE)
-set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(BUILD_UNIT_TESTS OFF CACHE BOOL "" FORCE)
-add_subdirectory(3rdparty/zxing-cpp)
-
 # WalletConnect Project ID (uses OpenSSL for cryptography - no additional dependencies)
 if(NOT DEFINED WC_PROJECT_ID)
     set(WC_PROJECT_ID "e78dd2a157a84183ab788e65b473193c" CACHE STRING "WalletConnect Cloud Project ID")
@@ -239,7 +232,7 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     dap-ui-fs
     dap-ui-zip
     sdk-interface
-    ZXing::ZXing
+    dap-qrscanner
     ${OPENSSL_LIBRARIES}
 )
 

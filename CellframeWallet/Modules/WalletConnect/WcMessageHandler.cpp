@@ -43,6 +43,8 @@ void WcMessageHandler::setRelay(WcRelay* relay) {
 void WcMessageHandler::setMethodCallback(MethodCallback callback) {
     QMutexLocker locker(&m_mutex);
     m_methodCallback = callback;
+    qInfo() << LOG_TAG << "Method callback" << (callback ? "SET" : "CLEARED") 
+            << "on thread:" << QThread::currentThread()->objectName();
 }
 
 void WcMessageHandler::setSessionTopic(const QString& topic) {
@@ -92,15 +94,32 @@ QByteArray WcMessageHandler::encryptMessage(const QString& topic, const QByteArr
 }
 
 void WcMessageHandler::processMessage(const QString& topic, const QString& encryptedMessage) {
-    qInfo() << LOG_TAG << "Processing message on topic:" << topic.left(16) 
-            << "on thread:" << QThread::currentThread()->objectName();
+    qInfo() << LOG_TAG << "=== processMessage CALLED ===" 
+            << "topic:" << topic.left(16) 
+            << "msg_len:" << encryptedMessage.length()
+            << "thread:" << QThread::currentThread()->objectName();
+    
+    // Check if we have a key for this topic
+    QByteArray key = getKeyForTopic(topic);
+    if (key.isEmpty()) {
+        qWarning() << LOG_TAG << "No decryption key for topic:" << topic.left(16)
+                   << "sessionTopic:" << m_sessionTopic.left(16)
+                   << "pairingKeys count:" << m_pairingKeys.size();
+        emit processingError("No key for topic");
+        return;
+    }
+    
+    qDebug() << LOG_TAG << "Found key for topic, length:" << key.size();
     
     // Decrypt
     QByteArray plaintext = decryptMessage(topic, encryptedMessage);
     if (plaintext.isEmpty()) {
+        qWarning() << LOG_TAG << "Decryption failed for topic:" << topic.left(16);
         emit processingError("Failed to decrypt message");
         return;
     }
+    
+    qInfo() << LOG_TAG << "Decrypted message, length:" << plaintext.size();
     
     // Parse JSON
     QJsonParseError parseError;
@@ -151,9 +170,11 @@ void WcMessageHandler::processMessage(const QString& topic, const QString& encry
         {
             QMutexLocker locker(&m_mutex);
             if (m_methodCallback) {
+                qInfo() << LOG_TAG << "Calling method callback for:" << requestMethod;
                 result = m_methodCallback(requestMethod, requestParams.toObject());
+                qInfo() << LOG_TAG << "Method callback returned for:" << requestMethod;
             } else {
-                qWarning() << LOG_TAG << "No method callback set!";
+                qCritical() << LOG_TAG << "NO METHOD CALLBACK SET! Cannot process:" << requestMethod;
                 sendError(topic, id, -32601, "Method handler not available");
                 return;
             }

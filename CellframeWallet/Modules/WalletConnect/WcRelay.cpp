@@ -9,151 +9,89 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QUrlQuery>
-#include <QNetworkRequest>
-#include <QDateTime>
 #include <QDebug>
-#include <QSslConfiguration>
-#include <QSslSocket>
-#include <QSslError>
+#include <QDateTime>
+#include <QRandomGenerator>
+#include <QThread>
+
+#define LOG_TAG "[WcRelay]"
 
 namespace WalletConnect {
 
 WcRelay::WcRelay(const QString& projectId, QObject* parent)
-    : QObject(parent)
-    , m_socket(new QWebSocket(QString(), QWebSocketProtocol::VersionLatest, this))
+    : DapWebSocket::DapWsClient(parent)
     , m_projectId(projectId)
-    , m_pingTimer(new QTimer(this))
-    , m_reconnectTimer(new QTimer(this))
 {
     // Generate Ed25519 key pair for relay authentication
     m_authKeyPair = generateEd25519KeyPair();
     
-    // Verify SSL support at runtime
-    if (!QSslSocket::supportsSsl()) {
-        qCritical() << "[WcRelay] SSL NOT SUPPORTED!";
-        qCritical() << "[WcRelay] Build version:" << QSslSocket::sslLibraryBuildVersionString();
-        qCritical() << "[WcRelay] Runtime version:" << QSslSocket::sslLibraryVersionString();
-    } else {
-        qInfo() << "[WcRelay] SSL supported:" << QSslSocket::sslLibraryVersionString();
-    }
+    // Configure base client
+    DapWebSocket::ClientConfig cfg;
+    cfg.pingIntervalMs = 30000;
+    cfg.reconnectMaxAttempts = 5;
+    cfg.autoReconnect = true;
+    cfg.userAgent = "Cellframe-Wallet/1.0";
+    cfg.origin = "https://cellframe.net";
+    setConfig(cfg);
     
-    connect(m_socket, &QWebSocket::connected, this, &WcRelay::onConnected);
-    connect(m_socket, &QWebSocket::disconnected, this, &WcRelay::onDisconnected);
-    connect(m_socket, &QWebSocket::errorOccurred, this, &WcRelay::onError);
-    connect(m_socket, &QWebSocket::textMessageReceived, this, &WcRelay::onTextMessageReceived);
+    // Handle incoming text messages
+    QObject::connect(this, &DapWebSocket::DapWsClient::textMessageReceived,
+                     this, &WcRelay::onTextMessageReceived);
     
-    // Handle SSL errors
-    connect(m_socket, &QWebSocket::sslErrors, this, [this](const QList<QSslError>& errors) {
-        for (const QSslError& err : errors) {
-            qWarning() << "[WcRelay] SSL Error:" << err.errorString();
-        }
-    });
+    // Forward base class error signal
+    QObject::connect(this, &DapWebSocket::DapWsClient::errorOccurred,
+                     this, &WcRelay::error);
     
-    m_pingTimer->setInterval(PING_INTERVAL_MS);
-    connect(m_pingTimer, &QTimer::timeout, this, &WcRelay::onPingTimeout);
-    
-    m_reconnectTimer->setSingleShot(true);
-    connect(m_reconnectTimer, &QTimer::timeout, this, [this]() {
-        qInfo() << "[WcRelay] Attempting reconnect" << m_reconnectAttempts << "/" << MAX_RECONNECT_ATTEMPTS;
-        connectToRelay(m_relayUrl);
-    });
+    qInfo() << LOG_TAG << "Created with project ID:" << m_projectId;
 }
 
 WcRelay::~WcRelay() {
-    m_shouldReconnect = false;
-    m_pingTimer->stop();
-    m_reconnectTimer->stop();
-    
-    if (m_socket->state() == QAbstractSocket::ConnectedState) {
-        m_socket->close();
-    }
+    m_pendingRequests.clear();
 }
 
 void WcRelay::connectToRelay(const QString& relayUrl) {
     QString url = relayUrl.isEmpty() ? DEFAULT_RELAY_URL : relayUrl;
     m_relayUrl = url;
     
-    // Verify SSL support for wss:// connections
-    if (url.startsWith("wss://") && !QSslSocket::supportsSsl()) {
-        QString errorMsg = "SSL not supported. Build: " + 
-                          QSslSocket::sslLibraryBuildVersionString() +
-                          ", Runtime: " + QSslSocket::sslLibraryVersionString();
-        qCritical() << "[WcRelay]" << errorMsg;
-        emit error(errorMsg);
-        return;
-    }
+    qInfo() << LOG_TAG << "Connecting to relay:" << url;
     
-    // Build authenticated URL with JWT
-    QString authenticatedUrl = buildAuthenticatedRelayUrl(url, m_projectId, m_authKeyPair);
-    
-    if (authenticatedUrl.isEmpty()) {
-        qCritical() << "[WcRelay] Failed to build authenticated relay URL";
-        emit error("Authentication failed");
-        return;
-    }
-    
-    qInfo() << "[WcRelay] Connecting to relay:" << authenticatedUrl.left(80) << "...";
-    
-    QUrl wsUrl(authenticatedUrl);
-    
-    // Create request with required headers
-    QNetworkRequest request(wsUrl);
-    request.setRawHeader("Origin", "https://cellframe.net");
-    request.setRawHeader("User-Agent", "Cellframe-Wallet/1.0");
-    
-    // Configure SSL for secure connections
-    if (wsUrl.scheme() == "wss") {
-        QSslConfiguration sslConfig = QSslConfiguration::defaultConfiguration();
-        sslConfig.setPeerVerifyMode(QSslSocket::VerifyPeer);
-        sslConfig.setProtocol(QSsl::TlsV1_2OrLater);
-        request.setSslConfiguration(sslConfig);
-        qDebug() << "[WcRelay] SSL configured for wss:// connection";
-    }
-    
-    m_socket->open(request);
+    // Call base class connect
+    connect(url);
 }
 
 void WcRelay::disconnectFromRelay() {
-    m_shouldReconnect = false;
-    m_pingTimer->stop();
-    m_reconnectTimer->stop();
-    
-    if (m_socket->state() == QAbstractSocket::ConnectedState) {
-        m_socket->close();
-    }
-}
-
-bool WcRelay::isConnected() const {
-    return m_socket->state() == QAbstractSocket::ConnectedState;
+    disconnect(true);
 }
 
 void WcRelay::subscribe(const QString& topic) {
     if (!isConnected()) {
-        qWarning() << "[WcRelay] Cannot subscribe: not connected";
+        qWarning() << LOG_TAG << "Cannot subscribe: not connected";
         emit error("Cannot subscribe: not connected to relay");
         return;
     }
     
     if (m_subscriptions.contains(topic)) {
-        qDebug() << "[WcRelay] Already subscribed to topic:" << topic.left(16);
+        qDebug() << LOG_TAG << "Already subscribed to topic:" << topic.left(16);
         return;
     }
     
     QJsonObject params;
     params["topic"] = topic;
     
-    sendRequest("irn_subscribe", params, [this, topic](const QJsonObject& response) {
-        if (response.contains("error")) {
-            QString errorMsg = response["error"].toObject()["message"].toString();
-            qWarning() << "[WcRelay] Subscribe error:" << errorMsg;
+    sendJsonRpcRequest("irn_subscribe", params, [this, topic](const QJsonValue& result, 
+                                                               const QJsonObject& err, 
+                                                               qint64 /*id*/) {
+        if (!err.isEmpty()) {
+            QString errorMsg = err["message"].toString();
+            qWarning() << LOG_TAG << "Subscribe error:" << errorMsg;
             emit error("Subscription failed: " + errorMsg);
             return;
         }
         
-        QString subscriptionId = response["result"].toString();
+        QString subscriptionId = result.toString();
         m_subscriptions[topic] = subscriptionId;
         
-        qInfo() << "[WcRelay] Subscribed to topic:" << topic.left(16);
+        qInfo() << LOG_TAG << "Subscribed to topic:" << topic.left(16);
         emit subscribed(topic);
     });
 }
@@ -172,11 +110,13 @@ void WcRelay::unsubscribe(const QString& topic) {
     QJsonObject params;
     params["id"] = subscriptionId;
     
-    sendRequest("irn_unsubscribe", params, [topic](const QJsonObject& response) {
-        if (response.contains("error")) {
-            qWarning() << "[WcRelay] Unsubscribe error:" << response["error"].toObject()["message"].toString();
+    sendJsonRpcRequest("irn_unsubscribe", params, [topic](const QJsonValue& /*result*/, 
+                                                          const QJsonObject& err, 
+                                                          qint64 /*id*/) {
+        if (!err.isEmpty()) {
+            qWarning() << LOG_TAG << "Unsubscribe error:" << err["message"].toString();
         } else {
-            qDebug() << "[WcRelay] Unsubscribed from topic:" << topic.left(16);
+            qDebug() << LOG_TAG << "Unsubscribed from topic:" << topic.left(16);
         }
     });
 }
@@ -184,12 +124,12 @@ void WcRelay::unsubscribe(const QString& topic) {
 void WcRelay::publish(const QString& topic, const QString& message, 
                       int tag, int ttl, bool prompt) {
     if (!isConnected()) {
-        qWarning() << "[WcRelay] Cannot publish: not connected";
+        qWarning() << LOG_TAG << "Cannot publish: not connected";
         emit error("Cannot publish: not connected to relay");
         return;
     }
     
-    qInfo() << "[WcRelay] Publishing to topic:" << topic.left(16) << "..."
+    qInfo() << LOG_TAG << "Publishing to topic:" << topic.left(16) 
             << "tag:" << tag << "ttl:" << ttl << "msg_len:" << message.length();
     
     QJsonObject params;
@@ -199,149 +139,221 @@ void WcRelay::publish(const QString& topic, const QString& message,
     params["tag"] = tag;
     params["prompt"] = prompt;
     
-    sendRequest("irn_publish", params, [this, topic, tag](const QJsonObject& response) {
-        if (response.contains("error")) {
-            QString errorMsg = response["error"].toObject()["message"].toString();
-            qCritical() << "[WcRelay] Publish FAILED to topic:" << topic.left(16) 
+    sendJsonRpcRequest("irn_publish", params, [this, topic, tag](const QJsonValue& /*result*/, 
+                                                                  const QJsonObject& err, 
+                                                                  qint64 /*id*/) {
+        if (!err.isEmpty()) {
+            QString errorMsg = err["message"].toString();
+            qCritical() << LOG_TAG << "Publish FAILED to topic:" << topic.left(16) 
                        << "tag:" << tag << "error:" << errorMsg;
             emit error("Publish failed: " + errorMsg);
         } else {
-            qInfo() << "[WcRelay] Published OK to topic:" << topic.left(16) << "tag:" << tag;
+            qInfo() << LOG_TAG << "Published OK to topic:" << topic.left(16) << "tag:" << tag;
         }
     });
 }
 
-void WcRelay::onConnected() {
-    qInfo() << "[WcRelay] Connected to relay server";
-    m_reconnectAttempts = 0;
-    m_pingTimer->start();
-    emit connected();
+QUrl WcRelay::buildConnectionUrl(const QString& baseUrl) {
+    // Build authenticated URL with JWT
+    QString authenticatedUrl = buildAuthenticatedRelayUrl(baseUrl, m_projectId, m_authKeyPair);
+    
+    if (authenticatedUrl.isEmpty()) {
+        qCritical() << LOG_TAG << "Failed to build authenticated relay URL";
+        return QUrl();
+    }
+    
+    qDebug() << LOG_TAG << "Authenticated URL:" << authenticatedUrl.left(80) << "...";
+    
+    return QUrl(authenticatedUrl);
 }
 
-void WcRelay::onDisconnected() {
-    qInfo() << "[WcRelay] Disconnected from relay server";
-    m_pingTimer->stop();
+void WcRelay::configureRequest(QNetworkRequest& request) {
+    // Call base implementation for default headers
+    DapWebSocket::DapWsClient::configureRequest(request);
+    
+    // WalletConnect-specific headers are already in URL query params via JWT
+}
+
+void WcRelay::onConnectedInternal() {
+    qInfo() << LOG_TAG << "Connected to relay server";
     
     // CRITICAL: Clear subscriptions - they are invalid after disconnect!
     // The relay server doesn't know about old subscription IDs after reconnect
     if (!m_subscriptions.isEmpty()) {
-        qInfo() << "[WcRelay] Clearing" << m_subscriptions.size() << "stale subscriptions";
+        qInfo() << LOG_TAG << "Clearing" << m_subscriptions.size() << "stale subscriptions";
         m_subscriptions.clear();
     }
     
-    // Also clear pending requests - they won't get responses
-    if (!m_pendingRequests.isEmpty()) {
-        qWarning() << "[WcRelay] Clearing" << m_pendingRequests.size() << "pending requests";
-        m_pendingRequests.clear();
-    }
+    // Clear pending requests on reconnect
+    m_pendingRequests.clear();
     
-    emit disconnected();
-    
-    // Attempt reconnect if appropriate
-    if (m_shouldReconnect && m_reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-        m_reconnectAttempts++;
-        int delay = qMin(1000 * (1 << m_reconnectAttempts), 30000);  // Exponential backoff, max 30s
-        qInfo() << "[WcRelay] Scheduling reconnect in" << delay << "ms";
-        m_reconnectTimer->start(delay);
-    }
+    // Call base implementation
+    DapWebSocket::DapWsClient::onConnectedInternal();
 }
 
-void WcRelay::onError(QAbstractSocket::SocketError socketError) {
-    QString errorMsg = m_socket->errorString();
-    qCritical() << "[WcRelay] WebSocket error:" << socketError << "-" << errorMsg;
-    emit error(errorMsg);
+void WcRelay::onDisconnectedInternal() {
+    qInfo() << LOG_TAG << "Disconnected from relay server";
+    
+    // Clear subscriptions
+    if (!m_subscriptions.isEmpty()) {
+        qInfo() << LOG_TAG << "Clearing" << m_subscriptions.size() << "subscriptions on disconnect";
+        m_subscriptions.clear();
+    }
+    
+    // Clear pending requests
+    m_pendingRequests.clear();
+    
+    // Call base implementation
+    DapWebSocket::DapWsClient::onDisconnectedInternal();
 }
+
+// ============================================================================
+// JSON-RPC Implementation (IRN Protocol)
+// ============================================================================
 
 void WcRelay::onTextMessageReceived(const QString& message) {
+    qDebug() << LOG_TAG << "Text message received, length:" << message.length() 
+             << "thread:" << QThread::currentThread()->objectName();
+    
     QJsonParseError parseError;
     QJsonDocument doc = QJsonDocument::fromJson(message.toUtf8(), &parseError);
     
     if (parseError.error != QJsonParseError::NoError) {
-        qWarning() << "[WcRelay] Failed to parse message:" << parseError.errorString();
+        qWarning() << LOG_TAG << "Failed to parse JSON-RPC message:" << parseError.errorString();
         return;
     }
     
-    QJsonObject obj = doc.object();
-    
-    // Check if it's a response to our request
-    if (obj.contains("id") && m_pendingRequests.contains(obj["id"].toVariant().toLongLong())) {
-        handleResponse(obj);
+    if (!doc.isObject()) {
+        qWarning() << LOG_TAG << "JSON-RPC message is not an object";
+        return;
     }
-    // Check if it's a subscription message
-    else if (obj.contains("method") && obj["method"].toString() == "irn_subscription") {
-        handleSubscriptionMessage(obj);
+    
+    handleJsonRpcMessage(doc.object());
+}
+
+void WcRelay::handleJsonRpcMessage(const QJsonObject& msg) {
+    // Check if it's a response (has "id" and "result"/"error")
+    if (msg.contains("id") && (msg.contains("result") || msg.contains("error"))) {
+        handleJsonRpcResponse(msg);
+    }
+    // Check if it's a notification (has "method" but no "id" or id is notification format)
+    else if (msg.contains("method")) {
+        handleJsonRpcNotification(msg);
     }
     else {
-        qDebug() << "[WcRelay] Unknown message type:" << message.left(100);
+        qWarning() << LOG_TAG << "Unknown JSON-RPC message format";
     }
 }
 
-void WcRelay::onPingTimeout() {
-    if (!isConnected()) {
+void WcRelay::handleJsonRpcResponse(const QJsonObject& response) {
+    qint64 id = response["id"].toVariant().toLongLong();
+    
+    auto it = m_pendingRequests.find(id);
+    if (it == m_pendingRequests.end()) {
+        qDebug() << LOG_TAG << "Response for unknown request ID:" << id;
         return;
     }
     
-    m_socket->ping();
+    PendingRequest pending = it.value();
+    m_pendingRequests.erase(it);
+    
+    if (!pending.callback) {
+        return;
+    }
+    
+    if (response.contains("error")) {
+        QJsonObject error = response["error"].toObject();
+        pending.callback(QJsonValue(), error, id);
+    } else {
+        pending.callback(response["result"], QJsonObject(), id);
+    }
 }
 
-void WcRelay::sendRequest(const QString& method, const QJsonObject& params, 
-                          std::function<void(const QJsonObject&)> callback) {
-    // WalletConnect v2 requires timestamp-based request IDs
-    // Format: timestamp in milliseconds * 1000 + counter
-    qint64 timestamp = QDateTime::currentMSecsSinceEpoch();
-    qint64 id = timestamp * 1000 + (m_requestId++ % 1000);
+void WcRelay::handleJsonRpcNotification(const QJsonObject& notification) {
+    QString method = notification["method"].toString();
+    QJsonValue params = notification["params"];
+    
+    qInfo() << LOG_TAG << "Received JSON-RPC notification:" << method;
+    
+    if (method == "irn_subscription") {
+        handleSubscriptionMessage(params);
+    } else {
+        qWarning() << LOG_TAG << "Unknown notification method:" << method;
+    }
+}
+
+qint64 WcRelay::generateRequestId() {
+    // WalletConnect uses timestamp-based IDs for compatibility
+    return QDateTime::currentMSecsSinceEpoch() * 1000 + (QRandomGenerator::global()->bounded(1000));
+}
+
+qint64 WcRelay::sendJsonRpcRequest(const QString& method, const QJsonObject& params, 
+                                    ResponseCallback callback) {
+    qint64 id = generateRequestId();
     
     QJsonObject request;
-    request["id"] = id;
     request["jsonrpc"] = "2.0";
+    request["id"] = id;
     request["method"] = method;
-    request["params"] = params;
-    
-    if (callback) {
-        m_pendingRequests[id] = callback;
+    if (!params.isEmpty()) {
+        request["params"] = params;
     }
     
-    QString json = QString::fromUtf8(QJsonDocument(request).toJson(QJsonDocument::Compact));
-    m_socket->sendTextMessage(json);
-    
-    qDebug() << "[WcRelay] Sent request:" << method << "id:" << id;
-}
-
-void WcRelay::handleResponse(const QJsonObject& response) {
-    qint64 id = response["id"].toVariant().toLongLong();
-    
-    auto callback = m_pendingRequests.take(id);
+    // Store pending request
     if (callback) {
-        callback(response);
+        PendingRequest pending;
+        pending.id = id;
+        pending.method = method;
+        pending.callback = callback;
+        m_pendingRequests[id] = pending;
     }
+    
+    QString jsonStr = QString::fromUtf8(QJsonDocument(request).toJson(QJsonDocument::Compact));
+    
+    qDebug() << LOG_TAG << "Sent request:" << method << "id:" << id;
+    
+    sendTextMessage(jsonStr);
+    
+    return id;
 }
 
-void WcRelay::handleSubscriptionMessage(const QJsonObject& message) {
-    QJsonObject params = message["params"].toObject();
-    QJsonObject data = params["data"].toObject();
+void WcRelay::sendJsonRpcResponse(qint64 id, const QJsonValue& result) {
+    QJsonObject response;
+    response["jsonrpc"] = "2.0";
+    response["id"] = id;
+    response["result"] = result;
+    
+    QString jsonStr = QString::fromUtf8(QJsonDocument(response).toJson(QJsonDocument::Compact));
+    sendTextMessage(jsonStr);
+}
+
+void WcRelay::handleSubscriptionMessage(const QJsonValue& params) {
+    QJsonObject paramsObj = params.toObject();
+    QJsonObject data = paramsObj["data"].toObject();
     
     QString topic = data["topic"].toString();
     QString payload = data["message"].toString();
+    qint64 id = paramsObj["id"].toVariant().toLongLong();
+    
+    qInfo() << LOG_TAG << "Subscription message - topic:" << topic.left(16) 
+            << "payload_len:" << payload.length() << "id:" << id;
     
     if (topic.isEmpty() || payload.isEmpty()) {
-        qWarning() << "[WcRelay] Invalid subscription message";
+        qWarning() << LOG_TAG << "Invalid subscription message - topic empty:" << topic.isEmpty() 
+                   << "payload empty:" << payload.isEmpty();
         return;
     }
     
-    qDebug() << "[WcRelay] Received message on topic:" << topic.left(16);
+    qInfo() << LOG_TAG << "Emitting messageReceived for topic:" << topic.left(16);
     
     // Acknowledge receipt
-    qint64 id = message["id"].toVariant().toLongLong();
-    QJsonObject ack;
-    ack["id"] = id;
-    ack["jsonrpc"] = "2.0";
-    ack["result"] = true;
-    
-    QString ackJson = QString::fromUtf8(QJsonDocument(ack).toJson(QJsonDocument::Compact));
-    m_socket->sendTextMessage(ackJson);
+    sendAcknowledgement(id);
     
     emit messageReceived(topic, payload);
 }
 
-} // namespace WalletConnect
+void WcRelay::sendAcknowledgement(qint64 id) {
+    sendJsonRpcResponse(id, true);
+}
 
+} // namespace WalletConnect

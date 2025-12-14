@@ -9,7 +9,7 @@
 #include "../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
-#include "QrDecoder.h"
+#include "DapQrDecoder.h"
 // Note: Using SDK structures from DataManager instead of local DapWalletInfo.h
 
 #include <QJsonDocument>
@@ -28,6 +28,8 @@
 #ifdef CAMERA_SCANNER_ENABLED
 #include <QPermissions>
 #endif
+
+static const char* LOG_TAG = "[WalletConnect]";
 
 // Transaction system
 #include "wallet/Helpers/CommandKeys.h"
@@ -1375,8 +1377,8 @@ QString DapModuleWalletConnect::buildCaip10Account(const QString& network, const
 }
 
 QString DapModuleWalletConnect::decodeQRFromImage(const QString& imagePath) {
-    // Delegate to isolated decoder to avoid header conflicts
-    return decodeQRFromImageFile(imagePath);
+    // Use QR decoder from qrscanner module
+    return DapQrDecoder::instance().decodeFromFile(imagePath);
 }
 
 void DapModuleWalletConnect::requestCameraPermission() {

@@ -1,6 +1,7 @@
 # WalletConnect Module for Cellframe Wallet
 # 
 # Provides WalletConnect v2 protocol support with custom 'cellframe' namespace
+# Uses generic WebSocket and QR scanner modules from cellframe-ui-sdk
 
 # WalletConnect Cloud Project ID
 # Get your own at: https://cloud.walletconnect.com
@@ -14,7 +15,7 @@ message(STATUS "WalletConnect Project ID: ${WC_PROJECT_ID}")
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SODIUM REQUIRED libsodium)
 
-# Module sources
+# Module sources (QR scanner moved to separate module)
 set(WALLETCONNECT_SOURCES
     WcTypes.h
     WcAuth.h
@@ -27,10 +28,6 @@ set(WALLETCONNECT_SOURCES
     WcMessageHandler.cpp
     DapModuleWalletConnect.h
     DapModuleWalletConnect.cpp
-    QrDecoder.h
-    QrDecoder.cpp
-    QrCameraScanner.h
-    QrCameraScanner.cpp
 )
 
 # Create library
@@ -54,8 +51,9 @@ target_link_libraries(dap-walletconnect PUBLIC
     Qt6::Network
     Qt6::WebSockets
     Qt6::Qml
-    ZXing::ZXing
     ${SODIUM_LIBRARIES}
+    dap-websocket   # Generic WebSocket module
+    dap-qrscanner   # QR code scanning module
 )
 
 # Qt6::Multimedia only for mobile platforms (camera QR scanner)
@@ -69,4 +67,3 @@ target_compile_definitions(dap-walletconnect PUBLIC
     QT_DEPRECATED_WARNINGS
     WC_PROJECT_ID="${WC_PROJECT_ID}"
 )
-

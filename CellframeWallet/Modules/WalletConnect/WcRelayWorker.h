@@ -2,6 +2,8 @@
  * Authors:
  * Copyright (c) DeM Labs Inc.
  * License: GNU General Public License
+ * 
+ * Worker that runs WcRelay in a dedicated thread using DapWsClientWorker
  */
 
 #ifndef WC_RELAY_WORKER_H
@@ -11,7 +13,9 @@
 #include <QThread>
 #include <QMutex>
 #include <QWaitCondition>
+#include <QMap>
 
+#include "DapWsClientWorker.h"
 #include "WcRelay.h"
 #include "WcMessageHandler.h"
 
@@ -22,13 +26,15 @@ namespace WalletConnect {
  * 
  * This ensures WebSocket communication continues even when
  * the main Qt event loop is paused (e.g., on Android background).
+ * 
+ * Uses DapWsClientWorker infrastructure with WalletConnect-specific extensions.
  */
 class WcRelayWorker : public QObject {
     Q_OBJECT
 
 public:
     explicit WcRelayWorker(const QString& projectId, QObject* parent = nullptr);
-    ~WcRelayWorker();
+    ~WcRelayWorker() override;
     
     /**
      * @brief Start the worker thread
@@ -104,7 +110,7 @@ signals:
     void responseSent(qint64 requestId, const QJsonValue& result);
     void processingError(const QString& error);
     
-    // Internal signals for thread communication (connected to relay via lambdas)
+    // Internal signals for thread communication
     void doConnect(const QString& relayUrl);
     void doDisconnect();
     void doSubscribe(const QString& topic);
@@ -113,15 +119,23 @@ signals:
                    int tag, int ttl, bool prompt);
 
 private:
+    void setupConnections();
+    void applyPendingKeys();  // Apply stored keys after m_messageHandler is created
+    
     QThread* m_thread = nullptr;
     WcRelay* m_relay = nullptr;
     WcMessageHandler* m_messageHandler = nullptr;
     QString m_projectId;
     mutable QMutex m_mutex;
     bool m_started = false;
+    
+    // Pending keys stored before m_messageHandler is created
+    QByteArray m_pendingSessionKey;
+    QString m_pendingSessionTopic;
+    QMap<QString, QByteArray> m_pendingPairingKeys;
+    WcMessageHandler::MethodCallback m_pendingMethodCallback;
 };
 
 } // namespace WalletConnect
 
 #endif // WC_RELAY_WORKER_H
-
