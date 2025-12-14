@@ -30,7 +30,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
     private static boolean qtReady = false;
     
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         
         // Check if launched with deep link
@@ -39,7 +39,7 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
     }
     
     @Override
-    protected void onNewIntent(Intent intent) {
+    public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         
