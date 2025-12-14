@@ -161,7 +161,7 @@ Item {
                     spacing: 4 * guiApp.scaleFactor
                     
                     Text {
-                        text: !wcAvailable ? qsTr("⚠️ Module not loaded") : qsTr("⚠️ Can't connect to relay")
+                        text: !wcAvailable ? qsTr("Module not loaded") : qsTr("Can't connect to relay")
                         font: mainFont.dapFont.medium12
                         color: "#ef4444"
                         Layout.alignment: Qt.AlignHCenter
@@ -289,10 +289,22 @@ Item {
                         border.color: currTheme.gray
                         border.width: 1
 
+                        Image {
+                            anchors.centerIn: parent
+                            width: 20 * guiApp.scaleFactor
+                            height: 20 * guiApp.scaleFactor
+                            source: pathResources + pathTheme + "/icons/other/qr.svg"
+                            sourceSize: Qt.size(width, height)
+                            visible: status === Image.Ready
+                        }
+                        
+                        // Fallback text if icon not found
                         Text {
                             anchors.centerIn: parent
-                            text: "📷"
-                            font.pixelSize: 18 * guiApp.scaleFactor
+                            text: "QR"
+                            font: mainFont.dapFont.bold10
+                            color: currTheme.white
+                            visible: parent.children[0].status !== Image.Ready
                         }
 
                         MouseArea {
@@ -365,11 +377,20 @@ Item {
                             Layout.fillWidth: true
                             spacing: 8 * guiApp.scaleFactor
 
-                            Text {
-                                text: "🔗"
-                                font.pixelSize: 32 * guiApp.scaleFactor
+                            Rectangle {
+                                Layout.preferredWidth: 48 * guiApp.scaleFactor
+                                Layout.preferredHeight: 48 * guiApp.scaleFactor
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.topMargin: 16 * guiApp.scaleFactor
+                                radius: 24 * guiApp.scaleFactor
+                                color: currTheme.mainBackground
+                                
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "WC"
+                                    font: mainFont.dapFont.bold14
+                                    color: currTheme.gray
+                                }
                             }
 
                             Text {
@@ -391,65 +412,101 @@ Item {
                             border.color: "#22c55e"
                             border.width: 1
 
-                            Row {
+                            RowLayout {
                                 id: sessionRow
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.fill: parent
                                 anchors.leftMargin: 12 * guiApp.scaleFactor
                                 anchors.rightMargin: 12 * guiApp.scaleFactor
                                 spacing: 12 * guiApp.scaleFactor
 
                                 // Status icon
                                 Rectangle {
-                                    width: 40 * guiApp.scaleFactor
-                                    height: 40 * guiApp.scaleFactor
+                                    Layout.preferredWidth: 40 * guiApp.scaleFactor
+                                    Layout.preferredHeight: 40 * guiApp.scaleFactor
+                                    Layout.alignment: Qt.AlignVCenter
                                     radius: 8 * guiApp.scaleFactor
                                     color: "#22c55e20"
 
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: 20 * guiApp.scaleFactor
+                                        height: 20 * guiApp.scaleFactor
+                                        source: pathResources + pathTheme + "/icons/other/check.svg"
+                                        sourceSize: Qt.size(width, height)
+                                        visible: status === Image.Ready
+                                    }
+                                    
+                                    // Fallback if icon not found
                                     Text {
                                         anchors.centerIn: parent
-                                        text: "✓"
-                                        font.pixelSize: 18 * guiApp.scaleFactor
+                                        text: "OK"
+                                        font.pixelSize: 12 * guiApp.scaleFactor
+                                        font.bold: true
                                         color: "#22c55e"
+                                        visible: parent.children[0].status !== Image.Ready
                                     }
                                 }
 
-                                // dApp info - calculated width
-                                Column {
-                                    width: sessionRow.width - 40 * guiApp.scaleFactor - 32 * guiApp.scaleFactor - 36 * guiApp.scaleFactor
-                                    anchors.verticalCenter: parent.verticalCenter
+                                // dApp info - fills remaining space
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignVCenter
                                     spacing: 2 * guiApp.scaleFactor
 
                                     Text {
-                                        width: parent.width
-                                        text: (wcAvailable && walletConnectModule.peerName) ? walletConnectModule.peerName : "Connected dApp"
+                                        Layout.fillWidth: true
+                                        text: {
+                                            if (wcAvailable && walletConnectModule.peerName && walletConnectModule.peerName.length > 0) {
+                                                return walletConnectModule.peerName
+                                            }
+                                            return "Connected dApp"
+                                        }
                                         font: mainFont.dapFont.bold12
                                         color: currTheme.white
                                         elide: Text.ElideRight
+                                        maximumLineCount: 1
                                     }
 
                                     Text {
-                                        width: parent.width
-                                        text: (wcAvailable && walletConnectModule.peerUrl) ? walletConnectModule.peerUrl : qsTr("Session active")
+                                        Layout.fillWidth: true
+                                        text: {
+                                            if (wcAvailable && walletConnectModule.peerUrl && walletConnectModule.peerUrl.length > 0) {
+                                                return walletConnectModule.peerUrl
+                                            }
+                                            return qsTr("Session active")
+                                        }
                                         font: mainFont.dapFont.regular10
                                         color: currTheme.gray
                                         elide: Text.ElideRight
+                                        maximumLineCount: 1
                                     }
                                 }
 
                                 // Disconnect button
                                 Rectangle {
-                                    width: 32 * guiApp.scaleFactor
-                                    height: 32 * guiApp.scaleFactor
+                                    Layout.preferredWidth: 32 * guiApp.scaleFactor
+                                    Layout.preferredHeight: 32 * guiApp.scaleFactor
+                                    Layout.alignment: Qt.AlignVCenter
                                     radius: 4 * guiApp.scaleFactor
                                     color: disconnectArea.containsMouse ? "#ef444440" : "transparent"
 
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: 14 * guiApp.scaleFactor
+                                        height: 14 * guiApp.scaleFactor
+                                        source: pathResources + pathTheme + "/icons/other/cross.svg"
+                                        sourceSize: Qt.size(width, height)
+                                        visible: status === Image.Ready
+                                    }
+                                    
+                                    // Fallback X
                                     Text {
                                         anchors.centerIn: parent
-                                        text: "✕"
+                                        text: "X"
                                         font.pixelSize: 14 * guiApp.scaleFactor
+                                        font.bold: true
                                         color: "#ef4444"
+                                        visible: parent.children[0].status !== Image.Ready
                                     }
 
                                     MouseArea {
@@ -500,13 +557,14 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "🌐"
-                            font.pixelSize: 32 * guiApp.scaleFactor
+                            text: "dApp"
+                            font: mainFont.dapFont.bold14
+                            color: "#3b82f6"
                         }
                     }
 
                     Text {
-                        text: pendingProposal ? (pendingProposal.peerName || "Unknown") : ""
+                        text: pendingProposal ? (pendingProposal.peerName || "Unknown dApp") : ""
                         font: mainFont.dapFont.bold14
                         color: currTheme.white
                         Layout.alignment: Qt.AlignHCenter
@@ -517,6 +575,8 @@ Item {
                         font: mainFont.dapFont.regular12
                         color: currTheme.gray
                         Layout.alignment: Qt.AlignHCenter
+                        Layout.maximumWidth: 300 * guiApp.scaleFactor
+                        elide: Text.ElideMiddle
                     }
                 }
 
@@ -537,9 +597,9 @@ Item {
                     spacing: 6 * guiApp.scaleFactor
                     Layout.leftMargin: 16 * guiApp.scaleFactor
 
-                    Text { text: "• " + qsTr("View your wallet addresses"); font: mainFont.dapFont.regular12; color: currTheme.gray }
-                    Text { text: "• " + qsTr("Request transaction signatures"); font: mainFont.dapFont.regular12; color: currTheme.gray }
-                    Text { text: "• " + qsTr("Access network information"); font: mainFont.dapFont.regular12; color: currTheme.gray }
+                    Text { text: "- " + qsTr("View your wallet addresses"); font: mainFont.dapFont.regular12; color: currTheme.gray }
+                    Text { text: "- " + qsTr("Request transaction signatures"); font: mainFont.dapFont.regular12; color: currTheme.gray }
+                    Text { text: "- " + qsTr("Access network information"); font: mainFont.dapFont.regular12; color: currTheme.gray }
                 }
 
                 Item { Layout.fillHeight: true }

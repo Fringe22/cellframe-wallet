@@ -27,13 +27,31 @@
 #include "wallet/Helpers/CommandKeys.h"
 #include "node_globals/NodeGlobals.h"
 
+#ifdef Q_OS_ANDROID
+#include <QJniObject>
+#include <QJniEnvironment>
+#endif
+
+#ifdef Q_OS_IOS
+#include "../../../../os/ios/IOSWalletConnect.h"
+#endif
+
 using namespace WalletConnect;
+
+// Static instance for platform-specific callbacks
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+static DapModuleWalletConnect* s_walletConnectInstance = nullptr;
+#endif
 
 DapModuleWalletConnect::DapModuleWalletConnect(DapModulesController* parent)
     : DapAbstractModule(parent)
     , m_modulesController(parent)
     , m_projectId(WalletConnect::DEFAULT_PROJECT_ID)
 {
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    s_walletConnectInstance = this;
+#endif
+    
     m_sessionKeyPair = generateX25519KeyPair();
     qInfo() << "[WalletConnect] Module created with default Project ID:" << m_projectId;
     
@@ -42,6 +60,16 @@ DapModuleWalletConnect::DapModuleWalletConnect(DapModulesController* parent)
         if (!m_initialized) {
             qInfo() << "[WalletConnect] Auto-initializing and restoring sessions...";
             initialize();
+            
+#ifdef Q_OS_ANDROID
+            // Notify Android that Qt is ready to receive deep links
+            notifyAndroidQtReady();
+#endif
+
+#ifdef Q_OS_IOS
+            // Initialize iOS URL handler for deep links
+            initIOSWalletConnectUrlHandler();
+#endif
         }
     });
     
@@ -551,6 +579,11 @@ void DapModuleWalletConnect::approveSession(qint64 proposalId, const QStringList
     
     emit sessionEstablished(sessionInfo);
     emit sessionStatusChanged();
+    
+#ifdef Q_OS_ANDROID
+    // Start background service to keep WebSocket alive
+    startBackgroundService();
+#endif
 }
 
 void DapModuleWalletConnect::rejectSession(qint64 proposalId, const QString& reason) {
@@ -671,6 +704,11 @@ void DapModuleWalletConnect::disconnectSession() {
         return;
     }
     
+#ifdef Q_OS_ANDROID
+    // Stop background service
+    stopBackgroundService();
+#endif
+    
     QJsonObject payload;
     payload["id"] = QDateTime::currentMSecsSinceEpoch();
     payload["jsonrpc"] = "2.0";
@@ -733,10 +771,23 @@ QVariantList DapModuleWalletConnect::getPendingRequests() const {
 void DapModuleWalletConnect::onRelayConnected() {
     qInfo() << "[WalletConnect] Connected to relay";
     
-    // Re-subscribe to active session topic if we have a restored session
+    // Re-subscribe to all active topics after reconnect
+    // (subscriptions are cleared on disconnect, so we must re-subscribe)
+    
+    // 1. Re-subscribe to active session topic
     if (!m_activeSession.topic.isEmpty() && !m_sessionSymKey.isEmpty()) {
-        qInfo() << "[WalletConnect] Re-subscribing to restored session topic:" << m_activeSession.topic.left(16);
+        qInfo() << "[WalletConnect] Re-subscribing to session topic:" << m_activeSession.topic.left(16);
         m_relay->subscribe(m_activeSession.topic);
+    }
+    
+    // 2. Re-subscribe to active pairing topics (for pending proposals)
+    for (auto it = m_pairings.begin(); it != m_pairings.end(); ++it) {
+        const QString& pairingTopic = it.key();
+        // Don't re-subscribe to session's pairing topic if session is already active
+        if (pairingTopic != m_activeSession.pairingTopic || m_activeSession.topic.isEmpty()) {
+            qInfo() << "[WalletConnect] Re-subscribing to pairing topic:" << pairingTopic.left(16);
+            m_relay->subscribe(pairingTopic);
+        }
     }
     
     emit connectionStatusChanged();
@@ -1279,6 +1330,11 @@ void DapModuleWalletConnect::loadSession() {
             << "topic:" << m_activeSession.topic.left(16);
     
     emit sessionStatusChanged();
+    
+#ifdef Q_OS_ANDROID
+    // Start background service to keep WebSocket alive
+    startBackgroundService();
+#endif
 }
 
 void DapModuleWalletConnect::clearSavedSession() {
@@ -1348,4 +1404,125 @@ void DapModuleWalletConnect::onTransactionResult(const QVariant& result, const Q
         emit requestCompleted(requestId, true, resultValue.toVariant());
     }
 }
+
+// ============= Android Deep Link & Background Service Support =============
+#ifdef Q_OS_ANDROID
+
+void DapModuleWalletConnect::notifyAndroidQtReady() {
+    QJniObject activity = QJniObject::callStaticObjectMethod(
+        "org/qtproject/qt/android/QtNative",
+        "activity",
+        "()Landroid/app/Activity;"
+    );
+    
+    if (activity.isValid()) {
+        QJniObject::callStaticMethod<void>(
+            "com/cellframe/wallet/WalletExportActivity",
+            "setQtReady",
+            "()V"
+        );
+        qInfo() << "[WalletConnect] Notified Android that Qt is ready for deep links";
+    }
+}
+
+void DapModuleWalletConnect::startBackgroundService() {
+    QJniObject activity = QJniObject::callStaticObjectMethod(
+        "org/qtproject/qt/android/QtNative",
+        "activity",
+        "()Landroid/app/Activity;"
+    );
+    
+    if (activity.isValid()) {
+        QJniObject peerNameJava = QJniObject::fromString(m_activeSession.peerMetadata.name);
+        
+        QJniObject::callStaticMethod<void>(
+            "com/cellframe/wallet/WalletConnectService",
+            "startService",
+            "(Landroid/content/Context;Ljava/lang/String;)V",
+            activity.object<jobject>(),
+            peerNameJava.object<jstring>()
+        );
+        qInfo() << "[WalletConnect] Started Android background service for:" << m_activeSession.peerMetadata.name;
+    }
+}
+
+void DapModuleWalletConnect::stopBackgroundService() {
+    QJniObject activity = QJniObject::callStaticObjectMethod(
+        "org/qtproject/qt/android/QtNative",
+        "activity",
+        "()Landroid/app/Activity;"
+    );
+    
+    if (activity.isValid()) {
+        QJniObject::callStaticMethod<void>(
+            "com/cellframe/wallet/WalletConnectService",
+            "stopService",
+            "(Landroid/content/Context;)V",
+            activity.object<jobject>()
+        );
+        qInfo() << "[WalletConnect] Stopped Android background service";
+    }
+}
+
+void DapModuleWalletConnect::handleDeepLinkUri(const QString& wcUri) {
+    qInfo() << "[WalletConnect] Deep link received:" << wcUri.left(50) << "...";
+    
+    // Ensure module is initialized
+    if (!m_initialized) {
+        qInfo() << "[WalletConnect] Module not initialized, initializing now...";
+        initialize();
+    }
+    
+    // Process the WalletConnect URI
+    if (pair(wcUri)) {
+        qInfo() << "[WalletConnect] Deep link pairing initiated successfully";
+        emit deepLinkReceived(wcUri);
+    } else {
+        qWarning() << "[WalletConnect] Failed to process deep link URI";
+        emit errorOccurred(tr("Invalid WalletConnect link"));
+    }
+}
+
+// JNI Callback - called from Java when deep link is received
+extern "C" JNIEXPORT void JNICALL
+Java_com_cellframe_wallet_WalletExportActivity_handleWalletConnectUri(JNIEnv *env, jclass clazz, jstring wcUri)
+{
+    Q_UNUSED(clazz);
+    
+    if (!s_walletConnectInstance) {
+        qWarning() << "[WalletConnect] JNI callback received but module instance is null";
+        return;
+    }
+    
+    const char* uriStr = env->GetStringUTFChars(wcUri, nullptr);
+    QString qUri = QString::fromUtf8(uriStr);
+    env->ReleaseStringUTFChars(wcUri, uriStr);
+    
+    // Use QMetaObject::invokeMethod to safely call from JNI thread
+    QMetaObject::invokeMethod(s_walletConnectInstance, "handleDeepLinkUri", 
+                              Qt::QueuedConnection, Q_ARG(QString, qUri));
+}
+
+#endif // Q_OS_ANDROID
+
+// ============= iOS Deep Link Support =============
+#ifdef Q_OS_IOS
+
+// iOS Callback - called from Objective-C when deep link is received
+extern "C" void handleIOSWalletConnectUri(const char* uri)
+{
+    if (!s_walletConnectInstance) {
+        qWarning() << "[WalletConnect] iOS callback received but module instance is null";
+        return;
+    }
+    
+    QString qUri = QString::fromUtf8(uri);
+    qInfo() << "[WalletConnect] iOS deep link received:" << qUri.left(50) << "...";
+    
+    // Use QMetaObject::invokeMethod to safely call from iOS thread
+    QMetaObject::invokeMethod(s_walletConnectInstance, "handleDeepLinkUri", 
+                              Qt::QueuedConnection, Q_ARG(QString, qUri));
+}
+
+#endif // Q_OS_IOS
 

@@ -23,6 +23,68 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
     public static native void handleExportResult(String walletName, String contentUri);
     public static native void handleImportResult(String tempFilePath, String originalUri);
     public static native void handleImportError(String error);
+    public static native void handleWalletConnectUri(String wcUri);
+    
+    // Store pending WalletConnect URI until Qt is ready
+    private static String pendingWcUri = null;
+    private static boolean qtReady = false;
+    
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        
+        // Check if launched with deep link
+        Intent intent = getIntent();
+        handleDeepLink(intent);
+    }
+    
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        
+        // Handle deep link when activity already exists
+        handleDeepLink(intent);
+    }
+    
+    private void handleDeepLink(Intent intent) {
+        if (intent == null) return;
+        
+        String action = intent.getAction();
+        Uri data = intent.getData();
+        
+        if (Intent.ACTION_VIEW.equals(action) && data != null) {
+            String scheme = data.getScheme();
+            
+            if ("wc".equals(scheme)) {
+                // WalletConnect URI: wc:topic@version?relay-protocol=irn&symKey=xxx
+                String wcUri = data.toString();
+                Log.i(TAG, "Received WalletConnect deep link: " + wcUri.substring(0, Math.min(50, wcUri.length())) + "...");
+                
+                if (qtReady) {
+                    // Qt is ready, call native method directly
+                    handleWalletConnectUri(wcUri);
+                } else {
+                    // Qt not ready yet, store for later
+                    pendingWcUri = wcUri;
+                    Log.i(TAG, "Qt not ready, storing WalletConnect URI for later");
+                }
+            }
+        }
+    }
+    
+    // Called from Qt when ready to receive deep links
+    public static void setQtReady() {
+        qtReady = true;
+        Log.i(TAG, "Qt is ready to receive deep links");
+        
+        // Process pending URI if any
+        if (pendingWcUri != null) {
+            Log.i(TAG, "Processing pending WalletConnect URI");
+            handleWalletConnectUri(pendingWcUri);
+            pendingWcUri = null;
+        }
+    }
     
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {

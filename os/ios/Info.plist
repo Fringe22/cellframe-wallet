@@ -100,6 +100,32 @@
     <key>NSCameraUsageDescription</key>
     <string>Camera access is used to scan QR codes for wallet addresses and transactions.</string>
     
+    <!-- WalletConnect URL Scheme -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>net.cellframe.wallet.walletconnect</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>wc</string>
+            </array>
+        </dict>
+    </array>
+    
+    <!-- Background Modes for WalletConnect -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+        <string>remote-notification</string>
+        <string>processing</string>
+    </array>
+    
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>net.cellframe.wallet.walletconnect.refresh</string>
+    </array>
+    
     <key>UILaunchScreen</key>
     <dict>
         <key>UIColorName</key>

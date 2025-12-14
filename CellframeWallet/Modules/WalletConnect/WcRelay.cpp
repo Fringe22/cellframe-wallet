@@ -221,6 +221,20 @@ void WcRelay::onConnected() {
 void WcRelay::onDisconnected() {
     qInfo() << "[WcRelay] Disconnected from relay server";
     m_pingTimer->stop();
+    
+    // CRITICAL: Clear subscriptions - they are invalid after disconnect!
+    // The relay server doesn't know about old subscription IDs after reconnect
+    if (!m_subscriptions.isEmpty()) {
+        qInfo() << "[WcRelay] Clearing" << m_subscriptions.size() << "stale subscriptions";
+        m_subscriptions.clear();
+    }
+    
+    // Also clear pending requests - they won't get responses
+    if (!m_pendingRequests.isEmpty()) {
+        qWarning() << "[WcRelay] Clearing" << m_pendingRequests.size() << "pending requests";
+        m_pendingRequests.clear();
+    }
+    
     emit disconnected();
     
     // Attempt reconnect if appropriate

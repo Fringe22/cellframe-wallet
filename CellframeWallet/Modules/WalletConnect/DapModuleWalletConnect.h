@@ -217,6 +217,19 @@ signals:
      * @param error Error message
      */
     void errorOccurred(const QString& error);
+    
+    /**
+     * @brief Emitted when deep link URI is received (Android/iOS)
+     * @param uri WalletConnect URI
+     */
+    void deepLinkReceived(const QString& uri);
+
+public slots:
+    /**
+     * @brief Handle deep link URI received from mobile OS
+     * @param wcUri WalletConnect URI
+     */
+    Q_INVOKABLE void handleDeepLinkUri(const QString& wcUri);
 
 private slots:
     void onRelayConnected();
@@ -253,6 +266,14 @@ private:
     QString getWalletAddress(const QString& walletName, const QString& network) const;
     QJsonObject getWalletData(const QString& walletName) const;
     QJsonArray getTransactionHistory(const QString& address, const QString& network) const;
+    
+#ifdef Q_OS_ANDROID
+    // Android-specific: notify that Qt is ready to receive deep links
+    void notifyAndroidQtReady();
+    // Android-specific: background service management
+    void startBackgroundService();
+    void stopBackgroundService();
+#endif
     
     WalletConnect::WcRelay* m_relay = nullptr;
     WalletConnect::X25519KeyPair m_sessionKeyPair;
