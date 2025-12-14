@@ -6,7 +6,7 @@ import QtQuick.Dialogs
 import "../../../"
 import "../../"
 import "../../controls"
-import "../../WalletConnect"
+import "qrc:/mode/horizontal/horizontalMode/forms/WalletConnect"
 import "qrc:/widgets" as Widgets
 
 Item {

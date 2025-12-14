@@ -10,11 +10,14 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QString>
-#include <QVideoSink>
-#include <QVideoFrame>
 #include <QImage>
 #include <QTimer>
 #include <QMutex>
+
+#ifdef CAMERA_SCANNER_ENABLED
+#include <QVideoSink>
+#include <QVideoFrame>
+#endif
 
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
@@ -25,6 +28,7 @@
  * 
  * Provides real-time QR code scanning from camera feed.
  * Uses ZXing-cpp for QR code detection.
+ * On desktop platforms, camera functionality is disabled.
  */
 class QrCameraScanner : public QObject {
     Q_OBJECT
@@ -33,8 +37,11 @@ class QrCameraScanner : public QObject {
     Q_PROPERTY(bool scanning READ isScanning NOTIFY scanningChanged)
     Q_PROPERTY(bool hasPermission READ hasPermission NOTIFY permissionChanged)
     Q_PROPERTY(QString lastResult READ lastResult NOTIFY qrCodeDetected)
+    Q_PROPERTY(bool cameraEnabled READ isCameraEnabled CONSTANT)
+#ifdef CAMERA_SCANNER_ENABLED
     Q_PROPERTY(QVideoSink* videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
     Q_PROPERTY(bool torchEnabled READ isTorchEnabled WRITE setTorchEnabled NOTIFY torchEnabledChanged)
+#endif
 
 public:
     explicit QrCameraScanner(QObject* parent = nullptr);
@@ -56,6 +63,16 @@ public:
     QString lastResult() const { return m_lastResult; }
     
     /**
+     * @brief Check if camera functionality is available on this platform
+     */
+#ifdef CAMERA_SCANNER_ENABLED
+    bool isCameraEnabled() const { return true; }
+#else
+    bool isCameraEnabled() const { return false; }
+#endif
+
+#ifdef CAMERA_SCANNER_ENABLED
+    /**
      * @brief Get the video sink for camera preview
      */
     QVideoSink* videoSink() const { return m_videoSink; }
@@ -74,6 +91,7 @@ public:
      * @brief Enable/disable torch/flashlight
      */
     void setTorchEnabled(bool enabled);
+#endif
 
 public slots:
     /**
@@ -120,6 +138,7 @@ signals:
      */
     void qrCodeDetected(const QString& result);
     
+#ifdef CAMERA_SCANNER_ENABLED
     /**
      * @brief Emitted when video sink changes
      */
@@ -129,6 +148,7 @@ signals:
      * @brief Emitted when torch state changes
      */
     void torchEnabledChanged();
+#endif
     
     /**
      * @brief Emitted when an error occurs
@@ -149,10 +169,13 @@ signals:
     void permissionRequestCompleted(bool granted);
 
 private slots:
+#ifdef CAMERA_SCANNER_ENABLED
     void processVideoFrame(const QVideoFrame& frame);
+#endif
     void onPermissionResult(bool granted);
 
 private:
+#ifdef CAMERA_SCANNER_ENABLED
     /**
      * @brief Convert QVideoFrame to QImage for processing
      */
@@ -162,6 +185,7 @@ private:
      * @brief Process image and detect QR code using ZXing
      */
     QString detectQrCode(const QImage& image);
+#endif
     
     /**
      * @brief Check camera permission on current platform
@@ -192,11 +216,9 @@ private:
     void openIOSImagePicker();
 #endif
     
+#ifdef CAMERA_SCANNER_ENABLED
     QVideoSink* m_videoSink = nullptr;
-    bool m_scanning = false;
-    bool m_hasPermission = false;
     bool m_torchEnabled = false;
-    QString m_lastResult;
     
     // Throttle frame processing
     QTimer* m_processTimer = nullptr;
@@ -209,6 +231,11 @@ private:
     
     static constexpr int PROCESS_INTERVAL_MS = 100;  // Process every 100ms
     static constexpr int COOLDOWN_MS = 2000;         // 2 second cooldown after detection
+#endif
+    
+    bool m_scanning = false;
+    bool m_hasPermission = false;
+    QString m_lastResult;
 };
 
 #endif // QR_CAMERA_SCANNER_H

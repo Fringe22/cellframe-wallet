@@ -55,39 +55,30 @@ set(CMAKE_AUTOUIC ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Core Qt components
+set(QT_CORE_COMPONENTS
+    Core
+    Gui
+    Widgets
+    Quick
+    Qml
+    Svg
+    Network
+    WebSockets
+    Core5Compat
+    LabsSettings
+    QuickControls2
+)
+
 if(NOT IOS)
-    find_package(Qt6 REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Quick
-        Qml
-        Svg
-        Network
-        WebSockets
-        Core5Compat
-        LabsSettings
-        QuickControls2
-        Core5Compat
-        Multimedia
-        Test
-    )
+    find_package(Qt6 REQUIRED COMPONENTS ${QT_CORE_COMPONENTS} Test)
 else()
-    find_package(Qt6 REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Quick
-        Qml
-        Svg
-        Network
-        WebSockets
-        Core5Compat
-        LabsSettings
-        QuickControls2
-        Core5Compat
-        Multimedia
-    )
+    find_package(Qt6 REQUIRED COMPONENTS ${QT_CORE_COMPONENTS})
+endif()
+
+# Qt6::Multimedia only required on mobile platforms (for camera QR scanner)
+if(ANDROID OR IOS)
+    find_package(Qt6 REQUIRED COMPONENTS Multimedia)
 endif()
 
 set(BRAND_BASE "Cellframe")
@@ -241,7 +232,6 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::WebSockets
     Qt6::Core5Compat
     Qt6::QuickControls2
-    Qt6::Multimedia
     cellframe-sdk
     dap_crypto
     dap-core
@@ -252,6 +242,11 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     ZXing::ZXing
     ${OPENSSL_LIBRARIES}
 )
+
+# Qt6::Multimedia only for mobile platforms (camera QR scanner)
+if(ANDROID OR IOS)
+    target_link_libraries(Cellframe-Wallet PRIVATE Qt6::Multimedia)
+endif()
 
 # WalletConnect compile definitions
 target_compile_definitions(Cellframe-Wallet PRIVATE WC_PROJECT_ID="${WC_PROJECT_ID}")

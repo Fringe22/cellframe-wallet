@@ -4,9 +4,6 @@ import QtQuick.Layouts
 import QtMultimedia
 import Qt5Compat.GraphicalEffects
 import QtQuick.Dialogs
-import "../../../"
-import "../../"
-import "../../controls"
 import "qrc:/widgets" as Widgets
 
 /**

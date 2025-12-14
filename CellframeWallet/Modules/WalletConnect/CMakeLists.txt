@@ -50,10 +50,15 @@ target_link_libraries(dap-walletconnect PUBLIC
     Qt6::Network
     Qt6::WebSockets
     Qt6::Qml
-    Qt6::Multimedia
     ZXing::ZXing
     ${SODIUM_LIBRARIES}
 )
+
+# Qt6::Multimedia only for mobile platforms (camera QR scanner)
+if(ANDROID OR IOS)
+    target_link_libraries(dap-walletconnect PUBLIC Qt6::Multimedia)
+    target_compile_definitions(dap-walletconnect PUBLIC CAMERA_SCANNER_ENABLED)
+endif()
 
 # Compile definitions
 target_compile_definitions(dap-walletconnect PUBLIC

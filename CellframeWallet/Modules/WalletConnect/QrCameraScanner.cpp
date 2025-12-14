@@ -11,7 +11,10 @@
 #include <QUrl>
 #include <QFile>
 #include <QGuiApplication>
+
+#ifdef CAMERA_SCANNER_ENABLED
 #include <QPermissions>
+#endif
 
 #ifdef Q_OS_ANDROID
 #include <QCoreApplication>
@@ -19,8 +22,10 @@
 #include <QJniEnvironment>
 #endif
 
+#ifdef CAMERA_SCANNER_ENABLED
 // ZXing headers (isolated to avoid conflicts)
 #include <ReadBarcode.h>
+#endif
 
 #define LOG_TAG "[QrCameraScanner]"
 
@@ -29,6 +34,7 @@ QrCameraScanner::QrCameraScanner(QObject* parent)
 {
     qInfo() << LOG_TAG << "QrCameraScanner created";
     
+#ifdef CAMERA_SCANNER_ENABLED
     // Setup process timer for throttling frame processing
     m_processTimer = new QTimer(this);
     m_processTimer->setInterval(PROCESS_INTERVAL_MS);
@@ -42,6 +48,7 @@ QrCameraScanner::QrCameraScanner(QObject* parent)
         m_detectionCooldown = false;
         qInfo() << LOG_TAG << "Detection cooldown ended";
     });
+#endif
     
     // Check permission on startup
     checkPermission();
@@ -53,6 +60,7 @@ QrCameraScanner::~QrCameraScanner()
     qInfo() << LOG_TAG << "QrCameraScanner destroyed";
 }
 
+#ifdef CAMERA_SCANNER_ENABLED
 void QrCameraScanner::setVideoSink(QVideoSink* sink)
 {
     if (m_videoSink == sink)
@@ -87,18 +95,19 @@ void QrCameraScanner::setTorchEnabled(bool enabled)
     // Note: Torch control is handled in QML via Camera.torchMode
     qInfo() << LOG_TAG << "Torch enabled:" << enabled;
 }
+#endif
 
 void QrCameraScanner::checkPermission()
 {
-#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-    // Use Qt 6.5+ QPermissions API for both Android and iOS
+#ifdef CAMERA_SCANNER_ENABLED
+    // Use Qt 6.5+ QPermissions API for mobile platforms
     QCameraPermission cameraPermission;
     Qt::PermissionStatus status = qApp->checkPermission(cameraPermission);
     m_hasPermission = (status == Qt::PermissionStatus::Granted);
     qInfo() << LOG_TAG << "Camera permission status:" << static_cast<int>(status);
 #else
-    // Desktop - assume permission granted
-    m_hasPermission = true;
+    // Desktop - camera not supported
+    m_hasPermission = false;
 #endif
     
     emit permissionChanged();
@@ -108,7 +117,7 @@ void QrCameraScanner::requestPermission()
 {
     qInfo() << LOG_TAG << "Requesting camera permission...";
     
-#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+#ifdef CAMERA_SCANNER_ENABLED
     // Use Qt 6.5+ QPermissions API
     QCameraPermission cameraPermission;
     qApp->requestPermission(cameraPermission, this, [this](const QPermission& permission) {
@@ -116,8 +125,9 @@ void QrCameraScanner::requestPermission()
         onPermissionResult(granted);
     });
 #else
-    // Desktop - permission always granted
-    onPermissionResult(true);
+    // Desktop - camera not available
+    emit errorOccurred(tr("Camera scanning not supported on desktop"));
+    onPermissionResult(false);
 #endif
 }
 
@@ -180,6 +190,7 @@ void QrCameraScanner::onPermissionResult(bool granted)
 
 void QrCameraScanner::startScanning()
 {
+#ifdef CAMERA_SCANNER_ENABLED
     if (m_scanning)
         return;
     
@@ -201,10 +212,14 @@ void QrCameraScanner::startScanning()
     }
     
     emit scanningChanged();
+#else
+    emit errorOccurred(tr("Camera scanning not supported on desktop"));
+#endif
 }
 
 void QrCameraScanner::stopScanning()
 {
+#ifdef CAMERA_SCANNER_ENABLED
     if (!m_scanning)
         return;
     
@@ -222,8 +237,10 @@ void QrCameraScanner::stopScanning()
     m_detectionCooldown = false;
     
     emit scanningChanged();
+#endif
 }
 
+#ifdef CAMERA_SCANNER_ENABLED
 void QrCameraScanner::processVideoFrame(const QVideoFrame& frame)
 {
     // Skip if not scanning or in cooldown
@@ -314,6 +331,7 @@ QString QrCameraScanner::detectQrCode(const QImage& image)
     
     return QString();
 }
+#endif
 
 QString QrCameraScanner::decodeFromImage(const QString& imagePath)
 {
