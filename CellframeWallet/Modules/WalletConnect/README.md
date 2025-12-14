@@ -34,11 +34,14 @@ This module adds WalletConnect v2 protocol support to Cellframe Wallet, enabling
 | `WcRelay.h/cpp` | WebSocket client for relay communication |
 | `DapModuleWalletConnect.h/cpp` | Main module with QML integration |
 | `WalletConnectQml.qml` | QML UI component |
+| `QrDecoder.h/cpp` | QR code decoding from image files using ZXing |
+| `QrCameraScanner.h/cpp` | Real-time QR code scanning from camera (mobile) |
 
 ## Dependencies
 
-- **Qt6**: Core, Network, WebSockets
+- **Qt6**: Core, Network, WebSockets, Multimedia
 - **libsodium**: Ed25519/X25519/ChaCha20-Poly1305 cryptography
+- **ZXing-cpp**: QR code detection and decoding
 
 ### Installing libsodium
 
@@ -132,10 +135,30 @@ python3 -m http.server 9090
 # Open http://localhost:9090
 ```
 
+## QR Code Scanning (Mobile)
+
+On mobile platforms (iOS/Android), the WalletConnect popup provides camera-based QR code scanning:
+
+### Features
+- **Real-time camera preview** with animated scanning frame
+- **Auto-detection** of WalletConnect QR codes
+- **Gallery picker** for selecting QR images
+- **Permission handling** with graceful fallbacks
+
+### Usage
+1. Open WalletConnect popup
+2. Tap the camera icon (📷) next to the URI input field
+3. Point camera at WalletConnect QR code
+4. Or tap "Choose from Gallery" to select an image
+
+### Platform Permissions
+- **Android**: `CAMERA`, `READ_MEDIA_IMAGES` (AndroidManifest.xml)
+- **iOS**: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription` (Info.plist)
+
 ## TODO
 
 - [ ] Integration with DapDataManager for real wallet data
 - [ ] Persistent session storage
-- [ ] Deep link support for mobile
-- [ ] QR code scanner integration
+- [x] Deep link support for mobile
+- [x] QR code scanner integration
 

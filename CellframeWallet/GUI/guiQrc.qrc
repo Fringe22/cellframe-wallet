@@ -471,6 +471,10 @@
         <file>horizontalMode/forms/Settings/MenuBlocks/DapPopupWindowsBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapSupportBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapWalletConnectBlock.qml</file>
+        <file>horizontalMode/forms/WalletConnect/DapQrScannerPopup.qml</file>
+        <file>horizontalMode/forms/WalletConnect/DapWalletConnectScreen.qml</file>
+        <file>horizontalMode/forms/WalletConnect/DapWalletConnectTab.qml</file>
+        <file>horizontalMode/forms/WalletConnect/DapWalletConnectTopPanel.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/ComboBoxPopupItem.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/HeaderItem.qml</file>
         <file>horizontalMode/forms/Settings/NodeSettings/NodeBlock.qml</file>

@@ -22,6 +22,7 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QGuiApplication>
 
 // Transaction system
 #include "wallet/Helpers/CommandKeys.h"
@@ -30,6 +31,7 @@
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
 #include <QJniEnvironment>
+#include <QCoreApplication>
 #endif
 
 #ifdef Q_OS_IOS
@@ -77,6 +79,22 @@ DapModuleWalletConnect::DapModuleWalletConnect(DapModulesController* parent)
     auto* expiryTimer = new QTimer(this);
     connect(expiryTimer, &QTimer::timeout, this, &DapModuleWalletConnect::checkSessionExpiry);
     expiryTimer->start(3600 * 1000);  // Check every hour
+    
+#ifdef Q_OS_ANDROID
+    // Handle application state changes to keep event loop active in background
+    // when WalletConnect session is active
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        handleApplicationStateChange(state);
+    });
+    
+    // Timer to keep event loop processing in background
+    m_backgroundKeepAliveTimer = new QTimer(this);
+    m_backgroundKeepAliveTimer->setInterval(100);  // Process events every 100ms
+    connect(m_backgroundKeepAliveTimer, &QTimer::timeout, this, []() {
+        // Force event loop to process pending events
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    });
+#endif
 }
 
 DapModuleWalletConnect::~DapModuleWalletConnect() {
@@ -1461,6 +1479,42 @@ void DapModuleWalletConnect::stopBackgroundService() {
             activity.object<jobject>()
         );
         qInfo() << "[WalletConnect] Stopped Android background service";
+    }
+}
+
+void DapModuleWalletConnect::handleApplicationStateChange(Qt::ApplicationState state) {
+    const char* stateStr = "Unknown";
+    switch (state) {
+        case Qt::ApplicationSuspended: stateStr = "Suspended"; break;
+        case Qt::ApplicationHidden: stateStr = "Hidden"; break;
+        case Qt::ApplicationInactive: stateStr = "Inactive"; break;
+        case Qt::ApplicationActive: stateStr = "Active"; break;
+    }
+    
+    qInfo() << "[WalletConnect] Application state changed to:" << stateStr 
+            << "Session active:" << isSessionActive();
+    
+    if (isSessionActive()) {
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
+            // App going to background with active session
+            // Start the keep-alive timer to process events
+            if (m_backgroundKeepAliveTimer && !m_backgroundKeepAliveTimer->isActive()) {
+                qInfo() << "[WalletConnect] Starting background keep-alive timer";
+                m_backgroundKeepAliveTimer->start();
+            }
+        } else if (state == Qt::ApplicationActive) {
+            // App coming to foreground
+            // Stop the keep-alive timer (event loop runs normally in foreground)
+            if (m_backgroundKeepAliveTimer && m_backgroundKeepAliveTimer->isActive()) {
+                qInfo() << "[WalletConnect] Stopping background keep-alive timer (app in foreground)";
+                m_backgroundKeepAliveTimer->stop();
+            }
+        }
+    } else {
+        // No active session - stop timer if running
+        if (m_backgroundKeepAliveTimer && m_backgroundKeepAliveTimer->isActive()) {
+            m_backgroundKeepAliveTimer->stop();
+        }
     }
 }
 

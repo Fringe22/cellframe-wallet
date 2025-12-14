@@ -69,6 +69,7 @@ if(NOT IOS)
         LabsSettings
         QuickControls2
         Core5Compat
+        Multimedia
         Test
     )
 else()
@@ -85,6 +86,7 @@ else()
         LabsSettings
         QuickControls2
         Core5Compat
+        Multimedia
     )
 endif()
 
@@ -239,6 +241,7 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::WebSockets
     Qt6::Core5Compat
     Qt6::QuickControls2
+    Qt6::Multimedia
     cellframe-sdk
     dap_crypto
     dap-core

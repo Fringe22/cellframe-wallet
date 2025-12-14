@@ -6,6 +6,7 @@ import QtQuick.Dialogs
 import "../../../"
 import "../../"
 import "../../controls"
+import "../../WalletConnect"
 import "qrc:/widgets" as Widgets
 
 Item {
@@ -16,6 +17,9 @@ Item {
     readonly property bool wcAvailable: typeof walletConnectModule !== "undefined"
     readonly property bool wcConnected: wcAvailable && walletConnectModule.isConnected
     readonly property bool wcSessionActive: wcAvailable && walletConnectModule.isSessionActive
+    
+    // Platform detection for mobile-specific features
+    readonly property bool isMobilePlatform: Qt.platform.os === "android" || Qt.platform.os === "ios"
 
     // Pending proposal/request data
     property var pendingProposal: null
@@ -280,7 +284,7 @@ Item {
                         }
                     }
 
-                    // Scan QR from image button
+                    // Scan QR button (camera on mobile, file picker on desktop)
                     Rectangle {
                         width: 44 * guiApp.scaleFactor
                         height: 44 * guiApp.scaleFactor
@@ -291,7 +295,8 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "\u25A3"  // Unicode QR-like symbol
+                            // Camera icon on mobile, QR icon on desktop
+                            text: isMobilePlatform ? "📷" : "\u25A3"
                             font.pixelSize: 18 * guiApp.scaleFactor
                             color: currTheme.white
                         }
@@ -301,12 +306,20 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: qrFileDialog.open()
+                            onClicked: {
+                                if (isMobilePlatform) {
+                                    // Open camera scanner on mobile
+                                    qrScannerPopup.open()
+                                } else {
+                                    // Open file dialog on desktop
+                                    qrFileDialog.open()
+                                }
+                            }
                         }
 
                         Widgets.DapCustomToolTip {
                             visible: scanArea.containsMouse
-                            contentText: qsTr("Scan QR from image file")
+                            contentText: isMobilePlatform ? qsTr("Scan QR code with camera") : qsTr("Scan QR from image file")
                         }
                     }
                 }
@@ -425,38 +438,43 @@ Item {
                                     }
                                 }
 
-                                // dApp info - fills remaining space
-                                ColumnLayout {
+                                // dApp info - fills remaining space using explicit width calculation
+                                Item {
+                                    id: sessionInfoContainer
+                                    // Calculate width: parent width minus icons and spacing
                                     Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignVCenter
-                                    spacing: 2 * guiApp.scaleFactor
+                                    Layout.fillHeight: true
+                                    
+                                    Column {
+                                        id: sessionInfoColumn
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 2 * guiApp.scaleFactor
 
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: {
-                                            if (wcAvailable && walletConnectModule.peerName && walletConnectModule.peerName.length > 0) {
-                                                return walletConnectModule.peerName
+                                        Text {
+                                            id: peerNameText
+                                            width: parent.width
+                                            text: wcAvailable ? (walletConnectModule.peerName || "Connected dApp") : "Connected dApp"
+                                            font: mainFont.dapFont.bold12
+                                            color: currTheme.white
+                                            elide: Text.ElideRight
+                                            maximumLineCount: 1
+                                            
+                                            Component.onCompleted: {
+                                                console.log("[WalletConnect QML] peerNameText width:", width, "text:", text)
                                             }
-                                            return "Connected dApp"
                                         }
-                                        font: mainFont.dapFont.bold12
-                                        color: currTheme.white
-                                        elide: Text.ElideRight
-                                        maximumLineCount: 1
-                                    }
 
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: {
-                                            if (wcAvailable && walletConnectModule.peerUrl && walletConnectModule.peerUrl.length > 0) {
-                                                return walletConnectModule.peerUrl
-                                            }
-                                            return qsTr("Session active")
+                                        Text {
+                                            id: peerUrlText
+                                            width: parent.width
+                                            text: wcAvailable ? (walletConnectModule.peerUrl || qsTr("Session active")) : qsTr("Session active")
+                                            font: mainFont.dapFont.regular10
+                                            color: currTheme.gray
+                                            elide: Text.ElideRight
+                                            maximumLineCount: 1
                                         }
-                                        font: mainFont.dapFont.regular10
-                                        color: currTheme.gray
-                                        elide: Text.ElideRight
-                                        maximumLineCount: 1
                                     }
                                 }
 
@@ -809,7 +827,7 @@ Item {
         hide();
     }
 
-    // File dialog for selecting QR code image
+    // File dialog for selecting QR code image (desktop fallback)
     FileDialog {
         id: qrFileDialog
         title: qsTr("Select QR Code Image")
@@ -831,6 +849,35 @@ Item {
                     }
                 }
             }
+        }
+    }
+    
+    // QR Camera Scanner Popup (mobile only)
+    DapQrScannerPopup {
+        id: qrScannerPopup
+        
+        // Use main window as parent for full-screen display
+        parent: Overlay.overlay
+        
+        onQrCodeScanned: function(uri) {
+            console.log("[WalletConnect] QR scanned from camera:", uri.substring(0, 50) + "...")
+            
+            if (uri.startsWith("wc:")) {
+                // Auto-connect when QR is scanned
+                if (wcAvailable && walletConnectModule.pair(uri)) {
+                    isConnecting = true
+                    console.log("[WalletConnect] Pairing initiated from QR scan")
+                }
+            } else {
+                console.log("[WalletConnect] Invalid WalletConnect URI from QR")
+                if (typeof mainWindow !== "undefined" && mainWindow.showInfoNotification) {
+                    mainWindow.showInfoNotification(qsTr("Invalid WalletConnect QR code"), "no_icon.png")
+                }
+            }
+        }
+        
+        onCancelled: {
+            console.log("[WalletConnect] QR scanner cancelled")
         }
     }
 }

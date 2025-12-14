@@ -11,6 +11,7 @@
 #include <QQmlEngine>
 #include <QHash>
 #include <QVariantMap>
+#include <QTimer>
 
 #include "../DapAbstractModule.h"
 #include "WcTypes.h"
@@ -273,6 +274,9 @@ private:
     // Android-specific: background service management
     void startBackgroundService();
     void stopBackgroundService();
+    // Keep event loop active in background
+    void handleApplicationStateChange(Qt::ApplicationState state);
+    QTimer* m_backgroundKeepAliveTimer = nullptr;
 #endif
     
     WalletConnect::WcRelay* m_relay = nullptr;

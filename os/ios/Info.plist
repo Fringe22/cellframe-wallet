@@ -100,6 +100,9 @@
     <key>NSCameraUsageDescription</key>
     <string>Camera access is used to scan QR codes for wallet addresses and transactions.</string>
     
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Photo library access is used to select QR code images for WalletConnect pairing.</string>
+    
     <!-- WalletConnect URL Scheme -->
     <key>CFBundleURLTypes</key>
     <array>

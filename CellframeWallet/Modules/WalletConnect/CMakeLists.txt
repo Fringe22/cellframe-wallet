@@ -23,6 +23,10 @@ set(WALLETCONNECT_SOURCES
     WcRelay.cpp
     DapModuleWalletConnect.h
     DapModuleWalletConnect.cpp
+    QrDecoder.h
+    QrDecoder.cpp
+    QrCameraScanner.h
+    QrCameraScanner.cpp
 )
 
 # Create library
@@ -46,8 +50,24 @@ target_link_libraries(dap-walletconnect PUBLIC
     Qt6::Network
     Qt6::WebSockets
     Qt6::Qml
+    Qt6::Multimedia
+    ZXing::ZXing
     ${SODIUM_LIBRARIES}
 )
+
+# Platform-specific libraries for camera permissions
+if(ANDROID)
+    target_link_libraries(dap-walletconnect PUBLIC
+        Qt6::CorePrivate
+    )
+endif()
+
+if(IOS)
+    find_library(AVFOUNDATION AVFoundation REQUIRED)
+    target_link_libraries(dap-walletconnect PUBLIC
+        ${AVFOUNDATION}
+    )
+endif()
 
 # Compile definitions
 target_compile_definitions(dap-walletconnect PUBLIC
