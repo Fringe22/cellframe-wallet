@@ -138,8 +138,9 @@ check_required_tools() {
         exit 1
     fi
     
-    if ! xcrun altool --version &> /dev/null; then
-        log_error "xcrun altool not found. Please install Xcode Command Line Tools"
+    # Check for iTMSTransporter (preferred over deprecated altool)
+    if ! xcrun iTMSTransporter -help &> /dev/null; then
+        log_error "xcrun iTMSTransporter not found. Please install Xcode Command Line Tools"
         exit 1
     fi
     
@@ -224,19 +225,31 @@ validate_app() {
     
     log_info "Validating app for App Store..."
     
-    VALIDATION_CMD="xcrun altool --validate-app -f \"$IPA_FILE\" -t ios"
-    VALIDATION_CMD="$VALIDATION_CMD --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\""
-    VALIDATION_CMD="$VALIDATION_CMD --output-format json"
+    # Use iTMSTransporter with verify mode instead of deprecated altool
+    # This is more reliable and doesn't have the timeout issues
+    VALIDATION_CMD="xcrun iTMSTransporter -m verify -assetFile \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
     
     log_info "Running validation command..."
     log_info "Command: $VALIDATION_CMD"
     
-    if eval $VALIDATION_CMD; then
-        log_success "App validation completed successfully"
-    else
-        log_error "App validation failed"
-        exit 1
-    fi
+    # Retry logic for transient network errors
+    MAX_RETRIES=3
+    RETRY_DELAY=30
+    
+    for ((i=1; i<=MAX_RETRIES; i++)); do
+        if eval $VALIDATION_CMD; then
+            log_success "App validation completed successfully"
+            return 0
+        else
+            if [ $i -lt $MAX_RETRIES ]; then
+                log_warning "Validation attempt $i failed, retrying in ${RETRY_DELAY}s..."
+                sleep $RETRY_DELAY
+            fi
+        fi
+    done
+    
+    log_error "App validation failed after $MAX_RETRIES attempts"
+    exit 1
 }
 
 # Upload to TestFlight
@@ -248,7 +261,7 @@ upload_to_testflight() {
     
     log_info "Uploading app to TestFlight..."
     
-    # Prepare upload command (switch to iTMSTransporter for upload)
+    # Prepare upload command using iTMSTransporter (replaces deprecated altool)
     UPLOAD_CMD="xcrun iTMSTransporter -m upload -assetFile \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
     
     # Note: iTMSTransporter does not take release notes; they should be added in App Store Connect after upload.
@@ -256,14 +269,26 @@ upload_to_testflight() {
     log_info "Running upload command..."
     log_info "Command: $UPLOAD_CMD"
     
-    if eval $UPLOAD_CMD; then
-        log_success "App uploaded to TestFlight successfully"
-        log_info "The app will be processed by Apple and should appear in TestFlight within 10-30 minutes"
-        log_info "You can check the status in App Store Connect"
-    else
-        log_error "App upload to TestFlight failed"
-        exit 1
-    fi
+    # Retry logic for transient network errors
+    MAX_RETRIES=3
+    RETRY_DELAY=60
+    
+    for ((i=1; i<=MAX_RETRIES; i++)); do
+        if eval $UPLOAD_CMD; then
+            log_success "App uploaded to TestFlight successfully"
+            log_info "The app will be processed by Apple and should appear in TestFlight within 10-30 minutes"
+            log_info "You can check the status in App Store Connect"
+            return 0
+        else
+            if [ $i -lt $MAX_RETRIES ]; then
+                log_warning "Upload attempt $i failed, retrying in ${RETRY_DELAY}s..."
+                sleep $RETRY_DELAY
+            fi
+        fi
+    done
+    
+    log_error "App upload to TestFlight failed after $MAX_RETRIES attempts"
+    exit 1
 }
 
 # Check TestFlight build status
@@ -272,17 +297,11 @@ check_build_status() {
         return 0
     fi
     
-    log_info "Checking TestFlight build status..."
-    
-    # Wait a bit for processing
-    sleep 5
-    
-    STATUS_CMD="xcrun altool --list-apps"
-    STATUS_CMD="$STATUS_CMD --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\""
-    STATUS_CMD="$STATUS_CMD --output-format json"
-    
-    log_info "Checking app status..."
-    eval $STATUS_CMD || log_warning "Could not retrieve app status"
+    log_info "Build uploaded successfully!"
+    log_info "Please check the build status in App Store Connect:"
+    log_info "  https://appstoreconnect.apple.com/apps"
+    log_info ""
+    log_info "Note: Build processing by Apple typically takes 10-30 minutes"
 }
 
 # Main execution
