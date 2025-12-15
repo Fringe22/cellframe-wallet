@@ -56,6 +56,9 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     connect(m_dispatcher, &Web3Dispatcher::approvalRequired,
             this, &DapModuleWeb3::onApprovalRequired);
     
+    // Create QR camera scanner for real-time QR detection (mobile only)
+    m_qrScanner = new DapQrCameraScanner(this);
+    
     // Initialize protocols
     initializeProtocols();
     

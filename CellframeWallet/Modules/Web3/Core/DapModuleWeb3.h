@@ -11,6 +11,7 @@
 #include "Web3Dispatcher.h"
 #include "../Protocol/IWeb3Protocol.h"
 #include "../Protocol/IWeb3Session.h"
+#include "DapQrCameraScanner.h"
 
 #include <QMap>
 #include <QTimer>
@@ -119,6 +120,12 @@ public:
     Q_INVOKABLE bool hasCameraPermission() const;
     Q_INVOKABLE bool isCameraScannerAvailable() const;
     
+    /**
+     * @brief Get QR camera scanner for real-time QR detection
+     * @return QrCameraScanner instance for QML binding
+     */
+    Q_INVOKABLE QObject* qrScanner() const { return m_qrScanner; }
+    
     // ==================== Data Providers ====================
     
     Q_INVOKABLE QStringList getAvailableWallets() const;
@@ -203,6 +210,7 @@ private:
     
     DapModulesController* m_modulesController = nullptr;
     Web3Dispatcher* m_dispatcher = nullptr;
+    DapQrCameraScanner* m_qrScanner = nullptr;
     
     // Protocols
     WcProtocol* m_wcProtocol = nullptr;

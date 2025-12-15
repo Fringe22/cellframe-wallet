@@ -50,7 +50,6 @@ Popup {
     property string detectedUri: ""
     property bool hasPermission: false
     property bool permissionRequested: false
-    property bool isProcessing: false
     
     // Signals
     signal qrCodeScanned(string uri)
@@ -121,43 +120,33 @@ Popup {
         
         console.log("[QrScanner] Starting camera...")
         cameraActive = true  // This will trigger camera.active = true via binding
-        // Delay scan timer start to give camera time to initialize
+        
+        // Start QR scanning after short delay for camera initialization
         scanStartDelay.start()
     }
     
     Timer {
         id: scanStartDelay
-        interval: 1500  // Wait 1.5 seconds for camera to initialize
+        interval: 500  // Wait for camera to initialize
         repeat: false
         onTriggered: {
-            console.log("[QrScanner] Starting scan timer, camera ready:", camera.active, "capture ready:", imageCapture.readyForCapture)
-            scanTimer.start()
+            console.log("[QrScanner] Starting real-time QR scanning...")
+            // Connect QR scanner to video sink and start scanning
+            if (typeof web3Module !== "undefined" && web3Module.qrScanner()) {
+                web3Module.qrScanner().videoSink = videoOutput.videoSink
+                web3Module.qrScanner().startScanning()
+            }
         }
     }
     
     function stopCamera() {
         console.log("[QrScanner] Stopping camera...")
-        scanTimer.stop()
+        // Stop QR scanner first
+        if (typeof web3Module !== "undefined" && web3Module.qrScanner()) {
+            web3Module.qrScanner().stopScanning()
+            web3Module.qrScanner().videoSink = null
+        }
         cameraActive = false  // This will trigger camera.active = false via binding
-    }
-    
-    function captureAndProcessFrame() {
-        if (!cameraActive || isProcessing)
-            return
-        
-        // Check if camera and capture are ready
-        if (!camera.active) {
-            console.log("[QrScanner] Camera not active, skipping capture")
-            return
-        }
-        
-        if (!imageCapture.readyForCapture) {
-            console.log("[QrScanner] ImageCapture not ready, skipping")
-            return
-        }
-        
-        isProcessing = true
-        imageCapture.captureToFile()
     }
     
     // Camera setup
@@ -187,46 +176,29 @@ Popup {
         }
     }
     
-    ImageCapture {
-        id: imageCapture
-        
-        onReadyForCaptureChanged: {
-            console.log("[QrScanner] ImageCapture readyForCapture:", readyForCapture)
-        }
-        
-        onImageSaved: function(id, fileName) {
-            // Process captured image with ZXing
-            if (typeof web3Module !== "undefined") {
-                var uri = web3Module.decodeQRFromImage("file://" + fileName)
-                if (uri && uri.startsWith("wc:")) {
-                    console.log("[QrScanner] QR detected from capture:", uri.substring(0, 50))
-                    handleQrDetected(uri)
-                }
-            }
-            isProcessing = false
-        }
-        
-        onErrorOccurred: function(id, error, message) {
-            console.log("[QrScanner] Capture error:", message)
-            isProcessing = false
-        }
-    }
-    
     CaptureSession {
         id: captureSession
         camera: camera
         videoOutput: videoOutput
-        imageCapture: imageCapture
     }
     
-    // Scan timer for periodic frame capture
-    Timer {
-        id: scanTimer
-        interval: 500  // Capture every 500ms for QR detection
-        repeat: true
-        running: false
+    // Connection to QR scanner for real-time detection (no shutter sound!)
+    Connections {
+        target: typeof web3Module !== "undefined" && web3Module.qrScanner() ? web3Module.qrScanner() : null
         
-        onTriggered: captureAndProcessFrame()
+        function onQrCodeDetected(result) {
+            console.log("[QrScanner] Real-time QR detected:", result.substring(0, 50))
+            if (result.startsWith("wc:")) {
+                handleQrDetected(result)
+            }
+        }
+        
+        function onErrorOccurred(error) {
+            console.log("[QrScanner] Scanner error:", error)
+            errorText.text = error
+            errorText.visible = true
+            errorTimer.restart()
+        }
     }
     
     // Main content
@@ -724,18 +696,6 @@ Popup {
         // Emit signal and close
         qrCodeScanned(uri)
         successCloseTimer.start()
-    }
-    
-    // ZXing QML integration for real-time scanning
-    // This requires ZXing QML wrapper to be properly set up
-    Connections {
-        target: videoOutput.videoSink
-        enabled: cameraActive
-        
-        function onVideoFrameChanged(frame) {
-            // Note: For production, integrate with QrCameraScanner C++ class
-            // via videoSink property binding for efficient frame processing
-        }
     }
 }
 
