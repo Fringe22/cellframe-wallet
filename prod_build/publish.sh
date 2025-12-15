@@ -227,7 +227,7 @@ validate_app() {
     
     # Use iTMSTransporter with verify mode instead of deprecated altool
     # This is more reliable and doesn't have the timeout issues
-    VALIDATION_CMD="xcrun iTMSTransporter -m verify -assetFile \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
+    VALIDATION_CMD="xcrun iTMSTransporter -m verify -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
     
     log_info "Running validation command..."
     log_info "Command: $VALIDATION_CMD"
@@ -262,7 +262,7 @@ upload_to_testflight() {
     log_info "Uploading app to TestFlight..."
     
     # Prepare upload command using iTMSTransporter (replaces deprecated altool)
-    UPLOAD_CMD="xcrun iTMSTransporter -m upload -assetFile \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
+    UPLOAD_CMD="xcrun iTMSTransporter -m upload -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
     
     # Note: iTMSTransporter does not take release notes; they should be added in App Store Connect after upload.
     
