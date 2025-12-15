@@ -69,9 +69,9 @@ Popup {
         stopCamera()
     }
     
-    // Connection for permission result from walletConnectModule
+    // Connection for permission result from web3Module
     Connections {
-        target: typeof walletConnectModule !== "undefined" ? walletConnectModule : null
+        target: typeof web3Module !== "undefined" ? web3Module : null
         
         function onCameraPermissionResult(granted) {
             console.log("[QrScanner] Permission result:", granted)
@@ -85,15 +85,15 @@ Popup {
     function checkAndRequestPermission() {
         console.log("[QrScanner] Checking camera permission...")
         
-        if (typeof walletConnectModule === "undefined") {
-            console.log("[QrScanner] walletConnectModule not available")
+        if (typeof web3Module === "undefined") {
+            console.log("[QrScanner] web3Module not available")
             hasPermission = false
             permissionRequested = true
             return
         }
         
         // Check if camera is available on this platform
-        if (!walletConnectModule.isCameraScannerAvailable()) {
+        if (!web3Module.isCameraScannerAvailable()) {
             console.log("[QrScanner] Camera not available on this platform")
             hasPermission = false
             permissionRequested = true
@@ -101,7 +101,7 @@ Popup {
         }
         
         // Check current permission
-        if (walletConnectModule.hasCameraPermission()) {
+        if (web3Module.hasCameraPermission()) {
             console.log("[QrScanner] Camera permission already granted")
             hasPermission = true
             permissionRequested = true
@@ -109,7 +109,7 @@ Popup {
         } else {
             console.log("[QrScanner] Requesting camera permission...")
             permissionRequested = true
-            walletConnectModule.requestCameraPermission()
+            web3Module.requestCameraPermission()
         }
     }
     
@@ -196,8 +196,8 @@ Popup {
         
         onImageSaved: function(id, fileName) {
             // Process captured image with ZXing
-            if (typeof walletConnectModule !== "undefined") {
-                var uri = walletConnectModule.decodeQRFromImage("file://" + fileName)
+            if (typeof web3Module !== "undefined") {
+                var uri = web3Module.decodeQRFromImage("file://" + fileName)
                 if (uri && uri.startsWith("wc:")) {
                     console.log("[QrScanner] QR detected from capture:", uri.substring(0, 50))
                     handleQrDetected(uri)
@@ -685,8 +685,8 @@ Popup {
         
         onAccepted: {
             console.log("[QrScanner] Selected image:", selectedFile)
-            if (typeof walletConnectModule !== "undefined") {
-                var uri = walletConnectModule.decodeQRFromImage(selectedFile)
+            if (typeof web3Module !== "undefined") {
+                var uri = web3Module.decodeQRFromImage(selectedFile)
                 if (uri && uri.startsWith("wc:")) {
                     handleQrDetected(uri)
                 } else {

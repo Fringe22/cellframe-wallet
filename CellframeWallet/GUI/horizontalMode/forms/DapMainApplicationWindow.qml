@@ -254,6 +254,17 @@ Rectangle {
         z: 10
     }
 
+    // Auto-show WalletConnect popup when proposal received
+    Connections {
+        target: typeof web3Module !== "undefined" ? web3Module : null
+        enabled: typeof web3Module !== "undefined"
+        
+        function onWcProposalReceived(proposalInfo) {
+            console.log("[MainWindow] Proposal received, showing popup")
+            walletConnectPopup.showProposal(proposalInfo)
+        }
+    }
+
     DapRemoveWalletPopup {
         id: removeWalletPopup
         anchors.fill: parent

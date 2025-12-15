@@ -362,60 +362,10 @@ QtObject {
 
     function rcvWebConnectRequest(rcvData)
     {
-        var isEqual = false
-        //filtering equeal sites requests
-        for(var i = 0; i < dapMessageBuffer.count; i++)
-        {
-            if(dapMessageBuffer.get(i).site === rcvData[0]){
-                isEqual = true
-                break;
-            }
-        }
-
-        var isContains = false;
-        for(var j = 0; j < dapWebSites.count; j++)
-        {
-            if(dapWebSites.get(j).site === rcvData[0])
-            {
-                isContains = true
-                if(!dapWebSites.get(j).enabled)
-                {
-                    app.webConnectRespond(false, rcvData[1])
-                    return
-                }
-            }
-        }
-
-        if(!isContains)
-            dapWebSites.append({site:rcvData[0],
-                                enabled: true})
-
-        if(!isEqual)
-        {
-            requestsMessageCounter++
-            dapMessageBuffer.append({indexRequest: rcvData[1],
-                                     site: rcvData[0],
-                                     date: getDate("yyyy-MM-dd, hh:mm ap")})
-
-            if(!isOpenRequests)
-            {
-                var isSingle
-                if(requestsMessageCounter > 1)
-                {
-                    isSingle = false
-                    webPopup.setDisplayText(isSingle, requestsMessageCounter, -1)
-                }
-                else
-                {
-                    isSingle = true
-                    webPopup.setDisplayText(isSingle, rcvData[0], rcvData[1])
-                }
-                if(!webPopup.isOpen)
-                {
-                    webPopup.openPopup()
-                }
-            }
-        }
+        // Legacy HTTP connect popup removed
+        // HTTP connections now go through Web3 module proposal flow (same as WalletConnect)
+        // The proposal popup is shown via web3Module.proposalReceived signal
+        console.log("[rcvWebConnectRequest] Legacy handler - HTTP now uses Web3 proposal flow")
     }
 
     function rcvNewVersion(currVer, data)

@@ -163,7 +163,7 @@ Controls.DapTopPanel {
             height: 32 * guiApp.scaleFactor
             radius: 4
             color: wcArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
-            visible: isNodeWorking && typeof walletConnectModule !== "undefined"
+            visible: isNodeWorking && typeof web3Module !== "undefined"
 
             // WalletConnect status indicator
             Rectangle {
@@ -174,9 +174,9 @@ Controls.DapTopPanel {
                 width: 8 * guiApp.scaleFactor
                 height: 8 * guiApp.scaleFactor
                 radius: 4 * guiApp.scaleFactor
-                color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isSessionActive) ? "#22c55e" : 
-                       (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#f59e0b" : "#6b7280"
-                visible: typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected
+                color: (typeof web3Module !== "undefined" && web3Module.wcSessionActive) ? "#22c55e" : 
+                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#6b7280"
+                visible: typeof web3Module !== "undefined" && web3Module.wcRelayConnected
             }
 
             Text {
@@ -188,10 +188,10 @@ Controls.DapTopPanel {
             Widgets.DapCustomToolTip {
                 visible: wcArea.containsMouse
                 contentText: {
-                    if (typeof walletConnectModule === "undefined") return qsTr("WalletConnect");
-                    return walletConnectModule.isSessionActive ? 
-                        qsTr("WalletConnect: Connected to ") + walletConnectModule.peerName :
-                        walletConnectModule.isConnected ? 
+                    if (typeof web3Module === "undefined") return qsTr("WalletConnect");
+                    return web3Module.wcSessionActive ? 
+                        qsTr("WalletConnect: Connected to ") + web3Module.wcPeerName :
+                        web3Module.wcRelayConnected ? 
                         qsTr("WalletConnect: Ready") : qsTr("WalletConnect: Connect to dApp");
                 }
                 onVisibleChanged: {

@@ -32,7 +32,7 @@ ColumnLayout {
         Layout.rightMargin: 16 * guiApp.scaleFactor
         height: 36 * guiApp.scaleFactor
         radius: 8 * guiApp.scaleFactor
-        color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#22c55e20" : "#ef444420"
+        color: (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#22c55e20" : "#ef444420"
 
         Row {
             anchors.centerIn: parent
@@ -43,18 +43,18 @@ ColumnLayout {
                 height: 8 * guiApp.scaleFactor
                 radius: 4 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
-                color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#22c55e" : "#ef4444"
+                color: (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#22c55e" : "#ef4444"
             }
 
             Text {
                 text: {
-                    if (typeof walletConnectModule === "undefined") return qsTr("Not available");
-                    return walletConnectModule.isConnected ? 
-                          (walletConnectModule.isSessionActive ? qsTr("Connected") : qsTr("Ready")) : 
+                    if (typeof web3Module === "undefined") return qsTr("Not available");
+                    return web3Module.wcRelayConnected ? 
+                          (web3Module.wcSessionActive ? qsTr("Connected") : qsTr("Ready")) : 
                           qsTr("Offline");
                 }
                 font: mainFont.dapFont.medium12
-                color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#22c55e" : "#ef4444"
+                color: (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#22c55e" : "#ef4444"
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -78,6 +78,7 @@ ColumnLayout {
 
     // Sessions list
     ScrollView {
+        id: settingsSessionsScrollView
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.leftMargin: 16 * guiApp.scaleFactor
@@ -85,12 +86,12 @@ ColumnLayout {
         clip: true
 
         ColumnLayout {
-            width: parent.width
+            width: settingsSessionsScrollView.availableWidth
             spacing: 8 * guiApp.scaleFactor
 
             // No sessions placeholder
             ColumnLayout {
-                visible: typeof walletConnectModule === "undefined" || !walletConnectModule.isSessionActive
+                visible: typeof web3Module === "undefined" || !web3Module.wcSessionActive
                 Layout.fillWidth: true
                 spacing: 8 * guiApp.scaleFactor
 
@@ -119,14 +120,14 @@ ColumnLayout {
 
             // Active session card
             Rectangle {
-                visible: typeof walletConnectModule !== "undefined" && walletConnectModule.isSessionActive
+                visible: typeof web3Module !== "undefined" && web3Module.wcSessionActive
                 Layout.fillWidth: true
                 height: 80 * guiApp.scaleFactor
                 radius: 8 * guiApp.scaleFactor
                 color: currTheme.mainBackground
                 
                 // Get session info for expiry
-                property var sessionInfo: typeof walletConnectModule !== "undefined" ? walletConnectModule.getSessionInfo() : ({})
+                property var sessionInfo: typeof web3Module !== "undefined" ? web3Module.wcSessionInfo() : ({})
 
                 RowLayout {
                     anchors.fill: parent
@@ -153,7 +154,7 @@ ColumnLayout {
                         spacing: 2 * guiApp.scaleFactor
 
                         Text {
-                            text: (typeof walletConnectModule !== "undefined" && walletConnectModule.peerName) ? walletConnectModule.peerName : "Connected dApp"
+                            text: (typeof web3Module !== "undefined" && web3Module.wcPeerName) ? web3Module.wcPeerName : "Connected dApp"
                             font: mainFont.dapFont.bold12
                             color: currTheme.white
                             elide: Text.ElideRight
@@ -161,7 +162,7 @@ ColumnLayout {
                         }
 
                         Text {
-                            text: (typeof walletConnectModule !== "undefined" && walletConnectModule.peerUrl) ? walletConnectModule.peerUrl : qsTr("Session active")
+                            text: (typeof web3Module !== "undefined" && web3Module.wcPeerUrl) ? web3Module.wcPeerUrl : qsTr("Session active")
                             font: mainFont.dapFont.regular10
                             color: currTheme.gray
                             elide: Text.ElideRight
@@ -199,8 +200,8 @@ ColumnLayout {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if (typeof walletConnectModule !== "undefined") {
-                                    walletConnectModule.disconnectSession()
+                                if (typeof web3Module !== "undefined") {
+                                    web3Module.wcDisconnect()
                                 }
                             }
                         }

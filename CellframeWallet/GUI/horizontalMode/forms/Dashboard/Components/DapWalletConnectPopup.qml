@@ -13,10 +13,14 @@ Item {
     id: walletConnectPopup
     anchors.fill: parent
 
-    // Check if WalletConnect module is available
-    readonly property bool wcAvailable: typeof walletConnectModule !== "undefined"
-    readonly property bool wcConnected: wcAvailable && walletConnectModule.isConnected
-    readonly property bool wcSessionActive: wcAvailable && walletConnectModule.isSessionActive
+    // Check if Web3 module is available
+    readonly property bool wcAvailable: typeof web3Module !== "undefined"
+    readonly property bool wcConnected: wcAvailable && web3Module.wcRelayConnected
+    readonly property bool wcSessionActive: wcAvailable && web3Module.wcSessionActive
+    
+    // All sessions (WC + HTTP)
+    readonly property var allSessions: wcAvailable ? web3Module.activeSessions : []
+    readonly property bool hasAnySessions: allSessions.length > 0
     
     // Platform detection for mobile-specific features
     readonly property bool isMobilePlatform: Qt.platform.os === "android" || Qt.platform.os === "ios"
@@ -25,30 +29,31 @@ Item {
     property var pendingProposal: null
     property var pendingRequest: null
     
+    // Session to disconnect (for confirmation popup)
+    property var sessionToDisconnect: null
+    
     // Connection state
     property bool isConnecting: false
 
     Connections {
-        target: wcAvailable ? walletConnectModule : null
+        target: wcAvailable ? web3Module : null
         enabled: wcAvailable
 
-        function onSessionProposalReceived(proposalInfo) {
+        function onWcProposalReceived(proposalInfo) {
             isConnecting = false
             pendingProposal = proposalInfo
             sessionProposalView.visible = true
             connectView.visible = false
         }
 
-        function onSessionEstablished(sessionInfo) {
+        function onWcSessionEstablished(sessionInfo) {
             isConnecting = false
             sessionProposalView.visible = false
             connectView.visible = true
-            // Auto-close popup after successful connection
-            closeTimer.start()
         }
 
-        function onRequestReceived(requestInfo) {
-            pendingRequest = requestInfo
+        function onApprovalRequired(requestId, method, params, sessionInfo) {
+            pendingRequest = {"id": requestId, "method": method, "params": params}
             requestPopup.open()
         }
 
@@ -59,7 +64,7 @@ Item {
             errorTimer.restart()
         }
         
-        function onConnectionStatusChanged() {
+        function onWcStatusChanged() {
             // Reset connecting state if relay disconnected
             if (!wcConnected) {
                 isConnecting = false
@@ -67,13 +72,6 @@ Item {
         }
     }
     
-    // Timer for auto-closing after successful session
-    Timer {
-        id: closeTimer
-        interval: 1500
-        onTriggered: hide()
-    }
-
     Timer {
         id: errorTimer
         interval: 5000
@@ -338,7 +336,7 @@ Item {
                         enabled: wcAvailable && uriInput.text.startsWith("wc:")
 
                         onClicked: {
-                            if (wcAvailable && walletConnectModule.pair(uriInput.text)) {
+                            if (wcAvailable && web3Module.wcPair(uriInput.text)) {
                                 isConnecting = true
                                 uriInput.text = ""
                             }
@@ -365,17 +363,18 @@ Item {
 
                 // Sessions list
                 ScrollView {
+                    id: sessionsScrollView
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
 
                     ColumnLayout {
-                        width: parent.width
+                        width: sessionsScrollView.availableWidth
                         spacing: 8 * guiApp.scaleFactor
 
                         // No sessions placeholder
                         ColumnLayout {
-                            visible: !wcSessionActive
+                            visible: !hasAnySessions
                             Layout.fillWidth: true
                             spacing: 8 * guiApp.scaleFactor
 
@@ -389,7 +388,7 @@ Item {
                                 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "WC"
+                                    text: "W3"
                                     font: mainFont.dapFont.bold14
                                     color: currTheme.gray
                                 }
@@ -403,108 +402,104 @@ Item {
                             }
                         }
 
-                        // Active session card
-                        Rectangle {
-                            id: activeSessionCard
-                            visible: wcSessionActive
-                            Layout.fillWidth: true
-                            implicitHeight: 72 * guiApp.scaleFactor
-                            radius: 8 * guiApp.scaleFactor
-                            color: currTheme.mainBackground
-                            border.color: "#22c55e"
-                            border.width: 1
+                        // Active sessions list (all protocols)
+                        Repeater {
+                            model: allSessions
 
-                            RowLayout {
-                                id: sessionRow
-                                anchors.fill: parent
-                                anchors.leftMargin: 12 * guiApp.scaleFactor
-                                anchors.rightMargin: 12 * guiApp.scaleFactor
-                                spacing: 12 * guiApp.scaleFactor
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: 72 * guiApp.scaleFactor
+                                radius: 8 * guiApp.scaleFactor
+                                color: currTheme.mainBackground
+                                border.color: modelData.protocolId === "walletconnect" ? "#22c55e" : "#3b82f6"
+                                border.width: 1
 
-                                // Status icon
-                                Rectangle {
-                                    Layout.preferredWidth: 36 * guiApp.scaleFactor
-                                    Layout.preferredHeight: 36 * guiApp.scaleFactor
-                                    Layout.alignment: Qt.AlignVCenter
-                                    radius: 8 * guiApp.scaleFactor
-                                    color: "#22c55e20"
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12 * guiApp.scaleFactor
+                                    anchors.rightMargin: 12 * guiApp.scaleFactor
+                                    spacing: 12 * guiApp.scaleFactor
 
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: "\u2713"  // Unicode checkmark
-                                        font.pixelSize: 18 * guiApp.scaleFactor
-                                        font.bold: true
-                                        color: "#22c55e"
-                                    }
-                                }
-
-                                // dApp info - fills remaining space using explicit width calculation
-                                Item {
-                                    id: sessionInfoContainer
-                                    // Calculate width: parent width minus icons and spacing
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    
-                                    Column {
-                                        id: sessionInfoColumn
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: 2 * guiApp.scaleFactor
+                                    // Protocol icon
+                                    Rectangle {
+                                        Layout.preferredWidth: 36 * guiApp.scaleFactor
+                                        Layout.preferredHeight: 36 * guiApp.scaleFactor
+                                        Layout.alignment: Qt.AlignVCenter
+                                        radius: 8 * guiApp.scaleFactor
+                                        color: modelData.protocolId === "walletconnect" ? "#22c55e20" : "#3b82f620"
 
                                         Text {
-                                            id: peerNameText
-                                            width: parent.width
-                                            text: wcAvailable ? (walletConnectModule.peerName || "Connected dApp") : "Connected dApp"
-                                            font: mainFont.dapFont.bold12
-                                            color: currTheme.white
-                                            elide: Text.ElideRight
-                                            maximumLineCount: 1
-                                            
-                                            Component.onCompleted: {
-                                                console.log("[WalletConnect QML] peerNameText width:", width, "text:", text)
+                                            anchors.centerIn: parent
+                                            text: modelData.protocolId === "walletconnect" ? "WC" : "HTTP"
+                                            font.pixelSize: modelData.protocolId === "walletconnect" ? 12 * guiApp.scaleFactor : 9 * guiApp.scaleFactor
+                                            font.bold: true
+                                            color: modelData.protocolId === "walletconnect" ? "#22c55e" : "#3b82f6"
+                                        }
+                                    }
+
+                                    // Session info
+                                    Item {
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        
+                                        Column {
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 2 * guiApp.scaleFactor
+
+                                            Text {
+                                                width: parent.width
+                                                text: modelData.peerName || "Connected Client"
+                                                font: mainFont.dapFont.bold12
+                                                color: currTheme.white
+                                                elide: Text.ElideRight
+                                                maximumLineCount: 1
+                                            }
+
+                                            Text {
+                                                width: parent.width
+                                                text: modelData.peerUrl || (modelData.protocolId === "walletconnect" ? "WalletConnect" : "HTTP API")
+                                                font: mainFont.dapFont.regular10
+                                                color: currTheme.gray
+                                                elide: Text.ElideRight
+                                                maximumLineCount: 1
                                             }
                                         }
+                                    }
+
+                                    // Disconnect button
+                                    Rectangle {
+                                        Layout.preferredWidth: 32 * guiApp.scaleFactor
+                                        Layout.preferredHeight: 32 * guiApp.scaleFactor
+                                        Layout.alignment: Qt.AlignVCenter
+                                        radius: 4 * guiApp.scaleFactor
+                                        color: disconnectMouseArea.containsMouse ? "#ef444440" : "transparent"
 
                                         Text {
-                                            id: peerUrlText
-                                            width: parent.width
-                                            text: wcAvailable ? (walletConnectModule.peerUrl || qsTr("Session active")) : qsTr("Session active")
-                                            font: mainFont.dapFont.regular10
-                                            color: currTheme.gray
-                                            elide: Text.ElideRight
-                                            maximumLineCount: 1
+                                            anchors.centerIn: parent
+                                            text: "\u2715"  // Unicode X mark
+                                            font.pixelSize: 14 * guiApp.scaleFactor
+                                            font.bold: true
+                                            color: "#ef4444"
                                         }
-                                    }
-                                }
 
-                                // Disconnect button
-                                Rectangle {
-                                    Layout.preferredWidth: 32 * guiApp.scaleFactor
-                                    Layout.preferredHeight: 32 * guiApp.scaleFactor
-                                    Layout.alignment: Qt.AlignVCenter
-                                    radius: 4 * guiApp.scaleFactor
-                                    color: disconnectArea.containsMouse ? "#ef444440" : "transparent"
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: "\u2715"  // Unicode X mark
-                                        font.pixelSize: 14 * guiApp.scaleFactor
-                                        font.bold: true
-                                        color: "#ef4444"
-                                    }
-
-                                    MouseArea {
-                                        id: disconnectArea
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: disconnectConfirmPopup.open()
-                                    }
-                                    
-                                    Widgets.DapCustomToolTip {
-                                        visible: disconnectArea.containsMouse
-                                        contentText: qsTr("Disconnect session")
+                                        MouseArea {
+                                            id: disconnectMouseArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                // Store session info for disconnect confirmation
+                                                walletConnectPopup.sessionToDisconnect = modelData
+                                                disconnectConfirmPopup.open()
+                                            }
+                                        }
+                                        
+                                        Widgets.DapCustomToolTip {
+                                            visible: disconnectMouseArea.containsMouse
+                                            contentText: qsTr("Disconnect session")
+                                        }
                                     }
                                 }
                             }
@@ -602,7 +597,7 @@ Item {
 
                         onClicked: {
                             if (pendingProposal && wcAvailable) {
-                                walletConnectModule.rejectSession(pendingProposal.id)
+                                web3Module.rejectProposal(pendingProposal.id)
                             }
                             sessionProposalView.visible = false
                             connectView.visible = true
@@ -618,10 +613,7 @@ Item {
 
                         onClicked: {
                             if (pendingProposal && wcAvailable) {
-                                walletConnectModule.approveSession(
-                                    pendingProposal.id,
-                                    walletConnectModule.getAvailableWallets()
-                                )
+                                web3Module.approveProposal(pendingProposal.id)
                             }
                             sessionProposalView.visible = false
                             connectView.visible = true
@@ -706,7 +698,7 @@ Item {
 
                     onClicked: {
                         if (pendingRequest && wcAvailable) {
-                            walletConnectModule.rejectRequest(pendingRequest.id)
+                            web3Module.rejectRequest(pendingRequest.id)
                         }
                         requestPopup.close()
                     }
@@ -721,7 +713,7 @@ Item {
 
                     onClicked: {
                         if (pendingRequest && wcAvailable) {
-                            walletConnectModule.approveRequest(pendingRequest.id)
+                            web3Module.approveRequest(pendingRequest.id)
                         }
                         requestPopup.close()
                     }
@@ -745,6 +737,10 @@ Item {
             border.width: 1
         }
 
+        onClosed: {
+            sessionToDisconnect = null
+        }
+
         ColumnLayout {
             anchors.fill: parent
             spacing: 16 * guiApp.scaleFactor
@@ -758,7 +754,7 @@ Item {
 
             Text {
                 text: qsTr("Are you sure you want to disconnect from") + "\n" + 
-                      ((wcAvailable && walletConnectModule.peerName) ? walletConnectModule.peerName : "this dApp") + "?"
+                      (sessionToDisconnect ? (sessionToDisconnect.peerName || "this client") : "this client") + "?"
                 font: mainFont.dapFont.regular12
                 color: currTheme.gray
                 wrapMode: Text.WordWrap
@@ -791,8 +787,8 @@ Item {
                     colorButtonTextNormal: currTheme.white
 
                     onClicked: {
-                        if (wcAvailable) {
-                            walletConnectModule.disconnectSession()
+                        if (wcAvailable && sessionToDisconnect) {
+                            web3Module.disconnectSession(sessionToDisconnect.sessionId)
                         }
                         disconnectConfirmPopup.close()
                     }
@@ -814,8 +810,8 @@ Item {
         popupFrame.opacity = 1;
         
         // Auto-initialize WalletConnect if not done
-        if (wcAvailable && !walletConnectModule.isInitialized()) {
-            walletConnectModule.initialize()
+        if (wcAvailable) {
+            web3Module.wcInitialize()
         }
     }
 
@@ -825,6 +821,17 @@ Item {
 
     function close() {
         hide();
+    }
+    
+    /**
+     * Show proposal popup with given proposal info
+     */
+    function showProposal(proposalInfo) {
+        console.log("[WalletConnect] showProposal called:", JSON.stringify(proposalInfo))
+        pendingProposal = proposalInfo
+        sessionProposalView.visible = true
+        connectView.visible = false
+        show()
     }
 
     // File dialog for selecting QR code image (desktop fallback)
@@ -837,7 +844,7 @@ Item {
             console.log("[WalletConnect] Selected QR image:", selectedFile)
             if (wcAvailable) {
                 // Call C++ method to decode QR from image
-                var uri = walletConnectModule.decodeQRFromImage(selectedFile)
+                var uri = web3Module.decodeQRFromImage(selectedFile)
                 if (uri && uri.startsWith("wc:")) {
                     uriInput.text = uri
                     console.log("[WalletConnect] QR decoded successfully")
@@ -864,7 +871,7 @@ Item {
             
             if (uri.startsWith("wc:")) {
                 // Auto-connect when QR is scanned
-                if (wcAvailable && walletConnectModule.pair(uri)) {
+                if (wcAvailable && web3Module.wcPair(uri)) {
                     isConnecting = true
                     console.log("[WalletConnect] Pairing initiated from QR scan")
                 }
@@ -881,4 +888,3 @@ Item {
         }
     }
 }
-

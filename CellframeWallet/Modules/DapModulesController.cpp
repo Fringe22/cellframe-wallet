@@ -18,7 +18,7 @@
 #include "Orders/DapModuleOrders.h"
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
-#include "WalletConnect/DapModuleWalletConnect.h"
+#include "Web3/Core/DapModuleWeb3.h"
 
 #include "node_globals/NodeGlobals.h"
 
@@ -109,7 +109,23 @@ void DapModulesController::initModules()
     addModule("diagnosticsModule", new DapModuleDiagnostics(this));
     addModule("ordersModule", new DapModuleOrders(this));
     addModule("nodeMasterModule", new DapModuleMasterNode(this));
-    addModule("walletConnectModule", new DapModuleWalletConnect(this));
+    
+    // Create Web3 module
+    auto* web3Module = new Web3::DapModuleWeb3(this);
+    addModule("web3Module", web3Module);
+    
+    // Connect legacy HTTP API signals from DapServiceController to Web3 module
+    connect(s_serviceCtrl, &DapServiceController::webConnectRespond, 
+            web3Module, [web3Module](bool accept, int index) {
+        web3Module->httpRespondToConnect(accept, index);
+    });
+    
+    // Forward HTTP connect requests to DapServiceController for backward compatibility
+    connect(web3Module, &Web3::DapModuleWeb3::httpConnectRequest,
+            s_serviceCtrl, &DapServiceController::rcvWebConenctRequest);
+    
+    // Set frontend connected status
+    web3Module->httpSetFrontendConnected(true);
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
     s_appEngine->rootContext()->setContextProperty("modulesController", this);

@@ -21,23 +21,23 @@ Page {
     property string errorMessage: ""
     
     Connections {
-        target: walletConnectModule
+        target: web3Module
         
-        function onSessionProposalReceived(proposalInfo) {
+        function onWcProposalReceived(proposalInfo) {
             pendingProposal = proposalInfo
             sessionProposalPopup.open()
         }
         
-        function onSessionEstablished(sessionInfo) {
+        function onWcSessionEstablished(sessionInfo) {
             sessionProposalPopup.close()
         }
         
-        function onSessionDisconnected(reason) {
+        function onWcSessionDisconnected(reason) {
             console.log("WalletConnect session disconnected:", reason)
         }
         
-        function onRequestReceived(requestInfo) {
-            pendingRequest = requestInfo
+        function onApprovalRequired(requestId, method, params, sessionInfo) {
+            pendingRequest = {"id": requestId, "method": method, "params": params}
             requestApprovalPopup.open()
         }
         
@@ -137,7 +137,7 @@ Page {
                     enabled: uriInput.text.startsWith("wc:")
                     
                     onClicked: {
-                        if (walletConnectModule.pair(uriInput.text)) {
+                        if (web3Module.wcPair(uriInput.text)) {
                             uriInput.text = ""
                         }
                     }
@@ -150,7 +150,7 @@ Page {
                     Layout.fillWidth: true
                     height: 40 * guiApp.scaleFactor
                     radius: 8 * guiApp.scaleFactor
-                    color: walletConnectModule.isConnected ? "#22c55e20" : "#ef444420"
+                    color: web3Module.wcRelayConnected ? "#22c55e20" : "#ef444420"
                     
                     Row {
                         anchors.centerIn: parent
@@ -161,14 +161,14 @@ Page {
                             height: 8 * guiApp.scaleFactor
                             radius: 4 * guiApp.scaleFactor
                             anchors.verticalCenter: parent.verticalCenter
-                            color: walletConnectModule.isConnected ? "#22c55e" : "#ef4444"
+                            color: web3Module.wcRelayConnected ? "#22c55e" : "#ef4444"
                         }
                         
                         Text {
-                            text: walletConnectModule.isConnected ? 
+                            text: web3Module.wcRelayConnected ? 
                                   qsTr("Connected to Relay") : qsTr("Disconnected")
                             font: mainFont.dapFont.medium12
-                            color: walletConnectModule.isConnected ? "#22c55e" : "#ef4444"
+                            color: web3Module.wcRelayConnected ? "#22c55e" : "#ef4444"
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -179,10 +179,10 @@ Page {
                     Layout.fillWidth: true
                     height: 44 * guiApp.scaleFactor
                     textButton: qsTr("Reconnect")
-                    visible: !walletConnectModule.isConnected
+                    visible: !web3Module.wcRelayConnected
                     
                     onClicked: {
-                        walletConnectModule.initialize()
+                        web3Module.wcInitialize()
                     }
                 }
             }
@@ -211,7 +211,7 @@ Page {
                 
                 // No session view
                 ColumnLayout {
-                    visible: !walletConnectModule.isSessionActive
+                    visible: !web3Module.wcSessionActive
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     spacing: 16 * guiApp.scaleFactor
@@ -243,7 +243,7 @@ Page {
                 
                 // Active session view
                 ColumnLayout {
-                    visible: walletConnectModule.isSessionActive
+                    visible: web3Module.wcSessionActive
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     spacing: 12 * guiApp.scaleFactor
@@ -270,13 +270,13 @@ Page {
                             spacing: 4 * guiApp.scaleFactor
                             
                             Text {
-                                text: walletConnectModule.peerName || "Unknown dApp"
+                                text: web3Module.wcPeerName || "Unknown dApp"
                                 font: mainFont.dapFont.bold14
                                 color: currTheme.white
                             }
                             
                             Text {
-                                text: walletConnectModule.peerUrl || ""
+                                text: web3Module.wcPeerUrl || ""
                                 font: mainFont.dapFont.regular12
                                 color: currTheme.gray
                             }
@@ -304,7 +304,7 @@ Page {
                         spacing: 8 * guiApp.scaleFactor
                         
                         Repeater {
-                            model: walletConnectModule.connectedChains || []
+                            model: web3Module.wcConnectedChains || []
                             
                             Rectangle {
                                 width: chainText.width + 16 * guiApp.scaleFactor
@@ -332,7 +332,7 @@ Page {
                         textButton: qsTr("Disconnect")
                         
                         onClicked: {
-                            walletConnectModule.disconnectSession()
+                            web3Module.wcDisconnect()
                         }
                     }
                 }
@@ -431,7 +431,7 @@ Page {
                     
                     onClicked: {
                         if (pendingProposal) {
-                            walletConnectModule.rejectSession(pendingProposal.id)
+                            web3Module.rejectProposal(pendingProposal.id)
                         }
                         sessionProposalPopup.close()
                     }
@@ -444,10 +444,7 @@ Page {
                     
                     onClicked: {
                         if (pendingProposal) {
-                            walletConnectModule.approveSession(
-                                pendingProposal.id, 
-                                walletConnectModule.getAvailableWallets()
-                            )
+                            web3Module.approveProposal(pendingProposal.id)
                         }
                     }
                 }
@@ -527,7 +524,7 @@ Page {
                     
                     onClicked: {
                         if (pendingRequest) {
-                            walletConnectModule.rejectRequest(pendingRequest.id)
+                            web3Module.rejectRequest(pendingRequest.id)
                         }
                         requestApprovalPopup.close()
                     }
@@ -540,7 +537,7 @@ Page {
                     
                     onClicked: {
                         if (pendingRequest) {
-                            walletConnectModule.approveRequest(pendingRequest.id)
+                            web3Module.approveRequest(pendingRequest.id)
                         }
                     }
                 }
@@ -550,8 +547,6 @@ Page {
     
     Component.onCompleted: {
         // Auto-initialize WalletConnect
-        if (!walletConnectModule.isInitialized()) {
-            walletConnectModule.initialize()
-        }
+        web3Module.wcInitialize()
     }
 }

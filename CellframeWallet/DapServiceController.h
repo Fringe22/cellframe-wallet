@@ -23,7 +23,7 @@
 
 #include "serviceClient/DapServiceClient.h"
 #include "DapAbstractCommand.h"
-#include "DapWebControllerForService.h"
+// DapWebControllerForService removed - HTTP API now handled by Web3::HttpProtocol
 #include "DapDictionaryCommand.h"
 
 #include "DapServiceControllerBase.h"
@@ -61,7 +61,7 @@ private:
 
     template <typename ServiceType, typename... TArgs>
     void addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args);
-    QSet<DapWebControllerForService::Commands> getWeb3CommandFilter(const QString& nodeMode);
+    // getWeb3CommandFilter moved to Web3::HttpProtocol
     
     // Certificate helper methods for callbacks
     void createCertificateHelper(const QString& storage, QVariantMap& params, QStringList& commands) const;
@@ -70,7 +70,7 @@ private:
 private:
     DapNotifyController      *m_dapNotifyController  = nullptr;
     DapDataManager* m_managerController = nullptr;
-    DapWebControllerForService *m_web3Controll = nullptr;
+    // m_web3Controll removed - HTTP API now handled by Web3::HttpProtocol
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
 

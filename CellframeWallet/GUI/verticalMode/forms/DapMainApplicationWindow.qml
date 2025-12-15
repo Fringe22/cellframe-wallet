@@ -187,7 +187,7 @@ Page {
                             Layout.preferredWidth: 24 * guiApp.scaleFactor
                             radius: 4
                             color: wcArea.containsMouse ? currTheme.rowHover : "transparent"
-                            visible: typeof walletConnectModule !== "undefined"
+                            visible: typeof web3Module !== "undefined"
 
                             // Status indicator
                             Rectangle {
@@ -196,9 +196,9 @@ Page {
                                 width: 6 * guiApp.scaleFactor
                                 height: 6 * guiApp.scaleFactor
                                 radius: 3 * guiApp.scaleFactor
-                                color: (typeof walletConnectModule !== "undefined" && walletConnectModule.isSessionActive) ? "#22c55e" : 
-                                       (typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected) ? "#f59e0b" : "#6b7280"
-                                visible: typeof walletConnectModule !== "undefined" && walletConnectModule.isConnected
+                                color: (typeof web3Module !== "undefined" && web3Module.wcSessionActive) ? "#22c55e" : 
+                                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#6b7280"
+                                visible: typeof web3Module !== "undefined" && web3Module.wcRelayConnected
                             }
 
                             Text {

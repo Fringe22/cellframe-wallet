@@ -1,0 +1,90 @@
+/*
+ * Authors:
+ * Copyright (c) DeM Labs Inc.
+ * License: GNU General Public License
+ */
+
+#ifndef HTTP_SESSION_H
+#define HTTP_SESSION_H
+
+#include "../IWeb3Session.h"
+#include <QJsonObject>
+
+namespace Web3 {
+
+/**
+ * @brief Simple HTTP session
+ * 
+ * HTTP sessions are simpler than WalletConnect:
+ * - Identified by client ID (IP or token)
+ * - No encryption
+ * - Can be persisted across app restarts
+ */
+class HttpSession : public IWeb3Session {
+    Q_OBJECT
+    
+public:
+    explicit HttpSession(const QString& clientId, QObject* parent = nullptr);
+    ~HttpSession() override = default;
+    
+    // ==================== IWeb3Session ====================
+    
+    QString sessionId() const override { return m_clientId; }
+    QString protocolId() const override { return "http"; }
+    QString peerName() const override { return m_peerName.isEmpty() ? "HTTP Client" : m_peerName; }
+    QString peerUrl() const override { return m_peerUrl; }
+    QString peerIcon() const override { return QString(); }
+    bool isActive() const override { return m_active; }
+    QDateTime connectedAt() const override { return m_connectedAt; }
+    QDateTime expiresAt() const override { return m_expiresAt; }
+    
+    // ==================== HTTP-specific ====================
+    
+    void setPeerName(const QString& name) { m_peerName = name; }
+    void setPeerUrl(const QString& url) { m_peerUrl = url; }
+    void setActive(bool active) { m_active = active; emit stateChanged(); }
+    void setExpiry(const QDateTime& expiry) { m_expiresAt = expiry; }
+    void setConnectedAt(const QDateTime& time) { m_connectedAt = time; }
+    
+    /**
+     * @brief Touch session to extend expiry
+     */
+    void touch();
+    
+    /**
+     * @brief Check if session has expired
+     */
+    bool isExpired() const { return QDateTime::currentDateTime() > m_expiresAt; }
+    
+    // ==================== Serialization ====================
+    
+    /**
+     * @brief Serialize session to JSON for persistence
+     */
+    QJsonObject toJson() const;
+    
+    /**
+     * @brief Restore session from JSON
+     * @return true if successfully restored
+     */
+    bool fromJson(const QJsonObject& json);
+    
+    /**
+     * @brief Create session from JSON
+     * @return New HttpSession or nullptr if invalid
+     */
+    static HttpSession* createFromJson(const QJsonObject& json, QObject* parent = nullptr);
+    
+private:
+    QString m_clientId;
+    QString m_peerName;
+    QString m_peerUrl;
+    bool m_active = true;
+    QDateTime m_connectedAt;
+    QDateTime m_expiresAt;
+};
+
+} // namespace Web3
+
+#endif // HTTP_SESSION_H
+
