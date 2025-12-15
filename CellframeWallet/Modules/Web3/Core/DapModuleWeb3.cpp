@@ -500,6 +500,10 @@ QString DapModuleWeb3::decodeQRFromImage(const QString& imagePath) {
 }
 
 QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
+    // Log every call for debugging
+    static int callCount = 0;
+    callCount++;
+    
     // Fast decode for real-time scanning
     QString localPath = imagePath;
     if (imagePath.startsWith("file://")) {
@@ -507,25 +511,29 @@ QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
         localPath = url.toLocalFile();
     }
     
+    // Log first call and path
+    if (callCount == 1) {
+        qWarning() << "[Web3-QR] decodeQRFromImageFast called, path:" << localPath;
+    }
+    
     QImage image(localPath);
     if (image.isNull()) {
-        // Only log occasionally to avoid spam
-        static int errorCount = 0;
-        if (++errorCount % 50 == 1) {
-            qWarning() << "[Web3] decodeQRFromImageFast: Failed to load image from:" << localPath;
+        if (callCount <= 3) {
+            qWarning() << "[Web3-QR] Failed to load image from:" << localPath;
         }
         return QString();
     }
     
-    // Log image info for debugging (first frame only)
-    static bool firstFrame = true;
-    if (firstFrame) {
-        qDebug() << "[Web3] First frame:" << image.width() << "x" << image.height() 
-                 << "format:" << image.format() << "path:" << localPath;
-        firstFrame = false;
+    // Log first successful frame
+    if (callCount == 1 || (callCount % 50 == 0)) {
+        qWarning() << "[Web3-QR] Frame" << callCount << ":" << image.width() << "x" << image.height();
     }
     
-    return DapQrDecoder::instance().decodeFromImageFast(image);
+    QString result = DapQrDecoder::instance().decodeFromImageFast(image);
+    if (!result.isEmpty()) {
+        qWarning() << "[Web3-QR] QR FOUND:" << result.left(50);
+    }
+    return result;
 }
 
 void DapModuleWeb3::requestCameraPermission() {
