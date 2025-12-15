@@ -157,8 +157,7 @@ Popup {
     function captureFrame() {
         isCapturing = true
         
-        // Grab at reduced resolution (400x400 is enough for QR)
-        // This significantly speeds up GPU->CPU transfer and ZXing processing
+        // Grab at reasonable resolution for QR detection
         videoOutput.grabToImage(function(result) {
             isCapturing = false
             if (result) {
@@ -168,9 +167,13 @@ Popup {
                 }
                 if (result.saveToFile(tempFilePath)) {
                     processGrabbedFrame(tempFilePath)
+                } else {
+                    console.log("[QrScanner] Failed to save frame to:", tempFilePath)
                 }
+            } else {
+                console.log("[QrScanner] grabToImage returned null result")
             }
-        }, Qt.size(400, 400))  // Reduced resolution for speed
+        }, Qt.size(640, 640))  // Higher resolution for better QR detection
     }
     
     function processGrabbedFrame(imagePath) {
@@ -178,9 +181,11 @@ Popup {
             // Use fast decode for real-time (no rotation/tryHarder)
             var uri = web3Module.decodeQRFromImageFast("file://" + imagePath)
             
-            if (uri && uri.startsWith("wc:")) {
-                console.log("[QrScanner] QR found in grabbed frame!")
-                handleQrDetected(uri)
+            if (uri && uri.length > 0) {
+                console.log("[QrScanner] QR detected:", uri.substring(0, 50))
+                if (uri.startsWith("wc:")) {
+                    handleQrDetected(uri)
+                }
             }
         }
     }

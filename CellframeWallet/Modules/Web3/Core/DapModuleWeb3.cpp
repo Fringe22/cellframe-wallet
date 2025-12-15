@@ -509,7 +509,15 @@ QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
     
     QImage image(localPath);
     if (image.isNull()) {
+        qWarning() << "[Web3] decodeQRFromImageFast: Failed to load image from:" << localPath;
         return QString();
+    }
+    
+    // Log image info for debugging
+    static int frameCount = 0;
+    if (++frameCount % 10 == 1) {  // Log every 10th frame
+        qDebug() << "[Web3] Scanning frame:" << image.width() << "x" << image.height() 
+                 << "format:" << image.format();
     }
     
     return DapQrDecoder::instance().decodeFromImageFast(image);
