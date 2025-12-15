@@ -116,6 +116,7 @@ public:
     // ==================== QR / Camera ====================
     
     Q_INVOKABLE QString decodeQRFromImage(const QString& imagePath);
+    Q_INVOKABLE QString decodeQRFromImageFast(const QString& imagePath);  // For real-time scanning
     Q_INVOKABLE void requestCameraPermission();
     Q_INVOKABLE bool hasCameraPermission() const;
     Q_INVOKABLE bool isCameraScannerAvailable() const;

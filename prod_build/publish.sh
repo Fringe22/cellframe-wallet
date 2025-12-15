@@ -271,32 +271,38 @@ validate_app() {
     
     # Build validation command based on tool type
     if [ "$UPLOAD_TOOL_TYPE" = "itms" ]; then
-        VALIDATION_CMD="\"$UPLOAD_TOOL\" -m verify -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
+        VALIDATION_CMD="\"$UPLOAD_TOOL\" -m verify -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\" -v eXtreme"
     else
-        # altool fallback
+        # altool fallback (deprecated but still works)
         VALIDATION_CMD="$UPLOAD_TOOL --validate-app -f \"$IPA_FILE\" -t ios --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\" --output-format json"
     fi
     
     log_info "Running validation command..."
     log_info "Command: $VALIDATION_CMD"
     
-    # Retry logic for transient network errors
-    MAX_RETRIES=3
-    RETRY_DELAY=30
+    # Retry logic for transient network errors (Apple servers can be slow)
+    MAX_RETRIES=5
+    RETRY_DELAY=60
     
     for ((i=1; i<=MAX_RETRIES; i++)); do
+        log_info "Validation attempt $i of $MAX_RETRIES..."
         if eval $VALIDATION_CMD; then
             log_success "App validation completed successfully"
             return 0
         else
             if [ $i -lt $MAX_RETRIES ]; then
                 log_warning "Validation attempt $i failed, retrying in ${RETRY_DELAY}s..."
+                log_info "If this persists, check Apple system status: https://developer.apple.com/system-status/"
                 sleep $RETRY_DELAY
             fi
         fi
     done
     
     log_error "App validation failed after $MAX_RETRIES attempts"
+    log_error "Please check:"
+    log_error "  1. Network connectivity to Apple servers"
+    log_error "  2. Apple system status: https://developer.apple.com/system-status/"
+    log_error "  3. Try using Transporter.app from Mac App Store"
     exit 1
 }
 
@@ -311,9 +317,9 @@ upload_to_testflight() {
     
     # Build upload command based on tool type
     if [ "$UPLOAD_TOOL_TYPE" = "itms" ]; then
-        UPLOAD_CMD="\"$UPLOAD_TOOL\" -m upload -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
+        UPLOAD_CMD="\"$UPLOAD_TOOL\" -m upload -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\" -v eXtreme"
     else
-        # altool fallback
+        # altool fallback (deprecated but still works)
         UPLOAD_CMD="$UPLOAD_TOOL --upload-app -f \"$IPA_FILE\" -t ios --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\" --output-format json"
     fi
     
@@ -322,11 +328,12 @@ upload_to_testflight() {
     log_info "Running upload command..."
     log_info "Command: $UPLOAD_CMD"
     
-    # Retry logic for transient network errors
-    MAX_RETRIES=3
-    RETRY_DELAY=60
+    # Retry logic for transient network errors (Apple servers can be slow)
+    MAX_RETRIES=5
+    RETRY_DELAY=90
     
     for ((i=1; i<=MAX_RETRIES; i++)); do
+        log_info "Upload attempt $i of $MAX_RETRIES..."
         if eval $UPLOAD_CMD; then
             log_success "App uploaded to TestFlight successfully"
             log_info "The app will be processed by Apple and should appear in TestFlight within 10-30 minutes"
@@ -335,12 +342,17 @@ upload_to_testflight() {
         else
             if [ $i -lt $MAX_RETRIES ]; then
                 log_warning "Upload attempt $i failed, retrying in ${RETRY_DELAY}s..."
+                log_info "If this persists, check Apple system status: https://developer.apple.com/system-status/"
                 sleep $RETRY_DELAY
             fi
         fi
     done
     
     log_error "App upload to TestFlight failed after $MAX_RETRIES attempts"
+    log_error "Please check:"
+    log_error "  1. Network connectivity to Apple servers"
+    log_error "  2. Apple system status: https://developer.apple.com/system-status/"
+    log_error "  3. Try using Transporter.app from Mac App Store"
     exit 1
 }
 

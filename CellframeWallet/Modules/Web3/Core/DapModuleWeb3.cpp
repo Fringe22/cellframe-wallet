@@ -15,6 +15,8 @@
 
 #include <QJsonDocument>
 #include <QGuiApplication>
+#include <QUrl>
+#include <QImage>
 
 #ifdef CAMERA_SCANNER_ENABLED
 #include <QPermissions>
@@ -495,6 +497,22 @@ void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
 
 QString DapModuleWeb3::decodeQRFromImage(const QString& imagePath) {
     return DapQrDecoder::instance().decodeFromFile(imagePath);
+}
+
+QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
+    // Fast decode for real-time scanning - no rotation/tryHarder
+    QString localPath = imagePath;
+    if (imagePath.startsWith("file://")) {
+        QUrl url(imagePath);
+        localPath = url.toLocalFile();
+    }
+    
+    QImage image(localPath);
+    if (image.isNull()) {
+        return QString();
+    }
+    
+    return DapQrDecoder::instance().decodeFromImageFast(image);
 }
 
 void DapModuleWeb3::requestCameraPermission() {

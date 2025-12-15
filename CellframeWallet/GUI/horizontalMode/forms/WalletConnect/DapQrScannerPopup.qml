@@ -139,11 +139,11 @@ Popup {
     // Timer for periodic frame grabbing (silent - no shutter sound!)
     Timer {
         id: frameGrabTimer
-        interval: 300  // Grab frame every 300ms
+        interval: 200  // Grab frame every 200ms
         repeat: true
         running: false
         onTriggered: {
-            if (cameraActive && videoOutput.visible) {
+            if (cameraActive && videoOutput.visible && !isCapturing) {
                 captureFrame()
             }
         }
@@ -151,30 +151,32 @@ Popup {
     
     // Flag to prevent overlapping frame captures
     property bool isCapturing: false
+    // Reuse single temp file to reduce IO
+    property string tempFilePath: ""
     
     function captureFrame() {
-        if (isCapturing) return
         isCapturing = true
         
+        // Grab at reduced resolution (400x400 is enough for QR)
+        // This significantly speeds up GPU->CPU transfer and ZXing processing
         videoOutput.grabToImage(function(result) {
             isCapturing = false
             if (result) {
-                // Save to temp file and decode
-                var tempPath = StandardPaths.writableLocation(StandardPaths.TempLocation) + "/qr_frame_" + Date.now() + ".png"
-                if (result.saveToFile(tempPath)) {
-                    processGrabbedFrame(tempPath)
-                } else {
-                    console.log("[QrScanner] Failed to save grabbed frame")
+                // Reuse same temp file path
+                if (tempFilePath === "") {
+                    tempFilePath = StandardPaths.writableLocation(StandardPaths.TempLocation) + "/qr_scan_frame.jpg"
+                }
+                if (result.saveToFile(tempFilePath)) {
+                    processGrabbedFrame(tempFilePath)
                 }
             }
-        })
+        }, Qt.size(400, 400))  // Reduced resolution for speed
     }
     
     function processGrabbedFrame(imagePath) {
         if (typeof web3Module !== "undefined") {
-            var uri = web3Module.decodeQRFromImage("file://" + imagePath)
-            // Clean up temp file
-            // Note: Qt doesn't have easy file delete from QML, but temp files auto-cleanup
+            // Use fast decode for real-time (no rotation/tryHarder)
+            var uri = web3Module.decodeQRFromImageFast("file://" + imagePath)
             
             if (uri && uri.startsWith("wc:")) {
                 console.log("[QrScanner] QR found in grabbed frame!")
