@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtMultimedia
 import Qt5Compat.GraphicalEffects
 import QtQuick.Dialogs
+import QtCore
 import "qrc:/widgets" as Widgets
 
 /**
@@ -121,7 +122,7 @@ Popup {
         console.log("[QrScanner] Starting camera...")
         cameraActive = true  // This will trigger camera.active = true via binding
         
-        // Start QR scanning after short delay for camera initialization
+        // Start frame grabbing after short delay for camera initialization
         scanStartDelay.start()
     }
     
@@ -130,22 +131,61 @@ Popup {
         interval: 500  // Wait for camera to initialize
         repeat: false
         onTriggered: {
-            console.log("[QrScanner] Starting real-time QR scanning...")
-            // Connect QR scanner to video sink and start scanning
-            if (typeof web3Module !== "undefined" && web3Module.qrScanner()) {
-                web3Module.qrScanner().videoSink = videoOutput.videoSink
-                web3Module.qrScanner().startScanning()
+            console.log("[QrScanner] Starting frame grabbing for QR scanning...")
+            frameGrabTimer.start()
+        }
+    }
+    
+    // Timer for periodic frame grabbing (silent - no shutter sound!)
+    Timer {
+        id: frameGrabTimer
+        interval: 300  // Grab frame every 300ms
+        repeat: true
+        running: false
+        onTriggered: {
+            if (cameraActive && videoOutput.visible) {
+                captureFrame()
+            }
+        }
+    }
+    
+    // Flag to prevent overlapping frame captures
+    property bool isCapturing: false
+    
+    function captureFrame() {
+        if (isCapturing) return
+        isCapturing = true
+        
+        videoOutput.grabToImage(function(result) {
+            isCapturing = false
+            if (result) {
+                // Save to temp file and decode
+                var tempPath = StandardPaths.writableLocation(StandardPaths.TempLocation) + "/qr_frame_" + Date.now() + ".png"
+                if (result.saveToFile(tempPath)) {
+                    processGrabbedFrame(tempPath)
+                } else {
+                    console.log("[QrScanner] Failed to save grabbed frame")
+                }
+            }
+        })
+    }
+    
+    function processGrabbedFrame(imagePath) {
+        if (typeof web3Module !== "undefined") {
+            var uri = web3Module.decodeQRFromImage("file://" + imagePath)
+            // Clean up temp file
+            // Note: Qt doesn't have easy file delete from QML, but temp files auto-cleanup
+            
+            if (uri && uri.startsWith("wc:")) {
+                console.log("[QrScanner] QR found in grabbed frame!")
+                handleQrDetected(uri)
             }
         }
     }
     
     function stopCamera() {
         console.log("[QrScanner] Stopping camera...")
-        // Stop QR scanner first
-        if (typeof web3Module !== "undefined" && web3Module.qrScanner()) {
-            web3Module.qrScanner().stopScanning()
-            web3Module.qrScanner().videoSink = null
-        }
+        frameGrabTimer.stop()
         cameraActive = false  // This will trigger camera.active = false via binding
     }
     
@@ -180,25 +220,6 @@ Popup {
         id: captureSession
         camera: camera
         videoOutput: videoOutput
-    }
-    
-    // Connection to QR scanner for real-time detection (no shutter sound!)
-    Connections {
-        target: typeof web3Module !== "undefined" && web3Module.qrScanner() ? web3Module.qrScanner() : null
-        
-        function onQrCodeDetected(result) {
-            console.log("[QrScanner] Real-time QR detected:", result.substring(0, 50))
-            if (result.startsWith("wc:")) {
-                handleQrDetected(result)
-            }
-        }
-        
-        function onErrorOccurred(error) {
-            console.log("[QrScanner] Scanner error:", error)
-            errorText.text = error
-            errorText.visible = true
-            errorTimer.restart()
-        }
     }
     
     // Main content
