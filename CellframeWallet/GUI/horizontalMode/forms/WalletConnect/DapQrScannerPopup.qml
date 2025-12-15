@@ -161,9 +161,12 @@ Popup {
         videoOutput.grabToImage(function(result) {
             isCapturing = false
             if (result) {
-                // Reuse same temp file path
+                // Reuse same temp file path (convert URL to local path)
                 if (tempFilePath === "") {
-                    tempFilePath = StandardPaths.writableLocation(StandardPaths.TempLocation) + "/qr_scan_frame.jpg"
+                    var tempUrl = StandardPaths.writableLocation(StandardPaths.TempLocation)
+                    // Convert file:// URL to local path for Android
+                    tempFilePath = tempUrl.toString().replace("file://", "") + "/qr_scan_frame.jpg"
+                    console.log("[QrScanner] Temp file path:", tempFilePath)
                 }
                 if (result.saveToFile(tempFilePath)) {
                     processGrabbedFrame(tempFilePath)
@@ -178,8 +181,8 @@ Popup {
     
     function processGrabbedFrame(imagePath) {
         if (typeof web3Module !== "undefined") {
-            // Use fast decode for real-time (no rotation/tryHarder)
-            var uri = web3Module.decodeQRFromImageFast("file://" + imagePath)
+            // Pass local file path (not URL)
+            var uri = web3Module.decodeQRFromImageFast(imagePath)
             
             if (uri && uri.length > 0) {
                 console.log("[QrScanner] QR detected:", uri.substring(0, 50))

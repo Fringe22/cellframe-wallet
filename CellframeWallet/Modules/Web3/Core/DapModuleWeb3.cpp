@@ -500,7 +500,7 @@ QString DapModuleWeb3::decodeQRFromImage(const QString& imagePath) {
 }
 
 QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
-    // Fast decode for real-time scanning - no rotation/tryHarder
+    // Fast decode for real-time scanning
     QString localPath = imagePath;
     if (imagePath.startsWith("file://")) {
         QUrl url(imagePath);
@@ -509,15 +509,20 @@ QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
     
     QImage image(localPath);
     if (image.isNull()) {
-        qWarning() << "[Web3] decodeQRFromImageFast: Failed to load image from:" << localPath;
+        // Only log occasionally to avoid spam
+        static int errorCount = 0;
+        if (++errorCount % 50 == 1) {
+            qWarning() << "[Web3] decodeQRFromImageFast: Failed to load image from:" << localPath;
+        }
         return QString();
     }
     
-    // Log image info for debugging
-    static int frameCount = 0;
-    if (++frameCount % 10 == 1) {  // Log every 10th frame
-        qDebug() << "[Web3] Scanning frame:" << image.width() << "x" << image.height() 
-                 << "format:" << image.format();
+    // Log image info for debugging (first frame only)
+    static bool firstFrame = true;
+    if (firstFrame) {
+        qDebug() << "[Web3] First frame:" << image.width() << "x" << image.height() 
+                 << "format:" << image.format() << "path:" << localPath;
+        firstFrame = false;
     }
     
     return DapQrDecoder::instance().decodeFromImageFast(image);
