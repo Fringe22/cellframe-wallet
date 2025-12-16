@@ -11,16 +11,10 @@
 #include "../../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
-#include "DapBarcodeReader.h"
 
 #include <QJsonDocument>
 #include <QGuiApplication>
 #include <QUrl>
-#include <QImage>
-
-#ifdef CAMERA_SCANNER_ENABLED
-#include <QPermissions>
-#endif
 
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
@@ -57,15 +51,6 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     m_dispatcher = new Web3Dispatcher(this);
     connect(m_dispatcher, &Web3Dispatcher::approvalRequired,
             this, &DapModuleWeb3::onApprovalRequired);
-    
-    // Create barcode reader for real-time QR detection
-    m_barcodeReader = new DapQrScanner::DapBarcodeReader(this);
-    connect(m_barcodeReader, &DapQrScanner::DapBarcodeReader::barcodeFound,
-            this, [this](const DapQrScanner::Barcode& barcode) {
-        emit barcodeDetected(barcode.text());
-    });
-    connect(m_barcodeReader, &DapQrScanner::DapBarcodeReader::errorOccurred,
-            this, &DapModuleWeb3::barcodeError);
     
     // Initialize protocols
     initializeProtocols();
@@ -497,64 +482,6 @@ void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
     } else {
         emit errorOccurred("Invalid WalletConnect link");
     }
-}
-
-// ==================== QR / Camera ====================
-
-QString DapModuleWeb3::decodeQRFromImage(const QString& imagePath) {
-    if (!m_barcodeReader) {
-        return QString();
-    }
-    auto barcode = m_barcodeReader->decodeFromFile(imagePath);
-    return barcode.isValid() ? barcode.text() : QString();
-}
-
-QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
-    // Same as regular decode - DapBarcodeReader handles optimization internally
-    return decodeQRFromImage(imagePath);
-}
-
-void DapModuleWeb3::requestCameraPermission() {
-#ifdef CAMERA_SCANNER_ENABLED
-    QCameraPermission perm;
-    qApp->requestPermission(perm, this, [this](const QPermission& p) {
-        bool granted = (p.status() == Qt::PermissionStatus::Granted);
-        qInfo() << "[Web3] Camera permission result:" << granted;
-        emit cameraPermissionResult(granted);
-    });
-#else
-    qWarning() << "[Web3] Camera not available (CAMERA_SCANNER_ENABLED not defined)";
-    emit cameraPermissionResult(false);
-#endif
-}
-
-bool DapModuleWeb3::hasCameraPermission() const {
-#ifdef CAMERA_SCANNER_ENABLED
-    QCameraPermission perm;
-    auto status = qApp->checkPermission(perm);
-    
-    // Status values: Undetermined(0), Granted(1), Denied(2)
-    qInfo() << "[Web3] hasCameraPermission check - status:" << static_cast<int>(status)
-            << "(0=Undetermined, 1=Granted, 2=Denied)";
-    
-    // Consider "Undetermined" as needing permission request
-    // Only "Granted" means we have permission
-    bool hasPermission = (status == Qt::PermissionStatus::Granted);
-    return hasPermission;
-#else
-    qWarning() << "[Web3] hasCameraPermission: CAMERA_SCANNER_ENABLED not defined";
-    return false;
-#endif
-}
-
-bool DapModuleWeb3::isCameraScannerAvailable() const {
-#ifdef CAMERA_SCANNER_ENABLED
-    qInfo() << "[Web3] isCameraScannerAvailable: true";
-    return true;
-#else
-    qWarning() << "[Web3] isCameraScannerAvailable: false (CAMERA_SCANNER_ENABLED not defined)";
-    return false;
-#endif
 }
 
 // ==================== Data Providers ====================

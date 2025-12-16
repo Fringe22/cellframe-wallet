@@ -70,15 +70,22 @@ Popup {
         stopScanning()
     }
     
-    // Connection for permission result from web3Module
+    // Connection for permission result from qrScannerModule
     Connections {
-        target: typeof web3Module !== "undefined" ? web3Module : null
+        target: typeof qrScannerModule !== "undefined" ? qrScannerModule : null
         
-        function onCameraPermissionResult(granted) {
+        function onPermissionResult(granted) {
             console.log("[QrScanner] Permission result:", granted)
             hasPermission = granted
             if (granted && qrScannerPopup.visible) {
                 startScanning()
+            }
+        }
+        
+        function onBarcodeDetected(text) {
+            console.log("[QrScanner] Barcode from module:", text.substring(0, 50))
+            if (text.startsWith("wc:")) {
+                handleQrDetected(text)
             }
         }
     }
@@ -86,18 +93,18 @@ Popup {
     function checkAndRequestPermission() {
         console.log("[QrScanner] ========= PERMISSION CHECK START =========")
         
-        if (typeof web3Module === "undefined") {
-            console.log("[QrScanner] ERROR: web3Module not available")
+        if (typeof qrScannerModule === "undefined") {
+            console.log("[QrScanner] ERROR: qrScannerModule not available")
             hasPermission = false
             permissionRequested = true
             return
         }
         
-        console.log("[QrScanner] web3Module available")
+        console.log("[QrScanner] qrScannerModule available")
         
         // Check if camera is available on this platform
-        var scannerAvailable = web3Module.isCameraScannerAvailable()
-        console.log("[QrScanner] isCameraScannerAvailable:", scannerAvailable)
+        var scannerAvailable = qrScannerModule.cameraAvailable
+        console.log("[QrScanner] cameraAvailable:", scannerAvailable)
         
         if (!scannerAvailable) {
             console.log("[QrScanner] Camera not available on this platform")
@@ -107,8 +114,8 @@ Popup {
         }
         
         // Check current permission
-        var currentPermission = web3Module.hasCameraPermission()
-        console.log("[QrScanner] hasCameraPermission:", currentPermission)
+        var currentPermission = qrScannerModule.hasPermission
+        console.log("[QrScanner] hasPermission:", currentPermission)
         
         if (currentPermission) {
             console.log("[QrScanner] Camera permission already granted, starting...")
@@ -118,7 +125,7 @@ Popup {
         } else {
             console.log("[QrScanner] Permission NOT granted, requesting...")
             permissionRequested = true
-            web3Module.requestCameraPermission()
+            qrScannerModule.requestPermission()
         }
         
         console.log("[QrScanner] ========= PERMISSION CHECK END =========")
@@ -188,10 +195,10 @@ Popup {
     }
     
     function processGrabbedFrame(imagePath) {
-        if (typeof web3Module === "undefined") return
+        if (typeof qrScannerModule === "undefined") return
         
         // Use ZXing decoder (works reliably on all platforms)
-        var uri = web3Module.decodeQRFromImageFast(imagePath)
+        var uri = qrScannerModule.decodeFromImage(imagePath)
         
         if (uri && uri.length > 0) {
             console.log("[QrScanner] QR detected:", uri.substring(0, 50))
@@ -617,7 +624,7 @@ Popup {
                             if (Qt.platform.os === "android") {
                                 // Try to request permission again first
                                 console.log("[QrScanner] Android: Re-requesting camera permission...")
-                                web3Module.requestCameraPermission()
+                                qrScannerModule.requestPermission()
                             } else if (Qt.platform.os === "ios") {
                                 // iOS: Open app settings
                                 Qt.openUrlExternally("app-settings:")
@@ -706,8 +713,8 @@ Popup {
         
         onAccepted: {
             console.log("[QrScanner] Selected image:", selectedFile)
-            if (typeof web3Module !== "undefined") {
-                var uri = web3Module.decodeQRFromImage(selectedFile)
+            if (typeof qrScannerModule !== "undefined") {
+                var uri = qrScannerModule.decodeFromFile(selectedFile.toString())
                 if (uri && uri.startsWith("wc:")) {
                     handleQrDetected(uri)
                 } else {

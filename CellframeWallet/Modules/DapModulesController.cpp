@@ -18,6 +18,7 @@
 #include "Orders/DapModuleOrders.h"
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
+#include "QrScanner/DapModuleQrScanner.h"
 #include "Web3/Core/DapModuleWeb3.h"
 
 #include "node_globals/NodeGlobals.h"
@@ -109,6 +110,9 @@ void DapModulesController::initModules()
     addModule("diagnosticsModule", new DapModuleDiagnostics(this));
     addModule("ordersModule", new DapModuleOrders(this));
     addModule("nodeMasterModule", new DapModuleMasterNode(this));
+    
+    // Create QR Scanner module
+    addModule("qrScannerModule", new QrScanner::DapModuleQrScanner(this));
     
     // Create Web3 module
     auto* web3Module = new Web3::DapModuleWeb3(this);

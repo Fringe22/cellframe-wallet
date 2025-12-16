@@ -11,7 +11,6 @@
 #include "Web3Dispatcher.h"
 #include "../Protocol/IWeb3Protocol.h"
 #include "../Protocol/IWeb3Session.h"
-#include "DapBarcodeReader.h"
 
 #include <QMap>
 #include <QTimer>
@@ -113,44 +112,6 @@ public:
     
     Q_INVOKABLE void handleDeepLinkUri(const QString& uri);
     
-    // ==================== QR / Camera ====================
-    
-    /**
-     * @brief Decode QR code from image file
-     * @param imagePath Path to image (file:// URL or local path)
-     * @return Decoded QR code text or empty string
-     */
-    Q_INVOKABLE QString decodeQRFromImage(const QString& imagePath);
-    
-    /**
-     * @brief Decode QR code from image (fast mode for real-time scanning)
-     * @param imagePath Path to image
-     * @return Decoded QR code text or empty string
-     */
-    Q_INVOKABLE QString decodeQRFromImageFast(const QString& imagePath);
-    
-    /**
-     * @brief Request camera permission
-     */
-    Q_INVOKABLE void requestCameraPermission();
-    
-    /**
-     * @brief Check if camera permission is granted
-     */
-    Q_INVOKABLE bool hasCameraPermission() const;
-    
-    /**
-     * @brief Check if camera scanning is available on this platform
-     */
-    Q_INVOKABLE bool isCameraScannerAvailable() const;
-    
-    /**
-     * @brief Get barcode reader for QML binding
-     * Use with VideoOutput.videoSink for real-time camera scanning
-     * @return DapBarcodeReader instance
-     */
-    Q_INVOKABLE QObject* barcodeReader() const { return m_barcodeReader; }
-    
     // ==================== Data Providers ====================
     
     Q_INVOKABLE QStringList getAvailableWallets() const;
@@ -209,11 +170,6 @@ signals:
     void wcSessionEstablished(const QVariantMap& sessionInfo);
     void wcSessionDisconnected(const QString& reason);
     void deepLinkReceived(const QString& uri);
-    void cameraPermissionResult(bool granted);
-    
-    // ==================== Barcode Scanner Signals ====================
-    void barcodeDetected(const QString& text);
-    void barcodeError(const QString& error);
     
     // ==================== HTTP Signals ====================
     void httpConnectRequest(const QString& site, int socketId);
@@ -239,7 +195,6 @@ private:
     
     DapModulesController* m_modulesController = nullptr;
     Web3Dispatcher* m_dispatcher = nullptr;
-    DapQrScanner::DapBarcodeReader* m_barcodeReader = nullptr;
     
     // Protocols
     WcProtocol* m_wcProtocol = nullptr;

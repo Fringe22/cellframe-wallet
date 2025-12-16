@@ -141,16 +141,9 @@ target_link_libraries(dap-web3 PUBLIC
     Qt6::Qml
     OpenSSL::SSL
     OpenSSL::Crypto
-    dap-qrscanner
     dap-websocket
     cellframe-ui-web3-api  # Legacy HTTP API (DapWebServerController)
 )
-
-# Qt6::Multimedia only for mobile platforms (camera QR scanner)
-if(ANDROID OR IOS)
-    target_link_libraries(dap-web3 PUBLIC Qt6::Multimedia)
-    target_compile_definitions(dap-web3 PUBLIC CAMERA_SCANNER_ENABLED)
-endif()
 
 # Compile definitions
 target_compile_definitions(dap-web3 PUBLIC
