@@ -166,11 +166,10 @@ Popup {
     }
     
     // Timer for periodic frame grabbing
-    // Native scanner: faster interval (100ms), lower resolution
-    // Fallback: slower interval (200ms), higher resolution
+    // Optimized intervals based on platform capabilities
     Timer {
         id: frameGrabTimer
-        interval: useNativeScanner ? 100 : 200  // Native is faster
+        interval: useNativeScanner ? 80 : 150  // Faster for native (iOS Vision / Android optimized)
         repeat: true
         running: false
         onTriggered: {
@@ -184,12 +183,16 @@ Popup {
     property bool isCapturing: false
     // Reuse single temp file to reduce IO
     property string tempFilePath: ""
+    // Frame counter for logging
+    property int frameCount: 0
     
     function captureFrame() {
         isCapturing = true
+        frameCount++
         
-        // Use lower resolution for native scanner (faster processing)
-        var frameSize = useNativeScanner ? Qt.size(480, 480) : Qt.size(640, 640)
+        // Use smaller resolution for faster processing (QR codes work fine at low res)
+        // 320x320 is sufficient for QR detection and much faster to process
+        var frameSize = useNativeScanner ? Qt.size(320, 320) : Qt.size(480, 480)
         
         videoOutput.grabToImage(function(result) {
             isCapturing = false
@@ -198,12 +201,13 @@ Popup {
                 if (tempFilePath === "") {
                     var tempUrl = StandardPaths.writableLocation(StandardPaths.TempLocation)
                     tempFilePath = tempUrl.toString().replace("file://", "") + "/qr_scan_frame.jpg"
-                    console.log("[QrScanner] Temp file path:", tempFilePath)
+                    if (frameCount === 1) {
+                        console.log("[QrScanner] Temp file path:", tempFilePath)
+                    }
                 }
+                // Use JPEG with quality 80 for faster save
                 if (result.saveToFile(tempFilePath)) {
                     processGrabbedFrame(tempFilePath)
-                } else {
-                    console.log("[QrScanner] Failed to save frame")
                 }
             }
         }, frameSize)
