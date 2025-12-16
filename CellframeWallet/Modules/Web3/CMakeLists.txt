@@ -95,12 +95,16 @@ set(WEB3_METHODS_SOURCES
 
 # ==================== Platform-specific ====================
 set(WEB3_OS_SOURCES "")
+
+# iOS-specific sources
 if(IOS)
     list(APPEND WEB3_OS_SOURCES
         Transport/os/ios/IOSWalletConnect.h
         Transport/os/ios/IOSWalletConnect.mm
     )
 endif()
+
+# Android-specific sources
 if(ANDROID)
     list(APPEND WEB3_OS_SOURCES
         Transport/os/android/AndroidWalletConnect.h
@@ -126,7 +130,9 @@ target_include_directories(dap-web3 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/WalletConnect
     ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/HTTP
     ${CMAKE_CURRENT_SOURCE_DIR}/Methods
+    ${CMAKE_CURRENT_SOURCE_DIR}/Transport
     ${CMAKE_CURRENT_SOURCE_DIR}/Transport/os
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Notifications
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../..
     ${CMAKE_SOURCE_DIR}/CellframeWallet
@@ -144,6 +150,10 @@ target_link_libraries(dap-web3 PUBLIC
     dap-websocket
     cellframe-ui-web3-api  # Legacy HTTP API (DapWebServerController)
 )
+
+# Note: Qt::Widgets for QSystemTrayIcon is linked via main CMakeLists.txt
+# Note: UserNotifications/UIKit/AppKit frameworks are linked via main CMakeLists.txt
+# The DapPlatformNotifier module is now in CellframeWallet/Modules/Notifications/
 
 # Compile definitions
 target_compile_definitions(dap-web3 PUBLIC

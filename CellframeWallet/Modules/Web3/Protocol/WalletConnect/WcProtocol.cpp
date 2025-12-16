@@ -102,7 +102,10 @@ void WcProtocol::sendError(const QString& sessionId, const QString& requestId,
                             int code, const QString& message) {
     Q_UNUSED(sessionId)
     
-    if (!m_session || m_session->topic().isEmpty()) return;
+    if (!m_session || m_session->topic().isEmpty()) {
+        qWarning() << LOG_TAG << "No active session for error response";
+        return;
+    }
     
     QJsonObject resp;
     resp["id"] = requestId.toLongLong();
@@ -111,7 +114,7 @@ void WcProtocol::sendError(const QString& sessionId, const QString& requestId,
     
     QByteArray encrypted = m_session->encrypt(m_session->topic(),
         QJsonDocument(resp).toJson(QJsonDocument::Compact));
-    m_transport->publish(m_session->topic(), QString::fromLatin1(encrypted.toBase64()));
+    m_transport->publish(m_session->topic(), QString::fromLatin1(encrypted.toBase64()), TAG_SESSION_REQUEST);
     
     qDebug() << LOG_TAG << "Sent error for request:" << requestId << "code:" << code;
 }

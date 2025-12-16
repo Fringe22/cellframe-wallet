@@ -111,6 +111,23 @@ file(GLOB_RECURSE SOURCES
     CellframeWallet/*.c
 )
 
+# Add Objective-C++ sources for macOS/iOS
+if(APPLE)
+    file(GLOB_RECURSE OBJ_SOURCES
+        CellframeWallet/*.mm
+        CellframeWallet/*.m
+    )
+    # Exclude platform-specific files that don't belong to current target
+    if(NOT IOS)
+        # Exclude iOS-specific files when building for macOS
+        list(FILTER OBJ_SOURCES EXCLUDE REGEX ".*/os/ios/.*")
+    else()
+        # Exclude macOS-specific files when building for iOS
+        list(FILTER OBJ_SOURCES EXCLUDE REGEX ".*/os/macos/.*")
+    endif()
+    list(APPEND SOURCES ${OBJ_SOURCES})
+endif()
+
 file(GLOB_RECURSE HEADERS
     CellframeWallet/*.h
     CellframeWallet/*.hpp
@@ -236,10 +253,7 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     ${OPENSSL_LIBRARIES}
 )
 
-# Qt6::Multimedia only for mobile platforms (camera QR scanner)
-if(ANDROID OR IOS)
-    target_link_libraries(Cellframe-Wallet PRIVATE Qt6::Multimedia)
-endif()
+# Camera QR scanner support is configured in buildconfigs/android.cmake and buildconfigs/ios.cmake
 
 # WalletConnect compile definitions
 target_compile_definitions(Cellframe-Wallet PRIVATE WC_PROJECT_ID="${WC_PROJECT_ID}")

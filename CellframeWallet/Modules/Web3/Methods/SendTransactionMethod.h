@@ -9,6 +9,7 @@
 
 #include "Web3Method.h"
 #include "wallet/Helpers/CommandKeys.h"
+#include "SharedMethods.h"
 
 namespace Web3 {
 
@@ -48,7 +49,7 @@ public:
                 .description("Wallet name"),
             Param::Required("to", ParamType::String)
                 .aliases({"toAddr", "address", "addr"})
-                .internalKey(Dap::KeysParam::ADDR)
+                .internalKey(Dap::KeysParam::ADDR_TO)
                 .description("Recipient address"),
             Param::Required("token", ParamType::String)
                 .aliases({"tokenName"})
@@ -56,12 +57,22 @@ public:
                 .description("Token name"),
             Param::Required("amount", ParamType::String)
                 .aliases({"value"})
-                .internalKey(Dap::KeysParam::VALUE)
+                .internalKey(Dap::KeysParam::AMOUNT)
                 .description("Amount to send (in datoshi)"),
             Param::Optional("fee", ParamType::String)
                 .internalKey(Dap::KeysParam::FEE)
                 .description("Transaction fee"),
         };
+    }
+    
+    /**
+     * @brief Preprocess request to resolve wallet address from wallet name
+     */
+    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
+        QVariantMap result = Web3Method::preprocessRequest(params, error);
+        if (!error.isEmpty()) return result;
+        if (!resolveWalletAddress(result, error)) return result;
+        return result;
     }
 };
 

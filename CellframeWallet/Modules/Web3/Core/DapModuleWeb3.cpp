@@ -8,6 +8,7 @@
 #include "../Protocol/WalletConnect/WcProtocol.h"
 #include "../Protocol/HTTP/HttpProtocol.h"
 #include "../Methods/Web3Method.h"
+#include "../../Notifications/DapPlatformNotifier.h"
 #include "../../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
@@ -55,7 +56,28 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     // Initialize protocols
     initializeProtocols();
     
+    // Subscribe to network list changes
+    if (s_serviceCtrl && s_serviceCtrl->getDataManager()) {
+        connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged,
+                this, &DapModuleWeb3::onNetworkListChanged);
+        qInfo() << LOG_TAG << "Subscribed to network list changes";
+    }
+    
     qInfo() << LOG_TAG << "Module created";
+    
+    // Connect notifier signals to bring app to foreground and handle approval
+    // Note: Notifier is initialized in DapModulesController as a shared module
+    connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::approvalNotificationClicked,
+            this, [this](const QString& requestId) {
+        qInfo() << LOG_TAG << "Approval notification clicked for request:" << requestId;
+        // The UI will handle showing the approval dialog
+    });
+    
+    connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::proposalNotificationClicked,
+            this, [this](const QString& proposalId) {
+        qInfo() << LOG_TAG << "Proposal notification clicked:" << proposalId;
+        // The UI will handle showing the proposal dialog
+    });
     
     // Auto-initialize WalletConnect
     QTimer::singleShot(1000, this, [this]() {
@@ -192,6 +214,19 @@ void DapModuleWeb3::rejectRequest(const QString& requestId, const QString& reaso
 
 void DapModuleWeb3::onApprovalRequired(const QString& requestId, const QString& method,
                                         const QJsonObject& params, const QString& sessionInfo) {
+    // Show platform notification to alert user
+    QString dAppName = wcPeerName().isEmpty() ? "dApp" : wcPeerName();
+    
+    QVariantMap notificationParams;
+    if (params.contains("network")) {
+        notificationParams["network"] = params["network"].toString();
+    }
+    if (params.contains("amount")) {
+        notificationParams["amount"] = params["amount"].toString();
+    }
+    
+    Dap::DapPlatformNotifier::instance()->showApprovalRequired(dAppName, method, requestId, notificationParams);
+    
     emit approvalRequired(requestId, method, params, sessionInfo);
 }
 
@@ -294,7 +329,10 @@ void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requ
 
 void DapModuleWeb3::onProposalReceived(const QVariantMap& info) {
     QString proposalId = info.value("id").toString();
-    qInfo() << LOG_TAG << "Proposal received:" << info.value("peerName").toString()
+    QString peerName = info.value("peerName").toString();
+    QString peerUrl = info.value("peerUrl").toString();
+    
+    qInfo() << LOG_TAG << "Proposal received:" << peerName
             << "protocol:" << info.value("protocol").toString()
             << "id:" << proposalId;
     
@@ -302,6 +340,13 @@ void DapModuleWeb3::onProposalReceived(const QVariantMap& info) {
     if (!proposalId.isEmpty()) {
         m_pendingProposals[proposalId] = info;
     }
+    
+    // Show platform notification to alert user
+    Dap::DapPlatformNotifier::instance()->showSessionProposal(
+        peerName.isEmpty() ? "dApp" : peerName,
+        peerUrl,
+        proposalId
+    );
     
     emit wcProposalReceived(info);
 }
@@ -470,6 +515,12 @@ QVariantList DapModuleWeb3::pendingProposals() const {
     return result;
 }
 
+// ==================== Platform Notifier ====================
+
+QObject* DapModuleWeb3::platformNotifier() const {
+    return Dap::DapPlatformNotifier::instance();
+}
+
 // ==================== Deep Link ====================
 
 void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
@@ -482,6 +533,21 @@ void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
     } else {
         emit errorOccurred("Invalid WalletConnect link");
     }
+}
+
+// ==================== Network Update Handler ====================
+
+void DapModuleWeb3::onNetworkListChanged() {
+    QStringList networks = getAvailableNetworks();
+    qInfo() << LOG_TAG << "Network list updated:" << networks;
+    
+    // Update WcProtocol with new networks
+    if (m_wcProtocol) {
+        m_wcProtocol->setAvailableNetworks(networks);
+        qInfo() << LOG_TAG << "WcProtocol networks updated";
+    }
+    
+    emit availableNetworksChanged();
 }
 
 // ==================== Data Providers ====================

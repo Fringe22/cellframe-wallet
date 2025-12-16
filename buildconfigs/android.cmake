@@ -90,6 +90,10 @@ set_property(TARGET ${PROJECT_NAME} PROPERTY QT_ANDROID_PACKAGE_MANIFEST_FILE_PA
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE QT_DISABLE_ANDROID_DEBUG)
 
+# Camera QR scanner support
+target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
+
 # Path to OpenSSL
 set(ENV_ANDROID_SSL $ENV{ANDROID_SSL})
 set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")

@@ -170,6 +170,10 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+# Camera QR scanner support
+target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
+
 # Output configuration summary
 message(STATUS "=== iOS Simulator Build Configuration ===")
 message(STATUS "Architecture: ${CMAKE_OSX_ARCHITECTURES}")

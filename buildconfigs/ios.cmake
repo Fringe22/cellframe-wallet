@@ -229,5 +229,9 @@ set(CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "74FAM6RATH")
 set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
 
 
+# Camera QR scanner support
+target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
+
 # Output summary
 message(STATUS "Using iOS Device build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")

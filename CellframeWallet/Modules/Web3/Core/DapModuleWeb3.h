@@ -21,6 +21,7 @@ namespace Web3 {
 
 class WcProtocol;
 class HttpProtocol;
+class DapPlatformNotifier;
 
 /**
  * @brief Main Web3 module - QML facade
@@ -112,6 +113,13 @@ public:
     
     Q_INVOKABLE void handleDeepLinkUri(const QString& uri);
     
+    // ==================== Platform Notifier ====================
+    
+    /**
+     * @brief Get platform notifier singleton for QML access
+     */
+    Q_INVOKABLE QObject* platformNotifier() const;
+    
     // ==================== Data Providers ====================
     
     Q_INVOKABLE QStringList getAvailableWallets() const;
@@ -173,8 +181,13 @@ signals:
     
     // ==================== HTTP Signals ====================
     void httpConnectRequest(const QString& site, int socketId);
+    
+    // ==================== Network Signals ====================
+    void availableNetworksChanged();
 
 private slots:
+    // ==================== Network Update Handler ====================
+    void onNetworkListChanged();
     // ==================== Protocol Event Handlers ====================
     void onSessionEstablished(IWeb3Session* session);
     void onSessionClosed(const QString& sessionId, const QString& reason);

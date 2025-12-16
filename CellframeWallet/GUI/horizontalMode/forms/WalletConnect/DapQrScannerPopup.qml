@@ -63,6 +63,10 @@ Popup {
     // Check permission on opening
     onOpened: {
         console.log("[QrScanner] Popup opened")
+        // Reset state from previous scan
+        successOverlay.visible = false
+        errorText.visible = false
+        detectedUri = ""
         checkAndRequestPermission()
     }
     
@@ -154,10 +158,10 @@ Popup {
         }
     }
     
-    // Timer for periodic frame grabbing
+    // Timer for periodic frame grabbing (Android requires grabToImage for GPU textures)
     Timer {
         id: frameGrabTimer
-        interval: 250  // Conservative interval to avoid overload
+        interval: 200  // 5 fps - good balance between speed and CPU usage
         repeat: true
         running: false
         onTriggered: {
@@ -167,43 +171,33 @@ Popup {
         }
     }
     
-    // Flag to prevent overlapping frame captures
     property bool isCapturing: false
-    // Reuse single temp file to reduce IO
-    property string tempFilePath: ""
     
     function captureFrame() {
         isCapturing = true
         
-        // Use moderate resolution - balance between speed and detection
-        var frameSize = Qt.size(480, 480)
-        
+        // Capture WITHOUT specifying size to preserve aspect ratio!
+        // Specifying square size distorts the image and breaks QR detection
         videoOutput.grabToImage(function(result) {
             isCapturing = false
-            if (result) {
-                // Reuse same temp file path
-                if (tempFilePath === "") {
-                    var tempUrl = StandardPaths.writableLocation(StandardPaths.TempLocation)
-                    tempFilePath = tempUrl.toString().replace("file://", "") + "/qr_scan_frame.jpg"
-                    console.log("[QrScanner] Temp file path:", tempFilePath)
-                }
-                if (result.saveToFile(tempFilePath)) {
-                    processGrabbedFrame(tempFilePath)
-                }
+            if (result && result.image) {
+                processGrabbedImage(result.image)
             }
-        }, frameSize)
+        })
     }
     
-    function processGrabbedFrame(imagePath) {
+    function processGrabbedImage(image) {
         if (typeof qrScannerModule === "undefined") return
         
-        // Use ZXing decoder (works reliably on all platforms)
-        var uri = qrScannerModule.decodeFromImage(imagePath)
+        var reader = qrScannerModule.barcodeReader()
+        if (!reader) return
         
-        if (uri && uri.length > 0) {
-            console.log("[QrScanner] QR detected:", uri.substring(0, 50))
-            if (uri.startsWith("wc:")) {
-                handleQrDetected(uri)
+        // Decode QR from grabbed image (in-memory, no file I/O)
+        var barcode = reader.decodeFromVariant(image)
+        if (barcode && barcode.isValid) {
+            console.log("[QrScanner] QR detected:", barcode.text.substring(0, 50))
+            if (barcode.text.startsWith("wc:")) {
+                handleQrDetected(barcode.text)
             }
         }
     }
