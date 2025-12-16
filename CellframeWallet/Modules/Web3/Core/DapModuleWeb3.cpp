@@ -11,8 +11,7 @@
 #include "../../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
-#include "DapQrDecoder.h"
-#include "DapNativeQrScanner.h"
+#include "DapBarcodeReader.h"
 
 #include <QJsonDocument>
 #include <QGuiApplication>
@@ -59,8 +58,14 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     connect(m_dispatcher, &Web3Dispatcher::approvalRequired,
             this, &DapModuleWeb3::onApprovalRequired);
     
-    // Create QR camera scanner for real-time QR detection (mobile only)
-    m_qrScanner = new DapQrCameraScanner(this);
+    // Create barcode reader for real-time QR detection
+    m_barcodeReader = new DapQrScanner::DapBarcodeReader(this);
+    connect(m_barcodeReader, &DapQrScanner::DapBarcodeReader::barcodeFound,
+            this, [this](const DapQrScanner::Barcode& barcode) {
+        emit barcodeDetected(barcode.text());
+    });
+    connect(m_barcodeReader, &DapQrScanner::DapBarcodeReader::errorOccurred,
+            this, &DapModuleWeb3::barcodeError);
     
     // Initialize protocols
     initializeProtocols();
@@ -497,44 +502,11 @@ void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
 // ==================== QR / Camera ====================
 
 QString DapModuleWeb3::decodeQRFromImage(const QString& imagePath) {
-    return DapQrDecoder::instance().decodeFromFile(imagePath);
-}
-
-QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
-    // Log every call for debugging
-    static int callCount = 0;
-    callCount++;
-    
-    // Fast decode for real-time scanning
-    QString localPath = imagePath;
-    if (imagePath.startsWith("file://")) {
-        QUrl url(imagePath);
-        localPath = url.toLocalFile();
-    }
-    
-    // Log first call and path
-    if (callCount == 1) {
-        qWarning() << "[Web3-QR] decodeQRFromImageFast called, path:" << localPath;
-    }
-    
-    QImage image(localPath);
-    if (image.isNull()) {
-        if (callCount <= 3) {
-            qWarning() << "[Web3-QR] Failed to load image from:" << localPath;
-        }
+    if (!m_barcodeReader) {
         return QString();
     }
-    
-    // Log first successful frame
-    if (callCount == 1 || (callCount % 50 == 0)) {
-        qWarning() << "[Web3-QR] Frame" << callCount << ":" << image.width() << "x" << image.height();
-    }
-    
-    QString result = DapQrDecoder::instance().decodeFromImageFast(image);
-    if (!result.isEmpty()) {
-        qWarning() << "[Web3-QR] QR FOUND:" << result.left(50);
-    }
-    return result;
+    auto barcode = m_barcodeReader->decodeFromFile(imagePath);
+    return barcode.isValid() ? barcode.text() : QString();
 }
 
 void DapModuleWeb3::requestCameraPermission() {
@@ -557,80 +529,10 @@ bool DapModuleWeb3::hasCameraPermission() const {
 }
 
 bool DapModuleWeb3::isCameraScannerAvailable() const {
-#ifdef CAMERA_SCANNER_ENABLED
+#ifdef DAP_QRSCANNER_MULTIMEDIA
     return true;
 #else
     return false;
-#endif
-}
-
-// ==================== Native QR Scanner ====================
-
-bool DapModuleWeb3::isNativeQrScannerAvailable() const {
-#ifdef NATIVE_QR_SCANNER_ENABLED
-    return DapNativeQrScanner::instance().isAvailable();
-#else
-    return false;
-#endif
-}
-
-void DapModuleWeb3::startNativeQrScanning() {
-#ifdef NATIVE_QR_SCANNER_ENABLED
-    qInfo() << LOG_TAG << "Starting native QR scanning";
-    
-    auto& scanner = DapNativeQrScanner::instance();
-    
-    // Connect signals if not already connected
-    static bool connected = false;
-    if (!connected) {
-        connect(&scanner, &DapNativeQrScanner::qrCodeDetected,
-                this, &DapModuleWeb3::nativeQrDetected);
-        connect(&scanner, &DapNativeQrScanner::errorOccurred,
-                this, &DapModuleWeb3::nativeQrError);
-        connect(&scanner, &DapNativeQrScanner::scanningChanged,
-                this, [this]() {
-            emit nativeQrScanningChanged(DapNativeQrScanner::instance().isScanning());
-        });
-        connected = true;
-    }
-    
-    scanner.startScanning();
-#else
-    qWarning() << LOG_TAG << "Native QR scanner not available on this platform";
-    emit nativeQrError("Native QR scanner not available");
-#endif
-}
-
-void DapModuleWeb3::stopNativeQrScanning() {
-#ifdef NATIVE_QR_SCANNER_ENABLED
-    qInfo() << LOG_TAG << "Stopping native QR scanning";
-    DapNativeQrScanner::instance().stopScanning();
-#endif
-}
-
-bool DapModuleWeb3::isNativeQrScanning() const {
-#ifdef NATIVE_QR_SCANNER_ENABLED
-    return DapNativeQrScanner::instance().isScanning();
-#else
-    return false;
-#endif
-}
-
-void DapModuleWeb3::processNativeQrFrame(const QString& imagePath) {
-#ifdef NATIVE_QR_SCANNER_ENABLED
-    // Load image and pass to native scanner
-    QString localPath = imagePath;
-    if (imagePath.startsWith("file://")) {
-        QUrl url(imagePath);
-        localPath = url.toLocalFile();
-    }
-    
-    QImage image(localPath);
-    if (!image.isNull()) {
-        DapNativeQrScanner::instance().processFrame(image);
-    }
-#else
-    Q_UNUSED(imagePath)
 #endif
 }
 

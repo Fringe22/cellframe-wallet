@@ -11,8 +11,7 @@
 #include "Web3Dispatcher.h"
 #include "../Protocol/IWeb3Protocol.h"
 #include "../Protocol/IWeb3Session.h"
-#include "DapQrCameraScanner.h"
-#include "DapNativeQrScanner.h"
+#include "DapBarcodeReader.h"
 
 #include <QMap>
 #include <QTimer>
@@ -116,50 +115,34 @@ public:
     
     // ==================== QR / Camera ====================
     
+    /**
+     * @brief Decode QR code from image file
+     * @param imagePath Path to image (file:// URL or local path)
+     * @return Decoded QR code text or empty string
+     */
     Q_INVOKABLE QString decodeQRFromImage(const QString& imagePath);
-    Q_INVOKABLE QString decodeQRFromImageFast(const QString& imagePath);  // For real-time scanning
+    
+    /**
+     * @brief Request camera permission
+     */
     Q_INVOKABLE void requestCameraPermission();
+    
+    /**
+     * @brief Check if camera permission is granted
+     */
     Q_INVOKABLE bool hasCameraPermission() const;
+    
+    /**
+     * @brief Check if camera scanning is available on this platform
+     */
     Q_INVOKABLE bool isCameraScannerAvailable() const;
     
     /**
-     * @brief Get QR camera scanner for real-time QR detection
-     * @return QrCameraScanner instance for QML binding
+     * @brief Get barcode reader for QML binding
+     * Use with VideoOutput.videoSink for real-time camera scanning
+     * @return DapBarcodeReader instance
      */
-    Q_INVOKABLE QObject* qrScanner() const { return m_qrScanner; }
-    
-    // ==================== Native QR Scanner (high-performance) ====================
-    
-    /**
-     * @brief Check if native QR scanner is available (ML Kit / Vision)
-     * @return true on Android and iOS, false on desktop
-     */
-    Q_INVOKABLE bool isNativeQrScannerAvailable() const;
-    
-    /**
-     * @brief Start native QR scanning
-     * Results are emitted via nativeQrDetected signal
-     */
-    Q_INVOKABLE void startNativeQrScanning();
-    
-    /**
-     * @brief Stop native QR scanning
-     */
-    Q_INVOKABLE void stopNativeQrScanning();
-    
-    /**
-     * @brief Check if native scanner is currently scanning
-     */
-    Q_INVOKABLE bool isNativeQrScanning() const;
-    
-    /**
-     * @brief Process a frame for QR detection using native scanner
-     * This is for QML to pass captured frames to native scanner
-     * @param imageData Base64-encoded image data or file path
-     * @param width Image width
-     * @param height Image height
-     */
-    Q_INVOKABLE void processNativeQrFrame(const QString& imagePath);
+    Q_INVOKABLE QObject* barcodeReader() const { return m_barcodeReader; }
     
     // ==================== Data Providers ====================
     
@@ -221,10 +204,9 @@ signals:
     void deepLinkReceived(const QString& uri);
     void cameraPermissionResult(bool granted);
     
-    // ==================== Native QR Scanner Signals ====================
-    void nativeQrDetected(const QString& result);
-    void nativeQrError(const QString& error);
-    void nativeQrScanningChanged(bool scanning);
+    // ==================== Barcode Scanner Signals ====================
+    void barcodeDetected(const QString& text);
+    void barcodeError(const QString& error);
     
     // ==================== HTTP Signals ====================
     void httpConnectRequest(const QString& site, int socketId);
@@ -250,7 +232,7 @@ private:
     
     DapModulesController* m_modulesController = nullptr;
     Web3Dispatcher* m_dispatcher = nullptr;
-    DapQrCameraScanner* m_qrScanner = nullptr;
+    DapQrScanner::DapBarcodeReader* m_barcodeReader = nullptr;
     
     // Protocols
     WcProtocol* m_wcProtocol = nullptr;

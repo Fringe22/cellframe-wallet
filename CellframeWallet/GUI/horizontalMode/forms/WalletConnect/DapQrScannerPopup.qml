@@ -11,15 +11,10 @@ import "qrc:/widgets" as Widgets
  * QR Scanner Popup for mobile devices
  * 
  * Features:
- * - High-performance native QR scanning (ML Kit on Android, Vision on iOS)
  * - Real-time camera preview with QR detection
  * - Animated scanning frame
  * - Gallery image picker option
  * - Permission handling
- * 
- * Performance:
- * - Native scanner: 10-50ms per frame
- * - Fallback (ZXing): 200-500ms per frame
  */
 Popup {
     id: qrScannerPopup
@@ -56,7 +51,6 @@ Popup {
     property string detectedUri: ""
     property bool hasPermission: false
     property bool permissionRequested: false
-    property bool useNativeScanner: typeof web3Module !== "undefined" && web3Module.isNativeQrScannerAvailable()
     
     // Signals
     signal qrCodeScanned(string uri)
@@ -68,7 +62,7 @@ Popup {
     
     // Check permission on opening
     onOpened: {
-        console.log("[QrScanner] Popup opened, native scanner available:", useNativeScanner)
+        console.log("[QrScanner] Popup opened")
         checkAndRequestPermission()
     }
     
@@ -86,21 +80,6 @@ Popup {
             if (granted && qrScannerPopup.visible) {
                 startScanning()
             }
-        }
-        
-        // Native QR detection callback
-        function onNativeQrDetected(result) {
-            console.log("[QrScanner] Native QR detected:", result.substring(0, 50))
-            if (result && result.length > 0 && result.startsWith("wc:")) {
-                handleQrDetected(result)
-            }
-        }
-        
-        function onNativeQrError(error) {
-            console.log("[QrScanner] Native QR error:", error)
-            errorText.text = error
-            errorText.visible = true
-            errorTimer.restart()
         }
     }
     
@@ -141,18 +120,11 @@ Popup {
             return
         }
         
-        console.log("[QrScanner] Starting scanning, native:", useNativeScanner)
+        console.log("[QrScanner] Starting scanning")
         cameraActive = true
         
-        if (useNativeScanner) {
-            // Start native scanner for high-performance scanning
-            web3Module.startNativeQrScanning()
-            // Also start frame grabbing to feed native scanner
-            scanStartDelay.start()
-        } else {
-            // Fallback to ZXing-based scanning
-            scanStartDelay.start()
-        }
+        // Start frame grabbing after camera init delay
+        scanStartDelay.start()
     }
     
     Timer {
@@ -166,10 +138,9 @@ Popup {
     }
     
     // Timer for periodic frame grabbing
-    // Optimized intervals based on platform capabilities
     Timer {
         id: frameGrabTimer
-        interval: useNativeScanner ? 80 : 150  // Faster for native (iOS Vision / Android optimized)
+        interval: 250  // Conservative interval to avoid overload
         repeat: true
         running: false
         onTriggered: {
@@ -183,16 +154,12 @@ Popup {
     property bool isCapturing: false
     // Reuse single temp file to reduce IO
     property string tempFilePath: ""
-    // Frame counter for logging
-    property int frameCount: 0
     
     function captureFrame() {
         isCapturing = true
-        frameCount++
         
-        // Use smaller resolution for faster processing (QR codes work fine at low res)
-        // 320x320 is sufficient for QR detection and much faster to process
-        var frameSize = useNativeScanner ? Qt.size(320, 320) : Qt.size(480, 480)
+        // Use moderate resolution - balance between speed and detection
+        var frameSize = Qt.size(480, 480)
         
         videoOutput.grabToImage(function(result) {
             isCapturing = false
@@ -201,11 +168,8 @@ Popup {
                 if (tempFilePath === "") {
                     var tempUrl = StandardPaths.writableLocation(StandardPaths.TempLocation)
                     tempFilePath = tempUrl.toString().replace("file://", "") + "/qr_scan_frame.jpg"
-                    if (frameCount === 1) {
-                        console.log("[QrScanner] Temp file path:", tempFilePath)
-                    }
+                    console.log("[QrScanner] Temp file path:", tempFilePath)
                 }
-                // Use JPEG with quality 80 for faster save
                 if (result.saveToFile(tempFilePath)) {
                     processGrabbedFrame(tempFilePath)
                 }
@@ -216,18 +180,13 @@ Popup {
     function processGrabbedFrame(imagePath) {
         if (typeof web3Module === "undefined") return
         
-        if (useNativeScanner) {
-            // Use native scanner (ML Kit / Vision) - much faster
-            web3Module.processNativeQrFrame(imagePath)
-        } else {
-            // Fallback to ZXing (slower)
-            var uri = web3Module.decodeQRFromImageFast(imagePath)
-            
-            if (uri && uri.length > 0) {
-                console.log("[QrScanner] QR detected:", uri.substring(0, 50))
-                if (uri.startsWith("wc:")) {
-                    handleQrDetected(uri)
-                }
+        // Use ZXing decoder (works reliably on all platforms)
+        var uri = web3Module.decodeQRFromImageFast(imagePath)
+        
+        if (uri && uri.length > 0) {
+            console.log("[QrScanner] QR detected:", uri.substring(0, 50))
+            if (uri.startsWith("wc:")) {
+                handleQrDetected(uri)
             }
         }
     }
@@ -236,10 +195,6 @@ Popup {
         console.log("[QrScanner] Stopping scanning...")
         frameGrabTimer.stop()
         cameraActive = false
-        
-        if (useNativeScanner && typeof web3Module !== "undefined") {
-            web3Module.stopNativeQrScanning()
-        }
     }
     
     // Camera setup
@@ -340,7 +295,7 @@ Popup {
                 width: scanOverlay.frameSize
                 height: scanOverlay.frameSize
                 color: "transparent"
-                border.color: useNativeScanner ? "#22c55e" : "#3b82f6"  // Green for native, blue for fallback
+                border.color: "#3b82f6"
                 border.width: 2 * guiApp.scaleFactor
                 radius: 12 * guiApp.scaleFactor
                 
@@ -429,13 +384,13 @@ Popup {
                         NumberAnimation {
                             from: 10 * guiApp.scaleFactor
                             to: scanFrame.height - 12 * guiApp.scaleFactor
-                            duration: useNativeScanner ? 1500 : 2000  // Faster animation for native
+                            duration: 2000
                             easing.type: Easing.InOutQuad
                         }
                         NumberAnimation {
                             from: scanFrame.height - 12 * guiApp.scaleFactor
                             to: 10 * guiApp.scaleFactor
-                            duration: useNativeScanner ? 1500 : 2000
+                            duration: 2000
                             easing.type: Easing.InOutQuad
                         }
                     }
@@ -490,28 +445,10 @@ Popup {
                     horizontalAlignment: Text.AlignHCenter
                 }
                 
-                // High-performance indicator
-                Rectangle {
+                // Placeholder for symmetry
+                Item {
                     Layout.preferredWidth: 40 * guiApp.scaleFactor
                     Layout.preferredHeight: 40 * guiApp.scaleFactor
-                    radius: 20 * guiApp.scaleFactor
-                    color: useNativeScanner ? "#22c55e" : "#3b82f6"
-                    visible: cameraActive
-                    
-                    Text {
-                        anchors.centerIn: parent
-                        text: useNativeScanner ? "⚡" : "📷"
-                        font.pixelSize: 16 * guiApp.scaleFactor
-                    }
-                    
-                    ToolTip.visible: hoverArea.containsMouse
-                    ToolTip.text: useNativeScanner ? "High-performance native scanner" : "Standard scanner"
-                    
-                    MouseArea {
-                        id: hoverArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                    }
                 }
             }
         }
@@ -527,23 +464,12 @@ Popup {
             opacity: 0.8
         }
         
-        // Scanner mode text
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: scanOverlay.top
-            anchors.topMargin: scanOverlay.frameY + scanOverlay.frameSize + 44 * guiApp.scaleFactor
-            text: useNativeScanner ? "⚡ " + qsTr("High-speed native scanner active") : qsTr("Standard scanner")
-            font.pixelSize: 12
-            color: useNativeScanner ? "#22c55e" : "#94a3b8"
-            opacity: 0.9
-        }
-        
         // Error text
         Text {
             id: errorText
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: scanOverlay.top
-            anchors.topMargin: scanOverlay.frameY + scanOverlay.frameSize + 70 * guiApp.scaleFactor
+            anchors.topMargin: scanOverlay.frameY + scanOverlay.frameSize + 50 * guiApp.scaleFactor
             visible: false
             color: "#ef4444"
             font.pixelSize: 12
