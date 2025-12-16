@@ -12,6 +12,7 @@
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"
 #include "DapQrDecoder.h"
+#include "DapNativeQrScanner.h"
 
 #include <QJsonDocument>
 #include <QGuiApplication>
@@ -560,6 +561,76 @@ bool DapModuleWeb3::isCameraScannerAvailable() const {
     return true;
 #else
     return false;
+#endif
+}
+
+// ==================== Native QR Scanner ====================
+
+bool DapModuleWeb3::isNativeQrScannerAvailable() const {
+#ifdef NATIVE_QR_SCANNER_ENABLED
+    return DapNativeQrScanner::instance().isAvailable();
+#else
+    return false;
+#endif
+}
+
+void DapModuleWeb3::startNativeQrScanning() {
+#ifdef NATIVE_QR_SCANNER_ENABLED
+    qInfo() << LOG_TAG << "Starting native QR scanning";
+    
+    auto& scanner = DapNativeQrScanner::instance();
+    
+    // Connect signals if not already connected
+    static bool connected = false;
+    if (!connected) {
+        connect(&scanner, &DapNativeQrScanner::qrCodeDetected,
+                this, &DapModuleWeb3::nativeQrDetected);
+        connect(&scanner, &DapNativeQrScanner::errorOccurred,
+                this, &DapModuleWeb3::nativeQrError);
+        connect(&scanner, &DapNativeQrScanner::scanningChanged,
+                this, [this]() {
+            emit nativeQrScanningChanged(DapNativeQrScanner::instance().isScanning());
+        });
+        connected = true;
+    }
+    
+    scanner.startScanning();
+#else
+    qWarning() << LOG_TAG << "Native QR scanner not available on this platform";
+    emit nativeQrError("Native QR scanner not available");
+#endif
+}
+
+void DapModuleWeb3::stopNativeQrScanning() {
+#ifdef NATIVE_QR_SCANNER_ENABLED
+    qInfo() << LOG_TAG << "Stopping native QR scanning";
+    DapNativeQrScanner::instance().stopScanning();
+#endif
+}
+
+bool DapModuleWeb3::isNativeQrScanning() const {
+#ifdef NATIVE_QR_SCANNER_ENABLED
+    return DapNativeQrScanner::instance().isScanning();
+#else
+    return false;
+#endif
+}
+
+void DapModuleWeb3::processNativeQrFrame(const QString& imagePath) {
+#ifdef NATIVE_QR_SCANNER_ENABLED
+    // Load image and pass to native scanner
+    QString localPath = imagePath;
+    if (imagePath.startsWith("file://")) {
+        QUrl url(imagePath);
+        localPath = url.toLocalFile();
+    }
+    
+    QImage image(localPath);
+    if (!image.isNull()) {
+        DapNativeQrScanner::instance().processFrame(image);
+    }
+#else
+    Q_UNUSED(imagePath)
 #endif
 }
 

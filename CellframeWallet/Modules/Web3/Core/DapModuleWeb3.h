@@ -12,6 +12,7 @@
 #include "../Protocol/IWeb3Protocol.h"
 #include "../Protocol/IWeb3Session.h"
 #include "DapQrCameraScanner.h"
+#include "DapNativeQrScanner.h"
 
 #include <QMap>
 #include <QTimer>
@@ -127,6 +128,39 @@ public:
      */
     Q_INVOKABLE QObject* qrScanner() const { return m_qrScanner; }
     
+    // ==================== Native QR Scanner (high-performance) ====================
+    
+    /**
+     * @brief Check if native QR scanner is available (ML Kit / Vision)
+     * @return true on Android and iOS, false on desktop
+     */
+    Q_INVOKABLE bool isNativeQrScannerAvailable() const;
+    
+    /**
+     * @brief Start native QR scanning
+     * Results are emitted via nativeQrDetected signal
+     */
+    Q_INVOKABLE void startNativeQrScanning();
+    
+    /**
+     * @brief Stop native QR scanning
+     */
+    Q_INVOKABLE void stopNativeQrScanning();
+    
+    /**
+     * @brief Check if native scanner is currently scanning
+     */
+    Q_INVOKABLE bool isNativeQrScanning() const;
+    
+    /**
+     * @brief Process a frame for QR detection using native scanner
+     * This is for QML to pass captured frames to native scanner
+     * @param imageData Base64-encoded image data or file path
+     * @param width Image width
+     * @param height Image height
+     */
+    Q_INVOKABLE void processNativeQrFrame(const QString& imagePath);
+    
     // ==================== Data Providers ====================
     
     Q_INVOKABLE QStringList getAvailableWallets() const;
@@ -186,6 +220,11 @@ signals:
     void wcSessionDisconnected(const QString& reason);
     void deepLinkReceived(const QString& uri);
     void cameraPermissionResult(bool granted);
+    
+    // ==================== Native QR Scanner Signals ====================
+    void nativeQrDetected(const QString& result);
+    void nativeQrError(const QString& error);
+    void nativeQrScanningChanged(bool scanning);
     
     // ==================== HTTP Signals ====================
     void httpConnectRequest(const QString& site, int socketId);
