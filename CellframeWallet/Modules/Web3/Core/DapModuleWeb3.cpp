@@ -509,29 +509,50 @@ QString DapModuleWeb3::decodeQRFromImage(const QString& imagePath) {
     return barcode.isValid() ? barcode.text() : QString();
 }
 
+QString DapModuleWeb3::decodeQRFromImageFast(const QString& imagePath) {
+    // Same as regular decode - DapBarcodeReader handles optimization internally
+    return decodeQRFromImage(imagePath);
+}
+
 void DapModuleWeb3::requestCameraPermission() {
 #ifdef CAMERA_SCANNER_ENABLED
     QCameraPermission perm;
     qApp->requestPermission(perm, this, [this](const QPermission& p) {
-        emit cameraPermissionResult(p.status() == Qt::PermissionStatus::Granted);
+        bool granted = (p.status() == Qt::PermissionStatus::Granted);
+        qInfo() << "[Web3] Camera permission result:" << granted;
+        emit cameraPermissionResult(granted);
     });
 #else
+    qWarning() << "[Web3] Camera not available (CAMERA_SCANNER_ENABLED not defined)";
     emit cameraPermissionResult(false);
 #endif
 }
 
 bool DapModuleWeb3::hasCameraPermission() const {
 #ifdef CAMERA_SCANNER_ENABLED
-    return qApp->checkPermission(QCameraPermission()) == Qt::PermissionStatus::Granted;
+    QCameraPermission perm;
+    auto status = qApp->checkPermission(perm);
+    
+    // Status values: Undetermined(0), Granted(1), Denied(2)
+    qInfo() << "[Web3] hasCameraPermission check - status:" << static_cast<int>(status)
+            << "(0=Undetermined, 1=Granted, 2=Denied)";
+    
+    // Consider "Undetermined" as needing permission request
+    // Only "Granted" means we have permission
+    bool hasPermission = (status == Qt::PermissionStatus::Granted);
+    return hasPermission;
 #else
+    qWarning() << "[Web3] hasCameraPermission: CAMERA_SCANNER_ENABLED not defined";
     return false;
 #endif
 }
 
 bool DapModuleWeb3::isCameraScannerAvailable() const {
-#ifdef DAP_QRSCANNER_MULTIMEDIA
+#ifdef CAMERA_SCANNER_ENABLED
+    qInfo() << "[Web3] isCameraScannerAvailable: true";
     return true;
 #else
+    qWarning() << "[Web3] isCameraScannerAvailable: false (CAMERA_SCANNER_ENABLED not defined)";
     return false;
 #endif
 }

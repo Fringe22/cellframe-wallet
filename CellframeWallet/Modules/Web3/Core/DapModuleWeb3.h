@@ -123,6 +123,13 @@ public:
     Q_INVOKABLE QString decodeQRFromImage(const QString& imagePath);
     
     /**
+     * @brief Decode QR code from image (fast mode for real-time scanning)
+     * @param imagePath Path to image
+     * @return Decoded QR code text or empty string
+     */
+    Q_INVOKABLE QString decodeQRFromImageFast(const QString& imagePath);
+    
+    /**
      * @brief Request camera permission
      */
     Q_INVOKABLE void requestCameraPermission();

@@ -84,17 +84,22 @@ Popup {
     }
     
     function checkAndRequestPermission() {
-        console.log("[QrScanner] Checking camera permission...")
+        console.log("[QrScanner] ========= PERMISSION CHECK START =========")
         
         if (typeof web3Module === "undefined") {
-            console.log("[QrScanner] web3Module not available")
+            console.log("[QrScanner] ERROR: web3Module not available")
             hasPermission = false
             permissionRequested = true
             return
         }
         
+        console.log("[QrScanner] web3Module available")
+        
         // Check if camera is available on this platform
-        if (!web3Module.isCameraScannerAvailable()) {
+        var scannerAvailable = web3Module.isCameraScannerAvailable()
+        console.log("[QrScanner] isCameraScannerAvailable:", scannerAvailable)
+        
+        if (!scannerAvailable) {
             console.log("[QrScanner] Camera not available on this platform")
             hasPermission = false
             permissionRequested = true
@@ -102,16 +107,21 @@ Popup {
         }
         
         // Check current permission
-        if (web3Module.hasCameraPermission()) {
-            console.log("[QrScanner] Camera permission already granted")
+        var currentPermission = web3Module.hasCameraPermission()
+        console.log("[QrScanner] hasCameraPermission:", currentPermission)
+        
+        if (currentPermission) {
+            console.log("[QrScanner] Camera permission already granted, starting...")
             hasPermission = true
             permissionRequested = true
             startScanning()
         } else {
-            console.log("[QrScanner] Requesting camera permission...")
+            console.log("[QrScanner] Permission NOT granted, requesting...")
             permissionRequested = true
             web3Module.requestCameraPermission()
         }
+        
+        console.log("[QrScanner] ========= PERMISSION CHECK END =========")
     }
     
     function startScanning() {
@@ -602,8 +612,18 @@ Popup {
                         id: settingsArea
                         anchors.fill: parent
                         onClicked: {
-                            // Open app settings
-                            Qt.openUrlExternally("app-settings:")
+                            console.log("[QrScanner] Opening app settings, platform:", Qt.platform.os)
+                            
+                            if (Qt.platform.os === "android") {
+                                // Try to request permission again first
+                                console.log("[QrScanner] Android: Re-requesting camera permission...")
+                                web3Module.requestCameraPermission()
+                            } else if (Qt.platform.os === "ios") {
+                                // iOS: Open app settings
+                                Qt.openUrlExternally("app-settings:")
+                            } else {
+                                console.log("[QrScanner] Settings not available on this platform")
+                            }
                         }
                     }
                 }
