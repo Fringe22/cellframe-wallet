@@ -5,27 +5,40 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QPointer>
 #include <algorithm>
 
-// Paths relative to cellframe-ui-sdk/wallet (added via include_directories in CMake)
-#include "handlers/Factory/DapTaskRunner.h"
-#include "Helpers/CommandKeys.h"
-
-// Path relative to cpp-cellframe/NodeInterface (added via include_directories in CMake)
-#include "node_globals/NodeGlobals.h"
+namespace RequestKeys {
+    const QString NETWORK_NAME = "networkName";
+    const QString WALLET_ADDRESS = "walletAddress";
+    const QString WALLET_NAME = "walletName";
+    const QString LIMIT = "limit";
+    const QString OFFSET = "offset";
+}
 
 TransactionRequestQueue::TransactionRequestQueue(QObject *parent)
     : QObject(parent)
+    , m_executor(nullptr)
 {
     qRegisterMetaType<TransactionRequestQueue::RequestParams>("TransactionRequestQueue::RequestParams");
+}
+
+void TransactionRequestQueue::setRequestExecutor(RequestExecutor executor)
+{
+    m_executor = std::move(executor);
+    qDebug() << "[TransactionRequestQueue] Request executor configured";
+}
+
+void TransactionRequestQueue::prepareForShutdown()
+{
+    qDebug() << "[TransactionRequestQueue] Preparing for shutdown - disabling signal emission";
+    m_shuttingDown = true;
 }
 
 TransactionRequestQueue::~TransactionRequestQueue()
 {
     stop();
 }
-
-// ==================== Queue Management ====================
 
 void TransactionRequestQueue::enqueue(const RequestParams &params, Priority priority)
 {
@@ -43,8 +56,6 @@ void TransactionRequestQueue::enqueue(const RequestParams &params, Priority prio
     m_queue.enqueue(item);
     m_totalCount++;
     
-    // Optimization: Lazy sorting - mark that sorting needed
-    // instead of sorting after each enqueue
     m_needsSort = true;
 
     qDebug() << QString("[TransactionRequestQueue] Enqueued request for %1/%2 (limit: %3, offset: %4)")
@@ -54,7 +65,6 @@ void TransactionRequestQueue::enqueue(const RequestParams &params, Priority prio
 
     emit queueChanged();
 
-    // Auto-start if queue not running
     if (!m_running)
     {
         start();
@@ -163,8 +173,6 @@ bool TransactionRequestQueue::hasRequestsForWallet(const QString &walletName) co
         }
     }
     
-    // Check current running request
-    // only if queue is running AND m_currentRequest is valid
     if (m_running && !m_currentRequest.walletName.isEmpty() && 
         m_currentRequest.walletName == walletName)
     {
@@ -174,10 +182,14 @@ bool TransactionRequestQueue::hasRequestsForWallet(const QString &walletName) co
     return false;
 }
 
-// ==================== Private Methods ====================
-
 void TransactionRequestQueue::processNextRequest()
 {
+    if (m_shuttingDown)
+    {
+        qDebug() << "[TransactionRequestQueue] Skipping processNextRequest during shutdown";
+        return;
+    }
+    
     if (!m_running || m_queue.isEmpty())
     {
         if (m_running)
@@ -186,21 +198,22 @@ void TransactionRequestQueue::processNextRequest()
             qDebug() << QString("[TransactionRequestQueue] All requests completed (%1/%2)")
                             .arg(m_completedCount)
                             .arg(m_totalCount);
-            emit runningChanged(false);
-            emit allRequestsCompleted();
-
-            // Emit batch completion if applicable
-            if (!m_currentBatchWallet.isEmpty())
+            
+            if (!m_shuttingDown)
             {
-                emit batchCompleted(m_currentBatchWallet, m_batchSuccessCount, m_batchFailCount);
-                m_currentBatchWallet.clear();
+                emit runningChanged(false);
+                emit allRequestsCompleted();
+
+                if (!m_currentBatchWallet.isEmpty())
+                {
+                    emit batchCompleted(m_currentBatchWallet, m_batchSuccessCount, m_batchFailCount);
+                    m_currentBatchWallet.clear();
+                }
             }
         }
         return;
     }
 
-    // Optimization: Lazy sorting - execute only before extraction
-    // and only if new elements were added
     if (m_needsSort)
     {
         sortQueue();
@@ -215,49 +228,78 @@ void TransactionRequestQueue::processNextRequest()
                     .arg(m_totalCount)
                     .arg(m_currentRequest.walletName, m_currentRequest.networkName);
 
-    emit queueChanged();
+    if (!m_shuttingDown)
+    {
+        emit queueChanged();
+    }
     executeRequest(m_currentRequest);
 }
 
 void TransactionRequestQueue::executeRequest(const RequestParams &params)
 {
+    if (m_shuttingDown)
+    {
+        qDebug() << "[TransactionRequestQueue] Skipping executeRequest during shutdown";
+        return;
+    }
+    
     qDebug() << "[TxOpt] executeRequest for" << params.walletName << "/" << params.networkName;
     qDebug() << "[TxOpt] executeRequest limit:" << params.limit << "offset:" << params.offset;
     
+    if (!m_executor)
+    {
+        qWarning() << "[TransactionRequestQueue] No executor configured! Call setRequestExecutor() first.";
+        if (!m_shuttingDown)
+        {
+            emit requestFailed(params, "No executor configured");
+        }
+        processNextRequest();
+        return;
+    }
+    
     QVariantMap request;
-    request[Dap::KeysParam::NETWORK_NAME] = params.networkName;
-    request[Dap::KeysParam::WALLET_ADDRESS] = params.walletAddress;
-    request[Dap::KeysParam::WALLET_NAME] = params.walletName;
-    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
-
-    // Determine node mode
-    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL
-                           ? Dap::NodeMode::LOCAL_MODE
-                           : Dap::NodeMode::REMOTE_MODE;
-    request[Dap::KeysParam::NODE_MODE_KEY] = nodeMode;
+    request[RequestKeys::NETWORK_NAME] = params.networkName;
+    request[RequestKeys::WALLET_ADDRESS] = params.walletAddress;
+    request[RequestKeys::WALLET_NAME] = params.walletName;
 
     // Add pagination parameters
     if (params.limit > 0)
     {
-        request[Dap::KeysParam::LIMIT] = params.limit;
+        request[RequestKeys::LIMIT] = params.limit;
     }
     if (params.offset > 0)
     {
-        request[Dap::KeysParam::OFFSET] = params.offset;
+        request[RequestKeys::OFFSET] = params.offset;
     }
 
-    for (auto it = params.extraParams.begin(); it != params.extraParams.end(); ++it)
     for (auto it = params.extraParams.begin(); it != params.extraParams.end(); ++it)
     {
         request[it.key()] = it.value();
     }
 
-    DapTaskRunner::run("DapGetWalletHistoryCommand", request, this,
-                       &TransactionRequestQueue::onRequestFinished);
+    // Use QPointer to safely guard against object destruction during async callback
+    QPointer<TransactionRequestQueue> safeThis = this;
+    m_executor(request, [safeThis](const QVariant &data) {
+        if (safeThis)
+        {
+            safeThis->onRequestFinished(data);
+        }
+        else
+        {
+            qDebug() << "[TransactionRequestQueue] Object destroyed before callback - ignoring response";
+        }
+    });
 }
 
 void TransactionRequestQueue::onRequestFinished(const QVariant &data)
 {
+    // Guard callbacks during destruction to avoid use-after-free.
+    if (m_shuttingDown)
+    {
+        qDebug() << "[TransactionRequestQueue] Ignoring response during shutdown";
+        return;
+    }
+    
     m_completedCount++;
 
     QByteArray byteData = data.toByteArray();

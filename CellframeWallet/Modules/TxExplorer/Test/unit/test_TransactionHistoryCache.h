@@ -81,6 +81,9 @@ private slots:
     void test_threadSafety_basicAccess();
     void test_threadSafety_concurrentWrite();
     void test_threadSafety_sameNetworkWrite();
+    
+    // Timestamp parsing (date_to_secs field)
+    void test_timestamp_parsing();
 
 private:
     class TransactionHistoryCache *m_cache = nullptr;

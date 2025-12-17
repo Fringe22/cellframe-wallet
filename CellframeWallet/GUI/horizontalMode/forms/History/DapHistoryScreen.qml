@@ -39,14 +39,19 @@ Page
 
             contentData:
             Item{
+                id: historyContent
                 anchors.fill: parent
+                // Overlay spinner is shown only while the list is empty to avoid a blank screen during initial load.
+                property bool overlaySpinnerVisible: (listViewHistory.count === 0)
+                                                   && (txExplorerModule.historyLoading || !txExplorerModule.historyEmptyConfirmed)
+
                 ListView
                 {
                     property bool initialPositioningDone: false
                     
                     id: listViewHistory
                     anchors.fill: parent
-                    visible: txExplorerModule.statusInit
+                    visible: modulesController.nodeIsConnected
                     model: modelHistory
                     clip: true
 
@@ -72,13 +77,13 @@ Page
                             })
                         }
                     }
+
                 }
 
                 ColumnLayout{
                     anchors.fill: parent
                     spacing: 16 * guiApp.scaleFactor
-                    visible: !txExplorerModule.statusInit && !modulesController.nodeIsConnected
-
+                    visible: historyContent.overlaySpinnerVisible && modulesController.nodeIsConnected
                     Item{Layout.fillHeight: true}
 
                     DapLoadIndicator {
@@ -88,7 +93,7 @@ Page
                         countElements: 8
                         elementSize: 10 * guiApp.scaleFactor
 
-                        running: !txExplorerModule.statusInit
+                        running: historyContent.overlaySpinnerVisible
                     }
 
 
@@ -99,6 +104,22 @@ Page
                         font: mainFont.dapFont.medium18
                         color: currTheme.white
                         text: qsTr("History data loading...")
+                    }
+                    Item{Layout.fillHeight: true}
+                }
+
+                ColumnLayout{
+                    anchors.fill: parent
+                    spacing: 16 * guiApp.scaleFactor
+                    visible: !modulesController.nodeIsConnected
+
+                    Item{Layout.fillHeight: true}
+                    Text
+                    {
+                        Layout.alignment: Qt.AlignHCenter
+                        font: mainFont.dapFont.medium18
+                        color: currTheme.white
+                        text: qsTr("Node is not connected")
                     }
                     Item{Layout.fillHeight: true}
                 }

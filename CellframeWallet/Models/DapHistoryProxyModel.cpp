@@ -102,13 +102,12 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
 
     if (m_isLastActions && isNetwork)
     {
-        if (m_tmpDataLastActions != item.date)
-        {
-            m_tmpDataLastActions = item.date;
-            m_countDays++;
-        }
-
-        if (m_countDays <= MAX_DAYS_LAST_ACTIONS && m_acceptedInPass < MAX_TRANSACTIONS_LAST_ACTIONS)
+        // Use calendar day difference (not a "unique dates" heuristic) to keep filtering deterministic.
+        QDate today = QDate::currentDate();
+        QDate txDate = QDateTime::fromSecsSinceEpoch(item.date_to_secs).date();
+        int daysAgo = today.toJulianDay() - txDate.toJulianDay();
+        
+        if (daysAgo <= MAX_DAYS_LAST_ACTIONS - 1 && m_acceptedInPass < MAX_TRANSACTIONS_LAST_ACTIONS)
         {
             isLast = true;
         }
@@ -245,6 +244,23 @@ void DapHistoryProxyModel::setFilterString(const QString &str)
         invalidateFilter();
         scheduleCountUpdate();
     }
+}
+
+void DapHistoryProxyModel::resetAndInvalidate()
+{
+    m_passInitialized = false;
+    m_acceptedInPass = 0;
+    m_tmpDataLastActions.clear();
+    m_countDays = 0;
+    
+    // invalidate() is used to force a full re-evaluation of the proxy mapping.
+    invalidate();
+    
+    // Emit layout change to force the view to refresh immediately.
+    emit layoutAboutToBeChanged();
+    emit layoutChanged();
+    
+    scheduleCountUpdate();
 }
 
 bool DapHistoryProxyModel::checkText(const HistoryItem &item, const QString &str) const

@@ -22,17 +22,35 @@ class DapModuleTxExplorer : public DapAbstractModule
 
     using HistoryList = QList<HistoryItem>;
 
-    // Legacy structure (deprecated, used for backward compatibility)
     struct HistorySaves
     {
-        ///  network
         QMap<QString, QByteArray> testCash;
-        ///  network  history
         QMap<QString, HistoryList> history;
     };
 
 public:
     explicit DapModuleTxExplorer(DapModulesController * modulesCtrl);
+    ~DapModuleTxExplorer() override;
+
+    Q_PROPERTY(bool txExplorerActive READ txExplorerActive WRITE setTxExplorerActive NOTIFY txExplorerActiveChanged)
+    bool txExplorerActive() const { return m_txExplorerActive; }
+    Q_INVOKABLE void setTxExplorerActive(bool active);
+
+    Q_PROPERTY(bool historyLoading READ historyLoading NOTIFY historyLoadingChanged)
+    bool historyLoading() const { return m_historyLoading; }
+
+    // Used by QML to keep the overlay visible until the first item is rendered (or emptiness is confirmed).
+    Q_PROPERTY(bool historyEmptyConfirmed READ historyEmptyConfirmed NOTIFY historyEmptyConfirmedChanged)
+    bool historyEmptyConfirmed() const { return m_historyEmptyConfirmed; }
+
+    // Total transaction count for active wallet (proxied from cache)
+    Q_PROPERTY(int historyTotalCount READ historyTotalCount NOTIFY historyTotalCountChanged)
+    int historyTotalCount() const;
+    
+    // Auto-refresh control
+    Q_PROPERTY(bool autoRefreshEnabled READ isAutoRefreshEnabled WRITE setAutoRefreshEnabled NOTIFY autoRefreshEnabledChanged)
+    bool isAutoRefreshEnabled() const;
+    Q_INVOKABLE void setAutoRefreshEnabled(bool enabled);
 
     Q_INVOKABLE void updateHistory();
     Q_INVOKABLE void tryRemoveTransactions(const QVariant& transactions);
@@ -40,7 +58,6 @@ public:
     Q_INVOKABLE void loadMoreHistory();
     Q_INVOKABLE void refreshHistory();
     
-    // Configuration
     TxHistoryConfig* config() const { return m_config; }
 
 signals:
@@ -49,12 +66,27 @@ signals:
     void historyLoadingStarted();
     void historyLoadingFinished();
     void historyLoadingProgress(int loaded, int total);
+    void txExplorerActiveChanged();
+    void historyLoadingChanged();
+    void historyEmptyConfirmedChanged();
+    void historyTotalCountChanged(int count);
+    void autoRefreshEnabledChanged(bool enabled);
 
 protected slots:
     virtual void setHistoryModel(const QVariant &rcvData);
     virtual void cleareData();
     void slotDataIsLoadReset();
     void slotFiltrNetworkAccept();
+    
+    // Cache signals handlers (new API)
+    void onCacheHistoryUpdated(const QString &walletName);
+    void onCacheNetworkRequestFinished(const QString &networkName, bool success);
+    void onCacheAllRequestsCompleted();
+    void onCacheLoadingChanged(bool loading);
+    void onCacheTotalCountChanged(int count);
+    void onCacheErrorOccurred(const QString &walletName, const QString &networkName, const QString &error);
+    
+    // Legacy queue handlers (to be removed)
     void onRequestCompleted(const TransactionRequestQueue::RequestParams &params, 
                            const QVariant &data);
     void onRequestFailed(const TransactionRequestQueue::RequestParams &params, 
@@ -66,6 +98,8 @@ protected:
     void updateHistoryByQueue(HistoryList& txList, const QString& walletName);
     HistoryItem getItemFromValue(const QJsonObject &value);
     void updateModelFromCache(const QString &walletName);
+    
+    void updateModelIncremental(const HistoryList &newTransactions);
 
 private slots:
     void slotUpdateData() override;
@@ -85,6 +119,23 @@ private:
     QStringList getActiveNetworks() const;
     bool isVerticalMode() const;
 
+    void loadInitialHistoryForWallet(const QString &walletName, bool isTxExplorer);
+    void refreshHistoryForWallet(const QString &walletName);
+    
+    // New API helpers
+    void setupCacheContext(const QString &walletName);
+    void connectCacheSignals();
+
+    void beginHistoryLoadingForWallet(const QString &walletName);
+    void finishHistoryLoadingForWalletIfCurrent(const QString &walletName);
+    void scheduleFinishHistoryLoadingForWalletIfReady(const QString &walletName, bool allowEmpty, const char *reason);
+    void setHistoryLoadingInternal(bool loading, const QString &walletName);
+    void setHistoryEmptyConfirmedInternal(bool confirmed, const QString &walletName, const char *reason);
+
+    bool m_historyLoading = false;
+    QString m_historyLoadingWalletName;
+    bool m_historyEmptyConfirmed = false;
+
 protected:
     QTimer *m_timerHistoryUpdate = nullptr;
     QTimer *m_alarmHistoryRequest = nullptr;
@@ -98,17 +149,8 @@ protected:
     QMap<QString, HistorySaves> m_listsWallets;
 
     TransactionHistoryCache *m_cache = nullptr;
-    TransactionRequestQueue *m_requestQueue = nullptr;
     TxHistoryConfig *m_config = nullptr;
     bool m_isInitialLoadDone = false;
-    
-    /**
-     * @brief Flag for using optimized loading
-     * @details Default false - uses legacy logic.
-     *          Enabled automatically when calling loadInitialHistory()/refreshHistory()
-     *          or can be enabled manually via setUseOptimizedLoading(true)
-     */
-    bool m_useOptimizedLoading = false;
     
     /**
      * @brief Flag that module is fully initialized (initDone was called)
@@ -142,12 +184,7 @@ protected:
      * @details Used for logging progress and detecting infinite loops
      */
     int m_autoPaginationCount = 0;
-    int m_lastLoadedCount = 0;  // For infinite loop detection
-    
-    /**
-     * @brief Flag indicating background pagination is in progress
-     * @details When true, model updates are deferred until pagination completes
-     */
+    int m_lastLoadedCount = 0;
     bool m_isBackgroundPagination = false;
     
     QTimer *m_walletRetryTimer = nullptr;
@@ -155,6 +192,14 @@ protected:
     int m_walletRetryCount = 0;
     static constexpr int MAX_WALLET_RETRIES = 30;
     static constexpr int WALLET_RETRY_INTERVAL_MS = 100;
+    
+    int m_networkRetryCount = 0;
+    static constexpr int MAX_NETWORK_RETRIES = 10;
+    static constexpr int NETWORK_RETRY_INTERVAL_MS = 500;
+    
+    bool m_currentLoadingIsTxExplorer = false;
+
+    bool m_txExplorerActive = false;
 
     const int TIME_OUT_HISTORY_UPDATE = 60000;
     const int TIME_OUT_ALARM_HISTORY = 30000;

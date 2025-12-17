@@ -2,10 +2,14 @@
 
 #include <QObject>
 #include <QtTest/QtTest>
+#include <QVariantMap>
+#include <functional>
+
+#include "Queue/TransactionRequestQueue.h"
 
 /**
  * @brief Unit tests for TransactionRequestQueue
- * @details Tests request queue functionality
+ * @details Tests request queue functionality with mock executor
  * @category unit
  */
 class Test_TransactionRequestQueue : public QObject
@@ -56,5 +60,15 @@ private slots:
     void test_signal_runningChanged();
 
 private:
-    class TransactionRequestQueue *m_queue = nullptr;
+    TransactionRequestQueue *m_queue = nullptr;
+    
+    QVariantMap m_lastRequest;
+    TransactionRequestQueue::RequestCallback m_lastCallback;
+    int m_executorCallCount = 0;
+    
+    void resetMockState() {
+        m_lastRequest.clear();
+        m_lastCallback = nullptr;
+        m_executorCallCount = 0;
+    }
 };

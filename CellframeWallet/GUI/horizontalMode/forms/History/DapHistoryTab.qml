@@ -95,7 +95,20 @@ DapPage
         modelHistory.setFilterString()
         modelHistory.setCurrentStatus(currentStatus)
         modelHistory.setLastActions(false)
+        txExplorerModule.txExplorerActive = true
         txExplorerModule.statusProcessing = true
+        
+        txExplorerModule.loadInitialHistory(true)
+    }
+    
+    onVisibleChanged: {
+        if (visible) {
+            modelHistory.setLastActions(false);
+            txExplorerModule.txExplorerActive = true;
+            txExplorerModule.loadInitialHistory(true);
+        } else {
+            txExplorerModule.txExplorerActive = false;
+        }
     }
 
     Component.onDestruction:

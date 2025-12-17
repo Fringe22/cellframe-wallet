@@ -16,6 +16,11 @@ public:
     Q_INVOKABLE void setLastActions(bool flag);
     Q_INVOKABLE void setCurrentStatus(const QString &str);
     Q_INVOKABLE void setFilterString(const QString &str = "");
+    
+    bool isLastActions() const { return m_isLastActions; }
+    
+    // Resets internal pass state required by the Last Actions limiter.
+    Q_INVOKABLE void resetAndInvalidate();
 
     Q_PROPERTY(int count READ getCount NOTIFY countChanged)
     Q_INVOKABLE int getCount() { return m_count; }

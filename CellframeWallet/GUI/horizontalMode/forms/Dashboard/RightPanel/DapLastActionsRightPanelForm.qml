@@ -307,7 +307,16 @@ DapRectangleLitAndShaded {
         modelHistory.setCurrentPeriod(["All time", false]);
         modelHistory.setNetworkFilter("All");
         modelHistory.setLastActions(true);
-        txExplorerModule.updateHistory();
+        txExplorerModule.txExplorerActive = false;
+        txExplorerModule.loadInitialHistory(false);
+    }
+    
+    onVisibleChanged: {
+        if (visible) {
+            modelHistory.setLastActions(true);
+            txExplorerModule.txExplorerActive = false;
+            txExplorerModule.loadInitialHistory(false);
+        }
     }
 
     function getStatusName(tx_status, status) {

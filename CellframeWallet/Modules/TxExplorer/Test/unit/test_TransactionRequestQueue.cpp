@@ -1,5 +1,4 @@
 #include "test_TransactionRequestQueue.h"
-#include "Queue/TransactionRequestQueue.h"
 
 #include <QSignalSpy>
 
@@ -16,7 +15,6 @@ Test_TransactionRequestQueue::~Test_TransactionRequestQueue()
 void Test_TransactionRequestQueue::initTestCase()
 {
     qDebug() << "Starting Test_TransactionRequestQueue test suite";
-    qDebug() << "NOTE: Some tests are limited - enqueue() requires DapTaskRunner.";
     qRegisterMetaType<TransactionRequestQueue::RequestParams>("TransactionRequestQueue::RequestParams");
 }
 
@@ -28,12 +26,20 @@ void Test_TransactionRequestQueue::cleanupTestCase()
 void Test_TransactionRequestQueue::init()
 {
     m_queue = new TransactionRequestQueue();
+    
+    m_queue->setRequestExecutor([this](const QVariantMap &request, 
+                                       TransactionRequestQueue::RequestCallback callback) {
+        m_lastRequest = request;
+        m_lastCallback = callback;
+        m_executorCallCount++;
+    });
 }
 
 void Test_TransactionRequestQueue::cleanup()
 {
     delete m_queue;
     m_queue = nullptr;
+    resetMockState();
 }
 
 void Test_TransactionRequestQueue::test_constructor()
@@ -42,6 +48,7 @@ void Test_TransactionRequestQueue::test_constructor()
     QVERIFY(!m_queue->isRunning());
     QCOMPARE(m_queue->pendingCount(), 0);
     QCOMPARE(m_queue->completedCount(), 0);
+    QVERIFY(m_queue->hasExecutor());
 }
 
 void Test_TransactionRequestQueue::test_enqueue_validRequest()

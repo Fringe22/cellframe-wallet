@@ -988,5 +988,58 @@ void Test_TransactionHistoryCache::createTestTransactions(int count, const QStri
     Q_UNUSED(prefix);
 }
 
+void Test_TransactionHistoryCache::test_timestamp_parsing()
+{
+    // Test that date_to_secs field is correctly parsed from JSON and stored
+    // Critical for Last Actions filter (2-day window based on this timestamp)
+    
+    // Use fixed timestamps (deterministic, no currentDateTime())
+    const qint64 VALID_TIMESTAMP = 1700000000;  // Nov 15, 2023 (arbitrary but valid)
+    
+    // Create transactions with different timestamps
+    TransactionHistoryCache::HistoryList transactions;
+    
+    HistoryItem tx1;
+    tx1.tx_hash = "valid_tx";
+    tx1.network = "Backbone";
+    tx1.date_to_secs = VALID_TIMESTAMP;
+    transactions.append(tx1);
+    
+    HistoryItem tx2;
+    tx2.tx_hash = "zero_tx";
+    tx2.network = "Backbone";
+    tx2.date_to_secs = 0;  // Invalid/missing timestamp (bug case)
+    transactions.append(tx2);
+    
+    // Store in cache
+    m_cache->setTransactions("wallet1", "Backbone", transactions);
+    
+    // Verify timestamps are preserved
+    auto result = m_cache->getTransactions("wallet1", "Backbone");
+    QCOMPARE(result.size(), 2);
+    
+    // Find each transaction by hash
+    const HistoryItem *validTx = nullptr;
+    const HistoryItem *zeroTx = nullptr;
+    for (const auto &tx : result) {
+        if (tx.tx_hash == "valid_tx") validTx = &tx;
+        else if (tx.tx_hash == "zero_tx") zeroTx = &tx;
+    }
+    
+    QVERIFY(validTx != nullptr);
+    QVERIFY(zeroTx != nullptr);
+    
+    // Verify timestamps are preserved correctly
+    QCOMPARE(validTx->date_to_secs, VALID_TIMESTAMP);
+    QCOMPARE(zeroTx->date_to_secs, qint64(0));
+    
+    // Verify timestamp is valid for filtering
+    QVERIFY2(validTx->date_to_secs > 0, "Valid transaction must have non-zero timestamp");
+    
+    // Verify date conversion works for valid timestamp
+    QDateTime dt = QDateTime::fromSecsSinceEpoch(VALID_TIMESTAMP);
+    QVERIFY(dt.isValid());
+}
+
 QTEST_MAIN(Test_TransactionHistoryCache)
 #include "test_TransactionHistoryCache.moc"

@@ -3,11 +3,319 @@
 #include <QMutexLocker>
 #include <QDateTime>
 #include <QDebug>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
 #include <algorithm>
+
+// Command name for wallet history requests (internal detail)
+static const QString kWalletHistoryCommand = QStringLiteral("DapGetWalletHistoryCommand");
 
 TransactionHistoryCache::TransactionHistoryCache(QObject *parent)
     : QObject(parent)
+    , m_autoRefreshTimer(new QTimer(this))
 {
+    m_autoRefreshTimer->setSingleShot(false);
+    connect(m_autoRefreshTimer, &QTimer::timeout, this, [this]() {
+        if (!m_shuttingDown && m_autoRefreshEnabled && !m_loading)
+        {
+            qDebug() << "[TransactionHistoryCache] Auto-refresh timer triggered";
+            triggerManualRefresh();
+        }
+    });
+}
+
+TransactionHistoryCache::~TransactionHistoryCache()
+{
+    m_shuttingDown = true;
+    stopAutoRefreshTimer();
+    cancelRequests();
+}
+
+// ==================== Request Executor (DI) ====================
+
+void TransactionHistoryCache::setRequestExecutor(RequestExecutor executor)
+{
+    m_executor = std::move(executor);
+}
+
+// ==================== Context Management ====================
+
+void TransactionHistoryCache::setActiveContext(const QString &walletName, 
+                                               const QList<NetworkAddress> &networks)
+{
+    if (walletName == m_activeWalletName)
+    {
+        m_activeNetworks = networks;
+        qDebug() << "[TransactionHistoryCache] Updated networks for" << walletName 
+                 << ":" << networks.size();
+        return;
+    }
+    
+    // Cancel pending requests for old wallet
+    if (!m_activeWalletName.isEmpty())
+    {
+        cancelRequests();
+    }
+    
+    m_generationId++;
+    m_activeWalletName = walletName;
+    m_activeNetworks = networks;
+    
+    qDebug() << "[TransactionHistoryCache] Active context set:"
+             << "wallet=" << walletName
+             << "networks=" << networks.size()
+             << "generationId=" << m_generationId;
+}
+
+// ==================== Request Methods ====================
+
+void TransactionHistoryCache::requestInitial(int limit)
+{
+    if (m_activeWalletName.isEmpty() || m_activeNetworks.isEmpty())
+    {
+        qWarning() << "[TransactionHistoryCache] requestInitial: no active context";
+        return;
+    }
+    
+    if (!m_executor)
+    {
+        qWarning() << "[TransactionHistoryCache] requestInitial: no executor configured";
+        return;
+    }
+    
+    // Cancel any pending requests
+    cancelRequests();
+    
+    qDebug() << "[TransactionHistoryCache] requestInitial:"
+             << "wallet=" << m_activeWalletName
+             << "networks=" << m_activeNetworks.size()
+             << "limit=" << limit;
+    
+    // Build request queue
+    m_requestQueue.clear();
+    m_currentNetworkIndex = 0;
+    m_totalNetworksToLoad = m_activeNetworks.size();
+    
+    for (const auto &net : m_activeNetworks)
+    {
+        PendingRequest req;
+        req.networkName = net.networkName;
+        req.walletAddress = net.walletAddress;
+        req.limit = limit;
+        req.offset = 0;
+        req.isRefresh = false;
+        m_requestQueue.append(req);
+    }
+    
+    setLoading(true);
+    processNextRequest();
+}
+
+void TransactionHistoryCache::requestRefresh(int limit)
+{
+    if (m_activeWalletName.isEmpty() || m_activeNetworks.isEmpty())
+    {
+        qWarning() << "[TransactionHistoryCache] requestRefresh: no active context";
+        return;
+    }
+    
+    if (!m_executor)
+    {
+        qWarning() << "[TransactionHistoryCache] requestRefresh: no executor configured";
+        return;
+    }
+    
+    if (m_loading)
+    {
+        qDebug() << "[TransactionHistoryCache] requestRefresh: already loading, skipping";
+        return;
+    }
+    
+    m_lastRefreshLimit = limit;
+    
+    qDebug() << "[TransactionHistoryCache] requestRefresh:"
+             << "wallet=" << m_activeWalletName
+             << "networks=" << m_activeNetworks.size()
+             << "limit=" << limit;
+    
+    m_requestQueue.clear();
+    m_currentNetworkIndex = 0;
+    m_totalNetworksToLoad = m_activeNetworks.size();
+    
+    for (const auto &net : m_activeNetworks)
+    {
+        PendingRequest req;
+        req.networkName = net.networkName;
+        req.walletAddress = net.walletAddress;
+        req.limit = limit;
+        req.offset = 0;
+        req.isRefresh = true;
+        m_requestQueue.append(req);
+    }
+    
+    setLoading(true);
+    processNextRequest();
+}
+
+void TransactionHistoryCache::requestMore(const QString &networkName, int batchSize)
+{
+    if (m_activeWalletName.isEmpty())
+    {
+        qWarning() << "[TransactionHistoryCache] requestMore: no active context";
+        return;
+    }
+    
+    if (!m_executor)
+    {
+        qWarning() << "[TransactionHistoryCache] requestMore: no executor configured";
+        return;
+    }
+    
+    // Find network address
+    QString walletAddress;
+    for (const auto &net : m_activeNetworks)
+    {
+        if (net.networkName == networkName)
+        {
+            walletAddress = net.walletAddress;
+            break;
+        }
+    }
+    
+    if (walletAddress.isEmpty())
+    {
+        qWarning() << "[TransactionHistoryCache] requestMore: network not in active context:" 
+                   << networkName;
+        return;
+    }
+    
+    int offset = getNextPaginationOffset(m_activeWalletName, networkName);
+    
+    if (!hasMoreData(m_activeWalletName, networkName))
+    {
+        qDebug() << "[TransactionHistoryCache] requestMore: no more data for" << networkName;
+        return;
+    }
+    
+    qDebug() << "[TransactionHistoryCache] requestMore:"
+             << "network=" << networkName
+             << "offset=" << offset
+             << "batchSize=" << batchSize;
+    
+    PendingRequest req;
+    req.networkName = networkName;
+    req.walletAddress = walletAddress;
+    req.limit = batchSize;
+    req.offset = offset;
+    req.isRefresh = false;
+    
+    m_requestQueue.append(req);
+    m_totalNetworksToLoad = m_requestQueue.size();
+    
+    if (!m_loading)
+    {
+        setLoading(true);
+        processNextRequest();
+    }
+}
+
+void TransactionHistoryCache::cancelRequests()
+{
+    int pending = m_requestQueue.size();
+    bool wasLoading = m_loading;
+    
+    m_requestQueue.clear();
+    m_currentRequest = PendingRequest{};
+    m_currentNetworkIndex = 0;
+    m_totalNetworksToLoad = 0;
+    
+    if (m_loading)
+    {
+        setLoading(false);
+    }
+    
+    qDebug() << "[TransactionHistoryCache] CANCEL -> drained"
+             << "wasLoading=" << wasLoading
+             << "pendingRequests=" << pending
+             << "signalsSuppressed=" << m_shuttingDown;
+}
+
+void TransactionHistoryCache::processNextRequest()
+{
+    if (m_shuttingDown)
+    {
+        return;
+    }
+    
+    if (m_requestQueue.isEmpty())
+    {
+        qDebug() << "[TransactionHistoryCache] QUEUE DRAINED -> loading=false"
+                 << "genId=" << m_generationId
+                 << "wallet=" << m_activeWalletName;
+        setLoading(false);
+        startAutoRefreshTimer();
+        
+        if (!m_shuttingDown)
+        {
+            emit allRequestsCompleted();
+        }
+        return;
+    }
+    
+    m_currentRequest = m_requestQueue.takeFirst();
+    m_currentNetworkIndex++;
+    
+    if (!m_shuttingDown)
+    {
+        emit progressChanged(m_currentRequest.networkName, 
+                            m_currentNetworkIndex, 
+                            m_totalNetworksToLoad);
+    }
+    
+    executeRequest(m_currentRequest);
+}
+
+void TransactionHistoryCache::executeRequest(const PendingRequest &request)
+{
+    if (m_shuttingDown || !m_executor)
+    {
+        return;
+    }
+    
+    qDebug() << "[TransactionHistoryCache] START network=" << request.networkName
+             << "wallet=" << m_activeWalletName
+             << "genId=" << m_generationId
+             << "offset=" << request.offset
+             << "limit=" << request.limit
+             << "isRefresh=" << request.isRefresh;
+    
+    QVariantMap params;
+    params["walletName"] = m_activeWalletName;
+    params["walletAddress"] = request.walletAddress;
+    params["networkName"] = request.networkName;
+    params["limit"] = request.limit;
+    params["offset"] = request.offset;
+    
+    quint64 capturedGenId = m_generationId;
+    QString networkName = request.networkName;
+    
+    QPointer<TransactionHistoryCache> guard(this);
+    
+    m_executor(kWalletHistoryCommand, params, [guard, capturedGenId, networkName](const QVariant &data) {
+        if (!guard || guard->m_shuttingDown)
+        {
+            return;
+        }
+        
+        if (capturedGenId != guard->m_generationId)
+        {
+            qDebug() << "[TransactionHistoryCache] Stale callback ignored for" << networkName;
+            return;
+        }
+        
+        guard->onRequestFinished(networkName, data);
+    });
 }
 
 // ==================== Core Operations ====================
@@ -191,7 +499,6 @@ int TransactionHistoryCache::getNextPaginationOffset(const QString &walletName, 
 int TransactionHistoryCache::loadedCount(const QString &walletName, const QString &networkName) const
 {
     // DEPRECATED: For backward compatibility, redirect to pagination offset
-    // WARNING: This is misleading - name suggests count but returns offset
     return getNextPaginationOffset(walletName, networkName);
 }
 
@@ -475,6 +782,292 @@ void TransactionHistoryCache::trimCache()
         qDebug() << QString("[TransactionHistoryCache] Trimmed %1 transactions to stay within limit %2")
                         .arg(trimmedTotal)
                         .arg(m_maxCachePerNetwork);
+    }
+}
+
+// ==================== Request Callbacks ====================
+
+void TransactionHistoryCache::onRequestFinished(const QString &networkName, const QVariant &data)
+{
+    if (m_shuttingDown)
+    {
+        return;
+    }
+    
+    qDebug() << "[TransactionHistoryCache] FINISH network=" << networkName << "status=success";
+    
+    // Parse response
+    QByteArray byteData = data.toByteArray();
+    QJsonParseError parseError;
+    QJsonDocument doc = QJsonDocument::fromJson(byteData, &parseError);
+    
+    if (parseError.error != QJsonParseError::NoError)
+    {
+        qWarning() << "[TransactionHistoryCache] JSON parse error:" << parseError.errorString();
+        onRequestFailed(networkName, parseError.errorString());
+        return;
+    }
+    
+    QJsonObject root = doc.object();
+    
+    if (root.contains("error") && !root["error"].toString().isEmpty())
+    {
+        onRequestFailed(networkName, root["error"].toString());
+        return;
+    }
+    
+    // Extract history array
+    QJsonArray historyArray = root["history"].toArray();
+    
+    qDebug() << "[TransactionHistoryCache] Received" << historyArray.size() 
+             << "transactions for" << networkName;
+    
+    // Parse transactions
+    HistoryList transactions;
+    transactions.reserve(historyArray.size());
+    
+    for (const QJsonValue &val : historyArray)
+    {
+        QJsonObject txObj = val.toObject();
+        
+        HistoryItem item;
+        item.network = networkName;
+        item.tx_hash = txObj["tx_hash"].toString();
+        item.atom = txObj["atom"].toString();
+        item.date = txObj["date"].toString();
+        item.status = txObj["status"].toString();
+        item.direction = txObj["direction"].toString();
+        item.tx_status = txObj["tx_status"].toString();
+        item.address = txObj["address"].toString();
+        item.token = txObj["token"].toString();
+        item.value = txObj["value"].toString();
+        item.time = txObj["time"].toString();
+        item.wallet_addr = m_currentRequest.walletAddress;
+        
+        // Parse timestamp (critical for Last Actions filter)
+        item.date_to_secs = txObj["date_to_secs"].toString().toLongLong();
+        
+        if (!item.tx_hash.isEmpty())
+        {
+            transactions.append(item);
+        }
+    }
+    
+    // Update cache
+    MergeMode mode = m_currentRequest.isRefresh ? MergeMode::Prepend :
+                     (m_currentRequest.offset > 0 ? MergeMode::Append : MergeMode::Replace);
+    
+    setTransactions(m_activeWalletName, networkName, transactions, mode);
+    
+    // Update pagination offset
+    updatePaginationOffset(m_activeWalletName, networkName, 
+                          m_currentRequest.offset, transactions.size());
+    
+    // Check if end reached
+    if (transactions.size() < m_currentRequest.limit)
+    {
+        setEndReached(m_activeWalletName, networkName, true);
+        qDebug() << "[TransactionHistoryCache] End reached for" << networkName;
+    }
+    
+    // Update total count
+    int oldCount = totalCount();
+    updateTotalCount();
+    int newCount = totalCount();
+    if (oldCount != newCount && !m_shuttingDown)
+    {
+        emit totalCountChanged(newCount);
+    }
+    
+    if (!m_shuttingDown)
+    {
+        emit networkRequestFinished(networkName, true);
+        emit historyUpdated(m_activeWalletName);
+    }
+    
+    // Process next request (strictly sequential)
+    processNextRequest();
+}
+
+void TransactionHistoryCache::onRequestFailed(const QString &networkName, const QString &error)
+{
+    if (m_shuttingDown)
+    {
+        return;
+    }
+    
+    qWarning() << "[TransactionHistoryCache] FINISH network=" << networkName << "status=FAIL error=" << error;
+    
+    if (!m_shuttingDown)
+    {
+        emit networkRequestFinished(networkName, false);
+        emit errorOccurred(m_activeWalletName, networkName, error);
+    }
+    
+    // Continue with next network even on error (strictly sequential)
+    processNextRequest();
+}
+
+// ==================== Loading State ====================
+
+void TransactionHistoryCache::setLoading(bool loading)
+{
+    if (m_loading == loading)
+    {
+        return;
+    }
+    
+    m_loading = loading;
+    qDebug() << "[TransactionHistoryCache] Loading:" << m_loading;
+    
+    if (!m_shuttingDown)
+    {
+        emit loadingChanged(m_loading);
+    }
+}
+
+// ==================== Total Count ====================
+
+int TransactionHistoryCache::totalCount() const
+{
+    if (m_activeWalletName.isEmpty())
+    {
+        return 0;
+    }
+    
+    QMutexLocker locker(&m_mutex);
+    
+    if (!m_cache.contains(m_activeWalletName))
+    {
+        return 0;
+    }
+    
+    int total = 0;
+    const auto &walletData = m_cache[m_activeWalletName];
+    for (const auto &networkData : walletData.networks)
+    {
+        total += networkData.transactions.size();
+    }
+    return total;
+}
+
+int TransactionHistoryCache::networkCount(const QString &networkName) const
+{
+    return cachedTransactionCount(m_activeWalletName, networkName);
+}
+
+void TransactionHistoryCache::updateTotalCount()
+{
+    // Called after cache update to recalculate total
+    // The actual count is computed in totalCount()
+}
+
+// ==================== Auto-Refresh ====================
+
+void TransactionHistoryCache::setAutoRefreshEnabled(bool enabled)
+{
+    if (m_autoRefreshEnabled == enabled)
+    {
+        return;
+    }
+    
+    m_autoRefreshEnabled = enabled;
+    qDebug() << "[TransactionHistoryCache] Auto-refresh enabled:" << m_autoRefreshEnabled;
+    
+    if (m_autoRefreshEnabled && !m_loading)
+    {
+        startAutoRefreshTimer();
+    }
+    else if (!m_autoRefreshEnabled)
+    {
+        stopAutoRefreshTimer();
+    }
+    
+    if (!m_shuttingDown)
+    {
+        emit autoRefreshEnabledChanged(m_autoRefreshEnabled);
+    }
+}
+
+void TransactionHistoryCache::setAutoRefreshInterval(int intervalMs)
+{
+    m_autoRefreshIntervalMs = intervalMs;
+    
+    if (m_autoRefreshTimer->isActive())
+    {
+        m_autoRefreshTimer->setInterval(m_autoRefreshIntervalMs);
+    }
+    
+    qDebug() << "[TransactionHistoryCache] Auto-refresh interval:" << m_autoRefreshIntervalMs << "ms";
+}
+
+void TransactionHistoryCache::triggerManualRefresh()
+{
+    if (m_activeWalletName.isEmpty())
+    {
+        qDebug() << "[TransactionHistoryCache] triggerManualRefresh: no active context";
+        return;
+    }
+    
+    if (m_loading)
+    {
+        qDebug() << "[TransactionHistoryCache] triggerManualRefresh: already loading, skipping";
+        return;
+    }
+    
+    qDebug() << "[TransactionHistoryCache] Manual refresh triggered";
+    requestRefresh(m_lastRefreshLimit);
+}
+
+void TransactionHistoryCache::prepareForShutdown()
+{
+    qDebug() << "[TransactionHistoryCache] SHUTDOWN INITIATED"
+             << "loading=" << m_loading
+             << "pending=" << m_requestQueue.size()
+             << "wallet=" << m_activeWalletName;
+    
+    m_shuttingDown = true;
+    
+    // Stop auto-refresh timer
+    if (m_autoRefreshTimer)
+    {
+        m_autoRefreshTimer->stop();
+    }
+    
+    // Cancel any pending requests
+    cancelRequests();
+    
+    // Clear loading state
+    if (m_loading)
+    {
+        m_loading = false;
+        emit loadingChanged(false);
+    }
+    
+    qDebug() << "[TransactionHistoryCache] SHUTDOWN COMPLETE - all timers stopped, all requests cancelled";
+}
+
+void TransactionHistoryCache::startAutoRefreshTimer()
+{
+    if (!m_autoRefreshEnabled || m_shuttingDown)
+    {
+        return;
+    }
+    
+    if (!m_autoRefreshTimer->isActive())
+    {
+        m_autoRefreshTimer->start(m_autoRefreshIntervalMs);
+        qDebug() << "[TransactionHistoryCache] Auto-refresh timer started:" 
+                 << m_autoRefreshIntervalMs << "ms";
+    }
+}
+
+void TransactionHistoryCache::stopAutoRefreshTimer()
+{
+    if (m_autoRefreshTimer && m_autoRefreshTimer->isActive())
+    {
+        m_autoRefreshTimer->stop();
+        qDebug() << "[TransactionHistoryCache] Auto-refresh timer stopped";
     }
 }
 

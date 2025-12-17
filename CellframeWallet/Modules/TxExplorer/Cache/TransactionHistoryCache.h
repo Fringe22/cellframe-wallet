@@ -6,28 +6,46 @@
 #include <QList>
 #include <QByteArray>
 #include <QMutex>
+#include <QTimer>
+#include <QPointer>
+#include <functional>
 
 // Path relative to cellframe-ui-sdk/wallet (added via include_directories in CMake)
 #include "models/transactionHistory/HistoryItemStruct.h"
 
 /**
- * @brief Independent transaction history caching class
+ * @brief Transaction history caching and fetching class
  * @details Stores transaction history by wallets and networks.
- *          Does NOT clear data when switching wallets.
- *          Supports pagination and lazy loading.
+ *          Executes DapTaskRunner requests internally.
+ *          Supports pagination, lazy loading, and auto-refresh.
  * 
- * @note Class does not depend on singletons and managers.
- *       Created and passed as a dependency.
+ * @note Requests are executed strictly sequentially per network.
+ *       Next network starts ONLY after previous one completes.
  */
 class TransactionHistoryCache : public QObject
 {
     Q_OBJECT
 
+    Q_PROPERTY(bool loading READ isLoading NOTIFY loadingChanged)
+    Q_PROPERTY(bool autoRefreshEnabled READ isAutoRefreshEnabled WRITE setAutoRefreshEnabled NOTIFY autoRefreshEnabledChanged)
+    Q_PROPERTY(int totalCount READ totalCount NOTIFY totalCountChanged)
+
 public:
     using HistoryList = QList<HistoryItem>;
+    
+    /**
+     * @brief Request executor function type (DI for DapTaskRunner)
+     * @param taskName - name of the command to execute
+     * @param request - request parameters
+     * @param callback - completion callback
+     */
+    using RequestExecutor = std::function<void(const QString &taskName,
+                                               const QVariantMap &request, 
+                                               std::function<void(const QVariant &)> callback)>;
 
     /**
      * @brief Cache metadata for a specific network
+     * @details Public type returned by getMetadata()
      */
     struct CacheMetadata
     {
@@ -39,27 +57,8 @@ public:
         int lastRequestedOffset = 0; ///< Last requested offset (for pagination)
     };
 
-    /**
-     * @brief Cache data for a single network
-     */
-    struct NetworkCacheData
-    {
-        HistoryList transactions;   ///< Transaction list
-        CacheMetadata metadata;     ///< Metadata
-    };
-
-    /**
-     * @brief Cache data for a single wallet
-     */
-    struct WalletCacheData
-    {
-        QMap<QString, NetworkCacheData> networks;  ///< Data by networks
-    };
-
     explicit TransactionHistoryCache(QObject *parent = nullptr);
-    ~TransactionHistoryCache() override = default;
-
-    // ==================== Core Operations ====================
+    ~TransactionHistoryCache() override;
 
     /**
      * @brief Transaction merge mode
@@ -70,6 +69,120 @@ public:
         Append,     ///< Add to end (for pagination)
         Prepend     ///< Add to beginning (for refresh)
     };
+    
+    // =========================================================================
+    // REQUEST EXECUTOR (DI)
+    // =========================================================================
+    
+    /**
+     * @brief Set request executor (DapTaskRunner wrapper)
+     * @note Must be called before any request methods
+     */
+    void setRequestExecutor(RequestExecutor executor);
+    
+    /**
+     * @brief Check if executor is configured
+     */
+    bool hasExecutor() const { return m_executor != nullptr; }
+    
+    // =========================================================================
+    // CONTEXT MANAGEMENT
+    // =========================================================================
+    
+    /**
+     * @brief Network address info for requests
+     */
+    struct NetworkAddress
+    {
+        QString networkName;
+        QString walletAddress;
+    };
+    
+    /**
+     * @brief Set active context for loading
+     * @param walletName - wallet name
+     * @param networks - list of networks with addresses
+     */
+    void setActiveContext(const QString &walletName, const QList<NetworkAddress> &networks);
+    
+    /**
+     * @brief Get current active wallet
+     */
+    QString activeWallet() const { return m_activeWalletName; }
+    
+    // =========================================================================
+    // REQUEST METHODS
+    // =========================================================================
+    
+    /**
+     * @brief Request initial history load for active context
+     * @param limit - transactions per network
+     */
+    void requestInitial(int limit);
+    
+    /**
+     * @brief Request refresh (new transactions only)
+     * @param limit - max transactions to check
+     */
+    void requestRefresh(int limit);
+    
+    /**
+     * @brief Request next page for specific network
+     * @param networkName - network to load more
+     * @param batchSize - number of transactions
+     */
+    void requestMore(const QString &networkName, int batchSize);
+    
+    /**
+     * @brief Cancel all pending requests
+     */
+    void cancelRequests();
+    
+    /**
+     * @brief Check if loading is in progress
+     */
+    bool isLoading() const { return m_loading; }
+    
+    // =========================================================================
+    // AUTO-REFRESH CONTROL
+    // =========================================================================
+    
+    /**
+     * @brief Enable/disable auto-refresh timer
+     */
+    void setAutoRefreshEnabled(bool enabled);
+    bool isAutoRefreshEnabled() const { return m_autoRefreshEnabled; }
+    
+    /**
+     * @brief Set auto-refresh interval
+     * @param intervalMs - interval in milliseconds
+     */
+    void setAutoRefreshInterval(int intervalMs);
+    int autoRefreshInterval() const { return m_autoRefreshIntervalMs; }
+    
+    /**
+     * @brief Trigger manual refresh (external notification)
+     */
+    Q_INVOKABLE void triggerManualRefresh();
+    
+    /**
+     * @brief Prepare for shutdown - stop timers, cancel requests, set shutdown flag
+     */
+    void prepareForShutdown();
+    
+    // =========================================================================
+    // TOTAL COUNT
+    // =========================================================================
+    
+    /**
+     * @brief Get total transaction count for active wallet
+     */
+    int totalCount() const;
+    
+    /**
+     * @brief Get transaction count per network
+     */
+    int networkCount(const QString &networkName) const;
 
     /**
      * @brief Add/update transactions in cache
@@ -104,28 +217,12 @@ public:
      */
     bool hasData(const QString &walletName, const QString &networkName = QString()) const;
 
-    // ==================== Pagination ====================
-
     /**
      * @brief Get next offset for pagination requests
      * @details Returns lastRequestedOffset, updated after each successful request
      * @note This is NOT the same as cached transaction count!
      */
     int getNextPaginationOffset(const QString &walletName, const QString &networkName) const;
-    
-    /**
-     * @brief Legacy method - now returns pagination offset, NOT cached count
-     * @deprecated Use getNextPaginationOffset() instead. 
-     *             For actual cached count use getMetadata().cachedCount or getTransactions().size()
-     * @warning Name is misleading - this returns lastRequestedOffset for backward compatibility
-     */
-    int loadedCount(const QString &walletName, const QString &networkName) const;
-    
-    /**
-     * @brief Get actual count of cached transactions for a network
-     * @return Number of transactions currently in cache
-     */
-    int cachedTransactionCount(const QString &walletName, const QString &networkName) const;
 
     /**
      * @brief Update the last requested offset after a successful pagination request
@@ -136,7 +233,6 @@ public:
      */
     void updatePaginationOffset(const QString &walletName, const QString &networkName,
                                 int offset, int receivedCount);
-
 
     /**
      * @brief Check if more data is available for loading
@@ -149,38 +245,9 @@ public:
     void setEndReached(const QString &walletName, const QString &networkName, bool reached = true);
 
     /**
-     * @brief Set total transactions count on node
-     */
-    void setTotalAvailable(const QString &walletName, const QString &networkName, int total);
-
-    // ==================== Metadata ====================
-
-    /**
-     * @brief Get cache metadata
-     */
-    CacheMetadata getMetadata(const QString &walletName, const QString &networkName) const;
-
-    /**
      * @brief Set raw data hash (for change detection)
      */
     void setRawDataHash(const QString &walletName, const QString &networkName, const QByteArray &hash);
-
-    /**
-     * @brief Check if data has changed
-     */
-    bool isDataChanged(const QString &walletName, const QString &networkName, const QByteArray &newHash) const;
-
-    // ==================== Clearing ====================
-
-    /**
-     * @brief Clear cache for a specific network
-     */
-    void clearNetwork(const QString &walletName, const QString &networkName);
-
-    /**
-     * @brief Clear cache for entire wallet
-     */
-    void clearWallet(const QString &walletName);
 
     /**
      * @brief Clear entire cache
@@ -188,64 +255,186 @@ public:
     void clearAll();
 
     /**
-     * @brief Remove specific networks from all wallets
-     * @param networks - list of network names to remove
+     * @brief Get cache metadata (for testing/debugging)
      */
-    void removeNetworks(const QStringList &networks);
-
-    // ==================== Utilities ====================
-
+    CacheMetadata getMetadata(const QString &walletName, const QString &networkName) const;
+    
     /**
-     * @brief Get list of cached wallets
+     * @brief Get actual count of cached transactions (for testing)
+     */
+    int cachedTransactionCount(const QString &walletName, const QString &networkName) const;
+    
+    /**
+     * @brief Check if data has changed (for testing)
+     */
+    bool isDataChanged(const QString &walletName, const QString &networkName, const QByteArray &newHash) const;
+    
+    /**
+     * @brief Get list of cached wallets (for testing)
      */
     QStringList cachedWallets() const;
-
+    
     /**
-     * @brief Get list of cached networks for wallet
-     */
-    QStringList cachedNetworks(const QString &walletName) const;
-
-    /**
-     * @brief Get total cache size (transaction count)
+     * @brief Get total cache size (for testing)
      */
     int totalCacheSize() const;
-
-    /**
-     * @brief Trim cache to maximum size
-     * @details Removes oldest transactions if limit exceeded
-     */
-    void trimCache();
-
-    /**
-     * @brief Set maximum cache size per network
-     * @param maxSize - maximum transaction count (0 = no limit)
-     */
-    void setMaxCachePerNetwork(int maxSize);
-
+    
     /**
      * @brief Get maximum cache size per network
      */
     int maxCachePerNetwork() const { return m_maxCachePerNetwork; }
 
 signals:
+    // =========================================================================
+    // LOADING STATE SIGNALS
+    // =========================================================================
+    
+    /**
+     * @brief Loading state changed
+     */
+    void loadingChanged(bool loading);
+    
+    /**
+     * @brief Progress changed during loading
+     * @param currentNetwork - currently loading network
+     * @param networkIndex - index of current network (0-based)
+     * @param totalNetworks - total networks to load
+     */
+    void progressChanged(const QString &currentNetwork, int networkIndex, int totalNetworks);
+    
+    /**
+     * @brief Single network request finished
+     * @param networkName - network that finished
+     * @param success - true if successful
+     */
+    void networkRequestFinished(const QString &networkName, bool success);
+    
+    /**
+     * @brief All requests completed
+     */
+    void allRequestsCompleted();
+    
+    // =========================================================================
+    // DATA SIGNALS
+    // =========================================================================
+    
     /**
      * @brief Cache updated for specific network
      */
     void cacheUpdated(const QString &walletName, const QString &networkName);
+    
+    /**
+     * @brief History data changed (for model updates)
+     * @param walletName - affected wallet
+     */
+    void historyUpdated(const QString &walletName);
 
     /**
      * @brief Cache cleared
      */
     void cacheCleared(const QString &walletName);
+    
+    /**
+     * @brief Total count changed
+     */
+    void totalCountChanged(int total);
+    
+    // =========================================================================
+    // ERROR SIGNALS
+    // =========================================================================
+    
+    /**
+     * @brief Error occurred during request
+     */
+    void errorOccurred(const QString &walletName, const QString &networkName, const QString &error);
+    
+    // =========================================================================
+    // AUTO-REFRESH SIGNALS
+    // =========================================================================
+    
+    /**
+     * @brief Auto-refresh enabled state changed
+     */
+    void autoRefreshEnabledChanged(bool enabled);
+
+protected:
+    void clearNetwork(const QString &walletName, const QString &networkName);
+    void clearWallet(const QString &walletName);
+    void removeNetworks(const QStringList &networks);
+    QStringList cachedNetworks(const QString &walletName) const;
+    void trimCache();
+    void setMaxCachePerNetwork(int maxSize);
+    void setTotalAvailable(const QString &walletName, const QString &networkName, int total);
+    
+    int loadedCount(const QString &walletName, const QString &networkName) const;
 
 private:
-    QMap<QString, WalletCacheData> m_cache;  ///< wallet -> cache data
-    mutable QMutex m_mutex;                   ///< Thread safety
+    struct NetworkCacheData
+    {
+        HistoryList transactions;
+        CacheMetadata metadata;
+    };
+
+    struct WalletCacheData
+    {
+        QMap<QString, NetworkCacheData> networks;
+    };
     
-    // Memory leak protection: cache limit
-    int m_maxCachePerNetwork = 1000;  ///< Max transactions per network (0 = no limit)
+    // =========================================================================
+    // REQUEST QUEUE STATE
+    // =========================================================================
     
+    struct PendingRequest
+    {
+        QString networkName;
+        QString walletAddress;
+        int limit = 0;
+        int offset = 0;
+        bool isRefresh = false;
+    };
+    
+    void processNextRequest();
+    void executeRequest(const PendingRequest &request);
+    void onRequestFinished(const QString &networkName, const QVariant &data);
+    void onRequestFailed(const QString &networkName, const QString &error);
+    void setLoading(bool loading);
+    void updateTotalCount();
+    void startAutoRefreshTimer();
+    void stopAutoRefreshTimer();
+    
+    // Cache data
+    QMap<QString, WalletCacheData> m_cache;
+    mutable QMutex m_mutex;
+    int m_maxCachePerNetwork = 1000;
     static constexpr int DEFAULT_MAX_CACHE_PER_NETWORK = 1000;
+    
+    // Active context
+    QString m_activeWalletName;
+    QList<NetworkAddress> m_activeNetworks;
+    
+    // Request queue (strictly sequential)
+    QList<PendingRequest> m_requestQueue;
+    PendingRequest m_currentRequest;
+    bool m_loading = false;
+    int m_currentNetworkIndex = 0;
+    int m_totalNetworksToLoad = 0;
+    
+    // Request executor (DI)
+    RequestExecutor m_executor;
+    
+    // Auto-refresh
+    QTimer *m_autoRefreshTimer = nullptr;
+    bool m_autoRefreshEnabled = true;
+    int m_autoRefreshIntervalMs = 60000;
+    int m_lastRefreshLimit = 15;
+    
+    // Generation ID for stale callback protection
+    quint64 m_generationId = 0;
+    
+    // Shutdown flag
+    bool m_shuttingDown = false;
+    
+    friend class Test_TransactionHistoryCache;
 };
 
 #endif // TRANSACTIONHISTORYCACHE_H

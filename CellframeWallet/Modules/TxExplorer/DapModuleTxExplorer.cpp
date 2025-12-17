@@ -8,9 +8,11 @@
 #include <QJsonObject>
 #include <QQmlContext>
 #include <QTimer>
-
+#include <QPointer>
 #include <QDebug>
 #include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/CommandKeys.h"
+#include "node_globals/NodeGlobals.h"
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -38,11 +40,17 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         qDebug() << "[DapModuleTxExplorer] initDone";
         initConnect();
         
-        m_useOptimizedLoading = true;
         m_isModuleInitialized = true;
         
-        // Don't load history here - wait for wallet/network to be ready
-        // Loading will be triggered by onWalletChanged or updateHistory signals
+        QTimer::singleShot(100, this, [this]() {
+            QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+            if (!walletName.isEmpty())
+            {
+                bool isTxExplorer = m_historyProxyModel ? !m_historyProxyModel->isLastActions() : false;
+                qDebug() << "[TxOpt] initDone -> deferred loadInitialHistory, context:" << (isTxExplorer ? "TxExplorer" : "LastActions");
+                loadInitialHistory(isTxExplorer);
+            }
+        });
     });
 
     auto walletManager = getWalletManager();
@@ -56,15 +64,10 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
 
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this] ()
     {
-        // When node mode changes, clear ALL data (including cache and queue)
         m_listsWallets.clear();
-        if (m_requestQueue)
-        {
-            m_requestQueue->stop();
-            m_requestQueue->clear();
-        }
         if (m_cache)
         {
+            m_cache->cancelRequests();
             m_cache->clearAll();
         }
         m_loadingWalletName.clear();
@@ -74,6 +77,34 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         m_lastLoadedCount = 0;
         cleareData();
     });
+}
+
+DapModuleTxExplorer::~DapModuleTxExplorer()
+{
+    qDebug() << "[DapModuleTxExplorer] Destructor called - preparing shutdown";
+    
+    // Prevent callbacks from being delivered during destruction.
+    if (m_cache)
+    {
+        m_cache->prepareForShutdown();
+        disconnect(m_cache, nullptr, this, nullptr);
+        qDebug() << "[DapModuleTxExplorer] Cache shutdown prepared";
+    }
+    
+    if (m_timerHistoryUpdate)
+    {
+        m_timerHistoryUpdate->stop();
+    }
+    if (m_alarmHistoryRequest)
+    {
+        m_alarmHistoryRequest->stop();
+    }
+    if (m_walletRetryTimer)
+    {
+        m_walletRetryTimer->stop();
+    }
+    
+    qDebug() << "[DapModuleTxExplorer] Destructor completed";
 }
 
 void DapModuleTxExplorer::initConnect()
@@ -94,22 +125,19 @@ void DapModuleTxExplorer::initConnect()
         m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
         m_alarmHistoryRequest->stop();
         
-        if (m_useOptimizedLoading && m_requestQueue)
+        if (m_cache)
         {
             if (!m_isInitialLoadDone)
             {
-                qDebug() << "[TxOpt] ALARM TIMEOUT -> loadInitialHistory (initial not done)";
-                loadInitialHistory(true);  // TX Explorer always uses full limit (200)
+                bool isTxExplorer = m_historyProxyModel ? !m_historyProxyModel->isLastActions() : false;
+                qDebug() << "[TxOpt] ALARM TIMEOUT -> loadInitialHistory (initial not done), context:" << (isTxExplorer ? "TxExplorer" : "LastActions");
+                loadInitialHistory(isTxExplorer);
             }
             else
             {
-                qDebug() << "[TxOpt] ALARM TIMEOUT -> refreshHistory (optimized)";
+                qDebug() << "[TxOpt] ALARM TIMEOUT -> refreshHistory";
                 refreshHistory();
             }
-        }
-        else
-        {
-            updateHistory();
         }
     });
     auto walletManager = getWalletManager();
@@ -255,10 +283,10 @@ void DapModuleTxExplorer::updateModel(const QString walletName)
               [](const HistoryItem &a, const HistoryItem &b) {
                   return a.date_to_secs > b.date_to_secs;
               });
-    m_historyModel->updateModel(txList);
+    
+    updateModelIncremental(txList);
 
     QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
-
 
     if (!m_listsWallets.value(walletName).history.value(currentNet).isEmpty() ||
         m_historyProxyModel->getNetworkFiltr() == "All") {
@@ -436,97 +464,38 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
 
 void DapModuleTxExplorer::slotHistoryUpdate()
 {
-    if (m_useOptimizedLoading && m_requestQueue)
-    {
-        if (!m_isInitialLoadDone)
-        {
-            qDebug() << "[TxOpt] slotHistoryUpdate -> loadInitialHistory (initial not done)";
-            loadInitialHistory(true);  // TX Explorer always uses full limit (200)
-        }
-        else
-        {
-            qDebug() << "[TxOpt] slotHistoryUpdate -> refreshHistory (optimized)";
-            refreshHistory();
-        }
-        return;
-    }
-    
-    // Legacy fallback
+    // All loading now goes through cache via updateHistory()
     updateHistory();
 }
 
 void DapModuleTxExplorer::updateHistory()
 {
-    if (m_useOptimizedLoading && m_requestQueue)
+    // All history loading now goes through cache API
+    if (!m_cache)
     {
-        qDebug() << "[DapModuleTxExplorer] updateHistory() skipped - using optimized loading";
-        if (!m_requestQueue->isRunning())
-        {
-            // Check if initial load was done - if not, do full load instead of refresh
-            if (!m_isInitialLoadDone)
-            {
-                qDebug() << "[TxOpt] Initial load not done yet, calling loadInitialHistory instead of refresh";
-                loadInitialHistory(true);  // TX Explorer always uses full limit (200)
-            }
-            else
-            {
-                refreshHistory();
-            }
-        }
+        qWarning() << "[DapModuleTxExplorer] updateHistory() called but cache not initialized";
         return;
     }
     
-    if (isSendReqeust)
+    qDebug() << "[DapModuleTxExplorer] updateHistory() using cache API";
+    
+    if (m_cache->isLoading())
     {
+        qDebug() << "[DapModuleTxExplorer] updateHistory() skipped - loading in progress";
         return;
     }
-    QString currantWalletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-    if (m_lastWalletName != currantWalletName)
+    
+    // Check if initial load was done - if not, do full load instead of refresh
+    if (!m_isInitialLoadDone)
     {
-        m_lastWalletName = currantWalletName;
+        bool isTxExplorer = m_historyProxyModel ? !m_historyProxyModel->isLastActions() : false;
+        qDebug() << "[TxOpt] Initial load not done yet, context:" << (isTxExplorer ? "TxExplorer" : "LastActions");
+        loadInitialHistory(isTxExplorer);
     }
-    if (m_lastWalletName.isEmpty())
+    else
     {
-        return;
+        refreshHistory();
     }
-    const auto &walletInfo = getWalletManager()->getWalletsInfo().value(m_lastWalletName);
-    if (walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY || walletInfo.walletInfo.isEmpty())
-    {
-        return;
-    }
-    QString network = getNewLastNetwork();
-    if (network.isEmpty())
-    {
-        m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
-        qDebug() << QString("[DapModuleTxExplorer] The history survey for wallet %1 is completed").arg(m_lastWalletName);
-        m_lastWalletName.clear();
-        return;
-    }
-
-    QString walletAddr = walletInfo.walletInfo.value(network).address;
-    if (walletAddr.isEmpty())
-    {
-        m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
-        qWarning() << QString("[DapModuleTxExplorer] Wallet address not found. wallet: %1 network: %2")
-                          .arg(m_lastWalletName, network);
-        return;
-    }
-
-    QString nodeMade = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL
-                           ? Dap::NodeMode::LOCAL_MODE
-                           : Dap::NodeMode::REMOTE_MODE;
-
-    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, network},
-                           {Dap::KeysParam::WALLET_ADDRESS, walletAddr},
-                           {Dap::KeysParam::WALLET_NAME, m_lastWalletName},
-                           {Dap::KeysParam::NODE_MODE_KEY, nodeMade},
-                           {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-
-
-    DapTaskRunner::run("DapGetWalletHistoryCommand", request, this, &DapModuleTxExplorer::setHistoryModel);
-    m_timerHistoryUpdate->stop();
-    m_alarmHistoryRequest->start(TIME_OUT_ALARM_HISTORY);
-    isSendReqeust = true;
 }
 
 void DapModuleTxExplorer::tryRemoveTransactions(const QVariant &transaction)
@@ -585,67 +554,256 @@ DapWalletsManager *DapModuleTxExplorer::getWalletManager() const
 
 void DapModuleTxExplorer::initOptimizedComponents()
 {
-    // Initialize configuration
     m_config = new TxHistoryConfig(this);
     
-    // Initialize transaction cache
     m_cache = new TransactionHistoryCache(this);
-    connect(m_cache, &TransactionHistoryCache::cacheUpdated, this, [this](const QString &wallet, const QString &network) {
-        qDebug() << QString("[DapModuleTxExplorer] Cache updated for %1/%2").arg(wallet, network);
+    
+    // Configure cache request executor (DI - generic task runner)
+    m_cache->setRequestExecutor([this](const QString &taskName,
+                                       const QVariantMap &request,
+                                       std::function<void(const QVariant &)> callback) {
+        QVariantMap fullRequest = request;
+        fullRequest[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+        
+        QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::LOCAL
+                               ? Dap::NodeMode::LOCAL_MODE
+                               : Dap::NodeMode::REMOTE_MODE;
+        fullRequest[Dap::KeysParam::NODE_MODE_KEY] = nodeMode;
+        
+        if (request.contains("networkName")) {
+            fullRequest[Dap::KeysParam::NETWORK_NAME] = request["networkName"];
+            fullRequest.remove("networkName");
+        }
+        if (request.contains("walletAddress")) {
+            fullRequest[Dap::KeysParam::WALLET_ADDRESS] = request["walletAddress"];
+            fullRequest.remove("walletAddress");
+        }
+        if (request.contains("walletName")) {
+            fullRequest[Dap::KeysParam::WALLET_NAME] = request["walletName"];
+            fullRequest.remove("walletName");
+        }
+        if (request.contains("limit")) {
+            fullRequest[Dap::KeysParam::LIMIT] = request["limit"];
+            fullRequest.remove("limit");
+        }
+        if (request.contains("offset")) {
+            fullRequest[Dap::KeysParam::OFFSET] = request["offset"];
+            fullRequest.remove("offset");
+        }
+        
+        DapTaskRunner::run(taskName, fullRequest, callback);
     });
     
-    // Initialize request queue
-    m_requestQueue = new TransactionRequestQueue(this);
-    connect(m_requestQueue, &TransactionRequestQueue::requestCompleted, 
-            this, &DapModuleTxExplorer::onRequestCompleted);
-    connect(m_requestQueue, &TransactionRequestQueue::requestFailed, 
-            this, &DapModuleTxExplorer::onRequestFailed);
-    connect(m_requestQueue, &TransactionRequestQueue::allRequestsCompleted, 
-            this, &DapModuleTxExplorer::onAllRequestsCompleted);
-    connect(m_requestQueue, &TransactionRequestQueue::progressChanged, 
-            this, &DapModuleTxExplorer::historyLoadingProgress);
+    // Connect cache signals
+    connectCacheSignals();
     
-    qDebug() << "[DapModuleTxExplorer] Optimized components initialized";
+    qDebug() << "[DapModuleTxExplorer] Optimized components initialized (cache API only)";
+}
+
+void DapModuleTxExplorer::connectCacheSignals()
+{
+    if (!m_cache)
+    {
+        return;
+    }
+    
+    connect(m_cache, &TransactionHistoryCache::historyUpdated,
+            this, &DapModuleTxExplorer::onCacheHistoryUpdated);
+    connect(m_cache, &TransactionHistoryCache::networkRequestFinished,
+            this, &DapModuleTxExplorer::onCacheNetworkRequestFinished);
+    connect(m_cache, &TransactionHistoryCache::allRequestsCompleted,
+            this, &DapModuleTxExplorer::onCacheAllRequestsCompleted);
+    connect(m_cache, &TransactionHistoryCache::loadingChanged,
+            this, &DapModuleTxExplorer::onCacheLoadingChanged);
+    connect(m_cache, &TransactionHistoryCache::totalCountChanged,
+            this, &DapModuleTxExplorer::onCacheTotalCountChanged);
+    connect(m_cache, &TransactionHistoryCache::errorOccurred,
+            this, &DapModuleTxExplorer::onCacheErrorOccurred);
+    connect(m_cache, &TransactionHistoryCache::autoRefreshEnabledChanged,
+            this, &DapModuleTxExplorer::autoRefreshEnabledChanged);
+    
+    qDebug() << "[DapModuleTxExplorer] Cache signals connected";
+}
+
+void DapModuleTxExplorer::setupCacheContext(const QString &walletName)
+{
+    if (!m_cache || walletName.isEmpty())
+    {
+        return;
+    }
+    
+    QStringList networks = getActiveNetworks();
+    const auto &walletInfo = getWalletManager()->getWalletsInfo().value(walletName);
+    
+    QList<TransactionHistoryCache::NetworkAddress> networkAddresses;
+    for (const QString &network : networks)
+    {
+        QString addr = walletInfo.walletInfo.value(network).address;
+        if (!addr.isEmpty())
+        {
+            TransactionHistoryCache::NetworkAddress na;
+            na.networkName = network;
+            na.walletAddress = addr;
+            networkAddresses.append(na);
+        }
+    }
+    
+    m_cache->setActiveContext(walletName, networkAddresses);
+    qDebug() << "[DapModuleTxExplorer] Cache context set:"
+             << "wallet=" << walletName
+             << "networks=" << networkAddresses.size();
+}
+
+// ==================== Cache Signal Handlers ====================
+
+void DapModuleTxExplorer::onCacheHistoryUpdated(const QString &walletName)
+{
+    if (walletName != m_lastWalletName)
+    {
+        qDebug() << "[TxOpt] onCacheHistoryUpdated ignored - wrong wallet:" 
+                 << walletName << "current:" << m_lastWalletName;
+        return;
+    }
+    
+    qDebug() << "[TxOpt] onCacheHistoryUpdated:" << walletName;
+    updateModelFromCache(walletName);
+    
+    if (m_historyModel && m_historyModel->size() > 0)
+    {
+        scheduleFinishHistoryLoadingForWalletIfReady(walletName, false, "cacheHistoryUpdated");
+    }
+}
+
+void DapModuleTxExplorer::onCacheNetworkRequestFinished(const QString &networkName, bool success)
+{
+    qDebug() << "[TxOpt] onCacheNetworkRequestFinished:" 
+             << networkName << "success=" << success;
+}
+
+void DapModuleTxExplorer::onCacheAllRequestsCompleted()
+{
+    qDebug() << "[TxOpt] onCacheAllRequestsCompleted";
+    
+    if (!m_isInitialLoadDone)
+    {
+        setStatusInit(true);
+        m_isInitialLoadDone = true;
+    }
+    
+    emit historyLoadingFinished();
+    
+    QString activeWalletName = m_lastWalletName;
+    if (!activeWalletName.isEmpty() && m_historyLoading)
+    {
+        bool cacheEmpty = !m_cache || !m_cache->hasData(activeWalletName);
+        bool modelEmpty = !m_historyModel || m_historyModel->size() == 0;
+        
+        if (cacheEmpty && modelEmpty)
+        {
+            setHistoryEmptyConfirmedInternal(true, activeWalletName, "cacheAllRequestsCompleted.emptyConfirmed");
+        }
+        scheduleFinishHistoryLoadingForWalletIfReady(m_historyLoadingWalletName, true, "cacheAllRequestsCompleted");
+    }
+}
+
+void DapModuleTxExplorer::onCacheLoadingChanged(bool loading)
+{
+    qDebug() << "[TxOpt] onCacheLoadingChanged:" << loading;
+    
+    if (loading)
+    {
+        emit historyLoadingStarted();
+    }
+}
+
+void DapModuleTxExplorer::onCacheTotalCountChanged(int count)
+{
+    qDebug() << "[TxOpt] onCacheTotalCountChanged:" << count;
+    emit historyTotalCountChanged(count);
+}
+
+void DapModuleTxExplorer::onCacheErrorOccurred(const QString &walletName, 
+                                               const QString &networkName, 
+                                               const QString &error)
+{
+    qWarning() << "[TxOpt] Cache error:" << walletName << "/" << networkName << ":" << error;
+}
+
+// ==================== New API Property Getters ====================
+
+int DapModuleTxExplorer::historyTotalCount() const
+{
+    return m_cache ? m_cache->totalCount() : 0;
+}
+
+bool DapModuleTxExplorer::isAutoRefreshEnabled() const
+{
+    return m_cache ? m_cache->isAutoRefreshEnabled() : true;
+}
+
+void DapModuleTxExplorer::setAutoRefreshEnabled(bool enabled)
+{
+    if (m_cache)
+    {
+        m_cache->setAutoRefreshEnabled(enabled);
+    }
 }
 
 void DapModuleTxExplorer::onWalletChanged(const QString &newWalletName)
 {
-    qDebug() << "[TxOpt] onWalletChanged called:" << newWalletName;
-    
-    if (!m_isModuleInitialized)
+    qDebug() << "[TxOpt] onWalletChanged called:" << newWalletName
+             << "moduleInit:" << m_isModuleInitialized;
+
+    if (newWalletName.isEmpty())
     {
-        qDebug() << "[TxOpt] onWalletChanged skipped - module not initialized yet";
+        qWarning() << "[TxOpt] onWalletChanged ignored - empty wallet name";
         return;
     }
+    beginHistoryLoadingForWallet(newWalletName);
     
     QString oldWalletName = m_lastWalletName;
     m_lastWalletName = newWalletName;
     m_lastNetworkName.clear();
     isSendReqeust = false;
+
+    const QString dmWalletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    qDebug() << "[TxOpt] WalletChanged ctx:"
+             << "old=" << oldWalletName
+             << "new=" << newWalletName
+             << "dataManager=" << dmWalletName
+             << "cacheLoading=" << (m_cache ? m_cache->isLoading() : false);
     
-    // Reset initial load flag for new wallet
     if (oldWalletName != newWalletName)
     {
         m_isInitialLoadDone = false;
         m_isBackgroundPagination = false;
         m_autoPaginationCount = 0;
         m_lastLoadedCount = 0;
+        
+        // Cancel pending requests for old wallet
+        if (m_cache && !oldWalletName.isEmpty())
+        {
+            qDebug() << "[TxOpt] Cancelling pending requests for old wallet:" << oldWalletName;
+            m_cache->cancelRequests();
+            m_loadingWalletName.clear();
+            m_walletChangeReloadCount = 0;
+        }
+        
+        // Clear the model on wallet switch to force a full proxy remap for the new data set.
+        if (m_historyModel && m_historyModel->size() > 0)
+        {
+            qDebug() << "[TxOpt] Clearing model for wallet switch, old size:" << m_historyModel->size();
+            m_historyModel->clear();
+            
+            if (m_historyProxyModel)
+            {
+                m_historyProxyModel->resetAndInvalidate();
+            }
+        }
     }
     
-    // Cancel all pending requests for old wallet
-    // to avoid race condition during fast wallet switching
-    if (m_requestQueue && !oldWalletName.isEmpty() && oldWalletName != newWalletName)
-    {
-        qDebug() << "[TxOpt] Cancelling pending requests for old wallet:" << oldWalletName;
-        m_requestQueue->clearForWallet(oldWalletName);
-        m_loadingWalletName.clear();
-        m_walletChangeReloadCount = 0;
-    }
-    
-    // Check network availability - they may not be loaded yet
     QStringList networks = getActiveNetworks();
     
-    // If wallet changed - reset retry state and stop pending timer
     if (m_pendingWalletName != newWalletName)
     {
         m_walletRetryCount = 0;
@@ -658,7 +816,6 @@ void DapModuleTxExplorer::onWalletChanged(const QString &newWalletName)
     
     if (networks.isEmpty())
     {
-        // Protection from infinite recursion
         if (m_walletRetryCount >= MAX_WALLET_RETRIES)
         {
             qWarning() << "[TxOpt] Networks still not available after" << MAX_WALLET_RETRIES << "retries, giving up";
@@ -667,17 +824,13 @@ void DapModuleTxExplorer::onWalletChanged(const QString &newWalletName)
             return;
         }
         
-        // Networks not loaded yet - defer loading
         m_walletRetryCount++;
         qDebug() << "[TxOpt] Networks not ready yet, retry" << m_walletRetryCount << "/" << MAX_WALLET_RETRIES;
         
-        // Use member timer - automatically cancelled on object deletion
-        // and when switching to another wallet
         m_walletRetryTimer->start(WALLET_RETRY_INTERVAL_MS);
         return;
     }
     
-    // Networks loaded - reset retry state
     m_walletRetryCount = 0;
     m_pendingWalletName.clear();
     if (m_walletRetryTimer->isActive())
@@ -687,112 +840,236 @@ void DapModuleTxExplorer::onWalletChanged(const QString &newWalletName)
     
     qDebug() << "[TxOpt] Networks available:" << networks;
     
-    // If cached data exists - show it and request only new transactions
+    // Screen context is driven by QML (active tab), not by proxy filter state.
+    const bool isTxExplorer = m_txExplorerActive;
+    qDebug() << "[TxOpt] onWalletChanged screenCtx:"
+             << "txExplorerActive=" << m_txExplorerActive
+             << "chosen=" << (isTxExplorer ? "TX Explorer" : "Last Actions")
+             << "proxyIsLastActions=" << (m_historyProxyModel ? m_historyProxyModel->isLastActions() : false);
+
+    if (m_historyProxyModel)
+    {
+        const bool shouldBeLastActions = !isTxExplorer;
+        if (m_historyProxyModel->isLastActions() != shouldBeLastActions)
+        {
+            qDebug() << "[TxOpt] onWalletChanged: aligning proxy mode to"
+                     << (shouldBeLastActions ? "LastActions" : "TxExplorer");
+            m_historyProxyModel->setLastActions(shouldBeLastActions);
+            m_historyProxyModel->resetAndInvalidate();
+            qDebug() << "[TxOpt] onWalletChanged: proxyIsLastActions(after)=" << m_historyProxyModel->isLastActions();
+        }
+    }
+    
     if (m_cache && m_cache->hasData(newWalletName))
     {
         qDebug() << "[TxOpt] Using cached data for wallet:" << newWalletName;
         updateModelFromCache(newWalletName);
         setStatusInit(true);
+
+        if (m_historyModel && m_historyModel->size() > 0)
+        {
+            scheduleFinishHistoryLoadingForWalletIfReady(newWalletName, false, "walletChanged.cacheApplied");
+        }
         
-        // Refresh only new transactions
-        refreshHistory();
+        refreshHistoryForWallet(newWalletName);
     }
     else
     {
-        // No cache - need FULL load, not refresh!
         qDebug() << "[TxOpt] No cache for wallet, doing initial load:" << newWalletName;
         m_historyModel->clear();
         setStatusInit(false);
         
-        // Load initial set of transactions (not 5-15 via refresh)
-        loadInitialHistory(true);  // TX Explorer always uses full limit (200)
+        loadInitialHistoryForWallet(newWalletName, isTxExplorer);
     }
+}
+
+void DapModuleTxExplorer::beginHistoryLoadingForWallet(const QString &walletName)
+{
+    if (walletName.isEmpty())
+    {
+        return;
+    }
+    m_historyLoadingWalletName = walletName;
+    setHistoryEmptyConfirmedInternal(false, walletName, "beginHistoryLoadingForWallet");
+    setHistoryLoadingInternal(true, walletName);
+}
+
+void DapModuleTxExplorer::finishHistoryLoadingForWalletIfCurrent(const QString &walletName)
+{
+    if (walletName.isEmpty())
+    {
+        return;
+    }
+    if (m_historyLoadingWalletName != walletName)
+    {
+        return;
+    }
+    setHistoryLoadingInternal(false, walletName);
+}
+
+void DapModuleTxExplorer::scheduleFinishHistoryLoadingForWalletIfReady(const QString &walletName, bool allowEmpty, const char *reason)
+{
+    if (walletName.isEmpty())
+    {
+        return;
+    }
+
+    // Defer to the next event loop tick so QML can process model signals before hiding the overlay.
+    QPointer<DapModuleTxExplorer> guard(this);
+    QMetaObject::invokeMethod(this, [guard, walletName, allowEmpty, reason]() {
+        if (!guard)
+        {
+            return;
+        }
+
+        const int proxyRows = guard->m_historyProxyModel ? guard->m_historyProxyModel->rowCount() : 0;
+        const bool statusInitNow = guard->statusInit();
+
+        if (proxyRows > 0 || allowEmpty)
+        {
+            guard->finishHistoryLoadingForWalletIfCurrent(walletName);
+        }
+    }, Qt::QueuedConnection);
+}
+
+void DapModuleTxExplorer::setHistoryLoadingInternal(bool loading, const QString &walletName)
+{
+    if (m_historyLoading == loading)
+    {
+        return;
+    }
+    m_historyLoading = loading;
+    qDebug() << "[TxOpt] historyLoading changed:" << m_historyLoading << "wallet=" << walletName;
+    emit historyLoadingChanged();
+}
+
+void DapModuleTxExplorer::setHistoryEmptyConfirmedInternal(bool confirmed, const QString &walletName, const char *reason)
+{
+    if (m_historyEmptyConfirmed == confirmed)
+    {
+        return;
+    }
+    m_historyEmptyConfirmed = confirmed;
+    qDebug() << "[TxOpt] historyEmptyConfirmed changed:" << m_historyEmptyConfirmed
+             << "wallet=" << walletName
+             << "reason=" << (reason ? reason : "<none>");
+    emit historyEmptyConfirmedChanged();
+}
+
+void DapModuleTxExplorer::setTxExplorerActive(bool active)
+{
+    if (m_txExplorerActive == active)
+    {
+        return;
+    }
+    m_txExplorerActive = active;
+    qDebug() << "[TxOpt] txExplorerActive changed:" << m_txExplorerActive;
+    emit txExplorerActiveChanged();
+}
+
+void DapModuleTxExplorer::loadInitialHistoryForWallet(const QString &walletName, bool isTxExplorer)
+{
+    qDebug() << "[TxOpt] loadInitialHistoryForWallet called:"
+             << "walletName=" << walletName
+             << "isTxExplorer=" << isTxExplorer
+             << "moduleInit=" << m_isModuleInitialized
+             << "dataManager=" << s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+
+    if (!m_config || !m_cache)
+    {
+        qWarning() << "[DapModuleTxExplorer] Optimized components not initialized";
+        return;
+    }
+
+    if (walletName.isEmpty())
+    {
+        qDebug() << "[TxOpt] loadInitialHistoryForWallet skipped - empty walletName";
+        return;
+    }
+
+    beginHistoryLoadingForWallet(walletName);
+
+    QStringList networks = getActiveNetworks();
+    qDebug() << "[TxOpt] loadInitialHistoryForWallet networks:" << networks;
+
+    if (networks.isEmpty())
+    {
+        if (m_networkRetryCount >= MAX_NETWORK_RETRIES)
+        {
+            qWarning() << "[TxOpt] loadInitialHistoryForWallet gave up waiting for networks after"
+                       << MAX_NETWORK_RETRIES << "retries";
+            m_networkRetryCount = 0;
+            return;
+        }
+
+        m_networkRetryCount++;
+        qDebug() << "[TxOpt] loadInitialHistoryForWallet - networks not ready, retry"
+                 << m_networkRetryCount << "/" << MAX_NETWORK_RETRIES;
+
+        QPointer<DapModuleTxExplorer> guard(this);
+        QTimer::singleShot(NETWORK_RETRY_INTERVAL_MS, this, [guard, walletName, isTxExplorer]() {
+            if (guard)
+            {
+                qDebug() << "[TxOpt] Retry loadInitialHistoryForWallet after networks delay";
+                guard->loadInitialHistoryForWallet(walletName, isTxExplorer);
+            }
+        });
+        return;
+    }
+
+    m_networkRetryCount = 0;
+    
+    // Check if cache is already loading for this wallet
+    if (m_cache->isLoading() && m_cache->activeWallet() == walletName)
+    {
+        qDebug() << "[TxOpt] loadInitialHistoryForWallet skipped - cache already loading for wallet:"
+                 << walletName;
+        return;
+    }
+
+    m_loadingWalletName = walletName;
+
+    int limit = m_config->getLimitForContext(isVerticalMode(), isTxExplorer);
+
+    qDebug() << "[TxOpt] loadInitialHistoryForWallet using new cache API:"
+             << "wallet=" << walletName
+             << "limit=" << limit
+             << "networks=" << networks;
+
+    // Setup cache context and request initial load
+    setupCacheContext(walletName);
+    m_cache->requestInitial(limit);
 }
 
 void DapModuleTxExplorer::loadInitialHistory(bool isTxExplorer)
 {
-    if (!m_config || !m_cache || !m_requestQueue)
+    qDebug() << "[TxOpt] loadInitialHistory called, isTxExplorer:" << isTxExplorer 
+             << "moduleInit:" << m_isModuleInitialized;
+    
+    if (!m_config || !m_cache)
     {
         qWarning() << "[DapModuleTxExplorer] Optimized components not initialized";
         return;
     }
     
-    // Enable optimized loading
-    m_useOptimizedLoading = true;
-    
-    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-    if (walletName.isEmpty())
-    {
-        qDebug() << "[TxOpt] loadInitialHistory skipped - no wallet selected";
-        return;
-    }
-    
-    QStringList networks = getActiveNetworks();
-    
-    // Protection: Don't load if networks not ready yet
-    if (networks.isEmpty())
-    {
-        qDebug() << "[TxOpt] loadInitialHistory skipped - no networks available yet for wallet:" << walletName;
-        return;
-    }
-    
-    // Protection: Don't add duplicate requests
-    if (m_requestQueue->hasRequestsForWallet(walletName))
-    {
-        qDebug() << "[TxOpt] loadInitialHistory skipped - requests already pending for wallet:" << walletName;
-        return;
-    }
-    
-    // Track which wallet we're loading for
-    m_loadingWalletName = walletName;
-    
-    emit historyLoadingStarted();
-    
-    int limit = m_config->getLimitForContext(isVerticalMode(), isTxExplorer);
-    
-    qDebug() << "[TxOpt] loadInitialHistory called for wallet:" << walletName;
-    qDebug() << "[TxOpt] loadInitialHistory limit:" << limit << "networks:" << networks;
-    
-    // Get wallet address
-    const auto &walletInfo = getWalletManager()->getWalletsInfo().value(walletName);
-    
-    // Add requests for each network (SEQUENTIALLY)
-    for (const QString &network : networks)
-    {
-        QString walletAddr = walletInfo.walletInfo.value(network).address;
-        if (walletAddr.isEmpty())
-        {
-            continue;
-        }
-        
-        TransactionRequestQueue::RequestParams params;
-        params.walletName = walletName;
-        params.walletAddress = walletAddr;
-        params.networkName = network;
-        params.limit = limit;
-        params.offset = 0;
-        params.isRefresh = false;
-        
-        m_requestQueue->enqueue(params, TransactionRequestQueue::Priority::Normal);
-    }
-    
-    m_isInitialLoadDone = true;
+    const QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    loadInitialHistoryForWallet(walletName, isTxExplorer);
 }
 
 void DapModuleTxExplorer::loadMoreHistory()
 {
     qDebug() << "[TxOpt] loadMoreHistory() called";
     
-    if (!m_config || !m_cache || !m_requestQueue)
+    if (!m_config || !m_cache)
     {
         qWarning() << "[TxOpt] loadMoreHistory: components not initialized";
         return;
     }
     
-    // Prevent duplicate requests while queue is already processing
-    if (m_requestQueue->isRunning())
+    // Prevent duplicate requests while cache is loading
+    if (m_cache->isLoading())
     {
-        qDebug() << "[TxOpt] loadMoreHistory: queue already running, skipping";
+        qDebug() << "[TxOpt] loadMoreHistory: cache already loading, skipping";
         return;
     }
     
@@ -805,102 +1082,76 @@ void DapModuleTxExplorer::loadMoreHistory()
     
     int batchSize = m_config->txExplorerBatchSize();
     QStringList networks = getActiveNetworks();
-    const auto &walletInfo = getWalletManager()->getWalletsInfo().value(walletName);
     
-    qDebug() << QString("[TxOpt] loadMoreHistory: wallet=%1, batchSize=%2, networks=%3")
+    qDebug() << QString("[TxOpt] loadMoreHistory using new cache API: wallet=%1, batchSize=%2, networks=%3")
                     .arg(walletName)
                     .arg(batchSize)
                     .arg(networks.join(", "));
     
-    // Track which wallet we're loading for (if not already loading)
-    if (m_loadingWalletName.isEmpty())
-    {
-        m_loadingWalletName = walletName;
-    }
+    // Ensure cache context is set
+    setupCacheContext(walletName);
     
-    emit historyLoadingStarted();
-    
-    int requestsAdded = 0;
+    // Request more for each network that has more data
     for (const QString &network : networks)
     {
-        int currentOffset = m_cache->getNextPaginationOffset(walletName, network);
         bool hasMore = m_cache->hasMoreData(walletName, network);
         
-        qDebug() << QString("[TxOpt] loadMoreHistory: network=%1, currentOffset=%2, hasMore=%3")
+        qDebug() << QString("[TxOpt] loadMoreHistory: network=%1, hasMore=%2")
                         .arg(network)
-                        .arg(currentOffset)
                         .arg(hasMore);
         
-        if (!hasMore)
+        if (hasMore)
         {
-            qDebug() << "[TxOpt] loadMoreHistory: no more data for" << network;
-            continue;
+            m_cache->requestMore(network, batchSize);
+            break; // Process one network at a time (sequential)
         }
-        
-        QString walletAddr = walletInfo.walletInfo.value(network).address;
-        if (walletAddr.isEmpty())
-        {
-            qWarning() << "[TxOpt] loadMoreHistory: no address for" << network;
-            continue;
-        }
-        
-        TransactionRequestQueue::RequestParams params;
-        params.walletName = walletName;
-        params.walletAddress = walletAddr;
-        params.networkName = network;
-        params.limit = batchSize;
-        params.offset = currentOffset;
-        params.isRefresh = false;
-        
-        qDebug() << QString("[TxOpt] loadMoreHistory: enqueueing request for %1 with offset=%2, limit=%3")
-                        .arg(network)
-                        .arg(currentOffset)
-                        .arg(batchSize);
-        
-        m_requestQueue->enqueue(params, TransactionRequestQueue::Priority::Low);
-        requestsAdded++;
     }
-    
-    qDebug() << "[TxOpt] loadMoreHistory: added" << requestsAdded << "requests to queue";
 }
 
 void DapModuleTxExplorer::refreshHistory()
 {
-    if (!m_config || !m_cache || !m_requestQueue)
+    const QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    refreshHistoryForWallet(walletName);
+}
+
+void DapModuleTxExplorer::refreshHistoryForWallet(const QString &walletName)
+{
+    qDebug() << "[TxOpt] refreshHistoryForWallet called:"
+             << "walletName=" << walletName
+             << "dataManager=" << s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+
+    if (!m_config || !m_cache)
     {
         // Fallback to old method only if components not initialized
         qWarning() << "[DapModuleTxExplorer] Optimized components not initialized, using legacy updateHistory()";
         updateHistory();
         return;
     }
-    
-    // Enable optimized loading
-    m_useOptimizedLoading = true;
-    
-    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+
     if (walletName.isEmpty())
     {
+        qDebug() << "[TxOpt] refreshHistoryForWallet skipped - empty walletName";
         return;
     }
-    
+
     QStringList networks = getActiveNetworks();
-    
+
     // Protection: Don't add requests if networks not loaded yet
     if (networks.isEmpty())
     {
-        qDebug() << "[TxOpt] refreshHistory skipped - no networks available yet";
+        qDebug() << "[TxOpt] refreshHistoryForWallet skipped - no networks available yet";
         return;
     }
-    
-    // Protection: Don't add duplicate requests if already pending for this wallet
-    if (m_requestQueue->hasRequestsForWallet(walletName))
+
+    // Check if cache is already loading
+    if (m_cache->isLoading())
     {
-        qDebug() << "[TxOpt] refreshHistory skipped - requests already pending for wallet:" << walletName;
+        qDebug() << "[TxOpt] refreshHistoryForWallet skipped - cache already loading";
         return;
     }
-    
+
     const auto &walletInfo = getWalletManager()->getWalletsInfo().value(walletName);
-    
+
     // Check if ALL addresses are loaded before proceeding
     bool allAddressesReady = true;
     for (const QString &network : networks)
@@ -908,26 +1159,32 @@ void DapModuleTxExplorer::refreshHistory()
         QString walletAddr = walletInfo.walletInfo.value(network).address;
         if (walletAddr.isEmpty())
         {
-            qDebug() << "[TxOpt] refreshHistory: address not ready for" << network;
+            qDebug() << "[TxOpt] refreshHistoryForWallet: address not ready for" << network;
             allAddressesReady = false;
             break;
         }
     }
-    
+
     if (!allAddressesReady)
     {
         // Defer refresh until addresses are loaded
         if (m_refreshRetryCount < MAX_REFRESH_RETRIES)
         {
             m_refreshRetryCount++;
-            qDebug() << "[TxOpt] refreshHistory deferred - waiting for addresses (attempt" 
+            qDebug() << "[TxOpt] refreshHistoryForWallet deferred - waiting for addresses (attempt"
                      << m_refreshRetryCount << "/" << MAX_REFRESH_RETRIES << ")";
-            QTimer::singleShot(REFRESH_RETRY_INTERVAL_MS, this, &DapModuleTxExplorer::refreshHistory);
+            QPointer<DapModuleTxExplorer> guard(this);
+            QTimer::singleShot(REFRESH_RETRY_INTERVAL_MS, this, [guard, walletName]() {
+                if (guard)
+                {
+                    guard->refreshHistoryForWallet(walletName);
+                }
+            });
             return;
         }
         else
         {
-            qWarning() << "[TxOpt] refreshHistory: gave up waiting for addresses after" 
+            qWarning() << "[TxOpt] refreshHistoryForWallet: gave up waiting for addresses after"
                        << MAX_REFRESH_RETRIES << "attempts";
             m_refreshRetryCount = 0;
             // Continue with available addresses only
@@ -938,38 +1195,20 @@ void DapModuleTxExplorer::refreshHistory()
         // Reset retry counter on success
         m_refreshRetryCount = 0;
     }
-    
+
     // Track which wallet we're loading for
     m_loadingWalletName = walletName;
-    
+
     int refreshLimit = m_config->refreshLimit();
-    
-    qDebug() << "[TxOpt] refreshHistory called for wallet:" << walletName;
-    qDebug() << "[TxOpt] refreshHistory limit:" << refreshLimit << "networks:" << networks;
-    
-    int networksEnqueued = 0;
-    for (const QString &network : networks)
-    {
-        QString walletAddr = walletInfo.walletInfo.value(network).address;
-        if (walletAddr.isEmpty())
-        {
-            qWarning() << "[TxOpt] refreshHistory: skipping" << network << "- address still not loaded";
-            continue;
-        }
-        
-        TransactionRequestQueue::RequestParams params;
-        params.walletName = walletName;
-        params.walletAddress = walletAddr;
-        params.networkName = network;
-        params.limit = refreshLimit;
-        params.offset = 0;
-        params.isRefresh = true;
-        
-        m_requestQueue->enqueue(params, TransactionRequestQueue::Priority::High);
-        networksEnqueued++;
-    }
-    
-    qDebug() << "[TxOpt] refreshHistory: enqueued" << networksEnqueued << "of" << networks.size() << "networks";
+
+    qDebug() << "[TxOpt] refreshHistoryForWallet using new cache API:"
+             << "wallet=" << walletName
+             << "limit=" << refreshLimit
+             << "networks=" << networks;
+
+    // Setup cache context and request refresh
+    setupCacheContext(walletName);
+    m_cache->requestRefresh(refreshLimit);
 }
 
 void DapModuleTxExplorer::onRequestCompleted(const TransactionRequestQueue::RequestParams &params,
@@ -977,12 +1216,13 @@ void DapModuleTxExplorer::onRequestCompleted(const TransactionRequestQueue::Requ
 {
     qDebug() << "[TxOpt] onRequestCompleted for" << params.walletName << "/" << params.networkName;
     
-    QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-    if (params.walletName != currentWallet && params.walletName != m_lastWalletName)
+    const QString dataManagerWalletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    const QString activeWalletName = m_lastWalletName; // wallet-change truth (race-safe vs DataManager lag)
+    if (params.walletName != dataManagerWalletName && params.walletName != activeWalletName)
     {
         qDebug() << "[TxOpt] onRequestCompleted IGNORED - wallet changed during request."
                  << "Request wallet:" << params.walletName 
-                 << "Current wallet:" << currentWallet;
+                 << "Current wallet:" << dataManagerWalletName;
         // Still save to cache for future use, but don't update UI
         // Continue execution only for caching
     }
@@ -1075,7 +1315,7 @@ void DapModuleTxExplorer::onRequestCompleted(const TransactionRequestQueue::Requ
         // Update hash for change detection
         m_cache->setRawDataHash(params.walletName, params.networkName, historyByte);
     }
-    
+
     // Also update legacy cache for backward compatibility
     auto &walletData = m_listsWallets[params.walletName];
     walletData.testCash[params.networkName] = historyByte;
@@ -1106,7 +1346,17 @@ void DapModuleTxExplorer::onRequestCompleted(const TransactionRequestQueue::Requ
         walletData.history[params.networkName] = resultList;
     }
     
-    // Model update moved to onAllRequestsCompleted() for batch optimization
+    if (params.walletName == activeWalletName && !resultList.isEmpty())
+    {
+        updateModelFromCache(activeWalletName);
+        qDebug() << "[TxOpt] Incremental update after" << params.networkName << ":" 
+                 << m_historyModel->size() << "total items";
+
+        if (m_historyModel && m_historyModel->size() > 0)
+        {
+            scheduleFinishHistoryLoadingForWalletIfReady(activeWalletName, false, "requestCompleted.firstApply");
+        }
+    }
 }
 
 void DapModuleTxExplorer::onRequestFailed(const TransactionRequestQueue::RequestParams &params,
@@ -1144,8 +1394,9 @@ void DapModuleTxExplorer::onAllRequestsCompleted()
         else if (!currentWallet.isEmpty())
         {
             m_walletChangeReloadCount++;
-            qDebug() << "[TxOpt] Reloading for new wallet (attempt" << m_walletChangeReloadCount << ")";
-            loadInitialHistory(true);  // TX Explorer always uses full limit (200)
+            bool isTxExplorer = m_historyProxyModel ? !m_historyProxyModel->isLastActions() : false;
+            qDebug() << "[TxOpt] Reloading for new wallet (attempt" << m_walletChangeReloadCount << "), context:" << (isTxExplorer ? "TxExplorer" : "LastActions");
+            loadInitialHistory(isTxExplorer);
             return;
         }
     }
@@ -1174,12 +1425,7 @@ void DapModuleTxExplorer::onAllRequestsCompleted()
         }
     }
     
-    // Decide whether to update model:
-    // - Always update on first batch (initial load)
-    // - During background pagination: only update on final batch
-    bool shouldUpdateModel = !m_isBackgroundPagination || !hasMoreData;
-    
-    if (shouldUpdateModel && !currentWallet.isEmpty())
+    if (!currentWallet.isEmpty())
     {
         updateModelFromCache(currentWallet);
         qDebug() << "[TxOpt] Model updated:" << totalLoaded << "transactions";
@@ -1196,6 +1442,18 @@ void DapModuleTxExplorer::onAllRequestsCompleted()
         
         // Start update timer - UI is now responsive
         m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
+    }
+
+    if (m_historyLoading && !m_historyLoadingWalletName.isEmpty())
+    {
+        const QString activeWalletName = m_lastWalletName;
+        const bool cacheEmpty = !m_cache || m_cache->getAllTransactionsForWallet(activeWalletName).isEmpty();
+        const bool modelEmpty = !m_historyModel || m_historyModel->size() == 0;
+        if (cacheEmpty && modelEmpty)
+        {
+            setHistoryEmptyConfirmedInternal(true, activeWalletName, "allRequestsCompleted.emptyConfirmed");
+        }
+        scheduleFinishHistoryLoadingForWalletIfReady(m_historyLoadingWalletName, true, "allRequestsCompleted");
     }
     
     // Handle auto-pagination
@@ -1257,10 +1515,123 @@ void DapModuleTxExplorer::updateModelFromCache(const QString &walletName)
                   return a.date_to_secs > b.date_to_secs;
               });
     
-    m_historyModel->updateModel(allTransactions);
+    updateModelIncremental(allTransactions);
     setDataIsLoad(true);
     
+    // Proxy mode is driven by QML; do not override it from the backend.
+    
+    m_historyProxyModel->resetAndInvalidate();
+    
     qDebug() << "[TxOpt] updateModelFromCache finished";
+    qDebug() << "[TxOpt] Source model size:" << m_historyModel->size() 
+             << "Proxy model size:" << m_historyProxyModel->rowCount()
+             << "isLastActions:" << m_historyProxyModel->isLastActions();
+}
+
+void DapModuleTxExplorer::updateModelIncremental(const HistoryList &newTransactions)
+{
+    if (!m_historyModel)
+    {
+        qWarning() << "[TxOpt] updateModelIncremental: model is null!";
+        return;
+    }
+    
+    if (m_historyModel->isEmpty())
+    {
+        qDebug() << "[TxOpt] updateModelIncremental: model empty, using addItems for" << newTransactions.size() << "items";
+        m_historyModel->addItems(newTransactions);
+        return;
+    }
+    
+    QHash<QString, int> existingHashes;
+    for (int i = 0; i < m_historyModel->size(); ++i)
+    {
+        const HistoryItem &item = m_historyModel->getItem(i);
+        if (!item.tx_hash.isEmpty())
+        {
+            existingHashes[item.tx_hash] = i;
+        }
+    }
+    
+    QSet<QString> newHashes;
+    for (const HistoryItem &item : newTransactions)
+    {
+        if (!item.tx_hash.isEmpty())
+        {
+            newHashes.insert(item.tx_hash);
+        }
+    }
+    
+    int addedCount = 0;
+    int updatedCount = 0;
+    int removedCount = 0;
+    
+    for (const HistoryItem &newItem : newTransactions)
+    {
+        if (newItem.tx_hash.isEmpty())
+        {
+            continue;
+        }
+        
+        if (!existingHashes.contains(newItem.tx_hash))
+        {
+            int insertPos = 0;
+            for (int i = 0; i < m_historyModel->size(); ++i)
+            {
+                const HistoryItem &existing = m_historyModel->getItem(i);
+                if (newItem.date_to_secs > existing.date_to_secs)
+                {
+                    insertPos = i;
+                    break;
+                }
+                insertPos = i + 1;
+            }
+            
+            m_historyModel->insert(insertPos, newItem);
+            addedCount++;
+            
+            for (auto it = existingHashes.begin(); it != existingHashes.end(); ++it)
+            {
+                if (it.value() >= insertPos)
+                {
+                    it.value()++;
+                }
+            }
+            existingHashes[newItem.tx_hash] = insertPos;
+        }
+        else
+        {
+            int existingIndex = existingHashes[newItem.tx_hash];
+            const HistoryItem &existingItem = m_historyModel->getItem(existingIndex);
+            
+            if (existingItem.tx_status != newItem.tx_status ||
+                existingItem.status != newItem.status ||
+                existingItem.value != newItem.value)
+            {
+                m_historyModel->set(existingIndex, newItem);
+                updatedCount++;
+            }
+        }
+    }
+    
+    QList<int> indicesToRemove;
+    for (auto it = existingHashes.constBegin(); it != existingHashes.constEnd(); ++it)
+    {
+        if (!newHashes.contains(it.key()))
+        {
+            indicesToRemove.append(it.value());
+        }
+    }
+    
+    std::sort(indicesToRemove.begin(), indicesToRemove.end(), std::greater<int>());
+    for (int index : indicesToRemove)
+    {
+        m_historyModel->remove(index);
+        removedCount++;
+    }
+    
+    qDebug() << "[TxOpt] updateModelIncremental: added=" << addedCount 
+             << "updated=" << updatedCount << "removed=" << removedCount;
 }
 
 QStringList DapModuleTxExplorer::getActiveNetworks() const
@@ -1304,3 +1675,4 @@ bool DapModuleTxExplorer::isVerticalMode() const
     QString guiMode = ConfigDataManger().getSettings()->value("gui_mode", "horizontal").toString();
     return guiMode == "vertical";
 }
+

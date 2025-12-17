@@ -5,6 +5,7 @@
 #include <QQueue>
 #include <QVariantMap>
 #include <QPointer>
+#include <functional>
 
 /**
  * @brief Sequential transaction history request queue
@@ -13,14 +14,13 @@
  * 
  * @note MANDATORY: requests are executed strictly sequentially,
  *       not in parallel, even if there are multiple networks.
+ * 
+ * @note Uses Dependency Injection for request execution.
+ *       Call setRequestExecutor() before using enqueue().
  */
 class TransactionRequestQueue : public QObject
 {
     Q_OBJECT
-
-    Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
-    Q_PROPERTY(int pendingCount READ pendingCount NOTIFY queueChanged)
-    Q_PROPERTY(int completedCount READ completedCount NOTIFY progressChanged)
 
 public:
     /**
@@ -52,10 +52,18 @@ public:
     };
     Q_ENUM(Priority)
 
+    using RequestCallback = std::function<void(const QVariant &data)>;
+    
+    using RequestExecutor = std::function<void(const QVariantMap &request, RequestCallback callback)>;
+
     explicit TransactionRequestQueue(QObject *parent = nullptr);
     ~TransactionRequestQueue() override;
+    
+    void prepareForShutdown();
 
-    // ==================== Queue Management ====================
+    void setRequestExecutor(RequestExecutor executor);
+    
+    bool hasExecutor() const { return m_executor != nullptr; }
 
     /**
      * @brief Add request to queue
@@ -65,21 +73,8 @@ public:
     void enqueue(const RequestParams &params, Priority priority = Priority::Normal);
 
     /**
-     * @brief Add batch of requests for multiple networks
-     * @param walletName - wallet name
-     * @param walletAddress - wallet address
-     * @param networks - network list
-     * @param limitPerNetwork - limit per network
-     * @param priority - priority
-     */
-    void enqueueBatch(const QString &walletName,
-                      const QString &walletAddress,
-                      const QStringList &networks,
-                      int limitPerNetwork,
-                      Priority priority = Priority::Normal);
-
-    /**
-     * @brief Start queue processing
+     * @brief Start queue processing manually
+     * @note Usually not needed - enqueue() auto-starts the queue
      */
     Q_INVOKABLE void start();
 
@@ -98,28 +93,19 @@ public:
      */
     void clearForWallet(const QString &walletName);
 
-    // ==================== State ====================
-
     bool isRunning() const { return m_running; }
-    int pendingCount() const { return m_queue.size(); }
-    int completedCount() const { return m_completedCount; }
-    int totalCount() const { return m_totalCount; }
-    RequestParams currentRequest() const { return m_currentRequest; }
 
     /**
      * @brief Check if there are requests for wallet in queue
      */
     bool hasRequestsForWallet(const QString &walletName) const;
+    
+    int pendingCount() const { return m_queue.size(); }
+    int completedCount() const { return m_completedCount; }
+    int totalCount() const { return m_totalCount; }
+    RequestParams currentRequest() const { return m_currentRequest; }
 
 signals:
-    // ==================== State Signals ====================
-
-    void runningChanged(bool running);
-    void queueChanged();
-    void progressChanged(int completed, int total);
-
-    // ==================== Result Signals ====================
-
     /**
      * @brief Request completed successfully
      * @param params - request parameters
@@ -140,13 +126,14 @@ signals:
      * @brief All requests in queue completed
      */
     void allRequestsCompleted();
-
+    
     /**
-     * @brief Batch of requests completed
-     * @param walletName - wallet name
-     * @param successCount - successful request count
-     * @param failCount - failed request count
+     * @brief Progress changed (for UI spinners)
      */
+    void progressChanged(int completed, int total);
+
+    void runningChanged(bool running);
+    void queueChanged();
     void batchCompleted(const QString &walletName, int successCount, int failCount);
 
 private slots:
@@ -156,6 +143,12 @@ private slots:
 private:
     void executeRequest(const RequestParams &params);
     void sortQueue();
+    
+    void enqueueBatch(const QString &walletName,
+                      const QString &walletAddress,
+                      const QStringList &networks,
+                      int limitPerNetwork,
+                      Priority priority = Priority::Normal);
 
     struct QueueItem
     {
@@ -170,16 +163,19 @@ private:
     int m_completedCount = 0;
     int m_totalCount = 0;
     
-    // Optimization: lazy sorting - sort only when extracting
+    RequestExecutor m_executor;
+    
     bool m_needsSort = false;
     
-    // Batch tracking
     QString m_currentBatchWallet;
     int m_batchSuccessCount = 0;
     int m_batchFailCount = 0;
+    
+    bool m_shuttingDown = false;
+    
+    friend class Test_TransactionRequestQueue;
 };
 
-// For use in QVariant
 Q_DECLARE_METATYPE(TransactionRequestQueue::RequestParams)
 
 #endif // TRANSACTIONREQUESTQUEUE_H
