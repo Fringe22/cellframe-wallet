@@ -128,7 +128,7 @@ void HttpProtocol::sendResponse(const QString& sessionId, const QString& request
     
     if (m_pendingResponses.contains(requestId)) {
         auto pending = m_pendingResponses.take(requestId);
-        sendLegacySuccess(pending.socketId, result);
+        sendHttpSuccess(pending.socketId, result);
     }
 }
 
@@ -139,7 +139,7 @@ void HttpProtocol::sendError(const QString& sessionId, const QString& requestId,
     
     if (m_pendingResponses.contains(requestId)) {
         auto pending = m_pendingResponses.take(requestId);
-        sendLegacyError(pending.socketId, message);
+        sendHttpError(pending.socketId, message);
     }
 }
 
@@ -209,7 +209,7 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
         // Return existing token
         QJsonObject responseData;
         responseData["id"] = existingToken;
-        sendLegacySuccess(proposal.socketId, responseData);
+        sendHttpSuccess(proposal.socketId, responseData);
         
         qInfo() << LOG_TAG << "Reused existing session for" << proposal.site;
         return;
@@ -233,7 +233,7 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     // Send success response with token
     QJsonObject responseData;
     responseData["id"] = token;
-    sendLegacySuccess(proposal.socketId, responseData);
+    sendHttpSuccess(proposal.socketId, responseData);
     
     // Save sessions to persist across restarts
     saveSessions();
@@ -251,7 +251,7 @@ void HttpProtocol::rejectProposal(const QString& proposalId, const QString& reas
     }
     
     ConnectionProposal proposal = m_pendingProposals.take(proposalId);
-    sendLegacyError(proposal.socketId, reason.isEmpty() ? "Connection denied" : reason);
+    sendHttpError(proposal.socketId, reason.isEmpty() ? "Connection denied" : reason);
     
     qInfo() << LOG_TAG << "Connection rejected for" << proposal.site;
 }
@@ -259,7 +259,7 @@ void HttpProtocol::rejectProposal(const QString& proposalId, const QString& reas
 // ==================== TCP Server Slots ====================
 
 void HttpProtocol::onTcpClientRequest(const QString& request, int socketId) {
-    handleLegacyRequest(request, socketId);
+    handleHttpRequest(request, socketId);
 }
 
 void HttpProtocol::onTcpServerError(const QString& errorMessage) {
@@ -270,8 +270,17 @@ void HttpProtocol::onTcpServerError(const QString& errorMessage) {
 
 // ==================== Legacy Request Handling ====================
 
-void HttpProtocol::handleLegacyRequest(const QString& rawRequest, int socketId) {
-    LegacyRequest req = parseLegacyRequest(rawRequest, socketId);
+void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId) {
+    HttpRequest req = parseHttpRequest(rawRequest, socketId);
+    
+    // Check blocklist first
+    if (isBlocked(req.origin)) {
+        qDebug() << LOG_TAG << "Request from" << req.origin << "was blocked";
+        if (m_tcpServer) {
+            m_tcpServer->ignoreIt(socketId);
+        }
+        return;
+    }
     
     // Empty request - just respond OK
     if (req.method.isEmpty()) {
@@ -283,22 +292,13 @@ void HttpProtocol::handleLegacyRequest(const QString& rawRequest, int socketId) 
             QString urlPart = rawRequest.split("/?")[1].split(" HTTP")[0];
             QUrlQuery query(urlPart);
             if (query.isEmpty()) {
-                sendLegacySuccess(socketId, "Empty request. That is all right. I am here.");
+                sendHttpSuccess(socketId, "Empty request. That is all right. I am here.");
                 return;
             }
         }
         
         qWarning() << LOG_TAG << "Method not specified:" << firstLine;
-        sendLegacyError(socketId, "You must specify the method");
-        return;
-    }
-    
-    // Check blocklist
-    if (isBlocked(req.origin)) {
-        qDebug() << LOG_TAG << "Request from" << req.origin << "was blocked";
-        if (m_tcpServer) {
-            m_tcpServer->ignoreIt(socketId);
-        }
+        sendHttpError(socketId, "You must specify the method");
         return;
     }
     
@@ -314,7 +314,7 @@ void HttpProtocol::handleLegacyRequest(const QString& rawRequest, int socketId) 
     // Check if command is disabled
     if (isCommandDisabled(req.method)) {
         QString message = QString("Command '%1' is not supported").arg(req.method);
-        sendLegacyError(socketId, message);
+        sendHttpError(socketId, message);
         return;
     }
     
@@ -322,7 +322,7 @@ void HttpProtocol::handleLegacyRequest(const QString& rawRequest, int socketId) 
     if (!m_commandsWithoutId.contains(req.method)) {
         if (!isValidSessionToken(req.sessionToken)) {
             qWarning() << LOG_TAG << "Invalid session token";
-            sendLegacyError(socketId, "Incorrect id");
+            sendHttpError(socketId, "Incorrect id");
             return;
         }
     }
@@ -331,8 +331,8 @@ void HttpProtocol::handleLegacyRequest(const QString& rawRequest, int socketId) 
     handleMethodCommand(req);
 }
 
-LegacyRequest HttpProtocol::parseLegacyRequest(const QString& rawRequest, int socketId) {
-    LegacyRequest req;
+HttpRequest HttpProtocol::parseHttpRequest(const QString& rawRequest, int socketId) {
+    HttpRequest req;
     req.socketId = socketId;
     
     // Parse URL query
@@ -385,7 +385,7 @@ QString HttpProtocol::extractOrigin(const QString& rawRequest) {
 
 // ==================== Command Handlers ====================
 
-void HttpProtocol::handleConnectCommand(const LegacyRequest& req) {
+void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
     qDebug() << LOG_TAG << "handleConnectCommand from" << req.origin 
              << "sessions count:" << m_sessions.size()
              << "pending proposals:" << m_pendingProposals.size();
@@ -408,7 +408,7 @@ void HttpProtocol::handleConnectCommand(const LegacyRequest& req) {
         // Return existing token
         QJsonObject responseData;
         responseData["id"] = existingToken;
-        sendLegacySuccess(req.socketId, responseData);
+        sendHttpSuccess(req.socketId, responseData);
         
         qInfo() << LOG_TAG << "Reconnected to existing session for" << req.origin;
         return;
@@ -462,19 +462,8 @@ void HttpProtocol::handleConnectCommand(const LegacyRequest& req) {
     qInfo() << LOG_TAG << "Connect request from" << req.origin << "dappName:" << dappName;
 }
 
-void HttpProtocol::handleGetNodeStatusCommand(const LegacyRequest& req) {
-    QString status = m_nodeStatus;
-    QString responseStatus = (status != "Offline") ? "ok" : "bad";
-    
-    if (m_nodeMode != "local_node") {
-        status = "Online";
-        responseStatus = "ok";
-    }
-    
-    sendLegacyResponse(req.socketId, responseStatus, status);
-}
 
-void HttpProtocol::handleMethodCommand(const LegacyRequest& req) {
+void HttpProtocol::handleMethodCommand(const HttpRequest& req) {
     // Find or create session for this token
     HttpSession* session = m_sessions.value(req.sessionToken, nullptr);
     if (!session && !m_commandsWithoutId.contains(req.method)) {
@@ -498,7 +487,7 @@ void HttpProtocol::handleMethodCommand(const LegacyRequest& req) {
 
 // ==================== Response Helpers ====================
 
-void HttpProtocol::sendLegacyResponse(int socketId, const QString& status, 
+void HttpProtocol::sendHttpResponse(int socketId, const QString& status, 
                                        const QJsonValue& data, const QString& errorMsg) {
     // Check if this is an iOS bridge request
     if (isBridgeRequest(socketId)) {
@@ -530,12 +519,12 @@ void HttpProtocol::sendLegacyResponse(int socketId, const QString& status,
     m_tcpServer->sendResponce(doc.toJson(), socketId);
 }
 
-void HttpProtocol::sendLegacyError(int socketId, const QString& message) {
-    sendLegacyResponse(socketId, "bad", QJsonValue(), message);
+void HttpProtocol::sendHttpError(int socketId, const QString& message) {
+    sendHttpResponse(socketId, "bad", QJsonValue(), message);
 }
 
-void HttpProtocol::sendLegacySuccess(int socketId, const QJsonValue& data) {
-    sendLegacyResponse(socketId, "ok", data);
+void HttpProtocol::sendHttpSuccess(int socketId, const QJsonValue& data) {
+    sendHttpResponse(socketId, "ok", data);
 }
 
 // ==================== Session Management ====================
@@ -657,23 +646,6 @@ void HttpProtocol::respondToConnect(bool accept, int socketId) {
     }
 }
 
-
-void HttpProtocol::updateNodeStatus(const QVariant& status) {
-    QVariantMap map = status.toMap();
-    for (auto it = map.begin(); it != map.end(); ++it) {
-        if (it.key() == "connect_state") {
-            int state = it.value().toInt();
-            if (state == QAbstractSocket::ConnectedState) {
-                m_nodeStatus = "Online";
-            } else if (state == QAbstractSocket::ConnectingState) {
-                m_nodeStatus = "Connecting";
-            } else {
-                m_nodeStatus = "Offline";
-            }
-            break;
-        }
-    }
-}
 
 // ==================== New Format Handler ====================
 

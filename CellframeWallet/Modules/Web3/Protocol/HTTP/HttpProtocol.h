@@ -25,7 +25,7 @@ namespace Web3 {
  * 
  * Old format: GET /?method=GetWallets&id=abc123&param1=value1
  */
-struct LegacyRequest {
+struct HttpRequest {
     QString method;           // Method name (e.g., "GetWallets")
     QString sessionToken;     // Session ID from "id" parameter
     QString origin;           // Origin header (e.g., "http://localhost:3000")
@@ -135,7 +135,7 @@ public:
      * @param rawRequest Raw HTTP request string
      * @param socketId TCP socket identifier for sending response
      */
-    void handleLegacyRequest(const QString& rawRequest, int socketId);
+    void handleHttpRequest(const QString& rawRequest, int socketId);
     
     /**
      * @brief Handle incoming HTTP request (new format)
@@ -153,13 +153,7 @@ public:
      */
     void setBlockListString(const QString& blockList);
     
-    // ==================== Node Status ====================
-    
-    /**
-     * @brief Set current node status for GetNodeStatus command
-     */
-    void setNodeStatus(const QString& status) { m_nodeStatus = status; }
-    QString nodeStatus() const { return m_nodeStatus; }
+    // ==================== Node Mode ====================
     
     /**
      * @brief Set node mode
@@ -169,14 +163,9 @@ public:
     
 public slots:
     /**
-     * @brief Accept or reject pending Connect request (legacy API)
+     * @brief Accept or reject pending Connect request
      */
     void respondToConnect(bool accept, int socketId);
-    
-    /**
-     * @brief Update node status from service
-     */
-    void updateNodeStatus(const QVariant& status);
     
     // ==================== iOS Bridge Methods (public for callback access) ====================
     
@@ -197,7 +186,7 @@ private slots:
 private:
     // ==================== Request Parsing ====================
     
-    LegacyRequest parseLegacyRequest(const QString& rawRequest, int socketId);
+    HttpRequest parseHttpRequest(const QString& rawRequest, int socketId);
     QJsonObject parseQueryParams(const QString& queryString);
     QString extractOrigin(const QString& rawRequest);
     
@@ -236,23 +225,21 @@ private:
     
     // ==================== Response Helpers ====================
     
-    void sendLegacyResponse(int socketId, const QString& status, 
+    void sendHttpResponse(int socketId, const QString& status, 
                             const QJsonValue& data, const QString& errorMsg = QString());
-    void sendLegacyError(int socketId, const QString& message);
-    void sendLegacySuccess(int socketId, const QJsonValue& data);
+    void sendHttpError(int socketId, const QString& message);
+    void sendHttpSuccess(int socketId, const QJsonValue& data);
     
     // ==================== Command Handlers ====================
     
-    void handleConnectCommand(const LegacyRequest& req);
-    void handleGetNodeStatusCommand(const LegacyRequest& req);
-    void handleMethodCommand(const LegacyRequest& req);
+    void handleConnectCommand(const HttpRequest& req);
+    void handleMethodCommand(const HttpRequest& req);
     
     // ==================== Members ====================
     
     DapWebServerController* m_tcpServer = nullptr;
-    int m_port = 8045;  // Legacy port for backward compatibility
+    int m_port = 8045;
     bool m_running = false;
-    QString m_nodeStatus = "Service Initialization";
     QString m_nodeMode;
     
     // Sessions
