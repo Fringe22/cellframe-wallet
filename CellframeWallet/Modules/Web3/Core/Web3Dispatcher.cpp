@@ -6,7 +6,7 @@
 
 #include "Web3Dispatcher.h"
 #include "../Methods/Web3Method.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 #include <QDebug>
 #include <QUuid>
