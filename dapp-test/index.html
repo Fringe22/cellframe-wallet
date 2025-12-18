@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cellframe Web3 API Test Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-card: #15151f;
+            --accent-cyan: #00d4ff;
+            --accent-magenta: #ff00aa;
+            --accent-green: #00ff88;
+            --accent-yellow: #ffcc00;
+            --accent-red: #ff4466;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --border-color: #2a2a3a;
+            --gradient-1: linear-gradient(135deg, #00d4ff 0%, #ff00aa 100%);
+            --gradient-2: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 0, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 255, 136, 0.03) 0%, transparent 70%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 2px;
+            background: var(--gradient-1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .connection-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .connection-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+        }
+
+        .connection-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            box-shadow: 0 0 10px var(--accent-red);
+            transition: all 0.3s ease;
+        }
+
+        .status-indicator.connected {
+            background: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+
+        .connection-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .connection-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input, select {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .btn {
+            font-family: 'Space Grotesk', sans-serif;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-cyan);
+            background: var(--bg-secondary);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: var(--bg-primary);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .session-info {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-tertiary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-top: 1rem;
+            word-break: break-all;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            background: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: 12px;
+        }
+
+        .tab {
+            padding: 0.6rem 1.2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .tab.active {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1rem;
+        }
+
+        .test-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .test-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+
+        .test-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .test-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .test-card .method-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            background: var(--bg-tertiary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        .test-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .test-params {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .test-params input,
+        .test-params select {
+            font-size: 0.85rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .test-result {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .test-result.show {
+            display: block;
+        }
+
+        .test-result.success {
+            border-left: 3px solid var(--accent-green);
+        }
+
+        .test-result.error {
+            border-left: 3px solid var(--accent-red);
+        }
+
+        .test-result pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .category-section {
+            display: none;
+        }
+
+        .category-section.active {
+            display: block;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .category-header h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .run-all-btn {
+            font-size: 0.85rem;
+        }
+
+        .log-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-top: 2rem;
+            overflow: hidden;
+        }
+
+        .log-header {
+            background: var(--bg-secondary);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .log-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .log-content {
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .log-entry {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-method {
+            color: var(--accent-cyan);
+            flex-shrink: 0;
+            min-width: 150px;
+        }
+
+        .log-status {
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .log-status.ok {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--accent-green);
+        }
+
+        .log-status.bad {
+            background: rgba(255, 68, 102, 0.2);
+            color: var(--accent-red);
+        }
+
+        .log-message {
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .param-hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cellframe Web3 API</h1>
+            <p class="subtitle">Interactive Test Suite for DApp Development</p>
+        </header>
+
+        <div class="connection-panel">
+            <div class="connection-header">
+                <div class="status-indicator" id="statusIndicator"></div>
+                <h2>Connection</h2>
+            </div>
+            <div class="connection-controls">
+                <div class="input-group">
+                    <label>API Endpoint</label>
+                    <input type="text" id="apiHost" value="http://localhost:8045" style="width: 250px;">
+                </div>
+                <div class="input-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" id="connectBtn" onclick="connect()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        Connect
+                    </button>
+                </div>
+                <div class="input-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-secondary" onclick="checkNodeStatus()">Check Node Status</button>
+                </div>
+                <div class="input-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-secondary" onclick="getVersions()">Get Versions</button>
+                </div>
+            </div>
+            <div class="session-info" id="sessionInfo" style="display: none;">
+                Session ID: <span id="sessionId"></span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showCategory('info')">Info</button>
+            <button class="tab" onclick="showCategory('wallet')">Wallets</button>
+            <button class="tab" onclick="showCategory('network')">Networks</button>
+            <button class="tab" onclick="showCategory('transactions')">Transactions</button>
+            <button class="tab" onclick="showCategory('staking')">Staking</button>
+            <button class="tab" onclick="showCategory('certificates')">Certificates</button>
+            <button class="tab" onclick="showCategory('orders')">Orders</button>
+            <button class="tab" onclick="showCategory('voting')">Voting</button>
+            <button class="tab" onclick="showCategory('dex')">DEX</button>
+            <button class="tab" onclick="showCategory('node')">Node</button>
+            <button class="tab" onclick="showCategory('shared')">Shared TX</button>
+        </div>
+
+        <!-- Info Category -->
+        <div class="category-section active" id="category-info">
+            <div class="category-header">
+                <h2>General Information</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('info')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="info">
+                    <div class="test-card-header">
+                        <h3>GetNodeStatus</h3>
+                        <span class="method-tag">NO AUTH</span>
+                    </div>
+                    <p>Check if the Cellframe node is online and ready.</p>
+                    <button class="btn btn-primary" onclick="runTest('GetNodeStatus', {})">Run Test</button>
+                    <div class="test-result" id="result-GetNodeStatus"></div>
+                </div>
+
+                <div class="test-card" data-category="info">
+                    <div class="test-card-header">
+                        <h3>GetVersions</h3>
+                        <span class="method-tag">NO AUTH</span>
+                    </div>
+                    <p>Get versions of node components and software.</p>
+                    <button class="btn btn-primary" onclick="runTest('GetVersions', {})">Run Test</button>
+                    <div class="test-result" id="result-GetVersions"></div>
+                </div>
+
+                <div class="test-card" data-category="info">
+                    <div class="test-card-header">
+                        <h3>Connect</h3>
+                        <span class="method-tag">AUTH</span>
+                    </div>
+                    <p>Establish connection with the wallet. User must approve in the wallet GUI.</p>
+                    <button class="btn btn-primary" onclick="connect()">Connect</button>
+                    <div class="test-result" id="result-Connect"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Category -->
+        <div class="category-section" id="category-wallet">
+            <div class="category-header">
+                <h2>Wallet Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('wallet')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="wallet">
+                    <div class="test-card-header">
+                        <h3>GetWallets</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of all available wallets.</p>
+                    <button class="btn btn-primary" onclick="runTest('GetWallets', {})">Run Test</button>
+                    <div class="test-result" id="result-GetWallets"></div>
+                </div>
+
+                <div class="test-card" data-category="wallet">
+                    <div class="test-card-header">
+                        <h3>GetDataWallet</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get detailed information about a specific wallet.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetDataWallet-walletName" placeholder="walletName">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetDataWallet', {walletName: getParam('GetDataWallet', 'walletName')})">Run Test</button>
+                    <div class="test-result" id="result-GetDataWallet"></div>
+                </div>
+
+                <div class="test-card" data-category="wallet">
+                    <div class="test-card-header">
+                        <h3>GetWalletOutputs</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get wallet outputs (UTXOs) for a specific token.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetWalletOutputs-net" placeholder="net (e.g., Backbone)">
+                        <input type="text" id="param-GetWalletOutputs-walletName" placeholder="walletName">
+                        <input type="text" id="param-GetWalletOutputs-value" placeholder="value">
+                        <input type="text" id="param-GetWalletOutputs-tokenName" placeholder="tokenName (e.g., CELL)">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetWalletOutputs', {net: getParam('GetWalletOutputs', 'net'), walletName: getParam('GetWalletOutputs', 'walletName'), value: getParam('GetWalletOutputs', 'value'), tokenName: getParam('GetWalletOutputs', 'tokenName')})">Run Test</button>
+                    <div class="test-result" id="result-GetWalletOutputs"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Category -->
+        <div class="category-section" id="category-network">
+            <div class="category-header">
+                <h2>Network Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('network')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="network">
+                    <div class="test-card-header">
+                        <h3>GetNetworks</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of all available networks.</p>
+                    <button class="btn btn-primary" onclick="runTest('GetNetworks', {})">Run Test</button>
+                    <div class="test-result" id="result-GetNetworks"></div>
+                </div>
+
+                <div class="test-card" data-category="network">
+                    <div class="test-card-header">
+                        <h3>GetNetId</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get network ID and fee information.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetNetId-net" placeholder="net (e.g., Backbone)">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetNetId', {net: getParam('GetNetId', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-GetNetId"></div>
+                </div>
+
+                <div class="test-card" data-category="network">
+                    <div class="test-card-header">
+                        <h3>GetFee</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get current fee information for a network.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetFee-net" placeholder="net (e.g., Backbone)">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetFee', {net: getParam('GetFee', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-GetFee"></div>
+                </div>
+
+                <div class="test-card" data-category="network">
+                    <div class="test-card-header">
+                        <h3>GetNodeNetState</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get network state from node perspective.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetNodeNetState-net" placeholder="net (e.g., Backbone)">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetNodeNetState', {net: getParam('GetNodeNetState', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-GetNodeNetState"></div>
+                </div>
+
+                <div class="test-card" data-category="network">
+                    <div class="test-card-header">
+                        <h3>GetListKeys</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of keys in the network.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetListKeys-net" placeholder="net (e.g., Backbone)">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetListKeys', {net: getParam('GetListKeys', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-GetListKeys"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Category -->
+        <div class="category-section" id="category-transactions">
+            <div class="category-header">
+                <h2>Transaction Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('transactions')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>GetTransactions</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get transaction history for an address.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetTransactions-net" placeholder="net">
+                        <input type="text" id="param-GetTransactions-addr" placeholder="addr">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetTransactions', {net: getParam('GetTransactions', 'net'), addr: getParam('GetTransactions', 'addr')})">Run Test</button>
+                    <div class="test-result" id="result-GetTransactions"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>SendTransaction</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Send tokens to an address.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-SendTransaction-net" placeholder="net">
+                        <input type="text" id="param-SendTransaction-walletName" placeholder="walletName">
+                        <input type="text" id="param-SendTransaction-addr" placeholder="toAddr">
+                        <input type="text" id="param-SendTransaction-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-SendTransaction-value" placeholder="value">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('SendTransaction', {net: getParam('SendTransaction', 'net'), walletName: getParam('SendTransaction', 'walletName'), addr: getParam('SendTransaction', 'addr'), tokenName: getParam('SendTransaction', 'tokenName'), value: getParam('SendTransaction', 'value')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-SendTransaction"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>TxCreateJson</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create transaction from JSON specification.</p>
+                    <div class="test-params">
+                        <textarea id="param-TxCreateJson-json" placeholder='{"net":"Backbone","items":[...]}' style="width:100%;height:80px;font-family:JetBrains Mono;font-size:0.8rem;background:var(--bg-tertiary);border:1px solid var(--border-color);color:var(--text-primary);border-radius:8px;padding:0.5rem;resize:vertical;"></textarea>
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('TxCreateJson', {json: getParam('TxCreateJson', 'json')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-TxCreateJson"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>GetLedgerTxHash</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get transaction details by hash from ledger.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetLedgerTxHash-net" placeholder="net">
+                        <input type="text" id="param-GetLedgerTxHash-hashTx" placeholder="hashTx">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetLedgerTxHash', {net: getParam('GetLedgerTxHash', 'net'), hashTx: getParam('GetLedgerTxHash', 'hashTx')})">Run Test</button>
+                    <div class="test-result" id="result-GetLedgerTxHash"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>GetMempoolList</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of pending transactions in mempool.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetMempoolList-net" placeholder="net">
+                        <input type="text" id="param-GetMempoolList-addr" placeholder="addr">
+                        <input type="text" id="param-GetMempoolList-chain" placeholder="chain">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetMempoolList', {net: getParam('GetMempoolList', 'net'), addr: getParam('GetMempoolList', 'addr'), chain: getParam('GetMempoolList', 'chain')})">Run Test</button>
+                    <div class="test-result" id="result-GetMempoolList"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>GetMempoolTxHash</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Check transaction in mempool by hash.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetMempoolTxHash-net" placeholder="net">
+                        <input type="text" id="param-GetMempoolTxHash-hashTx" placeholder="hashTx">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetMempoolTxHash', {net: getParam('GetMempoolTxHash', 'net'), hashTx: getParam('GetMempoolTxHash', 'hashTx')})">Run Test</button>
+                    <div class="test-result" id="result-GetMempoolTxHash"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>CondTxCreate</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create conditional transaction.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-CondTxCreate-net" placeholder="net">
+                        <input type="text" id="param-CondTxCreate-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-CondTxCreate-walletName" placeholder="walletName">
+                        <input type="text" id="param-CondTxCreate-certName" placeholder="certName">
+                        <input type="text" id="param-CondTxCreate-pKeyHash" placeholder="pKeyHash">
+                        <input type="text" id="param-CondTxCreate-value" placeholder="value">
+                        <input type="text" id="param-CondTxCreate-unit" placeholder="unit">
+                        <input type="text" id="param-CondTxCreate-srv_uid" placeholder="srv_uid">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('CondTxCreate', {net: getParam('CondTxCreate', 'net'), tokenName: getParam('CondTxCreate', 'tokenName'), walletName: getParam('CondTxCreate', 'walletName'), certName: getParam('CondTxCreate', 'certName'), pKeyHash: getParam('CondTxCreate', 'pKeyHash'), value: getParam('CondTxCreate', 'value'), unit: getParam('CondTxCreate', 'unit'), srv_uid: getParam('CondTxCreate', 'srv_uid')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-CondTxCreate"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>GetQueueHash</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get transaction queue hash info.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetQueueHash-walletAddr" placeholder="walletAddr">
+                        <input type="text" id="param-GetQueueHash-idQueue" placeholder="idQueue">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetQueueHash', {walletAddr: getParam('GetQueueHash', 'walletAddr'), queueHash: getParam('GetQueueHash', 'idQueue')})">Run Test</button>
+                    <div class="test-result" id="result-GetQueueHash"></div>
+                </div>
+
+                <div class="test-card" data-category="transactions">
+                    <div class="test-card-header">
+                        <h3>RemoveItemQueue</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Remove item from transaction queue.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-RemoveItemQueue-walletAddr" placeholder="walletAddr">
+                        <input type="text" id="param-RemoveItemQueue-idQueue" placeholder="idQueue">
+                        <input type="text" id="param-RemoveItemQueue-addParam" placeholder="addParam">
+                        <input type="text" id="param-RemoveItemQueue-type" placeholder="type">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('RemoveItemQueue', {walletAddr: getParam('RemoveItemQueue', 'walletAddr'), queueHash: getParam('RemoveItemQueue', 'idQueue'), addParam: getParam('RemoveItemQueue', 'addParam'), type: getParam('RemoveItemQueue', 'type')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-RemoveItemQueue"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staking Category -->
+        <div class="category-section" id="category-staking">
+            <div class="category-header">
+                <h2>Staking Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('staking')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="staking">
+                    <div class="test-card-header">
+                        <h3>StakeLockHold</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Lock tokens for staking.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-StakeLockHold-net" placeholder="net">
+                        <input type="text" id="param-StakeLockHold-walletName" placeholder="walletName">
+                        <input type="text" id="param-StakeLockHold-timeStaking" placeholder="timeStaking (seconds)">
+                        <input type="text" id="param-StakeLockHold-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-StakeLockHold-value" placeholder="value">
+                        <input type="text" id="param-StakeLockHold-reinvest" placeholder="reinvest (true/false)">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('StakeLockHold', {net: getParam('StakeLockHold', 'net'), walletName: getParam('StakeLockHold', 'walletName'), timeStaking: getParam('StakeLockHold', 'timeStaking'), tokenName: getParam('StakeLockHold', 'tokenName'), value: getParam('StakeLockHold', 'value'), reinvest: getParam('StakeLockHold', 'reinvest')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-StakeLockHold"></div>
+                </div>
+
+                <div class="test-card" data-category="staking">
+                    <div class="test-card-header">
+                        <h3>StakeLockTake</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Withdraw staked tokens.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-StakeLockTake-net" placeholder="net">
+                        <input type="text" id="param-StakeLockTake-walletName" placeholder="walletName">
+                        <input type="text" id="param-StakeLockTake-hashTx" placeholder="hashTx">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('StakeLockTake', {net: getParam('StakeLockTake', 'net'), walletName: getParam('StakeLockTake', 'walletName'), hashTx: getParam('StakeLockTake', 'hashTx')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-StakeLockTake"></div>
+                </div>
+
+                <div class="test-card" data-category="staking">
+                    <div class="test-card-header">
+                        <h3>SrvStakeDelegate</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Delegate stake to a node.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-SrvStakeDelegate-net" placeholder="net">
+                        <input type="text" id="param-SrvStakeDelegate-walletName" placeholder="walletName">
+                        <input type="text" id="param-SrvStakeDelegate-certName" placeholder="certName">
+                        <input type="text" id="param-SrvStakeDelegate-value" placeholder="value">
+                        <input type="text" id="param-SrvStakeDelegate-nodeAddr" placeholder="nodeAddr">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('SrvStakeDelegate', {net: getParam('SrvStakeDelegate', 'net'), walletName: getParam('SrvStakeDelegate', 'walletName'), certName: getParam('SrvStakeDelegate', 'certName'), value: getParam('SrvStakeDelegate', 'value'), nodeAddr: getParam('SrvStakeDelegate', 'nodeAddr')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-SrvStakeDelegate"></div>
+                </div>
+
+                <div class="test-card" data-category="staking">
+                    <div class="test-card-header">
+                        <h3>SrvStakeInvalidate</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Invalidate/withdraw delegated stake.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-SrvStakeInvalidate-net" placeholder="net">
+                        <input type="text" id="param-SrvStakeInvalidate-walletName" placeholder="walletName">
+                        <input type="text" id="param-SrvStakeInvalidate-hashTx" placeholder="hashTx">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('SrvStakeInvalidate', {net: getParam('SrvStakeInvalidate', 'net'), walletName: getParam('SrvStakeInvalidate', 'walletName'), hashTx: getParam('SrvStakeInvalidate', 'hashTx')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-SrvStakeInvalidate"></div>
+                </div>
+
+                <div class="test-card" data-category="staking">
+                    <div class="test-card-header">
+                        <h3>CreateOrderStaker</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create staker order.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-CreateOrderStaker-net" placeholder="net">
+                        <input type="text" id="param-CreateOrderStaker-walletName" placeholder="walletName">
+                        <input type="text" id="param-CreateOrderStaker-value" placeholder="value">
+                        <input type="text" id="param-CreateOrderStaker-tax" placeholder="tax (%)">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('CreateOrderStaker', {net: getParam('CreateOrderStaker', 'net'), walletName: getParam('CreateOrderStaker', 'walletName'), value: getParam('CreateOrderStaker', 'value'), tax: getParam('CreateOrderStaker', 'tax')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-CreateOrderStaker"></div>
+                </div>
+
+                <div class="test-card" data-category="staking">
+                    <div class="test-card-header">
+                        <h3>CreateOrderValidator</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create validator order.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-CreateOrderValidator-net" placeholder="net">
+                        <input type="text" id="param-CreateOrderValidator-valueMin" placeholder="valueMin">
+                        <input type="text" id="param-CreateOrderValidator-valueMax" placeholder="valueMax">
+                        <input type="text" id="param-CreateOrderValidator-tax" placeholder="tax (%)">
+                        <input type="text" id="param-CreateOrderValidator-certName" placeholder="certName">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('CreateOrderValidator', {net: getParam('CreateOrderValidator', 'net'), valueMin: getParam('CreateOrderValidator', 'valueMin'), valueMax: getParam('CreateOrderValidator', 'valueMax'), tax: getParam('CreateOrderValidator', 'tax'), certName: getParam('CreateOrderValidator', 'certName')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-CreateOrderValidator"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Certificates Category -->
+        <div class="category-section" id="category-certificates">
+            <div class="category-header">
+                <h2>Certificate Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('certificates')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="certificates">
+                    <div class="test-card-header">
+                        <h3>GetCertificates</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of certificates by category.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetCertificates-categoryCert" placeholder="categoryCert">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetCertificates', {categoryCert: getParam('GetCertificates', 'categoryCert')})">Run Test</button>
+                    <div class="test-result" id="result-GetCertificates"></div>
+                </div>
+
+                <div class="test-card" data-category="certificates">
+                    <div class="test-card-header">
+                        <h3>CreateCertificate</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create a new certificate.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-CreateCertificate-certName" placeholder="certName">
+                        <input type="text" id="param-CreateCertificate-certType" placeholder="certType">
+                        <input type="text" id="param-CreateCertificate-categoryCert" placeholder="categoryCert">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('CreateCertificate', {certName: getParam('CreateCertificate', 'certName'), certType: getParam('CreateCertificate', 'certType'), categoryCert: getParam('CreateCertificate', 'categoryCert')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-CreateCertificate"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Category -->
+        <div class="category-section" id="category-orders">
+            <div class="category-header">
+                <h2>Order Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('orders')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="orders">
+                    <div class="test-card-header">
+                        <h3>GetOrdersList</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of orders with filters.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetOrdersList-net" placeholder="net">
+                        <input type="text" id="param-GetOrdersList-direction" placeholder="direction (buy/sell)">
+                        <input type="text" id="param-GetOrdersList-srv_uid" placeholder="srv_uid">
+                        <input type="text" id="param-GetOrdersList-unit" placeholder="unit">
+                        <input type="text" id="param-GetOrdersList-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-GetOrdersList-price_min" placeholder="price_min">
+                        <input type="text" id="param-GetOrdersList-price_max" placeholder="price_max">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetOrdersList', {net: getParam('GetOrdersList', 'net'), direction: getParam('GetOrdersList', 'direction'), srv_uid: getParam('GetOrdersList', 'srv_uid'), unit: getParam('GetOrdersList', 'unit'), tokenName: getParam('GetOrdersList', 'tokenName'), price_min: getParam('GetOrdersList', 'price_min'), price_max: getParam('GetOrdersList', 'price_max')})">Run Test</button>
+                    <div class="test-result" id="result-GetOrdersList"></div>
+                </div>
+
+                <div class="test-card" data-category="orders">
+                    <div class="test-card-header">
+                        <h3>CreateOrder</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create a new order (VPN, etc).</p>
+                    <div class="test-params">
+                        <input type="text" id="param-CreateOrder-net" placeholder="net">
+                        <input type="text" id="param-CreateOrder-direction" placeholder="direction">
+                        <input type="text" id="param-CreateOrder-srv_uid" placeholder="srv_uid">
+                        <input type="text" id="param-CreateOrder-value" placeholder="value">
+                        <input type="text" id="param-CreateOrder-unit" placeholder="unit">
+                        <input type="text" id="param-CreateOrder-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-CreateOrder-units" placeholder="units">
+                        <input type="text" id="param-CreateOrder-addr" placeholder="addr">
+                        <input type="text" id="param-CreateOrder-certName" placeholder="certName">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('CreateOrder', {net: getParam('CreateOrder', 'net'), direction: getParam('CreateOrder', 'direction'), srv_uid: getParam('CreateOrder', 'srv_uid'), value: getParam('CreateOrder', 'value'), unit: getParam('CreateOrder', 'unit'), tokenName: getParam('CreateOrder', 'tokenName'), units: getParam('CreateOrder', 'units'), addr: getParam('CreateOrder', 'addr'), certName: getParam('CreateOrder', 'certName')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-CreateOrder"></div>
+                </div>
+
+                <div class="test-card" data-category="orders">
+                    <div class="test-card-header">
+                        <h3>GetServiceLimits</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get service limits for order.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetServiceLimits-net" placeholder="net">
+                        <input type="text" id="param-GetServiceLimits-srv_uid" placeholder="srv_uid">
+                        <input type="text" id="param-GetServiceLimits-pr_hash" placeholder="pr_hash">
+                        <input type="text" id="param-GetServiceLimits-cl_hash" placeholder="cl_hash">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetServiceLimits', {net: getParam('GetServiceLimits', 'net'), srv_uid: getParam('GetServiceLimits', 'srv_uid'), pr_hash: getParam('GetServiceLimits', 'pr_hash'), cl_hash: getParam('GetServiceLimits', 'cl_hash')})">Run Test</button>
+                    <div class="test-result" id="result-GetServiceLimits"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voting Category -->
+        <div class="category-section" id="category-voting">
+            <div class="category-header">
+                <h2>Voting Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('voting')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="voting">
+                    <div class="test-card-header">
+                        <h3>VotingList</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of votings in network.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-VotingList-net" placeholder="net">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('VotingList', {net: getParam('VotingList', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-VotingList"></div>
+                </div>
+
+                <div class="test-card" data-category="voting">
+                    <div class="test-card-header">
+                        <h3>VotingDump</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get detailed voting information.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-VotingDump-net" placeholder="net">
+                        <input type="text" id="param-VotingDump-hashTx" placeholder="hashTx">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('VotingDump', {net: getParam('VotingDump', 'net'), hashTx: getParam('VotingDump', 'hashTx')})">Run Test</button>
+                    <div class="test-result" id="result-VotingDump"></div>
+                </div>
+
+                <div class="test-card" data-category="voting">
+                    <div class="test-card-header">
+                        <h3>VotingCreate</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create a new voting.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-VotingCreate-net" placeholder="net">
+                        <input type="text" id="param-VotingCreate-walletName" placeholder="walletName">
+                        <input type="text" id="param-VotingCreate-question" placeholder="question">
+                        <input type="text" id="param-VotingCreate-voteOptions" placeholder="voteOptions (comma separated)">
+                        <input type="text" id="param-VotingCreate-expire" placeholder="expire (timestamp)">
+                        <input type="text" id="param-VotingCreate-maxVotesCount" placeholder="maxVotesCount">
+                        <input type="text" id="param-VotingCreate-delegatedKeyRequired" placeholder="delegatedKeyRequired (true/false)">
+                        <input type="text" id="param-VotingCreate-voteChangingAllowed" placeholder="voteChangingAllowed (true/false)">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('VotingCreate', {net: getParam('VotingCreate', 'net'), walletName: getParam('VotingCreate', 'walletName'), question: getParam('VotingCreate', 'question'), voteOptions: getParam('VotingCreate', 'voteOptions'), expire: getParam('VotingCreate', 'expire'), maxVotesCount: getParam('VotingCreate', 'maxVotesCount'), delegatedKeyRequired: getParam('VotingCreate', 'delegatedKeyRequired'), voteChangingAllowed: getParam('VotingCreate', 'voteChangingAllowed')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-VotingCreate"></div>
+                </div>
+
+                <div class="test-card" data-category="voting">
+                    <div class="test-card-header">
+                        <h3>VotingVote</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Cast a vote in existing voting.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-VotingVote-net" placeholder="net">
+                        <input type="text" id="param-VotingVote-walletName" placeholder="walletName">
+                        <input type="text" id="param-VotingVote-hashTx" placeholder="hashTx (voting hash)">
+                        <input type="text" id="param-VotingVote-optionIdx" placeholder="optionIdx (0,1,2...)">
+                        <input type="text" id="param-VotingVote-certName" placeholder="certName (optional)">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('VotingVote', {net: getParam('VotingVote', 'net'), walletName: getParam('VotingVote', 'walletName'), hashTx: getParam('VotingVote', 'hashTx'), optionIdx: getParam('VotingVote', 'optionIdx'), certName: getParam('VotingVote', 'certName')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-VotingVote"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEX Category -->
+        <div class="category-section" id="category-dex">
+            <div class="category-header">
+                <h2>DEX Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('dex')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="dex">
+                    <div class="test-card-header">
+                        <h3>GetDexOrderList</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of DEX orders.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetDexOrderList-net" placeholder="net">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetDexOrderList', {net: getParam('GetDexOrderList', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-GetDexOrderList"></div>
+                </div>
+
+                <div class="test-card" data-category="dex">
+                    <div class="test-card-header">
+                        <h3>GetDexPairs</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get available trading pairs.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetDexPairs-net" placeholder="net">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetDexPairs', {net: getParam('GetDexPairs', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-GetDexPairs"></div>
+                </div>
+
+                <div class="test-card" data-category="dex">
+                    <div class="test-card-header">
+                        <h3>GetDexPairRate</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get exchange rate for a trading pair.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetDexPairRate-net" placeholder="net">
+                        <input type="text" id="param-GetDexPairRate-tokenFrom" placeholder="tokenFrom">
+                        <input type="text" id="param-GetDexPairRate-tokenTo" placeholder="tokenTo">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetDexPairRate', {net: getParam('GetDexPairRate', 'net'), tokenFrom: getParam('GetDexPairRate', 'tokenFrom'), tokenTo: getParam('GetDexPairRate', 'tokenTo')})">Run Test</button>
+                    <div class="test-result" id="result-GetDexPairRate"></div>
+                </div>
+
+                <div class="test-card" data-category="dex">
+                    <div class="test-card-header">
+                        <h3>DexOrderPurchase</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Purchase from DEX order.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-DexOrderPurchase-hashTx" placeholder="hashTx (order hash)">
+                        <input type="text" id="param-DexOrderPurchase-net" placeholder="net">
+                        <input type="text" id="param-DexOrderPurchase-walletName" placeholder="walletName">
+                        <input type="text" id="param-DexOrderPurchase-value" placeholder="value">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('DexOrderPurchase', {hashTx: getParam('DexOrderPurchase', 'hashTx'), net: getParam('DexOrderPurchase', 'net'), walletName: getParam('DexOrderPurchase', 'walletName'), value: getParam('DexOrderPurchase', 'value')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-DexOrderPurchase"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Node Category -->
+        <div class="category-section" id="category-node">
+            <div class="category-header">
+                <h2>Node Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('node')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="node">
+                    <div class="test-card-header">
+                        <h3>NodeList</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get list of nodes in network.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-NodeList-net" placeholder="net">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('NodeList', {net: getParam('NodeList', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-NodeList"></div>
+                </div>
+
+                <div class="test-card" data-category="node">
+                    <div class="test-card-header">
+                        <h3>NodeDump</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get detailed node information.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-NodeDump-net" placeholder="net">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('NodeDump', {net: getParam('NodeDump', 'net')})">Run Test</button>
+                    <div class="test-result" id="result-NodeDump"></div>
+                </div>
+
+                <div class="test-card" data-category="node">
+                    <div class="test-card-header">
+                        <h3>GetNodeIP</h3>
+                        <span class="method-tag">GET</span>
+                    </div>
+                    <p>Get node IP addresses.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-GetNodeIP-net" placeholder="net">
+                        <input type="text" id="param-GetNodeIP-addr" placeholder="addr (node address)">
+                        <input type="text" id="param-GetNodeIP-jsonArray" placeholder="jsonArray (optional)">
+                    </div>
+                    <button class="btn btn-primary" onclick="runTest('GetNodeIP', {net: getParam('GetNodeIP', 'net'), addr: getParam('GetNodeIP', 'addr'), jsonArray: getParam('GetNodeIP', 'jsonArray')})">Run Test</button>
+                    <div class="test-result" id="result-GetNodeIP"></div>
+                </div>
+
+                <div class="test-card" data-category="node">
+                    <div class="test-card-header">
+                        <h3>NodeAdd</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Add a node to network.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-NodeAdd-net" placeholder="net">
+                        <input type="text" id="param-NodeAdd-addr" placeholder="addr (node address)">
+                        <input type="text" id="param-NodeAdd-ip" placeholder="ip">
+                        <input type="text" id="param-NodeAdd-port" placeholder="port">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('NodeAdd', {net: getParam('NodeAdd', 'net'), addr: getParam('NodeAdd', 'addr'), ip: getParam('NodeAdd', 'ip'), port: getParam('NodeAdd', 'port')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-NodeAdd"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shared TX Category -->
+        <div class="category-section" id="category-shared">
+            <div class="category-header">
+                <h2>Shared Transaction Operations</h2>
+                <button class="btn btn-secondary run-all-btn" onclick="runAllInCategory('shared')">Run All</button>
+            </div>
+            <div class="test-grid">
+                <div class="test-card" data-category="shared">
+                    <div class="test-card-header">
+                        <h3>TxSharedHold</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Create shared hold transaction (multi-sig).</p>
+                    <div class="test-params">
+                        <input type="text" id="param-TxSharedHold-net" placeholder="net">
+                        <input type="text" id="param-TxSharedHold-walletName" placeholder="walletName">
+                        <input type="text" id="param-TxSharedHold-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-TxSharedHold-value" placeholder="value">
+                        <input type="text" id="param-TxSharedHold-pKeyHashes" placeholder="pKeyHashes (comma separated)">
+                        <input type="text" id="param-TxSharedHold-signMinimum" placeholder="signMinimum">
+                        <input type="text" id="param-TxSharedHold-tag" placeholder="tag">
+                        <input type="text" id="param-TxSharedHold-fee" placeholder="fee">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('TxSharedHold', {net: getParam('TxSharedHold', 'net'), walletName: getParam('TxSharedHold', 'walletName'), tokenName: getParam('TxSharedHold', 'tokenName'), value: getParam('TxSharedHold', 'value'), pKeyHashes: getParam('TxSharedHold', 'pKeyHashes'), signMinimum: getParam('TxSharedHold', 'signMinimum'), tag: getParam('TxSharedHold', 'tag'), fee: getParam('TxSharedHold', 'fee')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-TxSharedHold"></div>
+                </div>
+
+                <div class="test-card" data-category="shared">
+                    <div class="test-card-header">
+                        <h3>TxSharedTake</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Take from shared transaction.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-TxSharedTake-net" placeholder="net">
+                        <input type="text" id="param-TxSharedTake-walletName" placeholder="walletName">
+                        <input type="text" id="param-TxSharedTake-hashTx" placeholder="hashTx">
+                        <input type="text" id="param-TxSharedTake-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-TxSharedTake-addr" placeholder="addr">
+                        <input type="text" id="param-TxSharedTake-value" placeholder="value">
+                        <input type="text" id="param-TxSharedTake-fee" placeholder="fee">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('TxSharedTake', {net: getParam('TxSharedTake', 'net'), walletName: getParam('TxSharedTake', 'walletName'), hashTx: getParam('TxSharedTake', 'hashTx'), tokenName: getParam('TxSharedTake', 'tokenName'), addr: getParam('TxSharedTake', 'addr'), value: getParam('TxSharedTake', 'value'), fee: getParam('TxSharedTake', 'fee')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-TxSharedTake"></div>
+                </div>
+
+                <div class="test-card" data-category="shared">
+                    <div class="test-card-header">
+                        <h3>TxSharedRefill</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Refill shared transaction.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-TxSharedRefill-net" placeholder="net">
+                        <input type="text" id="param-TxSharedRefill-walletName" placeholder="walletName">
+                        <input type="text" id="param-TxSharedRefill-hashTx" placeholder="hashTx">
+                        <input type="text" id="param-TxSharedRefill-tokenName" placeholder="tokenName">
+                        <input type="text" id="param-TxSharedRefill-value" placeholder="value">
+                        <input type="text" id="param-TxSharedRefill-fee" placeholder="fee">
+                        <input type="text" id="param-TxSharedRefill-tsdArray" placeholder="tsdArray (JSON)">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('TxSharedRefill', {net: getParam('TxSharedRefill', 'net'), walletName: getParam('TxSharedRefill', 'walletName'), hashTx: getParam('TxSharedRefill', 'hashTx'), tokenName: getParam('TxSharedRefill', 'tokenName'), value: getParam('TxSharedRefill', 'value'), fee: getParam('TxSharedRefill', 'fee'), tsdArray: getParam('TxSharedRefill', 'tsdArray')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-TxSharedRefill"></div>
+                </div>
+
+                <div class="test-card" data-category="shared">
+                    <div class="test-card-header">
+                        <h3>TxSharedSign</h3>
+                        <span class="method-tag">POST</span>
+                    </div>
+                    <p>Sign shared transaction.</p>
+                    <div class="test-params">
+                        <input type="text" id="param-TxSharedSign-net" placeholder="net">
+                        <input type="text" id="param-TxSharedSign-walletName" placeholder="walletName">
+                        <input type="text" id="param-TxSharedSign-hashTx" placeholder="hashTx">
+                        <input type="text" id="param-TxSharedSign-certName" placeholder="certName">
+                    </div>
+                    <button class="btn btn-danger" onclick="runTest('TxSharedSign', {net: getParam('TxSharedSign', 'net'), walletName: getParam('TxSharedSign', 'walletName'), hashTx: getParam('TxSharedSign', 'hashTx'), certName: getParam('TxSharedSign', 'certName')})">⚠️ Run Test</button>
+                    <div class="test-result" id="result-TxSharedSign"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Log Panel -->
+        <div class="log-panel">
+            <div class="log-header">
+                <h3>📋 Request Log</h3>
+                <button class="btn btn-secondary" onclick="clearLog()">Clear</button>
+            </div>
+            <div class="log-content" id="logContent">
+                <div class="log-entry">
+                    <span class="log-time">--:--:--</span>
+                    <span class="log-method">System</span>
+                    <span class="log-message">Ready to connect. Click "Connect" to establish session.</span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Cellframe Web3 API Test Suite • Port 8045 • <a href="https://cellframe.net" style="color: var(--accent-cyan);">cellframe.net</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Global state
+        let sessionId = null;
+        let apiHost = 'http://localhost:8045';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            apiHost = document.getElementById('apiHost').value;
+        });
+
+        // Helper functions
+        function getParam(method, param) {
+            const el = document.getElementById(`param-${method}-${param}`);
+            return el ? el.value : '';
+        }
+
+        function showCategory(category) {
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update sections
+            document.querySelectorAll('.category-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(`category-${category}`).classList.add('active');
+        }
+
+        function addLog(method, status, message) {
+            const now = new Date();
+            const time = now.toTimeString().split(' ')[0];
+            const logContent = document.getElementById('logContent');
+            
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">${time}</span>
+                <span class="log-method">${method}</span>
+                <span class="log-status ${status}">${status.toUpperCase()}</span>
+                <span class="log-message">${message}</span>
+            `;
+            
+            logContent.insertBefore(entry, logContent.firstChild);
+        }
+
+        function clearLog() {
+            document.getElementById('logContent').innerHTML = '';
+        }
+
+        function showResult(method, success, data) {
+            const resultEl = document.getElementById(`result-${method}`);
+            if (resultEl) {
+                resultEl.classList.add('show');
+                resultEl.classList.remove('success', 'error');
+                resultEl.classList.add(success ? 'success' : 'error');
+                resultEl.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+        }
+
+        // API call function
+        async function callApi(method, params = {}) {
+            apiHost = document.getElementById('apiHost').value;
+            
+            let url = `${apiHost}/?method=${method}`;
+            
+            // Add session ID for authenticated requests
+            if (sessionId && method !== 'Connect' && method !== 'GetVersions' && method !== 'GetNodeStatus') {
+                url += `&id=${encodeURIComponent(sessionId)}`;
+            }
+            
+            // Add parameters
+            for (const [key, value] of Object.entries(params)) {
+                if (value !== '' && value !== null && value !== undefined) {
+                    url += `&${key}=${encodeURIComponent(value)}`;
+                }
+            }
+
+            console.log('Calling:', url);
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                return { status: 'bad', errorMsg: error.message, data: null };
+            }
+        }
+
+        // Connect function
+        async function connect() {
+            const btn = document.getElementById('connectBtn');
+            btn.classList.add('loading');
+            btn.textContent = 'Connecting...';
+            
+            addLog('Connect', 'ok', 'Initiating connection request...');
+            
+            try {
+                const result = await callApi('Connect');
+                
+                if (result.status === 'ok' && result.data && result.data.id) {
+                    sessionId = result.data.id;
+                    document.getElementById('sessionId').textContent = sessionId;
+                    document.getElementById('sessionInfo').style.display = 'block';
+                    document.getElementById('statusIndicator').classList.add('connected');
+                    
+                    btn.textContent = 'Connected ✓';
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-success');
+                    
+                    addLog('Connect', 'ok', `Session established: ${sessionId.substring(0, 16)}...`);
+                    showResult('Connect', true, result);
+                } else {
+                    addLog('Connect', 'bad', result.errorMsg || 'Connection failed. Please approve in wallet.');
+                    showResult('Connect', false, result);
+                    btn.textContent = 'Connect';
+                }
+            } catch (error) {
+                addLog('Connect', 'bad', error.message);
+                showResult('Connect', false, { error: error.message });
+                btn.textContent = 'Connect';
+            }
+            
+            btn.classList.remove('loading');
+        }
+
+        // Check node status
+        async function checkNodeStatus() {
+            addLog('GetNodeStatus', 'ok', 'Checking node status...');
+            const result = await callApi('GetNodeStatus');
+            showResult('GetNodeStatus', result.status === 'ok', result);
+            addLog('GetNodeStatus', result.status, result.errorMsg || 'Node status checked');
+        }
+
+        // Get versions
+        async function getVersions() {
+            addLog('GetVersions', 'ok', 'Getting versions...');
+            const result = await callApi('GetVersions');
+            showResult('GetVersions', result.status === 'ok', result);
+            addLog('GetVersions', result.status, result.errorMsg || 'Versions retrieved');
+        }
+
+        // Run test
+        async function runTest(method, params) {
+            if (!sessionId && !['Connect', 'GetVersions', 'GetNodeStatus'].includes(method)) {
+                addLog(method, 'bad', 'Not connected. Please connect first.');
+                showResult(method, false, { error: 'Not connected. Please connect first.' });
+                return;
+            }
+
+            addLog(method, 'ok', `Executing ${method}...`);
+            
+            try {
+                const result = await callApi(method, params);
+                showResult(method, result.status === 'ok', result);
+                
+                const message = result.status === 'ok' 
+                    ? 'Success' 
+                    : (result.errorMsg || 'Failed');
+                addLog(method, result.status, message);
+                
+                return result;
+            } catch (error) {
+                addLog(method, 'bad', error.message);
+                showResult(method, false, { error: error.message });
+                return null;
+            }
+        }
+
+        // Run all tests in category
+        async function runAllInCategory(category) {
+            const cards = document.querySelectorAll(`#category-${category} .test-card`);
+            
+            for (const card of cards) {
+                const btn = card.querySelector('.btn-primary, .btn-danger');
+                if (btn) {
+                    btn.click();
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+

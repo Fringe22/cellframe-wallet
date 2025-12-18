@@ -1,0 +1,118 @@
+{
+	"id": "a79d7a62-de2d-460c-b947-6b564a0bc78d",
+	"name": "Web3Api - Cellframe Wallet (Environment)",
+	"values": [
+		{
+			"key": "walletName",
+			"value": "main_1",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "checkedNet",
+			"value": "riemann",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "createdCertType",
+			"value": "sig_dil",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "createdCertCategory",
+			"value": "private",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "addedNodeIP",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "addedNodePort",
+			"value": "8079",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "countGettedNodeAddresses",
+			"value": "10",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "txValue",
+			"value": "0.1e+18",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "txToAddr",
+			"value": "o9z3wUTSTicckJuozzVe8fH57WwsJtgnYuShLhMGCcRBSrUnhz2kCUGrdAM8QLSuRrVJHvyqcTyHJNwo5T7jtcmMqiAQQtGmgN1EWkuS",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "timeStaking",
+			"value": "261110",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "valueStake",
+			"value": "0.1e+18",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "reinvest",
+			"value": "50",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "stakeNoBaseFlag",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "fee",
+			"value": "0.05e+18",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "stakeTokenName",
+			"value": "tKEL",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "walletsData",
+			"value": "",
+			"type": "any",
+			"enabled": true
+		},
+		{
+			"key": "userJson",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "userJsonEncoded",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		}
+	],
+	"color": null,
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2025-12-15T08:30:58.567Z",
+	"_postman_exported_using": "Postman/11.75.6"
+}

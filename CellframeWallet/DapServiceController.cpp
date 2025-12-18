@@ -3,6 +3,7 @@
 #include <QDebug>
 
 #include "DataManager/DapDataManager.h"
+#include "NodeGlobals.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
