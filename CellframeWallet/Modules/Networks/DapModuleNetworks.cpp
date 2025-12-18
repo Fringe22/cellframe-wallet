@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 
 #include "DapModuleNetworks.h"
 #include "DataManager/DapDataManager.h"

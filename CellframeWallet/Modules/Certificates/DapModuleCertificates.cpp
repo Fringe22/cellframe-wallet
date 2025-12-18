@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleCertificates.h"
 #include "DapWalletPathDefines.h"
 #include "Modules/DapModulesController.h"

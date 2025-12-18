@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleTxExplorer.h"
 #include "DapCoin.h"
 #include "DataManager/DapDataManager.h"

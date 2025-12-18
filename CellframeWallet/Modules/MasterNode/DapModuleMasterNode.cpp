@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleMasterNode.h"
 #include <QJsonDocument>
 #include <QJsonObject>

@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleSettings.h"
 #include "ConfigData/ConfigDataManger.h"
 #include <QQmlApplicationEngine>

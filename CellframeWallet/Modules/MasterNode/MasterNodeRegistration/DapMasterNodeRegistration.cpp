@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapMasterNodeRegistration.h"
 #include "Modules/DapModulesController.h"
 #include "Stages/DapNodeDelStage.h"

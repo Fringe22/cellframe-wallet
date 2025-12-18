@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapSrvStakeInvalidateStage.h"
 #include "../DapTypes/DapCoin.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"

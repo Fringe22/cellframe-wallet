@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"

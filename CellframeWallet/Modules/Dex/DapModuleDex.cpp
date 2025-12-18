@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleDex.h"
 #include <QJsonObject>
 #include <QQmlContext>

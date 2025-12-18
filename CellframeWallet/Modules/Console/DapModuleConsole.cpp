@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleConsole.h"
 
 #include "Factory/DapTaskRunner.h"
