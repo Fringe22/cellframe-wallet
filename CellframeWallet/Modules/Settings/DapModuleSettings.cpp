@@ -18,7 +18,6 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
                 {
                     emit checkedUrlSignal(isReady);
                 });
-        updateUrlUpdateNode();
     }
 
     connect(m_modulesCtrl, &DapModulesController::initDone, [this] ()
@@ -59,6 +58,13 @@ void DapModuleSettings::updateUrlUpdateNode()
                 m_urlUpdateNode = getNodeUrl(ver);
                 m_isNodeUrlUpdated = true;
                 emit nodeUrlUpdated();
+                
+                if(!isReady)
+                {
+                    qWarning() << "[DapModuleSettings] MAX version" << maxVer 
+                               << "not available on server (404), falling back to 'latest' as last resort";
+                    qWarning() << "[DapModuleSettings] WARNING: 'latest' version may be ABOVE max version!";
+                }
             });
 
     tryCheckUrl(getNodeUrl(QString(MAX_NODE_VERSION)));
@@ -113,7 +119,9 @@ void DapModuleSettings::initConnect()
     connect(s_serviceCtrl, &DapServiceController::rcvRemoveResult, this, &DapModuleSettings::resultCrearData);
 
 
-    connect(m_timerVersionCheck, &QTimer::timeout, this, &DapModuleSettings::checkNodeVersion);
+    connect(m_timerVersionCheck, &QTimer::timeout, this, [this]() {
+        checkNodeVersion(false);
+    });
     connect(m_timerTimeoutService, &QTimer::timeout, this, &DapModuleSettings::timeoutVersionInfo);
 
 }
@@ -125,7 +133,15 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
 
     QString ver = resultObject["lastVersion"].toString();
-    if(ver.isEmpty() || m_nodeVersion == ver)
+    
+    if(ver.isEmpty())
+    {
+        qWarning() << "[DapModuleSettings::rcvVersionInfo] Version is EMPTY! Raw response:" 
+                   << resultObject;
+        return;
+    }
+    
+    if(m_nodeVersion == ver && !m_isManualNodeCheck)
     {
         return;
     }
@@ -144,6 +160,15 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         if(m_nodeVersion == QString(MAX_NODE_VERSION))
         {
             setNodeUpdateType(nodeUpdateType::EQUAL);
+            m_isNodeUrlUpdated = true;
+            emit nodeUrlUpdated();
+            bool isManual = m_isManualNodeCheck;
+            m_isManualNodeCheck = false;
+            if(isManual) 
+            {
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal(true) for EQUAL (early return)";
+                emit needNodeUpdateSignal(true);
+            }
             return;
         }
 
@@ -169,17 +194,17 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
 
         if(!separateData(QString(MIN_NODE_VERSION), minPat, minMinor, minMaj))
         {
-            qDebug() << "[DapModuleSettings] Problems parsing the minimum allowed version of a node";
+            qWarning() << "[DapModuleSettings] Problems parsing the minimum allowed version of a node";
             return;
         }
         if(!separateData(QString(MAX_NODE_VERSION), maxPat, maxMinor, maxMaj))
         {
-            qDebug() << "[DapModuleSettings] Problems parsing the maximum allowed version of a node";
+            qWarning() << "[DapModuleSettings] Problems parsing the maximum allowed version of a node";
             return;
         }
         if(!separateData(m_nodeVersion, pat, min, maj))
         {
-            qDebug() << "[DapModuleSettings] Problems parsing the current allowed version of a node";
+            qWarning() << "[DapModuleSettings] Problems parsing the current allowed version of a node";
             return;
         }
 
@@ -209,38 +234,68 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         };
 
         auto majorType = comaperVer(maj, minMaj, maxMaj);
-        auto emitNeedUpdate = [this]
+        
+        auto emitNeedUpdate = [this](nodeUpdateType type)
         {
-            /// Checking whether the node's local mode has been started.
             if(DapNodeMode::getNodeMode() == DapNodeMode::LOCAL && m_modulesCtrl->getCountRestart() > 1)
             {
+                qWarning() << "[DapModuleSettings::rcvVersionInfo] Update signal blocked by getCountRestart():"
+                           << m_modulesCtrl->getCountRestart();
                 return;
             }
-            emit needNodeUpdateSignal();
+            
+            bool isCriticalType = (type == nodeUpdateType::LESS || type == nodeUpdateType::MORE);
+            bool isManual = m_isManualNodeCheck;
+            m_isManualNodeCheck = false;
+            
+            updateUrlUpdateNode();
+            
+            if(isCriticalType) 
+            {
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Critical type" << type << "- showing popup always";
+                emit needNodeUpdateSignal(false);
+            }
+            else 
+            {
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Node version update needed, isManual:" << isManual;
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal with isManual:" << isManual;
+                emit needNodeUpdateSignal(isManual);
+            }
         };
 
 
         if(majorType != nodeUpdateType::EQUAL)
         {
             setNodeUpdateType(majorType);
-            emitNeedUpdate();
+            emitNeedUpdate(majorType);
             return;
         }
         auto minorType = comaperVer(min, minMinor, maxMinor);
         if(minorType != nodeUpdateType::EQUAL)
         {
             setNodeUpdateType(minorType);
-            emitNeedUpdate();
+            emitNeedUpdate(minorType);
             return;
         }
         auto patType = comaperVer(pat, minPat, maxPat);
         if(patType != nodeUpdateType::EQUAL)
         {
             setNodeUpdateType(patType);
-            emitNeedUpdate();
+            emitNeedUpdate(patType);
             return;
         }
         setNodeUpdateType(nodeUpdateType::EQUAL);
+        m_isNodeUrlUpdated = true;
+        emit nodeUrlUpdated();
+        bool isManual = m_isManualNodeCheck;
+        m_isManualNodeCheck = false;
+        qDebug() << "[DapModuleSettings::rcvVersionInfo] EQUAL version, isManual:" << isManual;
+        if(isManual) 
+        {
+            qDebug() << "[DapModuleSettings::rcvVersionInfo] Emitting needNodeUpdateSignal(true) for EQUAL";
+            emit needNodeUpdateSignal(true);
+        }
+        return;
     }
     else
     {
@@ -282,12 +337,17 @@ void DapModuleSettings::restartNode()
     DapTaskRunner::run("DapNodeRestart", request);
 }
 
-void DapModuleSettings::checkNodeVersion()
+void DapModuleSettings::checkNodeVersion(bool isManual)
 {
+    qDebug() << "[DapModuleSettings] checkNodeVersion called with isManual:" << isManual;
+    m_isManualNodeCheck = isManual;
     m_timerVersionCheck->stop();
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     DapTaskRunner::run("DapGetNodeVersionCommand", request, this, &DapModuleSettings::rcvVersionInfo);
-    m_timerVersionCheck->start(30000);
+    if(!isManual) 
+    {
+        m_timerVersionCheck->start(30000);
+    }
 }
 
 void DapModuleSettings::checkGuiVersion(bool isManual)
@@ -295,7 +355,8 @@ void DapModuleSettings::checkGuiVersion(bool isManual)
     qDebug() << "[DapModuleSettings] checkGuiVersion called with isManual:" << isManual;
     
     // Skip automatic check if it was already performed this session
-    if (!isManual && m_guiVersionAutoChecked) {
+    if(!isManual && m_guiVersionAutoChecked) 
+    {
         qDebug() << "[DapModuleSettings] Automatic GUI version check skipped - already performed this session";
         return;
     }

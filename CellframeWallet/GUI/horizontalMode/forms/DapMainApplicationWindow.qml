@@ -414,6 +414,11 @@ Rectangle {
             show: true
         }
         ListElement {
+            tag: "DEX"
+            name: qsTr("DEX")
+            show: true
+        }
+        ListElement {
             tag: "Logs"
             name: qsTr("Logs")
             show: true
@@ -936,8 +941,9 @@ Rectangle {
             }
         }
 
-        function onNeedNodeUpdateSignal() {
-            openPopupUpdateNode();
+        function onNeedNodeUpdateSignal(isManual) {
+            console.log("[DapMainApplicationWindow] onNeedNodeUpdateSignal called, isManual:", isManual);
+            openPopupUpdateNode(!isManual);
         }
     }
 
@@ -962,20 +968,13 @@ Rectangle {
     function updateTabsForNodeMode() {
         var tabsHiddenInNodeMode = ["Orders", "Master Node", "dApps", "Diagnostics"];
 
-        for (var j = 0; j < modelMenuTab.count; ++j) {
+        for(var j = 0; j < modelMenuTab.count; ++j) 
+        {
             var tabTag = modelMenuTab.get(j).tag;
 
-            if (app.nodeMode !== 0) 
+            if(app.nodeMode !== 0) 
             {
-                if (tabTag === "Console" && app.nodeMode === 2) 
-                {
-                    modelMenuTab.setProperty(j, "showTab", false);
-                }
-                else 
-                {
-                    modelMenuTab.setProperty(j, "showTab", tabsHiddenInNodeMode.indexOf(tabTag) === -1);
-                }
-                if (tabTag === "DEX" && app.nodeMode === 2) 
+                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
                 {
                     modelMenuTab.setProperty(j, "showTab", false);
                 }
@@ -1085,14 +1084,18 @@ Rectangle {
 
     function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
+        
+        console.log("[DapMainApplicationWindow] openPopupUpdateNode called! type:", type, "checkShowPopup:", checkShowPopup, "showNodeUpdatePopup:", settingsWallet.showNodeUpdatePopup);
 
-        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup) {
+        var isCriticalType = (type === 2 || type === 3);
+        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup && !isCriticalType) {
             console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
             return;
         }
 
         if (type === 1) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = false;
             messagePopupUpdateNode.dapButtonCancel.visible = true;
             messagePopupUpdateNode.dapButtonOk.visible = false;
             messagePopupUpdateNode.dapButtonCancel.fontButton = mainFont.dapFont.regular14;
@@ -1104,6 +1107,7 @@ Rectangle {
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 2) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.height = 235 * guiApp.scaleFactor;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
@@ -1113,9 +1117,11 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
             var header = "<font color='" + currTheme.red + "'>" + qsTr("Current node version is unsupported") + "</font>";
             var text = qsTr("Your current node version ") + settingsModule.nodeVersion + qsTr(" is not compatible. Please update to the latest supported version to continue.");
+            console.log("[DapMainApplicationWindow] Showing LESS popup: version", settingsModule.nodeVersion, "is below minimum");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 3) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Downgrade");
@@ -1127,10 +1133,11 @@ Rectangle {
             messagePopupUpdateNode.textMessage.font = mainFont.dapFont.regular14;
             var header = "<font color='" + currTheme.textColorYellow + "'>" + qsTr("Incompatible node version") + "</font>";
             var text = qsTr("You're using version ") + settingsModule.nodeVersion + qsTr(", which isn't tested with this application and may cause issues. Downgrade to a compatible version?");
+            console.log("[DapMainApplicationWindow] Showing MORE popup: version", settingsModule.nodeVersion, "is above maximum");
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
-        } else if (type === 4) // Update
-        {
+        } else if (type === 4) {
             messagePopupUpdateNode.isNeedInstallNode = false;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;
             messagePopupUpdateNode.dapButtonOk.textButton = qsTr("Update");
@@ -1145,10 +1152,12 @@ Rectangle {
             var curVer = settingsModule.nodeVersion;
             var maxVer = settingsModule.getMaxNodeVersion();
             var text = qsTr("You're using version ") + curVer + qsTr(". Version ") + "<font color='" + currTheme.crayola + "'><b>" + maxVer + "</b></font>" + qsTr(" is now available!");
+            console.log("[DapMainApplicationWindow] Showing UPDATE popup: version", curVer, "can be updated to", maxVer);
             messagePopupUpdateNode.smartOpenVersion(header, "", "", text);
         } else if (type === 5) //Download
         {
             messagePopupUpdateNode.isNeedInstallNode = true;
+            messagePopupUpdateNode.isCheckLayout = true;
             messagePopupUpdateNode.dapButtonCancel.visible = false;
             messagePopupUpdateNode.dapButtonOk.visible = true;
             messagePopupUpdateNode.dapButtonOk.fontButton = mainFont.dapFont.regular14;

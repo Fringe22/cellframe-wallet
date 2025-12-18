@@ -19,6 +19,15 @@ if(NOT IOS)
     endif()
 
     set(WALLET_TEST_GROUPS ${TEST_GROUPS} CACHE INTERNAL "Selected wallet test groups")
+
+    # Module test options (default OFF - tests are not compiled unless explicitly enabled)
+    option(BUILD_UNIT_TESTS "Build unit tests" OFF)
+    option(BUILD_INTEGRATION_TESTS "Build integration tests" OFF)
+    option(BUILD_E2E_TESTS "Build e2e tests" OFF)
+    option(BUILD_PERFORMANCE_TESTS "Build performance tests" OFF)
+    option(BUILD_SECURITY_TESTS "Build security tests" OFF)
+    option(BUILD_FIXTURES_TESTS "Build fixtures tests" OFF)
+    option(BUILD_UTILS_TESTS "Build utils tests" OFF)
 endif()
 
 include(cellframe-sdk/cmake/ReadMKFile.cmake)
@@ -97,8 +106,8 @@ add_definitions(
     -DDAP_BRAND="${BRAND}"
     -DDAP_BRAND_BASE_LO="${BRAND_BASE_LO}"
     -DDAP_BRAND_LO="${BRAND_LO}"
-    -DMIN_NODE_VERSION="5.4-28"
-    -DMAX_NODE_VERSION="5.4-28"
+    -DMIN_NODE_VERSION="5.6-0"
+    -DMAX_NODE_VERSION="5.6-0"
 )
 
 # Recursively find all source files
@@ -242,19 +251,54 @@ add_custom_target(build_all ALL
 )
 
 if(NOT IOS)
-    add_custom_target(run_tests
-        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-        COMMENT "Running tests..."
-    )
-    if(WALLET_AUTORUN_TESTS)
-        message(STATUS "Tests will run automatically after build (WALLET_AUTORUN_TESTS is ON)")
-        add_dependencies(run_tests build_all)
-        add_dependencies(build_all Cellframe-Wallet)
-        set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL FALSE)
-    else()
-        message(STATUS "Tests will NOT run automatically (WALLET_AUTORUN_TESTS is OFF)")
-        set_target_properties(run_tests PROPERTIES EXCLUDE_FROM_ALL TRUE)
+    # Collect all enabled test targets for auto-run
+    set(ENABLED_TEST_TYPES "")
+    if(BUILD_UNIT_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "unit")
+    endif()
+    if(BUILD_INTEGRATION_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "integration")
+    endif()
+    if(BUILD_E2E_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "e2e")
+    endif()
+    if(BUILD_PERFORMANCE_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "performance")
+    endif()
+    if(BUILD_SECURITY_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "security")
+    endif()
+    if(BUILD_FIXTURES_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "fixtures")
+    endif()
+    if(BUILD_UTILS_TESTS)
+        list(APPEND ENABLED_TEST_TYPES "utils")
     endif()
 
+    if(ENABLED_TEST_TYPES)
+        message(STATUS "Enabled test types: ${ENABLED_TEST_TYPES}")
+        
+        # Create run_tests target
+        add_custom_target(run_tests
+            COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+            COMMENT "Running tests..."
+        )
+
+        # Auto-run tests after build if WALLET_AUTORUN_TESTS is ON
+        if(WALLET_AUTORUN_TESTS)
+            message(STATUS "Tests will run automatically after build (WALLET_AUTORUN_TESTS is ON)")
+            # Create a target that runs after ALL
+            add_custom_target(autorun_tests ALL
+                COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+                WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+                COMMENT "Auto-running tests after build..."
+            )
+            add_dependencies(autorun_tests Cellframe-Wallet)
+        else()
+            message(STATUS "Tests will NOT run automatically. Use 'make run_tests' or 'ctest' to run tests.")
+        endif()
+    else()
+        message(STATUS "No tests enabled. Set BUILD_*_TESTS=ON to enable tests.")
+    endif()
 endif()

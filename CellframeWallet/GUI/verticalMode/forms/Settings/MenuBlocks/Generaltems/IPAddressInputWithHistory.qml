@@ -47,7 +47,7 @@ ColumnLayout {
             regExpValidator: /^[a-zA-Z0-9.-:]*$/
 
             onTextChanged: {
-                setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text && inputRpcAddress.text !== "dev.rpc.cellframe.net";
+                setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text && inputRpcAddress.text !== "rpc.cellframe.net";
 
 
                 // Restore placeholder when text becomes empty
