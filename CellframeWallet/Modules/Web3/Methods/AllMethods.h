@@ -38,6 +38,7 @@
 #include "GetTransactionsMethod.h"
 #include "SendTransactionMethod.h"
 #include "TransactionMethods.h"  // TxCreateJson, CondTxCreate, CreateCertificate, CreateOrder, GetWalletOutputs
+#include "CondTxMethods.h"  // CondTxRefill, CondTxRemove, CondTxInfo, CondTxList
 
 // ==================== Mempool & Queue Methods ====================
 #include "MempoolMethods.h"  // GetMempoolList, GetMempoolTxHash, GetLedgerTxHash, GetQueueHash, RemoveItemQueue
@@ -62,5 +63,8 @@
 // ==================== Shared Transaction Methods ====================
 #include "SharedMethods.h"  // TxSharedHold, TxSharedTake, TxSharedRefill
 #include "TxSharedSignMethod.h"  // cellframe_txSharedSign
+
+// ==================== VPN Methods ====================
+#include "VpnMethods.h"  // GetVpnServerList
 
 #endif // ALL_METHODS_H
