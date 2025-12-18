@@ -11,6 +11,13 @@ ColumnLayout {
     anchors.fill: parent
     spacing: 0
 
+    // Unified API properties
+    readonly property var wcStatus: (typeof web3Module !== "undefined" && web3Module) ? web3Module.protocolsStatus["walletconnect"] : null
+    readonly property bool wcConnected: wcStatus ? wcStatus.connected : false
+    readonly property var allSessions: (typeof web3Module !== "undefined" && web3Module) ? web3Module.activeSessions : []
+    readonly property bool hasActiveSessions: allSessions.length > 0
+    readonly property var firstSession: hasActiveSessions ? allSessions[0] : null
+
     Item {
         Layout.fillWidth: true
         height: 42 * guiApp.scaleFactor
@@ -33,8 +40,7 @@ ColumnLayout {
         Layout.rightMargin: 16 * guiApp.scaleFactor
         height: 36 * guiApp.scaleFactor
         radius: 8 * guiApp.scaleFactor
-        color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e20" : 
-               (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b20" : "#ef444420"
+        color: hasActiveSessions ? "#22c55e20" : (wcConnected ? "#f59e0b20" : "#ef444420")
 
         Row {
             anchors.centerIn: parent
@@ -45,21 +51,19 @@ ColumnLayout {
                 height: 8 * guiApp.scaleFactor
                 radius: 4 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
-                color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e" : 
-                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#ef4444"
+                color: hasActiveSessions ? "#22c55e" : (wcConnected ? "#f59e0b" : "#ef4444")
             }
 
             Text {
                 text: {
                     if (typeof web3Module === "undefined") return qsTr("Not available");
-                    if (web3Module.activeSessions.length > 0) {
-                        return qsTr("%1 session(s)").arg(web3Module.activeSessions.length);
+                    if (hasActiveSessions) {
+                        return qsTr("%1 session(s)").arg(allSessions.length);
                     }
-                    return web3Module.wcRelayConnected ? qsTr("Ready") : qsTr("Offline");
+                    return wcConnected ? qsTr("Ready") : qsTr("Offline");
                 }
                 font: mainFont.dapFont.medium12
-                color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e" : 
-                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#ef4444"
+                color: hasActiveSessions ? "#22c55e" : (wcConnected ? "#f59e0b" : "#ef4444")
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -96,7 +100,7 @@ ColumnLayout {
 
             // No sessions placeholder
             ColumnLayout {
-                visible: typeof web3Module === "undefined" || !web3Module.wcSessionActive
+                visible: !hasActiveSessions
                 Layout.fillWidth: true
                 spacing: 8 * guiApp.scaleFactor
 
@@ -125,16 +129,29 @@ ColumnLayout {
                 }
             }
 
-            // Active session card
+            // Active sessions list (Repeater for all sessions)
+            Repeater {
+                model: allSessions
+                
             Rectangle {
-                visible: typeof web3Module !== "undefined" && web3Module.wcSessionActive
                 Layout.fillWidth: true
                 height: 80 * guiApp.scaleFactor
                 radius: 8 * guiApp.scaleFactor
                 color: currTheme.mainBackground
                 
-                // Get session info for expiry
-                property var sessionInfo: typeof web3Module !== "undefined" ? web3Module.wcSessionInfo() : ({})
+                    property var sessionData: modelData
+                    property bool isExpired: sessionData.expiryTimestamp > 0 && 
+                                            (Date.now() / 1000) > sessionData.expiryTimestamp
+                    property string expiresIn: {
+                        if (!sessionData.expiryTimestamp || sessionData.expiryTimestamp === 0) return "";
+                        var diff = sessionData.expiryTimestamp - (Date.now() / 1000);
+                        if (diff <= 0) return qsTr("Expired");
+                        var days = Math.floor(diff / 86400);
+                        var hours = Math.floor((diff % 86400) / 3600);
+                        if (days > 0) return qsTr("%1 days").arg(days);
+                        if (hours > 0) return qsTr("%1 hours").arg(hours);
+                        return qsTr("< 1 hour");
+                    }
 
                 RowLayout {
                     anchors.fill: parent
@@ -161,7 +178,7 @@ ColumnLayout {
                         spacing: 2 * guiApp.scaleFactor
 
                         Text {
-                            text: (typeof web3Module !== "undefined" && web3Module.wcPeerName) ? web3Module.wcPeerName : "Connected dApp"
+                                text: sessionData.peerName || "Connected dApp"
                             font: mainFont.dapFont.bold12
                             color: currTheme.white
                             elide: Text.ElideRight
@@ -169,7 +186,7 @@ ColumnLayout {
                         }
 
                         Text {
-                            text: (typeof web3Module !== "undefined" && web3Module.wcPeerUrl) ? web3Module.wcPeerUrl : qsTr("Session active")
+                                text: sessionData.peerUrl || qsTr("Session active")
                             font: mainFont.dapFont.regular10
                             color: currTheme.gray
                             elide: Text.ElideRight
@@ -177,12 +194,12 @@ ColumnLayout {
                         }
                         
                         Text {
-                            text: sessionInfo.expiresIn ? qsTr("Expires: ") + sessionInfo.expiresIn : ""
+                                text: expiresIn ? qsTr("Expires: ") + expiresIn : ""
                             font: mainFont.dapFont.regular10
-                            color: sessionInfo.isExpired ? "#ef4444" : "#22c55e"
+                                color: isExpired ? "#ef4444" : "#22c55e"
                             elide: Text.ElideRight
                             Layout.fillWidth: true
-                            visible: sessionInfo.expiresIn !== undefined
+                                visible: expiresIn !== ""
                         }
                     }
 
@@ -208,8 +225,9 @@ ColumnLayout {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if (typeof web3Module !== "undefined") {
-                                    web3Module.wcDisconnect()
+                                    if (typeof web3Module !== "undefined" && sessionData.sessionId) {
+                                        web3Module.disconnectSession(sessionData.sessionId)
+                                    }
                                 }
                             }
                         }
@@ -239,4 +257,3 @@ ColumnLayout {
         }
     }
 }
-

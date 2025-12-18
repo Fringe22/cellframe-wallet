@@ -6,7 +6,6 @@
 
 #include "DapModuleBrowser.h"
 #include "../DapModulesController.h"
-#include "../Web3/Core/DapModuleWeb3.h"
 
 #include <QDebug>
 #include <QDesktopServices>
@@ -31,7 +30,6 @@ namespace Browser {
 
 DapModuleBrowser::DapModuleBrowser(DapModulesController* parent)
     : DapAbstractModule(parent)
-    , m_modulesController(parent)
 {
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     qInfo() << LOG_TAG << "Module created (WebView mode for mobile)";
@@ -58,6 +56,11 @@ void DapModuleBrowser::setBrowserVisible(bool visible) {
 }
 
 void DapModuleBrowser::openUrl(const QString& url) {
+    if (url.isEmpty()) {
+        qWarning() << LOG_TAG << "openUrl: empty URL";
+        return;
+    }
+    
     QString finalUrl = url;
     
     // Add https if no scheme
@@ -67,64 +70,24 @@ void DapModuleBrowser::openUrl(const QString& url) {
     
     qInfo() << LOG_TAG << "Opening URL:" << finalUrl;
     
+    // If browser is not visible, this is the starting URL - set as home
+    if (!m_browserVisible) {
+        m_homeUrl = finalUrl;
+        emit homeUrlChanged();
+        qInfo() << LOG_TAG << "Home URL set to:" << finalUrl;
+    }
+    
     m_currentUrl = finalUrl;
     emit currentUrlChanged();
     
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     // Mobile: use in-app WebView
     qInfo() << LOG_TAG << "Mobile platform detected, using WebView";
-    qInfo() << LOG_TAG << "Setting browserVisible=true";
     setBrowserVisible(true);
-    qInfo() << LOG_TAG << "Emitting navigateToUrl signal";
     emit navigateToUrl(finalUrl);
-    qInfo() << LOG_TAG << "Signals emitted, browserVisible=" << m_browserVisible;
-    
-    // Platform-specific WebView configuration is now triggered by onWebViewCreated()
-    // which is called from QML when the WebView is actually created
 #else
     // Desktop: open in system browser
     qInfo() << LOG_TAG << "Desktop platform, using system browser";
-    QDesktopServices::openUrl(QUrl(finalUrl));
-#endif
-}
-
-void DapModuleBrowser::openDApp(const QString& dappUrl) {
-    QString url = dappUrl;
-    
-    // If no URL provided, try to get from WalletConnect session
-    if (url.isEmpty() && m_modulesController) {
-        auto* module = m_modulesController->getModule("web3Module");
-        auto* web3Module = qobject_cast<Web3::DapModuleWeb3*>(module);
-        if (web3Module) {
-            url = web3Module->wcPeerUrl();
-        }
-    }
-    
-    if (url.isEmpty()) {
-        // No dApp URL, open home
-        goHome();
-    } else {
-        openUrl(url);
-    }
-}
-
-void DapModuleBrowser::openDAppUrl(const QString& url) {
-    if (url.isEmpty()) {
-        qWarning() << LOG_TAG << "openDAppUrl: empty URL";
-        return;
-    }
-    
-    qInfo() << LOG_TAG << "openDAppUrl:" << url;
-    
-#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-    // Mobile: use in-app WebView
-    openUrl(url);
-#else
-    // Desktop: open in system browser
-    QString finalUrl = url;
-    if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
-        finalUrl = "https://" + finalUrl;
-    }
     QDesktopServices::openUrl(QUrl(finalUrl));
 #endif
 }
@@ -135,7 +98,16 @@ void DapModuleBrowser::closeBrowser() {
 }
 
 void DapModuleBrowser::goHome() {
-    openUrl(HOME_URL);
+    if (m_homeUrl.isEmpty()) {
+        qWarning() << LOG_TAG << "goHome: no home URL set";
+        return;
+    }
+    
+    qInfo() << LOG_TAG << "Going home:" << m_homeUrl;
+    
+    m_currentUrl = m_homeUrl;
+    emit currentUrlChanged();
+    emit navigateToUrl(m_homeUrl);
 }
 
 void DapModuleBrowser::goBack() {

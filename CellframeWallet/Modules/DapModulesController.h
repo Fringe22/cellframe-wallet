@@ -75,6 +75,7 @@ public slots:
 
 signals:
     void initDone();
+    void modulesReady();  // Emitted after all modules are initialized
     void sigUpdateData();
     void currentNetworkChanged(QString netName);
 

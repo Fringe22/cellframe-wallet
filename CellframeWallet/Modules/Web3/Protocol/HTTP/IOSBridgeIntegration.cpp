@@ -16,7 +16,7 @@
 #include <QThread>
 
 #ifdef Q_OS_IOS
-#include "../../../../os/ios/IOSWebViewBridge.h"
+#include "IOSWebViewBridge.h"
 #endif
 
 static const char* LOG_TAG = "[IOSBridgeIntegration]";

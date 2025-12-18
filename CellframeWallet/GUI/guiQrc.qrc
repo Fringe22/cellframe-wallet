@@ -26,7 +26,6 @@
         <file>verticalMode/forms/controls/DapSearchTopPanel.qml</file>
         <file>verticalMode/forms/controls/DapSquareSelector.qml</file>
         <file>verticalMode/forms/controls/DapTopPanel.qml</file>
-        <file>verticalMode/forms/controls/DapWebMessagePopup.qml</file>
         <file>verticalMode/forms/controls/DefaultComboBox.qml</file>
         <file>verticalMode/forms/controls/HeaderButtonForRightPanels.qml</file>
         <file>verticalMode/forms/controls/PopupInfo.qml</file>
@@ -362,7 +361,6 @@
         <file>horizontalMode/forms/controls/DapUpdateButton.qml</file>
         <file>horizontalMode/forms/controls/DapVersionPopup.qml</file>
         <file>horizontalMode/forms/controls/DapWalletsDuplicatePopup.qml</file>
-        <file>horizontalMode/forms/controls/DapWebMessagePopup.qml</file>
         <file>horizontalMode/forms/controls/HeaderButtonForRightPanels.qml</file>
         <file>horizontalMode/forms/controls/SearchInputBox.qml</file>
         <file>horizontalMode/forms/controls/TextInputFilter.qml</file>
@@ -484,9 +482,6 @@
         <file>horizontalMode/forms/Settings/MenuBlocks/DapSupportBlock.qml</file>
         <file>horizontalMode/forms/Settings/MenuBlocks/DapWalletConnectBlock.qml</file>
         <file>horizontalMode/forms/WalletConnect/DapQrScannerPopup.qml</file>
-        <file>horizontalMode/forms/WalletConnect/DapWalletConnectScreen.qml</file>
-        <file>horizontalMode/forms/WalletConnect/DapWalletConnectTab.qml</file>
-        <file>horizontalMode/forms/WalletConnect/DapWalletConnectTopPanel.qml</file>
         <file>horizontalMode/forms/Browser/DapBrowserPopup.qml</file>
         <file>horizontalMode/forms/Browser/DapBrowserOverlay.qml</file>
         <file alias="browser/WebViewComponent.qml">horizontalMode/forms/Browser/WebViewComponent.qml</file>

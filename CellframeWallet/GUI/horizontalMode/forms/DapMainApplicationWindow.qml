@@ -33,7 +33,6 @@ Rectangle {
     readonly property string dAppsScreenPath: pathForms + "/dApps/DapAppsTab.qml"
     readonly property string ordersScreenPath: pathForms + "/Orders/DapOrdersTab.qml"
     readonly property string masterNodeScreenPath: pathForms + "/MasterNode/DapMasterNodeTab.qml"
-    readonly property string walletConnectScreenPath: pathForms + "/WalletConnect/DapWalletConnectTab.qml"
     readonly property string diagnosticScreenPath: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
     readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
 
@@ -144,10 +143,6 @@ Rectangle {
                 }
             }
         }
-    }
-
-    DapWebMessagePopup {
-        id: webPopup
     }
 
     DapWeb3ErrorPopup {
@@ -273,9 +268,9 @@ Rectangle {
             web3Overlay.showProposal(proposalInfo)
         }
         
-        function onApprovalRequired(requestId, method, params, sessionInfo) {
+        function onApprovalRequired(requestId, method, params, session) {
             console.log("[MainWindow] Method approval required:", method)
-            web3Overlay.showRequest(requestId, method, params, sessionInfo)
+            web3Overlay.showRequest(requestId, method, params, session)
         }
     }
 
@@ -393,12 +388,6 @@ Rectangle {
     }
     ListModel {
         id: dapModelTokens
-    }
-    ListModel {
-        id: dapMessageBuffer
-    }
-    ListModel {
-        id: dapMessageLogBuffer
     }
     ListModel {
         id: dapModelXchangeOrders
@@ -1051,9 +1040,6 @@ Rectangle {
 
     Connections {
         target: dapServiceController
-        function onRcvWebConenctRequest(site, index) {
-            logicMainApp.rcvWebConnectRequest(site, index);
-        }
         function onWebTransactionSuccessSignal(isSuccess) {
             if (isSuccess) {
                 showInfoNotification("Success", "check_icon.png");

@@ -31,6 +31,7 @@ class DapModuleBrowser : public DapAbstractModule {
     
     Q_PROPERTY(bool browserVisible READ browserVisible WRITE setBrowserVisible NOTIFY browserVisibleChanged)
     Q_PROPERTY(QString currentUrl READ currentUrl NOTIFY currentUrlChanged)
+    Q_PROPERTY(QString homeUrl READ homeUrl NOTIFY homeUrlChanged)
     Q_PROPERTY(QString pageTitle READ pageTitle NOTIFY pageTitleChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(int loadProgress READ loadProgress NOTIFY loadProgressChanged)
@@ -41,30 +42,18 @@ public:
     
     bool browserVisible() const { return m_browserVisible; }
     QString currentUrl() const { return m_currentUrl; }
+    QString homeUrl() const { return m_homeUrl; }
     QString pageTitle() const { return m_pageTitle; }
     bool loading() const { return m_loading; }
     int loadProgress() const { return m_loadProgress; }
 
 public slots:
     /**
-     * @brief Open URL in WebView
+     * @brief Open URL in WebView (mobile) or system browser (desktop)
+     * 
+     * If browser is not visible, this URL becomes the home URL.
      */
     Q_INVOKABLE void openUrl(const QString& url);
-    
-    /**
-     * @brief Open dApp URL (from WalletConnect session or provided URL)
-     */
-    Q_INVOKABLE void openDApp(const QString& dappUrl = QString());
-    
-    /**
-     * @brief Open dApp URL with platform-aware logic
-     * 
-     * On mobile (Android/iOS): opens in-app WebView
-     * On desktop: opens in system browser
-     * 
-     * This is the unified method for opening any dApp URL.
-     */
-    Q_INVOKABLE void openDAppUrl(const QString& url);
     
     /**
      * @brief Close WebView
@@ -72,7 +61,7 @@ public slots:
     Q_INVOKABLE void closeBrowser();
     
     /**
-     * @brief Open home page (dApps directory)
+     * @brief Navigate to home URL (the URL browser was opened with)
      */
     Q_INVOKABLE void goHome();
     
@@ -101,6 +90,7 @@ public slots:
 signals:
     void browserVisibleChanged();
     void currentUrlChanged();
+    void homeUrlChanged();
     void pageTitleChanged();
     void loadingChanged();
     void loadProgressChanged();
@@ -113,15 +103,12 @@ signals:
     void requestClose();
     
 private:
-    DapModulesController* m_modulesController = nullptr;
-    
     bool m_browserVisible = false;
     QString m_currentUrl;
+    QString m_homeUrl;
     QString m_pageTitle;
     bool m_loading = false;
     int m_loadProgress = 0;
-    
-    static constexpr const char* HOME_URL = "https://cellframe.net/dapps";
 };
 
 } // namespace Browser

@@ -19,9 +19,9 @@ Item {
     property bool showHeader: true
     property int topPadding: 0
     
-    // Web3 module properties
-    readonly property bool wcConnected: web3Module ? web3Module.wcRelayConnected : false
-    readonly property bool wcSessionActive: web3Module ? web3Module.wcSessionActive : false
+    // Web3 module properties (unified API)
+    readonly property var protocolStatus: web3Module ? web3Module.protocolsStatus["walletconnect"] : null
+    readonly property bool wcConnected: protocolStatus ? protocolStatus.connected : false
     readonly property var allSessions: web3Module ? web3Module.activeSessions : []
     readonly property bool hasAnySessions: allSessions.length > 0
     
@@ -34,11 +34,11 @@ Item {
     Connections {
         target: web3Module ? web3Module : null
 
-        function onWcProposalReceived(proposalInfo) {
+        function onProposalReceived(proposalInfo) {
             isConnecting = false
         }
 
-        function onWcSessionEstablished(sessionInfo) {
+        function onSessionEstablished(sessionInfo) {
             isConnecting = false
         }
 
@@ -49,7 +49,7 @@ Item {
             errorTimer.restart()
         }
         
-        function onWcStatusChanged() {
+        function onProtocolsStatusChanged() {
             if (!wcConnected) {
                 isConnecting = false
             }
@@ -62,11 +62,9 @@ Item {
         onTriggered: errorText.visible = false
     }
     
-    // Initialize WalletConnect
+    // Initialize component
     function initialize() {
-        if (web3Module) {
-            web3Module.wcInitialize()
-        }
+        // Protocols are auto-initialized, just reset UI state
         expandedSessionIndex = -1
     }
     
@@ -122,7 +120,7 @@ Item {
                     Layout.preferredWidth: 10 * guiApp.scaleFactor
                     Layout.preferredHeight: 10 * guiApp.scaleFactor
                     radius: 5 * guiApp.scaleFactor
-                    color: wcConnected ? (wcSessionActive ? "#22c55e" : "#f59e0b") : "#ef4444"
+                    color: wcConnected ? (hasAnySessions ? "#22c55e" : "#f59e0b") : "#ef4444"
                     visible: web3Module ? true : false
                 }
             }
@@ -325,7 +323,7 @@ Item {
                             var input = uriInput.text.trim()
                             if (input.startsWith("http://") || input.startsWith("https://")) {
                                 if (!browserModule.browserVisible || browserModule.currentUrl !== input) {
-                                    browserModule.openDAppUrl(input)
+                                    browserModule.openUrl(input)
                                 }
                                 if (typeof mainMenu !== "undefined") {
                                     mainMenu.setCurrentTab(3)
@@ -333,7 +331,7 @@ Item {
                                 uriInput.text = ""
                                 root.closeRequested()
                             } else if (input.startsWith("wc:") && web3Module) {
-                                if (web3Module.wcPair(input)) {
+                                if (web3Module.initiatePairing("walletconnect", input)) {
                                     isConnecting = true
                                     uriInput.text = ""
                                 }
@@ -437,7 +435,7 @@ Item {
                             onOpenDApp: {
                                 if (modelData.peerUrl) {
                                     if (!browserModule.browserVisible || browserModule.currentUrl !== modelData.peerUrl) {
-                                        browserModule.openDAppUrl(modelData.peerUrl)
+                                        browserModule.openUrl(modelData.peerUrl)
                                     }
                                     if (typeof mainMenu !== "undefined") {
                                         mainMenu.setCurrentTab(3)
@@ -553,7 +551,7 @@ Item {
                         uriInput.text = uri
                     } else if (uri.startsWith("http://") || uri.startsWith("https://")) {
                         if (!browserModule.browserVisible || browserModule.currentUrl !== uri) {
-                            browserModule.openDAppUrl(uri)
+                            browserModule.openUrl(uri)
                         }
                         if (typeof mainMenu !== "undefined") {
                             mainMenu.setCurrentTab(3)
@@ -585,12 +583,12 @@ Item {
             console.log("[WalletConnect] QR scanned:", uri.substring(0, 50) + "...")
             
             if (uri.startsWith("wc:")) {
-                if (web3Module && web3Module.wcPair(uri)) {
+                if (web3Module && web3Module.initiatePairing("walletconnect", uri)) {
                     isConnecting = true
                 }
             } else if (uri.startsWith("http://") || uri.startsWith("https://")) {
                 if (!browserModule.browserVisible || browserModule.currentUrl !== uri) {
-                    browserModule.openDAppUrl(uri)
+                    browserModule.openUrl(uri)
                 }
                 if (typeof mainMenu !== "undefined") {
                     mainMenu.setCurrentTab(3)

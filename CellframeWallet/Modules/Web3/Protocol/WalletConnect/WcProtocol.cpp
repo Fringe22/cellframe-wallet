@@ -7,6 +7,7 @@
 #include "WcProtocol.h"
 #include "WcCrypto.h"
 #include "../../Methods/Web3Method.h"
+#include "../Web3ProtocolFactory.h"
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -21,6 +22,26 @@
 static const char* LOG_TAG = "[WcProtocol]";
 
 namespace Web3 {
+
+// Register protocol in factory
+REGISTER_WEB3_PROTOCOL(WcProtocol, "walletconnect")
+
+// ==================== Constructors ====================
+
+WcProtocol::WcProtocol(const QVariantMap& config, QObject* parent)
+    : WcProtocol(config.value("projectId").toString(), parent)
+{
+    // Store config for later access
+    m_protocolConfig = config;
+    
+    // Apply additional config if present
+    if (config.contains("wallets")) {
+        setAvailableWallets(config.value("wallets").toStringList());
+    }
+    if (config.contains("networks")) {
+        setAvailableNetworks(config.value("networks").toStringList());
+    }
+}
 
 WcProtocol::WcProtocol(const QString& projectId, QObject* parent)
     : IWeb3Protocol(parent)
@@ -48,6 +69,9 @@ WcProtocol::WcProtocol(const QString& projectId, QObject* parent)
     m_pairingTimer = new QTimer(this);
     m_pairingTimer->setSingleShot(true);
     connect(m_pairingTimer, &QTimer::timeout, this, &WcProtocol::onPairingTimeout);
+    
+    // Store projectId in config
+    m_protocolConfig["projectId"] = projectId;
     
     qInfo() << LOG_TAG << "Created with projectId:" << projectId.left(8);
 }
@@ -96,8 +120,8 @@ void WcProtocol::sendResponse(const QString& sessionId, const QString& requestId
     resp["jsonrpc"] = "2.0";
     resp["result"] = result;
     
-    QByteArray encrypted = m_session->encrypt(m_session->topic(),
-        QJsonDocument(resp).toJson(QJsonDocument::Compact));
+    QByteArray json = QJsonDocument(resp).toJson(QJsonDocument::Compact);
+    QByteArray encrypted = m_session->encrypt(m_session->topic(), json);
     m_transport->publish(m_session->topic(), QString::fromLatin1(encrypted.toBase64()), TAG_SESSION_REQUEST);
     
     qDebug() << LOG_TAG << "Sent response for request:" << requestId;
@@ -388,6 +412,7 @@ void WcProtocol::handleSessionPropose(const QString& topic, qint64 id, const QJs
     
     QVariantMap info;
     info["id"] = QString::number(id);
+    info["protocol"] = protocolId();
     info["peerName"] = proposal.peerMetadata.name;
     info["peerUrl"] = proposal.peerMetadata.url;
     info["peerIcon"] = proposal.peerMetadata.icon();
@@ -546,7 +571,7 @@ void WcProtocol::setAvailableWallets(const QStringList& wallets) {
 }
 
 void WcProtocol::setAvailableNetworks(const QStringList& networks) {
-    m_availableNetworks = networks;
+    IWeb3Protocol::setAvailableNetworks(networks);
 }
 
 QString WcProtocol::buildCaip10Account(const QString& network, const QString& address) const {

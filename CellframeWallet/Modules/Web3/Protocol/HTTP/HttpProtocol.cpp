@@ -6,6 +6,7 @@
 
 #include "HttpProtocol.h"
 #include "DapWebServerController.h"
+#include "../Web3ProtocolFactory.h"
 
 #include <QUuid>
 #include <QDebug>
@@ -25,9 +26,42 @@ static const char* LOG_TAG = "[HttpProtocol]";
 
 namespace Web3 {
 
+// Register protocol in factory
+REGISTER_WEB3_PROTOCOL(HttpProtocol, "http")
+
+// ==================== Constructors ====================
+
+HttpProtocol::HttpProtocol(const QVariantMap& config, QObject* parent)
+    : HttpProtocol(parent)
+{
+    // Store config for later access
+    m_protocolConfig = config;
+    
+    // Apply port from config
+    if (config.contains("port")) {
+        m_port = config.value("port").toInt();
+    }
+    
+    // Apply blocklist if present
+    if (config.contains("blockList")) {
+        setBlockListString(config.value("blockList").toString());
+    }
+    
+    // Apply disabled commands if present
+    if (config.contains("disabledCommands")) {
+        QStringList cmdList = config.value("disabledCommands").toStringList();
+        setDisabledCommands(QSet<QString>(cmdList.begin(), cmdList.end()));
+    }
+    
+    qInfo() << LOG_TAG << "Created with config, port:" << m_port;
+}
+
 HttpProtocol::HttpProtocol(QObject* parent)
     : IWeb3Protocol(parent)
 {
+    // Store default config
+    m_protocolConfig["port"] = m_port;
+    
     qInfo() << LOG_TAG << "Created";
 }
 
@@ -353,14 +387,8 @@ QString HttpProtocol::extractOrigin(const QString& rawRequest) {
 
 void HttpProtocol::handleConnectCommand(const LegacyRequest& req) {
     qDebug() << LOG_TAG << "handleConnectCommand from" << req.origin 
-             << "frontendConnected:" << m_frontendConnected
              << "sessions count:" << m_sessions.size()
              << "pending proposals:" << m_pendingProposals.size();
-    
-    if (!m_frontendConnected) {
-        sendLegacyError(req.socketId, "The request cannot be processed. User is offline.");
-        return;
-    }
     
     // Check if session already exists for this site
     // If so, just return existing token (auto-reconnect)
@@ -580,7 +608,12 @@ void HttpProtocol::cleanupExpiredSessions() {
 
 // ==================== Blocklist ====================
 
-void HttpProtocol::setBlockList(const QString& blockList) {
+void HttpProtocol::setBlockList(const QStringList& sites) {
+    QMutexLocker locker(&m_blockListMutex);
+    m_blockList = sites;
+}
+
+void HttpProtocol::setBlockListString(const QString& blockList) {
     QMutexLocker locker(&m_blockListMutex);
     m_blockList = blockList.split(";", Qt::SkipEmptyParts);
 }
@@ -624,13 +657,6 @@ void HttpProtocol::respondToConnect(bool accept, int socketId) {
     }
 }
 
-void HttpProtocol::setFrontendConnected(bool connected) {
-    m_frontendConnected = connected;
-    if (!connected) {
-        // Clear all valid tokens when frontend disconnects
-        m_validTokens.clear();
-    }
-}
 
 void HttpProtocol::updateNodeStatus(const QVariant& status) {
     QVariantMap map = status.toMap();

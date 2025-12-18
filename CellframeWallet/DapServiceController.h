@@ -75,9 +75,6 @@ private:
     QMap<QString, DapAbstractCommand*> m_transceivers;
 
 signals:
-    void webConnectRespond(bool accept, int index);
-    void rcvWebConenctRequest(QString site, int index);
-
     void onServiceStarted();
 
     void sigUpdateData();

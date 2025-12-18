@@ -52,7 +52,7 @@ Page {
 
     // Function to open web dApp - uses centralized browserModule.openDAppUrl
     function openWebDapp(url) {
-        browserModule.openDAppUrl(url)
+        browserModule.openUrl(url)
     }
 
     DapAppsScreen {

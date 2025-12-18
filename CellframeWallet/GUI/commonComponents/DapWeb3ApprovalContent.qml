@@ -285,13 +285,17 @@ ColumnLayout {
         pendingRequest = null
     }
     
-    function setRequest(requestId, method, params, sessionInfo) {
+    function setRequest(requestId, method, params, session) {
         mode = "method"
         pendingRequest = {
             "id": requestId,
             "method": method,
             "params": params,
-            "sessionInfo": sessionInfo || null
+            "session": session || null,
+            // Extract session data for display
+            "peerName": session ? session.peerName : "Unknown dApp",
+            "peerUrl": session ? session.peerUrl : "",
+            "peerIcon": session ? session.peerIcon : ""
         }
         pendingProposal = null
     }

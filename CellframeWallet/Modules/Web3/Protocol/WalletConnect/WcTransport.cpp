@@ -182,6 +182,18 @@ void WcTransport::onTextMessage(const QString& message) {
         handlePublish(obj);
         return;
     }
+    
+    // Log other responses (e.g., publish acknowledgments or errors)
+    if (obj.contains("id")) {
+        if (obj.contains("error")) {
+            QJsonObject err = obj["error"].toObject();
+            qWarning() << LOG_TAG << "Relay error - code:" << err["code"].toInt() 
+                       << "message:" << err["message"].toString();
+        } else if (obj.contains("result")) {
+            // Publish acknowledgment - success
+            qDebug() << LOG_TAG << "Relay acknowledged message";
+        }
+    }
 }
 
 void WcTransport::handleSubscription(const QJsonObject& response) {

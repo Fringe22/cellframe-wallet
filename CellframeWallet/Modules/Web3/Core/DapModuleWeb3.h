@@ -19,8 +19,6 @@ class DapModulesController;
 
 namespace Web3 {
 
-class WcProtocol;
-class HttpProtocol;
 class DapPlatformNotifier;
 
 /**
@@ -28,36 +26,77 @@ class DapPlatformNotifier;
  * 
  * This module is a PURE FACADE that:
  * - Provides unified QML API for all protocols
- * - Manages protocol lifecycle
+ * - Manages protocol lifecycle via Web3ProtocolFactory
  * - Routes requests to Web3Dispatcher
  * - Forwards events to QML
  * 
- * It does NOT contain any protocol-specific logic.
- * All WalletConnect/HTTP logic is in their respective Protocol classes.
+ * Key design principle:
+ * - DapModuleWeb3 works ONLY with IWeb3Protocol and IWeb3Session interfaces
+ * - No knowledge of concrete protocol implementations
+ * - New protocols can be added without modifying this class
  */
 class DapModuleWeb3 : public DapAbstractModule {
     Q_OBJECT
     
-    // ==================== Unified Properties ====================
+    // ==================== Properties ====================
     Q_PROPERTY(QVariantList activeSessions READ activeSessions NOTIFY sessionsChanged)
     Q_PROPERTY(int activeSessionCount READ activeSessionCount NOTIFY sessionsChanged)
     Q_PROPERTY(QStringList availableMethods READ availableMethods CONSTANT)
-    
-    // ==================== UI Mode Properties ====================
-    // ==================== WalletConnect Properties (delegated) ====================
-    Q_PROPERTY(bool wcRelayConnected READ wcRelayConnected NOTIFY wcStatusChanged)
-    Q_PROPERTY(bool wcSessionActive READ wcSessionActive NOTIFY wcSessionChanged)
-    Q_PROPERTY(QString wcPeerName READ wcPeerName NOTIFY wcSessionChanged)
-    Q_PROPERTY(QString wcPeerUrl READ wcPeerUrl NOTIFY wcSessionChanged)
-    Q_PROPERTY(QString wcPeerIcon READ wcPeerIcon NOTIFY wcSessionChanged)
-    Q_PROPERTY(QStringList wcConnectedChains READ wcConnectedChains NOTIFY wcSessionChanged)
-    Q_PROPERTY(QString wcProjectId READ wcProjectId WRITE setWcProjectId NOTIFY wcProjectIdChanged)
+    Q_PROPERTY(QStringList registeredProtocols READ registeredProtocols CONSTANT)
+    Q_PROPERTY(QVariantMap protocolsStatus READ protocolsStatus NOTIFY protocolsStatusChanged)
 
 public:
     explicit DapModuleWeb3(DapModulesController* parent = nullptr);
     ~DapModuleWeb3() override;
     
-    // ==================== Unified API ====================
+    // ==================== Protocol Management ====================
+    
+    /**
+     * @brief Get list of registered protocol IDs
+     */
+    QStringList registeredProtocols() const;
+    
+    /**
+     * @brief Get status of all protocols (for QML binding)
+     * @return Map: protocolId -> statusInfo
+     */
+    QVariantMap protocolsStatus() const;
+    
+    /**
+     * @brief Check if specific protocol is connected/running
+     */
+    Q_INVOKABLE bool isProtocolConnected(const QString& protocolId) const;
+    
+    /**
+     * @brief Get protocol status info
+     */
+    Q_INVOKABLE QVariantMap getProtocolStatus(const QString& protocolId) const;
+    
+    /**
+     * @brief Initiate pairing with protocol
+     * @param protocolId Protocol to use ("walletconnect", "http", etc.)
+     * @param data Protocol-specific pairing data (e.g., WC URI)
+     * @return true if pairing started
+     */
+    Q_INVOKABLE bool initiatePairing(const QString& protocolId, const QString& data);
+    
+    /**
+     * @brief Reconnect/restart a protocol
+     * @param protocolId Protocol to reconnect
+     */
+    Q_INVOKABLE void reconnectProtocol(const QString& protocolId);
+    
+    /**
+     * @brief Get sessions for specific protocol
+     */
+    Q_INVOKABLE QVariantList getProtocolSessions(const QString& protocolId) const;
+    
+    /**
+     * @brief Get protocol by ID (interface only)
+     */
+    IWeb3Protocol* protocol(const QString& id) const { return m_protocolsMap.value(id, nullptr); }
+    
+    // ==================== Session Management ====================
     
     QVariantList activeSessions() const;
     int activeSessionCount() const;
@@ -71,44 +110,25 @@ public:
     Q_INVOKABLE void approveRequest(const QString& requestId);
     Q_INVOKABLE void rejectRequest(const QString& requestId, const QString& reason = "User rejected");
     
-    // ==================== Unified Proposal API ====================
+    // ==================== Proposal Management ====================
     
     /**
-     * @brief Approve connection proposal (works for both HTTP and WalletConnect)
+     * @brief Approve connection proposal with optional user parameters
+     * @param proposalId Proposal ID to approve
+     * @param userParams User-specified parameters (e.g., allowedMethods, quotas)
      */
-    Q_INVOKABLE void approveProposal(const QString& proposalId);
+    Q_INVOKABLE void approveProposal(const QString& proposalId, 
+                                      const QVariantMap& userParams = QVariantMap());
     
     /**
-     * @brief Reject connection proposal (works for both HTTP and WalletConnect)
+     * @brief Reject connection proposal (works for all protocols)
      */
     Q_INVOKABLE void rejectProposal(const QString& proposalId, const QString& reason = "User rejected");
     
     /**
-     * @brief Get all pending proposals (HTTP + WalletConnect)
+     * @brief Get all pending proposals (all protocols)
      */
     Q_INVOKABLE QVariantList pendingProposals() const;
-    
-    // ==================== WalletConnect API (delegates to WcProtocol) ====================
-    
-    bool wcRelayConnected() const;
-    bool wcSessionActive() const;
-    QString wcPeerName() const;
-    QString wcPeerUrl() const;
-    QString wcPeerIcon() const;
-    QStringList wcConnectedChains() const;
-    
-    QString wcProjectId() const { return m_wcProjectId; }
-    void setWcProjectId(const QString& id);
-    
-    Q_INVOKABLE void wcInitialize(const QString& projectId = QString());
-    Q_INVOKABLE bool wcPair(const QString& uri);
-    Q_INVOKABLE void wcApproveProposal(qint64 proposalId, const QStringList& walletNames);
-    Q_INVOKABLE void wcRejectProposal(qint64 proposalId, const QString& reason = "User rejected");
-    Q_INVOKABLE void wcDisconnect();
-    
-    Q_INVOKABLE QVariantList wcPendingProposals() const;
-    Q_INVOKABLE QVariantMap wcSessionInfo() const;
-    Q_INVOKABLE void wcCheckExpiry();
     
     // ==================== Deep Link ====================
     
@@ -116,9 +136,6 @@ public:
     
     // ==================== Platform Notifier ====================
     
-    /**
-     * @brief Get platform notifier singleton for QML access
-     */
     Q_INVOKABLE QObject* platformNotifier() const;
     
     // ==================== Data Providers ====================
@@ -126,102 +143,51 @@ public:
     Q_INVOKABLE QStringList getAvailableWallets() const;
     Q_INVOKABLE QStringList getAvailableNetworks() const;
 
-    // ==================== HTTP API (legacy compatibility) ====================
-    
-    /**
-     * @brief Approve or reject HTTP connection request
-     */
-    Q_INVOKABLE void httpRespondToConnect(bool accept, int socketId);
-    
-    /**
-     * @brief Set HTTP blocklist
-     */
-    Q_INVOKABLE void httpSetBlockList(const QString& blockList);
-    
-    /**
-     * @brief Set disabled HTTP commands
-     */
-    Q_INVOKABLE void httpSetDisabledCommands(const QStringList& commands);
-    
-    /**
-     * @brief Update frontend connection status
-     */
-    Q_INVOKABLE void httpSetFrontendConnected(bool connected);
-    
-    /**
-     * @brief Get pending HTTP proposals
-     */
-    Q_INVOKABLE QVariantList httpPendingProposals() const;
-    
-    /**
-     * @brief Approve HTTP connection proposal
-     */
-    Q_INVOKABLE void httpApproveProposal(const QString& proposalId);
-    
-    /**
-     * @brief Reject HTTP connection proposal
-     */
-    Q_INVOKABLE void httpRejectProposal(const QString& proposalId, const QString& reason = "User rejected");
-
-    /**
-     * @brief Get HTTP protocol instance (for internal use by Browser module)
-     */
-    HttpProtocol* httpProtocol() const { return m_httpProtocol; }
-
 signals:
-    // ==================== Unified Signals ====================
+    // ==================== Session Signals ====================
     void sessionsChanged();
+    void protocolsStatusChanged();
+    
+    // ==================== Request Signals ====================
     void approvalRequired(const QString& requestId, const QString& method,
-                          const QJsonObject& params, const QString& sessionInfo);
+                          const QJsonObject& params, IWeb3Session* session);
     void requestCompleted(const QString& requestId, bool success, const QVariant& result);
+    
+    // ==================== Proposal Signals ====================
+    void proposalReceived(const QVariantMap& proposalInfo);
+    void sessionEstablished(const QVariantMap& sessionInfo);
+    void sessionDisconnected(const QString& sessionId, const QString& reason);
+    
+    // ==================== Other Signals ====================
     void errorOccurred(const QString& error);
-    
-    // ==================== WalletConnect Signals ====================
-    void wcStatusChanged();
-    void wcSessionChanged();
-    void wcProjectIdChanged();
-    void wcProposalReceived(const QVariantMap& proposalInfo);
-    void wcSessionEstablished(const QVariantMap& sessionInfo);
-    void wcSessionDisconnected(const QString& reason);
     void deepLinkReceived(const QString& uri);
-    
-    // ==================== HTTP Signals ====================
-    void httpConnectRequest(const QString& site, int socketId);
-    
-    // ==================== Network Signals ====================
     void availableNetworksChanged();
+    void availableWalletsChanged();
 
 private slots:
-    // ==================== Network Update Handler ====================
     void onNetworkListChanged();
-    // ==================== Protocol Event Handlers ====================
+    void onWalletListChanged();
     void onSessionEstablished(IWeb3Session* session);
     void onSessionClosed(const QString& sessionId, const QString& reason);
     void onRequestReceived(IWeb3Session* session, const QString& requestId,
                            const QString& method, const QJsonObject& params);
+    void onRelayStatusChanged();
     void onProposalReceived(const QVariantMap& info);
     void onProtocolError(const QString& error);
-    
-    // ==================== Dispatcher Event Handlers ====================
     void onApprovalRequired(const QString& requestId, const QString& method,
-                            const QJsonObject& params, const QString& sessionInfo);
+                            const QJsonObject& params, IWeb3Session* session);
     
 private:
     void initializeProtocols();
+    void setupProtocol(IWeb3Protocol* protocol);
     void connectProtocolSignals(IWeb3Protocol* protocol);
-    
     QString getWalletAddress(const QString& wallet, const QString& network) const;
     
     DapModulesController* m_modulesController = nullptr;
     Web3Dispatcher* m_dispatcher = nullptr;
     
-    // Protocols
-    WcProtocol* m_wcProtocol = nullptr;
-    HttpProtocol* m_httpProtocol = nullptr;
-    QList<IWeb3Protocol*> m_protocols;
-    
-    QString m_wcProjectId;
-    bool m_wcInitialized = false;
+    // Protocols - unified storage
+    QMap<QString, IWeb3Protocol*> m_protocolsMap;
     
     // Pending proposals storage (proposalId -> proposalInfo)
     QMap<QString, QVariantMap> m_pendingProposals;
@@ -235,8 +201,6 @@ private:
     
 #ifdef Q_OS_ANDROID
     void notifyAndroidQtReady();
-    void handleApplicationStateChange(Qt::ApplicationState state);
-    QTimer* m_backgroundKeepAliveTimer = nullptr;
 #endif
 };
 

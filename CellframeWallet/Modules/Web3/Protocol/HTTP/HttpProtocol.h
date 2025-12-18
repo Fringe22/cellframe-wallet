@@ -62,7 +62,20 @@ class HttpProtocol : public IWeb3Protocol {
     Q_OBJECT
     
 public:
+    /**
+     * @brief Constructor with config map (for factory)
+     * @param config Configuration map:
+     *   - "port": Server port (default: 8045)
+     * @param parent QObject parent
+     */
+    explicit HttpProtocol(const QVariantMap& config, QObject* parent = nullptr);
+    
+    /**
+     * @brief Legacy constructor (backward compatibility)
+     * @param parent QObject parent
+     */
     explicit HttpProtocol(QObject* parent = nullptr);
+    
     ~HttpProtocol() override;
     
     // ==================== IWeb3Protocol ====================
@@ -73,6 +86,10 @@ public:
     void start() override;
     void stop() override;
     bool isRunning() const override { return m_running; }
+    
+    // HTTP uses local server, not relay
+    bool hasRelayConnection() const override { return false; }
+    bool supportsMultipleSessions() const override { return true; }
     
     void sendResponse(const QString& sessionId, const QString& requestId, 
                       const QJsonValue& result) override;
@@ -92,6 +109,12 @@ public:
     bool canInitiatePairing() const override { return false; }
     
     // ==================== HTTP-specific ====================
+    
+    // Security & Filtering (HTTP-specific)
+    void setBlockList(const QStringList& sites);
+    bool isBlocked(const QString& site) const;
+    void setDisabledCommands(const QSet<QString>& commands);
+    bool isCommandDisabled(const QString& command) const;
     
     /**
      * @brief Get server port
@@ -122,30 +145,13 @@ public:
                        std::function<void(const QJsonValue&)> onResponse,
                        std::function<void(int, const QString&)> onError);
     
-    // ==================== Blocklist ====================
+    // ==================== Blocklist (legacy string format) ====================
     
     /**
-     * @brief Update blocked sites list
+     * @brief Update blocked sites list (legacy: semicolon-separated string)
      * @param blockList Semicolon-separated list of blocked sites
      */
-    void setBlockList(const QString& blockList);
-    
-    /**
-     * @brief Check if site is blocked
-     */
-    bool isBlocked(const QString& site) const;
-    
-    // ==================== Command Filter ====================
-    
-    /**
-     * @brief Set list of disabled commands
-     */
-    void setDisabledCommands(const QSet<QString>& commands);
-    
-    /**
-     * @brief Check if command is disabled
-     */
-    bool isCommandDisabled(const QString& command) const;
+    void setBlockListString(const QString& blockList);
     
     // ==================== Node Status ====================
     
@@ -161,27 +167,11 @@ public:
     void setNodeMode(const QString& mode) { m_nodeMode = mode; }
     QString nodeMode() const { return m_nodeMode; }
     
-signals:
-    /**
-     * @brief Emitted when Connect request needs user approval
-     */
-    void connectRequestReceived(const QString& site, int socketId);
-    
-    /**
-     * @brief Emitted when HTTP server fails to start
-     */
-    void serverStartError(const QString& errorMessage);
-
 public slots:
     /**
      * @brief Accept or reject pending Connect request (legacy API)
      */
     void respondToConnect(bool accept, int socketId);
-    
-    /**
-     * @brief Update frontend connection status
-     */
-    void setFrontendConnected(bool connected);
     
     /**
      * @brief Update node status from service
@@ -262,7 +252,6 @@ private:
     DapWebServerController* m_tcpServer = nullptr;
     int m_port = 8045;  // Legacy port for backward compatibility
     bool m_running = false;
-    bool m_frontendConnected = false;
     QString m_nodeStatus = "Service Initialization";
     QString m_nodeMode;
     

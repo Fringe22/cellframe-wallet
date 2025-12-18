@@ -17,17 +17,18 @@ find_package(OpenSSL REQUIRED)
 
 # ==================== Core ====================
 set(WEB3_CORE_SOURCES
-    Core/Web3Types.h
     Core/Web3Dispatcher.h
     Core/Web3Dispatcher.cpp
     Core/DapModuleWeb3.h
     Core/DapModuleWeb3.cpp
 )
 
-# ==================== Protocol Interfaces ====================
+# ==================== Protocol Interfaces & Factory ====================
 set(WEB3_PROTOCOL_INTERFACE_SOURCES
     Protocol/IWeb3Protocol.h
     Protocol/IWeb3Session.h
+    Protocol/Web3ProtocolFactory.h
+    Protocol/Web3ProtocolFactory.cpp
 )
 
 # ==================== WalletConnect Protocol ====================
@@ -148,7 +149,6 @@ target_include_directories(dap-web3 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../..
     ${CMAKE_SOURCE_DIR}/CellframeWallet
-    ${CMAKE_SOURCE_DIR}/os/ios
     ${OPENSSL_INCLUDE_DIR}
 )
 

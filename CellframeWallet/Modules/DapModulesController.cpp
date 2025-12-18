@@ -125,25 +125,15 @@ void DapModulesController::initModules()
     auto* web3Module = new Web3::DapModuleWeb3(this);
     addModule("web3Module", web3Module);
     
-    // Connect legacy HTTP API signals from DapServiceController to Web3 module
-    connect(s_serviceCtrl, &DapServiceController::webConnectRespond, 
-            web3Module, [web3Module](bool accept, int index) {
-        web3Module->httpRespondToConnect(accept, index);
-    });
-    
-    // Forward HTTP connect requests to DapServiceController for backward compatibility
-    connect(web3Module, &Web3::DapModuleWeb3::httpConnectRequest,
-            s_serviceCtrl, &DapServiceController::rcvWebConenctRequest);
-    
-    // Set frontend connected status
-    web3Module->httpSetFrontendConnected(true);
-    
     // Create Browser module for dApp browsing (Chrome Custom Tabs / Safari VC)
     auto* browserModule = new Browser::DapModuleBrowser(this);
     addModule("browserModule", browserModule);
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
     s_appEngine->rootContext()->setContextProperty("modulesController", this);
+    
+    // Signal that all modules are ready
+    emit modulesReady();
 }
 
 void DapModulesController::initWorkers()

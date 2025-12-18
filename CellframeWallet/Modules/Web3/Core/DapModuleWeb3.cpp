@@ -5,8 +5,7 @@
  */
 
 #include "DapModuleWeb3.h"
-#include "../Protocol/WalletConnect/WcProtocol.h"
-#include "../Protocol/HTTP/HttpProtocol.h"
+#include "../Protocol/Web3ProtocolFactory.h"
 #include "../Methods/Web3Method.h"
 #include "../../Notifications/DapPlatformNotifier.h"
 #include "../../DapModulesController.h"
@@ -35,7 +34,6 @@ static const char* LOG_TAG = "[Web3]";
 namespace Web3 {
 
 // Static instance for platform callbacks (Android/iOS deep link handling)
-// Uses QPointer for safety - automatically becomes null when object is destroyed
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
 #include <QPointer>
 static QPointer<DapModuleWeb3> s_instance = nullptr;
@@ -44,7 +42,6 @@ static QPointer<DapModuleWeb3> s_instance = nullptr;
 DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     : DapAbstractModule(parent)
     , m_modulesController(parent)
-    , m_wcProjectId(WC_PROJECT_ID)
 {
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     s_instance = this;
@@ -56,67 +53,66 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
             this, &DapModuleWeb3::onApprovalRequired);
     
     // Initialize protocols
-    initializeProtocols();
-    
-    // Subscribe to network list changes
-    if (s_serviceCtrl && s_serviceCtrl->getDataManager()) {
-        connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged,
-                this, &DapModuleWeb3::onNetworkListChanged);
-        qInfo() << LOG_TAG << "Subscribed to network list changes";
-    }
     
     qInfo() << LOG_TAG << "Module created";
     
-    // Connect notifier signals to bring app to foreground and handle approval
-    // Note: Notifier is initialized in DapModulesController as a shared module
+    // Connect notifier signals
     connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::approvalNotificationClicked,
             this, [this](const QString& requestId) {
         qInfo() << LOG_TAG << "Approval notification clicked for request:" << requestId;
-        // The UI will handle showing the approval dialog
     });
     
     connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::proposalNotificationClicked,
             this, [this](const QString& proposalId) {
         qInfo() << LOG_TAG << "Proposal notification clicked:" << proposalId;
-        // The UI will handle showing the proposal dialog
     });
     
-    // Auto-initialize WalletConnect
-    QTimer::singleShot(1000, this, [this]() {
-        if (!m_wcInitialized) {
-            wcInitialize();
+    initializeProtocols();
+    
+    // Start protocols when all modules are ready
+    connect(m_modulesController, &DapModulesController::modulesReady, this, [this]() {
+        // Subscribe to network and wallet list changes
+        if (s_serviceCtrl && s_serviceCtrl->getDataManager()) {
+            
+            
+            connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged,
+                    this, &DapModuleWeb3::onNetworkListChanged);
+            
+            if (auto* walletManager = s_serviceCtrl->getDataManager()->getWalletManager()) {
+                connect(walletManager, &DapWalletsManager::walletListChanged,
+                        this, &DapModuleWeb3::onWalletListChanged);
+            }
+
+            
+            qInfo() << LOG_TAG << "Subscribed to data changes";
+        }
+        
+        // Update wallets and networks for all protocols
+        QStringList wallets = getAvailableWallets();
+        QStringList networks = getAvailableNetworks();
+        for (auto* proto : m_protocolsMap) {
+            proto->setAvailableWallets(wallets);
+            proto->setAvailableNetworks(networks);
+        }
+        
 #ifdef Q_OS_ANDROID
             notifyAndroidQtReady();
 #endif
 #ifdef Q_OS_IOS
             initIOSWalletConnectUrlHandler();
 #endif
-        }
     });
-    
-#ifdef Q_OS_ANDROID
-    connect(qApp, &QGuiApplication::applicationStateChanged,
-            this, &DapModuleWeb3::handleApplicationStateChange);
-    
-    m_backgroundKeepAliveTimer = new QTimer(this);
-    m_backgroundKeepAliveTimer->setInterval(100);
-    connect(m_backgroundKeepAliveTimer, &QTimer::timeout, []() {
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
-    });
-#endif
 }
 
 DapModuleWeb3::~DapModuleWeb3() {
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-    // Clear static instance on destruction (QPointer does this automatically,
-    // but explicit clear is cleaner for debugging)
     if (s_instance == this) {
         s_instance = nullptr;
         qInfo() << LOG_TAG << "Static instance cleared";
     }
 #endif
     
-    for (auto* protocol : m_protocols) {
+    for (auto* protocol : m_protocolsMap) {
         protocol->stop();
     }
 }
@@ -129,41 +125,41 @@ void DapModuleWeb3::initializeProtocols() {
         Web3Method::setDataManager(s_serviceCtrl->getDataManager());
     }
     
-    // Set Web3Module for session management methods (e.g., disconnect)
+    // Set Web3Module for session management methods
     Web3Method::setWeb3Module(this);
     
-    // Create WalletConnect protocol
-    m_wcProtocol = new WcProtocol(m_wcProjectId, this);
-    m_wcProtocol->setAvailableNetworks(getAvailableNetworks());
-    m_wcProtocol->setAddressGetter([this](const QString& wallet, const QString& network) {
-        return getWalletAddress(wallet, network);
-    });
-    connectProtocolSignals(m_wcProtocol);
-    m_protocols.append(m_wcProtocol);
+    auto& factory = Web3ProtocolFactory::instance();
     
-    // Connect WC-specific signals
-    connect(m_wcProtocol, &WcProtocol::relayStatusChanged, this, &DapModuleWeb3::wcStatusChanged);
+    // Create WalletConnect protocol
+    QVariantMap wcConfig;
+    wcConfig["projectId"] = QString(WC_PROJECT_ID);
+    if (auto* wc = factory.createProtocol("walletconnect", wcConfig, this)) {
+        setupProtocol(wc);
+    }
     
     // Create HTTP protocol
-    m_httpProtocol = new HttpProtocol(this);
-    connectProtocolSignals(m_httpProtocol);
-    m_protocols.append(m_httpProtocol);
+    QVariantMap httpConfig;
+    httpConfig["port"] = 8045;
+    if (auto* http = factory.createProtocol("http", httpConfig, this)) {
+        setupProtocol(http);
+    }
     
-    // Connect HTTP-specific signals
-    connect(m_httpProtocol, &HttpProtocol::connectRequestReceived,
-            this, [this](const QString& site, int socketId) {
-        qInfo() << LOG_TAG << "HTTP Connect request from" << site;
-        // Forward to legacy signal for backward compatibility with GUI
-        emit httpConnectRequest(site, socketId);
+    qInfo() << LOG_TAG << "Protocols initialized:" << m_protocolsMap.keys();
+}
+
+void DapModuleWeb3::setupProtocol(IWeb3Protocol* protocol) {
+    // Configure
+    protocol->setAvailableNetworks(getAvailableNetworks());
+    protocol->setAddressGetter([this](const QString& wallet, const QString& network) {
+        return getWalletAddress(wallet, network);
     });
     
-    connect(m_httpProtocol, &HttpProtocol::serverStartError,
-            this, &DapModuleWeb3::errorOccurred);
+    // Connect signals
+    connectProtocolSignals(protocol);
     
-    // Start HTTP protocol immediately (legacy API always runs)
-    m_httpProtocol->start();
-    
-    qInfo() << LOG_TAG << "Protocols initialized:" << m_protocols.size();
+    // Register by ID and start
+    m_protocolsMap[protocol->protocolId()] = protocol;
+    protocol->start();
 }
 
 void DapModuleWeb3::connectProtocolSignals(IWeb3Protocol* protocol) {
@@ -177,13 +173,81 @@ void DapModuleWeb3::connectProtocolSignals(IWeb3Protocol* protocol) {
             this, &DapModuleWeb3::onProposalReceived);
     connect(protocol, &IWeb3Protocol::error,
             this, &DapModuleWeb3::onProtocolError);
+    connect(protocol, &IWeb3Protocol::serverStartError,
+            this, &DapModuleWeb3::errorOccurred);
+    connect(protocol, &IWeb3Protocol::relayStatusChanged,
+            this, &DapModuleWeb3::onRelayStatusChanged);
+    connect(protocol, &IWeb3Protocol::statusChanged,
+            this, &DapModuleWeb3::protocolsStatusChanged);
 }
 
-// ==================== Unified API ====================
+void DapModuleWeb3::onRelayStatusChanged() {
+    auto* protocol = qobject_cast<IWeb3Protocol*>(sender());
+    QString protocolId = protocol ? protocol->protocolId() : "unknown";
+    qInfo() << LOG_TAG << "Relay status changed for" << protocolId;
+    emit protocolsStatusChanged();
+}
+
+// ==================== Protocol Management ====================
+
+QStringList DapModuleWeb3::registeredProtocols() const {
+    return m_protocolsMap.keys();
+}
+
+QVariantMap DapModuleWeb3::protocolsStatus() const {
+    QVariantMap status;
+    for (auto it = m_protocolsMap.begin(); it != m_protocolsMap.end(); ++it) {
+        status[it.key()] = it.value()->statusInfo();
+    }
+    return status;
+}
+
+bool DapModuleWeb3::isProtocolConnected(const QString& protocolId) const {
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        return proto->isRelayConnected();
+    }
+    return false;
+}
+
+QVariantMap DapModuleWeb3::getProtocolStatus(const QString& protocolId) const {
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        return proto->statusInfo();
+    }
+    return {};
+}
+
+bool DapModuleWeb3::initiatePairing(const QString& protocolId, const QString& data) {
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        if (proto->canInitiatePairing()) {
+            return proto->initiatePairing(data);
+        }
+    }
+    return false;
+}
+
+void DapModuleWeb3::reconnectProtocol(const QString& protocolId) {
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        qInfo() << LOG_TAG << "Reconnecting protocol:" << protocolId;
+        proto->stop();
+        proto->start();
+    }
+}
+
+QVariantList DapModuleWeb3::getProtocolSessions(const QString& protocolId) const {
+    QVariantList list;
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        for (auto* session : proto->activeSessions()) {
+            list.append(session->toVariantMap());
+        }
+    }
+    return list;
+}
+
+// ==================== Session Management ====================
 
 QVariantList DapModuleWeb3::activeSessions() const {
     QVariantList list;
-    for (auto* protocol : m_protocols) {
+    for (auto* protocol : m_protocolsMap) {
         for (auto* session : protocol->activeSessions()) {
             list.append(session->toVariantMap());
         }
@@ -193,7 +257,7 @@ QVariantList DapModuleWeb3::activeSessions() const {
 
 int DapModuleWeb3::activeSessionCount() const {
     int count = 0;
-    for (auto* protocol : m_protocols) {
+    for (auto* protocol : m_protocolsMap) {
         count += protocol->activeSessions().size();
     }
     return count;
@@ -208,7 +272,7 @@ QVariantMap DapModuleWeb3::getMethodInfo(const QString& method) const {
 }
 
 void DapModuleWeb3::disconnectSession(const QString& sessionId) {
-    for (auto* protocol : m_protocols) {
+    for (auto* protocol : m_protocolsMap) {
         if (protocol->findSession(sessionId)) {
             protocol->disconnectSession(sessionId);
             return;
@@ -227,24 +291,13 @@ void DapModuleWeb3::rejectRequest(const QString& requestId, const QString& reaso
 }
 
 void DapModuleWeb3::onApprovalRequired(const QString& requestId, const QString& method,
-                                        const QJsonObject& params, const QString& sessionInfo) {
-    QString dAppName = wcPeerName().isEmpty() ? "dApp" : wcPeerName();
+                                        const QJsonObject& params, IWeb3Session* session) {
+    QString dAppName = session ? session->peerName() : "Unknown dApp";
+    qInfo() << LOG_TAG << "Method approval required:" << method << "from" << dAppName;
     
-    qInfo() << LOG_TAG << "Method approval required:" << method;
+    Dap::DapPlatformNotifier::instance()->showApprovalRequired(dAppName, method, requestId);
     
-    // Show platform notification to alert user
-    QVariantMap notificationParams;
-    if (params.contains("network")) {
-        notificationParams["network"] = params["network"].toString();
-    }
-    if (params.contains("amount")) {
-        notificationParams["amount"] = params["amount"].toString();
-    }
-    
-    Dap::DapPlatformNotifier::instance()->showApprovalRequired(dAppName, method, requestId, notificationParams);
-    
-    // Emit signal for QML to show popup
-    emit approvalRequired(requestId, method, params, sessionInfo);
+    emit approvalRequired(requestId, method, params, session);
 }
 
 // ==================== Protocol Event Handlers ====================
@@ -254,11 +307,8 @@ void DapModuleWeb3::onSessionEstablished(IWeb3Session* session) {
             << "protocol:" << session->protocolId();
     
     emit sessionsChanged();
-    
-    if (session->protocolId() == "walletconnect") {
-        emit wcSessionChanged();
-        emit wcSessionEstablished(session->toVariantMap());
-    }
+    emit protocolsStatusChanged();
+    emit sessionEstablished(session->toVariantMap());
 }
 
 void DapModuleWeb3::onSessionClosed(const QString& sessionId, const QString& reason) {
@@ -276,13 +326,8 @@ void DapModuleWeb3::onSessionClosed(const QString& sessionId, const QString& rea
     }
     
     emit sessionsChanged();
-    
-    // Check if it was WC session
-    if (m_wcProtocol && m_wcProtocol->findSession(sessionId) == nullptr) {
-        // Session was from WC and is now gone
-        emit wcSessionChanged();
-        emit wcSessionDisconnected(reason);
-    }
+    emit protocolsStatusChanged();
+    emit sessionDisconnected(sessionId, reason);
 }
 
 void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requestId,
@@ -297,7 +342,7 @@ void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requ
     
     // Find which protocol owns this session
     IWeb3Protocol* owningProtocol = nullptr;
-    for (auto* protocol : m_protocols) {
+    for (auto* protocol : m_protocolsMap) {
         if (protocol->findSession(sessionId)) {
             owningProtocol = protocol;
             break;
@@ -350,15 +395,14 @@ void DapModuleWeb3::onProposalReceived(const QVariantMap& info) {
         m_pendingProposals[proposalId] = info;
     }
     
-    // Show platform notification to alert user
+    // Show platform notification
     Dap::DapPlatformNotifier::instance()->showSessionProposal(
         peerName.isEmpty() ? "dApp" : peerName,
         peerUrl,
         proposalId
     );
     
-    // Emit signal for QML to show popup
-    emit wcProposalReceived(info);
+    emit proposalReceived(info);
 }
 
 void DapModuleWeb3::onProtocolError(const QString& error) {
@@ -366,139 +410,32 @@ void DapModuleWeb3::onProtocolError(const QString& error) {
     emit errorOccurred(error);
 }
 
-// ==================== WalletConnect API (delegates) ====================
+// ==================== Proposal Management ====================
 
-bool DapModuleWeb3::wcRelayConnected() const {
-    return m_wcProtocol && m_wcProtocol->isRelayConnected();
-}
-
-bool DapModuleWeb3::wcSessionActive() const {
-    return m_wcProtocol && !m_wcProtocol->activeSessions().isEmpty();
-}
-
-QString DapModuleWeb3::wcPeerName() const {
-    if (m_wcProtocol && m_wcProtocol->currentSession()) {
-        return m_wcProtocol->currentSession()->peerName();
-    }
-    return QString();
-}
-
-QString DapModuleWeb3::wcPeerUrl() const {
-    if (m_wcProtocol && m_wcProtocol->currentSession()) {
-        return m_wcProtocol->currentSession()->peerUrl();
-    }
-    return QString();
-}
-
-QString DapModuleWeb3::wcPeerIcon() const {
-    if (m_wcProtocol && m_wcProtocol->currentSession()) {
-        return m_wcProtocol->currentSession()->peerIcon();
-    }
-    return QString();
-}
-
-QStringList DapModuleWeb3::wcConnectedChains() const {
-    if (m_wcProtocol && m_wcProtocol->currentSession()) {
-        return m_wcProtocol->currentSession()->connectedChains();
-    }
-    return QStringList();
-}
-
-void DapModuleWeb3::setWcProjectId(const QString& id) {
-    if (m_wcProjectId != id) {
-        m_wcProjectId = id;
-        emit wcProjectIdChanged();
-    }
-}
-
-void DapModuleWeb3::wcInitialize(const QString& projectId) {
-    if (!projectId.isEmpty()) {
-        m_wcProjectId = projectId;
-    }
-    
-    if (m_wcProjectId.isEmpty()) {
-        qWarning() << LOG_TAG << "Cannot initialize WC: projectId empty";
-        emit errorOccurred("WalletConnect project ID not configured");
-        return;
-    }
-    
-    if (!m_wcInitialized && m_wcProtocol) {
-        m_wcProtocol->setAvailableWallets(getAvailableWallets());
-        m_wcProtocol->setAvailableNetworks(getAvailableNetworks());
-        m_wcProtocol->start();
-        m_wcInitialized = true;
-        qInfo() << LOG_TAG << "WalletConnect initialized";
-    }
-}
-
-bool DapModuleWeb3::wcPair(const QString& uri) {
-    if (!m_wcProtocol) return false;
-    return m_wcProtocol->initiatePairing(uri);
-}
-
-void DapModuleWeb3::wcApproveProposal(qint64 proposalId, const QStringList& walletNames) {
-    if (!m_wcProtocol) return;
-    
-    QVariantMap params;
-    params["wallets"] = walletNames;
-    m_wcProtocol->approveProposal(QString::number(proposalId), params);
-}
-
-void DapModuleWeb3::wcRejectProposal(qint64 proposalId, const QString& reason) {
-    if (!m_wcProtocol) return;
-    m_wcProtocol->rejectProposal(QString::number(proposalId), reason);
-}
-
-void DapModuleWeb3::wcDisconnect() {
-    if (!m_wcProtocol) return;
-    
-    auto sessions = m_wcProtocol->activeSessions();
-    for (auto* session : sessions) {
-        m_wcProtocol->disconnectSession(session->sessionId());
-    }
-}
-
-QVariantList DapModuleWeb3::wcPendingProposals() const {
-    return m_wcProtocol ? m_wcProtocol->pendingProposals() : QVariantList();
-}
-
-QVariantMap DapModuleWeb3::wcSessionInfo() const {
-    if (m_wcProtocol && m_wcProtocol->currentSession()) {
-        return m_wcProtocol->currentSession()->toVariantMap();
-    }
-    return QVariantMap{{"active", false}};
-}
-
-void DapModuleWeb3::wcCheckExpiry() {
-    // WcProtocol handles this internally via timer
-}
-
-// ==================== Unified Proposal API ====================
-
-void DapModuleWeb3::approveProposal(const QString& proposalId) {
+void DapModuleWeb3::approveProposal(const QString& proposalId, const QVariantMap& userParams) {
     if (!m_pendingProposals.contains(proposalId)) {
         qWarning() << LOG_TAG << "Proposal not found:" << proposalId;
         return;
     }
     
     QVariantMap proposal = m_pendingProposals.take(proposalId);
-    QString protocol = proposal.value("protocol").toString();
+    QString protocolId = proposal.value("protocol").toString();
     
-    // Get available wallets for both protocols (unified approach)
-    QStringList wallets = getAvailableWallets();
+    // Build approval params - merge user params with system data
+    QVariantMap params = userParams;
     
-    if (protocol == "http") {
-        // HTTP protocol: pass wallets for session info
-        QVariantMap params;
-        params["wallets"] = wallets;
-        m_httpProtocol->approveProposal(proposalId, params);
-    } else {
-        // WalletConnect
-        bool ok;
-        qint64 id = proposalId.toLongLong(&ok);
-        if (ok) {
-            wcApproveProposal(id, wallets);
-        }
+    // Add available wallets if not specified by user
+    if (!params.contains("wallets")) {
+        params["wallets"] = getAvailableWallets();
+    }
+    
+    qInfo() << LOG_TAG << "Approving proposal:" << proposalId 
+            << "protocol:" << protocolId
+            << "allowedMethods:" << params.value("allowedMethods").toStringList();
+    
+    // Route to protocol - it will create/update session with these params
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        proto->approveProposal(proposalId, params);
     }
 }
 
@@ -509,17 +446,11 @@ void DapModuleWeb3::rejectProposal(const QString& proposalId, const QString& rea
     }
     
     QVariantMap proposal = m_pendingProposals.take(proposalId);
-    QString protocol = proposal.value("protocol").toString();
+    QString protocolId = proposal.value("protocol").toString();
     
-    if (protocol == "http") {
-        httpRejectProposal(proposalId);
-    } else {
-        // WalletConnect
-        bool ok;
-        qint64 id = proposalId.toLongLong(&ok);
-        if (ok) {
-            wcRejectProposal(id, reason);
-        }
+    // Route to appropriate protocol
+    if (auto* proto = m_protocolsMap.value(protocolId)) {
+        proto->rejectProposal(proposalId, reason);
     }
 }
 
@@ -531,24 +462,26 @@ QVariantList DapModuleWeb3::pendingProposals() const {
     return result;
 }
 
-// ==================== Platform Notifier ====================
-
-QObject* DapModuleWeb3::platformNotifier() const {
-    return Dap::DapPlatformNotifier::instance();
-}
-
 // ==================== Deep Link ====================
 
 void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
     qInfo() << LOG_TAG << "Deep link:" << uri.left(50);
     
-    if (!m_wcInitialized) wcInitialize();
-    
-    if (wcPair(uri)) {
+    // WalletConnect URI
+    if (uri.startsWith("wc:")) {
+        if (initiatePairing("walletconnect", uri)) {
         emit deepLinkReceived(uri);
     } else {
         emit errorOccurred("Invalid WalletConnect link");
     }
+    }
+    // Could add other deep link handlers here
+}
+
+// ==================== Platform Notifier ====================
+
+QObject* DapModuleWeb3::platformNotifier() const {
+    return Dap::DapPlatformNotifier::instance();
 }
 
 // ==================== Network Update Handler ====================
@@ -557,13 +490,22 @@ void DapModuleWeb3::onNetworkListChanged() {
     QStringList networks = getAvailableNetworks();
     qInfo() << LOG_TAG << "Network list updated:" << networks;
     
-    // Update WcProtocol with new networks
-    if (m_wcProtocol) {
-        m_wcProtocol->setAvailableNetworks(networks);
-        qInfo() << LOG_TAG << "WcProtocol networks updated";
+    for (auto* proto : m_protocolsMap) {
+        proto->setAvailableNetworks(networks);
     }
     
     emit availableNetworksChanged();
+}
+
+void DapModuleWeb3::onWalletListChanged() {
+    QStringList wallets = getAvailableWallets();
+    qInfo() << LOG_TAG << "Wallet list updated:" << wallets;
+    
+    for (auto* proto : m_protocolsMap) {
+        proto->setAvailableWallets(wallets);
+    }
+    
+    emit availableWalletsChanged();
 }
 
 // ==================== Data Providers ====================
@@ -605,52 +547,6 @@ QString DapModuleWeb3::getWalletAddress(const QString& walletName, const QString
     return {};
 }
 
-// ==================== HTTP API ====================
-
-void DapModuleWeb3::httpRespondToConnect(bool accept, int socketId) {
-    if (m_httpProtocol) {
-        m_httpProtocol->respondToConnect(accept, socketId);
-    }
-}
-
-void DapModuleWeb3::httpSetBlockList(const QString& blockList) {
-    if (m_httpProtocol) {
-        m_httpProtocol->setBlockList(blockList);
-    }
-}
-
-void DapModuleWeb3::httpSetDisabledCommands(const QStringList& commands) {
-    if (m_httpProtocol) {
-        QSet<QString> commandSet(commands.begin(), commands.end());
-        m_httpProtocol->setDisabledCommands(commandSet);
-    }
-}
-
-void DapModuleWeb3::httpSetFrontendConnected(bool connected) {
-    if (m_httpProtocol) {
-        m_httpProtocol->setFrontendConnected(connected);
-    }
-}
-
-QVariantList DapModuleWeb3::httpPendingProposals() const {
-    if (m_httpProtocol) {
-        return m_httpProtocol->pendingProposals();
-    }
-    return {};
-}
-
-void DapModuleWeb3::httpApproveProposal(const QString& proposalId) {
-    if (m_httpProtocol) {
-        m_httpProtocol->approveProposal(proposalId, {});
-    }
-}
-
-void DapModuleWeb3::httpRejectProposal(const QString& proposalId, const QString& reason) {
-    if (m_httpProtocol) {
-        m_httpProtocol->rejectProposal(proposalId, reason);
-    }
-}
-
 // ==================== Android ====================
 
 #ifdef Q_OS_ANDROID
@@ -660,18 +556,6 @@ void DapModuleWeb3::notifyAndroidQtReady() {
         "org/qtproject/qt/android/QtNative", "activity", "()Landroid/app/Activity;");
     if (activity.isValid()) {
         QJniObject::callStaticMethod<void>("com/cellframe/wallet/WalletExportActivity", "setQtReady", "()V");
-    }
-}
-
-void DapModuleWeb3::handleApplicationStateChange(Qt::ApplicationState state) {
-    if (wcSessionActive()) {
-        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
-            if (m_backgroundKeepAliveTimer && !m_backgroundKeepAliveTimer->isActive())
-                m_backgroundKeepAliveTimer->start();
-        } else if (state == Qt::ApplicationActive) {
-            if (m_backgroundKeepAliveTimer && m_backgroundKeepAliveTimer->isActive())
-                m_backgroundKeepAliveTimer->stop();
-        }
     }
 }
 

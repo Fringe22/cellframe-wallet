@@ -68,11 +68,6 @@ public:
     void dispatch(const RequestContext& ctx);
     
     /**
-     * @brief Set node configuration for method execution
-     */
-    void setNodeConfig(const QString& nodeUrl, const QString& nodeMode);
-    
-    /**
      * @brief Get list of all available methods
      */
     QStringList availableMethods() const;
@@ -95,7 +90,7 @@ signals:
     void approvalRequired(const QString& requestId, 
                          const QString& method,
                          const QJsonObject& params,
-                         const QString& sessionInfo);
+                         IWeb3Session* session);
     
     /**
      * @brief Emitted when request is completed (for logging/monitoring)
@@ -121,9 +116,6 @@ public slots:
 private:
     void executeMethod(const RequestContext& ctx);
     void cleanupExpiredApprovals();
-    
-    QString m_nodeUrl;
-    QString m_nodeMode;
     
     // Pending requests awaiting approval
     QMap<QString, RequestContext> m_pendingApprovals;

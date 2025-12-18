@@ -136,9 +136,9 @@ Item {
         approvalPanelOpen = true
     }
     
-    function showRequest(requestId, method, params, sessionInfo) {
+    function showRequest(requestId, method, params, session) {
         console.log("[Web3Overlay] Showing method request:", method)
-        approvalContent.setRequest(requestId, method, params, sessionInfo)
+        approvalContent.setRequest(requestId, method, params, session)
         approvalPanelOpen = true
     }
     

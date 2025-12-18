@@ -35,7 +35,6 @@ Page {
 
     property alias mainViewBottom: shaderBottom
 
-    property alias mainWebPopup: webPopup
 
     property bool blurBackground: false
     property bool showWeb3ErrorPopup: true
@@ -56,9 +55,6 @@ Page {
     }
     ListModel {
         id: selectedDapps
-    }
-    ListModel {
-        id: dapMessageBuffer
     }
     ListModel {
         id: dapWebSites
@@ -376,9 +372,6 @@ Page {
     Component.onCompleted: {
         //        console.log()
         stackView.setInitialItem(walletPage);
-        //        webPopup.openPopup()
-        //        webPopup.setDisplayText(false, 5, -1)
-        //        webPopup.setDisplayText(true, "sdfdsfd", -1)
 
         //pluginsController.getListPlugins();
 
@@ -391,13 +384,6 @@ Page {
         if (walletOutdatedChecker) {
             walletOutdatedChecker.reshowPopupIfNeeded();
         }
-    }
-
-    DapWebMessagePopup {
-        id: webPopup
-
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
     }
 
     DapWeb3ErrorPopupVertical {
@@ -481,11 +467,6 @@ Page {
 
     Connections {
         target: dapServiceController
-        function onRcvWebConenctRequest(site, index) {
-            var rcvData = [site, index];
-            logicMainApp.rcvWebConnectRequest(rcvData);
-        }
-
         function onWebTransactionSuccessSignal(isSuccess) {
             if (isSuccess) {
                 showInfoNotification("Success", "check_icon.png");
@@ -671,7 +652,7 @@ Page {
         target: typeof web3Module !== "undefined" ? web3Module : null
         enabled: typeof web3Module !== "undefined"
         
-        function onWcProposalReceived(proposalInfo) {
+        function onProposalReceived(proposalInfo) {
             console.log("[MainWindow] Session proposal received, switching to Wallet and showing popup")
             // Save current tab, switch to Wallet, show indicator, then show popup
             tabBeforeApproval = mainMenu.pushedPage
@@ -680,13 +661,13 @@ Page {
             web3ApprovalPopup.showProposal(proposalInfo)
         }
         
-        function onApprovalRequired(requestId, method, params, sessionInfo) {
+        function onApprovalRequired(requestId, method, params, session) {
             console.log("[MainWindow] Method approval required:", method, "- switching to Wallet")
             // Save current tab, switch to Wallet, show indicator, then show popup
             tabBeforeApproval = mainMenu.pushedPage
             mainMenu.pendingApproval = true
             mainMenu.setCurrentTab(0)  // Switch to Wallet
-            web3ApprovalPopup.showRequest(requestId, method, params, sessionInfo)
+            web3ApprovalPopup.showRequest(requestId, method, params, session)
         }
     }
     

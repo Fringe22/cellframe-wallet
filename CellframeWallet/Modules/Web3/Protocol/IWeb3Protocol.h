@@ -9,14 +9,20 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QVariantList>
 #include <QVariantMap>
+#include <QSet>
+#include <functional>
+
+#include "IWeb3Session.h"
 
 namespace Web3 {
 
-class IWeb3Session;
+// Type alias for wallet address getter function
+using AddressGetter = std::function<QString(const QString& wallet, const QString& network)>;
 
 /**
  * @brief Interface for Web3 protocols (WalletConnect, HTTP, etc.)
@@ -63,6 +69,98 @@ public:
      * @brief Check if protocol is running
      */
     virtual bool isRunning() const = 0;
+    
+    // ==================== Capabilities ====================
+    
+    /**
+     * @brief Whether this protocol uses a relay/server connection
+     * @return true for WalletConnect (relay), false for HTTP (local server)
+     */
+    virtual bool hasRelayConnection() const { return false; }
+    
+    /**
+     * @brief Check if relay/server is connected (if applicable)
+     * @return true if connected, false otherwise
+     */
+    virtual bool isRelayConnected() const { return isRunning(); }
+    
+    /**
+     * @brief Get protocol capabilities as variant map (for QML)
+     * @return Map with capability flags
+     */
+    virtual QVariantMap capabilities() const {
+        return {
+            {"canInitiatePairing", canInitiatePairing()},
+            {"hasRelayConnection", hasRelayConnection()},
+            {"supportsMultipleSessions", supportsMultipleSessions()}
+        };
+    }
+    
+    /**
+     * @brief Whether protocol supports multiple concurrent sessions
+     */
+    virtual bool supportsMultipleSessions() const { return true; }
+    
+    // ==================== Protocol Configuration ====================
+    
+    /**
+     * @brief Set protocol-specific configuration
+     * @param config Configuration map (protocol interprets keys)
+     * 
+     * Common keys:
+     * - "projectId" (WalletConnect)
+     * - "port" (HTTP)
+     * - "wallets" (available wallets)
+     */
+    virtual void setProtocolConfig(const QVariantMap& config) {
+        m_protocolConfig = config;
+    }
+    
+    /**
+     * @brief Get current protocol configuration
+     */
+    virtual QVariantMap protocolConfig() const {
+        return m_protocolConfig;
+    }
+    
+    // ==================== Network Configuration ====================
+    
+    /**
+     * @brief Set available networks for this protocol
+     * @param networks List of network names (e.g., ["Backbone", "KelVPN"])
+     */
+    virtual void setAvailableNetworks(const QStringList& networks) {
+        m_availableNetworks = networks;
+    }
+    
+    /**
+     * @brief Get available networks
+     */
+    virtual QStringList availableNetworks() const {
+        return m_availableNetworks;
+    }
+    
+    /**
+     * @brief Set available wallets for session creation
+     */
+    virtual void setAvailableWallets(const QStringList& wallets) {
+        m_availableWallets = wallets;
+    }
+    
+    /**
+     * @brief Get available wallets
+     */
+    virtual QStringList availableWallets() const {
+        return m_availableWallets;
+    }
+    
+    /**
+     * @brief Set address getter function
+     * @param getter Function that returns wallet address for (wallet, network) pair
+     */
+    virtual void setAddressGetter(AddressGetter getter) {
+        m_addressGetter = std::move(getter);
+    }
     
     // ==================== Response ====================
     
@@ -146,6 +244,23 @@ public:
         Q_UNUSED(reason)
     }
     
+    // ==================== Status for QML ====================
+    
+    /**
+     * @brief Get protocol status as variant map (for QML binding)
+     * @return Map with status information
+     */
+    virtual QVariantMap statusInfo() const {
+        QVariantMap info;
+        info["protocolId"] = protocolId();
+        info["protocolName"] = protocolName();
+        info["running"] = isRunning();
+        info["connected"] = isRelayConnected();
+        info["sessionCount"] = activeSessions().size();
+        info["hasActiveSession"] = !activeSessions().isEmpty();
+        return info;
+    }
+    
 signals:
     /**
      * @brief New session established
@@ -175,9 +290,25 @@ signals:
     void error(const QString& errorMessage);
     
     /**
+     * @brief Server/transport failed to start
+     */
+    void serverStartError(const QString& errorMessage);
+    
+    /**
      * @brief Protocol status changed (connected/disconnected)
      */
     void statusChanged();
+    
+    /**
+     * @brief Relay connection status changed (for protocols using relay servers)
+     */
+    void relayStatusChanged();
+    
+protected:
+    QStringList m_availableNetworks;
+    QStringList m_availableWallets;
+    QVariantMap m_protocolConfig;
+    AddressGetter m_addressGetter;
 };
 
 } // namespace Web3

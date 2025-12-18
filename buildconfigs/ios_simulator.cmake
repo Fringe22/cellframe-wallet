@@ -141,18 +141,17 @@ add_custom_target(ios_legacy_icons ALL
 # Add dependencies
 add_dependencies(${PROJECT_NAME} ios_legacy_icons)
 
-# Add iOS-specific source files
+# Add iOS-specific source files (WalletConnect/Browser are in their modules' os/ folders)
 set(IOS_SOURCES
     "${CMAKE_SOURCE_DIR}/os/ios/IOSDocumentPicker.mm"
     "${CMAKE_SOURCE_DIR}/os/ios/WebpStubs.c"
     "${CMAKE_SOURCE_DIR}/os/ios/QtNeonStubs.mm"
-    "${CMAKE_SOURCE_DIR}/os/ios/IOSWebViewBridge.mm"
     "${CMAKE_SOURCE_DIR}/CellframeWallet/Modules/Notifications/os/ios/IOSLocalNotification.mm"
 )
 target_sources(${PROJECT_NAME} PRIVATE ${IOS_SOURCES})
 
 # Copy bridge JavaScript to app bundle (via Xcode resource phase)
-set(BRIDGE_JS_SOURCE "${CMAKE_SOURCE_DIR}/os/ios/CellframeBridge.js")
+set(BRIDGE_JS_SOURCE "${CMAKE_SOURCE_DIR}/CellframeWallet/Modules/Browser/os/ios/CellframeBridge.js")
 set_source_files_properties(${BRIDGE_JS_SOURCE} PROPERTIES 
     MACOSX_PACKAGE_LOCATION Resources
 )

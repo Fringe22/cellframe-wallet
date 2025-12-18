@@ -12,53 +12,51 @@
 // Base class and registry
 #include "Web3Method.h"
 
-// ==================== Wallet Methods ====================
-#include "WalletMethods.h"  // GetWallets, GetWalletData, GetWalletsWithData, GetWalletOutputs
+// ==================== Categories ====================
 
-// ==================== Network Methods ====================
-#include "GetNetworksMethod.h"
-#include "GetFeeMethod.h"
-#include "NetworkMethods.h"  // GetNetId, GetNodeNetState, GetOrdersList
+// Wallet - get wallets, balances, outputs
+#include "wallet/WalletMethods.h"
 
-// ==================== Node Methods ====================
-#include "GetNodeStatusMethod.h"
-#include "NodeMethods.h"  // GetNodeIP, NodeDump, NodeList, NodeAdd
+// Network - networks, fee, state
+#include "network/NetworkMethods.h"
 
-// ==================== Info Methods ====================
-#include "GetMethodsMethod.h"
-#include "GetVersionsMethod.h"
-#include "PingMethod.h"
+// Node - node status, IP, list, add
+#include "node/NodeMethods.h"
 
-// ==================== Session Methods ====================
-#include "DisconnectMethod.h"
+// Transaction - send, history, conditional tx
+#include "transaction/TransactionMethods.h"
 
-// ==================== Transaction Methods ====================
-#include "TransactionsMethods.h"  // GetTransactions, TxCreateJson, CondTxCreate, CreateCertificate, CreateOrder
-#include "SendTransactionMethod.h"
-#include "CondTxMethods.h"  // CondTxRefill, CondTxRemove, CondTxInfo, CondTxList
+// WalletShared - multisig/shared funds
+#include "walletshared/WalletSharedMethods.h"
 
-// ==================== Mempool & Queue Methods ====================
-#include "MempoolMethods.h"  // GetMempoolList, GetMempoolTxHash, GetLedgerTxHash, GetQueueHash, RemoveItemQueue
+// Staking - stake, unstake, delegate
+#include "staking/StakingMethods.h"
 
-// ==================== Staking Methods ====================
-#include "GetStakeKeysMethod.h"
-#include "GetListKeysMethod.h"  // cellframe_getListKeys
-#include "DelegateMethod.h"
-#include "StakingMethods.h"  // Stake, Unstake, StakeLockHold, StakeLockTake, SrvStakeDelegate, SrvStakeInvalidate, CreateOrderStaker, CreateOrderValidator
+// Certificate - list, create certificates
+#include "certificate/CertificateMethods.h"
 
-// ==================== Certificate Methods ====================
-#include "GetCertificatesMethod.h"
+// Orders - VPN orders
+#include "orders/OrdersMethods.h"
 
-// ==================== DEX Methods ====================
-#include "DexMethods.h"  // GetDexOrderList, GetDexPairs, GetDexPairRate, DexOrderPurchase
+// Mempool - mempool transactions
+#include "mempool/MempoolMethods.h"
 
-// ==================== Voting Methods ====================
-#include "VotingMethods.h"  // VotingList, VotingDump, VotingCreate, VotingVote
+// Queue - transaction queue
+#include "queue/QueueMethods.h"
 
-// ==================== Shared Transaction Methods ====================
-#include "WalletSharedMethods.h"  // TxSharedHold, TxSharedTake, TxSharedRefill, TxSharedSign
+// DEX - decentralized exchange
+#include "dex/DexMethods.h"
 
-// ==================== VPN Methods ====================
-#include "VpnMethods.h"  // GetVpnServerList
+// Voting - polls and votes
+#include "voting/VotingMethods.h"
+
+// VPN - VPN server list
+#include "vpn/VpnMethods.h"
+
+// Info - ping, methods, versions
+#include "info/InfoMethods.h"
+
+// Session - connect, disconnect
+#include "session/SessionMethods.h"
 
 #endif // ALL_METHODS_H

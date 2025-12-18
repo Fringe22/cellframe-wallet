@@ -18,10 +18,6 @@ namespace Web3 {
 Web3Dispatcher::Web3Dispatcher(QObject* parent)
     : QObject(parent)
 {
-    // Get node config from global settings
-    m_nodeUrl = DapNodeMode::getNodeUrl();
-    m_nodeMode = DapNodeMode::getNodeModeString();
-    
     QStringList methods = Web3MethodRegistry::instance()->getMethodNames();
     qInfo() << LOG_TAG << "Initialized with" << methods.size() << "methods";
     if (!methods.isEmpty()) {
@@ -32,11 +28,6 @@ Web3Dispatcher::Web3Dispatcher(QObject* parent)
     m_cleanupTimer = new QTimer(this);
     connect(m_cleanupTimer, &QTimer::timeout, this, &Web3Dispatcher::cleanupExpiredApprovals);
     m_cleanupTimer->start(30 * 1000);
-}
-
-void Web3Dispatcher::setNodeConfig(const QString& nodeUrl, const QString& nodeMode) {
-    m_nodeUrl = nodeUrl;
-    m_nodeMode = nodeMode;
 }
 
 QStringList Web3Dispatcher::availableMethods() const {
@@ -58,8 +49,7 @@ QJsonObject Web3Dispatcher::getMethodInfo(const QString& method) const {
         {"name", m->methodName()},
         {"description", m->description()},
         {"category", m->category()},
-        {"requiresApproval", m->requiresApproval()},
-        {"canExecuteInBackground", m->canExecuteInBackground()}
+        {"requiresApproval", m->requiresApproval()}
     };
 }
 
@@ -77,7 +67,7 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
         emit requestCompleted(ctx.requestId, false);
         return;
     }
-    
+    // Here will be quotas check 
     // Check if approval required
     if (method->requiresApproval()) {
         qInfo() << LOG_TAG << "Method requires approval:" << ctx.method;
@@ -87,10 +77,7 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
         pending.createdAt = QDateTime::currentDateTime();
         m_pendingApprovals[ctx.requestId] = pending;
         
-        // Get session info for UI
-        QString sessionInfo = ctx.session ? "Session active" : "No session";
-        
-        emit approvalRequired(ctx.requestId, ctx.method, ctx.params, sessionInfo);
+        emit approvalRequired(ctx.requestId, ctx.method, ctx.params, ctx.session);
         return;
     }
     
@@ -112,10 +99,11 @@ void Web3Dispatcher::executeMethod(const RequestContext& ctx) {
     qInfo() << LOG_TAG << "Executing:" << ctx.method;
     
     // Execute via Method's execute() which calls internal commands
+    // Get current node settings (may change in app settings)
     method->execute(
         ctx.params,
-        m_nodeUrl,
-        m_nodeMode,
+        DapNodeMode::getNodeUrl(),
+        DapNodeMode::getNodeModeString(),
         [this, ctx](const QJsonValue& result) {
             qDebug() << LOG_TAG << "Method completed successfully:" << ctx.method;
             if (ctx.onResponse) {

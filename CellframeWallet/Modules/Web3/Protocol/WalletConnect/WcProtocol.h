@@ -36,7 +36,21 @@ class WcProtocol : public IWeb3Protocol {
     Q_OBJECT
     
 public:
+    /**
+     * @brief Constructor with config map (for factory)
+     * @param config Configuration map:
+     *   - "projectId": WalletConnect project ID (required)
+     * @param parent QObject parent
+     */
+    explicit WcProtocol(const QVariantMap& config, QObject* parent = nullptr);
+    
+    /**
+     * @brief Legacy constructor (backward compatibility)
+     * @param projectId WalletConnect project ID
+     * @param parent QObject parent
+     */
     explicit WcProtocol(const QString& projectId, QObject* parent = nullptr);
+    
     ~WcProtocol() override;
     
     // ==================== IWeb3Protocol ====================
@@ -47,6 +61,11 @@ public:
     void start() override;
     void stop() override;
     bool isRunning() const override;
+    
+    // Capabilities
+    bool hasRelayConnection() const override { return true; }
+    bool isRelayConnected() const override;
+    bool supportsMultipleSessions() const override { return false; }
     
     void sendResponse(const QString& sessionId, const QString& requestId, 
                       const QJsonValue& result) override;
@@ -67,29 +86,19 @@ public:
     // ==================== WC-specific ====================
     
     /**
-     * @brief Get relay connection status
+     * @brief Get WcSession (typed version of currentSession)
      */
-    bool isRelayConnected() const;
+    WcSession* wcSession() const { return m_session; }
     
     /**
-     * @brief Get current session (WC supports single session)
+     * @brief Set available wallets for session approval
      */
-    WcSession* currentSession() const { return m_session; }
+    void setAvailableWallets(const QStringList& wallets) override;
     
     /**
-     * @brief Set available wallets and networks for session approval
+     * @brief Override: Set available networks
      */
-    void setAvailableWallets(const QStringList& wallets);
-    void setAvailableNetworks(const QStringList& networks);
-    
-    /**
-     * @brief Set wallet address getter callback
-     */
-    using AddressGetter = std::function<QString(const QString& wallet, const QString& network)>;
-    void setAddressGetter(AddressGetter getter) { m_addressGetter = getter; }
-    
-signals:
-    void relayStatusChanged();
+    void setAvailableNetworks(const QStringList& networks) override;
     
 private slots:
     void onTransportConnected();
@@ -142,8 +151,6 @@ private:
     
     // Context for building sessions
     QStringList m_availableWallets;
-    QStringList m_availableNetworks;
-    AddressGetter m_addressGetter;
     
     QTimer* m_expiryTimer = nullptr;
     QTimer* m_pairingTimer = nullptr;

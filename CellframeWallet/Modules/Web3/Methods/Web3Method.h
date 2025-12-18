@@ -173,11 +173,6 @@ public:
     virtual bool requiresApproval() const { return false; }
     
     /**
-     * @brief Whether this method can safely execute in background thread
-     */
-    virtual bool canExecuteInBackground() const { return !requiresApproval(); }
-    
-    /**
      * @brief Internal command class name to execute (e.g., "DapGetListWalletManager")
      */
     virtual QString commandClass() const = 0;

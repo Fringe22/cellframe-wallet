@@ -83,8 +83,7 @@ void DapServiceController::run()
     m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
     configureService();
 
-    // HTTP Web3 API now handled by Web3::HttpProtocol in DapModuleWeb3
-    // Legacy signals webConnectRespond and rcvWebConenctRequest are forwarded to Web3 module
+    // HTTP Web3 API handled by Web3::HttpProtocol in DapModuleWeb3
 
     qInfo() << "ServiceController started";
     emit onServiceStarted();
