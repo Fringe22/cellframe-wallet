@@ -23,7 +23,7 @@
 #include "Web3/Core/DapModuleWeb3.h"
 #include "Browser/DapModuleBrowser.h"
 
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 #include "Models/DapWalletListModel.h"
 

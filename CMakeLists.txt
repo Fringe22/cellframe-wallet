@@ -133,6 +133,12 @@ file(GLOB_RECURSE HEADERS
     CellframeWallet/*.hpp
 )
 
+# Files with cyclic dependencies must be compiled in main app
+list(APPEND SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/Factory/DapCommandRegistrar.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/DapDictionaryCommand.cpp
+)
+
 # Add QML resources
 qt_add_resources(SOURCES
     CellframeWallet/GUI/guiQrc.qrc
@@ -149,6 +155,8 @@ qt_import_qml_plugins(Cellframe-Wallet)
 
 target_include_directories(Cellframe-Wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/Factory
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -225,6 +233,8 @@ endif()
 
 add_subdirectory(cellframe-sdk)
 add_subdirectory(cpp-cellframe/SDKInterface)
+add_subdirectory(cpp-cellframe/node_globals)
+add_subdirectory(cpp-cellframe/NodeQmlWrapper)
 add_subdirectory(cellframe-ui-sdk)
 
 # WalletConnect Project ID (uses OpenSSL for cryptography - no additional dependencies)
@@ -252,6 +262,9 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     dap-ui-zip
     sdk-interface
     dap-qrscanner
+    dap-node-globals
+    dap-node-qml-wrapper
+    dap-wallet-autocomplete
     ${OPENSSL_LIBRARIES}
 )
 

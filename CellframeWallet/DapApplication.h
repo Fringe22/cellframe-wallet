@@ -14,7 +14,7 @@
 #include "Autocomplete/CommandHelperController.h"
 
 #include "CellframeNodeQmlWrapper.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 #include "ShutdownManager.h"
 #include "CellframeNodeHttpClient.h"
 #include "IPAddressHistoryManager.h"

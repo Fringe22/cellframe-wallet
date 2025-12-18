@@ -157,19 +157,28 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("Validator fee")
                     content.text: detailsModel.get(0).fee_validator + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
-                    visible: detailsModel.get(0).fee_validator !== "0.0"
+                    visible: detailsModel.get(0).fee_validator !== "0.0" &&
+                             detailsModel.get(0).address !== "Reward"
                 }
                 TextDetailsTx {
                     title.text: qsTr("Network fee")
                     content.text: detailsModel.get(0).fee_net + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
-                    visible: detailsModel.get(0).fee_net !== "0.0"
+                    visible: detailsModel.get(0).fee_net !== "0.0" &&
+                             detailsModel.get(0).address !== "Reward"
                 }
                 TextDetailsTx {
                     title.text: qsTr("Total fee")
                     content.text: detailsModel.get(0).fee + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
-                    visible: detailsModel.get(0).fee_net !== "0.0" && detailsModel.get(0).fee_validator !== "0.0"
+                    visible: detailsModel.count > 0 &&
+                             (detailsModel.get(0).status === "Sent" || detailsModel.get(0).status === "Queued") &&
+                             detailsModel.get(0).fee !== undefined &&
+                             detailsModel.get(0).fee !== "" &&
+                             detailsModel.get(0).fee !== "0.0" &&
+                             detailsModel.get(0).fee_net !== "0.0" && 
+                             detailsModel.get(0).fee_validator !== "0.0" &&
+                             detailsModel.get(0).address !== "Reward"
                 }
                 TextDetailsTx {
                     title.text: qsTr("Atom")

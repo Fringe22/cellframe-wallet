@@ -1,6 +1,6 @@
 #include "DapSrvStakeCheckCommand.h"
 #include "Helpers/CommandKeys.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
