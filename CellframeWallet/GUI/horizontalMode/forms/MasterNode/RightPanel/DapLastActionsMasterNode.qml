@@ -383,7 +383,7 @@ DapRectangleLitAndShaded
     Component.onCompleted:
     {
         modelHistory.setNetworkFilter(nodeMasterModule.currentNetwork)
-        modelHistory.setLastActions(true)
+        txExplorerModule.setHistoryMode(false)
         lastHistoryLength = 0
         // txExplorerModule.updateHistory(true)
     }
@@ -391,6 +391,6 @@ DapRectangleLitAndShaded
     Component.onDestruction:
     {
         modelHistory.setNetworkFilter("All")
-        modelHistory.setLastActions(false)
+        txExplorerModule.setHistoryMode(true)
     }
 }

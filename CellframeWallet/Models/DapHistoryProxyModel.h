@@ -44,6 +44,8 @@ private:
     inline bool checkText(const HistoryItem &item, const QString &str) const;
     void initializeDaysSet();
     void scheduleCountUpdate();
+    
+    bool isLastActionsAccepted(int source_row) const;
 
 private:
     QString m_networkFilter = "All";

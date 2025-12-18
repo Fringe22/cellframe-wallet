@@ -98,6 +98,26 @@ public:
         QString walletAddress;
     };
     
+    struct TxHistoryEnvironment
+    {
+        QString nodeUrl;
+        QString nodeMode;
+        QString walletName;
+        
+        bool isValid() const
+        {
+            return !nodeUrl.isEmpty() && !nodeMode.isEmpty() && !walletName.isEmpty();
+        }
+    };
+    
+    using EnvironmentProvider = std::function<TxHistoryEnvironment()>;
+    
+    void setEnvironmentProvider(EnvironmentProvider provider);
+    
+    void setContext(const QString &walletName, const QStringList &networks);
+    
+    bool refreshEnvironment();
+    
     /**
      * @brief Set active context for loading
      * @param walletName - wallet name
@@ -412,7 +432,9 @@ private:
     QString m_activeWalletName;
     QList<NetworkAddress> m_activeNetworks;
     
-    // Request queue (strictly sequential)
+    EnvironmentProvider m_envProvider;
+    TxHistoryEnvironment m_environment;
+    
     QList<PendingRequest> m_requestQueue;
     PendingRequest m_currentRequest;
     bool m_loading = false;

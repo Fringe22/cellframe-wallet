@@ -102,15 +102,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
 
     if (m_isLastActions && isNetwork)
     {
-        // Use calendar day difference (not a "unique dates" heuristic) to keep filtering deterministic.
-        QDate today = QDate::currentDate();
-        QDate txDate = QDateTime::fromSecsSinceEpoch(item.date_to_secs).date();
-        int daysAgo = today.toJulianDay() - txDate.toJulianDay();
-        
-        if (daysAgo <= MAX_DAYS_LAST_ACTIONS - 1 && m_acceptedInPass < MAX_TRANSACTIONS_LAST_ACTIONS)
-        {
-            isLast = true;
-        }
+        isLast = isLastActionsAccepted(source_row);
     }
     else if (!m_isLastActions)
     {
@@ -349,4 +341,64 @@ void DapHistoryProxyModel::scheduleCountUpdate()
         }
         m_count = newCount;
         tryCountChanged(); });
+}
+
+bool DapHistoryProxyModel::isLastActionsAccepted(int source_row) const
+{
+    auto *model = dynamic_cast<DapGenericModel<HistoryItem> *>(sourceModel());
+    if (!model || source_row < 0 || source_row >= model->size())
+        return false;
+
+    const bool allNetworks = (m_networkFilter == "All");
+
+    auto dateOf = [](qint64 secs) -> QDate {
+        return secs > 0 ? QDateTime::fromSecsSinceEpoch(secs, Qt::UTC).date() : QDate();
+    };
+
+    const HistoryItem &current = model->getItem(source_row);
+    if (current.date_to_secs <= 0 || current.tx_hash.isEmpty())
+        return false;
+    if (!allNetworks && current.network != m_networkFilter)
+        return false;
+
+    QDate day1, day2;
+    int accepted = 0;
+
+    for (int row = 0; row <= source_row; ++row)
+    {
+        const HistoryItem &it = model->getItem(row);
+
+        if (it.date_to_secs <= 0 || it.tx_hash.isEmpty())
+            continue;
+        if (!allNetworks && it.network != m_networkFilter)
+            continue;
+
+        const QDate d = dateOf(it.date_to_secs);
+        if (!d.isValid())
+            continue;
+
+        if (!day1.isValid())
+            day1 = d;
+        else if (!day2.isValid() && d != day1)
+            day2 = d;
+
+        const bool inTwoDays = (d == day1) || (day2.isValid() && d == day2);
+
+        if (!inTwoDays)
+        {
+            if (day2.isValid())
+                return false;
+            continue;
+        }
+
+        ++accepted;
+
+        if (accepted > MAX_TRANSACTIONS_LAST_ACTIONS)
+            return false;
+
+        if (row == source_row)
+            return true;
+    }
+
+    return false;
 }

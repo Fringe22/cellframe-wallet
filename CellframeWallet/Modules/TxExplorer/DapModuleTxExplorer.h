@@ -35,6 +35,7 @@ public:
     Q_PROPERTY(bool txExplorerActive READ txExplorerActive WRITE setTxExplorerActive NOTIFY txExplorerActiveChanged)
     bool txExplorerActive() const { return m_txExplorerActive; }
     Q_INVOKABLE void setTxExplorerActive(bool active);
+    Q_INVOKABLE void setHistoryMode(bool isTxExplorer);
 
     Q_PROPERTY(bool historyLoading READ historyLoading NOTIFY historyLoadingChanged)
     bool historyLoading() const { return m_historyLoading; }
@@ -122,6 +123,10 @@ private:
     void loadInitialHistoryForWallet(const QString &walletName, bool isTxExplorer);
     void refreshHistoryForWallet(const QString &walletName);
     
+    QString currentWalletName() const;
+    void tryStartInitialLoad(const char *reason);
+    void applyHistoryModeToProxy();
+    
     // New API helpers
     void setupCacheContext(const QString &walletName);
     void connectCacheSignals();
@@ -152,11 +157,8 @@ protected:
     TxHistoryConfig *m_config = nullptr;
     bool m_isInitialLoadDone = false;
     
-    /**
-     * @brief Flag that module is fully initialized (initDone was called)
-     * @details Protects against premature currentWalletChanged calls
-     */
     bool m_isModuleInitialized = false;
+    bool m_coldStartLoadStarted = false;
     
     /**
      * @brief Wallet name for which requests are currently loading
@@ -186,12 +188,6 @@ protected:
     int m_autoPaginationCount = 0;
     int m_lastLoadedCount = 0;
     bool m_isBackgroundPagination = false;
-    
-    QTimer *m_walletRetryTimer = nullptr;
-    QString m_pendingWalletName;
-    int m_walletRetryCount = 0;
-    static constexpr int MAX_WALLET_RETRIES = 30;
-    static constexpr int WALLET_RETRY_INTERVAL_MS = 100;
     
     int m_networkRetryCount = 0;
     static constexpr int MAX_NETWORK_RETRIES = 10;

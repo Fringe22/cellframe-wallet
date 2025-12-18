@@ -8,7 +8,8 @@
 #include <QJsonArray>
 #include <algorithm>
 
-// Command name for wallet history requests (internal detail)
+#include "Helpers/CommandKeys.h"
+
 static const QString kWalletHistoryCommand = QStringLiteral("DapGetWalletHistoryCommand");
 
 TransactionHistoryCache::TransactionHistoryCache(QObject *parent)
@@ -32,14 +33,64 @@ TransactionHistoryCache::~TransactionHistoryCache()
     cancelRequests();
 }
 
-// ==================== Request Executor (DI) ====================
 
 void TransactionHistoryCache::setRequestExecutor(RequestExecutor executor)
 {
     m_executor = std::move(executor);
 }
 
-// ==================== Context Management ====================
+
+void TransactionHistoryCache::setEnvironmentProvider(EnvironmentProvider provider)
+{
+    m_envProvider = std::move(provider);
+}
+
+void TransactionHistoryCache::setContext(const QString &walletName, const QStringList &networks)
+{
+    bool walletChanged = (m_activeWalletName != walletName);
+    
+    m_activeWalletName = walletName;
+    m_environment.walletName = walletName;
+    
+    if (walletChanged)
+    {
+        cancelRequests();
+        m_generationId++;
+    }
+}
+
+bool TransactionHistoryCache::refreshEnvironment()
+{
+    if (!m_envProvider)
+    {
+        qWarning() << "[TransactionHistoryCache] refreshEnvironment: no provider configured";
+        return false;
+    }
+    
+    TxHistoryEnvironment oldEnv = m_environment;
+    TxHistoryEnvironment newEnv = m_envProvider();
+    
+    newEnv.walletName = m_activeWalletName;
+    
+    if (!newEnv.isValid())
+    {
+        qWarning() << "[TransactionHistoryCache] refreshEnvironment: provider returned invalid environment";
+        return false;
+    }
+    
+    bool nodeModeChanged = (oldEnv.nodeMode != newEnv.nodeMode);
+    bool nodeUrlChanged = (oldEnv.nodeUrl != newEnv.nodeUrl);
+    
+    m_environment = newEnv;
+    
+    if (nodeModeChanged || nodeUrlChanged)
+    {
+        cancelRequests();
+        m_generationId++;
+    }
+    
+    return true;
+}
 
 void TransactionHistoryCache::setActiveContext(const QString &walletName, 
                                                const QList<NetworkAddress> &networks)
@@ -68,7 +119,6 @@ void TransactionHistoryCache::setActiveContext(const QString &walletName,
              << "generationId=" << m_generationId;
 }
 
-// ==================== Request Methods ====================
 
 void TransactionHistoryCache::requestInitial(int limit)
 {
@@ -283,6 +333,23 @@ void TransactionHistoryCache::executeRequest(const PendingRequest &request)
         return;
     }
     
+    if (request.networkName.isEmpty())
+    {
+        qWarning() << "[TransactionHistoryCache] executeRequest: empty networkName, rejecting";
+        onRequestFailed("", "Empty network name");
+        return;
+    }
+    
+    if (!m_environment.isValid())
+    {
+        if (!refreshEnvironment())
+        {
+            qWarning() << "[TransactionHistoryCache] executeRequest: failed to refresh environment";
+            onRequestFailed(request.networkName, "Environment not configured");
+            return;
+        }
+    }
+    
     qDebug() << "[TransactionHistoryCache] START network=" << request.networkName
              << "wallet=" << m_activeWalletName
              << "genId=" << m_generationId
@@ -290,19 +357,23 @@ void TransactionHistoryCache::executeRequest(const PendingRequest &request)
              << "limit=" << request.limit
              << "isRefresh=" << request.isRefresh;
     
-    QVariantMap params;
-    params["walletName"] = m_activeWalletName;
-    params["walletAddress"] = request.walletAddress;
-    params["networkName"] = request.networkName;
-    params["limit"] = request.limit;
-    params["offset"] = request.offset;
+    QVariantMap fullRequest;
+    
+    fullRequest[Dap::KeysParam::NODE_URL] = m_environment.nodeUrl;
+    fullRequest[Dap::KeysParam::NODE_MODE_KEY] = m_environment.nodeMode;
+    
+    fullRequest[Dap::KeysParam::WALLET_NAME] = m_activeWalletName;
+    fullRequest[Dap::KeysParam::WALLET_ADDRESS] = request.walletAddress;
+    fullRequest[Dap::KeysParam::NETWORK_NAME] = request.networkName;
+    fullRequest[Dap::KeysParam::LIMIT] = request.limit;
+    fullRequest[Dap::KeysParam::OFFSET] = request.offset;
     
     quint64 capturedGenId = m_generationId;
     QString networkName = request.networkName;
     
     QPointer<TransactionHistoryCache> guard(this);
     
-    m_executor(kWalletHistoryCommand, params, [guard, capturedGenId, networkName](const QVariant &data) {
+    m_executor(kWalletHistoryCommand, fullRequest, [guard, capturedGenId, networkName](const QVariant &data) {
         if (!guard || guard->m_shuttingDown)
         {
             return;
@@ -318,7 +389,6 @@ void TransactionHistoryCache::executeRequest(const PendingRequest &request)
     });
 }
 
-// ==================== Core Operations ====================
 
 void TransactionHistoryCache::setTransactions(const QString &walletName,
                                               const QString &networkName,
@@ -479,7 +549,6 @@ bool TransactionHistoryCache::hasData(const QString &walletName, const QString &
            !walletData.networks[networkName].transactions.isEmpty();
 }
 
-// ==================== Pagination ====================
 
 int TransactionHistoryCache::getNextPaginationOffset(const QString &walletName, const QString &networkName) const
 {
@@ -598,7 +667,6 @@ void TransactionHistoryCache::setTotalAvailable(const QString &walletName,
     m_cache[walletName].networks[networkName].metadata.totalAvailable = total;
 }
 
-// ==================== Metadata ====================
 
 TransactionHistoryCache::CacheMetadata TransactionHistoryCache::getMetadata(
     const QString &walletName,
@@ -649,7 +717,6 @@ bool TransactionHistoryCache::isDataChanged(const QString &walletName,
     return m_cache[walletName].networks[networkName].metadata.rawDataHash != newHash;
 }
 
-// ==================== Clearing ====================
 
 void TransactionHistoryCache::clearNetwork(const QString &walletName, const QString &networkName)
 {
@@ -702,7 +769,6 @@ void TransactionHistoryCache::removeNetworks(const QStringList &networks)
                     .arg(networks.join(", "));
 }
 
-// ==================== Utilities ====================
 
 QStringList TransactionHistoryCache::cachedWallets() const
 {
@@ -785,7 +851,6 @@ void TransactionHistoryCache::trimCache()
     }
 }
 
-// ==================== Request Callbacks ====================
 
 void TransactionHistoryCache::onRequestFinished(const QString &networkName, const QVariant &data)
 {
@@ -908,7 +973,6 @@ void TransactionHistoryCache::onRequestFailed(const QString &networkName, const 
     processNextRequest();
 }
 
-// ==================== Loading State ====================
 
 void TransactionHistoryCache::setLoading(bool loading)
 {
@@ -926,7 +990,6 @@ void TransactionHistoryCache::setLoading(bool loading)
     }
 }
 
-// ==================== Total Count ====================
 
 int TransactionHistoryCache::totalCount() const
 {
@@ -962,7 +1025,6 @@ void TransactionHistoryCache::updateTotalCount()
     // The actual count is computed in totalCount()
 }
 
-// ==================== Auto-Refresh ====================
 
 void TransactionHistoryCache::setAutoRefreshEnabled(bool enabled)
 {

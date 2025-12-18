@@ -32,7 +32,7 @@ Page {
         var data = ["All time", false]
         modelHistory.setCurrentPeriod(data)
         modelHistory.setNetworkFilter(walletModule.currentNetworkName)
-        modelHistory.setLastActions(true)
+        txExplorerModule.setHistoryMode(false)
 
         logicWallet.updateWalletModel()
         isRcvWallets = tokenModel.count
@@ -41,7 +41,7 @@ Page {
     Component.onDestruction:
     {
         modelHistory.setNetworkFilter("All")
-        modelHistory.setLastActions(false)
+        txExplorerModule.setHistoryMode(true)
     }
 
     ColumnLayout

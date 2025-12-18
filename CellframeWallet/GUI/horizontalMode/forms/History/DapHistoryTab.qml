@@ -94,7 +94,7 @@ DapPage
 
         modelHistory.setFilterString()
         modelHistory.setCurrentStatus(currentStatus)
-        modelHistory.setLastActions(false)
+        txExplorerModule.setHistoryMode(true)
         txExplorerModule.txExplorerActive = true
         txExplorerModule.statusProcessing = true
         
@@ -103,7 +103,7 @@ DapPage
     
     onVisibleChanged: {
         if (visible) {
-            modelHistory.setLastActions(false);
+            txExplorerModule.setHistoryMode(true);
             txExplorerModule.txExplorerActive = true;
             txExplorerModule.loadInitialHistory(true);
         } else {

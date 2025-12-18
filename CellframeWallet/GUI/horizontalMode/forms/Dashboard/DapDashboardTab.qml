@@ -119,7 +119,7 @@ DapPage {
             if(dashboardScreen.currentTab === dashboardScreen.tokensPage)
             {
                 txExplorerModule.statusProcessing = true;
-                modelHistory.setLastActions(true);
+                txExplorerModule.setHistoryMode(false);
 
                 dapRightPanel.clear();
                 setRightPanel(lastActionsWallet)
@@ -265,14 +265,14 @@ DapPage {
 
         walletModule.statusProcessing = true;
         txExplorerModule.statusProcessing = true;
-        modelHistory.setLastActions(true);
+        txExplorerModule.setHistoryMode(false);
         txExplorerModule.txExplorerActive = false;
         txExplorerModule.loadInitialHistory(false);
     }
     
     onVisibleChanged: {
         if (visible) {
-            modelHistory.setLastActions(true);
+            txExplorerModule.setHistoryMode(false);
             txExplorerModule.txExplorerActive = false;
             txExplorerModule.loadInitialHistory(false);
         }
@@ -282,7 +282,7 @@ DapPage {
     Component.onDestruction: {
         walletModule.statusProcessing = false;
         txExplorerModule.statusProcessing = false;
-        modelHistory.setLastActions(false);
+        txExplorerModule.setHistoryMode(true);
         sharedFundsController.clearSelectedSharedFund();
         dapRightPanel.clear();
     }

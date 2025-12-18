@@ -398,7 +398,7 @@ Page
 
     Component.onCompleted:
     {
-        modelHistory.setLastActions(false)
+        txExplorerModule.setHistoryMode(true)
         var data = ["All time", false]
         modelHistory.setCurrentPeriod(data)
         modelHistory.setNetworkFilter("All")

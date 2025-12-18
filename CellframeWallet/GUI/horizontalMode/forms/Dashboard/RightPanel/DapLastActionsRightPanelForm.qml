@@ -306,14 +306,14 @@ DapRectangleLitAndShaded {
         modelHistory.setCurrentStatus("All statuses");
         modelHistory.setCurrentPeriod(["All time", false]);
         modelHistory.setNetworkFilter("All");
-        modelHistory.setLastActions(true);
+        txExplorerModule.setHistoryMode(false);
         txExplorerModule.txExplorerActive = false;
         txExplorerModule.loadInitialHistory(false);
     }
     
     onVisibleChanged: {
         if (visible) {
-            modelHistory.setLastActions(true);
+            txExplorerModule.setHistoryMode(false);
             txExplorerModule.txExplorerActive = false;
             txExplorerModule.loadInitialHistory(false);
         }
