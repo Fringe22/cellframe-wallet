@@ -13,9 +13,7 @@
 #include "Web3Method.h"
 
 // ==================== Wallet Methods ====================
-#include "GetWalletsMethod.h"
-#include "GetWalletDataMethod.h"
-#include "GetWalletsWithDataMethod.h"
+#include "WalletMethods.h"  // GetWallets, GetWalletData, GetWalletsWithData, GetWalletOutputs
 
 // ==================== Network Methods ====================
 #include "GetNetworksMethod.h"
@@ -35,9 +33,8 @@
 #include "DisconnectMethod.h"
 
 // ==================== Transaction Methods ====================
-#include "GetTransactionsMethod.h"
+#include "TransactionsMethods.h"  // GetTransactions, TxCreateJson, CondTxCreate, CreateCertificate, CreateOrder
 #include "SendTransactionMethod.h"
-#include "TransactionMethods.h"  // TxCreateJson, CondTxCreate, CreateCertificate, CreateOrder, GetWalletOutputs
 #include "CondTxMethods.h"  // CondTxRefill, CondTxRemove, CondTxInfo, CondTxList
 
 // ==================== Mempool & Queue Methods ====================
@@ -46,10 +43,8 @@
 // ==================== Staking Methods ====================
 #include "GetStakeKeysMethod.h"
 #include "GetListKeysMethod.h"  // cellframe_getListKeys
-#include "StakeMethod.h"
-#include "UnstakeMethod.h"
 #include "DelegateMethod.h"
-#include "StakingMethods.h"  // StakeLockHold, StakeLockTake, SrvStakeDelegate, SrvStakeInvalidate, CreateOrderStaker, CreateOrderValidator
+#include "StakingMethods.h"  // Stake, Unstake, StakeLockHold, StakeLockTake, SrvStakeDelegate, SrvStakeInvalidate, CreateOrderStaker, CreateOrderValidator
 
 // ==================== Certificate Methods ====================
 #include "GetCertificatesMethod.h"
@@ -61,8 +56,7 @@
 #include "VotingMethods.h"  // VotingList, VotingDump, VotingCreate, VotingVote
 
 // ==================== Shared Transaction Methods ====================
-#include "SharedMethods.h"  // TxSharedHold, TxSharedTake, TxSharedRefill
-#include "TxSharedSignMethod.h"  // cellframe_txSharedSign
+#include "WalletSharedMethods.h"  // TxSharedHold, TxSharedTake, TxSharedRefill, TxSharedSign
 
 // ==================== VPN Methods ====================
 #include "VpnMethods.h"  // GetVpnServerList
