@@ -111,7 +111,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         Layout.alignment: Qt.AlignVCenter
                         text: popupTitle
-                        font: mainFont.dapFont.bold16
+                        font: mainFont.dapFont.bold15
                         lineHeight: 24
                         lineHeightMode: Text.FixedHeight
                         color: currTheme.white
@@ -332,10 +332,13 @@ Item {
         cached: true
     }
 
-    function hide() {
+    function hide()
+    {
+        outdatedWallets = []
         backgroundFrame.opacity = 0.0;
         walletsFrame.opacity = 0.0;
         visible = false;
+        walletOutdatedChecker.windowClosed()
     }
 
     function smartOpen(title, message, wallets) {
@@ -347,7 +350,8 @@ Item {
 
     function show() {
         // Ensure there is at least one wallet in the list
-        if (outdatedWallets.length === 0) {
+        if(outdatedWallets.length === 0)
+        {
             hide();
             return;
         }
@@ -355,56 +359,6 @@ Item {
         visible = true;
         backgroundFrame.opacity = 0.56;
         walletsFrame.opacity = 1;
-    }
-
-    function updateOutdatedWalletsList() {
-        var newOutdatedWallets = [];
-        for (var i = 0; i < walletModelList.count; i++) {
-            var wallet = walletModelList.get(i);
-            if (wallet && wallet.isSignatureOutdated) {
-                var walletData = {
-                    "name": wallet.walletName,
-                    "signature": wallet.signature,
-                    "isOutdated": wallet.isSignatureOutdated,
-                    "statusProtected": wallet.statusProtected,
-                    "isMigrate": wallet.isMigrate,
-                    "isNodeWallet": wallet.isNodeWallet
-                };
-                newOutdatedWallets.push(walletData);
-            }
-        }
-        outdatedWallets = newOutdatedWallets;
-        if (visible) {
-            walletsListView.model = null;
-            walletsListView.model = outdatedWallets;
-        }
-        if (outdatedWallets.length === 0 && visible) {
-            hide();
-        }
-    }
-
-    Connections {
-        target: walletModelList
-        function onDataChanged() {
-            if (visible) {
-                updateOutdatedWalletsList();
-            }
-        }
-    }
-
-    Connections {
-        target: walletModule
-        function onShowOutdatedWalletsPopup(title, message, wallets) {
-            popupTitle = title;
-            popupMessage = message;
-            outdatedWallets = wallets;
-            // refresh model if already visible
-            if (visible) {
-                walletsListView.model = null;
-                walletsListView.model = outdatedWallets;
-            }
-            show();
-        }
     }
 }
 

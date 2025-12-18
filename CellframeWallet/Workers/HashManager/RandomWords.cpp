@@ -1,4 +1,4 @@
-#include "randomwords.h"
+#include "RandomWords.h"
 
 #include <QFile>
 #include <QRandomGenerator>

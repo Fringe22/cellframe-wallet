@@ -91,6 +91,12 @@ ApplicationWindow {
                 }
             }
             opacity: isMobile ? 0 : visible ? 1 : 0
+            MouseArea
+            {
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: loadScreen.visible
+            }
         }
 
         Timer {

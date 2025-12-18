@@ -17,6 +17,8 @@ DapRectangleLitAndShaded {
     property alias titleCertificateTextInput: titleCertificateTextInput
 
     property string storageLocation: ""
+    property bool isSeed: false
+    property bool isRecoveryMode: false  // New property to control recovery mode
 
     property bool requiredFieldValid: false
 
@@ -225,11 +227,11 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30
-                visible: app.nodeMode === 0
+                visible: app.nodeMode === 0 && modulesController.isNodeInstalled
 
                 Text {
                     color: currTheme.white
-                    text: qsTr("Wallet storage location")
+                    text: qsTr("Certificate storage location")
                     font: mainFont.dapFont.medium12
                     horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
@@ -256,7 +258,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 Layout.leftMargin: 23
                 Layout.topMargin: 13
-                visible: app.nodeMode === 0
+                visible: app.nodeMode === 0 && modulesController.isNodeInstalled
 
                 ColumnLayout
                 {
@@ -285,6 +287,136 @@ DapRectangleLitAndShaded {
                         implicitHeight: indicatorInnerSize
                         fontRadioButton: mainFont.dapFont.regular16
                         onClicked: storageLocation = "Node"
+                    }
+                }
+            }
+
+            Rectangle {
+                id: frameSeed
+                Layout.topMargin: 13 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                color: currTheme.mainBackground
+                height: 30
+                visible: app.nodeMode === 0 && !isRecoveryMode
+
+                Text {
+                    color: currTheme.white
+                    text: qsTr("Using the seed phrase")
+                    font: mainFont.dapFont.medium12
+                    horizontalAlignment: Text.AlignLeft
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
+                }
+
+                DapToolTipInfo{
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16 * guiApp.scaleFactor
+                    anchors.verticalCenter: parent.verticalCenter
+                    contentText: qsTr("Generation - generation of the default certificate. It will be\n" +
+                                      "impossible to restore such a certificate.\n\n" +
+                                      "Generation with seed - generation of a certificate using a seed\n" +
+                                      "phrase. If you save the seed phrase, then such a certificate\n" +
+                                      "can be recreatedusing the saved seed phrase.")
+                    sourceSize: Qt.size(16 * guiApp.scaleFactor, 16 * guiApp.scaleFactor)
+                }
+            }
+
+            Rectangle {
+                id: frameChooseSeed
+                height: 102 * guiApp.scaleFactor
+                color: "transparent"
+                Layout.fillWidth: true
+                Layout.leftMargin: 23
+                Layout.topMargin: 13
+                visible: app.nodeMode === 0 && !isRecoveryMode
+
+                ColumnLayout
+                {
+                    id: columnChooseSeed
+                    spacing: 10
+                    anchors.fill: parent
+
+                    DapRadioButton {
+                        id: buttonSelectionNoSeed
+                        Layout.fillWidth: true
+                        nameRadioButton: qsTr("Generation")
+                        checked: true
+                        indicatorInnerSize: 46
+                        spaceIndicatorText: 3
+                        fontRadioButton: mainFont.dapFont.regular16
+                        implicitHeight: indicatorInnerSize
+                        onClicked: isSeed = false
+                    }
+
+                    DapRadioButton {
+                        id: buttonSelectionExportSeed
+                        Layout.fillWidth: true
+                        nameRadioButton: qsTr("Generation with seed")
+                        indicatorInnerSize: 46
+                        spaceIndicatorText: 3
+                        implicitHeight: indicatorInnerSize
+                        fontRadioButton: mainFont.dapFont.regular16
+                        onClicked: isSeed = true
+                    }
+                }
+            }
+
+            Rectangle {
+                id: frameRecoveryMethod
+                color: currTheme.mainBackground
+                height: 30 * guiApp.scaleFactor
+                Layout.topMargin: 13 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                visible: isRecoveryMode || buttonSelectionExportSeed.checked
+
+                Text {
+                    id: textRecoveryMethod
+                    color: currTheme.white
+                    text: qsTr("Recovery method")
+                    font: mainFont.dapFont.medium12
+                    horizontalAlignment: Text.AlignLeft
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16 * guiApp.scaleFactor
+                }
+            }
+
+            Rectangle {
+                id: frameChooseRecoveryMethod
+                height: columnChooseRecoveryMethod.implicitHeight
+                color: "transparent"
+                Layout.fillWidth: true
+                //            Layout.margins: 15
+                Layout.leftMargin: 23 * guiApp.scaleFactor
+                Layout.topMargin: 13 * guiApp.scaleFactor
+                visible: isRecoveryMode || buttonSelectionExportSeed.checked
+
+                ColumnLayout {
+                    id: columnChooseRecoveryMethod
+                    spacing: 10 * guiApp.scaleFactor
+                    anchors.fill: parent
+
+                    DapRadioButton {
+                        id: buttonSelectionWords
+                        Layout.fillWidth: true
+                        nameRadioButton: qsTr("24 words")
+                        checked: true
+                        indicatorInnerSize: 46 * guiApp.scaleFactor
+                        spaceIndicatorText: 3 * guiApp.scaleFactor
+                        fontRadioButton: mainFont.dapFont.regular16
+                        implicitHeight: indicatorInnerSize
+                    }
+
+                    DapRadioButton {
+                        id: buttonSelectionWords12
+                        Layout.fillWidth: true
+                        nameRadioButton: qsTr("12 words")
+                        checked: false
+                        indicatorInnerSize: 46 * guiApp.scaleFactor
+                        spaceIndicatorText: 3 * guiApp.scaleFactor
+                        fontRadioButton: mainFont.dapFont.regular16
+                        implicitHeight: indicatorInnerSize
                     }
                 }
             }
@@ -383,7 +515,7 @@ DapRectangleLitAndShaded {
 
                 // Layout.bottomMargin: 20 * guiApp.scaleFactor
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignBottom
-                textButton: qsTr("Create")
+                textButton: isRecoveryMode ? qsTr("Recovery") : qsTr("Create")
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 fontButton: mainFont.dapFont.medium14
@@ -391,18 +523,37 @@ DapRectangleLitAndShaded {
                 onClicked: {   //enabled when requiredFieldValid
                     if (checkOptionalField())
                     {
-                        // console.info("FLOWPOINT createCertificate", certName, certType)
+                        var metaData = models.createCertificateOptional.getDataToJson()
+                        if(app.nodeMode === 0 && !modulesController.isNodeInstalled)
+                        {
+                            storageLocation = "Wallet"
+                        }
 
                         var createCertRequest = {
-                                                "certName": titleCertificateTextInput.text,
-                                                "signCert": signatureTypeCertificateComboBox.selectedSignature,
-                                                "storage": storageLocation
-                                                }
-                        var metaData = models.createCertificateOptional.getDataToJson()
-                        for (var key in metaData) {
-                            createCertRequest[key] = metaData[key]
+                            "certName": titleCertificateTextInput.text,
+                            "signCert": signatureTypeCertificateComboBox.selectedSignature,
+                            "storage": storageLocation,
+                            "metaData": metaData
                         }
-                        certificatesModule.createCertificate(createCertRequest)
+                        if(certificatesModule.dataCheck(createCertRequest))
+                        {
+                            // Check if seed phrase generation is selected OR recovery mode
+                            if(isRecoveryMode || buttonSelectionExportSeed.checked)
+                            {
+                                // Determine number of words based on selection
+                                var wordsCount = buttonSelectionWords12.checked ? 12 : 24;
+
+                                // Enrich single request container and open new panel
+                                createCertRequest.wordsCount = wordsCount;
+                                createCertRequest.isRecovery = isRecoveryMode;
+                                certificateNavigator.openCreateCertificateWithSeedItem(createCertRequest);
+                            }
+                            else
+                            {
+                                // Use old direct certificate creation
+                                certificatesModule.createCertificate(createCertRequest)
+                            }
+                        }
                     }
                     else
                         console.warn("not valid optional field")

@@ -1,53 +1,46 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import Qt.labs.platform 1.0
 import "qrc:/widgets"
 import "../../../"
 import "../../controls"
-import qmlclipboard 1.0
 
 DapRectangleLitAndShaded {
-    //    dapButtonClose.normalImageButton: pathResources + pathTheme + "/back_icon.png"
-    //    dapButtonClose.hoverImageButton:  pathResources + pathTheme + "/back_icon_hover.png"
-
-    //    dapButtonClose.heightImageButton: 14
-    //    dapButtonClose.widthImageButton: 13
-
-    QMLClipboard {
-        id: clipboard
-    }
-
+    id: root
+    
+    // Property aliases for compatibility
+    property alias dapButtonClose: itemButtonClose
+    property alias dapSeedPhraseWidget: recoveryWidget
+    property alias dapBackupFileName: backupFileName
+    
+    // Legacy aliases for old code compatibility
+    property alias dapButtonAction: recoveryWidget.copyButton
+    property alias dapButtonNext: recoveryWidget.nextButton
+    property alias dapWordsGrid: recoveryWidget
+    property alias dapTextTopMessage: textTopMessage
+    property alias dapTextMethod: textMethod
+    
+    // Properties from original
     property string warning1
     property string warning2
-
     property int fieldsNumber: logicWallet.is12Words ? 12 : 24
-
-    property alias dapButtonClose: itemButtonClose
-
-    property alias dapButtonAction: actionButton
-    property alias dapButtonNext: nextButton
-
-    property alias dapTextMethod: textMethod
-
-    property alias dapWordsGrid: wordsGrid
-    property alias dapBackupFileName: backupFileName
-
-    property alias dapTextTopMessage: textTopMessage
-    //    property alias dapTextBottomMessage: textBottomMessage
+    
+    // Styling
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
-
+    
     contentData: ColumnLayout {
         anchors.fill: parent
         spacing: 0
-
-        //Header
+        
+        // Header with back button and title
         Item {
             Layout.fillWidth: true
             height: 42 * guiApp.scaleFactor
-
+            
             HeaderButtonForRightPanels {
                 id: itemButtonClose
                 anchors.left: parent.left
@@ -57,11 +50,11 @@ DapRectangleLitAndShaded {
                 width: 20 * guiApp.scaleFactor
                 heightImage: 20 * guiApp.scaleFactor
                 widthImage: 20 * guiApp.scaleFactor
-
+                
                 normalImage: pathResources + pathTheme + "/icons/other/back.svg"
                 hoverImage: pathResources + pathTheme + "/icons/other/back_hover.svg"
             }
-
+            
             Text {
                 id: textHeader
                 text: logicWallet.restoreWalletMode ? qsTr("Restore wallet") : qsTr("New wallet")
@@ -69,17 +62,19 @@ DapRectangleLitAndShaded {
                 anchors.left: itemButtonClose.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: 10 * guiApp.scaleFactor
-
+                
                 font: mainFont.dapFont.bold14
                 color: currTheme.white
             }
         }
-        //Body
+        
+        // Method label for legacy compatibility
         Rectangle {
             id: frameMethod
             Layout.fillWidth: true
             color: currTheme.mainBackground
             height: 30 * guiApp.scaleFactor
+            
             Text {
                 id: textMethod
                 color: currTheme.white
@@ -92,7 +87,8 @@ DapRectangleLitAndShaded {
                 anchors.leftMargin: 16 * guiApp.scaleFactor
             }
         }
-
+        
+        // Top message
         Item {
             Layout.fillWidth: true
             Layout.topMargin: 20 * guiApp.scaleFactor
@@ -100,7 +96,7 @@ DapRectangleLitAndShaded {
             Layout.alignment: Qt.AlignHCenter
             Layout.leftMargin: 15 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
-
+            
             Text {
                 id: textTopMessage
                 anchors.fill: parent
@@ -109,6 +105,18 @@ DapRectangleLitAndShaded {
                 wrapMode: Text.WordWrap
                 font.family: "Quicksand"
                 font.pixelSize: logicWallet.walletRecoveryType === "Words" ? 12 : 14
+
+                text: {
+                    if(logicWallet.walletRecoveryType === "Words") {
+                        return logicWallet.restoreWalletMode 
+                            ? qsTr("Copy the previously saved words to the clipboard and click the 'Paste' button.")
+                            : qsTr("Keep these words in a safe place. They will be required to restore your wallet in case of loss of access to it.")
+                    } else {
+                        return logicWallet.restoreWalletMode
+                            ? qsTr("Click the 'Load' button and select the previously saved backup file.")
+                            : qsTr("Click the 'Save' button and keep backup file in a safe place. They will be required to restore your wallet in case of loss of access to it.")
+                    }
+                }
             }
         }
 
@@ -116,193 +124,109 @@ DapRectangleLitAndShaded {
             id: topMargin
             Layout.fillWidth: true
             height: 20 * guiApp.scaleFactor
-        }
+        } 
 
-        ScrollView {
-            id: scrollView
-            visible: logicWallet.walletRecoveryType === "Words"
-            Layout.preferredHeight: logicWallet.walletRecoveryType === "Words" ? 298 * guiApp.scaleFactor : 0
+        // Main seed phrase widget (only for Words mode)
+        DapSeedPhraseWidget {
+            id: recoveryWidget
             Layout.fillWidth: true
-            clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-            ScrollBar.vertical.policy: ScrollBar.AsNeeded
-            contentWidth: parent.width
-            contentHeight: wordsGrid.height + 20 * guiApp.scaleFactor
+            Layout.fillHeight: true
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            visible: logicWallet.walletRecoveryType === "Words"
+            
+            fieldsNumber: root.fieldsNumber
+            restoreMode: logicWallet.restoreWalletMode
+            buttonsAreaHeight: 96  // Reduced height for buttons area
+            
+            // Pass theme colors
+            fieldBackgroundColor: currTheme.mainBackground
+            fieldBorderColor: currTheme.input
+            fieldTextColor: currTheme.placeHolderTextColor
+            fieldNumberColor: currTheme.lightGreen
+            
+            scaleFactor: guiApp.scaleFactor
+            fieldRadius: 4
+            buttonRadius: currTheme.radiusButton
+            
+            clearIconPath: pathResources + pathTheme + "/icons/other/x_mark_white.svg"
+            clearIconHoverPath: pathResources + pathTheme + "/icons/other/x_mark.svg"
+            clearAllIconPath: pathResources + pathTheme + "/icons/other/icon_reload.svg"
+            clearAllIconHoverPath: pathResources + pathTheme + "/icons/other/icon_reload_hover.svg"
+            clearAllTextColor: currTheme.white
+            clearAllTextHoverColor: currTheme.lime
+            
+            // Handle copy/paste requests from component
+            onCopyWordsRequested: {
+                if(logicWallet.walletRecoveryType === "Words") {
+                    walletHashManager.copyWordsToClipboard();
+                    recoveryWidget.setEnableNext(true);
 
-            function scrollToField(fieldIndex) {
-                var field = wordsGrid.children[fieldIndex];
-                if (field && scrollView && scrollView.contentItem) {
-                    var currentY = scrollView.contentItem.contentY;
-                    var viewHeight = scrollView.height;
-                    var fieldY = field.y;
-                    var fieldHeight = field.height;
-                    var fieldTop = fieldY;
-                    var fieldBottom = fieldY + fieldHeight;
-                    var viewTop = currentY;
-                    var viewBottom = currentY + viewHeight;
-                    var targetY = 0;
-                    if (fieldBottom > viewBottom) {
-                        targetY = currentY + (fieldBottom - viewBottom);
-                        scrollView.contentItem.contentY = Math.max(0, targetY);
-                    } else if (fieldTop < viewTop) {
-                        targetY = currentY - (viewTop - fieldTop);
-                        scrollView.contentItem.contentY = Math.max(0, targetY);
-                    }
+                    // Show notification
+                    mainWindow.infoItem.showInfo(
+                        0, 0,
+                        mainWindow.width * 0.5,
+                        8 * guiApp.scaleFactor,
+                        qsTr("Words copied"),
+                        pathResources + pathTheme + "/icons/other/check_icon.png"
+                    );
                 }
             }
-
-            ColumnLayout {
-                width: parent.width
-                spacing: 16 * guiApp.scaleFactor
-
-                Grid {
-                    id: wordsGrid
-
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 16 * guiApp.scaleFactor
-                    Layout.rightMargin: 16 * guiApp.scaleFactor
-
-                    columns: 2
-                    columnSpacing: 8 * guiApp.scaleFactor
-                    rowSpacing: 8 * guiApp.scaleFactor
-
-                    visible: true
-
-                    Repeater {
-                        model: fieldsNumber
-
-                        Item {
-                            width: 155 * guiApp.scaleFactor
-                            height: 42 * guiApp.scaleFactor
-
-                            DapTextField {
-                                id: currWordField
-                                anchors.fill: parent
-                                text: index < wordsModel.length ? wordsModel[index] : ""
-                                leftPadding: 22 * guiApp.scaleFactor
-                                rightPadding: logicWallet.restoreWalletMode ? 26 * guiApp.scaleFactor : 8 * guiApp.scaleFactor
-                                font.family: "Quicksand"
-                                font.pixelSize: 16
-                                color: currTheme.placeHolderTextColor
-                                backgroundColor: currTheme.mainBackground
-                                horizontalAlignment: Text.AlignLeft
-                                borderWidth: 1 * guiApp.scaleFactor
-                                borderRadius: 4 * guiApp.scaleFactor
-                                selectByMouse: true
-                                contextMenuEnabled: true
-                                regExpValidator: /[A-Za-z\-]+/
-
-                                readOnly: !logicWallet.restoreWalletMode
-
-                                EnterKey.type: (index  === fieldsNumber - 1) ? Qt.EnterKeyDone : Qt.EnterKeyNext
-
-                                onActiveFocusChanged: {
-                                    if (activeFocus) {
-                                        // Request scroll when field gains focus
-                                        scrollView.scrollToField(index);
-                                    }
-                                }
-
-                                onTextChanged: {
-                                    if (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
-                                        walletHashManager.updateWord(text, index);
-
-                                        var allFieldsFilled = true;
-                                        for (var i = 0; i < fieldsNumber; i++) {
-                                            var field = wordsGrid.children[i].children[0];
-                                            if (!field || !field.text || field.text === "") {
-                                                allFieldsFilled = false;
-                                                break;
-                                            }
-                                        }
-
-                                        dapButtonNext.enabled = allFieldsFilled;
-                                    }
-                                }
-
-                                DapContextMenu {
-                                    Component.onCompleted: {
-                                        setCustomPasteHandler(true)
-                                    }
-                                    onCustomPaste: {
-                                        if (logicWallet.walletRecoveryType === "Words") {
-                                            var words = clipboard.getText().split(" ");
-                                            if (words.length === 1) {
-                                                parent.paste();
-                                            } else {
-                                                if (logicWallet.restoreWalletMode) {
-                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard();
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Keys.onPressed: function (event) {
-                                    if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
-                                        event.accepted = true;
-                                        if (logicWallet.walletRecoveryType === "Words") {
-                                            var words = clipboard.getText().split(" ");
-                                            if (words.length === 1) {
-                                                paste();
-                                            } else {
-                                                if (logicWallet.restoreWalletMode) {
-                                                    dapButtonNext.enabled = walletHashManager.pasteWordsFromClipboard();
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            Text {
-                                z: 1
-                                x: 6.37 * guiApp.scaleFactor
-                                y: 5.5 * guiApp.scaleFactor
-                                text: (index + 1).toString()
-                                color: currTheme.lightGreen
-                                font.family: "Quicksand"
-                                font.pixelSize: 12
-                            }
-
-                            Image {
-                                id: clearFieldButton
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.rightMargin: 8 * guiApp.scaleFactor
-                                sourceSize.width: 18 * guiApp.scaleFactor
-                                sourceSize.height: 18 * guiApp.scaleFactor
-                                source: areaClear.containsMouse ? pathResources + pathTheme + "/icons/other/x_mark.svg"
-                                                                : pathResources + pathTheme + "/icons/other/x_mark_white.svg"
-                                visible: logicWallet.restoreWalletMode
-
-                                MouseArea {
-                                    id: areaClear
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: {
-                                        walletHashManager.updateWord("", index);
-                                        walletHashManager.forceWordsModelUpdate();
-                                        dapButtonNext.enabled = false;
-                                        if (!logicWallet.restoreWalletMode) {
-                                            dapButtonAction.enabled = false;
-                                        }
-                                    }
-                                }
-                            }
+            
+            onPasteWordsRequested: {
+                if(logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) {
+                    Qt.callLater(function() {
+                        if(typeof wordsModel !== "undefined") {
+                            recoveryWidget.setWordsModel(wordsModel);
                         }
+                    });
+                    var allFilled = walletHashManager.pasteClipboardWords();
+                    recoveryWidget.setEnableNext(allFilled);
+                }
+            }
+            
+            onClearAllClicked: {
+                walletHashManager.clearWords();
+                recoveryWidget.setEnableNext(false);
+            }
+            
+            onNextClicked: {
+                // Handle next button click
+                if(logicWallet.restoreWalletMode) 
+                {
+                    if(logicWallet.walletRecoveryType === "Words") 
+                    {
+                        walletHashManager.getHashForWords(walletInfo.password)
+                    } 
+                    else 
+                    {
+                        walletHashManager.getHashForFile(walletInfo.password)
                     }
+                    createWalletFunc();
+                } 
+                else 
+                {
+                    // Show awareness popup for new wallet
+                    mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
+                }
+            }
+            
+            onWordChanged: function(index, word) {
+                if(logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) 
+                {
+                    walletHashManager.updateWord(word, index);
                 }
             }
         }
-
+        
+        // Backup file name display (for file recovery mode)
         Text {
             id: backupFileName
             Layout.fillWidth: true
-            Layout.preferredHeight: 40 * guiApp.scaleFactor
+            Layout.preferredHeight: logicWallet.walletRecoveryType === "File" ? 40 * guiApp.scaleFactor : 0
             Layout.leftMargin: 16 * guiApp.scaleFactor
-
+            visible: logicWallet.walletRecoveryType === "File"
+            
             color: "#C7C6CE"
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignLeft
@@ -310,103 +234,234 @@ DapRectangleLitAndShaded {
             font.family: "Quicksand"
             font.pixelSize: 14
         }
-
+        
+        // Buttons for File mode
         Item {
-            Layout.preferredHeight: 16 * guiApp.scaleFactor
-        }
-
-        Item {
-            Layout.fillHeight: true
-        }
-
-        ColumnLayout {
-            id: bottomPlace
             Layout.fillWidth: true
-            spacing: 16 * guiApp.scaleFactor
-
-            Item {
-                //Layout.topMargin: 16 * guiApp.scaleFactor
-                Layout.alignment: Qt.AlignHCenter
-                width: 90 * guiApp.scaleFactor
-                height: (logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode) ? 28 * guiApp.scaleFactor : 0
-                visible: logicWallet.walletRecoveryType === "Words" && logicWallet.restoreWalletMode
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Clear input")
-                    color: clearAllArea.containsMouse ? currTheme.lime
-                                                      : currTheme.white
-                    font.family: "Quicksand"
-                    font.pixelSize: 12
-                }
-
-                Image {
-                    anchors.right: parent.right
-                    rotation: 180
-                    sourceSize.width: 28 * guiApp.scaleFactor
-                    sourceSize.height: 28 * guiApp.scaleFactor
-                    source: clearAllArea.containsMouse ? pathResources + pathTheme + "/icons/other/icon_reload_hover.svg"
-                                                       : pathResources + pathTheme + "/icons/other/icon_reload.svg"
-                }
-
-                MouseArea {
-                    id: clearAllArea
-                    hoverEnabled: true
-                    anchors.fill: parent
-                    onClicked: {
-                        walletHashManager.clearWords();
-                        dapButtonNext.enabled = false;
-                        if (!logicWallet.restoreWalletMode) {
-                            dapButtonAction.enabled = false;
+            Layout.fillHeight: true
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            visible: logicWallet.walletRecoveryType === "File"
+            
+            ColumnLayout {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 16 * guiApp.scaleFactor
+                spacing: 16 * guiApp.scaleFactor
+                
+                // Action buttons for File mode
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 36 * guiApp.scaleFactor
+                    spacing: 8 * guiApp.scaleFactor
+                    
+                    DapButton {
+                        id: fileActionButton
+                        Layout.preferredWidth: 155 * guiApp.scaleFactor
+                        Layout.preferredHeight: 36 * guiApp.scaleFactor
+                        textButton: logicWallet.restoreWalletMode ? qsTr("Load") : qsTr("Save")
+                        enabled: true
+                        
+                        implicitWidth: 155 * guiApp.scaleFactor
+                        implicitHeight: 36 * guiApp.scaleFactor
+                        horizontalAligmentText: Text.AlignHCenter
+                        fontButton: mainFont.dapFont.medium14
+                        
+                        onClicked: {
+                            if (!logicWallet.restoreWalletMode) {
+                                saveFileDialog.open()
+                            } else {
+                                openFileDialog.open()
+                            }
+                        }
+                    }
+                    
+                    DapButton {
+                        id: fileNextButton
+                        Layout.preferredWidth: 155 * guiApp.scaleFactor
+                        Layout.preferredHeight: 36 * guiApp.scaleFactor
+                        textButton: qsTr("Next")
+                        enabled: false
+                        
+                        implicitWidth: 155 * guiApp.scaleFactor
+                        implicitHeight: 36 * guiApp.scaleFactor
+                        horizontalAligmentText: Text.AlignHCenter
+                        fontButton: mainFont.dapFont.medium14
+                        
+                        onClicked: {
+                            if (logicWallet.restoreWalletMode) {
+                                walletHashManager.getHashForFile(walletInfo.password)
+                                createWalletFunc()
+                            } else {
+                                mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
+                            }
                         }
                     }
                 }
             }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.fillWidth: true
-                Layout.preferredHeight: 96 * guiApp.scaleFactor
-                Layout.leftMargin: 16 * guiApp.scaleFactor
-                Layout.rightMargin: 16 * guiApp.scaleFactor
-                spacing: 8 * guiApp.scaleFactor
-
-                DapButton {
-                    id: actionButton
-
-                    Layout.bottomMargin: 40 * guiApp.scaleFactor
-                    Layout.alignment: Qt.AlignHCenter
-
-                    implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 155 * guiApp.scaleFactor
-                    checkable: true
-                    horizontalAligmentText: Text.AlignHCenter
-                    indentTextRight: 0
-                    fontButton: mainFont.dapFont.medium14
-
-                    enabled: true
+        }
+        
+        // Bottom spacing
+        Item {
+            Layout.preferredHeight: 16 * guiApp.scaleFactor
+        }
+    }
+    
+    // Helper function to create wallet
+    function createWalletFunc() {
+        console.log("Create new wallet " + walletInfo.name);
+        console.log(walletInfo.signature_type);
+        
+        var argsRequest;
+        if(walletInfo.password === "") 
+        {
+            argsRequest = [
+                walletInfo.name,
+                walletInfo.signature_type,
+                walletInfo.recovery_hash,
+                logicWallet.walletStorageLocation
+            ];
+        } 
+        else 
+        {
+            argsRequest = [
+                walletInfo.name,
+                walletInfo.signature_type,
+                walletInfo.recovery_hash,
+                logicWallet.walletStorageLocation,
+                walletInfo.password
+            ];
+        }
+        
+        walletModule.createWallet(argsRequest);
+    }
+    
+    // File dialogs for File recovery mode
+    FileDialog {
+        visible: false
+        id: saveFileDialog
+        title: qsTr("Save wallet recovery file...")
+        fileMode: FileDialog.SaveFile
+        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
+        defaultSuffix: "walletbackup"
+        onAccepted: {
+            var path = saveFileDialog.file.toString();
+            walletHashManager.saveFile(path);
+            if (logicWallet.walletRecoveryType === "File") {
+                fileNextButton.enabled = true;
+            }
+        }
+        onRejected: {
+            if (logicWallet.walletRecoveryType === "File") {
+                fileActionButton.enabled = true;
+            }
+        }
+    }
+    
+    FileDialog {
+        visible: false
+        id: openFileDialog
+        title: qsTr("Open wallet recovery file...")
+        fileMode: FileDialog.OpenFile
+        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
+        onAccepted: {
+            var path = openFileDialog.file.toString();
+            walletHashManager.openFile(path, walletInfo.password);
+            if (logicWallet.walletRecoveryType === "File") {
+                fileNextButton.enabled = true;
+            }
+        }
+        onRejected: {
+            if (logicWallet.walletRecoveryType === "File") {
+                fileActionButton.enabled = true;
+            }
+        }
+    }
+    
+    // Connections for walletHashManager events
+    Connections {
+        target: walletHashManager
+        
+        function onSetHashString(hash) {
+            walletInfo.recovery_hash = hash;
+        }
+        
+        function onFileError() {
+            if (logicWallet.walletRecoveryType === "File") {
+                fileNextButton.enabled = false;
+                fileActionButton.enabled = true;
+                
+                var result = !logicWallet.restoreWalletMode 
+                    ? qsTr("File saving error.")
+                    : qsTr("File loading error.");
+                
+                mainWindow.infoItem.showInfo(
+                    185 * guiApp.scaleFactor, 0,
+                    mainWindow.width * 0.5,
+                    8 * guiApp.scaleFactor,
+                    result,
+                    pathResources + pathTheme + "/icons/other/no_icon.png"
+                );
+            }
+        }
+        
+        function onSetFileName(fileName) {
+            if (logicWallet.walletRecoveryType === "File") {
+                if (!logicWallet.restoreWalletMode) {
+                    backupFileName.text = qsTr("File saved") + "\n" + fileName;
+                } else {
+                    backupFileName.text = qsTr("File loaded") + "\n" + fileName;
                 }
-
-                DapButton {
-                    id: nextButton
-
-                    enabled: false
-
-                    Layout.bottomMargin: 40 * guiApp.scaleFactor
-                    Layout.alignment: Qt.AlignHCenter
-
-                    implicitHeight: 36 * guiApp.scaleFactor
-                    implicitWidth: 155 * guiApp.scaleFactor
-                    textButton: qsTr("Next")
-                    horizontalAligmentText: Text.AlignHCenter
-                    indentTextRight: 0
-                    fontButton: mainFont.dapFont.medium14
-
-                    onClicked: {
-                        dapWordsGrid.visible = true;
+            }
+        }
+    }
+    
+    // Initialize component
+    Component.onCompleted: {
+        console.log("DapRecoveryWalletRightPanelForm_New Component.onCompleted");
+        console.log("walletInfo.name", walletInfo.name);
+        
+        // Set words number
+        walletHashManager.setWordsNumber(logicWallet.is12Words ? 12 : 24);
+        walletInfo.recovery_hash = "";
+        
+        // Set warnings
+        if(logicWallet.walletRecoveryType === "Words") 
+        {
+            warning1 = qsTr("I'm aware that a wallet seed phrase can't be generated after wallet creation");
+            warning2 = qsTr("I'm aware that unless I save the seed phrase correctly I will lose access to my wallet after deleting it");
+            
+            if(!logicWallet.restoreWalletMode) 
+            {
+                walletHashManager.generateNewWords(walletInfo.password);
+                // Force immediate update of words in widget
+                Qt.callLater(function() 
+                {
+                    console.log("Force updating words model after generation");
+                    if(typeof wordsModel !== "undefined") 
+                    {
+                        recoveryWidget.setWordsModel(wordsModel);
                     }
-                }
+                });
+            } 
+            else 
+            {
+                walletHashManager.clearWords();
+                recoveryWidget.setEnableNext(false);
+            }
+        } 
+        else if(logicWallet.walletRecoveryType === "File") 
+        {
+            warning1 = qsTr("I'm aware that a wallet backup file can't be generated after wallet creation");
+            warning2 = qsTr("I'm aware that unless I have an undamaged backup file I will lose access to my wallet after deleting it");
+            
+            if(!logicWallet.restoreWalletMode) 
+            {
+                walletHashManager.generateNewFile(walletInfo.password);
             }
         }
     }

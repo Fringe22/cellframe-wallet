@@ -60,7 +60,7 @@ ColumnLayout {
 
             onTextChanged: {
                 setAddress.enabled = app.getRPCAddress() !== inputRpcAddress.text &&
-                                     inputRpcAddress.text !== "dev.rpc.cellframe.net";
+                                     inputRpcAddress.text !== "rpc.cellframe.net";
 
                 // Restore placeholder when text becomes empty
                 if (inputRpcAddress.text === "" && !inputRpcAddress.activeFocus) {

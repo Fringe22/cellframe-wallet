@@ -6,15 +6,12 @@
 #include <QStringList>
 #include <QByteArray>
 #include <QQmlContext>
-#include <QClipboard>
 
-// DAP SDK includes
 #include "dap_hash.h"
 
-#include "randomwords.h"
-#include "randomfile.h"
+#include "Workers/HashManager/DapHashManager.h"
 
-class WalletHashManager : public QObject
+class WalletHashManager : public DapHashManager
 {
     Q_OBJECT
     Q_PROPERTY(int walletVersion READ walletVersion WRITE setWalletVersion NOTIFY walletVersionChanged)
@@ -25,6 +22,7 @@ public:
 
     void setContext(QQmlContext *cont);
 
+    Q_INVOKABLE bool pasteClipboardWords();
 signals:
     void setHashString(const QString &hash);
     void clipboardError();
@@ -39,9 +37,7 @@ public slots:
     void generateNewWords(QString password);
     void getHashForWords(QString password);
     void clearWords();
-    void copyWordsToClipboard();
-    bool pasteWordsFromClipboard();
-    void updateWord(const QString& word, int index);
+        
     void setWordsNumber(int wordsNumber);
     void forceWordsModelUpdate();
 
@@ -55,20 +51,12 @@ public slots:
 private:
     void updateWordsModelAndHash();
     QString calculateHash(const QStringList &words, const QString &password);
-    QString calculateSHA3Hash(const QByteArray &data);
 
     QQmlContext *context;
-    QCryptographicHash cryptographicHash;
-    QString currentHash;
+    QCryptographicHash m_cryptographicHash;
+    QString m_currentHash;
 
-    // 24 words
-    RandomWords randomWords;
-    QClipboard *clipboard;
-    QStringList currentWords;
-
-    // backup file
-    RandomFile randomFile;
-    QByteArray currentData;
+    QByteArray m_currentData;
 
     int m_walletVersion{2}; // Default to version 2
     int words_number{24};

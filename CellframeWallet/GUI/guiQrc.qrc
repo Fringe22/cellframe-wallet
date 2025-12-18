@@ -42,6 +42,8 @@
         <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>verticalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/BaseTxBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/RefillBottomScreen.qml</file>
         <file>verticalMode/forms/dApps/logic/AppsLogic.qml</file>
         <file>verticalMode/forms/dApps/Parts/ColumnTextItem.qml</file>
         <file>verticalMode/forms/dApps/Parts/DapProgressBar.qml</file>
@@ -279,6 +281,18 @@
         <file>verticalMode/Resources/BlackTheme/icons/other/icon_reload_hover.svg</file>
         <file>verticalMode/forms/Settings/MenuBlocks/Generaltems/IPAddressInputWithHistory.qml</file>
         <file>verticalMode/forms/controls/MultiSignVerticalComponent.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/TokensScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/SharedFundsScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/ActionsSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/DetailsSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/KeyValueRow.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/VerificatorsSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/CreateSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/AddHashComponent.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/DoneCreateSharedFundsBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/DoneTxCreateBottomScreen.qml</file>
+        <file>verticalMode/forms/controls/BottomScreens/Transactions/WithdrawalBottomScreen.qml</file>
+        <file>verticalMode/forms/Wallets/Parts/sharedFunds/PendingWithdrawalsSharedFundsBottomScreen.qml</file>
     </qresource>
     <qresource prefix="/mode/horizontal">
         <file>horizontalMode/forms/Certificates/models/FindDelegateModel.qml</file>
@@ -290,6 +304,7 @@
         <file>horizontalMode/forms/Certificates/RightPanels/CertificateInfoItem.qml</file>
         <file>horizontalMode/forms/Certificates/RightPanels/CreateCertificateItem.qml</file>
         <file>horizontalMode/forms/Certificates/RightPanels/CreateFinishedItem.qml</file>
+        <file>horizontalMode/forms/Certificates/RightPanels/DapCreateCertificateWithSeedForm.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesActionsButtonList.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesListView.qml</file>
         <file>horizontalMode/forms/Certificates/CertificatesLogic.qml</file>
@@ -358,12 +373,9 @@
         <file>horizontalMode/forms/Dashboard/RightPanel/DapNewPaymentMainRightPanelForm.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/DapRecoveryWalletRightPanel.qml</file>
         <file>horizontalMode/forms/Dashboard/RightPanel/DapRecoveryWalletRightPanelForm.qml</file>
-        <file>horizontalMode/forms/Dashboard/DapDashboardCreateWalletsScreen.qml</file>
-        <file>horizontalMode/forms/Dashboard/DapDashboardNoWalletsScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTab.qml</file>
         <file>horizontalMode/forms/Dashboard/DapDashboardTopPanel.qml</file>
-        <file>horizontalMode/forms/Dashboard/DapDashboardWalletsShowScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapWalletSettingsPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapExportWalletPopup.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/DapRemoveWalletPopup.qml</file>
@@ -391,7 +403,6 @@
         <file>horizontalMode/forms/Logs/DapLogsTab.qml</file>
         <file>horizontalMode/forms/Logs/DapLogsTopPanel.qml</file>
         <file>horizontalMode/forms/Logs/fillModelScript.js</file>
-        <file>horizontalMode/forms/Logs/SelectorItem.qml</file>
         <file>horizontalMode/forms/MasterNode/parts/DapIsMasterNodeScreen.qml</file>
         <file>horizontalMode/forms/MasterNode/parts/DapStringInfoMasterNode.qml</file>
         <file>horizontalMode/forms/MasterNode/RightPanel/DapBaseMasterNodeRightPanel.qml</file>
@@ -721,6 +732,25 @@
         <file>horizontalMode/forms/controls/DapWeb3ErrorPopup.qml</file>
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
         <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>
+        <file>horizontalMode/forms/controls/SelectorItem.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/TokensScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/SharedFundsScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardCreateWalletsScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardNoWalletsScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardWalletsShowScreen.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DefaultSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/NewSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DoneCreateSharedFunds.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/AddHashComponent.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/SharedFundsActionsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/VerificatorsSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/PendingWindrawalsSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/BasePopupTransaction.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/PopupWithdrawalSharedFundsTransaction.qml</file>
+        <file>horizontalMode/forms/Dashboard/RightPanel/SharedFunds/DetailsSharedFundsRightPanel.qml</file>
+        <file>horizontalMode/forms/Dashboard/Components/KeyValueRow.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
+        <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -729,6 +759,9 @@
     </qresource>
     <qresource prefix="/">
         <file>main.qml</file>
+    </qresource>
+    <qresource prefix="/commonComponents">
+        <file alias="CFComboBox.qml">commonComponents/CFComboBox.qml</file>
     </qresource>
     <qresource prefix="/themes">
         <file>themes/DarkTheme/DarkTheme.qml</file>
@@ -740,6 +773,20 @@
         <file>otherQrc/Splash-screen mob.svg</file>
         <file>otherQrc/gui_icons/minus-circle.svg</file>
         <file>otherQrc/gui_icons/plus-circle.svg</file>
+        <file>otherQrc/gui_illustrations/shared_funds.svg</file>
+        <file>otherQrc/gui_illustrations/shared_funds.png</file>
+        <file>otherQrc/gui_icons/copy_icon.svg</file>
+        <file>otherQrc/gui_icons/trash_icon.svg</file>
+        <file>otherQrc/gui_icons/plus_icon.svg</file>
+        <file>otherQrc/gui_icons/info_icon.svg</file>
+        <file>otherQrc/gui_icons/cross_icon.svg</file>
+        <file>otherQrc/gui_icons/verify_icon_88.svg</file>
+        <file>otherQrc/gui_icons/no_verify_icon_88.svg</file>
+        <file>otherQrc/gui_icons/queue_icon_88.svg</file>
+        <file>otherQrc/gui_icons/tick_icon.svg</file>
+        <file>otherQrc/gui_icons/lock_icon.svg</file>
+        <file>otherQrc/gui_icons/lock_small_icon.svg</file>
+        <file>otherQrc/gui_icons/arrow_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_activated_hover_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_activated_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_add_pass_hover_icon.svg</file>

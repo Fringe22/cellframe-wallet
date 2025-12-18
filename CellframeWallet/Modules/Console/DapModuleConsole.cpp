@@ -4,6 +4,7 @@
 #include "consoleitem.h"
 #include "qqmlcontext.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "models/generic/DapGenericModelImpl.h"
 #include <QDateTime>
 #include <QRegularExpression>
 #include <QJsonDocument>

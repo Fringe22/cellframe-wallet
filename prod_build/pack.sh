@@ -63,6 +63,15 @@ while [[ $# -gt 0 ]]; do
       shift # past argument
       shift # past value
       ;;
+    -S|--submit-only)
+      SUBMIT_ONLY=1
+      # Optional positional path to a DMG right after the flag
+      if [ -n "$2" ] && [ "${2:0:1}" != "-" ]; then
+        SUBMIT_DMG="$2"
+        shift # past value
+      fi
+      shift # past argument
+      ;;
     *)
       POSITIONAL_ARGS+=("$1") # save positional arg
       shift # past argument
@@ -118,8 +127,10 @@ else
     OUT_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}/
 fi
 
-#we care only about dist dir, i think
-[ ! -d ${DIST_DIR} ] && { echo "No build found: $BUILD_TARGET" && exit 255; }
+#we care only about dist dir for normal flow
+if [ -z "${SUBMIT_ONLY}" ]; then
+  [ ! -d ${DIST_DIR} ] && { echo "No build found: $BUILD_TARGET" && exit 255; }
+fi
 
 
 if [ -z "$SIGNCONFIG" ]
@@ -138,6 +149,9 @@ else
 fi
 
 echo "Pack [${BUILD_TYPE}] binaries for [$BUILD_TARGET] from [${DIST_DIR}] to [${OUT_DIR}]"
+
+export PACK_SUBMIT_ONLY=${SUBMIT_ONLY}
+export PACK_SUBMIT_DMG=${SUBMIT_DMG}
 
 . ${HERE}/packaging/${BUILD_TARGET}.sh
 

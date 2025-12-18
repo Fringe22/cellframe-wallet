@@ -8,6 +8,7 @@
 #include "DapWalletPathDefines.h"
 #include "Modules/DapAbstractModule.h"
 #include <QFileSystemWatcher>
+#include "Workers/HashManager/DapHashManager.h"
 
 class DapModulesController;
 
@@ -23,12 +24,15 @@ public:
     Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
     Q_INVOKABLE void removeCertificate(const QString& path);
     Q_INVOKABLE void exportCertificate(const QString& path);
+    Q_INVOKABLE void exportCertificateToDirectory(const QString& certFilePath, const QString& destinationDir);
     Q_INVOKABLE void getCertificateList();
 
     Q_INVOKABLE void dumpCertificate(const QVariantMap& params);
 
     Q_INVOKABLE void generateCsr();
     Q_INVOKABLE void signCsr();
+
+    Q_INVOKABLE bool dataCheck(const QVariantMap& params);
 
     DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
     DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
@@ -64,6 +68,8 @@ private slots:
 
     void onWatchedDirectoryChanged(const QString& path);
     void onTimerCheckCertList();
+
+    void clearData();
 private:
     void processCertificateListResult(const QVariant& result);
     void updateCertificateDetails(const QVariant& result);
@@ -83,6 +89,7 @@ private:
 private:
     DapGenericModel<DapCertificateItem>* m_certificatesModel;
     DapCertificatesProxyModel* m_certificatesProxyModel;
+    DapHashManager* m_hashManager = nullptr;
     QString m_pathCert;
     QString m_filePrefix;
     

@@ -170,7 +170,7 @@ DapBottomScreen {
 
                 onClicked: {
                     modulesController.userTransactionApproved(false);
-                    dapBottomPopup.hide();
+                    dapBottomPopup.pop();
                 }
             }
 

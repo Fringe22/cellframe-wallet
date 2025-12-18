@@ -8,6 +8,8 @@ Item {
     property alias widthImage: image.sourceSize.width
     property alias heightImage: image.sourceSize.height
 
+    property bool hovered: area.containsMouse
+
     signal clicked()
 
     Image{

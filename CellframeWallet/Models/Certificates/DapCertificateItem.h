@@ -30,6 +30,8 @@ struct DapCertificateItem
     // New fields for privacy and ownership classification
     QString privacy;    // "private" or "public"
     QString ownership;  // "node" or "wallet"
+
+    QString publicKey;
     
     // Define field mappings for DapGenericModel
     static constexpr auto fields()
@@ -53,7 +55,8 @@ struct DapCertificateItem
             // Status and classification fields
             std::make_pair("isDetailed", &DapCertificateItem::isDetailed),
             std::make_pair("privacy", &DapCertificateItem::privacy),
-            std::make_pair("ownership", &DapCertificateItem::ownership)
+            std::make_pair("ownership", &DapCertificateItem::ownership),
+            std::make_pair("publicKey", &DapCertificateItem::publicKey)
         );
     }
     
@@ -74,7 +77,7 @@ struct DapCertificateItem
         else if(fieldName == "isDetailed") return isDetailed;
         else if(fieldName == "privacy") return privacy;
         else if(fieldName == "ownership") return ownership;
-        
+        else if(fieldName == "publicKey") return publicKey;
         return QVariant();
     }
     
@@ -94,7 +97,7 @@ struct DapCertificateItem
         else if(fieldName == "isDetailed") { isDetailed = value.toBool(); return true; }
         else if(fieldName == "privacy") { privacy = value.toString(); return true; }
         else if(fieldName == "ownership") { ownership = value.toString(); return true; }
-        
+        else if(fieldName == "publicKey") { publicKey = value.toString(); return true; }
         return false;
     }
     

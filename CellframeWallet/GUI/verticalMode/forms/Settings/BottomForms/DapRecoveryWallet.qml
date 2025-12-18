@@ -157,7 +157,7 @@ DapBottomScreen{
                                                 parent.paste()
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
+                                                    nextButton.enabled = walletHashManager.pasteClipboardWords()
                                                 }
                                             }
                                         }
@@ -173,7 +173,7 @@ DapBottomScreen{
                                                 paste()
                                             } else {
                                                 if (logicMainApp.restoreWalletMode) {
-                                                    nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
+                                                    nextButton.enabled = walletHashManager.pasteClipboardWords()
                                                 }
                                             }
                                         }
@@ -345,8 +345,7 @@ DapBottomScreen{
                                 }
                             }
                             else {
-                                // If multiple words, use pasteWordsFromClipboard
-                                nextButton.enabled = walletHashManager.pasteWordsFromClipboard()
+                                nextButton.enabled = walletHashManager.pasteClipboardWords()
                             }
                         }
                     }

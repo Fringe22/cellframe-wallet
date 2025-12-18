@@ -319,57 +319,6 @@ Item{
 //        }
     }
 
-/*    function setStatusCreateButton(total, price)
-    {
-        if(price === "0" || total === "0" || total === "" || price === "")
-            return false
-
-        var totalValue = isSell ? dapMath.divCoins(dapMath.coinsToBalance(total),
-                                                   dapMath.coinsToBalance(price),false):
-                                  total
-
-        var nameToken = isSell ? tokenPairsWorker.tokenBuy :
-                                 tokenPairsWorker.tokenSell
-        var str;
-
-
-//        console.log("isSell", isSell, "\n",
-//                    "total", total, "\n",
-//                    "totalValue", totalValue, "\n",
-//                    "price", price, "\n",
-//                    "nameToken", nameToken, "\n",
-//                    "selectedTokenNameWallet", logicStock.selectedTokenNameWallet, "\n",
-//                    "unselectedTokenNameWallet", logicStock.unselectedTokenNameWallet, "\n",
-//                    "selectedTokenBalanceWallet", logicStock.selectedTokenBalanceWallet, "\n",
-//                    "unselectedTokenBalanceWallet", logicStock.unselectedTokenBalanceWallet)
-
-
-
-
-        if(logicStock.selectedTokenNameWallet === nameToken)
-        {
-            str = dapMath.subCoins(dapMath.coinsToBalance(logicStock.selectedTokenBalanceWallet), dapMath.coinsToBalance(totalValue), false)
-
-            if(str.length < 70)
-                return true
-            else
-                return false
-        }
-        else if(logicStock.unselectedTokenNameWallet === nameToken)
-        {
-            str = dapMath.subCoins(dapMath.coinsToBalance(logicStock.unselectedTokenBalanceWallet), dapMath.coinsToBalance(totalValue), false)
-
-            if(str.length < 70)
-                return true
-            else
-                return false
-        }
-        else
-        {
-            return false
-        }
-    }*/
-
     function updateWalletInfo()
     {
         if (logicMainApp.currentWalletIndex !== -1

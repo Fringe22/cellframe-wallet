@@ -190,7 +190,10 @@ Item {
                                 hoverEnabled: true
                                 onClicked: {
                                     hide();
-                                    outdatedWalletsPopup.show();
+                                    if (walletOutdatedChecker) 
+                                    {
+                                        walletOutdatedChecker.reshowPopup()
+                                    }
                                 }
                             }
 
@@ -246,8 +249,11 @@ Item {
                                 hoverEnabled: true
                                 onClicked: {
                                     if (isSignatureOutdated) {
-                                        hide();
-                                        outdatedWalletsPopup.show();
+                                        hide()
+                                        if (walletOutdatedChecker) 
+                                        {
+                                            walletOutdatedChecker.reshowPopup()
+                                        }
                                     }
                                 }
                             }

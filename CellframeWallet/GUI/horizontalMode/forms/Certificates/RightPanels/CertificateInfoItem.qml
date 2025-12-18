@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts 1.3
 import QtQuick.Controls 2.12
+import qmlclipboard
 import "qrc:/widgets"
 import "../parts"
 import "../../controls"
@@ -14,6 +15,10 @@ DapRectangleLitAndShaded {
     radius: currTheme.frameRadius
     shadowColor: currTheme.shadowColor
     lightColor: currTheme.reflectionLight
+
+    QMLClipboard{
+        id: clipboard
+    }
 
     contentData:
     ColumnLayout
@@ -67,22 +72,71 @@ DapRectangleLitAndShaded {
             clip: true
             model: models.certificateInfo
 
-            delegate: TitleTextView
+            delegate: ColumnLayout
             {
                 width: certificateDataListView.width
-
-                title.text: model.keyView
                 visible: model.key !== "filePath"
-                content.text:
-                {
-                    if (model.keyView === qsTr("Expiration date") || model.keyView === qsTr("Date of creation"))
-                    {
-                        var m_date = Date.fromLocaleDateString(Qt.locale(), model.value, "dd.MM.yyyy")
-                        return m_date.toLocaleDateString(Qt.locale("en_En"), "MMMM d, yyyy")
-                    }
-                    else return model.value
+                spacing: 5
+
+                // First row: Title (keyView)
+                Text {
+                    id: titleText
+                    Layout.fillWidth: true
+                    font: mainFont.dapFont.regular12
+                    color: currTheme.gray
+                    text: model.keyView
+                    wrapMode: Text.Wrap
+                    height: 15 * guiApp.scaleFactor
                 }
-                title.color: currTheme.gray
+
+                // Second row: DapBigText with copy button on the right
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 2 * guiApp.scaleFactor
+
+                    // DapBigText with value - calculate width to leave space for copy button
+                    DapBigText {
+                        id: bigTextContent
+                        Layout.fillWidth: true
+                        height: 18 * guiApp.scaleFactor
+                        textFont: mainFont.dapFont.regular14
+                        textColor: model.isCopy && copyButtonMouseArea.containsMouse ? currTheme.lime : currTheme.white
+                        // showToolTip: model.isCopy !== true  // Enable tooltip only for non-copyable fields (optional)
+                        fullText: {
+                            if (model.keyView === qsTr("Expiration date") || model.keyView === qsTr("Date of creation"))
+                            {
+                                var m_date = Date.fromLocaleDateString(Qt.locale(), model.value, "dd.MM.yyyy")
+                                return m_date.toLocaleDateString(Qt.locale("en_En"), "MMMM d, yyyy")
+                            }
+                            else return model.value
+                        }
+                    }
+
+                    // Copy button on the right (visible only when isCopy is true)
+                    Image {
+                        id: copyButtonImage
+                        Layout.preferredWidth: 16 * guiApp.scaleFactor
+                        Layout.preferredHeight: 16 * guiApp.scaleFactor
+                        Layout.alignment: Qt.AlignVCenter
+
+                        visible: model.isCopy === true
+                        mipmap: true
+                        source: copyButtonMouseArea.containsMouse ? 
+                               pathResources + pathTheme + "/icons/other/copy_hover_small.svg" : 
+                               pathResources + pathTheme + "/icons/other/copy_small.svg"
+
+                        MouseArea {
+                            id: copyButtonMouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                showInfoNotification("Copied", "check_icon.png")
+                                clipboard.setText(model.value);
+                            }
+                        }
+                    }
+                }
             }
         }
     }

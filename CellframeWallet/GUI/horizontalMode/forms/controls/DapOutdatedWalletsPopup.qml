@@ -120,7 +120,7 @@ Item {
                         anchors.top: parent.top
                         horizontalAlignment: Text.AlignHCenter
                         text: popupTitle
-                        font: mainFont.dapFont.bold16
+                        font: mainFont.dapFont.bold14
                         lineHeight: 24
                         lineHeightMode: Text.FixedHeight
                         color: currTheme.white
@@ -360,13 +360,17 @@ Item {
         cached: true
     }
 
-    function hide() {
+    function hide() 
+    {
+        outdatedWallets = []
         backgroundFrame.opacity = 0.0;
         walletsFrame.opacity = 0.0;
         visible = false;
+        walletOutdatedChecker.windowClosed()
     }
 
-    function smartOpen(title, message, wallets) {
+    function smartOpen(title, message, wallets)
+    {
         popupTitle = title || "Deprecated signatures";
         popupMessage = message || "Wallet signatures have become outdated. It is recommended to update them to ensure security.";
         outdatedWallets = wallets || [];
@@ -374,10 +378,8 @@ Item {
         show();
     }
 
-    function show() {
-        // Update the list from model before showing
-        updateOutdatedWalletsList();
-        
+    function show() 
+    {      
         // Ensure there is at least one wallet in the list
         if (outdatedWallets.length === 0) {
             hide();
@@ -387,78 +389,5 @@ Item {
         visible = true;
         backgroundFrame.opacity = 0.56;
         walletsFrame.opacity = 1;
-    }
-
-    function updateOutdatedWalletsList() {
-        console.log("Updating outdated wallets list from model");
-        var newOutdatedWallets = [];
-        
-        // Iterate through walletModelList to find outdated wallets
-        for (var i = 0; i < walletModelList.count; i++) {
-            var wallet = walletModelList.get(i);
-            if (wallet && wallet.isSignatureOutdated) {
-                var walletData = {
-                    "name": wallet.walletName,
-                    "signature": wallet.signature,
-                    "isOutdated": wallet.isSignatureOutdated,
-                    "statusProtected": wallet.statusProtected,
-                    "isMigrate": wallet.isMigrate,
-                    "isNodeWallet": wallet.isNodeWallet
-                };
-                newOutdatedWallets.push(walletData);
-            }
-        }
-        
-        console.log("Found", newOutdatedWallets.length, "outdated wallets");
-        outdatedWallets = newOutdatedWallets;
-        
-        // Force refresh of the ListView if popup is visible
-        if (visible) {
-            walletsListView.model = null;
-            walletsListView.model = outdatedWallets;
-        }
-        
-        // Hide popup if no outdated wallets remain
-        if (outdatedWallets.length === 0 && visible) {
-            hide();
-        }
-    }
-
-    // Connections for wallet operations to update outdated wallets list
-    Connections {
-        target: walletModule
-        function onListWalletChanged() {
-            console.log("Wallet list changed in outdated popup");
-            // Update the list directly from model
-            updateOutdatedWalletsList();
-        }
-    }
-
-    Connections {
-        target: walletModule
-        function onShowOutdatedWalletsPopup(title, message, wallets) {
-            console.log("Outdated wallets popup requested with", wallets.length, "wallets");
-            popupTitle = title;
-            popupMessage = message;
-            outdatedWallets = wallets;
-            
-            // If popup is already visible, update the data
-            if (visible) {
-                // Force refresh of the ListView
-                walletsListView.model = null;
-                walletsListView.model = outdatedWallets;
-            }
-        }
-    }
-
-    // Additional connection to wallet model changes
-    Connections {
-        target: walletModelList
-        function onDataChanged() {
-            console.log("Wallet model data changed in outdated popup");
-            if (visible) {
-                updateOutdatedWalletsList();
-            }
-        }
     }
 }
