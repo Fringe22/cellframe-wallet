@@ -9,7 +9,9 @@ import "qrc:/widgets"
 import "Menu"
 import "controls"
 import "Wallets/Parts"
-import "qrc:/mode/horizontal/horizontalMode/forms/Dashboard/Components"
+import "qrc:/mode/horizontal/horizontalMode/forms/Browser" as Browser
+import "qrc:/commonComponents"
+import "dApps"
 
 Page {
     id: mainWindow
@@ -24,8 +26,7 @@ Page {
     //    readonly property string dexPage:        pathForms + "/DEX/DEXPage.qml"
     readonly property string dexPage: pathForms + "/UnderConstructions.qml"
     readonly property string txExplorerPage: pathForms + "/History/DapHistoryTab.qml"
-    // readonly property string dAppsPage:     pathForms + "/dApps/DapAppsTab.qml"
-    readonly property string dAppsPage: pathForms + "/UnderConstructions.qml"
+    readonly property string dAppsPage: pathForms + "/dApps/DapAppsTab.qml"
     readonly property string settingsPage: pathForms + "/Settings/DapSettingsPage.qml"
 
     property alias infoItem: popupInfo
@@ -99,6 +100,7 @@ Page {
         anchors.top: parent.top
         anchors.topMargin: isMobile ? SAFE_AREA_TOP : 0
         height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
+        z: 25  // Above bottomPopup (z:20) to ensure header buttons are clickable
 
         ToolBar {
             id: headerWindow
@@ -131,7 +133,7 @@ Page {
             Item {
                 id: contentItem
                 anchors.fill: parent
-                z: 1
+                z: 2  // Above overlay Rectangle (z:0) reparented to headerWindow
 
                 ColumnLayout {
                     id: contentLayout
@@ -180,42 +182,17 @@ Page {
                         //                 }
 
                         // WalletConnect button
-                        Rectangle {
+                        HeaderButtonForRightPanels {
                             id: buttonWalletConnect
                             Layout.alignment: Qt.AlignTop
                             Layout.preferredHeight: 24 * guiApp.scaleFactor
                             Layout.preferredWidth: 24 * guiApp.scaleFactor
-                            radius: 4
-                            color: wcArea.containsMouse ? currTheme.rowHover : "transparent"
-                            visible: typeof web3Module !== "undefined"
-
-                            // Status indicator
-                            Rectangle {
-                                anchors.top: parent.top
-                                anchors.right: parent.right
-                                width: 6 * guiApp.scaleFactor
-                                height: 6 * guiApp.scaleFactor
-                                radius: 3 * guiApp.scaleFactor
-                                color: (typeof web3Module !== "undefined" && web3Module.wcSessionActive) ? "#22c55e" : 
-                                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#6b7280"
-                                visible: typeof web3Module !== "undefined" && web3Module.wcRelayConnected
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "🔗"
-                                font.pixelSize: 14 * guiApp.scaleFactor
-                            }
-
-                            MouseArea {
-                                id: wcArea
-                                hoverEnabled: true
-                                anchors.fill: parent
+                            normalImage: pathResources + pathTheme + "/icons/web3/icon_link.svg"
+                            hoverImage: pathResources + pathTheme + "/icons/web3/icon_linkHover.svg"
+                            
                                 onClicked: {
-                                    if (walletConnectPopupVertical) {
-                                        walletConnectPopupVertical.open()
-                                    }
-                                }
+                                console.log("[WC Button] Clicked! Opening walletConnectDrawer...")
+                                    walletConnectDrawer.open()
                             }
                         }
 
@@ -329,6 +306,16 @@ Page {
     DapNetworkMenu {
         id: networkDrawer
         width: parent.width * 0.73
+        height: parent.height
+
+        onOpened: blurBackground = true
+        onClosed: blurBackground = false
+    }
+
+    // WalletConnect Drawer (sliding panel from left)
+    DapWalletConnectDrawer {
+        id: walletConnectDrawer
+        width: parent.width * 0.85
         height: parent.height
 
         onOpened: blurBackground = true
@@ -525,6 +512,9 @@ Page {
             logicMainApp.updateModelAppsTab();
         }
     }
+    
+    // NOTE: Web3 proposal handling moved to unified Connections block below (line ~660)
+    // to avoid duplicate popups. Uses web3ApprovalPopup instead of walletConnectPopupVertical.
 
     Connections {
         target: modulesController
@@ -604,13 +594,115 @@ Page {
         mainWindow.infoItem.showInfo(widthWindow, 0, text, pathResources + pathTheme + "/icons/other/" + icon);
     }
 
-    // WalletConnect Popup
-    DapWalletConnectPopup {
-        id: walletConnectPopupVertical
-        z: 100
+    // NOTE: WalletConnect Popup replaced with DapWalletConnectDrawer (sliding panel)
+    // The drawer is defined above after DapNetworkMenu
+    
+    // Web3 Approval Popup - slides up from bottom over everything (including WebView)
+    // WebView visibility is controlled by binding: visible: ... && !web3ApprovalPopup.isOpen
+    DapWeb3ApprovalPopup {
+        id: web3ApprovalPopup
+    }
+    
+    // ==================== PERSISTENT WEBVIEW ====================
+    // Lives at MainWindow level so it survives tab switches (StackView.clear destroys pages)
+    // WebView is NOT destroyed when switching tabs, but hidden when leaving dApps tab
+    // FULLSCREEN: covers header and content area, only bottom menu visible
+    Browser.DapBrowserOverlay {
+        id: browserOverlay
+        
+        // Position and size - y:0 because header handles safe area internally
+        x: 0
+        y: 0
+        width: parent.width
+        height: parent.height - (mainMenu.visible ? mainMenu.height : 0)
+        
+        z: 100  // Above everything except popups
+        
+        // Visible when browser has content AND dApps tab is active
+        // Popup is now shown on Wallet tab, so no need to hide WebView for popup
+        visible: browserModule && browserModule.browserVisible && mainMenu.pushedPage === 3
         
         onVisibleChanged: {
-            blurBackground = visible
+            console.log("[MainWindow] browserOverlay.visible changed to:", visible, 
+                        "browserVisible:", browserModule ? browserModule.browserVisible : "null",
+                        "pushedPage:", mainMenu.pushedPage)
+        }
+    }
+
+    // ==================== NATIVE DAPP OVERLAY ====================
+    // Displays QML-based native dApps in fullscreen overlay
+    DapNativeAppOverlay {
+        id: nativeAppOverlay
+        
+        x: 0
+        y: 0
+        width: parent.width
+        height: parent.height - (mainMenu.visible ? mainMenu.height : 0)
+        
+        z: 100  // Same level as browser overlay
+        
+        // Also switch to dApps tab when native app opens
+        onAppVisibleChanged: {
+            if (appVisible) {
+                mainMenu.setCurrentTab(3)
+                console.log("[MainWindow] Switched to dApps tab for native app")
+            }
+        }
+    }
+
+    // Auto-switch to dApps tab when browser opens from external source
+    Connections {
+        target: browserModule
+        
+        function onBrowserVisibleChanged() {
+            if (browserModule.browserVisible) {
+                // Switch to dApps tab (index 3 in menu) when browser opens
+                mainMenu.setCurrentTab(3)
+                console.log("[MainWindow] Switched to dApps tab for WebView")
+            }
+        }
+    }
+    
+    // Track original tab before showing approval popup
+    property int tabBeforeApproval: 0
+    
+    // Web3 module connections - show approval popup on Wallet tab (Android WebView workaround)
+    Connections {
+        target: typeof web3Module !== "undefined" ? web3Module : null
+        enabled: typeof web3Module !== "undefined"
+        
+        function onWcProposalReceived(proposalInfo) {
+            console.log("[MainWindow] Session proposal received, switching to Wallet and showing popup")
+            // Save current tab, switch to Wallet, show indicator, then show popup
+            tabBeforeApproval = mainMenu.pushedPage
+            mainMenu.pendingApproval = true
+            mainMenu.setCurrentTab(0)  // Switch to Wallet
+            web3ApprovalPopup.showProposal(proposalInfo)
+        }
+        
+        function onApprovalRequired(requestId, method, params, sessionInfo) {
+            console.log("[MainWindow] Method approval required:", method, "- switching to Wallet")
+            // Save current tab, switch to Wallet, show indicator, then show popup
+            tabBeforeApproval = mainMenu.pushedPage
+            mainMenu.pendingApproval = true
+            mainMenu.setCurrentTab(0)  // Switch to Wallet
+            web3ApprovalPopup.showRequest(requestId, method, params, sessionInfo)
+        }
+    }
+    
+    // Return to original tab when popup closes
+    Connections {
+        target: web3ApprovalPopup
+        
+        function onIsOpenChanged() {
+            if (!web3ApprovalPopup.isOpen) {
+                console.log("[MainWindow] Approval popup closed, returning to tab:", tabBeforeApproval)
+                mainMenu.pendingApproval = false
+                // Return to original tab (usually dApps)
+                if (tabBeforeApproval === 3) {
+                    mainMenu.setCurrentTab(3)
+                }
+            }
         }
     }
 }

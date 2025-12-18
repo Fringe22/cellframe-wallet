@@ -76,9 +76,9 @@ else()
     find_package(Qt6 REQUIRED COMPONENTS ${QT_CORE_COMPONENTS})
 endif()
 
-# Qt6::Multimedia only required on mobile platforms (for camera QR scanner)
+# Qt6::Multimedia and QtWebView required on mobile platforms
 if(ANDROID OR IOS)
-    find_package(Qt6 REQUIRED COMPONENTS Multimedia)
+    find_package(Qt6 REQUIRED COMPONENTS Multimedia WebView)
 endif()
 
 set(BRAND_BASE "Cellframe")
@@ -161,10 +161,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     message(STATUS "  IOS_PLATFORM: ${IOS_PLATFORM}")
     message(STATUS "  CMAKE_TOOLCHAIN_FILE: ${CMAKE_TOOLCHAIN_FILE}")
     
-    # Check for simulator indicators
-    if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator" OR 
-       CMAKE_OSX_SYSROOT MATCHES "Simulator" OR
-       (DEFINED IOS_PLATFORM AND IOS_PLATFORM STREQUAL "SIMULATOR") OR
+    # Check for simulator indicators (case-insensitive matching)
+    string(TOLOWER "${CMAKE_OSX_SYSROOT}" CMAKE_OSX_SYSROOT_LOWER)
+    string(TOLOWER "${IOS_PLATFORM}" IOS_PLATFORM_LOWER)
+    if(CMAKE_OSX_SYSROOT_LOWER MATCHES "iphonesimulator" OR 
+       CMAKE_OSX_SYSROOT_LOWER MATCHES "simulator" OR
+       IOS_PLATFORM_LOWER STREQUAL "simulator" OR
        (DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "ios_simulator"))
         set(IOS_SIMULATOR TRUE)
         message(STATUS "- Detected iOS Simulator build")

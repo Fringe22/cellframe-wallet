@@ -91,7 +91,24 @@
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsArbitraryLoads</key>
-        <true/> 
+        <true/>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>localhost</key>
+            <dict>
+                <key>NSExceptionAllowsInsecureHTTPLoads</key>
+                <true/>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+            </dict>
+            <key>127.0.0.1</key>
+            <dict>
+                <key>NSExceptionAllowsInsecureHTTPLoads</key>
+                <true/>
+            </dict>
+        </dict>
     </dict>
 
     <key>NSDocumentsFolderUsageDescription</key>
@@ -103,9 +120,18 @@
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Photo library access is used to select QR code images for WalletConnect pairing.</string>
     
-    <!-- WalletConnect URL Scheme -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Cellframe Wallet needs access to local network for dApps communication.</string>
+    
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_http._tcp</string>
+    </array>
+    
+    <!-- URL Schemes -->
     <key>CFBundleURLTypes</key>
     <array>
+        <!-- WalletConnect URL Scheme -->
         <dict>
             <key>CFBundleURLName</key>
             <string>net.cellframe.wallet.walletconnect</string>
@@ -114,6 +140,21 @@
                 <string>wc</string>
             </array>
         </dict>
+        <!-- Cellframe Wallet Deep Links (browser, dApps) -->
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>net.cellframe.wallet.deeplink</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>cellframewallet</string>
+            </array>
+        </dict>
+    </array>
+    
+    <!-- Universal Links / App Links -->
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+        <string>applinks:cellframe.net</string>
     </array>
     
     <!-- Background Modes for WalletConnect -->

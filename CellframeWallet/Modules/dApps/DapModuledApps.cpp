@@ -664,4 +664,19 @@ void DapModuledApps::onPluginManagerInit()
     emit pluginsUpdated(m_pPluginManager->getPluginsList());
 }
 
+QVariantList DapModuledApps::webDapps() const
+{
+    QVariantList list;
+    
+    // Cellframe Bridge
+    QVariantMap bridge;
+    bridge["name"] = QObject::tr("Cellframe Bridge");
+    bridge["description"] = QObject::tr("Cross-chain bridge for Cellframe Network");
+    bridge["url"] = "https://bridge.cellframe.net";
+    bridge["icon"] = "icon_bridge.svg";
+    list.append(bridge);
+    
+    return list;
+}
+
 } // DApps

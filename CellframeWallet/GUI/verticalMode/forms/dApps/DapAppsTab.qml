@@ -9,7 +9,10 @@ import "../controls"
 import "logic"
 
 Page {
-    //    property alias dapAppsScreen: dAppsScreen
+    // NOTE: WebView has been moved to DapBrowserOverlay at MainWindow level
+    // This is because StackView.clear() destroys pages on tab switch,
+    // which would destroy the WebView and lose its state.
+    // The overlay survives tab switches and properly manages WebView lifecycle.
 
     id: dapAppsTab
 
@@ -20,6 +23,7 @@ Page {
     hoverEnabled: true
 
     property alias dapAppsModel: listModelApps
+    property alias webDappsModel: listModelWebApps
     signal updateButtons
 
     AppsLogic {
@@ -31,6 +35,24 @@ Page {
     }
     ListModel {
         id: temporaryModel
+    }
+
+    // Web dApps list from C++ module
+    ListModel {
+        id: listModelWebApps
+        
+        Component.onCompleted: {
+            // Load from C++ DapModuledApps
+            var webDapps = dAppsModule.webDapps;
+            for (var i = 0; i < webDapps.length; i++) {
+                append(webDapps[i]);
+            }
+        }
+    }
+
+    // Function to open web dApp - uses centralized browserModule.openDAppUrl
+    function openWebDapp(url) {
+        browserModule.openDAppUrl(url)
     }
 
     DapAppsScreen {
@@ -70,7 +92,11 @@ Page {
     }
 
     Component.onCompleted: {
-        dAppsModule.updateListdApps();
+        dAppsModule.statusProcessing = true;
         dAppsLogic.updateFiltrApps(dAppsScreen.currentFiltr);
+    }
+
+    Component.onDestruction: {
+        dAppsModule.statusProcessing = false;
     }
 }

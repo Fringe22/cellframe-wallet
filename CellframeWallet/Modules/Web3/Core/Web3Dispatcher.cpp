@@ -27,6 +27,11 @@ Web3Dispatcher::Web3Dispatcher(QObject* parent)
     if (!methods.isEmpty()) {
         qInfo() << LOG_TAG << "Available methods:" << methods;
     }
+    
+    // Setup cleanup timer for expired approvals (check every 30 seconds)
+    m_cleanupTimer = new QTimer(this);
+    connect(m_cleanupTimer, &QTimer::timeout, this, &Web3Dispatcher::cleanupExpiredApprovals);
+    m_cleanupTimer->start(30 * 1000);
 }
 
 void Web3Dispatcher::setNodeConfig(const QString& nodeUrl, const QString& nodeMode) {
@@ -77,8 +82,10 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
     if (method->requiresApproval()) {
         qInfo() << LOG_TAG << "Method requires approval:" << ctx.method;
         
-        // Store request for later
-        m_pendingApprovals[ctx.requestId] = ctx;
+        // Store request for later with timestamp
+        RequestContext pending = ctx;
+        pending.createdAt = QDateTime::currentDateTime();
+        m_pendingApprovals[ctx.requestId] = pending;
         
         // Get session info for UI
         QString sessionInfo = ctx.session ? "Session active" : "No session";
@@ -151,6 +158,38 @@ void Web3Dispatcher::rejectRequest(const QString& requestId, const QString& reas
         ctx.onError(4001, reason);  // User rejected code
     }
     emit requestCompleted(requestId, false);
+}
+
+void Web3Dispatcher::cleanupExpiredApprovals() {
+    if (m_pendingApprovals.isEmpty()) {
+        return;
+    }
+    
+    QDateTime now = QDateTime::currentDateTime();
+    QList<QString> expiredIds;
+    
+    for (auto it = m_pendingApprovals.begin(); it != m_pendingApprovals.end(); ++it) {
+        if (it->createdAt.msecsTo(now) > DEFAULT_APPROVAL_TIMEOUT_MS) {
+            expiredIds.append(it.key());
+        }
+    }
+    
+    for (const QString& requestId : expiredIds) {
+        RequestContext ctx = m_pendingApprovals.take(requestId);
+        qWarning() << LOG_TAG << "Approval timed out for:" << ctx.method 
+                   << "(age:" << ctx.createdAt.secsTo(now) << "s)";
+        
+        if (ctx.onError) {
+            ctx.onError(4100, "Request timeout - user did not respond");
+        }
+        
+        emit approvalTimedOut(requestId);
+        emit requestCompleted(requestId, false);
+    }
+    
+    if (!expiredIds.isEmpty()) {
+        qInfo() << LOG_TAG << "Cleaned up" << expiredIds.size() << "expired approvals";
+    }
 }
 
 } // namespace Web3

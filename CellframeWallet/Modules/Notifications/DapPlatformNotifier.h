@@ -175,6 +175,7 @@ private:
     void showAndroidNotification(const QString& title, const QString& message, 
                                   const QString& channelId, bool highPriority = true);
     void bringAndroidToForeground();
+    void vibrateDevice(int durationMs = 200);
 #endif
 
 #ifdef Q_OS_IOS

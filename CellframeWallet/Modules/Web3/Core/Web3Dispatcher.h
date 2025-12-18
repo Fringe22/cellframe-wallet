@@ -10,6 +10,8 @@
 #include <QObject>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QDateTime>
+#include <QTimer>
 #include <functional>
 
 namespace Web3 {
@@ -48,7 +50,13 @@ public:
         IWeb3Session* session;       // Session that received the request
         ResponseCallback onResponse; // Success callback
         ErrorCallback onError;       // Error callback
+        QDateTime createdAt;         // When request was created (for timeout)
     };
+    
+    /**
+     * @brief Default timeout for pending approvals (5 minutes)
+     */
+    static constexpr int DEFAULT_APPROVAL_TIMEOUT_MS = 5 * 60 * 1000;
     
     explicit Web3Dispatcher(QObject* parent = nullptr);
     ~Web3Dispatcher() override = default;
@@ -93,6 +101,11 @@ signals:
      * @brief Emitted when request is completed (for logging/monitoring)
      */
     void requestCompleted(const QString& requestId, bool success);
+    
+    /**
+     * @brief Emitted when pending approval times out
+     */
+    void approvalTimedOut(const QString& requestId);
 
 public slots:
     /**
@@ -107,12 +120,16 @@ public slots:
 
 private:
     void executeMethod(const RequestContext& ctx);
+    void cleanupExpiredApprovals();
     
     QString m_nodeUrl;
     QString m_nodeMode;
     
     // Pending requests awaiting approval
     QMap<QString, RequestContext> m_pendingApprovals;
+    
+    // Timer for cleanup of expired approvals
+    QTimer* m_cleanupTimer = nullptr;
 };
 
 } // namespace Web3

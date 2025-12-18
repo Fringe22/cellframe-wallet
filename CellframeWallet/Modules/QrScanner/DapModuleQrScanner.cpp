@@ -10,10 +10,6 @@
 #include <QDebug>
 #include <QGuiApplication>
 
-#ifdef CAMERA_SCANNER_ENABLED
-#include <QPermissions>
-#endif
-
 static const char* LOG_TAG = "[QrScanner]";
 
 namespace QrScanner {
@@ -23,8 +19,7 @@ DapModuleQrScanner::DapModuleQrScanner(DapModulesController* parent)
 {
     qInfo() << LOG_TAG << "Module created";
     
-#ifdef CAMERA_SCANNER_ENABLED
-    // Create barcode reader
+    // Always create barcode reader for file decoding support
     m_barcodeReader = new DapQrScanner::DapBarcodeReader(this);
     
     // Connect signals
@@ -40,7 +35,10 @@ DapModuleQrScanner::DapModuleQrScanner(DapModulesController* parent)
     connect(m_barcodeReader, &DapQrScanner::DapBarcodeReader::activeChanged,
             this, &DapModuleQrScanner::scanningChanged);
     
-    qInfo() << LOG_TAG << "Camera scanner enabled, DapBarcodeReader created";
+    qInfo() << LOG_TAG << "DapBarcodeReader created (file decoding always available)";
+    
+#ifdef CAMERA_SCANNER_ENABLED
+    qInfo() << LOG_TAG << "Camera scanner enabled";
 #else
     qInfo() << LOG_TAG << "Camera scanner disabled (CAMERA_SCANNER_ENABLED not defined)";
 #endif
@@ -77,11 +75,9 @@ bool DapModuleQrScanner::hasPermission() const
 
 bool DapModuleQrScanner::isScanning() const
 {
-#ifdef CAMERA_SCANNER_ENABLED
     if (m_barcodeReader) {
         return m_barcodeReader->isActive();
     }
-#endif
     return false;
 }
 
@@ -106,22 +102,18 @@ void DapModuleQrScanner::requestPermission()
 
 QString DapModuleQrScanner::decodeFromFile(const QString& imagePath)
 {
-#ifdef CAMERA_SCANNER_ENABLED
     if (!m_barcodeReader) {
         qWarning() << LOG_TAG << "BarcodeReader not initialized";
         return QString();
     }
     
+    qInfo() << LOG_TAG << "Decoding from file:" << imagePath;
     DapQrScanner::Barcode barcode = m_barcodeReader->decodeFromFile(imagePath);
     if (barcode.isValid()) {
         qInfo() << LOG_TAG << "Decoded from file:" << barcode.text().left(50);
         return barcode.text();
     }
     qInfo() << LOG_TAG << "No barcode found in file:" << imagePath;
-#else
-    Q_UNUSED(imagePath)
-    qWarning() << LOG_TAG << "Camera scanner not available";
-#endif
     
     return QString();
 }
@@ -133,11 +125,7 @@ QString DapModuleQrScanner::decodeFromImage(const QString& imagePath)
 
 QObject* DapModuleQrScanner::barcodeReader() const
 {
-#ifdef CAMERA_SCANNER_ENABLED
     return m_barcodeReader;
-#else
-    return nullptr;
-#endif
 }
 
 } // namespace QrScanner

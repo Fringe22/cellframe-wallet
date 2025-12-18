@@ -9,6 +9,7 @@
 
 #include <QUuid>
 #include <QDebug>
+#include <QUrl>
 #include <QUrlQuery>
 #include <QRegularExpression>
 #include <QJsonDocument>
@@ -54,8 +55,11 @@ void HttpProtocol::start() {
     m_running = m_tcpServer->serverStatus;
     
     if (m_running) {
-    emit statusChanged();
-    qInfo() << LOG_TAG << "Started on port" << m_port;
+        emit statusChanged();
+        qInfo() << LOG_TAG << "Started on port" << m_port;
+        
+        // Initialize iOS WebView bridge
+        initIOSBridge();
     }
 }
 
@@ -145,8 +149,6 @@ QVariantList HttpProtocol::pendingProposals() const {
 }
 
 void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap& params) {
-    Q_UNUSED(params)
-    
     if (!m_pendingProposals.contains(proposalId)) {
         qWarning() << LOG_TAG << "Unknown proposal:" << proposalId;
         return;
@@ -154,14 +156,44 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     
     ConnectionProposal proposal = m_pendingProposals.take(proposalId);
     
+    // Check if session already exists for this site (double-check after handleConnectCommand)
+    HttpSession* existingSession = findSessionBySite(proposal.site);
+    if (existingSession) {
+        QString existingToken = existingSession->sessionId();
+        
+        // Refresh session
+        existingSession->touch();
+        
+        // Update wallets if provided
+        QStringList wallets = params.value("wallets").toStringList();
+        if (!wallets.isEmpty()) {
+            existingSession->setConnectedWallets(wallets);
+        }
+        
+        saveSessions();
+        
+        // Return existing token
+        QJsonObject responseData;
+        responseData["id"] = existingToken;
+        sendLegacySuccess(proposal.socketId, responseData);
+        
+        qInfo() << LOG_TAG << "Reused existing session for" << proposal.site;
+        return;
+    }
+    
     // Generate session token
     QString token = generateSessionToken();
     m_validTokens.insert(token);
     
     // Create session
     HttpSession* session = new HttpSession(token, this);
-    session->setPeerName(proposal.site);
+    session->setPeerName(proposal.dappName.isEmpty() ? proposal.site : proposal.dappName);
     session->setPeerUrl(proposal.site);
+    
+    // Store connected wallets (unified with WalletConnect)
+    QStringList wallets = params.value("wallets").toStringList();
+    session->setConnectedWallets(wallets);
+    
     m_sessions[token] = session;
     
     // Send success response with token
@@ -174,7 +206,8 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     
     emit sessionEstablished(session);
     
-    qInfo() << LOG_TAG << "Connection approved for" << proposal.site;
+    qInfo() << LOG_TAG << "Connection approved for" << proposal.site 
+            << "with" << wallets.size() << "wallets";
 }
 
 void HttpProtocol::rejectProposal(const QString& proposalId, const QString& reason) {
@@ -319,17 +352,69 @@ QString HttpProtocol::extractOrigin(const QString& rawRequest) {
 // ==================== Command Handlers ====================
 
 void HttpProtocol::handleConnectCommand(const LegacyRequest& req) {
+    qDebug() << LOG_TAG << "handleConnectCommand from" << req.origin 
+             << "frontendConnected:" << m_frontendConnected
+             << "sessions count:" << m_sessions.size()
+             << "pending proposals:" << m_pendingProposals.size();
+    
     if (!m_frontendConnected) {
         sendLegacyError(req.socketId, "The request cannot be processed. User is offline.");
         return;
     }
     
-    // Create proposal
+    // Check if session already exists for this site
+    // If so, just return existing token (auto-reconnect)
+    HttpSession* existingSession = findSessionBySite(req.origin);
+    if (existingSession) {
+        QString existingToken = existingSession->sessionId();
+        
+        qInfo() << LOG_TAG << "Found existing session for" << req.origin 
+                << "token:" << existingToken.left(16) << "..."
+                << "isActive:" << existingSession->isActive()
+                << "isExpired:" << existingSession->isExpired();
+        
+        // Refresh session expiry (touch)
+        existingSession->touch();
+        saveSessions();
+        
+        // Return existing token
+        QJsonObject responseData;
+        responseData["id"] = existingToken;
+        sendLegacySuccess(req.socketId, responseData);
+        
+        qInfo() << LOG_TAG << "Reconnected to existing session for" << req.origin;
+        return;
+    }
+    
+    // Also check if there's already a pending proposal for this site
+    for (auto it = m_pendingProposals.begin(); it != m_pendingProposals.end(); ++it) {
+        if (it->site == req.origin) {
+            // Update existing proposal with new socketId (new connection attempt)
+            it->socketId = req.socketId;
+            it->timestamp = QDateTime::currentDateTime();
+            
+            qInfo() << LOG_TAG << "Updated pending proposal for" << req.origin;
+            return;  // Don't emit proposalReceived again - UI already has it
+        }
+    }
+    
+    qDebug() << LOG_TAG << "No existing session or proposal found, creating new proposal";
+    
+    // Create new proposal
     QString proposalId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    
+    // Extract dApp name from request params (if provided)
+    QString dappName = req.params.value("dappName").toString();
+    if (dappName.isEmpty()) {
+        // Fallback: try to extract domain from origin
+        QUrl url(req.origin);
+        dappName = url.host().isEmpty() ? req.origin : url.host();
+    }
     
     ConnectionProposal proposal;
     proposal.proposalId = proposalId;
     proposal.site = req.origin;
+    proposal.dappName = dappName;
     proposal.socketId = req.socketId;
     proposal.timestamp = QDateTime::currentDateTime();
     
@@ -339,14 +424,14 @@ void HttpProtocol::handleConnectCommand(const LegacyRequest& req) {
     QVariantMap proposalInfo;
     proposalInfo["id"] = proposalId;           // Use "id" like WC for unified handling
     proposalInfo["proposalId"] = proposalId;   // Keep for backward compat
-    proposalInfo["peerName"] = req.origin;     // Use peerName like WC
+    proposalInfo["peerName"] = dappName;       // Use dappName from request or fallback
     proposalInfo["peerUrl"] = req.origin;
     proposalInfo["site"] = req.origin;
     proposalInfo["protocol"] = "http";
     
     emit proposalReceived(proposalInfo);
     
-    qInfo() << LOG_TAG << "Connect request from" << req.origin;
+    qInfo() << LOG_TAG << "Connect request from" << req.origin << "dappName:" << dappName;
 }
 
 void HttpProtocol::handleGetNodeStatusCommand(const LegacyRequest& req) {
@@ -387,6 +472,13 @@ void HttpProtocol::handleMethodCommand(const LegacyRequest& req) {
 
 void HttpProtocol::sendLegacyResponse(int socketId, const QString& status, 
                                        const QJsonValue& data, const QString& errorMsg) {
+    // Check if this is an iOS bridge request
+    if (isBridgeRequest(socketId)) {
+        qDebug() << LOG_TAG << "Routing response through iOS bridge, socketId:" << socketId;
+        sendBridgeResponse(socketId, data, status, errorMsg);
+        return;
+    }
+    
     if (!m_tcpServer) return;
     
     QJsonObject response;
@@ -449,6 +541,16 @@ QString HttpProtocol::generateSessionToken() {
 
 bool HttpProtocol::isValidSessionToken(const QString& token) const {
     return m_validTokens.contains(token) || m_commandsWithoutId.contains(token);
+}
+
+HttpSession* HttpProtocol::findSessionBySite(const QString& site) const {
+    for (auto* session : m_sessions) {
+        // Match by peerUrl (site/origin)
+        if (session->peerUrl() == site && session->isActive()) {
+            return session;
+        }
+    }
+    return nullptr;
 }
 
 void HttpProtocol::cleanupExpiredSessions() {

@@ -29,6 +29,10 @@
 // ==================== Info Methods ====================
 #include "GetMethodsMethod.h"
 #include "GetVersionsMethod.h"
+#include "PingMethod.h"
+
+// ==================== Session Methods ====================
+#include "DisconnectMethod.h"
 
 // ==================== Transaction Methods ====================
 #include "GetTransactionsMethod.h"

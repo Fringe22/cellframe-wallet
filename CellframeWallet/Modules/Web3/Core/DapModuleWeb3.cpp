@@ -17,7 +17,7 @@
 #include <QGuiApplication>
 #include <QUrl>
 
-#ifdef Q_OS_ANDROID
+#if defined(Q_OS_ANDROID) || defined(__ANDROID__)
 #include <QJniObject>
 #include <QCoreApplication>
 #endif
@@ -34,9 +34,11 @@ static const char* LOG_TAG = "[Web3]";
 
 namespace Web3 {
 
-// Static instance for platform callbacks
+// Static instance for platform callbacks (Android/iOS deep link handling)
+// Uses QPointer for safety - automatically becomes null when object is destroyed
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-static DapModuleWeb3* s_instance = nullptr;
+#include <QPointer>
+static QPointer<DapModuleWeb3> s_instance = nullptr;
 #endif
 
 DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
@@ -105,6 +107,15 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
 }
 
 DapModuleWeb3::~DapModuleWeb3() {
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    // Clear static instance on destruction (QPointer does this automatically,
+    // but explicit clear is cleaner for debugging)
+    if (s_instance == this) {
+        s_instance = nullptr;
+        qInfo() << LOG_TAG << "Static instance cleared";
+    }
+#endif
+    
     for (auto* protocol : m_protocols) {
         protocol->stop();
     }
@@ -117,6 +128,9 @@ void DapModuleWeb3::initializeProtocols() {
     if (s_serviceCtrl && s_serviceCtrl->getDataManager()) {
         Web3Method::setDataManager(s_serviceCtrl->getDataManager());
     }
+    
+    // Set Web3Module for session management methods (e.g., disconnect)
+    Web3Method::setWeb3Module(this);
     
     // Create WalletConnect protocol
     m_wcProtocol = new WcProtocol(m_wcProjectId, this);
@@ -214,9 +228,11 @@ void DapModuleWeb3::rejectRequest(const QString& requestId, const QString& reaso
 
 void DapModuleWeb3::onApprovalRequired(const QString& requestId, const QString& method,
                                         const QJsonObject& params, const QString& sessionInfo) {
-    // Show platform notification to alert user
     QString dAppName = wcPeerName().isEmpty() ? "dApp" : wcPeerName();
     
+    qInfo() << LOG_TAG << "Method approval required:" << method;
+    
+    // Show platform notification to alert user
     QVariantMap notificationParams;
     if (params.contains("network")) {
         notificationParams["network"] = params["network"].toString();
@@ -227,6 +243,7 @@ void DapModuleWeb3::onApprovalRequired(const QString& requestId, const QString& 
     
     Dap::DapPlatformNotifier::instance()->showApprovalRequired(dAppName, method, requestId, notificationParams);
     
+    // Emit signal for QML to show popup
     emit approvalRequired(requestId, method, params, sessionInfo);
 }
 
@@ -241,10 +258,6 @@ void DapModuleWeb3::onSessionEstablished(IWeb3Session* session) {
     if (session->protocolId() == "walletconnect") {
         emit wcSessionChanged();
         emit wcSessionEstablished(session->toVariantMap());
-        
-#ifdef Q_OS_ANDROID
-        startBackgroundService();
-#endif
     }
 }
 
@@ -269,10 +282,6 @@ void DapModuleWeb3::onSessionClosed(const QString& sessionId, const QString& rea
         // Session was from WC and is now gone
         emit wcSessionChanged();
         emit wcSessionDisconnected(reason);
-        
-#ifdef Q_OS_ANDROID
-        stopBackgroundService();
-#endif
     }
 }
 
@@ -348,6 +357,7 @@ void DapModuleWeb3::onProposalReceived(const QVariantMap& info) {
         proposalId
     );
     
+    // Emit signal for QML to show popup
     emit wcProposalReceived(info);
 }
 
@@ -474,14 +484,20 @@ void DapModuleWeb3::approveProposal(const QString& proposalId) {
     QVariantMap proposal = m_pendingProposals.take(proposalId);
     QString protocol = proposal.value("protocol").toString();
     
+    // Get available wallets for both protocols (unified approach)
+    QStringList wallets = getAvailableWallets();
+    
     if (protocol == "http") {
-        httpApproveProposal(proposalId);
+        // HTTP protocol: pass wallets for session info
+        QVariantMap params;
+        params["wallets"] = wallets;
+        m_httpProtocol->approveProposal(proposalId, params);
     } else {
         // WalletConnect
         bool ok;
         qint64 id = proposalId.toLongLong(&ok);
         if (ok) {
-            wcApproveProposal(id, getAvailableWallets());
+            wcApproveProposal(id, wallets);
         }
     }
 }
@@ -647,26 +663,6 @@ void DapModuleWeb3::notifyAndroidQtReady() {
     }
 }
 
-void DapModuleWeb3::startBackgroundService() {
-    QJniObject activity = QJniObject::callStaticObjectMethod(
-        "org/qtproject/qt/android/QtNative", "activity", "()Landroid/app/Activity;");
-    if (activity.isValid()) {
-        QJniObject name = QJniObject::fromString(wcPeerName());
-        QJniObject::callStaticMethod<void>("com/cellframe/wallet/WalletConnectService", "startService",
-            "(Landroid/content/Context;Ljava/lang/String;)V",
-            activity.object<jobject>(), name.object<jstring>());
-    }
-}
-
-void DapModuleWeb3::stopBackgroundService() {
-    QJniObject activity = QJniObject::callStaticObjectMethod(
-        "org/qtproject/qt/android/QtNative", "activity", "()Landroid/app/Activity;");
-    if (activity.isValid()) {
-        QJniObject::callStaticMethod<void>("com/cellframe/wallet/WalletConnectService", "stopService",
-            "(Landroid/content/Context;)V", activity.object<jobject>());
-    }
-}
-
 void DapModuleWeb3::handleApplicationStateChange(Qt::ApplicationState state) {
     if (wcSessionActive()) {
         if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
@@ -681,11 +677,14 @@ void DapModuleWeb3::handleApplicationStateChange(Qt::ApplicationState state) {
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_cellframe_wallet_WalletExportActivity_handleWalletConnectUri(JNIEnv *env, jclass, jstring uri) {
-    if (!s_instance) return;
+    if (s_instance.isNull()) {
+        qWarning() << "[Web3] JNI callback: s_instance is null";
+        return;
+    }
     const char* str = env->GetStringUTFChars(uri, nullptr);
     QString qUri = QString::fromUtf8(str);
     env->ReleaseStringUTFChars(uri, str);
-    QMetaObject::invokeMethod(s_instance, "handleDeepLinkUri", Qt::QueuedConnection, Q_ARG(QString, qUri));
+    QMetaObject::invokeMethod(s_instance.data(), "handleDeepLinkUri", Qt::QueuedConnection, Q_ARG(QString, qUri));
 }
 
 #endif // Q_OS_ANDROID
@@ -693,8 +692,11 @@ Java_com_cellframe_wallet_WalletExportActivity_handleWalletConnectUri(JNIEnv *en
 #ifdef Q_OS_IOS
 
 extern "C" void handleIOSWalletConnectUri(const char* uri) {
-    if (!s_instance) return;
-    QMetaObject::invokeMethod(s_instance, "handleDeepLinkUri", Qt::QueuedConnection, 
+    if (s_instance.isNull()) {
+        qWarning() << "[Web3] iOS callback: s_instance is null";
+        return;
+    }
+    QMetaObject::invokeMethod(s_instance.data(), "handleDeepLinkUri", Qt::QueuedConnection, 
                               Q_ARG(QString, QString::fromUtf8(uri)));
 }
 

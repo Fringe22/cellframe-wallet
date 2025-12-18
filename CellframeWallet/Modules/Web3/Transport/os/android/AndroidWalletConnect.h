@@ -7,18 +7,18 @@
 #ifndef ANDROID_WALLETCONNECT_H
 #define ANDROID_WALLETCONNECT_H
 
-#ifdef Q_OS_ANDROID
+#if defined(Q_OS_ANDROID) || defined(__ANDROID__)
 
 #include <QObject>
 #include <QString>
+#include <functional>
 
 /**
  * @brief Android-specific WalletConnect utilities
  * 
  * Provides JNI interface for:
  * - Deep link handling
- * - Background service management
- * - Application state handling
+ * - In-App Browser deep links
  */
 class AndroidWalletConnect {
 public:
@@ -28,20 +28,10 @@ public:
     static void notifyQtReady();
     
     /**
-     * @brief Start background service to keep WebSocket alive
-     * @param peerName Name of the connected dApp
+     * @brief Set callback for browser deep links
+     * @param callback Function to call with (action, url)
      */
-    static void startBackgroundService(const QString& peerName);
-    
-    /**
-     * @brief Stop background service
-     */
-    static void stopBackgroundService();
-    
-    /**
-     * @brief Check if background service is running
-     */
-    static bool isBackgroundServiceRunning();
+    static void setBrowserDeepLinkCallback(std::function<void(const QString&, const QString&)> callback);
 };
 
 // JNI callback declaration - called from Java
@@ -53,7 +43,6 @@ extern "C" {
     void handleAndroidWalletConnectUri(const char* uri);
 }
 
-#endif // Q_OS_ANDROID
+#endif // Q_OS_ANDROID || __ANDROID__
 
 #endif // ANDROID_WALLETCONNECT_H
-

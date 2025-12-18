@@ -233,5 +233,14 @@ set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
 target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
 
+# WebView for in-app browser
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::WebView)
+
+# In-App Browser support (WKWebView)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    "-framework WebKit"
+    "-framework UIKit"
+)
+
 # Output summary
 message(STATUS "Using iOS Device build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")

@@ -17,7 +17,7 @@ Item {
         spacing: 16 * guiApp.scaleFactor
         
         Text {
-            text: qsTr("WalletConnect")
+            text: qsTr("Web3 Connect")
             font: mainFont.dapFont.bold18
             color: currTheme.white
             Layout.alignment: Qt.AlignVCenter
@@ -30,8 +30,8 @@ Item {
             width: statusRow.width + 20 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
             radius: 16 * guiApp.scaleFactor
-            color: web3Module.wcRelayConnected ? 
-                   (web3Module.wcSessionActive ? "#22c55e20" : "#f59e0b20") : "#ef444420"
+            color: web3Module.activeSessions.length > 0 ? "#22c55e20" : 
+                   (web3Module.wcRelayConnected ? "#f59e0b20" : "#ef444420")
             
             Row {
                 id: statusRow
@@ -43,17 +43,17 @@ Item {
                     height: 8 * guiApp.scaleFactor
                     radius: 4 * guiApp.scaleFactor
                     anchors.verticalCenter: parent.verticalCenter
-                    color: web3Module.wcRelayConnected ? 
-                           (web3Module.wcSessionActive ? "#22c55e" : "#f59e0b") : "#ef4444"
+                    color: web3Module.activeSessions.length > 0 ? "#22c55e" : 
+                           (web3Module.wcRelayConnected ? "#f59e0b" : "#ef4444")
                 }
                 
                 Text {
-                    text: web3Module.wcRelayConnected ? 
-                          (web3Module.wcSessionActive ? qsTr("Connected") : qsTr("Ready")) : 
-                          qsTr("Offline")
+                    text: web3Module.activeSessions.length > 0 ? 
+                          qsTr("%1 session(s)").arg(web3Module.activeSessions.length) : 
+                          (web3Module.wcRelayConnected ? qsTr("Ready") : qsTr("Offline"))
                     font: mainFont.dapFont.medium12
-                    color: web3Module.wcRelayConnected ? 
-                           (web3Module.wcSessionActive ? "#22c55e" : "#f59e0b") : "#ef4444"
+                    color: web3Module.activeSessions.length > 0 ? "#22c55e" : 
+                           (web3Module.wcRelayConnected ? "#f59e0b" : "#ef4444")
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }

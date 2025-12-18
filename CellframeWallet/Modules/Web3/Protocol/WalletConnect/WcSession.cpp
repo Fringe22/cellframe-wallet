@@ -122,6 +122,8 @@ QVariantMap WcSession::toVariantMap() const {
     QVariantMap map = IWeb3Session::toVariantMap();
     map["topic"] = m_topic;
     map["controller"] = m_controller;
+    map["methods"] = approvedMethods();
+    map["expiryTimestamp"] = m_expiry.isValid() ? m_expiry.toSecsSinceEpoch() : 0;
     return map;
 }
 

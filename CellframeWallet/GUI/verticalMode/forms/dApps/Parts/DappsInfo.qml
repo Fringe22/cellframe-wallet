@@ -12,7 +12,7 @@ DapBottomScreen {
 
     property var model: selectedDapps && selectedDapps.count > 0 ? selectedDapps.get(0) : null
 
-    heightForm: 330 * guiApp.scaleFactor
+    heightForm: (model && model.status === "1" ? 400 : 330) * guiApp.scaleFactor
     header.text: qsTr("dApp info")
 
     dataItem:
@@ -48,8 +48,38 @@ DapBottomScreen {
 
 //        Item{Layout.fillHeight: true}
 
+        // Open dApp button - only visible when activated
+        DapButton{
+            id: openDappButton
+            Layout.topMargin: 30 * guiApp.scaleFactor
+            Layout.fillWidth: true
+            Layout.leftMargin: 31 * guiApp.scaleFactor
+            Layout.rightMargin: 31 * guiApp.scaleFactor
+            Layout.minimumHeight: 44 * guiApp.scaleFactor
+            Layout.maximumHeight: 44 * guiApp.scaleFactor
+
+            visible: model && model.status === "1"
+
+            textButton: qsTr("Open dApp")
+
+            defaultColorNormal0: "#22c55e"
+            defaultColorNormal1: "#22c55e"
+            defaultColorHovered0: "#16a34a"
+            defaultColorHovered1: "#16a34a"
+
+            implicitHeight: 44 * guiApp.scaleFactor
+            fontButton: mainFont.dapFont.bold14
+            horizontalAligmentText: Text.AlignHCenter
+
+            onClicked:{
+                console.log("[DappsInfo] Opening dApp:", model.name, "path:", model.urlPath)
+                dapBottomPopup.hide()
+                nativeAppOverlay.openApp(model.name, model.urlPath)
+            }
+        }
+
         RowLayout{
-            Layout.topMargin: 50 * guiApp.scaleFactor
+            Layout.topMargin: openDappButton.visible ? 16 * guiApp.scaleFactor : 50 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.leftMargin: 31 * guiApp.scaleFactor
             Layout.rightMargin: 31 * guiApp.scaleFactor
@@ -63,7 +93,8 @@ DapBottomScreen {
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
 
-                enabled: model && model.urlPath.indexOf("https://")
+                // Can only delete local dApps (file://), not remote ones (http:// or https://)
+                enabled: model && model.urlPath && model.urlPath.indexOf("file://") === 0
 
                 textButton: qsTr("Delete dApp")
 
@@ -77,7 +108,12 @@ DapBottomScreen {
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked:{
-                    dAppsModule.deactivatePlugin(model.name)
+                    console.log("[DappsInfo] Deleting dApp:", model.name)
+                    // First deactivate, then delete
+                    if (model.status === "1") {
+                        dAppsModule.deactivatePlugin(model.name)
+                    }
+                    dAppsModule.deletePlugin(model.name)
                     mainWindow.showInfoNotification("dApp deleted", "check_icon.png")
                     dapBottomPopup.hide()
                 }
@@ -89,7 +125,7 @@ DapBottomScreen {
                 Layout.minimumHeight: 36 * guiApp.scaleFactor
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
 
-                textButton: model && model.status === "1" ? qsTr("Deactivate dApp") : qsTr("Activate dApp")
+                textButton: model && model.status === "1" ? qsTr("Deactivate") : qsTr("Activate")
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
@@ -104,8 +140,21 @@ DapBottomScreen {
                     }
                     else
                     {
-                        dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDapp.qml")
+                        // Check if this is a remote plugin that needs download
+                        var needsDownload = model.urlPath && (model.urlPath.indexOf("http://") === 0 || model.urlPath.indexOf("https://") === 0)
+                        
+                        if (needsDownload) {
+                            // Show progress popup for download
+                            dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDapp.qml")
+                        }
+                        
                         dAppsModule.activatePlugin(model.name)
+                        
+                        if (!needsDownload) {
+                            // Local plugin - just show notification and close
+                            mainWindow.showInfoNotification("dApp activated", "check_icon.png")
+                            dapBottomPopup.hide()
+                        }
                     }
                 }
             }

@@ -13,6 +13,7 @@ import "controls"
 import "Dashboard/Components"
 import "MasterNode"
 import "Popups/Transactions"
+import "qrc:/commonComponents"
 
 Rectangle {
     id: mainWindow
@@ -52,7 +53,6 @@ Rectangle {
     property alias walletSettingsPopup: walletSettingsPopup
     property alias exportWalletPopup: exportWalletPopup
     property alias awareSeedPhrasePopup: awareSeedPhrasePopup
-    property alias walletConnectPopup: walletConnectPopup
 
     //TX popups
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
@@ -247,21 +247,35 @@ Rectangle {
         z: 10
     }
 
-    DapWalletConnectPopup {
-        id: walletConnectPopup
+    // Web3 Right Panel Overlay (slides inside right panel area)
+    // Must be declared here but positioned later after mainRowLayout
+    DapWeb3RightPanelOverlay {
+        id: web3Overlay
         anchors.fill: parent
-        visible: false
-        z: 10
+        z: 100  // Above all content
     }
-
-    // Auto-show WalletConnect popup when proposal received
+    
+    // Compatibility object for walletConnectPopup API
+    QtObject {
+        id: walletConnectPopupCompat
+        function open() { web3Overlay.openConnectPanel() }
+        function close() { web3Overlay.closeConnectPanel() }
+    }
+    property alias walletConnectPopup: walletConnectPopupCompat
+    
+    // Web3 module connections - show panels in right panel overlay
     Connections {
         target: typeof web3Module !== "undefined" ? web3Module : null
         enabled: typeof web3Module !== "undefined"
         
         function onWcProposalReceived(proposalInfo) {
-            console.log("[MainWindow] Proposal received, showing popup")
-            walletConnectPopup.showProposal(proposalInfo)
+            console.log("[MainWindow] Proposal received, showing in right panel overlay")
+            web3Overlay.showProposal(proposalInfo)
+        }
+        
+        function onApprovalRequired(requestId, method, params, sessionInfo) {
+            console.log("[MainWindow] Method approval required:", method)
+            web3Overlay.showRequest(requestId, method, params, sessionInfo)
         }
     }
 
@@ -988,7 +1002,7 @@ Rectangle {
     }
 
     function updateTabsForNodeMode() {
-        var tabsHiddenInNodeMode = ["Orders", "Master Node", "dApps", "Diagnostics"];
+        var tabsHiddenInNodeMode = ["Orders", "Master Node", "Diagnostics"];
 
         for(var j = 0; j < modelMenuTab.count; ++j) 
         {

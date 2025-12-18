@@ -4,6 +4,7 @@ import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import "../../controls"
 import "qrc:/widgets" as Widgets
+import "qrc:/widgets"
 
 ColumnLayout {
     id: control
@@ -32,7 +33,8 @@ ColumnLayout {
         Layout.rightMargin: 16 * guiApp.scaleFactor
         height: 36 * guiApp.scaleFactor
         radius: 8 * guiApp.scaleFactor
-        color: (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#22c55e20" : "#ef444420"
+        color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e20" : 
+               (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b20" : "#ef444420"
 
         Row {
             anchors.centerIn: parent
@@ -43,18 +45,21 @@ ColumnLayout {
                 height: 8 * guiApp.scaleFactor
                 radius: 4 * guiApp.scaleFactor
                 anchors.verticalCenter: parent.verticalCenter
-                color: (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#22c55e" : "#ef4444"
+                color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e" : 
+                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#ef4444"
             }
 
             Text {
                 text: {
                     if (typeof web3Module === "undefined") return qsTr("Not available");
-                    return web3Module.wcRelayConnected ? 
-                          (web3Module.wcSessionActive ? qsTr("Connected") : qsTr("Ready")) : 
-                          qsTr("Offline");
+                    if (web3Module.activeSessions.length > 0) {
+                        return qsTr("%1 session(s)").arg(web3Module.activeSessions.length);
+                    }
+                    return web3Module.wcRelayConnected ? qsTr("Ready") : qsTr("Offline");
                 }
                 font: mainFont.dapFont.medium12
-                color: (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#22c55e" : "#ef4444"
+                color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e" : 
+                       (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#ef4444"
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -95,11 +100,13 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8 * guiApp.scaleFactor
 
-                Text {
-                    text: "🔗"
-                    font.pixelSize: 24 * guiApp.scaleFactor
+                DapImageRender {
+                    Layout.preferredWidth: 24 * guiApp.scaleFactor
+                    Layout.preferredHeight: 24 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 16 * guiApp.scaleFactor
+                    source: pathResources + pathTheme + "/icons/web3/icon_link.svg"
+                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                 }
 
                 Text {
@@ -110,7 +117,7 @@ ColumnLayout {
                 }
 
                 Text {
-                    text: qsTr("Use the 🔗 button on Dashboard to connect")
+                    text: qsTr("Use the Connect button on Dashboard to connect")
                     font: mainFont.dapFont.regular12
                     color: currTheme.gray
                     Layout.alignment: Qt.AlignHCenter
@@ -187,11 +194,12 @@ ColumnLayout {
                         radius: 4 * guiApp.scaleFactor
                         color: disconnectArea.containsMouse ? "#ef444440" : "transparent"
 
-                        Text {
+                        DapImageRender {
                             anchors.centerIn: parent
-                            text: "✕"
-                            font.pixelSize: 12 * guiApp.scaleFactor
-                            color: "#ef4444"
+                            width: 12 * guiApp.scaleFactor
+                            height: 12 * guiApp.scaleFactor
+                            source: pathResources + pathTheme + "/icons/other/cross.svg"
+                            sourceSize: Qt.size(12 * guiApp.scaleFactor, 12 * guiApp.scaleFactor)
                         }
 
                         MouseArea {

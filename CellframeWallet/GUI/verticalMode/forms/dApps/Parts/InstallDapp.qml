@@ -16,39 +16,34 @@ DapBottomScreen {
     header.text: qsTr("Install dApp")
 
     onClosedClicked:{
-        pluginsController.cancelDownload();
+        dAppsModule.cancelDownload();
     }
 
-//    Timer{id: timer}
-
-//    function delay(delayTime, cb) {
-//        timer.interval = delayTime;
-//        timer.repeat = false;
-//        timer.triggered.connect(cb);
-//        timer.start();
-//    }
-
     Connections{
-        target: pluginsController
-        function onRcvProgressDownload(progress, completed, download, total, time, speed, name, error)
+        target: dAppsModule
+        
+        // Signal signature from C++: rcvProgressDownload(bool isCompleted, QString error, QString progressPercent, QString fileName, QString downloaded, QString total, QString timeRemain, QString speed)
+        function onRcvProgressDownload(isCompleted, error, progressPercent, fileName, downloaded, total, timeRemain, speed)
         {
-            nameDapp = name
+            console.log("[InstallDapp] Progress:", progressPercent, "file:", fileName, "error:", error)
+            
+            nameDapp = fileName
 
             _errors.text = error
-            _progress.text = progress + " %"
-            _progress.currentValue = progress
-            _name.text = name
-            _download.value = download
+            _progress.text = progressPercent + " %"
+            _progress.currentValue = parseInt(progressPercent) || 0
+            _name.text = fileName
+            _download.value = downloaded
             _total.value = total
-            _timeRemain.value = time
+            _timeRemain.value = timeRemain
             _speed.value = speed
 
-            if(error === "Connected")
+            if(error === "Connected" || error === "")
                 _errors.color = currTheme.lightGreen
             else
                 _errors.color = currTheme.red
 
-            if(completed)
+            if(isCompleted)
             {
                 canceledDownload.enabled = false
                 reloadDownload.enabled = false
@@ -57,21 +52,16 @@ DapBottomScreen {
                 var result = {
                     "success": true,
                     "headerText": "",
-                    "errorMessage": name.replace(".zip", "") + "\n " + qsTr("successfuly installed!"),
+                    "errorMessage": fileName.replace(".zip", "") + "\n " + qsTr("successfuly installed!"),
                 }
 
                 logicMainApp.commandResult = result
                 dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDone.qml")
-
-//                delay(2000,function() {
-//                    logicMainApp.commandResult = result
-//                    dapBottomPopup.push("qrc:/verticalMode/forms/dApps/Parts/InstallDone.qml")
-//                } )
             }
         }
+        
         function onRcvAbort()
         {
-
             var result = {
                 "success": false,
                 "headerText": qsTr("Cancel"),
@@ -79,15 +69,7 @@ DapBottomScreen {
             }
 
             logicMainApp.commandResult = result
-
             dapBottomPopup.push(pathForms + "/dApps/Parts/InstallDone.qml")
-//            dAppsLogic.rcvAbort()
-        }
-
-        function onSigActivated(){
-            mainWindow.showInfoNotification("dApp activated", "check_icon.png")
-            dapBottomPopup.hide()
-
         }
     }
 
@@ -187,7 +169,7 @@ DapBottomScreen {
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked: {
-                    pluginsController.reloadDownload();
+                    dAppsModule.reloadDownload();
                 }
             }
 
@@ -205,7 +187,7 @@ DapBottomScreen {
                 horizontalAligmentText: Text.AlignHCenter
 
                 onClicked: {
-                    pluginsController.cancelDownload();
+                    dAppsModule.cancelDownload();
                 }
             }
         }

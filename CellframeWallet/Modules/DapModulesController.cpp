@@ -21,6 +21,7 @@
 #include "QrScanner/DapModuleQrScanner.h"
 #include "Notifications/DapPlatformNotifier.h"
 #include "Web3/Core/DapModuleWeb3.h"
+#include "Browser/DapModuleBrowser.h"
 
 #include "node_globals/NodeGlobals.h"
 
@@ -136,6 +137,10 @@ void DapModulesController::initModules()
     
     // Set frontend connected status
     web3Module->httpSetFrontendConnected(true);
+    
+    // Create Browser module for dApp browsing (Chrome Custom Tabs / Safari VC)
+    auto* browserModule = new Browser::DapModuleBrowser(this);
+    addModule("browserModule", browserModule);
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
     s_appEngine->rootContext()->setContextProperty("modulesController", this);

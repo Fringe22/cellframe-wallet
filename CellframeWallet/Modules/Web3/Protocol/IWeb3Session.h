@@ -116,6 +116,7 @@ public:
         map["isActive"] = isActive();
         map["connectedAt"] = connectedAt();
         map["expiresAt"] = expiresAt();
+        map["expiryTimestamp"] = expiresAt().isValid() ? expiresAt().toSecsSinceEpoch() : 0;
         map["connectedChains"] = connectedChains();
         map["connectedAccounts"] = connectedAccounts();
         return map;

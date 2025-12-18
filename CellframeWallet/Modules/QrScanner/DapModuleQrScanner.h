@@ -19,8 +19,11 @@
 #include <QObject>
 #include <QString>
 
-#ifdef CAMERA_SCANNER_ENABLED
+// Always include DapBarcodeReader for file decoding support
 #include "DapBarcodeReader.h"
+
+#ifdef CAMERA_SCANNER_ENABLED
+#include <QPermissions>
 #endif
 
 class DapModulesController;
@@ -115,9 +118,8 @@ signals:
     void errorOccurred(const QString& error);
 
 private:
-#ifdef CAMERA_SCANNER_ENABLED
+    // Always available for file decoding
     DapQrScanner::DapBarcodeReader* m_barcodeReader = nullptr;
-#endif
 };
 
 } // namespace QrScanner

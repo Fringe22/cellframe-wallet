@@ -93,14 +93,21 @@ set(WEB3_METHODS_SOURCES
     Methods/TxSharedSignMethod.h
 )
 
+# ==================== Browser Module ====================
+set(WEB3_BROWSER_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/DapModuleBrowser.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/DapModuleBrowser.cpp
+)
+
 # ==================== Platform-specific ====================
 set(WEB3_OS_SOURCES "")
 
 # iOS-specific sources
-if(IOS)
+if(IOS OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
     list(APPEND WEB3_OS_SOURCES
         Transport/os/ios/IOSWalletConnect.h
         Transport/os/ios/IOSWalletConnect.mm
+        Protocol/HTTP/IOSBridgeIntegration.cpp
     )
 endif()
 
@@ -120,6 +127,7 @@ add_library(dap-web3 STATIC
     ${WEB3_HTTP_PROTOCOL_SOURCES}
     ${WEB3_METHODS_SOURCES}
     ${WEB3_OS_SOURCES}
+    ${WEB3_BROWSER_SOURCES}
 )
 
 # Include directories
@@ -133,9 +141,14 @@ target_include_directories(dap-web3 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Transport
     ${CMAKE_CURRENT_SOURCE_DIR}/Transport/os
     ${CMAKE_CURRENT_SOURCE_DIR}/../Notifications
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Browser
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/os
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/os/android
+    ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/os/ios
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../..
     ${CMAKE_SOURCE_DIR}/CellframeWallet
+    ${CMAKE_SOURCE_DIR}/os/ios
     ${OPENSSL_INCLUDE_DIR}
 )
 

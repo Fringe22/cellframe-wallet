@@ -43,6 +43,7 @@ class DapModuleWeb3 : public DapAbstractModule {
     Q_PROPERTY(int activeSessionCount READ activeSessionCount NOTIFY sessionsChanged)
     Q_PROPERTY(QStringList availableMethods READ availableMethods CONSTANT)
     
+    // ==================== UI Mode Properties ====================
     // ==================== WalletConnect Properties (delegated) ====================
     Q_PROPERTY(bool wcRelayConnected READ wcRelayConnected NOTIFY wcStatusChanged)
     Q_PROPERTY(bool wcSessionActive READ wcSessionActive NOTIFY wcSessionChanged)
@@ -162,6 +163,11 @@ public:
      */
     Q_INVOKABLE void httpRejectProposal(const QString& proposalId, const QString& reason = "User rejected");
 
+    /**
+     * @brief Get HTTP protocol instance (for internal use by Browser module)
+     */
+    HttpProtocol* httpProtocol() const { return m_httpProtocol; }
+
 signals:
     // ==================== Unified Signals ====================
     void sessionsChanged();
@@ -229,8 +235,6 @@ private:
     
 #ifdef Q_OS_ANDROID
     void notifyAndroidQtReady();
-    void startBackgroundService();
-    void stopBackgroundService();
     void handleApplicationStateChange(Qt::ApplicationState state);
     QTimer* m_backgroundKeepAliveTimer = nullptr;
 #endif

@@ -94,6 +94,9 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE QT_DISABLE_ANDROID_DEBUG)
 target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
 
+# WebView for in-app browser
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::WebView)
+
 # Path to OpenSSL
 set(ENV_ANDROID_SSL $ENV{ANDROID_SSL})
 set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")

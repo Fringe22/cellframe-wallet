@@ -19,16 +19,12 @@ target_link_libraries(dap-module-qrscanner PUBLIC
     Qt6::Core
     Qt6::Gui
     Qt6::Qml
+    Qt6::Multimedia
     dap-qrscanner
 )
 
-# Camera support for mobile platforms
-if(ANDROID OR IOS)
+# Enable QR scanner support on all platforms (needed for file decoding too)
     target_compile_definitions(dap-module-qrscanner PUBLIC CAMERA_SCANNER_ENABLED)
-    target_link_libraries(dap-module-qrscanner PUBLIC
-        Qt6::Multimedia
-    )
-endif()
 
 set_target_properties(dap-module-qrscanner PROPERTIES
     AUTOMOC ON

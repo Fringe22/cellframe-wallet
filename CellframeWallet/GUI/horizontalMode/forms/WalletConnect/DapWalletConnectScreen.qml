@@ -17,32 +17,36 @@ Page {
     
     // Pending proposal/request data
     property var pendingProposal: null
-    property var pendingRequest: null
     property string errorMessage: ""
+    
+    // Open dApp URL in browser after session established
+    property string pendingDappUrl: ""
+    
+    // NOTE: Approval popup is now handled globally in DapMainApplicationWindow
+    // This prevents duplicate popups across the app
     
     Connections {
         target: web3Module
         
         function onWcProposalReceived(proposalInfo) {
             pendingProposal = proposalInfo
-            sessionProposalPopup.open()
+            // Store dApp URL for opening after approval
+            if (proposalInfo && proposalInfo.peerUrl) {
+                pendingDappUrl = proposalInfo.peerUrl
+            }
+            // NOTE: Popup is shown by MainWindow's web3ApprovalPopup
         }
         
         function onWcSessionEstablished(sessionInfo) {
-            sessionProposalPopup.close()
+            // Open dApp in browser after session established
+            if (pendingDappUrl !== "") {
+                browserModule.openDAppUrl(pendingDappUrl)
+                pendingDappUrl = ""
+            }
         }
         
         function onWcSessionDisconnected(reason) {
             console.log("WalletConnect session disconnected:", reason)
-        }
-        
-        function onApprovalRequired(requestId, method, params, sessionInfo) {
-            pendingRequest = {"id": requestId, "method": method, "params": params}
-            requestApprovalPopup.open()
-        }
-        
-        function onRequestCompleted(requestId, success, result) {
-            requestApprovalPopup.close()
         }
         
         function onErrorOccurred(error) {
@@ -84,7 +88,7 @@ Page {
                 }
                 
                 Text {
-                    text: qsTr("Paste WalletConnect URI from dApp:")
+                    text: qsTr("Paste WalletConnect URI or dApp URL:")
                     font: mainFont.dapFont.regular12
                     color: currTheme.gray
                     wrapMode: Text.WordWrap
@@ -121,7 +125,7 @@ Page {
                         Text {
                             anchors.fill: parent
                             verticalAlignment: Text.AlignVCenter
-                            text: "wc:..."
+                            text: "wc:... or https://dapp.example.com"
                             color: currTheme.gray
                             font: mainFont.dapFont.regular12
                             visible: !uriInput.text && !uriInput.focus
@@ -133,12 +137,22 @@ Page {
                     id: connectBtn
                     Layout.fillWidth: true
                     height: 44 * guiApp.scaleFactor
-                    textButton: qsTr("Connect")
-                    enabled: uriInput.text.startsWith("wc:")
+                    textButton: uriInput.text.startsWith("http") ? qsTr("Open Browser") : qsTr("Connect")
+                    enabled: uriInput.text.startsWith("wc:") || 
+                             uriInput.text.startsWith("http://") || 
+                             uriInput.text.startsWith("https://")
                     
                     onClicked: {
-                        if (web3Module.wcPair(uriInput.text)) {
+                        var input = uriInput.text.trim()
+                        if (input.startsWith("http://") || input.startsWith("https://")) {
+                            // Open URL with platform-aware logic
+                            browserModule.openDAppUrl(input)
                             uriInput.text = ""
+                        } else if (input.startsWith("wc:")) {
+                            // WalletConnect pairing
+                            if (web3Module.wcPair(input)) {
+                                uriInput.text = ""
+                            }
                         }
                     }
                 }
@@ -150,7 +164,8 @@ Page {
                     Layout.fillWidth: true
                     height: 40 * guiApp.scaleFactor
                     radius: 8 * guiApp.scaleFactor
-                    color: web3Module.wcRelayConnected ? "#22c55e20" : "#ef444420"
+                    color: web3Module.activeSessions.length > 0 ? "#22c55e20" : 
+                           (web3Module.wcRelayConnected ? "#f59e0b20" : "#ef444420")
                     
                     Row {
                         anchors.centerIn: parent
@@ -161,14 +176,17 @@ Page {
                             height: 8 * guiApp.scaleFactor
                             radius: 4 * guiApp.scaleFactor
                             anchors.verticalCenter: parent.verticalCenter
-                            color: web3Module.wcRelayConnected ? "#22c55e" : "#ef4444"
+                            color: web3Module.activeSessions.length > 0 ? "#22c55e" : 
+                                   (web3Module.wcRelayConnected ? "#f59e0b" : "#ef4444")
                         }
                         
                         Text {
-                            text: web3Module.wcRelayConnected ? 
-                                  qsTr("Connected to Relay") : qsTr("Disconnected")
+                            text: web3Module.activeSessions.length > 0 ? 
+                                  qsTr("%1 active session(s)").arg(web3Module.activeSessions.length) :
+                                  (web3Module.wcRelayConnected ? qsTr("Ready") : qsTr("Disconnected"))
                             font: mainFont.dapFont.medium12
-                            color: web3Module.wcRelayConnected ? "#22c55e" : "#ef4444"
+                            color: web3Module.activeSessions.length > 0 ? "#22c55e" : 
+                                   (web3Module.wcRelayConnected ? "#f59e0b" : "#ef4444")
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -218,10 +236,12 @@ Page {
                     
                     Item { Layout.fillHeight: true }
                     
-                    Text {
-                        text: "🔗"
-                        font.pixelSize: 48 * guiApp.scaleFactor
+                    DapImageRender {
+                        Layout.preferredWidth: 48 * guiApp.scaleFactor
+                        Layout.preferredHeight: 48 * guiApp.scaleFactor
                         Layout.alignment: Qt.AlignHCenter
+                        source: pathResources + pathTheme + "/icons/web3/icon_link.svg"
+                        sourceSize: Qt.size(48 * guiApp.scaleFactor, 48 * guiApp.scaleFactor)
                     }
                     
                     Text {
@@ -325,6 +345,17 @@ Page {
                     
                     Item { Layout.fillHeight: true }
                     
+                    // Open dApp button
+                    DapButton {
+                        Layout.fillWidth: true
+                        height: 44 * guiApp.scaleFactor
+                        textButton: qsTr("Open dApp in Browser")
+                        
+                        onClicked: {
+                            browserModule.openDApp()
+                        }
+                    }
+                    
                     // Disconnect button
                     DapButton {
                         Layout.fillWidth: true
@@ -333,211 +364,6 @@ Page {
                         
                         onClicked: {
                             web3Module.wcDisconnect()
-                        }
-                    }
-                }
-            }
-        }
-    }
-    
-    // Session Proposal Popup
-    Popup {
-        id: sessionProposalPopup
-        modal: true
-        anchors.centerIn: parent
-        width: 450 * guiApp.scaleFactor
-        padding: 24 * guiApp.scaleFactor
-        
-        background: Rectangle {
-            color: currTheme.secondaryBackground
-            radius: 16 * guiApp.scaleFactor
-        }
-        
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 16 * guiApp.scaleFactor
-            
-            Text {
-                text: qsTr("Connection Request")
-                font: mainFont.dapFont.bold18
-                color: currTheme.white
-                Layout.alignment: Qt.AlignHCenter
-            }
-            
-            // dApp icon and name
-            ColumnLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 8 * guiApp.scaleFactor
-                
-                Rectangle {
-                    width: 64 * guiApp.scaleFactor
-                    height: 64 * guiApp.scaleFactor
-                    radius: 12 * guiApp.scaleFactor
-                    color: currTheme.mainBackground
-                    Layout.alignment: Qt.AlignHCenter
-                    
-                    Text {
-                        anchors.centerIn: parent
-                        text: "🌐"
-                        font.pixelSize: 32 * guiApp.scaleFactor
-                    }
-                }
-                
-                Text {
-                    text: pendingProposal ? (pendingProposal.peerName || "Unknown") : ""
-                    font: mainFont.dapFont.bold14
-                    color: currTheme.white
-                    Layout.alignment: Qt.AlignHCenter
-                }
-                
-                Text {
-                    text: pendingProposal ? (pendingProposal.peerUrl || "") : ""
-                    font: mainFont.dapFont.regular12
-                    color: currTheme.gray
-                    Layout.alignment: Qt.AlignHCenter
-                }
-            }
-            
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: currTheme.gray
-                opacity: 0.3
-            }
-            
-            Text {
-                text: qsTr("This dApp wants to:")
-                font: mainFont.dapFont.medium14
-                color: currTheme.white
-            }
-            
-            ColumnLayout {
-                spacing: 8 * guiApp.scaleFactor
-                Layout.leftMargin: 16 * guiApp.scaleFactor
-                
-                Text { text: "• " + qsTr("View your wallet addresses"); font: mainFont.dapFont.regular12; color: currTheme.gray }
-                Text { text: "• " + qsTr("Request transaction signatures"); font: mainFont.dapFont.regular12; color: currTheme.gray }
-                Text { text: "• " + qsTr("Access network information"); font: mainFont.dapFont.regular12; color: currTheme.gray }
-            }
-            
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12 * guiApp.scaleFactor
-                
-                DapButton {
-                    Layout.fillWidth: true
-                    height: 44 * guiApp.scaleFactor
-                    textButton: qsTr("Reject")
-                    
-                    onClicked: {
-                        if (pendingProposal) {
-                            web3Module.rejectProposal(pendingProposal.id)
-                        }
-                        sessionProposalPopup.close()
-                    }
-                }
-                
-                DapButton {
-                    Layout.fillWidth: true
-                    height: 44 * guiApp.scaleFactor
-                    textButton: qsTr("Approve")
-                    
-                    onClicked: {
-                        if (pendingProposal) {
-                            web3Module.approveProposal(pendingProposal.id)
-                        }
-                    }
-                }
-            }
-        }
-    }
-    
-    // Request Approval Popup
-    Popup {
-        id: requestApprovalPopup
-        modal: true
-        anchors.centerIn: parent
-        width: 450 * guiApp.scaleFactor
-        padding: 24 * guiApp.scaleFactor
-        
-        background: Rectangle {
-            color: currTheme.secondaryBackground
-            radius: 16 * guiApp.scaleFactor
-        }
-        
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 16 * guiApp.scaleFactor
-            
-            Text {
-                text: qsTr("Transaction Request")
-                font: mainFont.dapFont.bold18
-                color: currTheme.white
-                Layout.alignment: Qt.AlignHCenter
-            }
-            
-            Text {
-                text: pendingRequest ? (pendingRequest.method || "") : ""
-                font: mainFont.dapFont.bold14
-                color: "#3b82f6"
-                Layout.alignment: Qt.AlignHCenter
-            }
-            
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: currTheme.gray
-                opacity: 0.3
-            }
-            
-            Text {
-                text: qsTr("Parameters:")
-                font: mainFont.dapFont.medium12
-                color: currTheme.gray
-            }
-            
-            ScrollView {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 150 * guiApp.scaleFactor
-                
-                TextArea {
-                    text: pendingRequest ? JSON.stringify(pendingRequest.params, null, 2) : ""
-                    readOnly: true
-                    font: mainFont.dapFont.regular12
-                    color: currTheme.white
-                    wrapMode: Text.WrapAnywhere
-                    background: Rectangle {
-                        color: currTheme.mainBackground
-                        radius: 8 * guiApp.scaleFactor
-                    }
-                }
-            }
-            
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12 * guiApp.scaleFactor
-                
-                DapButton {
-                    Layout.fillWidth: true
-                    height: 44 * guiApp.scaleFactor
-                    textButton: qsTr("Reject")
-                    
-                    onClicked: {
-                        if (pendingRequest) {
-                            web3Module.rejectRequest(pendingRequest.id)
-                        }
-                        requestApprovalPopup.close()
-                    }
-                }
-                
-                DapButton {
-                    Layout.fillWidth: true
-                    height: 44 * guiApp.scaleFactor
-                    textButton: qsTr("Confirm")
-                    
-                    onClicked: {
-                        if (pendingRequest) {
-                            web3Module.approveRequest(pendingRequest.id)
                         }
                     }
                 }

@@ -98,6 +98,7 @@ private slots:
     void onTransportTopicSubscribed(const QString& topic);
     void onTransportMessage(const QString& topic, const QByteArray& encryptedData);
     void onSessionExpiryCheck();
+    void onPairingTimeout();
     
 private:
     // ==================== Protocol Message Handlers ====================
@@ -145,9 +146,12 @@ private:
     AddressGetter m_addressGetter;
     
     QTimer* m_expiryTimer = nullptr;
+    QTimer* m_pairingTimer = nullptr;
+    QString m_pendingPairingTopic;
     
     static constexpr const char* CELLFRAME_NAMESPACE = "cellframe";
     static constexpr const char* RELAY_PROTOCOL = "irn";
+    static constexpr int PAIRING_TIMEOUT_MS = 10000; // 10 seconds
 };
 
 } // namespace Web3

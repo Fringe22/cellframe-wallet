@@ -7,6 +7,7 @@ import "../../"
 import "../"
 import "../controls" as Controls
 import "qrc:/widgets" as Widgets
+import "qrc:/widgets"
 import "Components"
 
 
@@ -174,25 +175,28 @@ Controls.DapTopPanel {
                 width: 8 * guiApp.scaleFactor
                 height: 8 * guiApp.scaleFactor
                 radius: 4 * guiApp.scaleFactor
-                color: (typeof web3Module !== "undefined" && web3Module.wcSessionActive) ? "#22c55e" : 
+                color: (typeof web3Module !== "undefined" && web3Module.activeSessions.length > 0) ? "#22c55e" : 
                        (typeof web3Module !== "undefined" && web3Module.wcRelayConnected) ? "#f59e0b" : "#6b7280"
-                visible: typeof web3Module !== "undefined" && web3Module.wcRelayConnected
+                visible: typeof web3Module !== "undefined" && (web3Module.wcRelayConnected || web3Module.activeSessions.length > 0)
             }
 
-            Text {
+            DapImageRender {
                 anchors.centerIn: parent
-                text: "🔗"
-                font.pixelSize: 14 * guiApp.scaleFactor
+                width: 18 * guiApp.scaleFactor
+                height: 18 * guiApp.scaleFactor
+                source: pathResources + pathTheme + "/icons/web3/icon_link.svg"
+                sourceSize: Qt.size(18 * guiApp.scaleFactor, 18 * guiApp.scaleFactor)
             }
 
             Widgets.DapCustomToolTip {
                 visible: wcArea.containsMouse
                 contentText: {
-                    if (typeof web3Module === "undefined") return qsTr("WalletConnect");
-                    return web3Module.wcSessionActive ? 
-                        qsTr("WalletConnect: Connected to ") + web3Module.wcPeerName :
-                        web3Module.wcRelayConnected ? 
-                        qsTr("WalletConnect: Ready") : qsTr("WalletConnect: Connect to dApp");
+                    if (typeof web3Module === "undefined") return qsTr("Web3 Connect");
+                    if (web3Module.activeSessions.length > 0) {
+                        return qsTr("Web3: %1 active session(s)").arg(web3Module.activeSessions.length);
+                    }
+                    return web3Module.wcRelayConnected ? 
+                        qsTr("Web3: Ready") : qsTr("Web3: Connect to dApp");
                 }
                 onVisibleChanged: {
                     updatePos();

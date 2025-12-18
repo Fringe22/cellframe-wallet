@@ -144,9 +144,19 @@ add_dependencies(${PROJECT_NAME} ios_legacy_icons)
 # Add iOS-specific source files
 set(IOS_SOURCES
     "${CMAKE_SOURCE_DIR}/os/ios/IOSDocumentPicker.mm"
-    "${CMAKE_SOURCE_DIR}/os/ios/IOSWalletConnect.mm"
+    "${CMAKE_SOURCE_DIR}/os/ios/WebpStubs.c"
+    "${CMAKE_SOURCE_DIR}/os/ios/QtNeonStubs.mm"
+    "${CMAKE_SOURCE_DIR}/os/ios/IOSWebViewBridge.mm"
+    "${CMAKE_SOURCE_DIR}/CellframeWallet/Modules/Notifications/os/ios/IOSLocalNotification.mm"
 )
 target_sources(${PROJECT_NAME} PRIVATE ${IOS_SOURCES})
+
+# Copy bridge JavaScript to app bundle (via Xcode resource phase)
+set(BRIDGE_JS_SOURCE "${CMAKE_SOURCE_DIR}/os/ios/CellframeBridge.js")
+set_source_files_properties(${BRIDGE_JS_SOURCE} PROPERTIES 
+    MACOSX_PACKAGE_LOCATION Resources
+)
+target_sources(${PROJECT_NAME} PRIVATE ${BRIDGE_JS_SOURCE})
 
 # Xcode attributes for simulator
 set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED "NO")
@@ -173,6 +183,12 @@ endif()
 # Camera QR scanner support
 target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
+
+# iOS Notifications framework
+target_link_libraries(${PROJECT_NAME} PRIVATE "-framework UserNotifications")
+
+# WebKit framework for WKWebView bridge
+target_link_libraries(${PROJECT_NAME} PRIVATE "-framework WebKit")
 
 # Output configuration summary
 message(STATUS "=== iOS Simulator Build Configuration ===")

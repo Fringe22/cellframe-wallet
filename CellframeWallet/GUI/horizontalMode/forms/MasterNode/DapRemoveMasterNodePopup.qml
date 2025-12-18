@@ -114,7 +114,7 @@ Item
                 {
                     anchors.fill: parent
                     anchors.margins: 12 * guiApp.scaleFactor
-                    text: qsTr("⚠️ Warning: Before deleting the master node, it is recommended to save all data about it for potential future recovery.")
+                    text: qsTr("Warning: Before deleting the master node, it is recommended to save all data about it for potential future recovery.")
                     font: mainFont.dapFont.regular12
                     color: currTheme.orange
                     wrapMode: Text.WordWrap

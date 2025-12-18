@@ -4,7 +4,11 @@
  * License: GNU General Public License
  */
 
-#ifdef Q_OS_IOS
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+
+#if TARGET_OS_IOS || TARGET_OS_SIMULATOR
 
 #import <UIKit/UIKit.h>
 #import <UserNotifications/UserNotifications.h>
@@ -69,7 +73,7 @@ extern "C" {
  * @brief Initialize iOS notification system
  * Sets up the notification delegate
  */
-void initIOSNotifications() {
+void ios_initNotifications() {
     if (s_notificationDelegate == nil) {
         s_notificationDelegate = [[IOSNotificationDelegate alloc] init];
         
@@ -83,7 +87,7 @@ void initIOSNotifications() {
 /**
  * @brief Request notification permissions from user
  */
-void requestIOSNotificationPermissions() {
+void ios_requestNotificationPermissions() {
     if (s_permissionsRequested) {
         NSLog(@"[PlatformNotifier] iOS: Permissions already requested");
         return;
@@ -111,7 +115,7 @@ void requestIOSNotificationPermissions() {
 /**
  * @brief Check if notifications are authorized
  */
-bool hasIOSNotificationPermissions() {
+bool ios_hasNotificationPermissions() {
     __block bool hasPermission = false;
     dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
     
@@ -135,15 +139,15 @@ bool hasIOSNotificationPermissions() {
  * @param badge Badge number to show (0 to not change)
  * @param delaySeconds Delay before showing (0 for immediate)
  */
-void showIOSLocalNotification(const char* title, 
+void ios_showLocalNotification(const char* title, 
                                const char* body, 
                                const char* identifier,
                                int badge,
                                double delaySeconds) {
     
-    if (!hasIOSNotificationPermissions()) {
+    if (!ios_hasNotificationPermissions()) {
         NSLog(@"[PlatformNotifier] iOS: No notification permission, requesting...");
-        requestIOSNotificationPermissions();
+        ios_requestNotificationPermissions();
         return;
     }
     
@@ -184,7 +188,7 @@ void showIOSLocalNotification(const char* title,
  * @brief Show approval required notification
  * High priority notification that shows even in foreground
  */
-void showIOSApprovalNotification(const char* dAppName, 
+void ios_showApprovalNotification(const char* dAppName, 
                                   const char* method, 
                                   const char* requestId) {
     
@@ -197,13 +201,13 @@ void showIOSApprovalNotification(const char* dAppName,
     char identifier[128];
     snprintf(identifier, sizeof(identifier), "approval_%s", requestId);
     
-    showIOSLocalNotification(title, body, identifier, 1, 0);
+    ios_showLocalNotification(title, body, identifier, 1, 0);
 }
 
 /**
  * @brief Show session proposal notification
  */
-void showIOSProposalNotification(const char* dAppName, 
+void ios_showProposalNotification(const char* dAppName, 
                                   const char* dAppUrl, 
                                   const char* proposalId) {
     
@@ -216,13 +220,13 @@ void showIOSProposalNotification(const char* dAppName,
     char identifier[128];
     snprintf(identifier, sizeof(identifier), "proposal_%s", proposalId);
     
-    showIOSLocalNotification(title, body, identifier, 1, 0);
+    ios_showLocalNotification(title, body, identifier, 1, 0);
 }
 
 /**
  * @brief Clear all pending notifications
  */
-void clearIOSNotifications() {
+void ios_clearNotifications() {
     UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
     [center removeAllPendingNotificationRequests];
     [center removeAllDeliveredNotifications];
@@ -238,7 +242,7 @@ void clearIOSNotifications() {
 /**
  * @brief Set app badge number
  */
-void setIOSBadge(int badge) {
+void ios_setBadge(int badge) {
     dispatch_async(dispatch_get_main_queue(), ^{
         [UIApplication sharedApplication].applicationIconBadgeNumber = badge;
     });
@@ -247,11 +251,11 @@ void setIOSBadge(int badge) {
 /**
  * @brief Clear app badge
  */
-void clearIOSBadge() {
-    setIOSBadge(0);
+void ios_clearBadge() {
+    ios_setBadge(0);
 }
 
 } // extern "C"
 
-#endif // Q_OS_IOS
+#endif // TARGET_OS_IOS || TARGET_OS_SIMULATOR
 

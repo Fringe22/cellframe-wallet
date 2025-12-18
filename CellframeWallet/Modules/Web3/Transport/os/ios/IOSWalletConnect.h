@@ -29,7 +29,21 @@ extern "C" {
      * @param uri WalletConnect URI (wc:...)
      */
     void handleIOSWalletConnectUri(const char* uri);
+    
+    /**
+     * @brief Callback when browser deep link is received
+     * @param action Action type ("open", "home")
+     * @param url URL to open (for "open" action)
+     */
+    void handleIOSBrowserDeepLink(const char* action, const char* url);
 }
+
+#include <functional>
+
+/**
+ * @brief Set callback for browser deep links
+ */
+void setIOSBrowserDeepLinkCallback(std::function<void(const char*, const char*)> callback);
 
 #endif // Q_OS_IOS
 

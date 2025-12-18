@@ -44,6 +44,11 @@ WcProtocol::WcProtocol(const QString& projectId, QObject* parent)
     connect(m_expiryTimer, &QTimer::timeout, this, &WcProtocol::onSessionExpiryCheck);
     m_expiryTimer->start(3600 * 1000); // hourly
     
+    // Pairing timeout timer
+    m_pairingTimer = new QTimer(this);
+    m_pairingTimer->setSingleShot(true);
+    connect(m_pairingTimer, &QTimer::timeout, this, &WcProtocol::onPairingTimeout);
+    
     qInfo() << LOG_TAG << "Created with projectId:" << projectId.left(8);
 }
 
@@ -199,6 +204,10 @@ bool WcProtocol::initiatePairing(const QString& uri) {
     
     m_session->setPairingKey(topic, symKeyBytes);
     m_transport->subscribe(topic);
+    
+    // Start pairing timeout
+    m_pendingPairingTopic = topic;
+    m_pairingTimer->start(PAIRING_TIMEOUT_MS);
     
     qInfo() << LOG_TAG << "Pairing initiated:" << topic.left(16);
     return true;
@@ -356,6 +365,10 @@ void WcProtocol::processMessage(const QString& topic, const QJsonObject& payload
 }
 
 void WcProtocol::handleSessionPropose(const QString& topic, qint64 id, const QJsonObject& params) {
+    // Stop pairing timeout - we received a proposal
+    m_pairingTimer->stop();
+    m_pendingPairingTopic.clear();
+    
     QJsonObject proposer = params["proposer"].toObject();
     QJsonObject meta = proposer["metadata"].toObject();
     
@@ -538,6 +551,18 @@ void WcProtocol::setAvailableNetworks(const QStringList& networks) {
 
 QString WcProtocol::buildCaip10Account(const QString& network, const QString& address) const {
     return QString("%1:%2:%3").arg(CELLFRAME_NAMESPACE, network, address);
+}
+
+void WcProtocol::onPairingTimeout() {
+    if (m_pendingPairingTopic.isEmpty()) return;
+    
+    qWarning() << LOG_TAG << "Pairing timeout for topic:" << m_pendingPairingTopic.left(16);
+    
+    // Unsubscribe from the topic
+    m_transport->unsubscribe(m_pendingPairingTopic);
+    m_pendingPairingTopic.clear();
+    
+    emit error(tr("Connection timeout. The dApp did not respond. Please try again with a fresh QR code."));
 }
 
 } // namespace Web3

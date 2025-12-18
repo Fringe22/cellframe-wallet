@@ -47,6 +47,12 @@ public:
     void setConnectedAt(const QDateTime& time) { m_connectedAt = time; }
     
     /**
+     * @brief Set connected wallets (for parity with WalletConnect)
+     */
+    void setConnectedWallets(const QStringList& wallets) { m_connectedWallets = wallets; }
+    QStringList connectedWallets() const { return m_connectedWallets; }
+    
+    /**
      * @brief Touch session to extend expiry
      */
     void touch();
@@ -79,6 +85,7 @@ private:
     QString m_clientId;
     QString m_peerName;
     QString m_peerUrl;
+    QStringList m_connectedWallets;
     bool m_active = true;
     QDateTime m_connectedAt;
     QDateTime m_expiresAt;

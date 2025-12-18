@@ -136,6 +136,12 @@ public:
     static void setDataManager(QObject* dm) { s_dataManager = dm; }
     static QObject* dataManager() { return s_dataManager; }
     
+    /**
+     * @brief Set global Web3Module for session management
+     */
+    static void setWeb3Module(QObject* module) { s_web3Module = module; }
+    static QObject* web3Module() { return s_web3Module; }
+    
     // ==================== Metadata (override in subclass) ====================
     
     /**
@@ -295,6 +301,7 @@ protected:
 
 private:
     static inline QObject* s_dataManager = nullptr;
+    static inline QObject* s_web3Module = nullptr;
 };
 
 // ==================== Method Registry ====================

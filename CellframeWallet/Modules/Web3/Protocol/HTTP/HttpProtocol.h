@@ -39,6 +39,7 @@ struct LegacyRequest {
 struct ConnectionProposal {
     QString proposalId;
     QString site;
+    QString dappName;  // Human-readable dApp name from Connect request
     int socketId;
     QDateTime timestamp;
 };
@@ -186,6 +187,18 @@ public slots:
      * @brief Update node status from service
      */
     void updateNodeStatus(const QVariant& status);
+    
+    // ==================== iOS Bridge Methods (public for callback access) ====================
+    
+    /**
+     * @brief Initialize iOS WebView bridge
+     */
+    void initIOSBridge();
+    
+    /**
+     * @brief Handle request from iOS bridge (called from C callback)
+     */
+    void handleBridgeRequest(const QString& fakeRequest, int bridgeSocketId, int bridgeRequestId);
 
 private slots:
     void onTcpClientRequest(const QString& request, int socketId);
@@ -205,11 +218,31 @@ private:
     QString generateSessionToken();
     bool isValidSessionToken(const QString& token) const;
     
+    /**
+     * @brief Find existing session by site (peerUrl)
+     * @param site Origin/URL of the dApp
+     * @return Session pointer or nullptr if not found
+     */
+    HttpSession* findSessionBySite(const QString& site) const;
+    
     // ==================== Session Persistence ====================
     
     QString sessionsFilePath() const;
     void saveSessions();
     void loadSessions();
+    
+    // ==================== iOS Bridge Internal Methods ====================
+    
+    /**
+     * @brief Send response back through iOS bridge
+     */
+    void sendBridgeResponse(int bridgeSocketId, const QJsonValue& data, 
+                            const QString& status, const QString& errorMsg = QString());
+    
+    /**
+     * @brief Check if socket ID represents a bridge request
+     */
+    bool isBridgeRequest(int socketId) const;
     
     // ==================== Response Helpers ====================
     
@@ -257,6 +290,9 @@ private:
     // Commands that don't require session token
     // All commands require session (except Connect which creates session)
     QStringList m_commandsWithoutId = {};
+    
+    // iOS Bridge request mapping (bridgeSocketId -> bridgeRequestId)
+    QMap<int, int> m_bridgeRequestMap;
 };
 
 } // namespace Web3

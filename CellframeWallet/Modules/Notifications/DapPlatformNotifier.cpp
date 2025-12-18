@@ -135,17 +135,32 @@ void DapPlatformNotifier::showApprovalRequired(
     qInfo() << LOG_TAG << "Showing approval notification for" << dAppName << method;
     
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // Desktop: show notification and alert window
     showDesktopNotification(title, message, QSystemTrayIcon::Warning);
     alertWindow();
 #endif
 
 #ifdef Q_OS_ANDROID
-    showAndroidNotification(title, message, "approval_channel", true);
-    bringAndroidToForeground();
+    // Android: only show notification if app is in background
+    // If app is in foreground, just vibrate to alert user
+    if (QGuiApplication::applicationState() != Qt::ApplicationActive) {
+        showAndroidNotification(title, message, "approval_channel", true);
+        bringAndroidToForeground();
+    } else {
+        // App in foreground - just vibrate, no push notification
+        qDebug() << LOG_TAG << "App is in foreground, vibrating only";
+        vibrateDevice(300);
+    }
 #endif
 
 #ifdef Q_OS_IOS
-    showIOSNotification(title, message, QString("approval_%1").arg(requestId), 1);
+    // iOS: only show notification if app is in background
+    // If app is in foreground, user already sees the approval dialog
+    if (QGuiApplication::applicationState() != Qt::ApplicationActive) {
+        showIOSNotification(title, message, QString("approval_%1").arg(requestId), 1);
+    } else {
+        qDebug() << LOG_TAG << "App is in foreground, skipping iOS notification";
+    }
 #endif
 }
 
@@ -166,17 +181,32 @@ void DapPlatformNotifier::showSessionProposal(
     qInfo() << LOG_TAG << "Showing session proposal notification for" << dAppName;
     
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // Desktop: show notification and alert window
     showDesktopNotification(title, message, QSystemTrayIcon::Information);
     alertWindow();
 #endif
 
 #ifdef Q_OS_ANDROID
-    showAndroidNotification(title, message, "proposal_channel", true);
-    bringAndroidToForeground();
+    // Android: only show notification if app is in background
+    // If app is in foreground, just vibrate to alert user
+    if (QGuiApplication::applicationState() != Qt::ApplicationActive) {
+        showAndroidNotification(title, message, "proposal_channel", true);
+        bringAndroidToForeground();
+    } else {
+        // App in foreground - just vibrate, no push notification
+        qDebug() << LOG_TAG << "App is in foreground, vibrating only";
+        vibrateDevice(300);
+    }
 #endif
 
 #ifdef Q_OS_IOS
-    showIOSNotification(title, message, QString("proposal_%1").arg(proposalId), 1);
+    // iOS: only show notification if app is in background
+    // If app is in foreground, user already sees the proposal dialog
+    if (QGuiApplication::applicationState() != Qt::ApplicationActive) {
+        showIOSNotification(title, message, QString("proposal_%1").arg(proposalId), 1);
+    } else {
+        qDebug() << LOG_TAG << "App is in foreground, skipping iOS notification";
+    }
 #endif
 }
 
@@ -506,27 +536,27 @@ void DapPlatformNotifier::onTrayActivated(QSystemTrayIcon::ActivationReason reas
 
 #ifdef Q_OS_IOS
 
-// Forward declarations for Objective-C functions
+// Forward declarations for Objective-C functions (ios_ prefix to avoid name conflicts)
 extern "C" {
-    void initIOSNotifications();
-    void requestIOSNotificationPermissions();
-    bool hasIOSNotificationPermissions();
-    void showIOSLocalNotification(const char* title, const char* body, 
+    void ios_initNotifications();
+    void ios_requestNotificationPermissions();
+    bool ios_hasNotificationPermissions();
+    void ios_showLocalNotification(const char* title, const char* body, 
                                    const char* identifier, int badge, double delaySeconds);
-    void showIOSApprovalNotification(const char* dAppName, const char* method, const char* requestId);
-    void showIOSProposalNotification(const char* dAppName, const char* dAppUrl, const char* proposalId);
-    void clearIOSNotifications();
-    void setIOSBadge(int badge);
+    void ios_showApprovalNotification(const char* dAppName, const char* method, const char* requestId);
+    void ios_showProposalNotification(const char* dAppName, const char* dAppUrl, const char* proposalId);
+    void ios_clearNotifications();
+    void ios_setBadge(int badge);
 }
 
 void DapPlatformNotifier::initIOSNotifications() {
-    ::initIOSNotifications();
+    ios_initNotifications();
     qInfo() << LOG_TAG << "iOS notifications initialized";
 }
 
 void DapPlatformNotifier::showIOSNotification(const QString& title, const QString& message,
                                                const QString& identifier, int badge) {
-    ::showIOSLocalNotification(
+    ios_showLocalNotification(
         title.toUtf8().constData(),
         message.toUtf8().constData(),
         identifier.toUtf8().constData(),
@@ -537,11 +567,11 @@ void DapPlatformNotifier::showIOSNotification(const QString& title, const QStrin
 }
 
 void DapPlatformNotifier::requestIOSPermissions() {
-    ::requestIOSNotificationPermissions();
+    ios_requestNotificationPermissions();
 }
 
 bool DapPlatformNotifier::hasIOSPermissions() const {
-    return ::hasIOSNotificationPermissions();
+    return ios_hasNotificationPermissions();
 }
 
 // C callback for iOS notification tap - called from Objective-C
@@ -549,7 +579,7 @@ extern "C" void iosNotificationCallback(const char* identifier) {
     qDebug() << LOG_TAG << "iOS notification callback:" << identifier;
     
     QString id = QString::fromUtf8(identifier);
-    DapPlatformNotifier* notifier = DapPlatformNotifier::s_instance;
+    DapPlatformNotifier* notifier = DapPlatformNotifier::instance();
     
     if (notifier) {
         // Use QMetaObject::invokeMethod for thread safety
@@ -637,6 +667,36 @@ void DapPlatformNotifier::bringAndroidToForeground() {
     );
     
     qDebug() << LOG_TAG << "Android bring to foreground requested";
+}
+
+void DapPlatformNotifier::vibrateDevice(int durationMs) {
+    QJniObject activity = QJniObject::callStaticObjectMethod(
+        "org/qtproject/qt/android/QtNative",
+        "activity",
+        "()Landroid/app/Activity;"
+    );
+    
+    if (!activity.isValid()) {
+        qWarning() << LOG_TAG << "Failed to get Android activity for vibration";
+        return;
+    }
+    
+    // Get Vibrator service
+    QJniObject vibratorServiceName = QJniObject::fromString("vibrator");
+    QJniObject vibrator = activity.callObjectMethod(
+        "getSystemService",
+        "(Ljava/lang/String;)Ljava/lang/Object;",
+        vibratorServiceName.object<jstring>()
+    );
+    
+    if (!vibrator.isValid()) {
+        qWarning() << LOG_TAG << "Failed to get Vibrator service";
+        return;
+    }
+    
+    // Vibrate for specified duration
+    vibrator.callMethod<void>("vibrate", "(J)V", static_cast<jlong>(durationMs));
+    qDebug() << LOG_TAG << "Device vibration triggered for" << durationMs << "ms";
 }
 
 #endif // Q_OS_ANDROID

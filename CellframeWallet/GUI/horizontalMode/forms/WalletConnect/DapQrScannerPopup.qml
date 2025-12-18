@@ -6,6 +6,7 @@ import Qt5Compat.GraphicalEffects
 import QtQuick.Dialogs
 import QtCore
 import "qrc:/widgets" as Widgets
+import "qrc:/widgets"
 
 /**
  * QR Scanner Popup for mobile devices
@@ -60,18 +61,30 @@ Popup {
         color: "#000000"
     }
     
-    // Check permission on opening
-    onOpened: {
-        console.log("[QrScanner] Popup opened")
-        // Reset state from previous scan
+    // Reset state BEFORE showing (prevents flash of old state)
+    onAboutToShow: {
+        console.log("[QrScanner] About to show - resetting state")
         successOverlay.visible = false
         errorText.visible = false
         detectedUri = ""
+        cameraActive = false
+        hasPermission = false
+        permissionRequested = false
+    }
+    
+    // Check permission on opening
+    onOpened: {
+        console.log("[QrScanner] Popup opened")
         checkAndRequestPermission()
     }
     
     onClosed: {
+        console.log("[QrScanner] Popup closed - cleaning up")
         stopScanning()
+        // Also reset state on close for good measure
+        successOverlay.visible = false
+        errorText.visible = false
+        detectedUri = ""
     }
     
     // Connection for permission result from qrScannerModule
@@ -88,7 +101,7 @@ Popup {
         
         function onBarcodeDetected(text) {
             console.log("[QrScanner] Barcode from module:", text.substring(0, 50))
-            if (text.startsWith("wc:")) {
+            if (text.startsWith("wc:") || text.startsWith("http://") || text.startsWith("https://")) {
                 handleQrDetected(text)
             }
         }
@@ -196,7 +209,7 @@ Popup {
         var barcode = reader.decodeFromVariant(image)
         if (barcode && barcode.isValid) {
             console.log("[QrScanner] QR detected:", barcode.text.substring(0, 50))
-            if (barcode.text.startsWith("wc:")) {
+            if (barcode.text.startsWith("wc:") || barcode.text.startsWith("http://") || barcode.text.startsWith("https://")) {
                 handleQrDetected(barcode.text)
             }
         }
@@ -431,11 +444,12 @@ Popup {
                     radius: 20 * guiApp.scaleFactor
                     color: closeArea.pressed ? "#40FFFFFF" : "transparent"
                     
-                    Text {
+                    DapImageRender {
                         anchors.centerIn: parent
-                        text: "✕"
-                        font.pixelSize: 20 * guiApp.scaleFactor
-                        color: "white"
+                        width: 20 * guiApp.scaleFactor
+                        height: 20 * guiApp.scaleFactor
+                        source: pathResources + pathTheme + "/icons/other/cross.svg"
+                        sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
                     }
                     
                     MouseArea {
@@ -495,13 +509,13 @@ Popup {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 120 * guiApp.scaleFactor + (Qt.platform.os === "ios" ? 34 : 0)  // Safe area for iOS
+            height: 150 * guiApp.scaleFactor + (Qt.platform.os === "ios" ? 34 : 0)  // Safe area for iOS
             color: "#CC000000"
             
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 16 * guiApp.scaleFactor
-                anchors.bottomMargin: Qt.platform.os === "ios" ? 50 : 16 * guiApp.scaleFactor
+                anchors.bottomMargin: Qt.platform.os === "ios" ? 50 : 32 * guiApp.scaleFactor
                 spacing: 12 * guiApp.scaleFactor
                 
                 // Gallery button
@@ -515,9 +529,11 @@ Popup {
                         anchors.centerIn: parent
                         spacing: 8 * guiApp.scaleFactor
                         
-                        Text {
-                            text: "🖼"
-                            font.pixelSize: 20 * guiApp.scaleFactor
+                        DapImageRender {
+                            width: 20 * guiApp.scaleFactor
+                            height: 20 * guiApp.scaleFactor
+                            source: pathResources + pathTheme + "/icons/web3/icon_image.svg"
+                            sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
                         }
                         
                         Text {
@@ -573,10 +589,12 @@ Popup {
                 spacing: 24 * guiApp.scaleFactor
                 width: parent.width - 48 * guiApp.scaleFactor
                 
-                Text {
-                    text: "📷"
-                    font.pixelSize: 64 * guiApp.scaleFactor
+                DapImageRender {
+                    Layout.preferredWidth: 64 * guiApp.scaleFactor
+                    Layout.preferredHeight: 64 * guiApp.scaleFactor
                     Layout.alignment: Qt.AlignHCenter
+                    source: pathResources + pathTheme + "/icons/web3/icon_qr_code.svg"
+                    sourceSize: Qt.size(64 * guiApp.scaleFactor, 64 * guiApp.scaleFactor)
                 }
                 
                 Text {
@@ -641,9 +659,11 @@ Popup {
                         anchors.centerIn: parent
                         spacing: 8 * guiApp.scaleFactor
                         
-                        Text {
-                            text: "🖼"
-                            font.pixelSize: 20 * guiApp.scaleFactor
+                        DapImageRender {
+                            width: 20 * guiApp.scaleFactor
+                            height: 20 * guiApp.scaleFactor
+                            source: pathResources + pathTheme + "/icons/web3/icon_image.svg"
+                            sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
                         }
                         
                         Text {
@@ -680,12 +700,12 @@ Popup {
                     radius: 40 * guiApp.scaleFactor
                     color: "#22c55e"
                     
-                    Text {
+                    DapImageRender {
                         anchors.centerIn: parent
-                        text: "✓"
-                        font.pixelSize: 40 * guiApp.scaleFactor
-                        font.bold: true
-                        color: "white"
+                        width: 40 * guiApp.scaleFactor
+                        height: 40 * guiApp.scaleFactor
+                        source: pathResources + pathTheme + "/icons/new/icon_verified.svg"
+                        sourceSize: Qt.size(40 * guiApp.scaleFactor, 40 * guiApp.scaleFactor)
                     }
                 }
                 
@@ -709,10 +729,10 @@ Popup {
             console.log("[QrScanner] Selected image:", selectedFile)
             if (typeof qrScannerModule !== "undefined") {
                 var uri = qrScannerModule.decodeFromFile(selectedFile.toString())
-                if (uri && uri.startsWith("wc:")) {
+                if (uri && (uri.startsWith("wc:") || uri.startsWith("http://") || uri.startsWith("https://"))) {
                     handleQrDetected(uri)
                 } else {
-                    errorText.text = qsTr("Could not find WalletConnect QR code in image")
+                    errorText.text = qsTr("Could not find valid QR code in image")
                     errorText.visible = true
                     
                     // Hide error after 3 seconds
