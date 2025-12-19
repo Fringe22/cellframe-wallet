@@ -50,7 +50,7 @@ public:
      * @brief Set connected wallets (for parity with WalletConnect)
      */
     void setConnectedWallets(const QStringList& wallets) { m_connectedWallets = wallets; }
-    QStringList connectedWallets() const { return m_connectedWallets; }
+    QStringList connectedWallets() const override { return m_connectedWallets; }
     
     /**
      * @brief Touch session to extend expiry
@@ -60,7 +60,7 @@ public:
     /**
      * @brief Check if session has expired
      */
-    bool isExpired() const { return QDateTime::currentDateTime() > m_expiresAt; }
+    bool isExpired() const override { return QDateTime::currentDateTime() > m_expiresAt; }
     
     // ==================== Serialization ====================
     

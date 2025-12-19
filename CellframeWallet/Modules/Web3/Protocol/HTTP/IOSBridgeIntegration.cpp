@@ -58,7 +58,7 @@ static QString bridgeRequestToLegacyFormat(const QJsonObject& request) {
         query = query.mid(1);
     }
     
-    // Build fake HTTP request that handleLegacyRequest can parse
+    // Build fake HTTP request that handleHttpRequest can parse
     QString fakeHttpRequest = QString("GET /?%1 HTTP/1.1\r\n").arg(query);
     fakeHttpRequest += "Host: localhost:8045\r\n";
     fakeHttpRequest += QString("Origin: %1\r\n").arg(origin);
@@ -156,7 +156,7 @@ void HttpProtocol::handleBridgeRequest(const QString& fakeRequest, int bridgeSoc
     
     // Process as normal legacy request
     // The response will be routed back through sendBridgeResponse
-    handleLegacyRequest(fakeRequest, bridgeSocketId);
+    handleHttpRequest(fakeRequest, bridgeSocketId);
 #else
     Q_UNUSED(fakeRequest)
     Q_UNUSED(bridgeSocketId)

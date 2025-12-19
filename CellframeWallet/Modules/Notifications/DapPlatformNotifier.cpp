@@ -7,6 +7,7 @@
 #include "DapPlatformNotifier.h"
 
 #include <QGuiApplication>
+#include <QApplication>
 #include <QWindow>
 #include <QDebug>
 #include <QSettings>
@@ -326,7 +327,7 @@ void DapPlatformNotifier::alertWindow() {
 #else
     // Linux: Use Qt's alert (implementation varies by desktop environment)
     if (mainWindow) {
-        QGuiApplication::alert(mainWindow, 5000); // Alert for 5 seconds
+        QApplication::alert(mainWindow, 5000); // Alert for 5 seconds
     }
 #endif
 }
