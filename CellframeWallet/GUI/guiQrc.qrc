@@ -38,7 +38,6 @@
         <file>verticalMode/forms/controls/DapWalletManagerBottomScreen.qml</file>
         <file>verticalMode/forms/controls/DapWalletSettingsBottomScreen.qml</file>
         <file>verticalMode/forms/controls/WalletsComboBox.qml</file>
-        <file>verticalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>verticalMode/forms/controls/DapOutdatedWalletsPopup.qml</file>
         <file>verticalMode/forms/controls/DapWeb3ErrorPopupVertical.qml</file>
         <file>verticalMode/forms/controls/BottomScreens/Transactions/BaseTxBottomScreen.qml</file>
@@ -356,7 +355,6 @@
         <file>horizontalMode/forms/controls/DapScreenPage.qml</file>
         <file>horizontalMode/forms/controls/DapSearchTopPanel.qml</file>
         <file>horizontalMode/forms/controls/DapTopPanel.qml</file>
-        <file>horizontalMode/forms/controls/DapTransactionInfoPopup.qml</file>
         <file>horizontalMode/forms/controls/DapTryCreatePasswordWalletPopup.qml</file>
         <file>horizontalMode/forms/controls/DapUpdateButton.qml</file>
         <file>horizontalMode/forms/controls/DapVersionPopup.qml</file>
@@ -794,8 +792,9 @@
     </qresource>
     <qresource prefix="/commonComponents">
         <file alias="CFComboBox.qml">commonComponents/CFComboBox.qml</file>
-        <file alias="DapWeb3ApprovalPopup.qml">commonComponents/DapWeb3ApprovalPopup.qml</file>
-        <file alias="DapWeb3ApprovalContent.qml">commonComponents/DapWeb3ApprovalContent.qml</file>
+        <file alias="DapUserConfirmationPopupContent.qml">commonComponents/DapUserConfirmationPopupContent.qml</file>
+        <file alias="DapUserConfirmationPopup.qml">commonComponents/DapUserConfirmationPopup.qml</file>
+        <file alias="DapUserConfirmationBottomSheet.qml">commonComponents/DapUserConfirmationBottomSheet.qml</file>
         <file alias="DapWalletConnectPopup.qml">commonComponents/DapWalletConnectPopup.qml</file>
         <file alias="DapWalletConnectDrawer.qml">commonComponents/DapWalletConnectDrawer.qml</file>
         <file alias="DapWalletConnectContent.qml">commonComponents/DapWalletConnectContent.qml</file>

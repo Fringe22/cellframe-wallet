@@ -11,67 +11,8 @@
 
 #include "../Web3Method.h"
 #include "wallet/Helpers/CommandKeys.h"
-#include "wallet/DataManager/DapDataManager.h"
-#include "wallet/DataManager/WalletsManager/DapWalletsManager.h"
-#include "DapWalletInterface.h"
 
 namespace Web3 {
-
-/**
- * @brief Helper to resolve wallet info (address, path, sign flag) from wallet name
- */
-inline bool resolveWalletAddress(QVariantMap& result, QString& error) {
-    QString walletName = result.value("wallet").toString();
-    QString network = result.value(Dap::KeysParam::NETWORK_NAME).toString();
-    
-    if (walletName.isEmpty()) {
-        error = "Wallet name is required";
-        return false;
-    }
-    if (network.isEmpty()) {
-        error = "Network is required";
-        return false;
-    }
-    
-    auto* dm = qobject_cast<DapDataManager*>(Web3Method::dataManager());
-    if (!dm) {
-        error = "DataManager not available";
-        return false;
-    }
-    
-    auto* wm = dm->getWalletManager();
-    if (!wm) {
-        error = "WalletsManager not available";
-        return false;
-    }
-    
-    const auto& walletsInfo = wm->getWalletsInfo();
-    if (!walletsInfo.contains(walletName)) {
-        error = QString("Wallet '%1' not found").arg(walletName);
-        return false;
-    }
-    
-    auto walletInfo = walletsInfo.value(walletName);
-    QString walletPath = walletInfo.path;
-    bool isNodeWallet = walletInfo.isNodeWallet;
-    
-    unsigned int res = 0;
-    QString address = DapWalletInterface::getWalletAddress(walletName, walletPath, network, res);
-    if (address.isEmpty()) {
-        error = QString("Could not get address for wallet '%1' in network '%2'").arg(walletName, network);
-        return false;
-    }
-    
-    result[Dap::KeysParam::WALLET_ADDRESS] = address;
-    result[Dap::KeysParam::WALLET_NAME] = walletName;
-    result[Dap::KeysParam::NEED_SIGN_KEY] = !isNodeWallet;
-    
-    if (!isNodeWallet && !walletPath.isEmpty()) {
-        result[Dap::KeysParam::WALLET_PATH] = walletPath;
-    }
-    
-    return true;
-}
 
 // ==================== TxSharedHold ====================
 class TxSharedHoldMethod : public Web3Method {
@@ -115,12 +56,6 @@ public:
         };
     }
     
-    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
-        QVariantMap result = Web3Method::preprocessRequest(params, error);
-        if (!error.isEmpty()) return result;
-        if (!resolveWalletAddress(result, error)) return result;
-        return result;
-    }
 };
 REGISTER_WEB3_METHOD(TxSharedHoldMethod)
 
@@ -165,12 +100,6 @@ public:
         };
     }
     
-    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
-        QVariantMap result = Web3Method::preprocessRequest(params, error);
-        if (!error.isEmpty()) return result;
-        if (!resolveWalletAddress(result, error)) return result;
-        return result;
-    }
 };
 REGISTER_WEB3_METHOD(TxSharedTakeMethod)
 
@@ -210,12 +139,6 @@ public:
         };
     }
     
-    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
-        QVariantMap result = Web3Method::preprocessRequest(params, error);
-        if (!error.isEmpty()) return result;
-        if (!resolveWalletAddress(result, error)) return result;
-        return result;
-    }
 };
 REGISTER_WEB3_METHOD(TxSharedRefillMethod)
 

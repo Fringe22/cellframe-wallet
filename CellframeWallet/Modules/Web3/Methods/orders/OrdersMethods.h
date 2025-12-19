@@ -15,6 +15,12 @@
 namespace Web3 {
 
 // ==================== GetOrdersList ====================
+/**
+ * @brief Get list of orders
+ * 
+ * Command returns: { "result": { "NetworkName": [orders] } }
+ * Web3 returns: [orders] (array for the requested network)
+ */
 class GetOrdersListMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_getOrdersList"; }
@@ -49,6 +55,33 @@ public:
                 .internalKey(Dap::KeysParam::PRICE_MAX)
                 .description("Maximum price in datoshi"),
         };
+    }
+    
+    /**
+     * @brief Transform command result to Web3 format
+     * 
+     * Extracts orders array from the network-keyed object.
+     * Command returns { "NetworkName": [orders] }, Web3 needs just [orders].
+     */
+    QJsonValue postprocessResponse(const QVariant& result) const override {
+        // Parse command result
+        QJsonValue baseResult = Web3Method::postprocessResponse(result);
+        
+        // Command returns object like { "Backbone": [orders], "KelvinTestnet": [orders] }
+        // We need to extract the array for the first (requested) network
+        if (baseResult.isObject()) {
+            QJsonObject obj = baseResult.toObject();
+            
+            // Get the first (and usually only) network's orders array
+            for (auto it = obj.begin(); it != obj.end(); ++it) {
+                if (it.value().isArray()) {
+                    return it.value();
+                }
+            }
+        }
+        
+        // Fallback to empty array if no orders found
+        return QJsonArray{};
     }
 };
 REGISTER_WEB3_METHOD(GetOrdersListMethod)

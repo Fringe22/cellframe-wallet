@@ -173,7 +173,21 @@ public:
     virtual bool requiresApproval() const { return false; }
     
     /**
+     * @brief Whether this method handles execution directly (not via DapTaskRunner)
+     * 
+     * Most methods return false and use DapTaskRunner via commandClass().
+     * Override to return true for methods that handle their own execution logic
+     * (e.g., session methods, info methods that process data locally).
+     * 
+     * When true, Web3Dispatcher calls execute() directly instead of going
+     * through AppCommandDispatcher.
+     */
+    virtual bool handlesExecutionDirectly() const { return false; }
+    
+    /**
      * @brief Internal command class name to execute (e.g., "DapGetListWalletManager")
+     * 
+     * Ignored if handlesExecutionDirectly() returns true.
      */
     virtual QString commandClass() const = 0;
     

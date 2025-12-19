@@ -500,9 +500,30 @@ Page {
     Connections {
         target: modulesController
         function onSendTransactionDataToUI(data) {
-            logicMainApp.transactionData = data;
-            dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml");
+            console.log("[MainWindow] Transaction data received, showing unified confirmation")
+            logicMainApp.transactionData = data
+            
+            var confirmData = {
+                head: data.head || qsTr("Confirm Transaction"),
+                body: data.body || [],
+                rawParams: data,
+                confirmText: qsTr("Confirm"),
+                cancelText: qsTr("Cancel")
+            }
+            userConfirmationSheet.setData(confirmData, function() {
+                modulesController.userTransactionApproved(true)
+            }, function() {
+                modulesController.userTransactionApproved(false)
+            })
+            dapBottomPopup.show(userConfirmationSheet)
         }
+    }
+    
+    // Unified User Confirmation Sheet (visible: false - only shown when pushed to dapBottomPopup)
+    DapUserConfirmationBottomSheet {
+        id: userConfirmationSheet
+        anchors.fill: parent
+        visible: false
     }
 
     Connections {
@@ -578,12 +599,6 @@ Page {
     // NOTE: WalletConnect Popup replaced with DapWalletConnectDrawer (sliding panel)
     // The drawer is defined above after DapNetworkMenu
     
-    // Web3 Approval Popup - slides up from bottom over everything (including WebView)
-    // WebView visibility is controlled by binding: visible: ... && !web3ApprovalPopup.isOpen
-    DapWeb3ApprovalPopup {
-        id: web3ApprovalPopup
-    }
-    
     // ==================== PERSISTENT WEBVIEW ====================
     // Lives at MainWindow level so it survives tab switches (StackView.clear destroys pages)
     // WebView is NOT destroyed when switching tabs, but hidden when leaving dApps tab
@@ -647,39 +662,48 @@ Page {
     // Track original tab before showing approval popup
     property int tabBeforeApproval: 0
     
-    // Web3 module connections - show approval popup on Wallet tab (Android WebView workaround)
+    // Web3 module connections - use unified confirmation popup
     Connections {
         target: typeof web3Module !== "undefined" ? web3Module : null
         enabled: typeof web3Module !== "undefined"
         
         function onProposalReceived(proposalInfo) {
-            console.log("[MainWindow] Session proposal received, switching to Wallet and showing popup")
-            // Save current tab, switch to Wallet, show indicator, then show popup
+            console.log("[MainWindow] Session proposal received")
             tabBeforeApproval = mainMenu.pushedPage
             mainMenu.pendingApproval = true
-            mainMenu.setCurrentTab(0)  // Switch to Wallet
-            web3ApprovalPopup.showProposal(proposalInfo)
+            mainMenu.setCurrentTab(0)
+            
+            var data = {
+                head: qsTr("Connection Request"),
+                body: [
+                    { name: qsTr("dApp:"), info: proposalInfo.peerName || "Unknown" },
+                    { name: qsTr("URL:"), info: proposalInfo.peerUrl || "", copyButton: true }
+                ],
+                rawParams: proposalInfo,
+                confirmText: qsTr("Approve"),
+                cancelText: qsTr("Reject")
+            }
+            userConfirmationSheet.setData(data, function() {
+                web3Module.approveProposal(proposalInfo.id)
+            }, function() {
+                web3Module.rejectProposal(proposalInfo.id)
+            })
+            dapBottomPopup.show(userConfirmationSheet)
         }
         
-        function onApprovalRequired(requestId, method, params, session) {
-            console.log("[MainWindow] Method approval required:", method, "- switching to Wallet")
-            // Save current tab, switch to Wallet, show indicator, then show popup
-            tabBeforeApproval = mainMenu.pushedPage
-            mainMenu.pendingApproval = true
-            mainMenu.setCurrentTab(0)  // Switch to Wallet
-            web3ApprovalPopup.showRequest(requestId, method, params, session)
-        }
+        // NOTE: onApprovalRequired removed - all write commands now go through
+        // the unified flow: TransactionDispatcherIntegration → DapTransactionUIManager 
+        // → onSendTransactionDataToUI. This provides proper enrichment (fee, etc.)
     }
     
-    // Return to original tab when popup closes
+    // Return to original tab when unified sheet closes
     Connections {
-        target: web3ApprovalPopup
+        target: dapBottomPopup
         
-        function onIsOpenChanged() {
-            if (!web3ApprovalPopup.isOpen) {
-                console.log("[MainWindow] Approval popup closed, returning to tab:", tabBeforeApproval)
+        function onClosed() {
+            if (mainMenu.pendingApproval) {
+                console.log("[MainWindow] Unified confirmation closed, returning to tab:", tabBeforeApproval)
                 mainMenu.pendingApproval = false
-                // Return to original tab (usually dApps)
                 if (tabBeforeApproval === 3) {
                     mainMenu.setCurrentTab(3)
                 }

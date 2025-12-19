@@ -258,20 +258,33 @@ Rectangle {
     }
     property alias walletConnectPopup: walletConnectPopupCompat
     
-    // Web3 module connections - show panels in right panel overlay
+    // Web3 module connections - use unified confirmation popup
     Connections {
         target: typeof web3Module !== "undefined" ? web3Module : null
         enabled: typeof web3Module !== "undefined"
         
-        function onWcProposalReceived(proposalInfo) {
-            console.log("[MainWindow] Proposal received, showing in right panel overlay")
-            web3Overlay.showProposal(proposalInfo)
+        function onProposalReceived(proposalInfo) {
+            console.log("[MainWindow] Session proposal received")
+            var data = {
+                head: qsTr("Connection Request"),
+                body: [
+                    { name: qsTr("dApp:"), info: proposalInfo.peerName || "Unknown" },
+                    { name: qsTr("URL:"), info: proposalInfo.peerUrl || "", copyButton: true }
+                ],
+                rawParams: proposalInfo,
+                confirmText: qsTr("Approve"),
+                cancelText: qsTr("Reject")
+            }
+            userConfirmationPopup.show(data, function() {
+                web3Module.approveProposal(proposalInfo.id)
+            }, function() {
+                web3Module.rejectProposal(proposalInfo.id)
+            })
         }
         
-        function onApprovalRequired(requestId, method, params, session) {
-            console.log("[MainWindow] Method approval required:", method)
-            web3Overlay.showRequest(requestId, method, params, session)
-        }
+        // NOTE: onApprovalRequired removed - all write commands now go through
+        // the unified flow: TransactionDispatcherIntegration → DapTransactionUIManager 
+        // → onSendTransactionDataToUI. This provides proper enrichment (fee, etc.)
     }
 
     DapRemoveWalletPopup {
@@ -292,9 +305,15 @@ Rectangle {
         id: awareSeedPhrasePopup
     }
 
-    DapTransactionInfoPopup {
-        id: transactionInfoPopup
+    // Unified User Confirmation Popup (for both UI transactions and Web3 requests)
+    // z: 200 - above web3Overlay (z: 100)
+    DapUserConfirmationPopup {
+        id: userConfirmationPopup
+        z: 200
     }
+    
+    // Legacy alias for compatibility
+    property alias transactionInfoPopup: userConfirmationPopup
 
     DapOutdatedWalletsPopup {
         id: outdatedWalletsPopup
@@ -1095,8 +1114,8 @@ Rectangle {
     Connections {
         target: modulesController
         function onSendTransactionDataToUI(data) {
-            transactionInfoPopup.transactionData = data;
-            transactionInfoPopup.visible = true;
+            console.log("[MainWindow] Transaction data received, showing unified popup")
+            userConfirmationPopup.openWithData(data)
         }
     }
 

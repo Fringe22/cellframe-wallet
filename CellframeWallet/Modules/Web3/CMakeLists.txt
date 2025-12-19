@@ -21,6 +21,11 @@ set(WEB3_CORE_SOURCES
     Core/Web3Dispatcher.cpp
     Core/DapModuleWeb3.h
     Core/DapModuleWeb3.cpp
+    # Unified Dispatcher Integration
+    Core/Web3ExecutionSession.h
+    Core/Web3ExecutionSession.cpp
+    Core/Web3MethodDescriptor.h
+    Core/Web3MethodDescriptor.cpp
 )
 
 # ==================== Protocol Interfaces & Factory ====================
@@ -149,6 +154,8 @@ target_include_directories(dap-web3 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../..
     ${CMAKE_SOURCE_DIR}/CellframeWallet
+    ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet
+    ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers
     ${OPENSSL_INCLUDE_DIR}
 )
 
@@ -162,6 +169,8 @@ target_link_libraries(dap-web3 PUBLIC
     OpenSSL::Crypto
     dap-websocket
     cellframe-ui-web3-api  # Legacy HTTP API (DapWebServerController)
+    dap-handlers-base      # For Core interfaces (ICommandDescriptor, etc.)
+    dap-handlers-dispatcher # For AppCommandDispatcher
 )
 
 # Note: Qt::Widgets for QSystemTrayIcon is linked via main CMakeLists.txt

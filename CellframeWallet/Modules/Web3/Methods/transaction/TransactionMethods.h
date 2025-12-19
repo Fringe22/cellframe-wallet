@@ -10,7 +10,6 @@
 #define TRANSACTION_CATEGORY_METHODS_H
 
 #include "../Web3Method.h"
-#include "../walletshared/WalletSharedMethods.h"  // For resolveWalletAddress
 #include "wallet/Helpers/CommandKeys.h"
 
 namespace Web3 {
@@ -102,12 +101,6 @@ public:
         };
     }
     
-    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
-        QVariantMap result = Web3Method::preprocessRequest(params, error);
-        if (!error.isEmpty()) return result;
-        if (!resolveWalletAddress(result, error)) return result;
-        return result;
-    }
 };
 REGISTER_WEB3_METHOD(SendTransactionMethod)
 
@@ -205,12 +198,6 @@ public:
         };
     }
     
-    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
-        QVariantMap result = Web3Method::preprocessRequest(params, error);
-        if (!error.isEmpty()) return result;
-        if (!resolveWalletAddress(result, error)) return result;
-        return result;
-    }
 };
 REGISTER_WEB3_METHOD(CondTxRefillMethod)
 
@@ -246,12 +233,6 @@ public:
         };
     }
     
-    QVariantMap preprocessRequest(const QJsonObject& params, QString& error) const override {
-        QVariantMap result = Web3Method::preprocessRequest(params, error);
-        if (!error.isEmpty()) return result;
-        if (!resolveWalletAddress(result, error)) return result;
-        return result;
-    }
 };
 REGISTER_WEB3_METHOD(CondTxRemoveMethod)
 

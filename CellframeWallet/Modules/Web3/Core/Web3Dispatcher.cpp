@@ -5,11 +5,18 @@
  */
 
 #include "Web3Dispatcher.h"
+#include "Web3ExecutionSession.h"
+#include "Web3MethodDescriptor.h"
 #include "../Methods/Web3Method.h"
+#include "../Protocol/IWeb3Session.h"
+#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Core/CommandRegistry.h"
+#include "Helpers/CommandKeys.h"
 #include "NodeGlobals.h"
 
 #include <QDebug>
-#include <QUuid>
+#include <QJsonDocument>
+#include <memory>
 
 static const char* LOG_TAG = "[Web3Dispatcher]";
 
@@ -20,14 +27,6 @@ Web3Dispatcher::Web3Dispatcher(QObject* parent)
 {
     QStringList methods = Web3MethodRegistry::instance()->getMethodNames();
     qInfo() << LOG_TAG << "Initialized with" << methods.size() << "methods";
-    if (!methods.isEmpty()) {
-        qInfo() << LOG_TAG << "Available methods:" << methods;
-    }
-    
-    // Setup cleanup timer for expired approvals (check every 30 seconds)
-    m_cleanupTimer = new QTimer(this);
-    connect(m_cleanupTimer, &QTimer::timeout, this, &Web3Dispatcher::cleanupExpiredApprovals);
-    m_cleanupTimer->start(30 * 1000);
 }
 
 QStringList Web3Dispatcher::availableMethods() const {
@@ -56,9 +55,8 @@ QJsonObject Web3Dispatcher::getMethodInfo(const QString& method) const {
 void Web3Dispatcher::dispatch(const RequestContext& ctx) {
     qDebug() << LOG_TAG << "Dispatching:" << ctx.method << "requestId:" << ctx.requestId;
     
-    // Find method in registry
+    // Find Web3 method
     Web3Method* method = Web3MethodRegistry::instance()->findMethod(ctx.method);
-    
     if (!method) {
         qWarning() << LOG_TAG << "Unknown method:" << ctx.method;
         if (ctx.onError) {
@@ -67,118 +65,195 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
         emit requestCompleted(ctx.requestId, false);
         return;
     }
-    // Here will be quotas check 
-    // Check if approval required
-    if (method->requiresApproval()) {
-        qInfo() << LOG_TAG << "Method requires approval:" << ctx.method;
-        
-        // Store request for later with timestamp
-        RequestContext pending = ctx;
-        pending.createdAt = QDateTime::currentDateTime();
-        m_pendingApprovals[ctx.requestId] = pending;
-        
-        emit approvalRequired(ctx.requestId, ctx.method, ctx.params, ctx.session);
+    
+    // Check if method handles execution directly (e.g., session, ping, getMethods)
+    // These don't go through AppCommandDispatcher/DapTaskRunner
+    if (method->handlesExecutionDirectly()) {
+        qDebug() << LOG_TAG << "Method handles execution directly:" << ctx.method;
+        method->execute(ctx.params, QString(), QString(), ctx.onResponse, ctx.onError);
         return;
     }
     
-    // Execute immediately
-    executeMethod(ctx);
-}
-
-void Web3Dispatcher::executeMethod(const RequestContext& ctx) {
-    Web3Method* method = Web3MethodRegistry::instance()->findMethod(ctx.method);
+    // Store context for callbacks from approval UI
+    m_pendingRequests[ctx.requestId] = ctx;
     
-    if (!method) {
+    // Preprocess request to validate and map parameters
+    QString preprocessError;
+    QVariantMap params = method->preprocessRequest(ctx.params, preprocessError);
+    if (!preprocessError.isEmpty()) {
+        qWarning() << LOG_TAG << "Preprocess error:" << preprocessError;
+        m_pendingRequests.remove(ctx.requestId);
         if (ctx.onError) {
-            ctx.onError(-32601, "Method not found");
+            ctx.onError(-32602, preprocessError);
         }
         emit requestCompleted(ctx.requestId, false);
         return;
     }
     
-    qInfo() << LOG_TAG << "Executing:" << ctx.method;
+    // Add NODE_URL and NODE_MODE - required by transaction commands
+    // Use current wallet mode (local/remote/light) instead of hardcoding local
+    if (!params.contains(Dap::KeysParam::NODE_URL)) {
+        params[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    }
+    if (!params.contains(Dap::KeysParam::NODE_MODE_KEY)) {
+        params[Dap::KeysParam::NODE_MODE_KEY] = DapNodeMode::getNodeModeString();
+    }
     
-    // Execute via Method's execute() which calls internal commands
-    // Get current node settings (may change in app settings)
-    method->execute(
-        ctx.params,
-        DapNodeMode::getNodeUrl(),
-        DapNodeMode::getNodeModeString(),
-        [this, ctx](const QJsonValue& result) {
-            qDebug() << LOG_TAG << "Method completed successfully:" << ctx.method;
-            if (ctx.onResponse) {
-                ctx.onResponse(result);
-            }
-            emit requestCompleted(ctx.requestId, true);
-        },
-        [this, ctx](int code, const QString& message) {
-            qWarning() << LOG_TAG << "Method failed:" << ctx.method << "-" << message;
-            if (ctx.onError) {
-                ctx.onError(code, message);
-            }
-            emit requestCompleted(ctx.requestId, false);
+    // Get or create execution session adapter
+    Web3ExecutionSession* execSession = getExecutionSession(ctx.session);
+    if (!execSession) {
+        qWarning() << LOG_TAG << "Failed to get execution session";
+        m_pendingRequests.remove(ctx.requestId);
+        if (ctx.onError) {
+            ctx.onError(-32603, "Internal error: failed to create session");
         }
-    );
-}
-
-void Web3Dispatcher::approveRequest(const QString& requestId) {
-    if (!m_pendingApprovals.contains(requestId)) {
-        qWarning() << LOG_TAG << "Unknown request ID for approval:" << requestId;
+        emit requestCompleted(ctx.requestId, false);
         return;
     }
     
-    RequestContext ctx = m_pendingApprovals.take(requestId);
-    qInfo() << LOG_TAG << "Request approved:" << ctx.method;
+    // Create command request for AppCommandDispatcher
+    // Approval will be handled by TransactionDispatcherIntegration AFTER enrichment
+    CommandExecution::CommandRequest request;
+    request.requestId = ctx.requestId;
+    request.commandName = method->commandClass();
+    request.params = params;
+    request.session = execSession;
     
-    executeMethod(ctx);
+    // Success callback
+    request.onSuccess = [this, ctx](const QVariant& result) {
+        qDebug() << LOG_TAG << "Request completed:" << ctx.method;
+        m_pendingRequests.remove(ctx.requestId);
+        
+        if (ctx.onResponse) {
+            QJsonValue jsonResult;
+            if (result.canConvert<QJsonObject>()) {
+                jsonResult = result.toJsonObject();
+            } else if (result.canConvert<QJsonArray>()) {
+                jsonResult = result.toJsonArray();
+            } else if (result.typeId() == QMetaType::QByteArray) {
+                QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
+                if (doc.isObject()) {
+                    jsonResult = doc.object();
+                } else if (doc.isArray()) {
+                    jsonResult = doc.array();
+                } else {
+                    jsonResult = QJsonValue(result.toString());
+                }
+            } else {
+                jsonResult = QJsonValue::fromVariant(result);
+            }
+            ctx.onResponse(jsonResult);
+        }
+        emit requestCompleted(ctx.requestId, true);
+    };
+    
+    // Error callback
+    request.onError = [this, ctx](int code, const QString& message) {
+        qWarning() << LOG_TAG << "Request failed:" << ctx.method << "-" << message;
+        m_pendingRequests.remove(ctx.requestId);
+        if (ctx.onError) {
+            ctx.onError(code, message);
+        }
+        emit requestCompleted(ctx.requestId, false);
+    };
+    
+    // Dispatch through unified dispatcher
+    // TransactionDispatcherIntegration will:
+    // 1. Create processor
+    // 2. Call updateTransactionData() (enrichment with fee, wallet address, etc.)
+    // 3. Show approval popup via DapTransactionUIManager
+    // 4. Execute on approval
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(request);
+}
+
+Web3ExecutionSession* Web3Dispatcher::getExecutionSession(IWeb3Session* web3Session) {
+    if (!web3Session) {
+        return nullptr;
+    }
+    
+    QString sessionId = web3Session->sessionId();
+    
+    // Check cache
+    if (m_executionSessions.contains(sessionId)) {
+        Web3ExecutionSession* cached = m_executionSessions[sessionId];
+        if (cached && cached->web3Session() == web3Session) {
+            return cached;
+    }
+        // Session changed, remove old
+        m_executionSessions.remove(sessionId);
+    }
+    
+    // Create new adapter
+    auto* execSession = new Web3ExecutionSession(web3Session, this);
+    m_executionSessions[sessionId] = execSession;
+    
+    // Connect to cleanup when Web3 session is destroyed
+    connect(web3Session, &QObject::destroyed, this, [this, sessionId]() {
+        if (m_executionSessions.contains(sessionId)) {
+            auto* session = m_executionSessions.take(sessionId);
+            if (session) {
+                session->deleteLater();
+            }
+        }
+    });
+    
+    return execSession;
+}
+
+void Web3Dispatcher::cleanupSessions() {
+    QList<QString> toRemove;
+    
+    for (auto it = m_executionSessions.begin(); it != m_executionSessions.end(); ++it) {
+        Web3ExecutionSession* session = it.value();
+        if (!session || !session->web3Session() || !session->web3Session()->isActive()) {
+            toRemove.append(it.key());
+        }
+    }
+    
+    for (const QString& id : toRemove) {
+        auto* session = m_executionSessions.take(id);
+        if (session) {
+            session->deleteLater();
+            }
+    }
+    
+    if (!toRemove.isEmpty()) {
+        qDebug() << LOG_TAG << "Cleaned up" << toRemove.size() << "stale sessions";
+        }
+}
+
+// These are no longer used - approval is handled by TransactionDispatcherIntegration
+void Web3Dispatcher::approveRequest(const QString& requestId) {
+    Q_UNUSED(requestId);
+    qWarning() << LOG_TAG << "approveRequest called but approval is now handled by TransactionDispatcherIntegration";
 }
 
 void Web3Dispatcher::rejectRequest(const QString& requestId, const QString& reason) {
-    if (!m_pendingApprovals.contains(requestId)) {
-        qWarning() << LOG_TAG << "Unknown request ID for rejection:" << requestId;
-        return;
-    }
+    qInfo() << LOG_TAG << "User rejected request:" << requestId << "reason:" << reason;
     
-    RequestContext ctx = m_pendingApprovals.take(requestId);
-    qInfo() << LOG_TAG << "Request rejected:" << ctx.method << "-" << reason;
-    
-    if (ctx.onError) {
-        ctx.onError(4001, reason);  // User rejected code
-    }
-    emit requestCompleted(requestId, false);
-}
-
-void Web3Dispatcher::cleanupExpiredApprovals() {
-    if (m_pendingApprovals.isEmpty()) {
-        return;
-    }
-    
-    QDateTime now = QDateTime::currentDateTime();
-    QList<QString> expiredIds;
-    
-    for (auto it = m_pendingApprovals.begin(); it != m_pendingApprovals.end(); ++it) {
-        if (it->createdAt.msecsTo(now) > DEFAULT_APPROVAL_TIMEOUT_MS) {
-            expiredIds.append(it.key());
-        }
-    }
-    
-    for (const QString& requestId : expiredIds) {
-        RequestContext ctx = m_pendingApprovals.take(requestId);
-        qWarning() << LOG_TAG << "Approval timed out for:" << ctx.method 
-                   << "(age:" << ctx.createdAt.secsTo(now) << "s)";
-        
+    // Find and remove the pending request
+    if (m_pendingRequests.contains(requestId)) {
+        RequestContext ctx = m_pendingRequests.take(requestId);
         if (ctx.onError) {
-            ctx.onError(4100, "Request timeout - user did not respond");
+            ctx.onError(-32003, reason.isEmpty() ? "User rejected the request" : reason);
         }
-        
-        emit approvalTimedOut(requestId);
         emit requestCompleted(requestId, false);
     }
+}
+
+void Web3Dispatcher::registerWeb3Methods() {
+    auto* registry = CommandExecution::CommandRegistry::instance();
+    QStringList methods = Web3MethodRegistry::instance()->getMethodNames();
     
-    if (!expiredIds.isEmpty()) {
-        qInfo() << LOG_TAG << "Cleaned up" << expiredIds.size() << "expired approvals";
+    for (const QString& methodName : methods) {
+        Web3Method* method = Web3MethodRegistry::instance()->findMethod(methodName);
+        if (method) {
+            // Create descriptor for Web3 method
+            registry->registerCommand(std::make_unique<Web3MethodDescriptor>(method));
+        }
     }
+    
+    qInfo() << LOG_TAG << "Registered" << methods.size() << "Web3 methods in CommandRegistry";
 }
 
 } // namespace Web3
-

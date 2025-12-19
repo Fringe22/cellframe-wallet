@@ -2,7 +2,6 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
-#include "handlers/Factory/DapCommandRegistrar.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "Helpers/DapCoinCalculator.h"
 #include <QThreadPool>
@@ -19,7 +18,7 @@ DapApplication::DapApplication(QObject *parent)
     :QObject(parent)
 {
     createPaths();
-    DapCommandRegistrar::commandRegistrar();
+    // Commands are auto-registered via REGISTER_COMMAND_* macros in their .cpp files
 }
 
 DapApplication::~DapApplication()

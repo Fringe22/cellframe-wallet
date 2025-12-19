@@ -29,7 +29,8 @@ public:
     QString category() const override { return "session"; }
     bool requiresApproval() const override { return true; }  // Requires user approval
     QString description() const override { return "Request connection approval from wallet"; }
-    QString commandClass() const override { return QString(); }  // Handled directly
+    bool handlesExecutionDirectly() const override { return true; }  // Session methods don't use DapTaskRunner
+    QString commandClass() const override { return QString(); }
     
     ParamList parameters() const override {
         return {
@@ -84,6 +85,7 @@ public:
     QString category() const override { return "session"; }
     bool requiresApproval() const override { return false; }
     QString description() const override { return "Disconnect and forget the current session"; }
+    bool handlesExecutionDirectly() const override { return true; }
     QString commandClass() const override { return QString(); }
     
     ParamList parameters() const override {

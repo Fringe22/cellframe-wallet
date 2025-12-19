@@ -24,6 +24,7 @@ public:
     QString category() const override { return "info"; }
     bool requiresApproval() const override { return false; }
     QString description() const override { return "Ping the wallet to check connectivity"; }
+    bool handlesExecutionDirectly() const override { return true; }  // Local response, no node call
     QString commandClass() const override { return QString(); }
     
     void execute(const QJsonObject& params,
@@ -55,6 +56,7 @@ public:
     QString category() const override { return "info"; }
     bool requiresApproval() const override { return false; }
     QString description() const override { return "Get list of all available Web3 methods"; }
+    bool handlesExecutionDirectly() const override { return true; }  // Registry lookup, no node call
     QString commandClass() const override { return QString(); }
     
     void execute(const QJsonObject& params,
@@ -106,6 +108,14 @@ public:
 REGISTER_WEB3_METHOD(GetMethodsMethod)
 
 // ==================== GetVersions ====================
+/**
+ * @brief Get node and wallet versions
+ * 
+ * Transforms command result to Web3 format.
+ * 
+ * Command returns: { "result": { "lastVersion": "node_version" } }
+ * Web3 returns: { "cellframe-wallet": "...", "cellframe-node": "..." }
+ */
 class GetVersionsMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_getVersions"; }
@@ -114,6 +124,27 @@ public:
     QString category() const override { return "info"; }
     bool requiresApproval() const override { return false; }
     QString commandClass() const override { return "DapGetNodeVersionCommand"; }
+    
+    /**
+     * @brief Transform command result to Web3 format
+     */
+    QJsonValue postprocessResponse(const QVariant& result) const override {
+        // Parse command result
+        QJsonValue baseResult = Web3Method::postprocessResponse(result);
+        
+        QJsonObject sourceData;
+        if (baseResult.isObject()) {
+            sourceData = baseResult.toObject();
+        }
+        
+        // Transform to Web3 format
+        // UI command returns "lastVersion", we add wallet version here
+        QJsonObject web3Data;
+        web3Data.insert("cellframe-wallet", DAP_VERSION);
+        web3Data.insert("cellframe-node", sourceData.value("lastVersion"));
+        
+        return web3Data;
+    }
 };
 REGISTER_WEB3_METHOD(GetVersionsMethod)
 

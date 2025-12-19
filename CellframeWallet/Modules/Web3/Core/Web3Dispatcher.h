@@ -11,26 +11,28 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QDateTime>
-#include <QTimer>
+#include <QPointer>
 #include <functional>
+
+namespace CommandExecution {
+class AppCommandDispatcher;
+}
 
 namespace Web3 {
 
 class IWeb3Session;
+class Web3ExecutionSession;
 
 /**
- * @brief Single entry point for ALL Web3 requests (HTTP and WalletConnect)
+ * @brief Entry point for Web3 requests - delegates to AppCommandDispatcher
  * 
- * Responsibilities:
- * - Routes method name → Web3MethodRegistry
- * - Executes method with proper context
- * - Handles approval flow for write methods
- * - Sends response back via callback
+ * This class is a thin facade that:
+ * 1. Receives Web3 requests (HTTP/WalletConnect)
+ * 2. Wraps Web3Session as ExecutionSession
+ * 3. Delegates to AppCommandDispatcher for unified processing
  * 
- * Does NOT:
- * - Know about transport specifics (HTTP/WC)
- * - Handle encryption/decryption (Session's job)
- * - Contain business logic (Method's job)
+ * All approval, queuing, and execution logic is handled by AppCommandDispatcher.
+ * This ensures Web3 uses the same flow as UI-initiated commands.
  */
 class Web3Dispatcher : public QObject {
     Q_OBJECT
@@ -38,37 +40,37 @@ class Web3Dispatcher : public QObject {
 public:
     using ResponseCallback = std::function<void(const QJsonValue& result)>;
     using ErrorCallback = std::function<void(int code, const QString& message)>;
-    using ApprovalCallback = std::function<void(bool approved)>;
     
     /**
-     * @brief Request context with all necessary info
+     * @brief Request context for Web3 requests
      */
     struct RequestContext {
-        QString requestId;           // Unique request ID
-        QString method;              // Method name (e.g., "cellframe_getWallets")
-        QJsonObject params;          // Method parameters
-        IWeb3Session* session;       // Session that received the request
-        ResponseCallback onResponse; // Success callback
-        ErrorCallback onError;       // Error callback
-        QDateTime createdAt;         // When request was created (for timeout)
+        QString requestId;
+        QString method;
+        QJsonObject params;
+        IWeb3Session* session;
+        ResponseCallback onResponse;
+        ErrorCallback onError;
+        QDateTime createdAt;
     };
-    
-    /**
-     * @brief Default timeout for pending approvals (5 minutes)
-     */
-    static constexpr int DEFAULT_APPROVAL_TIMEOUT_MS = 5 * 60 * 1000;
     
     explicit Web3Dispatcher(QObject* parent = nullptr);
     ~Web3Dispatcher() override = default;
     
     /**
-     * @brief Process incoming request
-     * Routes to appropriate method, handles approval if needed
+     * @brief Process incoming Web3 request
+     * 
+     * Routes through AppCommandDispatcher which handles:
+     * - Session permissions
+     * - Quota checks
+     * - Approval flow
+     * - Transaction queue
+     * - Execution
      */
     void dispatch(const RequestContext& ctx);
     
     /**
-     * @brief Get list of all available methods
+     * @brief Get list of all available Web3 methods
      */
     QStringList availableMethods() const;
     
@@ -82,49 +84,59 @@ public:
      */
     QJsonObject getMethodInfo(const QString& method) const;
 
-signals:
     /**
-     * @brief Emitted when a request requires user approval
-     * UI should show confirmation dialog
+     * @brief Initialize Web3 methods in CommandRegistry
+     * 
+     * Registers all Web3 methods in the unified registry.
+     * Called once during application initialization.
      */
-    void approvalRequired(const QString& requestId, 
-                         const QString& method,
-                         const QJsonObject& params,
-                         IWeb3Session* session);
+    static void registerWeb3Methods();
     
     /**
-     * @brief Emitted when request is completed (for logging/monitoring)
-     */
-    void requestCompleted(const QString& requestId, bool success);
-    
-    /**
-     * @brief Emitted when pending approval times out
-     */
-    void approvalTimedOut(const QString& requestId);
-
-public slots:
-    /**
-     * @brief User approved pending request
+     * @brief User approved a pending request
      */
     void approveRequest(const QString& requestId);
     
     /**
-     * @brief User rejected pending request
+     * @brief User rejected a pending request
      */
-    void rejectRequest(const QString& requestId, const QString& reason = "User rejected");
+    void rejectRequest(const QString& requestId, const QString& reason = QString());
+
+signals:
+    /**
+     * @brief Emitted when request is completed
+     */
+    void requestCompleted(const QString& requestId, bool success);
+    
+    /**
+     * @brief Emitted when user approval is required for a request
+     */
+    void approvalRequired(const QString& requestId, const QString& method,
+                          const QJsonObject& params, IWeb3Session* session);
 
 private:
-    void executeMethod(const RequestContext& ctx);
-    void cleanupExpiredApprovals();
+    /**
+     * @brief Get or create execution session for Web3 session
+     */
+    Web3ExecutionSession* getExecutionSession(IWeb3Session* web3Session);
     
-    // Pending requests awaiting approval
-    QMap<QString, RequestContext> m_pendingApprovals;
+    /**
+     * @brief Clean up orphaned execution sessions
+     */
+    void cleanupSessions();
     
-    // Timer for cleanup of expired approvals
-    QTimer* m_cleanupTimer = nullptr;
+    /**
+     * @brief Execute request that was approved (internal helper)
+     */
+    void executeApprovedRequest(const RequestContext& ctx);
+    
+    // Cache of execution session adapters
+    QMap<QString, Web3ExecutionSession*> m_executionSessions;
+    
+    // Pending requests waiting for approval
+    QMap<QString, RequestContext> m_pendingRequests;
 };
 
 } // namespace Web3
 
 #endif // WEB3_DISPATCHER_H
-

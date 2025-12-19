@@ -135,7 +135,6 @@ file(GLOB_RECURSE HEADERS
 
 # Files with cyclic dependencies must be compiled in main app
 list(APPEND SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/Factory/DapCommandRegistrar.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/DapDictionaryCommand.cpp
 )
 
@@ -341,4 +340,55 @@ if(NOT IOS)
     else()
         message(STATUS "No tests enabled. Set BUILD_*_TESTS=ON to enable tests.")
     endif()
+endif()
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FORCE LOAD FOR STATIC COMMAND REGISTRATION
+# 
+# Handler libraries use REGISTER_COMMAND_* macros for auto-registration.
+# Static libraries strip unreferenced object files, so we need to force
+# the linker to include all objects from these libraries.
+# 
+# This must be at the end of CMakeLists after all targets are defined.
+# ═══════════════════════════════════════════════════════════════════════════════
+set(HANDLER_LIBS_WITH_REGISTRATION
+    dap-handlers-certificate
+    dap-handlers-certificate-manager
+    dap-handlers-history
+    dap-handlers-mempool
+    dap-handlers-misc
+    dap-handlers-net
+    dap-handlers-netsrv
+    dap-handlers-node
+    dap-handlers-poll
+    dap-handlers-queue
+    dap-handlers-remove
+    dap-handlers-srvstake
+    dap-handlers-transactions
+    dap-handlers-txcond
+    dap-handlers-vpn
+    dap-handlers-wallet
+    dap-handlers-web3
+    dap-handlers-xchange
+)
+
+if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    foreach(LIB ${HANDLER_LIBS_WITH_REGISTRATION})
+        if(TARGET ${LIB})
+            target_link_options(Cellframe-Wallet PRIVATE
+                "SHELL:-Wl,-force_load,$<TARGET_FILE:${LIB}>"
+            )
+        endif()
+    endforeach()
+    message(STATUS "Applied -force_load for macOS handler libraries")
+elseif(UNIX AND NOT APPLE)
+    # Linux: wrap with --whole-archive
+    foreach(LIB ${HANDLER_LIBS_WITH_REGISTRATION})
+        if(TARGET ${LIB})
+            target_link_options(Cellframe-Wallet PRIVATE
+                "SHELL:-Wl,--whole-archive,$<TARGET_FILE:${LIB}>,--no-whole-archive"
+            )
+        endif()
+    endforeach()
+    message(STATUS "Applied --whole-archive for Linux handler libraries")
 endif()

@@ -26,6 +26,7 @@
 #include "NodeGlobals.h"
 
 #include "Models/DapWalletListModel.h"
+#include "TransactionDispatcherIntegration.h"
 
 static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 
@@ -45,6 +46,9 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     });
 
     m_transuctionsManager->setDataManger(s_serviceCtrl->getDataManager());
+    
+    // Initialize unified dispatcher integration (enables enrichment for all write commands)
+    TransactionDispatcherIntegration::instance()->initialize(s_serviceCtrl->getDataManager());
 
     initWorkers();
     initModules();

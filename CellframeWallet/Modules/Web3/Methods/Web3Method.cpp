@@ -147,7 +147,6 @@ QJsonValue Web3Method::postprocessResponse(const QVariant& result) const {
 void Web3Method::addCommonParams(QVariantMap& result, const QString& nodeUrl, const QString& nodeMode) const {
     result[Dap::KeysParam::NODE_URL] = nodeUrl;
     result[Dap::KeysParam::NODE_MODE_KEY] = nodeMode;
-    result[Dap::KeysParam::WEB3] = "web3";
 }
 
 QString Web3Method::getStringParam(const QJsonObject& params, const QStringList& keys) const {
