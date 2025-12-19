@@ -124,7 +124,7 @@ private:
     void refreshHistoryForWallet(const QString &walletName);
     
     QString currentWalletName() const;
-    void tryStartInitialLoad(const char *reason);
+    void ensureHistoryLoadStarted();
     void applyHistoryModeToProxy();
     
     // New API helpers

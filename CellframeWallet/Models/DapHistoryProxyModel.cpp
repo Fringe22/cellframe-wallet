@@ -14,17 +14,26 @@ DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)
         if (sourceModel()) {
             connect(sourceModel(), &QAbstractItemModel::modelAboutToBeReset,
                     this, &DapHistoryProxyModel::resetCountOnModelReset);
+            connect(sourceModel(), &QAbstractItemModel::rowsInserted,
+                    this, [this]() { m_passInitialized = false; });
+            connect(sourceModel(), &QAbstractItemModel::rowsRemoved,
+                    this, [this]() { m_passInitialized = false; });
+            connect(sourceModel(), &QAbstractItemModel::dataChanged,
+                    this, [this]() { m_passInitialized = false; });
         }
-        // Reset pass state when source model changes
         m_passInitialized = false;
         scheduleCountUpdate(); });
 
     // Recalculate count after structural changes
     // Keep only necessary hooks; final count published at end of pass
     connect(this, &QSortFilterProxyModel::rowsInserted, this, [this](const QModelIndex &, int, int)
-            { scheduleCountUpdate(); });
+            { 
+        m_passInitialized = false;
+        scheduleCountUpdate(); });
     connect(this, &QSortFilterProxyModel::rowsRemoved, this, [this](const QModelIndex &, int, int)
-            { scheduleCountUpdate(); });
+            { 
+        m_passInitialized = false;
+        scheduleCountUpdate(); });
 }
 
 bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
@@ -36,7 +45,6 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
     {
         m_acceptedInPass = 0;
         m_tmpDataLastActions.clear();
-        m_countDays = 0;
         // Initialize days set for period filtering (non-range)
         auto self = const_cast<DapHistoryProxyModel *>(this);
         self->initializeDaysSet();
@@ -102,7 +110,7 @@ bool DapHistoryProxyModel::filterAcceptsRow(int source_row, const QModelIndex &s
 
     if (m_isLastActions && isNetwork)
     {
-        isLast = isLastActionsAccepted(source_row);
+        isLast = isLastActionsAccepted(model, source_row);
     }
     else if (!m_isLastActions)
     {
@@ -243,16 +251,19 @@ void DapHistoryProxyModel::resetAndInvalidate()
     m_passInitialized = false;
     m_acceptedInPass = 0;
     m_tmpDataLastActions.clear();
-    m_countDays = 0;
     
-    // invalidate() is used to force a full re-evaluation of the proxy mapping.
-    invalidate();
+    QSortFilterProxyModel::invalidate();
     
-    // Emit layout change to force the view to refresh immediately.
     emit layoutAboutToBeChanged();
     emit layoutChanged();
     
     scheduleCountUpdate();
+}
+
+void DapHistoryProxyModel::invalidate()
+{
+    m_passInitialized = false;
+    invalidateFilter();
 }
 
 bool DapHistoryProxyModel::checkText(const HistoryItem &item, const QString &str) const
@@ -343,9 +354,8 @@ void DapHistoryProxyModel::scheduleCountUpdate()
         tryCountChanged(); });
 }
 
-bool DapHistoryProxyModel::isLastActionsAccepted(int source_row) const
+bool DapHistoryProxyModel::isLastActionsAccepted(const DapGenericModel<HistoryItem>* model, int source_row) const
 {
-    auto *model = dynamic_cast<DapGenericModel<HistoryItem> *>(sourceModel());
     if (!model || source_row < 0 || source_row >= model->size())
         return false;
 

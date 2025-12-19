@@ -32,7 +32,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         initConnect();
         
         m_isModuleInitialized = true;
-        tryStartInitialLoad("initDone");
+        ensureHistoryLoadStarted();
     });
 
     auto walletManager = getWalletManager();
@@ -65,7 +65,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
             m_cache->refreshEnvironment();
         }
         
-        tryStartInitialLoad("nodeModeChanged");
+        ensureHistoryLoadStarted();
     });
 }
 
@@ -498,7 +498,7 @@ void DapModuleTxExplorer::walletInfoChangedSlot(const QString &walletName, const
     auto walletManager = getWalletManager();
     if (walletManager->getCurrentWallet().second == walletName && !isSendReqeust)
     {
-        tryStartInitialLoad("walletInfoChanged");
+        ensureHistoryLoadStarted();
         updateHistory();
     }
 }
@@ -551,12 +551,21 @@ void DapModuleTxExplorer::initOptimizedComponents()
         DapTaskRunner::run(taskName, request, callback);
     });
     
-    m_cache->setEnvironmentProvider([]() -> TransactionHistoryCache::TxHistoryEnvironment {
+    m_cache->setEnvironmentProvider([this]() -> TransactionHistoryCache::TxHistoryEnvironment {
         TransactionHistoryCache::TxHistoryEnvironment env;
         env.nodeUrl = DapNodeMode::getNodeUrl();
-        env.nodeMode = (DapNodeMode::getNodeMode() == DapNodeMode::LOCAL)
-                           ? Dap::NodeMode::LOCAL_MODE
-                           : Dap::NodeMode::REMOTE_MODE;
+        env.walletName = m_lastWalletName;
+        
+        auto* walletManager = getWalletManager();
+        if (walletManager && !m_lastWalletName.isEmpty())
+        {
+            const auto& walletInfo = walletManager->getWalletsInfo().value(m_lastWalletName);
+            if (!walletInfo.walletInfo.isEmpty())
+            {
+                env.walletAddress = walletInfo.walletInfo.first().address;
+            }
+        }
+        
         return env;
     });
     
@@ -728,7 +737,7 @@ void DapModuleTxExplorer::onWalletChanged(const QString &newWalletName)
     
     if (!m_coldStartLoadStarted)
     {
-        tryStartInitialLoad("walletChanged");
+        ensureHistoryLoadStarted();
         return;
     }
     
@@ -904,7 +913,7 @@ void DapModuleTxExplorer::setHistoryMode(bool isTxExplorer)
 {
     setTxExplorerActive(isTxExplorer);
     applyHistoryModeToProxy();
-    tryStartInitialLoad("modeReady");
+    ensureHistoryLoadStarted();
 }
 
 void DapModuleTxExplorer::applyHistoryModeToProxy()
@@ -925,11 +934,8 @@ QString DapModuleTxExplorer::currentWalletName() const
     return s_serviceCtrl->getDataManager()->getCurrentWallet().second;
 }
 
-void DapModuleTxExplorer::tryStartInitialLoad(const char *reason)
+void DapModuleTxExplorer::ensureHistoryLoadStarted()
 {
-    QString wallet = currentWalletName();
-    QStringList networks = getActiveNetworks();
-    
     if (m_coldStartLoadStarted)
         return;
     
@@ -939,24 +945,24 @@ void DapModuleTxExplorer::tryStartInitialLoad(const char *reason)
     if (!m_cache || !m_historyProxyModel)
         return;
     
+    QString wallet = currentWalletName();
     if (wallet.isEmpty())
         return;
     
+    QStringList networks = getActiveNetworks();
     if (networks.isEmpty())
-    {
         return;
-    }
     
-    bool isTxExplorer = txExplorerActive();
     m_coldStartLoadStarted = true;
     
-    qDebug() << "[TxOpt] tryStartInitialLoad:" << reason
+    qDebug() << "[TxOpt] ensureHistoryLoadStarted: starting"
              << "wallet=" << wallet 
-             << "mode=" << (isTxExplorer ? "TxExplorer" : "LastActions") 
              << "networks=" << networks.size();
     
     applyHistoryModeToProxy();
     beginHistoryLoadingForWallet(wallet);
+    
+    bool isTxExplorer = txExplorerActive();
     loadInitialHistoryForWallet(wallet, isTxExplorer);
 }
 
@@ -1512,9 +1518,7 @@ void DapModuleTxExplorer::updateModelFromCache(const QString &walletName)
     updateModelIncremental(allTransactions);
     setDataIsLoad(true);
     
-    // Proxy mode is driven by QML; do not override it from the backend.
-    
-    m_historyProxyModel->resetAndInvalidate();
+    m_historyProxyModel->invalidate();
     
     qDebug() << "[TxOpt] updateModelFromCache finished";
 }

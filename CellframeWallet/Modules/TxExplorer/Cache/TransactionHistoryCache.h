@@ -101,12 +101,12 @@ public:
     struct TxHistoryEnvironment
     {
         QString nodeUrl;
-        QString nodeMode;
         QString walletName;
+        QString walletAddress;
         
         bool isValid() const
         {
-            return !nodeUrl.isEmpty() && !nodeMode.isEmpty() && !walletName.isEmpty();
+            return !nodeUrl.isEmpty() && !walletName.isEmpty() && !walletAddress.isEmpty();
         }
     };
     
@@ -178,7 +178,7 @@ public:
      * @param intervalMs - interval in milliseconds
      */
     void setAutoRefreshInterval(int intervalMs);
-    int autoRefreshInterval() const { return m_autoRefreshIntervalMs; }
+    int autoRefreshInterval() const { return AUTO_REFRESH_INTERVAL_MS; }
     
     /**
      * @brief Trigger manual refresh (external notification)
@@ -415,7 +415,13 @@ private:
     
     void processNextRequest();
     void executeRequest(const PendingRequest &request);
-    void onRequestFinished(const QString &networkName, const QVariant &data);
+    void onRequestFinished(const QString &capturedWalletName,
+                           const QString &capturedNetworkName,
+                           const QString &capturedWalletAddress,
+                           bool capturedIsRefresh,
+                           int capturedOffset,
+                           int capturedLimit,
+                           const QVariant &data);
     void onRequestFailed(const QString &networkName, const QString &error);
     void setLoading(bool loading);
     void updateTotalCount();
@@ -446,14 +452,11 @@ private:
     
     // Auto-refresh
     QTimer *m_autoRefreshTimer = nullptr;
+    static constexpr int AUTO_REFRESH_INTERVAL_MS = 60000;
+    static constexpr int LAST_REFRESH_LIMIT = 15;
+    
     bool m_autoRefreshEnabled = true;
-    int m_autoRefreshIntervalMs = 60000;
-    int m_lastRefreshLimit = 15;
     
-    // Generation ID for stale callback protection
-    quint64 m_generationId = 0;
-    
-    // Shutdown flag
     bool m_shuttingDown = false;
     
     friend class Test_TransactionHistoryCache;

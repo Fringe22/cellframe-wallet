@@ -6,6 +6,9 @@
 #include <QDateTime>
 #include "models/transactionHistory/HistoryItemStruct.h"
 
+template<typename ItemStruct>
+class DapGenericModel;
+
 class DapHistoryProxyModel : public QSortFilterProxyModel
 {
     Q_OBJECT
@@ -19,8 +22,8 @@ public:
     
     bool isLastActions() const { return m_isLastActions; }
     
-    // Resets internal pass state required by the Last Actions limiter.
     Q_INVOKABLE void resetAndInvalidate();
+    Q_INVOKABLE void invalidate();
 
     Q_PROPERTY(int count READ getCount NOTIFY countChanged)
     Q_INVOKABLE int getCount() { return m_count; }
@@ -45,7 +48,7 @@ private:
     void initializeDaysSet();
     void scheduleCountUpdate();
     
-    bool isLastActionsAccepted(int source_row) const;
+    bool isLastActionsAccepted(const DapGenericModel<HistoryItem>* model, int source_row) const;
 
 private:
     QString m_networkFilter = "All";
