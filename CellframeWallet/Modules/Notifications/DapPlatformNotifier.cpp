@@ -7,7 +7,6 @@
 #include "DapPlatformNotifier.h"
 
 #include <QGuiApplication>
-#include <QApplication>
 #include <QWindow>
 #include <QDebug>
 #include <QSettings>
@@ -316,7 +315,7 @@ void DapPlatformNotifier::alertWindow() {
 #ifdef Q_OS_WIN
     // Windows: Flash taskbar
     if (mainWindow) {
-        QGuiApplication::alert(mainWindow, 0); // 0 = flash until focused
+        mainWindow->alert(0); // 0 = flash until focused
     }
 #elif defined(Q_OS_MACOS)
     // macOS: Bounce dock icon
@@ -325,9 +324,9 @@ void DapPlatformNotifier::alertWindow() {
     // Mobile: notifications handled separately
     Q_UNUSED(mainWindow)
 #else
-    // Linux: Use Qt's alert (implementation varies by desktop environment)
+    // Linux: Use QWindow::alert (implementation varies by desktop environment)
     if (mainWindow) {
-        QApplication::alert(mainWindow, 5000); // Alert for 5 seconds
+        mainWindow->alert(5000); // Alert for 5 seconds
     }
 #endif
 }
