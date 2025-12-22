@@ -147,15 +147,15 @@ DapBottomScreen {
 
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 visible: signature !== "" && (statusProtected === "Active" || statusProtected === "")
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: getSignatureIcon(signature)
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    sourceSize.width: 18 * guiApp.scaleFactor
+                                    sourceSize.height: 18 * guiApp.scaleFactor
                                 }
 
                                 MouseArea {
@@ -226,30 +226,30 @@ DapBottomScreen {
                             // Lock status icon
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 visible: statusProtected !== ""
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                                    sourceSize.width: 24 * guiApp.scaleFactor
-                                    sourceSize.height: 24 * guiApp.scaleFactor
+                                    sourceSize.width: 18 * guiApp.scaleFactor
+                                    sourceSize.height: 18 * guiApp.scaleFactor
                                 }
                             }
 
                             // Info icon for node wallets
                             Item {
                                 Layout.alignment: Qt.AlignRight
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 visible: isMigrate || isNodeWallet
 
                                 DapImageRender {
                                     anchors.centerIn: parent
                                     source: pathResources + pathTheme + "/icons/other/ic_info.svg"
-                                    sourceSize.width: 16 * guiApp.scaleFactor
-                                    sourceSize.height: 16 * guiApp.scaleFactor
+                                    sourceSize.width: 18 * guiApp.scaleFactor
+                                    sourceSize.height: 18 * guiApp.scaleFactor
                                 }
 
                                 DapCustomToolTip {

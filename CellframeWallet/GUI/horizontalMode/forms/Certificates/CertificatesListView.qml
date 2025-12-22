@@ -204,10 +204,10 @@ DapRectangleLitAndShaded {
                             Image {
                                 Layout.alignment: Qt.AlignRight
                                 // Layout.rightMargin: -2 * guiApp.scaleFactor
-                                Layout.preferredHeight: 20 * guiApp.scaleFactor
-                                Layout.preferredWidth: 20 * guiApp.scaleFactor
-                                width: 30 * guiApp.scaleFactor
-                                height: 30 * guiApp.scaleFactor
+                                Layout.preferredHeight: 18 * guiApp.scaleFactor
+                                Layout.preferredWidth: 18 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 mipmap: true
                                 source: ownership === "node" ? pathResources + pathTheme + "/icons/other/node_circle.svg" : pathResources + pathTheme + "/icons/other/wallet_circle.svg"
                                 // opacity: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0
@@ -223,10 +223,10 @@ DapRectangleLitAndShaded {
                             Image {
                                 Layout.alignment: Qt.AlignRight
                                 Layout.rightMargin: -2 * guiApp.scaleFactor
-                                Layout.preferredHeight: 30 * guiApp.scaleFactor
-                                Layout.preferredWidth: 30 * guiApp.scaleFactor
-                                width: 30 * guiApp.scaleFactor
-                                height: 30 * guiApp.scaleFactor
+                                Layout.preferredHeight: 18 * guiApp.scaleFactor
+                                Layout.preferredWidth: 18 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 mipmap: true
                                 source: pathResources + pathTheme + "/icons/other/ic_info.png"
                                 opacity: (root.currentSelectedIndex === model.index) || delegateClicked._entered ? 1 : 0

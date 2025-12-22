@@ -210,8 +210,8 @@ Item {
                             id: signatureIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 4 * guiApp.scaleFactor
-                            width: 24 * guiApp.scaleFactor
-                            height: 24 * guiApp.scaleFactor
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
                             radius: 4
                             color: "transparent"
                             visible: signature && (statusProtected === "Active" || statusProtected === "")
@@ -239,8 +239,8 @@ Item {
                                             return "";
                                     }
                                 }
-                                sourceSize.width: 24 * guiApp.scaleFactor
-                                sourceSize.height: 24 * guiApp.scaleFactor
+                                sourceSize.width: 18 * guiApp.scaleFactor
+                                sourceSize.height: 18 * guiApp.scaleFactor
                             }
 
                             MouseArea {
@@ -312,13 +312,15 @@ Item {
                             id: migrateIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 4 * guiApp.scaleFactor
-                            width: 32 * guiApp.scaleFactor
-                            height: 32 * guiApp.scaleFactor
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
                             visible: isMigrate
 
                             Image {
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/ic_info_orange.svg"
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 mipmap: true
                             }
 
@@ -338,13 +340,15 @@ Item {
                             id: nodeWalletIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: isNodeWallet && statusProtected !== "" ? 4 * guiApp.scaleFactor : 24 * guiApp.scaleFactor
-                            width: 32
-                            height: 32
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
                             visible: isNodeWallet
 
                             Image {
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/ic_info.svg"
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 mipmap: true
                             }
 

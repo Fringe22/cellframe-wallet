@@ -226,15 +226,15 @@ Item {
                             id: protectIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 8 * guiApp.scaleFactor
-                            width: 32 * guiApp.scaleFactor
-                            height: 32 * guiApp.scaleFactor
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
                             visible: statusProtected !== ""
 
                             Image {
                                 anchors.centerIn: parent
                                 source: statusProtected === "non-Active" ? pathResources + pathTheme + "/icons/other/icon_deactivate.svg" : pathResources + pathTheme + "/icons/other/icon_activate.svg"
-                                width: 24 * guiApp.scaleFactor
-                                height: 24 * guiApp.scaleFactor
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 mipmap: true
                             }
 
@@ -255,13 +255,15 @@ Item {
                             id: nodeWalletIcon
                             Layout.alignment: Qt.AlignRight
                             Layout.rightMargin: 24 * guiApp.scaleFactor
-                            width: 32 * guiApp.scaleFactor
-                            height: 32 * guiApp.scaleFactor
+                            width: 18 * guiApp.scaleFactor
+                            height: 18 * guiApp.scaleFactor
                             visible: isNodeWallet || isMigrate
 
                             Image {
                                 anchors.centerIn: parent
                                 source: pathResources + pathTheme + "/icons/other/ic_info.svg"
+                                width: 18 * guiApp.scaleFactor
+                                height: 18 * guiApp.scaleFactor
                                 mipmap: true
                             }
 
