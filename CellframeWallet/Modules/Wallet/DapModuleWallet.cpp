@@ -284,10 +284,9 @@ void DapModuleWallet::createTx(const QVariantMap &args)
 {
     // Pass only user-provided bootstrap params
     // dataPath is a contextual param (filled by OperationRouter from current settings)
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxCreate", args, session,
-        [this](const QVariant& result) { rcvCreateTx(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxCreate", args,
+            [this](const QVariant& result) { rcvCreateTx(result); }));
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)

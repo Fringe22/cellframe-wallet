@@ -30,8 +30,9 @@ public:
                 .aliases({"wallet"})
                 .internalKey(Dap::KeysParam::WALLET_ADDRESS)
                 .description("Wallet address"),
+            // Fixed: idQueue maps to HASH_QUEUE_KEY ("queueHash") which command expects
             Param::Optional("idQueue", ParamType::String)
-                .internalKey(Dap::KeysParam::ID_QUEUE)
+                .internalKey(Dap::KeysParam::HASH_QUEUE_KEY)
                 .description("Queue transaction ID"),
         };
     }
@@ -57,8 +58,9 @@ public:
             Param::Required("type", ParamType::String)
                 .internalKey(Dap::KeysParam::TYPE)
                 .description("Removal type (single, all)"),
+            // Fixed: idQueue maps to HASH_QUEUE_KEY ("queueHash") which command expects
             Param::Optional("idQueue", ParamType::String)
-                .internalKey(Dap::KeysParam::ID_QUEUE)
+                .internalKey(Dap::KeysParam::HASH_QUEUE_KEY)
                 .description("Queue transaction ID (required for type=single)"),
             Param::Optional("addParam", ParamType::String)
                 .internalKey(Dap::KeysParam::ADD_PARAM)

@@ -237,12 +237,21 @@ public:
     // ==================== Execution ====================
     
     /**
-     * @brief Execute the method directly (for handlesExecutionDirectly() methods only)
-     * @note For commands going through AppCommandDispatcher, this is NOT called.
-     *       nodeUrl/nodeMode are handled via OperationContext during routing.
+     * @brief Execute the method directly (MUST be overridden if handlesExecutionDirectly() == true)
+     * 
+     * This method is ONLY called for methods where handlesExecutionDirectly() returns true.
+     * Such methods MUST override execute() with their own implementation.
+     * 
+     * For standard methods (handlesExecutionDirectly() == false):
+     *   - execute() is NEVER called
+     *   - Web3Dispatcher::dispatch() routes them through AppCommandDispatcher
+     *     with proper Web3ExecutionSession containing permissions, quotas, etc.
+     * 
+     * Base implementation logs error and returns failure - override required!
+     * 
      * @param params Request params
      * @param onResult Success callback
-     * @param onError Error callback
+     * @param onError Error callback (called if base implementation reached)
      */
     virtual void execute(const QJsonObject& params,
                          ResultCallback onResult,

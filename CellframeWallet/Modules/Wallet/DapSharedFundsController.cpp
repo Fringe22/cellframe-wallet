@@ -85,10 +85,9 @@ void DapSharedFundsController::sharedHold(const QVariantMap &args)
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
 
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxSharedHold", request, session,
-        [this](const QVariant& result) { rcvSharedHold(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxSharedHold", request,
+            [this](const QVariant& result) { rcvSharedHold(result); }));
 }
 
 void DapSharedFundsController::sharedRefill(const QVariantMap &args)
@@ -125,10 +124,9 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxSharedRefill", request, session,
-        [this](const QVariant& result) { rcvSharedRefill(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxSharedRefill", request,
+            [this](const QVariant& result) { rcvSharedRefill(result); }));
 }
 
 void DapSharedFundsController::sharedTake(const QVariantMap &args)
@@ -163,10 +161,9 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxSharedTake", request, session,
-        [this](const QVariant& result) { rcvSharedTake(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxSharedTake", request,
+            [this](const QVariant& result) { rcvSharedTake(result); }));
 }
 
 void DapSharedFundsController::sharedSign(const QVariantMap &args)
@@ -210,10 +207,9 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     }
 
     // Note: isNoQueue=true was passed before - this should be handled via command descriptor
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxSharedSign", request, session,
-        [this](const QVariant& result) { rcvSharedSign(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxSharedSign", request,
+            [this](const QVariant& result) { rcvSharedSign(result); }));
 }
 
 void DapSharedFundsController::sharedList(const QVariantMap &args)

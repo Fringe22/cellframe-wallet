@@ -24,6 +24,7 @@
 #include "Browser/DapModuleBrowser.h"
 
 #include "NodeGlobals.h"
+#include "Models/DapCommandHistoryModel.h"
 
 #include "Models/DapWalletListModel.h"
 #include "TransactionDispatcherIntegration.h"
@@ -167,6 +168,7 @@ void DapModulesController::initModules()
     addModule("browserModule", browserModule);
 
     s_appEngine->rootContext()->setContextProperty("diagnosticNodeModel", DapDiagnosticModel::global());
+    s_appEngine->rootContext()->setContextProperty("commandHistoryModel", DapCommandHistoryModel::instance());
     s_appEngine->rootContext()->setContextProperty("modulesController", this);
     
     // Signal that all modules are ready

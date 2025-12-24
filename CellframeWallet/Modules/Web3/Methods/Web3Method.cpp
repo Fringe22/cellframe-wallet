@@ -6,10 +6,8 @@
 
 #include "Web3Method.h"
 #include "AllMethods.h"  // Include all methods to trigger static registration
-#include "wallet/handlers/Factory/DapTaskRunner.h"
-#include "wallet/handlers/Factory/OperationContextBuilder.h"
+#include "wallet/handlers/Dispatcher/AppCommandDispatcher.h"
 #include "wallet/Helpers/CommandKeys.h"
-#include "NodeGlobals.h"
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -170,64 +168,31 @@ QString Web3Method::getStringParam(const QJsonObject& params, const QStringList&
 void Web3Method::execute(const QJsonObject& params,
                          ResultCallback onResult,
                          ErrorCallback onError) const {
+    Q_UNUSED(params)
+    Q_UNUSED(onResult)
     
-    // Pre-process params
-    QString error;
-    QVariantMap cmdParams = preprocessRequest(params, error);
+    // This base implementation should NOT be called for Web3 methods.
+    //
+    // For methods with handlesExecutionDirectly() == true:
+    //   - Must override execute() with custom implementation
+    //   - Examples: PingMethod, GetMethodsMethod, ConnectMethod, DisconnectMethod
+    //
+    // For methods with handlesExecutionDirectly() == false:
+    //   - execute() is NEVER called
+    //   - Web3Dispatcher::dispatch() routes them through AppCommandDispatcher
+    //     with proper Web3ExecutionSession (not UI session)
+    //
+    // If you see this error, either:
+    // 1. Override execute() in your method class (if handlesExecutionDirectly() == true)
+    // 2. Or ensure handlesExecutionDirectly() returns false to use standard dispatch
     
-    if (!error.isEmpty()) {
-        qWarning() << LOG_TAG << methodName() << "preprocessing error:" << error;
-        if (onError) {
-            onError(-32602, error);
-        }
-        return;
+    qCritical() << LOG_TAG << "Base Web3Method::execute() called for" << methodName()
+                << "- this is likely a bug. Methods with handlesExecutionDirectly()==true"
+                << "must override execute().";
+    
+    if (onError) {
+        onError(-32603, QString("Internal error: method %1 has no execute() implementation").arg(methodName()));
     }
-    
-    // Note: This execute() is used for methods that don't go through AppCommandDispatcher
-    // (e.g. info methods like GetVersions that don't require approval)
-    // For these methods, we use UI session as they're essentially local requests
-    
-    QString cmd = commandClass();
-    QString method = methodName();
-    
-    qInfo() << LOG_TAG << "Executing" << method << "via" << cmd;
-    
-    // Build OperationContext with UI session (read-only info methods)
-    auto [opContext, session] = CommandExecution::OperationContextBuilder::create(cmd)
-        .withUISession()
-        .withParams(cmdParams)
-        .withNodeUrl(DapNodeMode::getNodeUrl())
-        .withNodeMode(DapNodeMode::getNodeModeString())
-        .build();
-    
-    // Execute via DapTaskRunner with proper context
-    DapTaskRunner::runWithContext(cmd, cmdParams, opContext, session,
-        [this, method, onResult, onError](const QVariant& result) {
-            qInfo() << LOG_TAG << method << "completed";
-            
-            // Post-process result
-            QJsonValue jsonResult = postprocessResponse(result);
-            
-            // Check for error in result
-            if (jsonResult.isObject()) {
-                QJsonObject obj = jsonResult.toObject();
-                if (obj.contains("error") && !obj.contains("result")) {
-                    QString errorMsg = obj["error"].toString();
-                    if (errorMsg.isEmpty() && obj["error"].isObject()) {
-                        errorMsg = obj["error"].toObject()["message"].toString();
-                    }
-                    if (onError) {
-                        onError(-32000, errorMsg.isEmpty() ? "Command failed" : errorMsg);
-                    }
-                    return;
-                }
-            }
-            
-            if (onResult) {
-                onResult(jsonResult);
-            }
-        },
-        s_dataManager);
 }
 
 // ==================== Web3MethodRegistry Implementation ====================

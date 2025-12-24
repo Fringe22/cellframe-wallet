@@ -7,9 +7,7 @@
 #ifndef DAP_COMMAND_INVOCATION_HELPER_H
 #define DAP_COMMAND_INVOCATION_HELPER_H
 
-#include "handlers/Factory/DapTaskRunner.h"
-#include "handlers/Factory/OperationContextBuilder.h"
-#include "NodeGlobals.h"
+#include "handlers/Dispatcher/AppCommandDispatcher.h"
 #include <QPointer>
 
 // ==================== UI Session Macros ====================
@@ -18,8 +16,8 @@
 /**
  * @brief Helper macro for executing commands from UI modules
  * 
- * Automatically creates OperationContext with UI session and executes
- * command via DapTaskRunner::runWithContext.
+ * Routes command through AppCommandDispatcher with UI session.
+ * Dispatcher handles: permissions, quotas, history, routing.
  * 
  * Usage:
  *   RUN_UI_COMMAND("CommandName", params, callbackMethod);
@@ -30,17 +28,12 @@
  */
 #define RUN_UI_COMMAND(cmd, params, callback) \
     do { \
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withUISession() \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
         QPointer<std::remove_pointer_t<decltype(this)>> self = this; \
-        DapTaskRunner::runWithContext(cmd, params, ctx, session, \
-            [self](const QVariant& result) { \
-                if (self) self->callback(result); \
-            }); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forUI(cmd, params, \
+                [self](const QVariant& result) { \
+                    if (self) self->callback(result); \
+                })); \
     } while(0)
 
 /**
@@ -53,13 +46,8 @@
  */
 #define RUN_UI_COMMAND_LAMBDA(cmd, params, ...) \
     do { \
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withUISession() \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
-        DapTaskRunner::runWithContext(cmd, params, ctx, session, __VA_ARGS__); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forUI(cmd, params, __VA_ARGS__)); \
     } while(0)
 
 /**
@@ -70,13 +58,8 @@
  */
 #define RUN_UI_COMMAND_NO_CALLBACK(cmd, params) \
     do { \
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withUISession() \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
-        DapTaskRunner::runWithContext(cmd, params, ctx, session, nullptr); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forUI(cmd, params, nullptr)); \
     } while(0)
 
 // ==================== System Session Macros ====================
@@ -85,22 +68,19 @@
 /**
  * @brief Helper macro for executing system commands (timers, startup, background)
  * 
+ * Routes through dispatcher with System session.
+ * 
  * Usage:
  *   RUN_SYSTEM_COMMAND("CommandName", params, callbackMethod);
  */
 #define RUN_SYSTEM_COMMAND(cmd, params, callback) \
     do { \
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withSystemSession() \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
         QPointer<std::remove_pointer_t<decltype(this)>> self = this; \
-        DapTaskRunner::runWithContext(cmd, params, ctx, session, \
-            [self](const QVariant& result) { \
-                if (self) self->callback(result); \
-            }); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forSystem(cmd, params, \
+                [self](const QVariant& result) { \
+                    if (self) self->callback(result); \
+                })); \
     } while(0)
 
 /**
@@ -109,13 +89,8 @@
  */
 #define RUN_SYSTEM_COMMAND_LAMBDA(cmd, params, ...) \
     do { \
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withSystemSession() \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
-        DapTaskRunner::runWithContext(cmd, params, ctx, session, __VA_ARGS__); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forSystem(cmd, params, __VA_ARGS__)); \
     } while(0)
 
 /**
@@ -123,13 +98,8 @@
  */
 #define RUN_SYSTEM_COMMAND_NO_CALLBACK(cmd, params) \
     do { \
-        auto [ctx, session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withSystemSession() \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
-        DapTaskRunner::runWithContext(cmd, params, ctx, session, nullptr); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forSystem(cmd, params, nullptr)); \
     } while(0)
 
 // ==================== Explicit Session Macros ====================
@@ -148,22 +118,17 @@
  * 
  * @param cmd Command class name
  * @param params QVariantMap with command parameters
- * @param sess IExecutionSession* - the session to use
+ * @param sess IExecutionSession* - the session to use (MUST NOT be nullptr!)
  * @param callback Member function name to call with result
  */
 #define RUN_COMMAND_WITH_SESSION(cmd, params, sess, callback) \
     do { \
-        auto [ctx, _session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withSession(sess) \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
         QPointer<std::remove_pointer_t<decltype(this)>> self = this; \
-        DapTaskRunner::runWithContext(cmd, params, ctx, _session, \
-            [self](const QVariant& result) { \
-                if (self) self->callback(result); \
-            }); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forSession(cmd, params, sess, \
+                [self](const QVariant& result) { \
+                    if (self) self->callback(result); \
+                })); \
     } while(0)
 
 /**
@@ -171,13 +136,8 @@
  */
 #define RUN_COMMAND_WITH_SESSION_LAMBDA(cmd, params, sess, ...) \
     do { \
-        auto [ctx, _session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withSession(sess) \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
-        DapTaskRunner::runWithContext(cmd, params, ctx, _session, __VA_ARGS__); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forSession(cmd, params, sess, __VA_ARGS__)); \
     } while(0)
 
 /**
@@ -185,14 +145,8 @@
  */
 #define RUN_COMMAND_WITH_SESSION_NO_CALLBACK(cmd, params, sess) \
     do { \
-        auto [ctx, _session] = CommandExecution::OperationContextBuilder::create(cmd) \
-            .withSession(sess) \
-            .withParams(params) \
-            .withNodeUrl(DapNodeMode::getNodeUrl()) \
-            .withNodeMode(DapNodeMode::getNodeModeString()) \
-            .build(); \
-        DapTaskRunner::runWithContext(cmd, params, ctx, _session, nullptr); \
+        CommandExecution::AppCommandDispatcher::instance()->dispatch( \
+            CommandExecution::CommandRequest::forSession(cmd, params, sess, nullptr)); \
     } while(0)
 
 #endif // DAP_COMMAND_INVOCATION_HELPER_H
-

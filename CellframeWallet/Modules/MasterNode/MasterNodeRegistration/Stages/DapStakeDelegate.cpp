@@ -3,10 +3,10 @@
 #include "../DapTypes/DapCoin.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "Helpers/DapCommandInvocationHelper.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
-#include "handlers/Core/SessionRegistry.h"
+#include "Helpers/CommandKeys.h"
 #include "DapPathDefines.h"
 #include "DapWalletPathDefines.h"
+#include <QJsonDocument>
 
 DapStakeDelegate::DapStakeDelegate()
     :DapAbstractMasterNodeCommand()
@@ -69,10 +69,9 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                           ,{Dap::KeysParam::NODE_ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}
                         };
     
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxStakeDelegate", request, session,
-        [this](const QVariant& result) { respondStakeDelegate(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxStakeDelegate", request,
+            [this](const QVariant& result) { respondStakeDelegate(result); }));
 }
 
 void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)

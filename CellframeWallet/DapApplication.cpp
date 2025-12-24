@@ -207,7 +207,20 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     setNodeMode(configNodeMode);
     setRPCAddress(DapNodeMode::getNodeUrl());
     
+    dateWorker = new DateWorker(this);
+    m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
+    m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, this, m_countRestart);
+    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
+    
+    // Must be called AFTER DapModulesController - it initializes AppCommandDispatcher
+    initMigrateWallets();
+
+    registerQmlTypes();
+    
     // === Mark system as Ready and start polling ===
+    // IMPORTANT: This must happen AFTER DapModulesController is created,
+    // because it initializes TransactionDispatcherIntegration which sets up
+    // AppCommandDispatcher with NodeConfigProvider.
     // Only start polling if we have a valid nodeUrl (LOCAL mode always has "local", 
     // REMOTE/LIGHT modes need configured address)
     QString nodeUrl = DapNodeMode::getNodeUrl();
@@ -222,14 +235,6 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
                    << "Please configure RPC address for REMOTE mode.";
         // System remains NotInitialized until address is configured
     }
-
-    initMigrateWallets();
-    dateWorker = new DateWorker(this);
-    m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
-    m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, this, m_countRestart);
-    connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
-
-    registerQmlTypes();
 }
 
 void DapApplication::initMigrateWallets()
@@ -240,7 +245,8 @@ void DapApplication::initMigrateWallets()
         qDebug() << "[DapApplication] initMigrateWallets";
         QVariantMap request = {{Dap::KeysParam::PATH_WALLETS_FROM, Dap::CommonKeys::DEFAULT}
                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH}};
-        RUN_UI_COMMAND_NO_CALLBACK("DapMigrateWalletsCommand", request);
+        // System command - no UI approval needed, runs at startup
+        RUN_SYSTEM_COMMAND_NO_CALLBACK("DapMigrateWalletsCommand", request);
     }
 #endif
 }

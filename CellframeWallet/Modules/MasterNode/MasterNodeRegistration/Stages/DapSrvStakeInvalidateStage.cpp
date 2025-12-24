@@ -58,10 +58,9 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                         };
     
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxStakeInvalidate", request, session,
-        [this](const QVariant& result) { respondStakeInvalidate(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxStakeInvalidate", request,
+            [this](const QVariant& result) { respondStakeInvalidate(result); }));
 }
 
 void DapSrvStakeInvalidateStage::checkStakeInvalidate(const QVariantMap& masterNodeInfo)

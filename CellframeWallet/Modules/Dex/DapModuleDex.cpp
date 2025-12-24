@@ -1112,10 +1112,9 @@ void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
         paramsMap.insert(Dap::KeysParam::RATE, order->price);
     }
 
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxDexPurchase", paramsMap, session,
-        [this](const QVariant& result) { xchangeOrderPurchaseSlot(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxDexPurchase", paramsMap,
+            [this](const QVariant& result) { xchangeOrderPurchaseSlot(result); }));
 }
 
 void DapModuleDex::xchangeOrderPurchaseSlot(const QVariant &rcvData)
@@ -1128,10 +1127,9 @@ void DapModuleDex::requestOrderCreate(const QVariantMap& params)
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
     auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
 
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxDexOrderCreate", params, session,
-        [this](const QVariant& result) { xchangeOrderCreateSlot(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxDexOrderCreate", params,
+            [this](const QVariant& result) { xchangeOrderCreateSlot(result); }));
 }
 
 void DapModuleDex::xchangeOrderCreateSlot(const QVariant &rcvData)
@@ -1166,10 +1164,9 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
         request.insert(Dap::KeysParam::AMOUNT, order->amount);
     }
 
-    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
-    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
-        "DapTxDexOrderRemove", request, session,
-        [this](const QVariant& result) { orderRemovedSlot(result); });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI("DapTxDexOrderRemove", request,
+            [this](const QVariant& result) { orderRemovedSlot(result); }));
 }
 
 void DapModuleDex::orderRemovedSlot(const QVariant &rcvData)

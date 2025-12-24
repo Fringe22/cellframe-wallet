@@ -1,10 +1,13 @@
 #include "DapServiceController.h"
 #include "DapWalletPathDefines.h"
 #include <QDebug>
+#include <QPointer>
 
 #include "DataManager/DapDataManager.h"
 #include "DataManager/NodeConfig.h"
 #include "NodeGlobals.h"
+#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Core/SessionRegistry.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
@@ -112,24 +115,35 @@ void DapServiceController::disconnectAll()
 
 void DapServiceController::requestToService(const QString &asServiceName, const QVariant &args)
 {
-    if(!m_transceivers.contains(asServiceName))
-    {
-        qWarning()<<QString("Command " + asServiceName + " was not found");
-        return;
+    // Convert args to QVariantMap for dispatcher
+    QVariantMap params;
+    if (args.canConvert<QVariantMap>()) {
+        params = args.toMap();
+    } else if (args.canConvert<QStringList>()) {
+        // Legacy format: QStringList args - convert to map
+        QStringList argsList = args.toStringList();
+        params["args"] = argsList;
+    } else {
+        params["value"] = args;
     }
     
-    // Create a deep copy of args to avoid shared data issues in QtConcurrent
-    QVariant argsCopy = args;
+    // Execute through dispatcher with UI session (legacy QML calls)
+    // Result will be emitted through the signal connected in addService
+    QPointer<DapServiceController> self = this;
+    QString commandName = asServiceName;
     
-    (void)QtConcurrent::run([this, asServiceName, argsCopy]{
-        DapAbstractCommand * transceiver = m_transceivers[asServiceName];
-        if(!transceiver)
-        {
-            qWarning()<<QString("Transceiver " + asServiceName + " was not found");
-            return;
-        }
-        transceiver->replyToClient(argsCopy);
-    });
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forUI(asServiceName, params,
+            [self, commandName](const QVariant& result) {
+                if (!self) return;
+                
+                // Find and emit the registered signal for this command
+                DapAbstractCommand* transceiver = self->m_transceivers.value(commandName, nullptr);
+                if (transceiver) {
+                    // Emit dataGetedSignal which triggers the connected signal (e.g., rcvDictionary)
+                    emit transceiver->dataGetedSignal(result);
+                }
+            }));
 }
 
 void DapServiceController::updateModulesData()
