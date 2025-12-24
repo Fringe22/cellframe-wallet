@@ -306,6 +306,10 @@ void DapModuleWeb3::onSessionEstablished(IWeb3Session* session) {
     qInfo() << LOG_TAG << "Session established:" << session->peerName() 
             << "protocol:" << session->protocolId();
     
+    // Register session in SessionRegistry so queue can find it on restore
+    // This creates Web3ExecutionSession adapter and registers it
+    m_dispatcher->registerSessionInRegistry(session);
+    
     emit sessionsChanged();
     emit protocolsStatusChanged();
     emit sessionEstablished(session->toVariantMap());
@@ -332,25 +336,45 @@ void DapModuleWeb3::onSessionClosed(const QString& sessionId, const QString& rea
 
 void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requestId,
                                        const QString& method, const QJsonObject& params) {
-    if (!session) {
-        qWarning() << LOG_TAG << "Request without session rejected:" << method;
-        return;
+    // For commands without session (info methods like GetVersions), use UI session
+    CommandExecution::IExecutionSession* execSession = nullptr;
+    QString sessionId;
+    
+    if (session) {
+        sessionId = session->sessionId();
+        execSession = CommandExecution::SessionRegistry::instance()->findSession(sessionId);
+    } else {
+        // Use UI session for anonymous info requests
+        execSession = CommandExecution::SessionRegistry::instance()->uiSession();
+        sessionId = execSession ? execSession->sessionId() : "anonymous";
     }
     
-    QString sessionId = session->sessionId();
-    qDebug() << LOG_TAG << "Request:" << method << "from" << session->peerName();
+    qDebug() << LOG_TAG << "Request:" << method << "from" << (session ? session->peerName() : "anonymous");
     
     // Find which protocol owns this session
     IWeb3Protocol* owningProtocol = nullptr;
-    for (auto* protocol : m_protocolsMap) {
-        if (protocol->findSession(sessionId)) {
-            owningProtocol = protocol;
-            break;
+    if (session) {
+        for (auto* protocol : m_protocolsMap) {
+            if (protocol->findSession(sessionId)) {
+                owningProtocol = protocol;
+                break;
+            }
+        }
+        
+        if (!owningProtocol) {
+            qWarning() << LOG_TAG << "No protocol found for session:" << sessionId;
+            return;
+        }
+    } else {
+        // For anonymous requests, use HTTP protocol as default
+        owningProtocol = m_protocolsMap.value("http", nullptr);
+        if (!owningProtocol && !m_protocolsMap.isEmpty()) {
+            owningProtocol = m_protocolsMap.first();
         }
     }
     
     if (!owningProtocol) {
-        qWarning() << LOG_TAG << "No protocol found for session:" << sessionId;
+        qWarning() << LOG_TAG << "No protocol available";
         return;
     }
     

@@ -12,6 +12,10 @@
 #include "Models/DapHistoryProxyModel.h"
 #include <QMutableListIterator>
 
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class DapModuleTxExplorer : public DapAbstractModule
 {
     Q_OBJECT
@@ -47,6 +51,7 @@ private slots:
     void walletInfoChangedSlot(const QString& walletName, const QString& networkName);
     void deleteNetworksSlot(const QStringList& list);
 private:
+    void executeUpdateHistory(CommandExecution::IExecutionSession* session);
     void updateModel(const QString walletName);
     void initConnect();
     DapWalletsManager *getWalletManager() const;

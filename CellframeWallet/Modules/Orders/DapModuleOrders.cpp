@@ -1,7 +1,8 @@
 #include "NodeGlobals.h"
 #include "DapModuleOrders.h"
 #include "DataManager/DapDataManager.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Core/SessionRegistry.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -45,13 +46,19 @@ void DapModuleOrders::setNodeAddrFilterText(const QString &nodeAddr)
 
 void DapModuleOrders::getOrdersList()
 {
+    // Q_INVOKABLE: called from UI
+    executeGetOrdersList(CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleOrders::executeGetOrdersList(CommandExecution::IExecutionSession* session)
+{
     QStringList netList = s_serviceCtrl->getDataManager()->getNetworkList();
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {
         {Dap::KeysParam::NODE_MODE_KEY, nodeMode}, {Dap::KeysParam::NETWORK_LIST, netList}, {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    DapTaskRunner::run("DapGetListOrdersCommand", request, this, &DapModuleOrders::rcvOrdersList);
+    RUN_COMMAND_WITH_SESSION("DapGetListOrdersCommand", request, session, rcvOrdersList);
 
-    DapTaskRunner::run("DapGetXchangeOrdersList", request, this, &DapModuleOrders::rcvXchangeOrderList);
+    RUN_COMMAND_WITH_SESSION("DapGetXchangeOrdersList", request, session, rcvXchangeOrderList);
 }
 
 void DapModuleOrders::rcvXchangeOrderList(const QVariant &rcvData)
@@ -119,7 +126,7 @@ void DapModuleOrders::createStakeOrder(const QString &net, const QString &fee, c
 {
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}, {Dap::KeysParam::FEE, fee}, {Dap::KeysParam::CERT_NAME, certName}, {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("DapCreateStakeOrder", request, this, &DapModuleOrders::rcvCreateStakeOrder);
+    RUN_UI_COMMAND("DapCreateStakeOrder", request, rcvCreateStakeOrder);
 }
 
 void DapModuleOrders::createVPNOrder(QStringList args)
@@ -137,13 +144,14 @@ void DapModuleOrders::createVPNOrder(QStringList args)
                            {Dap::KeysParam::CONTINENT, args[10]},
                            {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("DapCreateVPNOrder", request, this, &DapModuleOrders::rcvCreateVPNOrder);
+    RUN_UI_COMMAND("DapCreateVPNOrder", request, rcvCreateVPNOrder);
 }
 
 void DapModuleOrders::slotUpdateOrders()
 {
     m_timerUpdateOrders->stop();
-    getOrdersList();
+    // Timer/init context: use system session
+    executeGetOrdersList(CommandExecution::SessionRegistry::instance()->systemSession());
     m_timerUpdateOrders->start(20000);
 }
 

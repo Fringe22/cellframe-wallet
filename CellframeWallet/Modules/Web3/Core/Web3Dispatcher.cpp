@@ -11,8 +11,7 @@
 #include "../Protocol/IWeb3Session.h"
 #include "handlers/Dispatcher/AppCommandDispatcher.h"
 #include "handlers/Core/CommandRegistry.h"
-#include "Helpers/CommandKeys.h"
-#include "NodeGlobals.h"
+#include "handlers/Core/SessionRegistry.h"
 
 #include <QDebug>
 #include <QJsonDocument>
@@ -70,7 +69,7 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
     // These don't go through AppCommandDispatcher/DapTaskRunner
     if (method->handlesExecutionDirectly()) {
         qDebug() << LOG_TAG << "Method handles execution directly:" << ctx.method;
-        method->execute(ctx.params, QString(), QString(), ctx.onResponse, ctx.onError);
+        method->execute(ctx.params, ctx.onResponse, ctx.onError);
         return;
     }
     
@@ -90,14 +89,8 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
         return;
     }
     
-    // Add NODE_URL and NODE_MODE - required by transaction commands
-    // Use current wallet mode (local/remote/light) instead of hardcoding local
-    if (!params.contains(Dap::KeysParam::NODE_URL)) {
-        params[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
-    }
-    if (!params.contains(Dap::KeysParam::NODE_MODE_KEY)) {
-        params[Dap::KeysParam::NODE_MODE_KEY] = DapNodeMode::getNodeModeString();
-    }
+    // nodeUrl and nodeMode are now part of OperationContext, not params
+    // They are filled during enrichment in DapTransactionProcessor::updateTransactionData()
     
     // Get or create execution session adapter
     Web3ExecutionSession* execSession = getExecutionSession(ctx.session);
@@ -119,29 +112,15 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
     request.params = params;
     request.session = execSession;
     
-    // Success callback
-    request.onSuccess = [this, ctx](const QVariant& result) {
+    // Success callback - use method's postprocessResponse for result transformation
+    request.onSuccess = [this, ctx, method](const QVariant& result) {
         qDebug() << LOG_TAG << "Request completed:" << ctx.method;
         m_pendingRequests.remove(ctx.requestId);
         
         if (ctx.onResponse) {
-            QJsonValue jsonResult;
-            if (result.canConvert<QJsonObject>()) {
-                jsonResult = result.toJsonObject();
-            } else if (result.canConvert<QJsonArray>()) {
-                jsonResult = result.toJsonArray();
-            } else if (result.typeId() == QMetaType::QByteArray) {
-                QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray());
-                if (doc.isObject()) {
-                    jsonResult = doc.object();
-                } else if (doc.isArray()) {
-                    jsonResult = doc.array();
-                } else {
-                    jsonResult = QJsonValue(result.toString());
-                }
-            } else {
-                jsonResult = QJsonValue::fromVariant(result);
-            }
+            // Use Web3Method's postprocessResponse - handles unwrapping {"result": ...}
+            // and allows method-specific transformations via override chain
+            QJsonValue jsonResult = method->postprocessResponse(result);
             ctx.onResponse(jsonResult);
         }
         emit requestCompleted(ctx.requestId, true);
@@ -161,7 +140,7 @@ void Web3Dispatcher::dispatch(const RequestContext& ctx) {
     // TransactionDispatcherIntegration will:
     // 1. Create processor
     // 2. Call updateTransactionData() (enrichment with fee, wallet address, etc.)
-    // 3. Show approval popup via DapTransactionUIManager
+    // 3. Show approval popup via DapOperationUIManager
     // 4. Execute on approval
     CommandExecution::AppCommandDispatcher::instance()->dispatch(request);
 }
@@ -178,8 +157,9 @@ Web3ExecutionSession* Web3Dispatcher::getExecutionSession(IWeb3Session* web3Sess
         Web3ExecutionSession* cached = m_executionSessions[sessionId];
         if (cached && cached->web3Session() == web3Session) {
             return cached;
-    }
-        // Session changed, remove old
+        }
+        // Session changed, remove old and unregister
+        CommandExecution::SessionRegistry::instance()->unregisterSession(sessionId);
         m_executionSessions.remove(sessionId);
     }
     
@@ -187,9 +167,15 @@ Web3ExecutionSession* Web3Dispatcher::getExecutionSession(IWeb3Session* web3Sess
     auto* execSession = new Web3ExecutionSession(web3Session, this);
     m_executionSessions[sessionId] = execSession;
     
+    // Register in SessionRegistry for queue restoration
+    CommandExecution::SessionRegistry::instance()->registerSession(execSession);
+    
     // Connect to cleanup when Web3 session is destroyed
     connect(web3Session, &QObject::destroyed, this, [this, sessionId]() {
         if (m_executionSessions.contains(sessionId)) {
+            // Unregister from SessionRegistry
+            CommandExecution::SessionRegistry::instance()->unregisterSession(sessionId);
+            
             auto* session = m_executionSessions.take(sessionId);
             if (session) {
                 session->deleteLater();
@@ -211,15 +197,26 @@ void Web3Dispatcher::cleanupSessions() {
     }
     
     for (const QString& id : toRemove) {
+        // Unregister from SessionRegistry
+        CommandExecution::SessionRegistry::instance()->unregisterSession(id);
+        
         auto* session = m_executionSessions.take(id);
         if (session) {
             session->deleteLater();
-            }
+        }
     }
     
     if (!toRemove.isEmpty()) {
         qDebug() << LOG_TAG << "Cleaned up" << toRemove.size() << "stale sessions";
-        }
+    }
+}
+
+void Web3Dispatcher::registerSessionInRegistry(IWeb3Session* session) {
+    // Simply delegate to getExecutionSession which handles:
+    // - Creating Web3ExecutionSession adapter
+    // - Registering in SessionRegistry
+    // - Setting up cleanup connections
+    getExecutionSession(session);
 }
 
 // These are no longer used - approval is handled by TransactionDispatcherIntegration

@@ -166,29 +166,6 @@ bool Web3ExecutionSession::canExecuteCommand(const ICommandDescriptor* descripto
     return true;
 }
 
-bool Web3ExecutionSession::needsApproval(const ICommandDescriptor* descriptor,
-                                          const QVariantMap& params) const {
-    // Web3 sessions should generally require approval for write operations
-    // unless quotas allow auto-approve
-    
-    if (!descriptor) {
-        return true;
-    }
-    
-    // Required approvals cannot be bypassed
-    if (descriptor->approvalRequirement() == ApprovalRequirement::Required) {
-        return true;
-    }
-    
-    // Read operations don't need approval
-    if (descriptor->approvalRequirement() == ApprovalRequirement::None) {
-        return false;
-    }
-    
-    // Check quotas for auto-approve
-    return ExecutionSessionBase::needsApproval(descriptor, params);
-}
-
 void Web3ExecutionSession::recordExecution(const ICommandDescriptor* descriptor,
                                             const QVariantMap& params) {
     // Record in base class quotas
@@ -298,7 +275,7 @@ QuotaCheckResult Web3SessionQuota::check(const ICommandDescriptor* descriptor,
         return QuotaCheckResult::deny("Rate limit exceeded");
     }
     
-    return QuotaCheckResult::allow(false); // Allow but don't auto-approve
+    return QuotaCheckResult::requireApproval(); // Allow but require user approval
 }
 
 void Web3SessionQuota::recordExecution(const ICommandDescriptor* descriptor,

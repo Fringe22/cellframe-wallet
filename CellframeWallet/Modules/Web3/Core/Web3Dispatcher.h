@@ -101,6 +101,14 @@ public:
      * @brief User rejected a pending request
      */
     void rejectRequest(const QString& requestId, const QString& reason = QString());
+    
+    /**
+     * @brief Ensure session is registered in SessionRegistry
+     * 
+     * Called when Web3 sessions are loaded from disk to register them
+     * in SessionRegistry so transaction queue can find them on restore.
+     */
+    void registerSessionInRegistry(IWeb3Session* session);
 
 signals:
     /**

@@ -3,6 +3,7 @@
 #include <QDebug>
 
 #include "DataManager/DapDataManager.h"
+#include "DataManager/NodeConfig.h"
 #include "NodeGlobals.h"
 
 /// Standard constructor.
@@ -80,22 +81,26 @@ void DapServiceController::run()
     m_dapNotifyController = new DapNotifyController();
     m_managerController =  new DapDataManager();
     m_managerController->setNotifyController(m_dapNotifyController);
-    m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
-    configureService();
-
+    m_managerController->setDataPathCallback([](){return Dap::WalletDefines::WalletStorage::DATA_PATH;});
+    // NOTE: configureService() is called from DapApplication::setNodeMode() 
+    // AFTER node mode and RPC addresses are loaded from config
+    // NodeConfig is set in configureService() via setNodeConfig()
     // HTTP Web3 API handled by Web3::HttpProtocol in DapModuleWeb3
 
     qInfo() << "ServiceController started";
     emit onServiceStarted();
 
+    // Initialize queue controller but defer loading until Web3 sessions are ready
+    // Queue loading happens in DapModulesController after Web3 module initializes
     DapTransactionQueueController* controller = DapTransactionQueueController::getTransactionController();
-    controller->setPathToSaves(Dap::WalletDefines::WalletStorage::DATA_PATH);
+    controller->setDataManager(m_managerController);  // Set DataManager for nodeConfig access
+    controller->setPathToSaves(Dap::WalletDefines::WalletStorage::DATA_PATH, true);  // deferLoading = true
     if(!controller)
     {
         qWarning() << "DapTransactionQueueController have a problem";
         return;
     }
-    controller->onInit();
+    // NOTE: onInit() is called from DapModulesController after Web3 sessions are loaded
     
 }
 
@@ -184,14 +189,22 @@ void DapServiceController::registerCommand()
 
 void DapServiceController::configureService()
 {
+    // Create NodeConfig from current global DapNodeMode settings
+    NodeConfig config;
+    config.nodeUrl = DapNodeMode::getNodeUrl();
+    config.nodeMode = DapNodeMode::getNodeModeString();
+    
     if(m_managerController)
     {
-        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this, Dap::WalletDefines::WalletStorage::WALLET_PATH,
+        // Set NodeConfig before configureManagers - this is the central source for SDK
+        m_managerController->setNodeConfig(config);
+        
+        m_managerController->configureManagers(DapNodeMode::getNodeModeString(), Dap::WalletDefines::WalletStorage::WALLET_PATH,
                                                                                     Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
     }
     if(m_dapNotifyController)
     {
-        m_dapNotifyController->init();
+        m_dapNotifyController->init(config);
     }
 }
 

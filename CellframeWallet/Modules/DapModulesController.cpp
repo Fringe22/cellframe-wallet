@@ -27,6 +27,7 @@
 
 #include "Models/DapWalletListModel.h"
 #include "TransactionDispatcherIntegration.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 
 static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 
@@ -35,17 +36,40 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     , s_serviceCtrl(serviceController)
     , m_dapApplication(dapApplication)
     , s_appEngine(appEngine)
-    , m_transuctionsManager(DapTransactionUIManager::instance())
+    , m_operationManager(DapOperationUIManager::instance())
     , m_countRestart(countRestart)
 {
     connect(s_serviceCtrl->getDataManager(), &DapDataManager::networkListChanged, this, &DapModulesController::readyReceiveData);
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
-    connect(m_transuctionsManager, &DapTransactionUIManager::sendTransactionData, this, [this](const QVariantMap& rcvDats)
+    connect(m_operationManager, &DapOperationUIManager::sendOperationData, this, [this](const QVariantMap& data)
             {
-        emit sendTransactionDataToUI(rcvDats);
+        // Show platform notification to attract user attention (system tray, push notification)
+        QString title = data.value("head", tr("Confirmation Required")).toString();
+        QString commandName = data.value("commandName").toString();
+        QString operationType = data.value("operationType").toString();
+        
+        // Use appropriate notification based on operation type
+        if (operationType == "write") {
+            // For transactions - use approval notification
+            Dap::DapPlatformNotifier::instance()->showApprovalRequired(
+                tr("Wallet"),           // source name
+                commandName,            // method/command
+                QString(),              // requestId (not needed for UI operations)
+                QVariantMap()           // no additional params needed
+            );
+        } else {
+            // For read operations - use generic notification
+            Dap::DapPlatformNotifier::instance()->showNotification(
+                title,
+                tr("Please review and confirm the operation"),
+                "warning"
+            );
+        }
+        
+        emit sendOperationDataToUI(data);
     });
 
-    m_transuctionsManager->setDataManger(s_serviceCtrl->getDataManager());
+    m_operationManager->setDataManager(s_serviceCtrl->getDataManager());
     
     // Initialize unified dispatcher integration (enables enrichment for all write commands)
     TransactionDispatcherIntegration::instance()->initialize(s_serviceCtrl->getDataManager());
@@ -129,6 +153,15 @@ void DapModulesController::initModules()
     auto* web3Module = new Web3::DapModuleWeb3(this);
     addModule("web3Module", web3Module);
     
+
+    // === NOW load transaction queue - Web3 sessions are registered ===
+    // This must happen AFTER Web3 module initializes to ensure sessions are in SessionRegistry
+    auto* queueController = DapTransactionQueueController::getTransactionController();
+    if (queueController) {
+        queueController->loadQueue();  // Load queue with session validation
+        queueController->onInit();      // Start queue processing
+        qInfo() << "[DapModulesController] Transaction queue initialized after Web3 sessions";
+    }
     // Create Browser module for dApp browsing (Chrome Custom Tabs / Safari VC)
     auto* browserModule = new Browser::DapModuleBrowser(this);
     addModule("browserModule", browserModule);
@@ -223,13 +256,13 @@ void DapModulesController::setCurrentNetwork(const QString& name)
     emit currentNetworkChanged(name);
 }
 
-void DapModulesController::userTransactionApproved(bool isApprove)
+void DapModulesController::userOperationApproved(bool isApprove)
 {
-    if(m_transuctionsManager)
+    if(m_operationManager)
     {
-        m_transuctionsManager->userTransactionApproved(isApprove);
-        emit transactionApproved(isApprove);
+        m_operationManager->userOperationApproved(isApprove);
+        emit operationApproved(isApprove);
         return;
     }
-    emit transactionApproved(false);
+    emit operationApproved(false);
 }

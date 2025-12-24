@@ -2,7 +2,8 @@
 #include "DapModuleSettings.h"
 #include "ConfigData/ConfigDataManger.h"
 #include <QQmlApplicationEngine>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Core/SessionRegistry.h"
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -335,7 +336,7 @@ QString DapModuleSettings::getUrlUpload()
 void DapModuleSettings::restartNode()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    DapTaskRunner::run("DapNodeRestart", request);
+    RUN_UI_COMMAND_NO_CALLBACK("DapNodeRestart", request);
 }
 
 void DapModuleSettings::checkNodeVersion(bool isManual)
@@ -344,7 +345,13 @@ void DapModuleSettings::checkNodeVersion(bool isManual)
     m_isManualNodeCheck = isManual;
     m_timerVersionCheck->stop();
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    DapTaskRunner::run("DapGetNodeVersionCommand", request, this, &DapModuleSettings::rcvVersionInfo);
+    
+    // Use appropriate session based on call context
+    CommandExecution::IExecutionSession* session = isManual 
+        ? static_cast<CommandExecution::IExecutionSession*>(CommandExecution::SessionRegistry::instance()->uiSession())
+        : static_cast<CommandExecution::IExecutionSession*>(CommandExecution::SessionRegistry::instance()->systemSession());
+    RUN_COMMAND_WITH_SESSION("DapGetNodeVersionCommand", request, session, rcvVersionInfo);
+    
     if(!isManual) 
     {
         m_timerVersionCheck->start(30000);
@@ -406,7 +413,7 @@ void DapModuleSettings::timeoutVersionInfo()
 void DapModuleSettings::clearNodeData()
 {
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    DapTaskRunner::run("DapRemoveChainsOrGdbCommand", request);
+    RUN_UI_COMMAND_NO_CALLBACK("DapRemoveChainsOrGdbCommand", request);
 
     m_clearDataProcessing = true;
     clearDataProcessingChanged();

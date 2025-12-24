@@ -1,10 +1,9 @@
 #include "NodeGlobals.h"
 #include "DapModuleConsole.h"
 
-#include "Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
 #include "consoleitem.h"
 #include "qqmlcontext.h"
-#include "handlers/Factory/DapTaskRunner.h"
 #include "models/generic/DapGenericModelImpl.h"
 #include <QDateTime>
 #include <QRegularExpression>
@@ -68,8 +67,7 @@ void DapModuleConsole::runCommand(const QString &command)
       {Dap::KeysParam::NODE_MODE_KEY, nodeMode},
       {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-  DapTaskRunner::run("DapRunCmdCommand", request, this,
-                     &DapModuleConsole::getAnswer);
+  RUN_UI_COMMAND("DapRunCmdCommand", request, getAnswer);
 
   const QString sanitized = sanitizeSensitive(command);
   const QString timeStr = QDateTime::currentDateTime().toString("dd.MM.yy - hh:mm:ss");
@@ -97,7 +95,7 @@ void DapModuleConsole::runCommand(const QString &command)
   QVariantMap historyRequest = request;
   historyRequest.insert(Dap::KeysParam::COMMAND_KEY, sanitized);
   historyRequest.insert(Dap::KeysParam::PATH, Dap::WalletDefines::WalletStorage::DATA_PATH + HISTORY_FILE_NAME);
-  DapTaskRunner::run("DapSaveHistoryExecutedCmdCommand", historyRequest, nullptr);
+  RUN_UI_COMMAND_NO_CALLBACK("DapSaveHistoryExecutedCmdCommand", historyRequest);
 }
 
 void DapModuleConsole::getAnswer(const QVariant &answer)
@@ -154,8 +152,7 @@ void DapModuleConsole::getHistoryCommand(int historySize)
                          {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
                          {Dap::KeysParam::AMOUNT, historySize},
                          {Dap::KeysParam::PATH, Dap::WalletDefines::WalletStorage::DATA_PATH + HISTORY_FILE_NAME}};
-  DapTaskRunner::run("DapGetHistoryExecutedCmdCommand", request, this,
-                     &DapModuleConsole::slotHistoryExecutedCmdReceived);
+  RUN_UI_COMMAND("DapGetHistoryExecutedCmdCommand", request, slotHistoryExecutedCmdReceived);
 }
 
 void DapModuleConsole::slotHistoryExecutedCmdReceived(const QVariant &commandData)

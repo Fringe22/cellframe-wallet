@@ -46,12 +46,9 @@ public:
     }
     
     void execute(const QJsonObject& params,
-                 const QString& nodeUrl,
-                 const QString& nodeMode,
                  ResultCallback onResult,
                  ErrorCallback onError) const override {
-        Q_UNUSED(nodeUrl)
-        Q_UNUSED(nodeMode)
+        Q_UNUSED(onError)
         
         // Connection is handled by the protocol layer (WalletConnect, HTTP)
         // This method just confirms the connection request was received
@@ -96,13 +93,8 @@ public:
     }
     
     void execute(const QJsonObject& params,
-                 const QString& nodeUrl,
-                 const QString& nodeMode,
                  ResultCallback onResult,
                  ErrorCallback onError) const override {
-        Q_UNUSED(nodeUrl)
-        Q_UNUSED(nodeMode)
-        
         QString sessionId = params.value("sessionId").toString();
         
         if (sessionId.isEmpty()) {

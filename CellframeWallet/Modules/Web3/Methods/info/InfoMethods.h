@@ -28,13 +28,9 @@ public:
     QString commandClass() const override { return QString(); }
     
     void execute(const QJsonObject& params,
-                 const QString& nodeUrl,
-                 const QString& nodeMode,
                  ResultCallback onResult,
                  ErrorCallback onError) const override {
         Q_UNUSED(params)
-        Q_UNUSED(nodeUrl)
-        Q_UNUSED(nodeMode)
         Q_UNUSED(onError)
         
         QJsonObject result;
@@ -60,13 +56,9 @@ public:
     QString commandClass() const override { return QString(); }
     
     void execute(const QJsonObject& params,
-                 const QString& nodeUrl,
-                 const QString& nodeMode,
                  ResultCallback onResult,
                  ErrorCallback onError) const override {
         Q_UNUSED(params)
-        Q_UNUSED(nodeUrl)
-        Q_UNUSED(nodeMode)
         Q_UNUSED(onError)
         
         auto* registry = Web3MethodRegistry::instance();

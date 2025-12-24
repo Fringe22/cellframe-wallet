@@ -89,7 +89,7 @@ public:
                 .description("Recipient address"),
             Param::Required("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Required("amount", ParamType::String)
                 .aliases({"value"})
@@ -145,7 +145,7 @@ public:
                 .description("Wallet name"),
             Param::Optional("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Optional("value", ParamType::String)
                 .aliases({"amount"})

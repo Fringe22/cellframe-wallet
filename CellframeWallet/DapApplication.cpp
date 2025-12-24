@@ -2,7 +2,7 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
 #include "Helpers/DapCoinCalculator.h"
 #include <QThreadPool>
 #include "ConfigWorker/configworker.h"
@@ -128,6 +128,15 @@ void DapApplication::setRPCAddress(const QString& address)
             m_ipHistoryManager->addToHistory(address);
         }
 
+        // If system was not Ready (waiting for address), start polling now
+        if (!DapNodeMode::isReady() && !address.isEmpty()) {
+            qInfo() << "[DapApplication] RPC address configured, starting polling";
+            DapNodeMode::setReadinessState(DapNodeMode::ReadinessState::Ready);
+            if (m_serviceController && m_serviceController->getDataManager()) {
+                m_serviceController->getDataManager()->startPolling();
+            }
+        }
+
         if(m_modulesController) m_modulesController->updateModulesData();
         if(m_serviceController) m_serviceController->updateModulesData();
     }
@@ -145,12 +154,18 @@ void DapApplication::resetRPCAddress()
 
 void DapApplication::setNodeMode(const int &mode)
 {
-
+    qInfo() << "[DapApplication] setNodeMode called with mode:" << mode 
+            << "(LOCAL=0, REMOTE=1, LIGHT=2)";
     ConfigDataManger().getSettings()->setValue("node_mode", mode);
     DapNodeMode::setNodeMode((DapNodeMode::NodeMode)mode);
     if(m_serviceController)
     {
         m_serviceController->configureService();
+
+        // If system is already Ready (mode changed at runtime), restart polling
+        if (DapNodeMode::isReady() && m_serviceController->getDataManager()) {
+            m_serviceController->getDataManager()->startPolling();
+        }
 
         if((DapNodeMode::getNodeMode() == DapNodeMode::LOCAL || DapNodeMode::getNodeMode() == DapNodeMode::REMOTE) && !m_commandHelper)
         {
@@ -172,7 +187,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 {
     ConfigDataManger().getSettings()->setValue("rpc_address_light", "rpc.cellframe.net");
 
-        // Initialize IP address history manager
+    // Initialize IP address history manager
     m_ipHistoryManager = new IPAddressHistoryManager(this);
 
     m_guiApp = guiApp;
@@ -181,11 +196,32 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     m_serviceController = new DapServiceController();
     m_serviceController->run();
 
-    m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
-    setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt());
+    // === IMPORTANT: Load addresses BEFORE setting node mode ===
+    // This ensures nodeUrl is available when managers are configured
     DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
     DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
+    
+    m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
+    int configNodeMode = ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt();
+    qInfo() << "[DapApplication] Read node_mode from config:" << configNodeMode;
+    setNodeMode(configNodeMode);
     setRPCAddress(DapNodeMode::getNodeUrl());
+    
+    // === Mark system as Ready and start polling ===
+    // Only start polling if we have a valid nodeUrl (LOCAL mode always has "local", 
+    // REMOTE/LIGHT modes need configured address)
+    QString nodeUrl = DapNodeMode::getNodeUrl();
+    if (!nodeUrl.isEmpty()) {
+        DapNodeMode::setReadinessState(DapNodeMode::ReadinessState::Ready);
+        if (m_serviceController && m_serviceController->getDataManager()) {
+            m_serviceController->getDataManager()->startPolling();
+        }
+    } else {
+        qWarning() << "[DapApplication] Cannot start polling: nodeUrl is empty. "
+                   << "Mode:" << DapNodeMode::getNodeModeString()
+                   << "Please configure RPC address for REMOTE mode.";
+        // System remains NotInitialized until address is configured
+    }
 
     initMigrateWallets();
     dateWorker = new DateWorker(this);
@@ -204,7 +240,7 @@ void DapApplication::initMigrateWallets()
         qDebug() << "[DapApplication] initMigrateWallets";
         QVariantMap request = {{Dap::KeysParam::PATH_WALLETS_FROM, Dap::CommonKeys::DEFAULT}
                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH}};
-        DapTaskRunner::run("DapMigrateWalletsCommand", request);
+        RUN_UI_COMMAND_NO_CALLBACK("DapMigrateWalletsCommand", request);
     }
 #endif
 }

@@ -10,7 +10,6 @@
 #include <QDebug>
 #include <QDesktopServices>
 #include <QUrl>
-#include <QTimer>
 
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
@@ -19,8 +18,8 @@
 
 #ifdef Q_OS_IOS
 extern "C" {
+    void ios_initWebViewBridge(void);
     void ios_configureWebViews(void);
-    void ios_injectBridgeScript(void);
 }
 #endif
 
@@ -35,6 +34,11 @@ DapModuleBrowser::DapModuleBrowser(DapModulesController* parent)
     qInfo() << LOG_TAG << "Module created (WebView mode for mobile)";
 #else
     qInfo() << LOG_TAG << "Module created (System browser mode for desktop)";
+#endif
+
+#ifdef Q_OS_IOS
+    // Initialize iOS WebView bridge once - it sets up observers for WebView detection
+    ios_initWebViewBridge();
 #endif
 }
 
@@ -175,14 +179,11 @@ void DapModuleBrowser::onWebViewCreated() {
 #endif
     
 #ifdef Q_OS_IOS
+    // Configure newly created WebView with bridge handler
+    // ios_initWebViewBridge() already set up observers, but we trigger immediate scan
+    // since we know a WebView was just created
     qInfo() << LOG_TAG << "Configuring iOS WKWebView bridge";
     ios_configureWebViews();
-    
-    // Also try after a short delay in case WebView needs time to fully initialize
-    QTimer::singleShot(300, []() {
-        qInfo() << LOG_TAG << "iOS bridge configuration (delayed)";
-        ios_configureWebViews();
-    });
 #endif
 }
 

@@ -3,7 +3,7 @@
 #include "DapModuleNetworks.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/NetworkManager/DapNetworksManagerLocal.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
 
 DapModuleNetworks::DapModuleNetworks(DapModulesController *parent)
     :DapAbstractModule(parent)
@@ -81,7 +81,7 @@ void DapModuleNetworks::goSync(QString net)
                            ,{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("DapNetworkGoToCommand", request);
+    RUN_UI_COMMAND_NO_CALLBACK("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::goOnline(QString net)
@@ -90,7 +90,7 @@ void DapModuleNetworks::goOnline(QString net)
                            ,{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("DapNetworkGoToCommand", request);
+    RUN_UI_COMMAND_NO_CALLBACK("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::goOffline(QString net)
@@ -99,7 +99,7 @@ void DapModuleNetworks::goOffline(QString net)
                            ,{Dap::KeysParam::NETWORK_NAME, net}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("DapNetworkGoToCommand", request);
+    RUN_UI_COMMAND_NO_CALLBACK("DapNetworkGoToCommand", request);
 }
 
 void DapModuleNetworks::networkListChangedSlot()

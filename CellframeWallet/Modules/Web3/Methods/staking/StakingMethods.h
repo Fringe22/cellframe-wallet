@@ -34,13 +34,13 @@ public:
                 .description("Wallet name"),
             Param::Required("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Required("amount", ParamType::String)
                 .aliases({"value"})
-                .internalKey(Dap::KeysParam::VALUE)
+                .internalKey(Dap::KeysParam::AMOUNT)
                 .description("Amount to stake (in datoshi)"),
-            Param::Optional("duration", ParamType::String)
+            Param::Required("duration", ParamType::String)
                 .aliases({"timeStaking"})
                 .internalKey(Dap::KeysParam::TIME_STAKING)
                 .description("Staking duration in YYMMDD format"),
@@ -72,7 +72,7 @@ public:
                 .description("Wallet name"),
             Param::Required("hash", ParamType::String)
                 .aliases({"hashTx"})
-                .internalKey(Dap::KeysParam::HASH)
+                .internalKey(Dap::KeysParam::TX_HASH)  // Fixed: was HASH, command expects TX_HASH
                 .description("Stake transaction hash"),
         };
     }
@@ -98,15 +98,15 @@ public:
             Param::Required("wallet", ParamType::String)
                 .aliases({"walletName"})
                 .description("Wallet name"),
-            Param::Optional("token", ParamType::String)
+            Param::Required("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
-            Param::Optional("value", ParamType::String)
+            Param::Required("value", ParamType::String)
                 .aliases({"amount"})
-                .internalKey(Dap::KeysParam::VALUE)
+                .internalKey(Dap::KeysParam::AMOUNT)
                 .description("Amount to stake"),
-            Param::Optional("timeStaking", ParamType::String)
+            Param::Required("timeStaking", ParamType::String)
                 .aliases({"duration"})
                 .internalKey(Dap::KeysParam::TIME_STAKING)
                 .description("Staking duration in YYMMDD format"),

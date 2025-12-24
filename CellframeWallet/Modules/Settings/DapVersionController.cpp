@@ -1,5 +1,5 @@
 #include "DapVersionController.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
 #include "Helpers/CommandKeys.h"
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -107,7 +107,7 @@ void DapVersionController::checkActualVersion()
 
     qDebug() << "[DapVersionController] Checking version with domain:" << domain << "path:" << path;
 
-    DapTaskRunner::run("DapCheckUrlWithHttpClient", request, this, &DapVersionController::lastVersionRespond);
+    RUN_SYSTEM_COMMAND("DapCheckUrlWithHttpClient", request, lastVersionRespond);
 }
 
 bool DapVersionController::compareVersion()

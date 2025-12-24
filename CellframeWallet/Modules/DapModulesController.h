@@ -5,7 +5,7 @@
 #include <QQmlApplicationEngine>
 #include <QJsonArray>
 
-#include "DapTransactionUIManager.h"
+#include "DapOperationUIManager.h"
 #include "Workers/dateworker.h"
 #include "Workers/stringworker.h"
 #include "Workers/mathworker.h"
@@ -65,7 +65,7 @@ public:
 
     int getCountRestart() const { return m_countRestart; }
 
-    Q_INVOKABLE void userTransactionApproved(bool isApprove);
+    Q_INVOKABLE void userOperationApproved(bool isApprove);
 
     Q_PROPERTY(bool isNodeInstalled READ getIsNodeInstalled NOTIFY isNodeInstalledChanged)
 public slots:
@@ -85,8 +85,8 @@ signals:
 
     void sigNodeModeChagned();
 
-    void sendTransactionDataToUI(const QVariantMap& transactionData);
-    void transactionApproved(bool isApprove);
+    void sendOperationDataToUI(const QVariantMap& operationData);
+    void operationApproved(bool isApprove);
 
     void isNodeInstalledChanged();
 private slots:
@@ -102,7 +102,7 @@ private:
     //Other
 
     QQmlApplicationEngine *s_appEngine;
-    QPointer<DapTransactionUIManager> m_transuctionsManager;
+    QPointer<DapOperationUIManager> m_operationManager;
     //Modules
     QMap<QString, DapAbstractModule*> m_listModules;
     QMap<QString, QObject*> m_listWorkers;

@@ -9,7 +9,8 @@
 #include <QQmlContext>
 
 #include <QDebug>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Core/SessionRegistry.h"
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -24,7 +25,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     connect(m_modulesCtrl, &DapModulesController::initDone, this, [this]() {
         qDebug() << "[DapModuleTxExplorer] initDone";
         initConnect();
-        updateHistory();
+        executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
     });
 
     auto walletManager = getWalletManager();
@@ -56,7 +57,7 @@ void DapModuleTxExplorer::initConnect()
         qWarning() << "[DapModuleTxExplorer] ALARM TIMEOUT";
         m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
         m_alarmHistoryRequest->stop();
-        updateHistory();
+        executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
     });
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedSlot);
@@ -123,7 +124,7 @@ void DapModuleTxExplorer::slotUpdateData()
     m_listsWallets.clear();
     setStatusInit(false);
     isSendReqeust = false;
-    updateHistory();
+    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
@@ -177,7 +178,7 @@ void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
     setStatusInit(true);
 
     emit updateHistoryModel();
-    updateHistory();
+    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleTxExplorer::deleteNetworksSlot(const QStringList &list) 
@@ -335,7 +336,7 @@ void DapModuleTxExplorer::cleareData()
     m_lastWalletName.clear();
     m_lastNetworkName.clear();
     isSendReqeust = false;
-    updateHistory();
+    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
     m_historyModel->clear();
     // m_historyProxyModel
     if (!updateModelBySaves()) {       
@@ -362,10 +363,16 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
 
 void DapModuleTxExplorer::slotHistoryUpdate()
 {
-    updateHistory();
+    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleTxExplorer::updateHistory()
+{
+    // Q_INVOKABLE - called from UI
+    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleTxExplorer::executeUpdateHistory(CommandExecution::IExecutionSession* session)
 {
     if (isSendReqeust)
     {
@@ -414,7 +421,7 @@ void DapModuleTxExplorer::updateHistory()
                            {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
 
-    DapTaskRunner::run("DapGetWalletHistoryCommand", request, this, &DapModuleTxExplorer::setHistoryModel);
+    RUN_COMMAND_WITH_SESSION("DapGetWalletHistoryCommand", request, session, setHistoryModel);
     m_timerHistoryUpdate->stop();
     m_alarmHistoryRequest->start(TIME_OUT_ALARM_HISTORY);
     isSendReqeust = true;
@@ -424,9 +431,9 @@ void DapModuleTxExplorer::tryRemoveTransactions(const QVariant &transaction)
 {
     QVariantMap request = transaction.toMap();
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    DapTaskRunner::run(
-        "DapRemoveTransactionsQueueCommand", request,
-        [this](const QVariant &rcvData) { emit transactionRemoved(rcvData); });
+    QPointer<DapModuleTxExplorer> self = this;
+    RUN_UI_COMMAND_LAMBDA("DapRemoveTransactionsQueueCommand", request,
+        [self](const QVariant &rcvData) { if (self) emit self->transactionRemoved(rcvData); });
 }
 
 void DapModuleTxExplorer::walletInfoChangedSlot(const QString &walletName, const QString &networkName)
@@ -434,7 +441,7 @@ void DapModuleTxExplorer::walletInfoChangedSlot(const QString &walletName, const
     auto walletManager = getWalletManager();
     if (walletManager->getCurrentWallet().second == walletName && !isSendReqeust)
     {
-        updateHistory();
+        executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
     }
 }
 

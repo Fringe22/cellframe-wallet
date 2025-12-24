@@ -283,8 +283,8 @@ Rectangle {
         }
         
         // NOTE: onApprovalRequired removed - all write commands now go through
-        // the unified flow: TransactionDispatcherIntegration → DapTransactionUIManager 
-        // → onSendTransactionDataToUI. This provides proper enrichment (fee, etc.)
+        // the unified flow: TransactionDispatcherIntegration → DapOperationUIManager 
+        // → onSendOperationDataToUI. This provides proper enrichment (fee, etc.)
     }
 
     DapRemoveWalletPopup {
@@ -1113,7 +1113,7 @@ Rectangle {
 
     Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data) {
+        function onSendOperationDataToUI(data) {
             console.log("[MainWindow] Transaction data received, showing unified popup")
             userConfirmationPopup.openWithData(data)
         }

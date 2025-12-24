@@ -40,8 +40,28 @@ public:
         return {
             Param::Required("wallet", ParamType::String)
                 .aliases({"walletName"})
+                .internalKey(Dap::KeysParam::WALLET_NAME)
                 .description("Wallet name"),
         };
+    }
+    
+    /**
+     * @brief Extract "networks" array from combined response for Web3 API
+     * Command returns: {"result": {"wallet": {...}, "networks": [...]}}
+     * Web3 expects: [...]
+     */
+    QJsonValue postprocessResponse(const QVariant& result) const override {
+        // First unwrap {"result": ...}
+        QJsonValue baseResult = Web3Method::postprocessResponse(result);
+        
+        // Then extract networks array
+        if (baseResult.isObject()) {
+            QJsonObject obj = baseResult.toObject();
+            if (obj.contains("networks")) {
+                return obj["networks"];
+            }
+        }
+        return baseResult;
     }
 };
 REGISTER_WEB3_METHOD(GetWalletDataMethod)
@@ -82,7 +102,7 @@ public:
                 .description("Amount to transfer"),
             Param::Optional("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
         };
     }

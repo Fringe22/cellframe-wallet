@@ -46,7 +46,7 @@ public:
                 .internalKey(Dap::KeysParam::UNIT)
                 .description("Unit type (decimal)"),
             Param::Optional("tokenName", ParamType::String)
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Optional("price_min", ParamType::String)
                 .internalKey(Dap::KeysParam::PRICE_MIN)
@@ -115,7 +115,7 @@ public:
                 .internalKey(Dap::KeysParam::UNIT)
                 .description("Unit type (MB, SEC, DAY, KB, B, PCS)"),
             Param::Optional("tokenName", ParamType::String)
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Optional("certName", ParamType::String)
                 .internalKey(Dap::KeysParam::CERT_NAME)

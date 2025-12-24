@@ -264,8 +264,8 @@ private:
     QMap<QString, PendingLegacyResponse> m_pendingResponses;
     
     // Commands that don't require session token
-    // All commands require session (except Connect which creates session)
-    QStringList m_commandsWithoutId = {};
+    // These are informational commands that work before Connect
+    QStringList m_commandsWithoutId = {"GetVersions", "GetMethods", "ping", "Ping", "cellframe_ping", "cellframe_getVersions", "cellframe_getMethods"};
     
     // iOS Bridge request mapping (bridgeSocketId -> bridgeRequestId)
     QMap<int, int> m_bridgeRequestMap;

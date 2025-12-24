@@ -3,9 +3,10 @@
 #include "../DapTypes/DapCoin.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "DapDataManager.h"
-#include "Factory/DapTaskRunner.h"
+#include "Helpers/DapCommandInvocationHelper.h"
 #include "DapWalletPathDefines.h"
-#include "DapTransactionRunner.h"
+#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Core/SessionRegistry.h"
 
 DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage()
     :DapAbstractMasterNodeCommand()
@@ -57,12 +58,10 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                         };
     
-    DapTransactionRunner::run(
-        "DapTxStakeInvalidate",
-        request,
-        this,
-        &DapSrvStakeInvalidateStage::respondStakeInvalidate
-    );
+    auto* session = CommandExecution::SessionRegistry::instance()->uiSession();
+    CommandExecution::AppCommandDispatcher::instance()->executeWithSession(
+        "DapTxStakeInvalidate", request, session,
+        [this](const QVariant& result) { respondStakeInvalidate(result); });
 }
 
 void DapSrvStakeInvalidateStage::checkStakeInvalidate(const QVariantMap& masterNodeInfo)
@@ -87,7 +86,7 @@ void DapSrvStakeInvalidateStage::checkStake()
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
 
-        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapSrvStakeInvalidateStage::respondCheckStakeDelegate);
+        RUN_COMMAND_WITH_SESSION("DapCheckQueueTransactionCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondCheckStakeDelegate);
     }
     else
     {
@@ -165,7 +164,7 @@ void DapSrvStakeInvalidateStage::mempoolCheck()
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                                ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString()}};
 
-        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapSrvStakeInvalidateStage::respondMempoolCheck);
+        RUN_COMMAND_WITH_SESSION("MempoolCheckCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondMempoolCheck);
     }
     else
     {

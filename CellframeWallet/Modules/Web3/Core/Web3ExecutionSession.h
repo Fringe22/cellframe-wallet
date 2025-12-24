@@ -53,8 +53,6 @@ public:
     QStringList allowedWallets() const override;
     
     bool canExecuteCommand(const CommandExecution::ICommandDescriptor* descriptor) const override;
-    bool needsApproval(const CommandExecution::ICommandDescriptor* descriptor,
-                       const QVariantMap& params) const override;
     
     void recordExecution(const CommandExecution::ICommandDescriptor* descriptor,
                          const QVariantMap& params) override;

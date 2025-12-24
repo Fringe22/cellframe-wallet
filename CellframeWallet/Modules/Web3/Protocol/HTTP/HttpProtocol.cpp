@@ -466,9 +466,14 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
 void HttpProtocol::handleMethodCommand(const HttpRequest& req) {
     // Find or create session for this token
     HttpSession* session = m_sessions.value(req.sessionToken, nullptr);
-    if (!session && !m_commandsWithoutId.contains(req.method)) {
-        // Create temporary session for commands without ID requirement
-        session = getOrCreateSession(req.sessionToken);
+    if (!session) {
+        if (m_commandsWithoutId.contains(req.method)) {
+            // For commands without ID, use UI session (they're essentially local info requests)
+            session = nullptr;  // Will use UI session in dispatcher
+        } else {
+            // Create temporary session for commands that require ID
+            session = getOrCreateSession(req.sessionToken);
+        }
     }
     
     // Generate request ID

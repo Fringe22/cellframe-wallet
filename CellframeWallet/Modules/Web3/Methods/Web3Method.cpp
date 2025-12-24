@@ -7,7 +7,9 @@
 #include "Web3Method.h"
 #include "AllMethods.h"  // Include all methods to trigger static registration
 #include "wallet/handlers/Factory/DapTaskRunner.h"
+#include "wallet/handlers/Factory/OperationContextBuilder.h"
 #include "wallet/Helpers/CommandKeys.h"
+#include "NodeGlobals.h"
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -45,6 +47,16 @@ QJsonObject Web3Method::paramsSchema() const {
         
         if (param.hasDefault()) {
             propDef["default"] = param.defaultValue();
+        }
+        
+        // Add aliases as x-aliases extension (JSON Schema extension)
+        QStringList aliases = param.aliasesList();
+        if (!aliases.isEmpty()) {
+            QJsonArray aliasArray;
+            for (const QString& alias : aliases) {
+                aliasArray.append(alias);
+            }
+            propDef["x-aliases"] = aliasArray;
         }
         
         properties[param.name()] = propDef;
@@ -127,7 +139,7 @@ QVariantMap Web3Method::preprocessRequest(const QJsonObject& params, QString& er
 }
 
 QJsonValue Web3Method::postprocessResponse(const QVariant& result) const {
-    // Try to parse as JSON
+    // Try to parse as JSON and unwrap {"result": ...}
     if (result.canConvert<QByteArray>()) {
         QJsonParseError error;
         QJsonDocument doc = QJsonDocument::fromJson(result.toByteArray(), &error);
@@ -144,10 +156,7 @@ QJsonValue Web3Method::postprocessResponse(const QVariant& result) const {
     return QJsonValue(result.toString());
 }
 
-void Web3Method::addCommonParams(QVariantMap& result, const QString& nodeUrl, const QString& nodeMode) const {
-    result[Dap::KeysParam::NODE_URL] = nodeUrl;
-    result[Dap::KeysParam::NODE_MODE_KEY] = nodeMode;
-}
+// addCommonParams removed - nodeUrl/nodeMode are now part of OperationContext
 
 QString Web3Method::getStringParam(const QJsonObject& params, const QStringList& keys) const {
     for (const QString& key : keys) {
@@ -159,8 +168,6 @@ QString Web3Method::getStringParam(const QJsonObject& params, const QStringList&
 }
 
 void Web3Method::execute(const QJsonObject& params,
-                         const QString& nodeUrl,
-                         const QString& nodeMode,
                          ResultCallback onResult,
                          ErrorCallback onError) const {
     
@@ -176,16 +183,25 @@ void Web3Method::execute(const QJsonObject& params,
         return;
     }
     
-    // Add common params
-    addCommonParams(cmdParams, nodeUrl, nodeMode);
+    // Note: This execute() is used for methods that don't go through AppCommandDispatcher
+    // (e.g. info methods like GetVersions that don't require approval)
+    // For these methods, we use UI session as they're essentially local requests
     
     QString cmd = commandClass();
     QString method = methodName();
     
     qInfo() << LOG_TAG << "Executing" << method << "via" << cmd;
     
-    // Execute via DapTaskRunner with DataManager as helper
-    DapTaskRunner::run(cmd, cmdParams,
+    // Build OperationContext with UI session (read-only info methods)
+    auto [opContext, session] = CommandExecution::OperationContextBuilder::create(cmd)
+        .withUISession()
+        .withParams(cmdParams)
+        .withNodeUrl(DapNodeMode::getNodeUrl())
+        .withNodeMode(DapNodeMode::getNodeModeString())
+        .build();
+    
+    // Execute via DapTaskRunner with proper context
+    DapTaskRunner::runWithContext(cmd, cmdParams, opContext, session,
         [this, method, onResult, onError](const QVariant& result) {
             qInfo() << LOG_TAG << method << "completed";
             

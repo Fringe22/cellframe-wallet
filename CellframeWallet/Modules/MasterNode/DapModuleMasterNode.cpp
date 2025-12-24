@@ -5,6 +5,7 @@
 #include <QQmlContext>
 #include "DataManager/DapDataManager.h"
 #include "MasterNodeRegistration/MasterNodeTypes.h"
+#include "Helpers/DapCommandInvocationHelper.h"
 
 Q_DECLARE_METATYPE(QList<int>)
 
@@ -565,13 +566,15 @@ void DapModuleMasterNode::createStakeOrderForMasterNode(const QString& fee, cons
                            ,{Dap::KeysParam::CERT_NAME, certName}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("DapCreateStakeOrder", request, [this](const QVariant &rcvData){
+    QPointer<DapModuleMasterNode> self = this;
+    RUN_UI_COMMAND_LAMBDA("DapCreateStakeOrder", request, [self](const QVariant &rcvData){
+        if (!self) return;
         auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
 
         QJsonDocument document = QJsonDocument::fromJson(byteArrayData);
         if(document.isNull() || document.isEmpty())
         {
-            emit createdStakeOrder(false);
+            emit self->createdStakeOrder(false);
             return;
         }
         QJsonObject replyObj = document.object();
@@ -579,10 +582,10 @@ void DapModuleMasterNode::createStakeOrderForMasterNode(const QString& fee, cons
         if(!replyObj.contains("success"))
         {
             qWarning() << "[DapModuleMasterNode] [respondCreatedStakeOrder] Problems getting data from the team.";
-            emit createdStakeOrder(false);
+            emit self->createdStakeOrder(false);
             return;
         }
-        emit createdStakeOrder(replyObj["success"].toBool());
+        emit self->createdStakeOrder(replyObj["success"].toBool());
     });
 }
 

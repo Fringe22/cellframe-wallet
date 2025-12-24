@@ -94,9 +94,9 @@ Popup {
      */
     function openWithData(data) {
         show(data, function() {
-            modulesController.userTransactionApproved(true)
+            modulesController.userOperationApproved(true)
         }, function() {
-            modulesController.userTransactionApproved(false)
+            modulesController.userOperationApproved(false)
         })
     }
     

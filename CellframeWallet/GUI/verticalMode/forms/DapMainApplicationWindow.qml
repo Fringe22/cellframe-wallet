@@ -499,7 +499,7 @@ Page {
 
     Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data) {
+        function onSendOperationDataToUI(data) {
             console.log("[MainWindow] Transaction data received, showing unified confirmation")
             logicMainApp.transactionData = data
             
@@ -511,9 +511,9 @@ Page {
                 cancelText: qsTr("Cancel")
             }
             userConfirmationSheet.setData(confirmData, function() {
-                modulesController.userTransactionApproved(true)
+                modulesController.userOperationApproved(true)
             }, function() {
-                modulesController.userTransactionApproved(false)
+                modulesController.userOperationApproved(false)
             })
             dapBottomPopup.show(userConfirmationSheet)
         }
@@ -692,8 +692,8 @@ Page {
         }
         
         // NOTE: onApprovalRequired removed - all write commands now go through
-        // the unified flow: TransactionDispatcherIntegration → DapTransactionUIManager 
-        // → onSendTransactionDataToUI. This provides proper enrichment (fee, etc.)
+        // the unified flow: TransactionDispatcherIntegration → DapOperationUIManager 
+        // → onSendOperationDataToUI. This provides proper enrichment (fee, etc.)
     }
     
     // Return to original tab when unified sheet closes

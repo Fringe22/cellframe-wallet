@@ -22,6 +22,11 @@
 #include "Models/DapTokensWalletModel.h"
 #include "Models/TokenProxyModel.h"
 
+// Forward declaration for session support
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class  DapModuleDex : public DapAbstractModule
 {
     Q_OBJECT
@@ -212,6 +217,13 @@ protected:
     const QRegularExpression REGULAR_VALID_VALUE = QRegularExpression(R"((?=.*[0-9])(?:\d+|\d*\.\d+)$)");
 
 private:
+    // ==================== Internal implementation (with session) ====================
+    void executeRequestTokenPairs(CommandExecution::IExecutionSession* session);
+    void executeRequestCurrentTokenPairs(CommandExecution::IExecutionSession* session);
+    void executeRequestHistoryTokenPairs(CommandExecution::IExecutionSession* session);
+    void executeRequestHistoryOrders(CommandExecution::IExecutionSession* session);
+    void executeRequestTXList(CommandExecution::IExecutionSession* session);
+
     bool m_walletInfoIsLoad{false};
 };
 

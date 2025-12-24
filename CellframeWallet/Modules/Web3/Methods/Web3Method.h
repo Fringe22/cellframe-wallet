@@ -59,6 +59,7 @@ public:
     QString name() const { return m_name; }
     ParamType type() const { return m_type; }
     bool isRequired() const { return m_required; }
+    QStringList aliasesList() const { return m_aliases; }
     QStringList allNames() const { return QStringList{m_name} + m_aliases; }
     QString internalKey() const { return m_internalKey; }
     QString description() const { return m_description; }
@@ -236,22 +237,19 @@ public:
     // ==================== Execution ====================
     
     /**
-     * @brief Execute the method
+     * @brief Execute the method directly (for handlesExecutionDirectly() methods only)
+     * @note For commands going through AppCommandDispatcher, this is NOT called.
+     *       nodeUrl/nodeMode are handled via OperationContext during routing.
      * @param params Request params
-     * @param nodeUrl Node RPC URL
-     * @param nodeMode Node mode
      * @param onResult Success callback
      * @param onError Error callback
      */
     virtual void execute(const QJsonObject& params,
-                         const QString& nodeUrl,
-                         const QString& nodeMode,
                          ResultCallback onResult,
                          ErrorCallback onError) const;
 
 protected:
-    // Helper for common param mappings
-    void addCommonParams(QVariantMap& result, const QString& nodeUrl, const QString& nodeMode) const;
+    // Helper for param extraction
     QString getStringParam(const QJsonObject& params, const QStringList& keys) const;
     
     /**
