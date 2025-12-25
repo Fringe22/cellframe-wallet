@@ -1,6 +1,7 @@
 #include "DapModuleTxExplorer.h"
 #include "DapCoin.h"
 #include "DataManager/DapDataManager.h"
+#include "ConfigData/ConfigDataManger.h"
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -17,7 +18,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_cacheManager(new DapHistoryCacheManager(this))
     , m_historyProxyModel(new DapHistoryProxyModel())
-    , m_historyModel(new DapGenericModel<HistoryItem>())
+    , m_historyModel(new DapTxHistoryModel())
 {
     m_historyProxyModel->setSourceModel(m_historyModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelHistory", m_historyProxyModel);
@@ -44,6 +45,9 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     connect(m_cacheManager, &DapHistoryCacheManager::historyDataChanged,
             this, &DapModuleTxExplorer::onHistoryDataChanged);
 
+    connect(m_cacheManager, &DapHistoryCacheManager::newTransactionsFound,
+            this, &DapModuleTxExplorer::onNewTransactionsFound);
+
     connect(m_cacheManager, &DapHistoryCacheManager::dataLoadStateChanged,
             this, [this](bool isLoaded)
             {
@@ -57,6 +61,7 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
                 {
                     setStatusInit(true);
                 }
+                setIsUpdating(false);
             });
 }
 
@@ -95,6 +100,21 @@ void DapModuleTxExplorer::initConnect()
             });
 
     auto walletManager = getWalletManager();
+
+    // Handle network change for vertical mode
+    connect(walletManager, &DapWalletsManager::currentNetworkChanged, this,
+            [this]()
+            {
+                // In vertical mode, network change requires updating wallet addresses
+                if(!isHorizontalMode())
+                {
+                    qDebug() << "[DapModuleTxExplorer] Current network changed, updating history for vertical mode";
+                    updateWalletAddresses();
+                    setIsUpdating(true);
+                    m_cacheManager->requestUpdate();
+                }
+            });
+
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedSlot);
 
     connect(walletManager, &DapWalletsManager::walletStatusChanged, this, [this](const QString& walletName)
@@ -151,16 +171,128 @@ void DapModuleTxExplorer::initConnect()
             });
 }
 
+void DapModuleTxExplorer::updateWalletAddresses()
+{
+    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    if(walletName.isEmpty())
+    {
+        return;
+    }
+
+    auto walletInfo = getWalletManager()->getWalletInfo(walletName);
+    QStringList currentNetworks = getCurrentNetworks();
+
+    // Build list of addresses only for current networks
+    QList<DapHistoryCacheManager::WalletAddressInfo> addresses;
+    for(auto it = walletInfo.walletInfo.constBegin(); it != walletInfo.walletInfo.constEnd(); ++it)
+    {
+        const QString& network = it.key();
+        const auto& netInfo = it.value();
+
+        // Skip networks not in current list
+        if(!currentNetworks.contains(network))
+        {
+            continue;
+        }
+
+        if(!netInfo.address.isEmpty())
+        {
+            DapHistoryCacheManager::WalletAddressInfo addrInfo;
+            addrInfo.walletName = walletName;
+            addrInfo.network = network;
+            addrInfo.address = netInfo.address;
+            addresses.append(addrInfo);
+        }
+    }
+
+    // Check if update is needed:
+    // 1. If addresses are empty and were empty - no need to update
+    if(addresses.isEmpty() && m_lastAddresses.isEmpty())
+    {
+        return;
+    }
+
+    // 2. If count doesn't match current networks - data is not ready yet
+    if(!addresses.isEmpty() && addresses.size() != currentNetworks.size())
+    {
+        return;
+    }
+
+    // 3. Check if addresses actually changed
+    bool addressesChanged = (addresses.size() != m_lastAddresses.size());
+    if(!addressesChanged)
+    {
+        for(const auto& addr : addresses)
+        {
+            bool found = false;
+            for(const auto& lastAddr : m_lastAddresses)
+            {
+                if(lastAddr.address == addr.address &&
+                    lastAddr.network == addr.network &&
+                    lastAddr.walletName == addr.walletName)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if(!found)
+            {
+                addressesChanged = true;
+                break;
+            }
+        }
+    }
+
+    if(!addressesChanged)
+    {
+        return;
+    }
+
+    m_lastAddresses = addresses;
+    m_cacheManager->setWalletAddresses(walletName, addresses);
+}
+
+bool DapModuleTxExplorer::isHorizontalMode() const
+{
+    return ConfigDataManger().getSettings()->value("gui_mode", "horizontal").toString() == "horizontal";
+}
+
+QStringList DapModuleTxExplorer::getCurrentNetworks() const
+{
+    if(isHorizontalMode())
+    {
+        // Horizontal mode: all networks for current wallet
+        QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+        if(walletName.isEmpty())
+        {
+            return {};
+        }
+        auto walletInfo = getWalletManager()->getWalletInfo(walletName);
+        return walletInfo.walletInfo.keys();
+    }
+    else
+    {
+        // Vertical mode: only current network
+        QString currentNetwork = s_serviceCtrl->getDataManager()->getCurrentNetwork();
+        if(currentNetwork.isEmpty())
+        {
+            return {};
+        }
+        return {currentNetwork};
+    }
+}
+
 void DapModuleTxExplorer::slotUpdateData()
 {
     m_historyModel->clear();
-    // m_cacheManager->clearCache();
+    m_cacheManager->clearCache();
     setStatusInit(false);
     updateHistory();
 }
 
 void DapModuleTxExplorer::onHistoryDataChanged(const QString& walletName, const HistoryList& history)
 {
+    Q_UNUSED(history)
     QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     if(currentWallet != walletName)
     {
@@ -172,9 +304,23 @@ void DapModuleTxExplorer::onHistoryDataChanged(const QString& walletName, const 
     emit updateHistoryModel();
 }
 
+void DapModuleTxExplorer::onNewTransactionsFound(const QString& walletName, const QString& address, int newCount)
+{
+    qDebug() << QString("[DapModuleTxExplorer] New transactions found: wallet=%1, address=%2, count=%3")
+                    .arg(walletName, address)
+                    .arg(newCount);
+
+    QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    if(currentWallet == walletName)
+    {
+        updateModel(walletName);
+    }
+}
+
 void DapModuleTxExplorer::deleteNetworksSlot(const QStringList& list)
 {
     m_cacheManager->deleteNetworks(list);
+    updateWalletAddresses();
     updateModelBySaves();
 }
 
@@ -189,10 +335,19 @@ void DapModuleTxExplorer::updateModel(const QString& walletName)
                   return a.date_to_secs > b.date_to_secs;
               });
 
-    m_historyModel->updateModel(txList);
+    // Use merge for incremental update (preserves scroll position)
+    if(m_historyModel->size() > 0 && m_isLoadingMore)
+    {
+        m_historyModel->mergeHistoryItems(txList);
+    }
+    else
+    {
+        // Full replacement for initial load or timer update
+        m_historyModel->updateModel(txList);
+    }
 
     QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
-    if(m_cacheManager->hasCachedDataForNetwork(walletName, currentNet) ||
+    if(m_cacheManager->hasCachedData(walletName) ||
         m_historyProxyModel->getNetworkFiltr() == "All")
     {
         setDataIsLoad(true);
@@ -301,13 +456,22 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList& txList, const QStrin
 void DapModuleTxExplorer::cleareData()
 {
     slotDataIsLoadReset();
-    m_cacheManager->setCurrentWallet(QString());
-    updateHistory();
-    m_historyModel->clear();
+
+    // Reset last addresses to force update on wallet change
+    m_lastAddresses.clear();
+    updateWalletAddresses();
+
+    // Try to load from cache first - if cached data exists, show it immediately
     if(!updateModelBySaves())
     {
+        // No cached data for this wallet, clear model and show loading indicator
+        m_historyModel->clear();
         setStatusInit(false);
     }
+
+    // Request update to fetch new data (will be added to existing cache)
+    setIsUpdating(true);
+    m_cacheManager->requestUpdate();
 }
 
 void DapModuleTxExplorer::slotDataIsLoadReset()
@@ -322,7 +486,7 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
     const QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
     const QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     if(!currentNet.isEmpty() && currentNet != "" &&
-        m_cacheManager->hasCachedDataForNetwork(currentWallet, currentNet))
+        m_cacheManager->hasCachedData(currentWallet))
     {
         setDataIsLoad(true);
     }
@@ -330,9 +494,57 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
 
 void DapModuleTxExplorer::updateHistory()
 {
-    QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
-    m_cacheManager->setCurrentWallet(currentWallet);
+    setIsUpdating(true);
+    updateWalletAddresses();
     m_cacheManager->requestUpdate();
+}
+
+void DapModuleTxExplorer::moreUpdate()
+{
+    qDebug() << "[moreUpdate] Called! Starting more history load...";
+    m_isLoadingMore = true;
+    setIsUpdating(true);
+    emit isLoadingMoreChanged();
+    m_cacheManager->requestMoreHistory();
+}
+
+bool DapModuleTxExplorer::isLoadingMore() const
+{
+    qDebug() << QString("[isLoadingMore] m_isUpdating=%1, m_isLoadingMore=%2")
+                    .arg(m_isUpdating)
+                    .arg(m_isLoadingMore);
+    return m_isUpdating && m_isLoadingMore;
+}
+
+bool DapModuleTxExplorer::hasMoreData() const
+{
+    if(!m_cacheManager)
+    {
+        qDebug() << "[hasMoreData] No cache manager - returning false";
+        return false;
+    }
+    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    bool result = m_cacheManager->hasMoreData(walletName);
+    qDebug() << QString("[hasMoreData] wallet=%1, result=%2").arg(walletName).arg(result);
+    return result;
+}
+
+void DapModuleTxExplorer::setIsUpdating(bool updating)
+{
+    if(m_isUpdating != updating)
+    {
+        m_isUpdating = updating;
+
+        // Reset loading more flag when update completes
+        if(!updating)
+        {
+            m_isLoadingMore = false;
+        }
+
+        emit isUpdatingChanged();
+        emit isLoadingMoreChanged();
+        emit hasMoreDataChanged();
+    }
 }
 
 void DapModuleTxExplorer::tryRemoveTransactions(const QVariant& transaction)
@@ -350,7 +562,10 @@ void DapModuleTxExplorer::walletInfoChangedSlot(const QString& walletName, const
     auto walletManager = getWalletManager();
     if(walletManager->getCurrentWallet().second == walletName)
     {
-        updateHistory();
+        // Update addresses in case network list changed
+        updateWalletAddresses();
+        setIsUpdating(true);
+        m_cacheManager->requestUpdate();
     }
 }
 

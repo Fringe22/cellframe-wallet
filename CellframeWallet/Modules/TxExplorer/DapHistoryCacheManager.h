@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QTimer>
 #include <QMap>
+#include <QHash>
 #include <QByteArray>
 #include <functional>
 
@@ -16,11 +17,12 @@
  * Manages transaction history caching with automatic periodic updates.
  * This class is responsible for:
  * - Fetching transaction history from the network
- * - Caching history data per wallet/network
+ * - Caching history data per wallet address
+ * - Detecting new transactions by tx_hash
  * - Notifying listeners when history data changes
  * 
- * Minimal interface design - only requires wallet info getter callback
- * and emits signals when data changes.
+ * Cache is keyed by wallet address (not wallet name) to handle
+ * cases where wallet names may collide.
  */
 class DapHistoryCacheManager : public QObject
 {
@@ -28,6 +30,43 @@ class DapHistoryCacheManager : public QObject
 
 public:
     using HistoryList = QList<HistoryItem>;
+
+    /**
+     * @brief Information about a wallet address for caching
+     */
+    struct WalletAddressInfo
+    {
+        QString walletName;
+        QString network;
+        QString address;
+    };
+
+    /**
+     * @brief Cache data for a single address
+     */
+    struct AddressCacheData
+    {
+        QString walletName;
+        QString network;
+        int count = 0;          // Cached transaction count
+        int lastOffset = -1;    // -1 = no requests yet, otherwise offset + received - 1
+        bool isFullyLoaded = false;  // true when all history is loaded for this address
+
+        // Storage by tx_hash for fast duplicate detection
+        QHash<QString, HistoryItem> historyByHash;
+
+        // Get sorted history list (by date descending)
+        HistoryList getSortedHistory() const
+        {
+            HistoryList list = historyByHash.values();
+            std::sort(list.begin(), list.end(),
+                      [](const HistoryItem& a, const HistoryItem& b)
+                      {
+                          return a.date_to_secs > b.date_to_secs;
+                      });
+            return list;
+        }
+    };
 
     // Callback types for dependency injection
     using WalletInfoGetter = std::function<CommonWallet::WalletInfo(const QString&)>;
@@ -42,44 +81,39 @@ public:
     void setCurrentWalletGetter(CurrentWalletGetter getter);
     void setCurrentNetworkGetter(CurrentNetworkGetter getter);
 
-    // Wallet/network change notifications
-    void setCurrentWallet(const QString& walletName);
+    void setWalletAddresses(const QString& walletName, const QList<WalletAddressInfo>& addresses);
+
+    void setPaginationParams(int limit, int offset);
+
+    // Node mode change notification
     void onNodeModeChanged();
 
     // Control methods
     void requestUpdate();
+    void requestMoreHistory();  // Request next portion of history (pagination)
     void clearCache();
-    void clearCacheForWallet(const QString& walletName);
+    void clearCacheForAddress(const QString& address);
     void deleteNetworks(const QStringList& networks);
 
     // Data access
     HistoryList getFullHistory(const QString& walletName) const;
+    HistoryList getHistoryForAddress(const QString& address) const;
     bool hasCachedData(const QString& walletName) const;
-    bool hasCachedDataForNetwork(const QString& walletName, const QString& network) const;
+    bool hasCachedDataForAddress(const QString& address) const;
+    bool hasMoreData(const QString& walletName) const;
+    bool isMoreUpdateMode() const { return m_isMoreUpdateMode; }
 
 signals:
-    /**
-     * @brief Emitted when history data changes for a wallet
-     * @param walletName The wallet whose history changed
-     * @param history The updated history list (sorted by date descending)
-     */
     void historyDataChanged(const QString& walletName, const HistoryList& history);
 
-    /**
-     * @brief Emitted when cache is cleared
-     */
+    void newTransactionsFound(const QString& walletName,
+                              const QString& address,
+                              int newCount);
+
     void cacheCleared();
-
-    /**
-     * @brief Emitted when data loading state changes
-     * @param isLoaded true if data is loaded
-     */
     void dataLoadStateChanged(bool isLoaded);
-
-    /**
-     * @brief Emitted when history update cycle completes for current wallet
-     */
     void historyUpdateCompleted();
+    void moreHistoryLoaded(const QString& walletName, int loadedCount);
 
 private slots:
     void onTimerHistoryUpdate();
@@ -87,18 +121,8 @@ private slots:
     void processHistoryResponse(const QVariant& rcvData);
 
 private:
-    // Internal cache structure
-    struct HistorySaves
-    {
-        // network -> raw response bytes (for change detection)
-        QMap<QString, QByteArray> responseCache;
-        // network -> parsed history
-        QMap<QString, HistoryList> history;
-    };
-
     // Helper methods
-    void requestNextNetwork();
-    QString getNextNetworkToUpdate();
+    void requestNextAddress();
     HistoryItem parseHistoryItem(const QJsonObject& value);
     void startUpdateTimer();
     void stopUpdateTimer();
@@ -108,22 +132,32 @@ private:
     QTimer* m_timerHistoryUpdate = nullptr;
     QTimer* m_alarmHistoryRequest = nullptr;
 
-    // Cache storage: walletName -> HistorySaves
-    QMap<QString, HistorySaves> m_walletCache;
+    // Cache storage: address -> AddressCacheData
+    QHash<QString, AddressCacheData> m_addressCache;
 
-    // Current state
+    // Current session state
     QString m_currentWalletName;
-    QStringList m_processedNetworks;
+    QList<WalletAddressInfo> m_currentAddresses;
+    int m_currentAddressIndex = 0;
     bool m_isRequestInProgress = false;
+
+    // Pagination parameters
+    int m_limit = TIMER_UPDATE_LIMIT;
+    int m_offset = 0;
 
     // Callbacks for external data
     WalletInfoGetter m_walletInfoGetter;
     CurrentWalletGetter m_currentWalletGetter;
     CurrentNetworkGetter m_currentNetworkGetter;
 
+    // Mode flag for pagination
+    bool m_isMoreUpdateMode = false;  // true when loading more history via moreUpdate
+
     // Constants
     static constexpr int TIME_OUT_HISTORY_UPDATE = 60000;  // 60 seconds
     static constexpr int TIME_OUT_ALARM_HISTORY = 30000;   // 30 seconds
+    static constexpr int TIMER_UPDATE_LIMIT = 15;   // Limit for timer-based updates
+    static constexpr int MORE_UPDATE_LIMIT = 50;    // Limit for pagination (moreUpdate)
 };
 
 #endif // DAPHISTORYCACHEMANAGER_H
