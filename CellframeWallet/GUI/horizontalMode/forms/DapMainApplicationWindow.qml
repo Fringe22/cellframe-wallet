@@ -33,6 +33,7 @@ Rectangle {
     readonly property string ordersScreenPath: pathForms + "/Orders/DapOrdersTab.qml"
     readonly property string masterNodeScreenPath: pathForms + "/MasterNode/DapMasterNodeTab.qml"
     readonly property string diagnosticScreenPath: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+    readonly property string dexScreenPath: pathForms + "/Dex/DapDexTab.qml"
     readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
 
     property string currentActivePage: dashboardScreenPath
@@ -419,6 +420,11 @@ Rectangle {
             show: true
         }
         ListElement {
+            tag: "DEX-2"
+            name: qsTr("DEX-2")
+            show: true
+        }
+        ListElement {
             tag: "Logs"
             name: qsTr("Logs")
             show: true
@@ -463,6 +469,14 @@ Rectangle {
                 bttnIco: "icon_exchange.svg",
                 showTab: true,
                 page: stockScreenPath
+            });
+
+            append({
+                tag: "DEX-2",
+                name: qsTr("DEX-2"),
+                bttnIco: "icon_exchange.svg",
+                showTab: true,
+                page: dexScreenPath
             });
 
             append({
@@ -1175,3 +1189,4 @@ Rectangle {
         openWalletScreen()
     }
 }
+

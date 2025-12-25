@@ -11,6 +11,7 @@
 #include "IPAddressHistoryManager.h"
 #include "handlers/CertificateManager/DapCertificateCommands.h"
 #include "handlers/CertificateManager/DapCertificateType.h"
+#include "Modules/SrvDex/SrvDexDataWorker/SrvDexChartWorker.h"
 
 using namespace Dap::WalletDefines;
 
@@ -56,6 +57,10 @@ void DapApplication::registerQmlTypes()
     //register only enums
         qmlRegisterUncreatableType<DapCertificateType>("DapCertificateManager.Commands", 1, 0, "DapCertificateType"
                                                   , "Error create DapCertificateType");
+
+    // Register SrvDexChartWorker for QML property access
+    qmlRegisterUncreatableType<SrvDexChartWorker>("SrvDex", 1, 0, "SrvDexChartWorker"
+                                                  , "SrvDexChartWorker is not creatable from QML");
 
     //register enums and constant property as singletone
     qmlRegisterSingletonType<DapCertificateCommands>("DapCertificateManager.Commands", 1, 0, "DapCertificateCommands"
@@ -314,3 +319,4 @@ void DapApplication::setContextProperties()
         m_engine->rootContext()->setContextProperty("ipHistoryManager", m_ipHistoryManager);
     }
 }
+

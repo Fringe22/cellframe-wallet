@@ -601,6 +601,8 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_button.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_button_hover.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_down.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_down_16.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_up_16.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_down_rect.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_left_right.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/back.svg</file>
@@ -733,6 +735,9 @@
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
         <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>
         <file>horizontalMode/forms/controls/SelectorItem.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/WalletComboBox.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFWalletButton.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFWalletComboBox.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/TokensScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/SharedFundsScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardCreateWalletsScreen.qml</file>
@@ -751,6 +756,19 @@
         <file>horizontalMode/forms/Dashboard/Components/KeyValueRow.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
+        <file>horizontalMode/forms/Dex/DapDexScreen.qml</file>
+        <file>horizontalMode/forms/Dex/DapDexTab.qml</file>
+        <file>horizontalMode/forms/Dex/Components/TopRow.qml</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/theme_icon_16.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/support_icon_16.svg</file>
+        <file>horizontalMode/forms/Dex/Components/StatsRow.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexGraph.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexChartCanvas.qml</file>
+        <file>horizontalMode/forms/Dex/Components/OrderBook.qml</file>
+        <file>horizontalMode/forms/Dex/Components/OrdersTabs.qml</file>
+        <file>horizontalMode/forms/Dex/Components/CreateOrder.qml</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/settings_icon.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/settings_hover_icon.svg</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>

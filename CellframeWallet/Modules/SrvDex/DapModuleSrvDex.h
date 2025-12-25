@@ -1,0 +1,224 @@
+#ifndef DAPMODULESRVDEX_H
+#define DAPMODULESRVDEX_H
+
+#include <QObject>
+#include <QDebug>
+#include <QTimer>
+#include <QQmlContext>
+
+#include "DapServiceController.h"
+#include "../DapAbstractModule.h"
+#include "../DapModulesController.h"
+#include "DataManager/WalletsManager/DapWalletsManager.h"
+
+#include "SrvDexDataWorker/SrvDexPairsWorker.h"
+#include "SrvDexDataWorker/SrvDexOrderBookWorker.h"
+#include "SrvDexDataWorker/SrvDexOrdersWorker.h"
+#include "SrvDexDataWorker/SrvDexChartWorker.h"
+
+#include "Models/SrvDexModel/SrvDexModels.h"
+
+/**
+ * @brief Main module for SrvDex (DEX v2) GUI backend
+ * 
+ * This module provides data management and QML bindings for the new srv_dex API.
+ * 
+ * Data flow:
+ * 1. Raw trades loaded via DapGetSrvDexHistoryCommand -mode trades
+ * 2. Candles and prices built dynamically from trades
+ * 3. Stats calculated from trades (price, volume, change)
+ * 
+ * Commands used:
+ * - DapGetSrvDexPairsCommand for trading pairs
+ * - DapGetSrvDexOrderBookCommand for orderbook data
+ * - DapGetSrvDexOrdersCommand for orders list
+ * - DapGetSrvDexHistoryCommand -mode trades for raw trade data
+ * - DapGetSrvDexSlippageCommand for slippage calculation
+ * - DapGetSrvDexTvlCommand for total value locked
+ * - DapGetSrvDexSpreadCommand for spread data
+ * - DapGetSrvDexVolumeCommand for volume data
+ * - DapGetSrvDexStatusCommand for DEX status
+ */
+class DapModuleSrvDex : public DapAbstractModule
+{
+    Q_OBJECT
+
+    // Current pair properties
+    Q_PROPERTY(QString baseToken READ baseToken NOTIFY currentPairChanged)
+    Q_PROPERTY(QString quoteToken READ quoteToken NOTIFY currentPairChanged)
+    Q_PROPERTY(QString network READ network NOTIFY currentPairChanged)
+    Q_PROPERTY(QString displayText READ displayText NOTIFY currentPairChanged)
+
+    // Market data properties
+    Q_PROPERTY(QString currentPrice READ currentPrice NOTIFY marketDataUpdated)
+    Q_PROPERTY(QString priceChange READ priceChange NOTIFY marketDataUpdated)
+    Q_PROPERTY(QString high24h READ high24h NOTIFY marketDataUpdated)
+    Q_PROPERTY(QString low24h READ low24h NOTIFY marketDataUpdated)
+    Q_PROPERTY(QString spread READ spread NOTIFY marketDataUpdated)
+    Q_PROPERTY(QString tvl READ tvl NOTIFY marketDataUpdated)
+    Q_PROPERTY(QString volumeBase READ volumeBase NOTIFY marketDataUpdated)
+
+    // Order book properties
+    Q_PROPERTY(QString bestAsk READ bestAsk NOTIFY orderBookUpdated)
+    Q_PROPERTY(QString bestBid READ bestBid NOTIFY orderBookUpdated)
+
+    // Filter properties
+    Q_PROPERTY(QString networkFilter READ networkFilter WRITE setNetworkFilter NOTIFY networkFilterChanged)
+
+    // Status properties
+    Q_PROPERTY(bool isLoading READ isLoading NOTIFY loadingStateChanged)
+    Q_PROPERTY(bool hasData READ hasData NOTIFY dataStateChanged)
+
+    // Workers access for QML
+    Q_PROPERTY(SrvDexChartWorker* chartWorker READ chartWorker CONSTANT)
+    Q_PROPERTY(SrvDexOrderBookWorker* orderBookWorker READ orderBookWorker CONSTANT)
+    Q_PROPERTY(SrvDexOrdersWorker* ordersWorker READ ordersWorker CONSTANT)
+
+public:
+    explicit DapModuleSrvDex(DapModulesController *parent = nullptr);
+    ~DapModuleSrvDex();
+
+    // Request methods for QML
+    Q_INVOKABLE void requestPairs();
+    Q_INVOKABLE void requestOrderBook();
+    Q_INVOKABLE void requestAllOrders();
+    Q_INVOKABLE void requestMyOrders(const QString &seller);
+    Q_INVOKABLE void requestOrderHistory(const QString &seller = QString());
+    Q_INVOKABLE void requestTrades();
+    Q_INVOKABLE void requestChartHistory(const QString &timeframe = "1h");
+    Q_INVOKABLE void requestMoreChartHistory(qint64 beforeTs);
+    Q_INVOKABLE void requestSlippage(const QString &pair, const QString &value, 
+                                      const QString &side, const QString &unit);
+    Q_INVOKABLE void requestTvl(const QString &token = QString());
+    Q_INVOKABLE void requestSpread();
+    Q_INVOKABLE void requestVolume();
+    Q_INVOKABLE void requestStatus();
+
+    // Current pair management
+    Q_INVOKABLE void setCurrentPair(const QString &baseToken, 
+                                     const QString &quoteToken, 
+                                     const QString &network);
+    Q_INVOKABLE void setCurrentPairByIndex(int index);
+
+    // Utility methods for QML
+    Q_INVOKABLE QString invertPrice(const QString &price);
+    Q_INVOKABLE QString calculateTotal(const QString &price, const QString &amount);
+    Q_INVOKABLE QString calculateAmount(const QString &total, const QString &price);
+    Q_INVOKABLE bool isValidNumber(const QString &value);
+
+    // Property getters
+    QString baseToken() const;
+    QString quoteToken() const;
+    QString network() const;
+    QString displayText() const;
+    QString currentPrice() const;
+    QString priceChange() const;
+    QString high24h() const;
+    QString low24h() const;
+    QString spread() const;
+    QString tvl() const;
+    QString volumeBase() const;
+    QString bestAsk() const;
+    QString bestBid() const;
+    QString networkFilter() const { return m_networkFilter; }
+    bool isLoading() const { return m_isLoading; }
+    bool hasData() const { return m_hasData; }
+
+    // Worker access for advanced QML integration
+    SrvDexPairsWorker* pairsWorker() const { return m_pairsWorker; }
+    SrvDexOrderBookWorker* orderBookWorker() const { return m_orderBookWorker; }
+    SrvDexOrdersWorker* ordersWorker() const { return m_ordersWorker; }
+    SrvDexChartWorker* chartWorker() const { return m_chartWorker; }
+
+public slots:
+    void setNetworkFilter(const QString &network);
+    Q_INVOKABLE void refreshAllData();
+    void setStatusProcessing(bool status) override;
+
+signals:
+    void currentPairChanged();
+    void marketDataUpdated();
+    void orderBookUpdated();
+    void ordersUpdated();
+    void historyUpdated();
+    void slippageCalculated(const QVariantMap &result);
+    void tvlUpdated(const QString &value);
+    void spreadUpdated();
+    void volumeUpdated();
+    void statusUpdated(const QVariantMap &status);
+    void networkFilterChanged();
+    void loadingStateChanged();
+    void dataStateChanged();
+    void errorOccurred(const QString &error);
+
+protected slots:
+    void onPairsResponse(const QVariant &rcvData);
+    void onOrderBookResponse(const QVariant &rcvData);
+    void onAllOrdersResponse(const QVariant &rcvData);
+    void onMyOrdersResponse(const QVariant &rcvData);
+    void onOrderHistoryResponse(const QVariant &rcvData);
+    void onTradesResponse(const QVariant &rcvData);
+    void onSlippageResponse(const QVariant &rcvData);
+    void onTvlResponse(const QVariant &rcvData);
+    void onSpreadResponse(const QVariant &rcvData);
+    void onVolumeResponse(const QVariant &rcvData);
+    void onStatusResponse(const QVariant &rcvData);
+
+private slots:
+    void slotUpdateData() override;
+    void onCurrentPairChanged();
+
+private:
+    void initWorkers();
+    void initTimers();
+    void updateWorkersCurrentPair();
+    void setLoading(bool loading);
+    void setHasData(bool hasData);
+    QByteArray extractResultJson(const QVariant &data);
+
+private:
+    // Workers
+    SrvDexPairsWorker *m_pairsWorker;
+    SrvDexOrderBookWorker *m_orderBookWorker;
+    SrvDexOrdersWorker *m_ordersWorker;
+    SrvDexChartWorker *m_chartWorker;
+
+    // Slippage result model (single item)
+    SrvDexSlippageModel *m_slippageModel;
+
+    // Timers for auto-update
+    QTimer *m_pairsUpdateTimer;
+    QTimer *m_orderBookUpdateTimer;
+    QTimer *m_chartUpdateTimer;
+
+    // State
+    QString m_networkFilter;
+    QString m_tvl;
+    QString m_high24h;
+    QString m_low24h;
+    bool m_isLoading;
+    bool m_hasData;
+
+    // Update intervals (ms)
+    static const int PAIRS_UPDATE_INTERVAL = 60000;      // 1 minute
+    static const int ORDERBOOK_UPDATE_INTERVAL = 5000;   // 5 seconds
+    static const int MARKET_RATE_UPDATE_INTERVAL = 3000; // 3 seconds
+    static const int CHART_UPDATE_INTERVAL = 10000;      // 10 seconds
+    
+    // Current chart timeframe for refresh (must match QML default in DexGraph.qml)
+    QString m_currentChartTimeframe = "1D";
+};
+
+#endif // DAPMODULESRVDEX_H
+
+
+
+
+
+
+
+
+
+
+
+
