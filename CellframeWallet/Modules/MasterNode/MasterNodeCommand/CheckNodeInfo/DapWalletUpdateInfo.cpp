@@ -1,4 +1,5 @@
 #include "DapWalletUpdateInfo.h"
+#include "DataManager/DapDataManager.h"
 #include "DapServiceController.h"
 #include <QDebug>
 

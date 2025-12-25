@@ -24,6 +24,10 @@
 
 namespace Web3 {
 
+// Forward declarations
+class Web3Dispatcher;
+class IWeb3Session;
+
 // ==================== Parameter Definition System ====================
 
 /**
@@ -132,16 +136,16 @@ public:
     virtual ~Web3Method() = default;
     
     /**
-     * @brief Set global DataManager for all Web3 methods
-     */
-    static void setDataManager(QObject* dm) { s_dataManager = dm; }
-    static QObject* dataManager() { return s_dataManager; }
-    
-    /**
      * @brief Set global Web3Module for session management
      */
     static void setWeb3Module(QObject* module) { s_web3Module = module; }
     static QObject* web3Module() { return s_web3Module; }
+    
+    /**
+     * @brief Set global Web3Dispatcher (set once at startup)
+     */
+    static void setWeb3Dispatcher(Web3Dispatcher* dispatcher) { s_web3Dispatcher = dispatcher; }
+    static Web3Dispatcher* web3Dispatcher() { return s_web3Dispatcher; }
     
     // ==================== Metadata (override in subclass) ====================
     
@@ -250,74 +254,18 @@ public:
      * Base implementation logs error and returns failure - override required!
      * 
      * @param params Request params
+     * @param session The Web3 session making this request (never null for direct methods)
      * @param onResult Success callback
      * @param onError Error callback (called if base implementation reached)
      */
     virtual void execute(const QJsonObject& params,
+                         IWeb3Session* session,
                          ResultCallback onResult,
                          ErrorCallback onError) const;
 
-protected:
-    // Helper for param extraction
-    QString getStringParam(const QJsonObject& params, const QStringList& keys) const;
-    
-    /**
-     * @brief Check if parameters() is defined (non-empty)
-     */
-    bool hasDeclarativeParams() const { return !parameters().empty(); }
-    
-    /**
-     * @brief Find parameter definition by name or alias
-     * @param nameOrAlias Parameter name or any of its aliases
-     * @return Pointer to ParamDef or nullptr if not found
-     */
-    const ParamDef* findParamDef(const QString& nameOrAlias) const {
-        for (const auto& param : parameters()) {
-            if (param.name() == nameOrAlias) return &param;
-            for (const QString& alias : param.allNames()) {
-                if (alias == nameOrAlias) return &param;
-            }
-        }
-        return nullptr;
-    }
-    
-    /**
-     * @brief Get parameter value from preprocessed result using schema
-     * 
-     * Looks up the parameter by name/alias in schema, then retrieves 
-     * the value from result using the internalKey.
-     * 
-     * @param result Preprocessed params (from preprocessRequest)
-     * @param nameOrAlias Parameter name or alias (e.g., "wallet" or "walletName")
-     * @return Parameter value or empty QVariant if not found
-     */
-    QVariant getParamValue(const QVariantMap& result, const QString& nameOrAlias) const {
-        // First try direct lookup (in case nameOrAlias is already the internalKey)
-        if (result.contains(nameOrAlias)) {
-            return result.value(nameOrAlias);
-        }
-        
-        // Find param definition and use its internalKey
-        for (const auto& param : parameters()) {
-            for (const QString& name : param.allNames()) {
-                if (name == nameOrAlias) {
-                    return result.value(param.internalKey());
-                }
-            }
-        }
-        return QVariant();
-    }
-    
-    /**
-     * @brief Convenience method to get string parameter
-     */
-    QString getParamString(const QVariantMap& result, const QString& nameOrAlias) const {
-        return getParamValue(result, nameOrAlias).toString();
-    }
-
 private:
-    static inline QObject* s_dataManager = nullptr;
     static inline QObject* s_web3Module = nullptr;
+    static inline Web3Dispatcher* s_web3Dispatcher = nullptr;
 };
 
 // ==================== Method Registry ====================
@@ -338,6 +286,16 @@ public:
      * @return Canonical name (e.g., "cellframe_getWallets") or empty if not found
      */
     QString resolveAlias(const QString& alias) const;
+    
+    /**
+     * @brief Validate that all Web3 methods reference registered commands
+     * 
+     * Call this at application startup AFTER both Web3MethodRegistry and 
+     * CommandRegistry are fully populated. Will assert on any mismatches.
+     * 
+     * @return List of unregistered command names (empty if all valid)
+     */
+    QStringList validateCommandReferences() const;
     
 private:
     Web3MethodRegistry() = default;

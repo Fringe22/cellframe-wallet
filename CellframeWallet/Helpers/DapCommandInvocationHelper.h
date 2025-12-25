@@ -31,8 +31,8 @@
         QPointer<std::remove_pointer_t<decltype(this)>> self = this; \
         CommandExecution::AppCommandDispatcher::instance()->dispatch( \
             CommandExecution::CommandRequest::forUI(cmd, params, \
-                [self](const QVariant& result) { \
-                    if (self) self->callback(result); \
+            [self](const QVariant& result) { \
+                if (self) self->callback(result); \
                 })); \
     } while(0)
 
@@ -78,8 +78,8 @@
         QPointer<std::remove_pointer_t<decltype(this)>> self = this; \
         CommandExecution::AppCommandDispatcher::instance()->dispatch( \
             CommandExecution::CommandRequest::forSystem(cmd, params, \
-                [self](const QVariant& result) { \
-                    if (self) self->callback(result); \
+            [self](const QVariant& result) { \
+                if (self) self->callback(result); \
                 })); \
     } while(0)
 
@@ -126,8 +126,8 @@
         QPointer<std::remove_pointer_t<decltype(this)>> self = this; \
         CommandExecution::AppCommandDispatcher::instance()->dispatch( \
             CommandExecution::CommandRequest::forSession(cmd, params, sess, \
-                [self](const QVariant& result) { \
-                    if (self) self->callback(result); \
+            [self](const QVariant& result) { \
+                if (self) self->callback(result); \
                 })); \
     } while(0)
 

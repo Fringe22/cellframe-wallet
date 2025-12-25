@@ -6,14 +6,16 @@
 
 #include "WcSession.h"
 #include "WcCrypto.h"
+#include "../../Core/IWeb3Protocol.h"
 
 #include <QJsonArray>
 #include <QDebug>
 
 namespace Web3 {
 
-WcSession::WcSession(QObject* parent)
-    : IWeb3Session(parent)
+WcSession::WcSession(IWeb3Protocol* owner)
+    : IWeb3Session(owner)  // owner is also parent
+    , m_ownerProtocol(owner)
 {
     m_connectedAt = QDateTime::currentDateTime();
 }

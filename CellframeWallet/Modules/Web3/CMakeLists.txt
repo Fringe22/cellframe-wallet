@@ -1,9 +1,9 @@
 # Web3 Module for Cellframe Wallet
 # 
 # Clean Architecture:
-# - Core/       : DapModuleWeb3 (QML facade), Web3Dispatcher (router)
-# - Protocol/   : IWeb3Protocol, IWeb3Session, WcProtocol, HttpProtocol
-# - Methods/    : Web3Method implementations (business logic)
+# - Core/       : Interfaces (IWeb3*), Base classes (Web3Method), Dispatcher, QML facade
+# - Protocol/   : Protocol implementations (WalletConnect, HTTP)
+# - Methods/    : Method implementations (business logic)
 
 # WalletConnect Cloud Project ID
 if(NOT DEFINED WC_PROJECT_ID)
@@ -17,6 +17,13 @@ find_package(OpenSSL REQUIRED)
 
 # ==================== Core ====================
 set(WEB3_CORE_SOURCES
+    # Interfaces
+    Core/IWeb3Protocol.h
+    Core/IWeb3Session.h
+    # Base classes
+    Core/Web3Method.h
+    Core/Web3Method.cpp
+    # Dispatcher
     Core/Web3Dispatcher.h
     Core/Web3Dispatcher.cpp
     Core/DapModuleWeb3.h
@@ -24,14 +31,10 @@ set(WEB3_CORE_SOURCES
     # Unified Dispatcher Integration
     Core/Web3ExecutionSession.h
     Core/Web3ExecutionSession.cpp
-    Core/Web3MethodDescriptor.h
-    Core/Web3MethodDescriptor.cpp
 )
 
-# ==================== Protocol Interfaces & Factory ====================
+# ==================== Protocol Factory ====================
 set(WEB3_PROTOCOL_INTERFACE_SOURCES
-    Protocol/IWeb3Protocol.h
-    Protocol/IWeb3Session.h
     Protocol/Web3ProtocolFactory.h
     Protocol/Web3ProtocolFactory.cpp
 )
@@ -58,8 +61,6 @@ set(WEB3_HTTP_PROTOCOL_SOURCES
 
 # ==================== Methods ====================
 set(WEB3_METHODS_SOURCES
-    Methods/Web3Method.h
-    Methods/Web3Method.cpp
     Methods/AllMethods.h
     # Wallet
     Methods/GetWalletsMethod.h

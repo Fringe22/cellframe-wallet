@@ -6,7 +6,7 @@
 
 #include "DapModuleWeb3.h"
 #include "../Protocol/Web3ProtocolFactory.h"
-#include "../Methods/Web3Method.h"
+#include "Web3Method.h"
 #include "../../Notifications/DapPlatformNotifier.h"
 #include "../../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
@@ -49,10 +49,13 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     
     // Create dispatcher
     m_dispatcher = new Web3Dispatcher(this);
-    connect(m_dispatcher, &Web3Dispatcher::approvalRequired,
-            this, &DapModuleWeb3::onApprovalRequired);
     
-    // Initialize protocols
+    // Set global dispatcher for direct-execution methods
+    Web3Method::setWeb3Dispatcher(m_dispatcher);
+    
+    // Forward dispatcher signals to QML
+    connect(m_dispatcher, &Web3Dispatcher::directMethodApprovalRequired,
+            this, &DapModuleWeb3::directMethodApprovalRequired);
     
     qInfo() << LOG_TAG << "Module created";
     
@@ -120,11 +123,6 @@ DapModuleWeb3::~DapModuleWeb3() {
 // ==================== Protocol Initialization ====================
 
 void DapModuleWeb3::initializeProtocols() {
-    // Set DataManager for Web3 methods
-    if (s_serviceCtrl && s_serviceCtrl->getDataManager()) {
-        Web3Method::setDataManager(s_serviceCtrl->getDataManager());
-    }
-    
     // Set Web3Module for session management methods
     Web3Method::setWeb3Module(this);
     
@@ -267,10 +265,6 @@ QStringList DapModuleWeb3::availableMethods() const {
     return m_dispatcher->availableMethods();
 }
 
-QVariantMap DapModuleWeb3::getMethodInfo(const QString& method) const {
-    return m_dispatcher->getMethodInfo(method).toVariantMap();
-}
-
 void DapModuleWeb3::disconnectSession(const QString& sessionId) {
     for (auto* protocol : m_protocolsMap) {
         if (protocol->findSession(sessionId)) {
@@ -278,26 +272,6 @@ void DapModuleWeb3::disconnectSession(const QString& sessionId) {
             return;
         }
     }
-}
-
-// ==================== Request Approval ====================
-
-void DapModuleWeb3::approveRequest(const QString& requestId) {
-    m_dispatcher->approveRequest(requestId);
-}
-
-void DapModuleWeb3::rejectRequest(const QString& requestId, const QString& reason) {
-    m_dispatcher->rejectRequest(requestId, reason);
-}
-
-void DapModuleWeb3::onApprovalRequired(const QString& requestId, const QString& method,
-                                        const QJsonObject& params, IWeb3Session* session) {
-    QString dAppName = session ? session->peerName() : "Unknown dApp";
-    qInfo() << LOG_TAG << "Method approval required:" << method << "from" << dAppName;
-    
-    Dap::DapPlatformNotifier::instance()->showApprovalRequired(dAppName, method, requestId);
-    
-    emit approvalRequired(requestId, method, params, session);
 }
 
 // ==================== Protocol Event Handlers ====================
@@ -336,45 +310,23 @@ void DapModuleWeb3::onSessionClosed(const QString& sessionId, const QString& rea
 
 void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requestId,
                                        const QString& method, const QJsonObject& params) {
-    // For commands without session (info methods like GetVersions), use UI session
-    CommandExecution::IExecutionSession* execSession = nullptr;
-    QString sessionId;
+    // Session is always valid (protocols use anonymousSession() for requests without pairing)
+    Q_ASSERT_X(session, "DapModuleWeb3::onRequestReceived", 
+               "Session must not be null - protocols should use anonymousSession()");
     
-    if (session) {
-        sessionId = session->sessionId();
-        execSession = CommandExecution::SessionRegistry::instance()->findSession(sessionId);
-    } else {
-        // Use UI session for anonymous info requests
-        execSession = CommandExecution::SessionRegistry::instance()->uiSession();
-        sessionId = execSession ? execSession->sessionId() : "anonymous";
+    if (!session) {
+        qCritical() << LOG_TAG << "Received request without session - this is a bug!";
+        return;
     }
     
-    qDebug() << LOG_TAG << "Request:" << method << "from" << (session ? session->peerName() : "anonymous");
+    QString sessionId = session->sessionId();
+    IWeb3Protocol* owningProtocol = session->ownerProtocol();
     
-    // Find which protocol owns this session
-    IWeb3Protocol* owningProtocol = nullptr;
-    if (session) {
-        for (auto* protocol : m_protocolsMap) {
-            if (protocol->findSession(sessionId)) {
-                owningProtocol = protocol;
-                break;
-            }
-        }
-        
-        if (!owningProtocol) {
-            qWarning() << LOG_TAG << "No protocol found for session:" << sessionId;
-            return;
-        }
-    } else {
-        // For anonymous requests, use HTTP protocol as default
-        owningProtocol = m_protocolsMap.value("http", nullptr);
-        if (!owningProtocol && !m_protocolsMap.isEmpty()) {
-            owningProtocol = m_protocolsMap.first();
-        }
-    }
+    qDebug() << LOG_TAG << "Request:" << method << "from" << session->peerName() 
+             << "protocol:" << session->protocolId();
     
     if (!owningProtocol) {
-        qWarning() << LOG_TAG << "No protocol available";
+        qCritical() << LOG_TAG << "Session has no owner protocol:" << sessionId;
         return;
     }
     
@@ -454,8 +406,7 @@ void DapModuleWeb3::approveProposal(const QString& proposalId, const QVariantMap
     }
     
     qInfo() << LOG_TAG << "Approving proposal:" << proposalId 
-            << "protocol:" << protocolId
-            << "allowedMethods:" << params.value("allowedMethods").toStringList();
+            << "protocol:" << protocolId;
     
     // Route to protocol - it will create/update session with these params
     if (auto* proto = m_protocolsMap.value(protocolId)) {
@@ -486,20 +437,50 @@ QVariantList DapModuleWeb3::pendingProposals() const {
     return result;
 }
 
+// ==================== Direct Method Approval ====================
+
+void DapModuleWeb3::approveDirectMethod(const QString& requestId) {
+    m_dispatcher->approveDirectMethod(requestId);
+}
+
+void DapModuleWeb3::rejectDirectMethod(const QString& requestId, const QString& reason) {
+    m_dispatcher->rejectDirectMethod(requestId, reason);
+}
+
+QStringList DapModuleWeb3::pendingDirectApprovalIds() const {
+    return m_dispatcher->pendingDirectApprovalIds();
+}
+
+QVariantMap DapModuleWeb3::getDirectApprovalInfo(const QString& requestId) const {
+    return m_dispatcher->getDirectApprovalInfo(requestId);
+}
+
 // ==================== Deep Link ====================
 
 void DapModuleWeb3::handleDeepLinkUri(const QString& uri) {
     qInfo() << LOG_TAG << "Deep link:" << uri.left(50);
     
-    // WalletConnect URI
+    // WalletConnect URI (wc:...)
     if (uri.startsWith("wc:")) {
         if (initiatePairing("walletconnect", uri)) {
-        emit deepLinkReceived(uri);
-    } else {
-        emit errorOccurred("Invalid WalletConnect link");
+            emit deepLinkReceived(uri);
+        } else {
+            emit errorOccurred("Invalid WalletConnect link");
+        }
+        return;
     }
+    
+    // Cellframe Wallet HTTP URI (cfw:...)
+    if (uri.startsWith("cfw:")) {
+        if (initiatePairing("http", uri)) {
+            emit deepLinkReceived(uri);
+        } else {
+            emit errorOccurred("Invalid Cellframe Wallet link");
+        }
+        return;
     }
-    // Could add other deep link handlers here
+    
+    qWarning() << LOG_TAG << "Unknown deep link scheme:" << uri.left(20);
 }
 
 // ==================== Platform Notifier ====================
@@ -535,40 +516,62 @@ void DapModuleWeb3::onWalletListChanged() {
 // ==================== Data Providers ====================
 
 QStringList DapModuleWeb3::getAvailableWallets() const {
-    if (m_modulesController && s_serviceCtrl) {
-        auto* dm = s_serviceCtrl->getDataManager();
-        if (dm) {
-            auto* wm = dm->getWalletManager();
-            if (wm) return wm->getWalletsInfo().keys();
-        }
-    }
-    return {};
+    if (!s_serviceCtrl)
+        return {};
+    
+    auto* dm = s_serviceCtrl->getDataManager();
+    if (!dm)
+        return {};
+    
+    auto* wm = dm->getWalletManager();
+    if (!wm)
+        return {};
+    
+    return wm->getWalletsInfo().keys();
 }
 
 QStringList DapModuleWeb3::getAvailableNetworks() const {
-    if (m_modulesController && s_serviceCtrl) {
-        auto* dm = s_serviceCtrl->getDataManager();
-        if (dm && dm->getNetworkManager()) {
-            return dm->getNetworkManager()->getNetworkList();
-        }
+    if (!s_serviceCtrl) {
+        qWarning() << LOG_TAG << "ServiceController not available";
+        return {};
     }
-    return {"Backbone", "KelVPN"};
+    
+    auto* dm = s_serviceCtrl->getDataManager();
+    if (!dm) {
+        qWarning() << LOG_TAG << "DataManager not available";
+        return {};
+    }
+    
+    auto* nm = dm->getNetworkManager();
+    if (!nm) {
+        qWarning() << LOG_TAG << "NetworkManager not available";
+        return {};
+    }
+    
+    return nm->getNetworkList();
 }
 
 QString DapModuleWeb3::getWalletAddress(const QString& walletName, const QString& network) const {
-    if (m_modulesController && s_serviceCtrl) {
-        auto* dm = s_serviceCtrl->getDataManager();
-        if (dm) {
-            auto* wm = dm->getWalletManager();
-            if (wm) {
-                const auto& info = wm->getWalletsInfo();
-                if (info.contains(walletName) && info[walletName].walletInfo.contains(network)) {
-                    return info[walletName].walletInfo[network].address;
-                }
-            }
-        }
-    }
-    return {};
+    if (!s_serviceCtrl)
+        return {};
+    
+    auto* dm = s_serviceCtrl->getDataManager();
+    if (!dm)
+        return {};
+    
+    auto* wm = dm->getWalletManager();
+    if (!wm)
+        return {};
+    
+    const auto& info = wm->getWalletsInfo();
+    if (!info.contains(walletName))
+        return {};
+    
+    const auto& walletInfo = info[walletName].walletInfo;
+    if (!walletInfo.contains(network))
+        return {};
+    
+    return walletInfo[network].address;
 }
 
 // ==================== Android ====================

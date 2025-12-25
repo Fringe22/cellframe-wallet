@@ -5,8 +5,9 @@
  */
 
 #include "Web3Method.h"
-#include "AllMethods.h"  // Include all methods to trigger static registration
+#include "../Methods/AllMethods.h"  // Include all methods to trigger static registration
 #include "wallet/handlers/Dispatcher/AppCommandDispatcher.h"
+#include "wallet/handlers/Core/CommandRegistry.h"
 #include "wallet/Helpers/CommandKeys.h"
 
 #include <QJsonDocument>
@@ -156,19 +157,12 @@ QJsonValue Web3Method::postprocessResponse(const QVariant& result) const {
 
 // addCommonParams removed - nodeUrl/nodeMode are now part of OperationContext
 
-QString Web3Method::getStringParam(const QJsonObject& params, const QStringList& keys) const {
-    for (const QString& key : keys) {
-        if (params.contains(key)) {
-            return params[key].toString();
-        }
-    }
-    return QString();
-}
-
 void Web3Method::execute(const QJsonObject& params,
+                         IWeb3Session* session,
                          ResultCallback onResult,
                          ErrorCallback onError) const {
     Q_UNUSED(params)
+    Q_UNUSED(session)
     Q_UNUSED(onResult)
     
     // This base implementation should NOT be called for Web3 methods.
@@ -270,6 +264,45 @@ QList<Web3Method*> Web3MethodRegistry::getMethodsByCategory(const QString& categ
         }
     }
     return result;
+}
+
+QStringList Web3MethodRegistry::validateCommandReferences() const {
+    using namespace CommandExecution;
+    
+    QStringList unregistered;
+    
+    qInfo() << LOG_TAG << "Validating Web3 method -> Command references...";
+    
+    for (const auto& [name, method] : m_methods) {
+        // Skip methods that handle execution directly (they don't reference commands)
+        if (method->handlesExecutionDirectly()) {
+            continue;
+        }
+        
+        QString cmdClass = method->commandClass();
+        
+        Q_ASSERT_X(!cmdClass.isEmpty(),
+                   "Web3MethodRegistry::validateCommandReferences",
+                   qPrintable(QString("Web3 method '%1' has empty commandClass() but handlesExecutionDirectly()==false")
+                              .arg(name)));
+        
+        const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(cmdClass);
+        
+        Q_ASSERT_X(descriptor != nullptr,
+                   "Web3MethodRegistry::validateCommandReferences",
+                   qPrintable(QString("Web3 method '%1' references unregistered command '%2' - add REGISTER_COMMAND_*")
+                              .arg(name, cmdClass)));
+        
+        if (!descriptor) {
+            unregistered.append(QString("%1 -> %2").arg(name, cmdClass));
+        }
+    }
+    
+    if (unregistered.isEmpty()) {
+        qInfo() << LOG_TAG << "All Web3 methods reference registered commands ✓";
+    }
+    
+    return unregistered;
 }
 
 } // namespace Web3

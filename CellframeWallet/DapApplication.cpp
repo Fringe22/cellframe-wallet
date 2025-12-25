@@ -11,6 +11,7 @@
 #include "IPAddressHistoryManager.h"
 #include "handlers/CertificateManager/DapCertificateCommands.h"
 #include "handlers/CertificateManager/DapCertificateType.h"
+#include "DataManager/DapDataManager.h"
 
 using namespace Dap::WalletDefines;
 
@@ -219,7 +220,7 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     
     // === Mark system as Ready and start polling ===
     // IMPORTANT: This must happen AFTER DapModulesController is created,
-    // because it initializes TransactionDispatcherIntegration which sets up
+    // because it initializes CommandRouter which sets up
     // AppCommandDispatcher with NodeConfigProvider.
     // Only start polling if we have a valid nodeUrl (LOCAL mode always has "local", 
     // REMOTE/LIGHT modes need configured address)

@@ -9,7 +9,7 @@
 #ifndef WALLET_CATEGORY_METHODS_H
 #define WALLET_CATEGORY_METHODS_H
 
-#include "../Web3Method.h"
+#include "../../Core/Web3Method.h"
 #include "wallet/Helpers/CommandKeys.h"
 
 namespace Web3 {

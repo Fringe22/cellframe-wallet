@@ -6,7 +6,7 @@
 
 #include "WcProtocol.h"
 #include "WcCrypto.h"
-#include "../../Methods/Web3Method.h"
+#include "../../Core/Web3Method.h"
 #include "../Web3ProtocolFactory.h"
 
 #include <QJsonDocument>
@@ -186,6 +186,14 @@ void WcProtocol::disconnectSession(const QString& sessionId) {
     emit sessionClosed(sessionId, "User disconnected");
     
     qInfo() << LOG_TAG << "Session disconnected";
+}
+
+IWeb3Session* WcProtocol::anonymousSession() {
+    if (!m_anonymousSession) {
+        m_anonymousSession = new WcSession(this);
+        m_anonymousSession->setPeerMetadata({"Anonymous", "Anonymous WalletConnect request", "", {}});
+    }
+    return m_anonymousSession;
 }
 
 // ==================== Pairing ====================

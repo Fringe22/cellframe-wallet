@@ -27,8 +27,9 @@
 #include "Models/DapCommandHistoryModel.h"
 
 #include "Models/DapWalletListModel.h"
-#include "TransactionDispatcherIntegration.h"
+#include "CommandRouter.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
+#include "Web3/Core/Web3Method.h"
 
 static DapAbstractWalletList * m_walletListModel = DapWalletListModel::global();
 
@@ -70,10 +71,12 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
         emit sendOperationDataToUI(data);
     });
 
-    m_operationManager->setDataManager(s_serviceCtrl->getDataManager());
+    // Initialize command router (registers handlers with AppCommandDispatcher,
+    // enables enrichment for write commands)
+    CommandRouter::instance()->initialize(s_serviceCtrl->getDataManager());
     
-    // Initialize unified dispatcher integration (enables enrichment for all write commands)
-    TransactionDispatcherIntegration::instance()->initialize(s_serviceCtrl->getDataManager());
+    // Validate Web3 methods reference registered commands (asserts on mismatch)
+    Web3::Web3MethodRegistry::instance()->validateCommandReferences();
 
     initWorkers();
     initModules();

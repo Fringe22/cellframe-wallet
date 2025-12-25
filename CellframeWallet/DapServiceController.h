@@ -13,9 +13,6 @@
 #include <QtConcurrent/QtConcurrent>
 #include "NotifyController/DapNotifyController.h"
 
-#include "Processors/DapTxCreateProcessor.h"
-
-
 #include "dapconfigreader.h"
 #include "json.h"
 

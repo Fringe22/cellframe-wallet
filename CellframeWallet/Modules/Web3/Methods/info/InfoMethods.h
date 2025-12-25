@@ -9,7 +9,7 @@
 #ifndef INFO_CATEGORY_METHODS_H
 #define INFO_CATEGORY_METHODS_H
 
-#include "../Web3Method.h"
+#include "../../Core/Web3Method.h"
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -28,9 +28,11 @@ public:
     QString commandClass() const override { return QString(); }
     
     void execute(const QJsonObject& params,
+                 IWeb3Session* session,
                  ResultCallback onResult,
                  ErrorCallback onError) const override {
         Q_UNUSED(params)
+        Q_UNUSED(session)
         Q_UNUSED(onError)
         
         QJsonObject result;
@@ -56,9 +58,11 @@ public:
     QString commandClass() const override { return QString(); }
     
     void execute(const QJsonObject& params,
+                 IWeb3Session* session,
                  ResultCallback onResult,
                  ErrorCallback onError) const override {
         Q_UNUSED(params)
+        Q_UNUSED(session)
         Q_UNUSED(onError)
         
         auto* registry = Web3MethodRegistry::instance();

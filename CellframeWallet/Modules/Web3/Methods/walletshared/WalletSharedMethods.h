@@ -9,7 +9,7 @@
 #ifndef WALLETSHARED_CATEGORY_METHODS_H
 #define WALLETSHARED_CATEGORY_METHODS_H
 
-#include "../Web3Method.h"
+#include "../../Core/Web3Method.h"
 #include "wallet/Helpers/CommandKeys.h"
 
 namespace Web3 {
@@ -35,7 +35,7 @@ public:
                 .description("Wallet name"),
             Param::Required("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Required("value", ParamType::String)
                 .aliases({"amount"})
@@ -84,7 +84,7 @@ public:
                 .description("Shared fund hash"),
             Param::Required("token", ParamType::String)
                 .aliases({"tokenName"})
-                .internalKey(Dap::KeysParam::TOKEN_TICKER)
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
                 .description("Token name"),
             Param::Required("address", ParamType::String)
                 .aliases({"addr"})
@@ -126,6 +126,10 @@ public:
                 .aliases({"hashTx", "tx_hash"})
                 .internalKey(Dap::KeysParam::TX_HASH)
                 .description("Shared fund hash"),
+            Param::Required("tokenName", ParamType::String)
+                .aliases({"token", "ticker"})
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
+                .description("Token name"),
             Param::Required("value", ParamType::String)
                 .aliases({"amount"})
                 .internalKey(Dap::KeysParam::AMOUNT)

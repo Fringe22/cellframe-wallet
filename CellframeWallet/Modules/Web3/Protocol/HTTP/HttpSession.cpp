@@ -5,11 +5,13 @@
  */
 
 #include "HttpSession.h"
+#include "../../Core/IWeb3Protocol.h"
 
 namespace Web3 {
 
-HttpSession::HttpSession(const QString& clientId, QObject* parent)
-    : IWeb3Session(parent)
+HttpSession::HttpSession(IWeb3Protocol* owner, const QString& clientId)
+    : IWeb3Session(owner)  // owner is also parent
+    , m_ownerProtocol(owner)
     , m_clientId(clientId)
 {
     m_connectedAt = QDateTime::currentDateTime();
@@ -46,13 +48,13 @@ bool HttpSession::fromJson(const QJsonObject& json) {
     return !m_clientId.isEmpty();
 }
 
-HttpSession* HttpSession::createFromJson(const QJsonObject& json, QObject* parent) {
+HttpSession* HttpSession::createFromJson(IWeb3Protocol* owner, const QJsonObject& json) {
     QString clientId = json["clientId"].toString();
     if (clientId.isEmpty()) {
         return nullptr;
     }
     
-    HttpSession* session = new HttpSession(clientId, parent);
+    HttpSession* session = new HttpSession(owner, clientId);
     if (!session->fromJson(json)) {
         delete session;
         return nullptr;

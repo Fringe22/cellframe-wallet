@@ -7,7 +7,7 @@
 #ifndef HTTP_PROTOCOL_H
 #define HTTP_PROTOCOL_H
 
-#include "../IWeb3Protocol.h"
+#include "../../Core/IWeb3Protocol.h"
 #include "HttpSession.h"
 
 #include <QMap>
@@ -99,6 +99,7 @@ public:
     QList<IWeb3Session*> activeSessions() const override;
     IWeb3Session* findSession(const QString& sessionId) const override;
     void disconnectSession(const QString& sessionId) override;
+    IWeb3Session* anonymousSession() override;
     
     // Pending connection proposals
     QVariantList pendingProposals() const override;
@@ -245,6 +246,7 @@ private:
     // Sessions
     QMap<QString, HttpSession*> m_sessions;  // sessionToken -> session
     QSet<QString> m_validTokens;             // Valid session tokens (like s_id in old code)
+    HttpSession* m_anonymousSession = nullptr;  // For requests without pairing
     
     // Pending connection proposals
     QMap<QString, ConnectionProposal> m_pendingProposals;

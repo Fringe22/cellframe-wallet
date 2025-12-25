@@ -7,7 +7,7 @@
 #ifndef HTTP_SESSION_H
 #define HTTP_SESSION_H
 
-#include "../IWeb3Session.h"
+#include "../../Core/IWeb3Session.h"
 #include <QJsonObject>
 
 namespace Web3 {
@@ -24,13 +24,14 @@ class HttpSession : public IWeb3Session {
     Q_OBJECT
     
 public:
-    explicit HttpSession(const QString& clientId, QObject* parent = nullptr);
+    explicit HttpSession(IWeb3Protocol* owner, const QString& clientId);
     ~HttpSession() override = default;
     
     // ==================== IWeb3Session ====================
     
     QString sessionId() const override { return m_clientId; }
     QString protocolId() const override { return "http"; }
+    IWeb3Protocol* ownerProtocol() const override { return m_ownerProtocol; }
     QString peerName() const override { return m_peerName.isEmpty() ? "HTTP Client" : m_peerName; }
     QString peerUrl() const override { return m_peerUrl; }
     QString peerIcon() const override { return QString(); }
@@ -79,9 +80,10 @@ public:
      * @brief Create session from JSON
      * @return New HttpSession or nullptr if invalid
      */
-    static HttpSession* createFromJson(const QJsonObject& json, QObject* parent = nullptr);
+    static HttpSession* createFromJson(IWeb3Protocol* owner, const QJsonObject& json);
     
 private:
+    IWeb3Protocol* m_ownerProtocol = nullptr;
     QString m_clientId;
     QString m_peerName;
     QString m_peerUrl;

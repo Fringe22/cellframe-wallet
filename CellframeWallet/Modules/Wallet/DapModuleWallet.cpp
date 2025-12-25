@@ -283,7 +283,7 @@ int DapModuleWallet::getIndexWallet(const QString &walletName) const
 void DapModuleWallet::createTx(const QVariantMap &args)
 {
     // Pass only user-provided bootstrap params
-    // dataPath is a contextual param (filled by OperationRouter from current settings)
+    // dataPath is a contextual param (filled by CommandRouter from current settings)
     CommandExecution::AppCommandDispatcher::instance()->dispatch(
         CommandExecution::CommandRequest::forUI("DapTxCreate", args,
             [this](const QVariant& result) { rcvCreateTx(result); }));
@@ -510,7 +510,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString validatorFeeDatoshi = mathWorker.coinsToBalance(validatorFee).toString();
 
     // Bootstrap params - only user-provided transaction data
-    // nodeUrl/nodeMode are contextual (filled by OperationRouter from current settings)
+    // nodeUrl/nodeMode are contextual (filled by CommandRouter from current settings)
     QVariantMap request = {
         {Dap::KeysParam::NETWORK_NAME, net},
         {Dap::KeysParam::WALLET_NAME, walletName},

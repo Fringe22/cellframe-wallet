@@ -213,6 +213,12 @@ void DapServiceController::configureService()
         // Set NodeConfig before configureManagers - this is the central source for SDK
         m_managerController->setNodeConfig(config);
         
+        // CRITICAL: Set NodeConfigProvider BEFORE configureManagers!
+        // configureManagers() creates WalletsManagerNode which immediately calls
+        // updateListWallets() -> AppCommandDispatcher::dispatch()
+        // Without this, the default read handler will crash on Q_ASSERT.
+        CommandExecution::AppCommandDispatcher::instance()->setNodeConfigProvider(m_managerController);
+        
         m_managerController->configureManagers(DapNodeMode::getNodeModeString(), Dap::WalletDefines::WalletStorage::WALLET_PATH,
                                                                                     Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
     }

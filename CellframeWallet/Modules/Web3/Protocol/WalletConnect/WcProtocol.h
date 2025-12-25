@@ -7,7 +7,7 @@
 #ifndef WC_PROTOCOL_H
 #define WC_PROTOCOL_H
 
-#include "../IWeb3Protocol.h"
+#include "../../Core/IWeb3Protocol.h"
 #include "WcSession.h"
 #include "WcTransport.h"
 
@@ -75,6 +75,7 @@ public:
     QList<IWeb3Session*> activeSessions() const override;
     IWeb3Session* findSession(const QString& sessionId) const override;
     void disconnectSession(const QString& sessionId) override;
+    IWeb3Session* anonymousSession() override;
     
     bool canInitiatePairing() const override { return true; }
     bool initiatePairing(const QString& uri) override;
@@ -139,6 +140,7 @@ private:
     QString m_projectId;
     WcTransport* m_transport = nullptr;
     WcSession* m_session = nullptr;
+    WcSession* m_anonymousSession = nullptr;
     
     // Pending proposals (awaiting user approval)
     struct Proposal {

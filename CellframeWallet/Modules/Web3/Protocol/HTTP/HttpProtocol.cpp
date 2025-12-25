@@ -170,6 +170,14 @@ void HttpProtocol::disconnectSession(const QString& sessionId) {
     }
 }
 
+IWeb3Session* HttpProtocol::anonymousSession() {
+    if (!m_anonymousSession) {
+        m_anonymousSession = new HttpSession(this, "anonymous");
+        m_anonymousSession->setPeerName("Anonymous HTTP Client");
+    }
+    return m_anonymousSession;
+}
+
 QVariantList HttpProtocol::pendingProposals() const {
     QVariantList list;
     for (const auto& proposal : m_pendingProposals) {
@@ -220,7 +228,7 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     m_validTokens.insert(token);
     
     // Create session
-    HttpSession* session = new HttpSession(token, this);
+    HttpSession* session = new HttpSession(this, token);
     session->setPeerName(proposal.dappName.isEmpty() ? proposal.site : proposal.dappName);
     session->setPeerUrl(proposal.site);
     
@@ -335,29 +343,46 @@ HttpRequest HttpProtocol::parseHttpRequest(const QString& rawRequest, int socket
     HttpRequest req;
     req.socketId = socketId;
     
-    // Parse URL query
-    QStringList parts = rawRequest.split("/?");
-    if (parts.length() <= 1) {
-        qWarning() << LOG_TAG << "Can't parse request";
-        return req;
-    }
+    // Split by CRLF to get request line (first line) separate from headers
+    // This is the proper way to parse HTTP - headers come after \r\n
+    int lineEnd = rawRequest.indexOf("\r\n");
+    QString requestLine = (lineEnd > 0) ? rawRequest.left(lineEnd) : rawRequest;
     
     // Check HTTP method - only GET supported
-    if (!parts[0].trimmed().startsWith("GET")) {
+    // Request line format: "GET /path?query HTTP/1.1"
+    if (!requestLine.startsWith("GET ")) {
+        qWarning() << LOG_TAG << "Unsupported HTTP method";
         return req;
     }
     
-    QString urlString = parts[1].split(" HTTP")[0];
-    urlString.replace("%", " ");
+    // Find the path+query portion between "GET " and " HTTP"
+    int pathStart = 4;  // Length of "GET "
+    int pathEnd = requestLine.lastIndexOf(" HTTP");
+    if (pathEnd < pathStart) {
+        qWarning() << LOG_TAG << "Can't parse request line:" << requestLine.left(100);
+        return req;
+    }
     
-    QUrlQuery query(urlString);
+    QString pathWithQuery = requestLine.mid(pathStart, pathEnd - pathStart);
     
-    req.method = query.queryItemValue("method");
-    req.sessionToken = query.queryItemValue("id");
+    // Check for query string
+    int queryStart = pathWithQuery.indexOf('?');
+    if (queryStart < 0) {
+        qWarning() << LOG_TAG << "No query string in request";
+        return req;
+    }
+    
+    // Parse using QUrl for proper URL decoding
+    // Prepend scheme+host so QUrl parses it correctly
+    QUrl url("http://localhost" + pathWithQuery);
+    QUrlQuery query(url);
+    
+    req.method = query.queryItemValue("method", QUrl::FullyDecoded);
+    req.sessionToken = query.queryItemValue("id", QUrl::FullyDecoded);
     req.origin = extractOrigin(rawRequest);
     
-    // Convert remaining params to JSON
-    for (const auto& item : query.queryItems()) {
+    // Convert remaining params to JSON with proper URL decoding
+    for (const auto& item : query.queryItems(QUrl::FullyDecoded)) {
         if (item.first != "method" && item.first != "id") {
             req.params[item.first] = item.second;
         }
@@ -468,8 +493,8 @@ void HttpProtocol::handleMethodCommand(const HttpRequest& req) {
     HttpSession* session = m_sessions.value(req.sessionToken, nullptr);
     if (!session) {
         if (m_commandsWithoutId.contains(req.method)) {
-            // For commands without ID, use UI session (they're essentially local info requests)
-            session = nullptr;  // Will use UI session in dispatcher
+            // For commands without session, use anonymous session
+            session = qobject_cast<HttpSession*>(anonymousSession());
         } else {
             // Create temporary session for commands that require ID
             session = getOrCreateSession(req.sessionToken);
@@ -536,7 +561,7 @@ void HttpProtocol::sendHttpSuccess(int socketId, const QJsonValue& data) {
 
 HttpSession* HttpProtocol::getOrCreateSession(const QString& clientId) {
     if (!m_sessions.contains(clientId)) {
-        HttpSession* session = new HttpSession(clientId, this);
+        HttpSession* session = new HttpSession(this, clientId);
         m_sessions[clientId] = session;
     }
     return m_sessions[clientId];
@@ -749,7 +774,7 @@ void HttpProtocol::loadSessions() {
     int expiredCount = 0;
     
     for (const auto& sessionVal : sessionsArray) {
-        HttpSession* session = HttpSession::createFromJson(sessionVal.toObject(), this);
+        HttpSession* session = HttpSession::createFromJson(this, sessionVal.toObject());
         if (session) {
             if (session->isExpired()) {
                 m_validTokens.remove(session->sessionId());

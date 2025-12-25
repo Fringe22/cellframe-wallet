@@ -14,14 +14,18 @@
 #include <QPointer>
 #include <functional>
 
+#include "handlers/Core/ISessionQuota.h"
+
 namespace CommandExecution {
 class AppCommandDispatcher;
+class ICommandDescriptor;
 }
 
 namespace Web3 {
 
 class IWeb3Session;
 class Web3ExecutionSession;
+class Web3Method;
 
 /**
  * @brief Entry point for Web3 requests - delegates to AppCommandDispatcher
@@ -75,32 +79,20 @@ public:
     QStringList availableMethods() const;
     
     /**
-     * @brief Check if method requires user approval
-     */
-    bool methodRequiresApproval(const QString& method) const;
-    
-    /**
-     * @brief Get method info for UI display
-     */
-    QJsonObject getMethodInfo(const QString& method) const;
-
-    /**
-     * @brief Initialize Web3 methods in CommandRegistry
+     * @brief Check method permission for a specific session
      * 
-     * Registers all Web3 methods in the unified registry.
-     * Called once during application initialization.
+     * Performs full quota check to determine if method can be executed
+     * and what level of approval is required.
+     * 
+     * @param method Web3 method name
+     * @param session Web3 session context (affects quota evaluation)
+     * @param params Optional parameters (some quotas check amounts, etc.)
+     * @return QuotaCheckResult with decision (AutoApproved/ApprovalRequired/Denied)
      */
-    static void registerWeb3Methods();
-    
-    /**
-     * @brief User approved a pending request
-     */
-    void approveRequest(const QString& requestId);
-    
-    /**
-     * @brief User rejected a pending request
-     */
-    void rejectRequest(const QString& requestId, const QString& reason = QString());
+    CommandExecution::QuotaCheckResult checkMethodPermission(
+        const QString& method,
+        IWeb3Session* session,
+        const QJsonObject& params = {}) const;
     
     /**
      * @brief Ensure session is registered in SessionRegistry
@@ -109,6 +101,33 @@ public:
      * in SessionRegistry so transaction queue can find them on restore.
      */
     void registerSessionInRegistry(IWeb3Session* session);
+    
+    // ==================== Direct Method Approval ====================
+    
+    /**
+     * @brief Approve a pending direct method request
+     * @param requestId Request ID to approve
+     */
+    void approveDirectMethod(const QString& requestId);
+    
+    /**
+     * @brief Reject a pending direct method request
+     * @param requestId Request ID to reject
+     * @param reason Optional rejection reason
+     */
+    void rejectDirectMethod(const QString& requestId, const QString& reason = "User rejected");
+    
+    /**
+     * @brief Get pending direct method approval IDs
+     */
+    QStringList pendingDirectApprovalIds() const;
+    
+    /**
+     * @brief Get info for a specific pending approval (for QML)
+     * @param requestId Request ID
+     * @return Approval info as QVariantMap, empty if not found
+     */
+    QVariantMap getDirectApprovalInfo(const QString& requestId) const;
 
 signals:
     /**
@@ -117,32 +136,35 @@ signals:
     void requestCompleted(const QString& requestId, bool success);
     
     /**
-     * @brief Emitted when user approval is required for a request
+     * @brief Emitted when a direct method requires user approval
+     * @param requestId The request ID (use getDirectApprovalInfo() for details)
      */
-    void approvalRequired(const QString& requestId, const QString& method,
-                          const QJsonObject& params, IWeb3Session* session);
+    void directMethodApprovalRequired(const QString& requestId);
 
 private:
+    /**
+     * @brief Dispatch a direct method (handles quota check and approval flow)
+     */
+    void dispatchDirectMethod(const RequestContext& ctx, Web3Method* method);
+    
+    /**
+     * @brief Dispatch a command-based method through AppCommandDispatcher
+     */
+    void dispatchCommandMethod(const RequestContext& ctx, Web3Method* method);
+    
     /**
      * @brief Get or create execution session for Web3 session
      */
     Web3ExecutionSession* getExecutionSession(IWeb3Session* web3Session);
     
-    /**
-     * @brief Clean up orphaned execution sessions
-     */
-    void cleanupSessions();
-    
-    /**
-     * @brief Execute request that was approved (internal helper)
-     */
-    void executeApprovedRequest(const RequestContext& ctx);
-    
     // Cache of execution session adapters
     QMap<QString, Web3ExecutionSession*> m_executionSessions;
     
-    // Pending requests waiting for approval
+    // Pending requests waiting for approval (for non-direct methods via AppCommandDispatcher)
     QMap<QString, RequestContext> m_pendingRequests;
+    
+    // Pending direct method requests waiting for user approval
+    QMap<QString, RequestContext> m_pendingDirectApprovals;
 };
 
 } // namespace Web3

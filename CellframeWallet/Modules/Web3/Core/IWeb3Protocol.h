@@ -200,6 +200,16 @@ public:
      */
     virtual void disconnectSession(const QString& sessionId) = 0;
     
+    /**
+     * @brief Get anonymous/ephemeral session for requests without pairing
+     * 
+     * Used for info methods (ping, getVersions) that don't require
+     * an established session. The session is lazy-created and reused.
+     * 
+     * @return Anonymous session for this protocol (never null)
+     */
+    virtual IWeb3Session* anonymousSession() = 0;
+    
     // ==================== Pairing ====================
     
     /**
@@ -224,25 +234,19 @@ public:
     /**
      * @brief Get pending session proposals awaiting user approval
      */
-    virtual QVariantList pendingProposals() const { return {}; }
+    virtual QVariantList pendingProposals() const = 0;
     
     /**
      * @brief Approve a session proposal
      * @param proposalId Proposal identifier
      * @param params Protocol-specific approval params
      */
-    virtual void approveProposal(const QString& proposalId, const QVariantMap& params) {
-        Q_UNUSED(proposalId)
-        Q_UNUSED(params)
-    }
+    virtual void approveProposal(const QString& proposalId, const QVariantMap& params) = 0;
     
     /**
      * @brief Reject a session proposal
      */
-    virtual void rejectProposal(const QString& proposalId, const QString& reason) {
-        Q_UNUSED(proposalId)
-        Q_UNUSED(reason)
-    }
+    virtual void rejectProposal(const QString& proposalId, const QString& reason) = 0;
     
     // ==================== Status for QML ====================
     

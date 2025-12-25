@@ -198,10 +198,29 @@ void DapModuleTxExplorer::updateModel(const QString walletName)
 {
     DapModuleTxExplorer::HistoryList txList = getFullList(walletName);
     updateHistoryByQueue(txList, walletName);
-    std::sort((txList).begin(), (txList).end(),
+    
+    // Sort order: Pending (in mempool) -> Queued (waiting) -> History (by timestamp)
+    std::sort(txList.begin(), txList.end(),
               [](const HistoryItem &a, const HistoryItem &b) {
+                  // 1. Pending operations always at top
+                  bool aIsPending = (a.status == "Pending");
+                  bool bIsPending = (b.status == "Pending");
+                  if (aIsPending != bIsPending) return aIsPending;
+                  
+                  // 2. Queued operations after Pending
+                  bool aIsQueued = (a.status == "Queued");
+                  bool bIsQueued = (b.status == "Queued");
+                  if (aIsQueued != bIsQueued) return aIsQueued;
+                  
+                  // 3. Within queue - sort by position (FIFO order)
+                  if (aIsQueued && bIsQueued) {
+                      return a.queue_position < b.queue_position;
+                  }
+                  
+                  // 4. History items - sort by timestamp (newest first)
                   return a.date_to_secs > b.date_to_secs;
               });
+    
     m_historyModel->updateModel(txList);
 
     QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
@@ -264,12 +283,34 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList &txList, const QStrin
     {
         return;
     }
+    
+    // Build set of existing tx_hashes to avoid duplicates
+    // (transaction may already be in blockchain history AND still in queue)
+    QSet<QString> existingTxHashes;
+    for(const auto& item: txList)
+    {
+        if(!item.tx_hash.isEmpty() && item.tx_hash != "UNKNOWN")
+        {
+            existingTxHashes.insert(item.tx_hash);
+        }
+    }
+    
     for(const QString& addr: addresses)
     {
         QJsonArray queueArray = controller->getHistoryInfo(addr);
         for(const auto& itemValue: queueArray)
         {
             QJsonObject item = itemValue.toObject();
+            QString txHash = item.value("tx_hash").toString();
+            
+            // Skip if transaction already exists in history (by tx_hash)
+            // This prevents duplication when tx is both in blockchain and queue
+            if(!txHash.isEmpty() && txHash != "UNKNOWN" && existingTxHashes.contains(txHash))
+            {
+                qDebug() << "[DapModuleTxExplorer] Skipping duplicate tx from queue:" << txHash;
+                continue;
+            }
+            
             txList.append(getItemFromValue(item));
         }
     }
@@ -303,6 +344,7 @@ HistoryItem DapModuleTxExplorer::getItemFromValue(const QJsonObject &value)
     itemHistory.fee_validator = value.value("fee").toString();
     itemHistory.wallet_addr =
         value.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
+    itemHistory.queue_position = value.value("queue_position").toInt(-1);
 
     Dap::Coin validatorFee(itemHistory.fee_validator);
     Dap::Coin networkFee(itemHistory.fee_net);

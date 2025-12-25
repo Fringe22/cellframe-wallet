@@ -7,7 +7,7 @@
 #ifndef WC_SESSION_H
 #define WC_SESSION_H
 
-#include "../IWeb3Session.h"
+#include "../../Core/IWeb3Session.h"
 #include "WcCrypto.h"
 
 #include <QHash>
@@ -53,13 +53,14 @@ public:
         QString icon() const { return icons.isEmpty() ? QString() : icons.first(); }
     };
     
-    explicit WcSession(QObject* parent = nullptr);
+    explicit WcSession(IWeb3Protocol* owner);
     ~WcSession() override = default;
     
     // ==================== IWeb3Session ====================
     
     QString sessionId() const override { return m_topic; }
     QString protocolId() const override { return "walletconnect"; }
+    IWeb3Protocol* ownerProtocol() const override { return m_ownerProtocol; }
     QString peerName() const override { return m_peerMetadata.name; }
     QString peerUrl() const override { return m_peerMetadata.url; }
     QString peerIcon() const override { return m_peerMetadata.icon(); }
@@ -151,6 +152,8 @@ public:
     void clear();
 
 private:
+    IWeb3Protocol* m_ownerProtocol = nullptr;
+    
     // Topics
     QString m_topic;           // Session topic
     QString m_pairingTopic;    // Pairing topic

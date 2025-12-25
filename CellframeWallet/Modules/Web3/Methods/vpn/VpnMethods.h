@@ -9,7 +9,7 @@
 #ifndef VPN_CATEGORY_METHODS_H
 #define VPN_CATEGORY_METHODS_H
 
-#include "../Web3Method.h"
+#include "../../Core/Web3Method.h"
 #include "wallet/Helpers/CommandKeys.h"
 
 namespace Web3 {

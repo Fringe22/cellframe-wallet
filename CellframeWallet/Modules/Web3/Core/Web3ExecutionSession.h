@@ -8,8 +8,7 @@
 #define WEB3_EXECUTION_SESSION_H
 
 #include "handlers/Core/IExecutionSession.h"
-#include "handlers/Core/ISessionQuota.h"
-#include "../Protocol/IWeb3Session.h"
+#include "IWeb3Session.h"
 
 #include <QJsonObject>
 
@@ -24,8 +23,8 @@ namespace Web3 {
  * 
  * The adapter:
  * - Maps IWeb3Session properties to IExecutionSession interface
- * - Converts Web3 capabilities to session restrictions
- * - Integrates Web3 rate limits with ISessionQuota system
+ * - Converts Web3 capabilities to session restrictions (networks, wallets, methods)
+ * - Enforces rate limits via canExecuteCommand()
  * - Provides peer metadata from Web3 session
  */
 class Web3ExecutionSession : public CommandExecution::ExecutionSessionBase {
@@ -42,8 +41,8 @@ public:
     
     // ==================== IExecutionSession overrides ====================
     
-    QString sessionId() const override;
-    CommandExecution::SessionSource source() const override;
+    CommandExecution::SessionSource source() const override { return CommandExecution::SessionSource::Web3; }
+    QString protocolId() const override { return m_web3Session->protocolId(); }
     QString displayName() const override;
     CommandExecution::SessionState state() const override;
     
@@ -71,11 +70,6 @@ public:
      */
     void syncFromWeb3Session();
     
-    /**
-     * @brief Apply Web3 quotas to this session
-     */
-    void applyWeb3Quotas();
-    
 signals:
     void web3SessionChanged();
     
@@ -87,29 +81,6 @@ private:
     QStringList extractNetworksFromChains(const QStringList& chains) const;
     
     IWeb3Session* m_web3Session;
-};
-
-/**
- * @brief Quota that wraps Web3 session rate limiting
- */
-class Web3SessionQuota : public CommandExecution::ISessionQuota {
-public:
-    explicit Web3SessionQuota(IWeb3Session* session);
-    
-    QString quotaType() const override { return "Web3Session"; }
-    QString description() const override;
-    
-    CommandExecution::QuotaCheckResult check(
-        const CommandExecution::ICommandDescriptor* descriptor,
-        const QVariantMap& params) const override;
-    
-    void recordExecution(const CommandExecution::ICommandDescriptor* descriptor,
-                         const QVariantMap& params) override;
-    
-    QJsonObject usageInfo() const override;
-    
-private:
-    IWeb3Session* m_session;
 };
 
 } // namespace Web3

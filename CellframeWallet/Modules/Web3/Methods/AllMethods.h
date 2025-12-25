@@ -10,7 +10,7 @@
 #define ALL_METHODS_H
 
 // Base class and registry
-#include "Web3Method.h"
+#include "../Core/Web3Method.h"
 
 // ==================== Categories ====================
 

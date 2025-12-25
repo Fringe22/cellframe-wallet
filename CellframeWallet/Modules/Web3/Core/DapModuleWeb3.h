@@ -9,8 +9,8 @@
 
 #include "../../DapAbstractModule.h"
 #include "Web3Dispatcher.h"
-#include "../Protocol/IWeb3Protocol.h"
-#include "../Protocol/IWeb3Session.h"
+#include "IWeb3Protocol.h"
+#include "IWeb3Session.h"
 
 #include <QMap>
 #include <QTimer>
@@ -102,13 +102,7 @@ public:
     int activeSessionCount() const;
     QStringList availableMethods() const;
     
-    Q_INVOKABLE QVariantMap getMethodInfo(const QString& method) const;
     Q_INVOKABLE void disconnectSession(const QString& sessionId);
-    
-    // ==================== Request Approval ====================
-    
-    Q_INVOKABLE void approveRequest(const QString& requestId);
-    Q_INVOKABLE void rejectRequest(const QString& requestId, const QString& reason = "User rejected");
     
     // ==================== Proposal Management ====================
     
@@ -130,6 +124,34 @@ public:
      */
     Q_INVOKABLE QVariantList pendingProposals() const;
     
+    // ==================== Direct Method Approval ====================
+    
+    /**
+     * @brief Approve a pending direct method request
+     * @param requestId Request ID to approve
+     */
+    Q_INVOKABLE void approveDirectMethod(const QString& requestId);
+    
+    /**
+     * @brief Reject a pending direct method request
+     * @param requestId Request ID to reject
+     * @param reason Optional rejection reason
+     */
+    Q_INVOKABLE void rejectDirectMethod(const QString& requestId, 
+                                         const QString& reason = "User rejected");
+    
+    /**
+     * @brief Get pending direct method approval IDs
+     */
+    Q_INVOKABLE QStringList pendingDirectApprovalIds() const;
+    
+    /**
+     * @brief Get info for a specific pending approval
+     * @param requestId Request ID
+     * @return Approval info (requestId, method, params, sessionId, sessionName, etc.)
+     */
+    Q_INVOKABLE QVariantMap getDirectApprovalInfo(const QString& requestId) const;
+    
     // ==================== Deep Link ====================
     
     Q_INVOKABLE void handleDeepLinkUri(const QString& uri);
@@ -149,14 +171,19 @@ signals:
     void protocolsStatusChanged();
     
     // ==================== Request Signals ====================
-    void approvalRequired(const QString& requestId, const QString& method,
-                          const QJsonObject& params, IWeb3Session* session);
     void requestCompleted(const QString& requestId, bool success, const QVariant& result);
     
     // ==================== Proposal Signals ====================
     void proposalReceived(const QVariantMap& proposalInfo);
     void sessionEstablished(const QVariantMap& sessionInfo);
     void sessionDisconnected(const QString& sessionId, const QString& reason);
+    
+    // ==================== Direct Method Approval Signals ====================
+    /**
+     * @brief Emitted when a direct Web3 method requires user approval
+     * @param requestId Use getDirectApprovalInfo(requestId) to get details
+     */
+    void directMethodApprovalRequired(const QString& requestId);
     
     // ==================== Other Signals ====================
     void errorOccurred(const QString& error);
@@ -174,8 +201,6 @@ private slots:
     void onRelayStatusChanged();
     void onProposalReceived(const QVariantMap& info);
     void onProtocolError(const QString& error);
-    void onApprovalRequired(const QString& requestId, const QString& method,
-                            const QJsonObject& params, IWeb3Session* session);
     
 private:
     void initializeProtocols();

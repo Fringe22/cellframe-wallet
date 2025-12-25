@@ -5,7 +5,7 @@
  */
 
 #include "Web3ProtocolFactory.h"
-#include "IWeb3Protocol.h"
+#include "../Core/IWeb3Protocol.h"
 
 #include <QDebug>
 
