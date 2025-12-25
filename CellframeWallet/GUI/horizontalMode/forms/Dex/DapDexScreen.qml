@@ -12,6 +12,11 @@ Flickable
     contentHeight: content.implicitHeight
     clip: true
 
+    // TapHandler to clear focus from inputs on any tap
+    TapHandler {
+        onTapped: forceActiveFocus()
+    }
+
     Component.onCompleted:
     {
         // Set default network to raiden

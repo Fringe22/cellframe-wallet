@@ -738,6 +738,7 @@
         <file>horizontalMode/forms/controls/NewCommon/WalletComboBox.qml</file>
         <file>horizontalMode/forms/controls/NewCommon/CFWalletButton.qml</file>
         <file>horizontalMode/forms/controls/NewCommon/CFWalletComboBox.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFMaxButton.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/TokensScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/SharedFundsScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardCreateWalletsScreen.qml</file>
