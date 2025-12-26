@@ -153,9 +153,45 @@ Page
                 }
             }
 
+            onAtYEndChanged: {
+                if(atYEnd && !txExplorerModule.isUpdating && txExplorerModule.hasMoreData) {
+                    console.log("[history] onAtYEndChanged: Calling moreUpdate()!")
+                    txExplorerModule.moreUpdate()
+                }
+            }
+
+            onMovementEnded: {
+                if(atYEnd && !txExplorerModule.isUpdating && txExplorerModule.hasMoreData) {
+                    console.log("[history] onMovementEnded at bottom: Calling moreUpdate()!")
+                    txExplorerModule.moreUpdate()
+                }
+            }
+
             footer: Item {
-                height: 84 * guiApp.scaleFactor
-                width: 1
+                width: listViewHistory.width
+                height: (84 + 60) * guiApp.scaleFactor  // Extra space for bottom navigation
+
+                AnimatedImage {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 20 * guiApp.scaleFactor
+                    visible: txExplorerModule.isLoadingMore
+                    source: pathResources + pathTheme + "/icons/Loader.gif"
+                    width: 40 * guiApp.scaleFactor
+                    height: 40 * guiApp.scaleFactor
+                    mipmap: true
+                    playing: visible
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 20 * guiApp.scaleFactor
+                    visible: !txExplorerModule.isLoadingMore
+                    text: qsTr("Scroll down to load more...")
+                    color: currTheme.gray
+                    font: mainFont.dapFont.regular12
+                }
             }
         }
 

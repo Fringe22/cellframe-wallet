@@ -35,7 +35,12 @@ PACK()
     OUT_DIR=$3
     BUILD_TYPE=$4
 
-    ARCH=$(dpkg --print-architecture)
+    # Use cross-arch if set, otherwise detect from host
+    if [ -n "$CROSS_ARCH" ]; then
+        ARCH="$CROSS_ARCH"
+    else
+        ARCH=$(dpkg --print-architecture)
+    fi
 
     source "${HERE}/../version.mk"
     

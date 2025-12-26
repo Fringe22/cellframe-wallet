@@ -39,10 +39,11 @@ esac
 Help()
 {
    echo "cellframe-wallet build"
-   echo "Usage: build.sh [--target ${TARGETS}] [${BUILD_TYPES}]  [OPTIONS]"
+   echo "Usage: build.sh [--target ${TARGETS}] [--cross-arch arm64|arm32] [${BUILD_TYPES}]  [OPTIONS]"
    echo "options:"
-   echo "   --incremental          Skip cmake, only run build tool (faster rebuilds)"
-   echo "   -DWHATEVER=ANYTHING    will be passed to cmake as defines"
+   echo "   --incremental             Skip cmake, only run build tool (faster rebuilds)"
+   echo "   --cross-arch arm64|arm32  Cross-compile for ARM architecture (Linux only)"
+   echo "   -DWHATEVER=ANYTHING       will be passed to cmake as defines"
    echo
 }
 
@@ -65,12 +66,19 @@ while [[ $# -gt 0 ]]; do
       INCREMENTAL=1
       shift # past argument
       ;;
+    --cross-arch)
+      CROSS_ARCH="$2"
+      shift # past argument
+      shift # past value
+      ;;
     *)
       POSITIONAL_ARGS+=("$1") # save positional arg
       shift # past argument
       ;;
   esac
 done
+
+export CROSS_ARCH
 
 set -- "${POSITIONAL_ARGS[@]}" # restore positional parameters
 
@@ -102,7 +110,11 @@ fi
 echo "Host machin is $MACHINE"
 BUILD_TARGET="${TARGET:-$DEFAULT_TARGET}"
 
-BUILD_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}
+if [ -n "$CROSS_ARCH" ]; then
+    BUILD_DIR=${PWD}/build_${BUILD_TARGET}_${CROSS_ARCH}_${BUILD_TYPE}
+else
+    BUILD_DIR=${PWD}/build_${BUILD_TARGET}_${BUILD_TYPE}
+fi
 
 VALIDATE_TARGET $TARGET
 VALIDATE_BUILD_TYPE $BUILD_TYPE

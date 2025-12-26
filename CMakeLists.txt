@@ -137,6 +137,9 @@ file(GLOB_RECURSE HEADERS
 list(APPEND SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/DapDictionaryCommand.cpp
 )
+# Exclude test files from main sources (tests are compiled separately)
+list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
+list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
 
 # Add QML resources
 qt_add_resources(SOURCES
@@ -288,6 +291,12 @@ target_compile_definitions(Cellframe-Wallet PRIVATE WC_PROJECT_ID="${WC_PROJECT_
 add_custom_target(build_all ALL
     DEPENDS Cellframe-Wallet
 )
+
+# Add TxExplorer module tests if any test type is enabled
+if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
+   BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
+    add_subdirectory(CellframeWallet/Modules/TxExplorer/tests)
+endif()
 
 if(NOT IOS)
     # Collect all enabled test targets for auto-run
