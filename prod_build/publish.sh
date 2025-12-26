@@ -129,6 +129,41 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
     exit 1
 fi
 
+# Find upload tool (iTMSTransporter or altool)
+# Sets UPLOAD_TOOL and UPLOAD_TOOL_TYPE global variables
+find_upload_tool() {
+    # Check common locations for iTMSTransporter
+    local ITMS_PATHS=(
+        "/Applications/Transporter.app/Contents/itms/bin/iTMSTransporter"
+        "/Applications/Xcode.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Versions/A/itms/bin/iTMSTransporter"
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/iTMSTransporter"
+    )
+    
+    for path in "${ITMS_PATHS[@]}"; do
+        if [ -x "$path" ]; then
+            UPLOAD_TOOL="$path"
+            UPLOAD_TOOL_TYPE="itms"
+            return 0
+        fi
+    done
+    
+    # Try xcrun iTMSTransporter
+    if xcrun --find iTMSTransporter &> /dev/null; then
+        UPLOAD_TOOL=$(xcrun --find iTMSTransporter)
+        UPLOAD_TOOL_TYPE="itms"
+        return 0
+    fi
+    
+    # Fallback to altool (deprecated but still works)
+    if xcrun altool --version &> /dev/null; then
+        UPLOAD_TOOL="xcrun altool"
+        UPLOAD_TOOL_TYPE="altool"
+        return 0
+    fi
+    
+    return 1
+}
+
 # Check for required tools
 check_required_tools() {
     log_info "Checking required tools..."
@@ -138,9 +173,19 @@ check_required_tools() {
         exit 1
     fi
     
-    if ! xcrun altool --version &> /dev/null; then
-        log_error "xcrun altool not found. Please install Xcode Command Line Tools"
+    # Find upload tool (iTMSTransporter or altool)
+    if ! find_upload_tool; then
+        log_error "No upload tool found (iTMSTransporter or altool)"
+        log_error "Please install Transporter from Mac App Store or Xcode"
+        log_error "Transporter: https://apps.apple.com/app/transporter/id1450874784"
         exit 1
+    fi
+    
+    if [ "$UPLOAD_TOOL_TYPE" = "itms" ]; then
+        log_info "Found iTMSTransporter at: $UPLOAD_TOOL"
+    else
+        log_info "Using altool (deprecated, but available)"
+        log_warning "Consider installing Transporter for better reliability"
     fi
     
     if ! command -v security &> /dev/null; then
@@ -224,19 +269,41 @@ validate_app() {
     
     log_info "Validating app for App Store..."
     
-    VALIDATION_CMD="xcrun altool --validate-app -f \"$IPA_FILE\" -t ios"
-    VALIDATION_CMD="$VALIDATION_CMD --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\""
-    VALIDATION_CMD="$VALIDATION_CMD --output-format json"
+    # Build validation command based on tool type
+    if [ "$UPLOAD_TOOL_TYPE" = "itms" ]; then
+        VALIDATION_CMD="\"$UPLOAD_TOOL\" -m verify -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\" -v eXtreme"
+    else
+        # altool fallback (deprecated but still works)
+        VALIDATION_CMD="$UPLOAD_TOOL --validate-app -f \"$IPA_FILE\" -t ios --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\" --output-format json"
+    fi
     
     log_info "Running validation command..."
     log_info "Command: $VALIDATION_CMD"
     
-    if eval $VALIDATION_CMD; then
-        log_success "App validation completed successfully"
-    else
-        log_error "App validation failed"
-        exit 1
-    fi
+    # Retry logic for transient network errors (Apple servers can be slow)
+    MAX_RETRIES=5
+    RETRY_DELAY=60
+    
+    for ((i=1; i<=MAX_RETRIES; i++)); do
+        log_info "Validation attempt $i of $MAX_RETRIES..."
+        if eval $VALIDATION_CMD; then
+            log_success "App validation completed successfully"
+            return 0
+        else
+            if [ $i -lt $MAX_RETRIES ]; then
+                log_warning "Validation attempt $i failed, retrying in ${RETRY_DELAY}s..."
+                log_info "If this persists, check Apple system status: https://developer.apple.com/system-status/"
+                sleep $RETRY_DELAY
+            fi
+        fi
+    done
+    
+    log_error "App validation failed after $MAX_RETRIES attempts"
+    log_error "Please check:"
+    log_error "  1. Network connectivity to Apple servers"
+    log_error "  2. Apple system status: https://developer.apple.com/system-status/"
+    log_error "  3. Try using Transporter.app from Mac App Store"
+    exit 1
 }
 
 # Upload to TestFlight
@@ -248,22 +315,45 @@ upload_to_testflight() {
     
     log_info "Uploading app to TestFlight..."
     
-    # Prepare upload command (switch to iTMSTransporter for upload)
-    UPLOAD_CMD="xcrun iTMSTransporter -m upload -assetFile \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\""
+    # Build upload command based on tool type
+    if [ "$UPLOAD_TOOL_TYPE" = "itms" ]; then
+        UPLOAD_CMD="\"$UPLOAD_TOOL\" -m upload -f \"$IPA_FILE\" -apiKey \"$APPSTORE_KEY_ID\" -apiIssuer \"$APPSTORE_ISSUER_ID\" -v eXtreme"
+    else
+        # altool fallback (deprecated but still works)
+        UPLOAD_CMD="$UPLOAD_TOOL --upload-app -f \"$IPA_FILE\" -t ios --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\" --output-format json"
+    fi
     
-    # Note: iTMSTransporter does not take release notes; they should be added in App Store Connect after upload.
+    # Note: Release notes should be added in App Store Connect after upload.
     
     log_info "Running upload command..."
     log_info "Command: $UPLOAD_CMD"
     
-    if eval $UPLOAD_CMD; then
-        log_success "App uploaded to TestFlight successfully"
-        log_info "The app will be processed by Apple and should appear in TestFlight within 10-30 minutes"
-        log_info "You can check the status in App Store Connect"
-    else
-        log_error "App upload to TestFlight failed"
-        exit 1
-    fi
+    # Retry logic for transient network errors (Apple servers can be slow)
+    MAX_RETRIES=5
+    RETRY_DELAY=90
+    
+    for ((i=1; i<=MAX_RETRIES; i++)); do
+        log_info "Upload attempt $i of $MAX_RETRIES..."
+        if eval $UPLOAD_CMD; then
+            log_success "App uploaded to TestFlight successfully"
+            log_info "The app will be processed by Apple and should appear in TestFlight within 10-30 minutes"
+            log_info "You can check the status in App Store Connect"
+            return 0
+        else
+            if [ $i -lt $MAX_RETRIES ]; then
+                log_warning "Upload attempt $i failed, retrying in ${RETRY_DELAY}s..."
+                log_info "If this persists, check Apple system status: https://developer.apple.com/system-status/"
+                sleep $RETRY_DELAY
+            fi
+        fi
+    done
+    
+    log_error "App upload to TestFlight failed after $MAX_RETRIES attempts"
+    log_error "Please check:"
+    log_error "  1. Network connectivity to Apple servers"
+    log_error "  2. Apple system status: https://developer.apple.com/system-status/"
+    log_error "  3. Try using Transporter.app from Mac App Store"
+    exit 1
 }
 
 # Check TestFlight build status
@@ -272,17 +362,11 @@ check_build_status() {
         return 0
     fi
     
-    log_info "Checking TestFlight build status..."
-    
-    # Wait a bit for processing
-    sleep 5
-    
-    STATUS_CMD="xcrun altool --list-apps"
-    STATUS_CMD="$STATUS_CMD --apiKey \"$APPSTORE_KEY_ID\" --apiIssuer \"$APPSTORE_ISSUER_ID\""
-    STATUS_CMD="$STATUS_CMD --output-format json"
-    
-    log_info "Checking app status..."
-    eval $STATUS_CMD || log_warning "Could not retrieve app status"
+    log_info "Build uploaded successfully!"
+    log_info "Please check the build status in App Store Connect:"
+    log_info "  https://appstoreconnect.apple.com/apps"
+    log_info ""
+    log_info "Note: Build processing by Apple typically takes 10-30 minutes"
 }
 
 # Main execution

@@ -1,6 +1,6 @@
 #include "DapTxHistoryCommand.h"
 #include "handlers/Factory/DapTaskRunner.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>

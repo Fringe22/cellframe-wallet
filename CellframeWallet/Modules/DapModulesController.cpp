@@ -20,7 +20,7 @@
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
 
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 #include "Models/DapWalletListModel.h"
 

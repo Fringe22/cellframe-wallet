@@ -61,6 +61,48 @@ Page
                         active: true
                     }
                     currentIndex: logicExplorer.selectTxIndex
+
+                    // Footer with loading indicator for pagination
+                    footer: Component {
+                        Item {
+                            width: listViewHistory.width
+                            height: 50 * guiApp.scaleFactor
+
+                            DapLoadIndicator {
+                                anchors.centerIn: parent
+                                visible: txExplorerModule.isLoadingMore
+                                indicatorSize: 32 * guiApp.scaleFactor
+                                countElements: 8
+                                elementSize: 6 * guiApp.scaleFactor
+                                running: txExplorerModule.isLoadingMore
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: !txExplorerModule.isLoadingMore
+                                text: qsTr("Scroll down to load more...")
+                                color: currTheme.gray
+                                font: mainFont.dapFont.regular12
+                            }
+                        }
+                    }
+
+                    // Trigger moreUpdate when reaching end of list
+                    onAtYEndChanged: {
+                        if(atYEnd && !txExplorerModule.isUpdating && txExplorerModule.hasMoreData) {
+                            console.log("[history] onAtYEndChanged: Calling moreUpdate()!")
+                            txExplorerModule.moreUpdate()
+                        }
+                    }
+
+                    // Also trigger when scroll movement ends at the bottom
+                    onMovementEnded: {
+                        if(atYEnd && !txExplorerModule.isUpdating && txExplorerModule.hasMoreData) {
+                            console.log("[history] onMovementEnded at bottom: Calling moreUpdate()!")
+                            txExplorerModule.moreUpdate()
+                        }
+                    }
+
                     
                     onModelChanged: {
                         if (!initialPositioningDone && modelHistory.count > 0) {
@@ -296,6 +338,11 @@ Page
                     DapBigText
                     {
                         id: lblFee
+                        visible: direction !== "from" && 
+                                 (status === "Sent" || status === "Queued") && 
+                                 fee !== undefined &&
+                                 fee !== "" &&
+                                 address !== "Reward"
                         anchors.fill: parent
                         textFont: mainFont.dapFont.regular12
                         textColor: currTheme.gray
