@@ -29,7 +29,8 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     {
         qDebug() << "[DapModuleTxExplorer] initDone";
         initConnect();
-        executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
+        initCacheManager();
+        updateHistory();
     });
 
     auto walletManager = getWalletManager();
@@ -99,13 +100,7 @@ void DapModuleTxExplorer::initConnect()
                     this->cleareData();
                 }
             });
-    connect(m_timerHistoryUpdate, &QTimer::timeout, this, &DapModuleTxExplorer::slotHistoryUpdate, Qt::QueuedConnection);
-    connect(m_alarmHistoryRequest, &QTimer::timeout, this, [this]{
-        qWarning() << "[DapModuleTxExplorer] ALARM TIMEOUT";
-        m_timerHistoryUpdate->start(TIME_OUT_HISTORY_UPDATE);
-        m_alarmHistoryRequest->stop();
-        executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
-    });
+    
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleTxExplorer::walletInfoChangedSlot);
 
@@ -309,7 +304,6 @@ void DapModuleTxExplorer::onHistoryDataChanged(const QString& walletName, const 
     updateModel(walletName);
     setStatusInit(true);
     emit updateHistoryModel();
-    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleTxExplorer::onNewTransactionsFound(const QString& walletName, const QString& address, int newCount)
@@ -524,10 +518,7 @@ DapModuleTxExplorer::HistoryList DapModuleTxExplorer::getFullList(const QString 
 void DapModuleTxExplorer::cleareData()
 {
     slotDataIsLoadReset();
-    m_lastWalletName.clear();
-    m_lastNetworkName.clear();
     m_lastAddresses.clear();
-    isSendReqeust = false;
     
     updateWalletAddresses();
     
@@ -542,7 +533,6 @@ void DapModuleTxExplorer::cleareData()
     // Request update to fetch new data (will be added to existing cache)
     setIsUpdating(true);
     m_cacheManager->requestUpdate();
-    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleTxExplorer::slotDataIsLoadReset()
@@ -570,8 +560,10 @@ void DapModuleTxExplorer::slotHistoryUpdate()
 
 void DapModuleTxExplorer::updateHistory()
 {
-    // Q_INVOKABLE - called from UI
-    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->uiSession());
+    // Q_INVOKABLE - called from UI and from initDone
+    setIsUpdating(true);
+    updateWalletAddresses();
+    m_cacheManager->requestUpdate();
 }
 
 void DapModuleTxExplorer::executeUpdateHistory(CommandExecution::IExecutionSession* session)
@@ -692,7 +684,10 @@ void DapModuleTxExplorer::walletInfoChangedSlot(const QString& walletName, const
     auto walletManager = getWalletManager();
     if(walletManager->getCurrentWallet().second == walletName)
     {
-        executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
+        // Update addresses in case network list changed
+        updateWalletAddresses();
+        setIsUpdating(true);
+        m_cacheManager->requestUpdate();
     }
 }
 
