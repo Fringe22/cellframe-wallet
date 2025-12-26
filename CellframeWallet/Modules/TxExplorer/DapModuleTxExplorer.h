@@ -48,6 +48,7 @@ protected slots:
     virtual void cleareData();
     void slotDataIsLoadReset();
     void slotFiltrNetworkAccept();
+    virtual void setHistoryModel(const QVariant &rcvData);
 
 protected:
     bool updateModelBySaves();
@@ -89,14 +90,15 @@ protected:
     QTimer *m_timerHistoryUpdate = new QTimer(this);
     QTimer *m_alarmHistoryRequest = new QTimer(this);
     QString m_lastWalletName;
-    QString m_lastNetworkName;
+    QStringList m_lastNetworkName;
     bool isSendReqeust = false;
     
     // Storage for wallet history data
-    struct WalletData {
+    struct HistorySaves {
+        QMap<QString, QByteArray> testCash;  // network -> cached raw response
         QMap<QString, HistoryList> history;  // network -> history items
     };
-    QMap<QString, WalletData> m_listsWallets;
+    QMap<QString, HistorySaves> m_listsWallets;
 
     static const int TIME_OUT_HISTORY_UPDATE = 30000;
     static const int TIME_OUT_ALARM_HISTORY = 60000;

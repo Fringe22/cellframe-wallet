@@ -705,3 +705,73 @@ DapWalletsManager *DapModuleTxExplorer::getWalletManager() const
                "DapModuleWallet", "WalletManager not found");
     return s_serviceCtrl->getDataManager()->getWalletManager();
 }
+
+void DapModuleTxExplorer::setHistoryModel(const QVariant &rcvData)
+{
+    m_alarmHistoryRequest->stop();
+    isSendReqeust = false;
+    auto historyByte = rcvData.toByteArray();
+
+    QJsonDocument doc = QJsonDocument::fromJson(historyByte);
+
+    if (!doc.isObject())
+        return;
+
+    QJsonObject historyObject = doc.object();
+    QString walletName = historyObject.value("walletName").toString();
+    QString networkName = historyObject.value("networkName").toString();
+
+    if (s_serviceCtrl->getDataManager()->getCurrentWallet().second != walletName)
+    {
+        return;
+    }
+    setDataIsLoad(true);
+
+    auto &walletData = m_listsWallets[walletName];
+    auto &networkByteArray = walletData.testCash[networkName];
+    if (networkByteArray == historyByte)
+    {
+        if(!statusInit())
+            setStatusInit(true);
+        return;
+    }
+    networkByteArray = historyByte;
+
+    QJsonArray historyArray = historyObject.value("history").toArray();
+
+    HistoryList resultList;
+
+    int historySize = historyArray.size();
+    for (auto i = 0; i < historySize; i++)
+    {
+        if (i >= historyArray.size())
+        {
+            break;
+        }
+        resultList.append(std::move(getItemFromValue(historyArray.at(i).toObject())));
+    }
+
+    walletData.history[networkName] = std::move(resultList);
+    updateModel(walletName);
+
+    setStatusInit(true);
+
+    emit updateHistoryModel();
+}
+
+QString DapModuleTxExplorer::getNewLastNetwork()
+{
+    const auto &walletInfo = getWalletManager()->getWalletsInfo().value(m_lastWalletName);
+    QStringList networks = walletInfo.walletInfo.keys();
+
+    for (const QString &network : networks)
+    {
+        if (!m_lastNetworkName.contains(network))
+        {
+            m_lastNetworkName.append(network);
+            return network;
+        }
+    }
+    m_lastNetworkName.clear();
+    return QString();
+}

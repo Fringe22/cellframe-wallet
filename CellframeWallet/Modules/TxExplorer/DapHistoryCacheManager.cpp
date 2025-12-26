@@ -5,11 +5,13 @@
 #include <QJsonArray>
 #include <QDateTime>
 #include <QDebug>
+#include <QPointer>
 
 #include "DapCoin.h"
-#include "handlers/Factory/DapTaskRunner.h"
 #include "NodeGlobals.h"
 #include "Helpers/CommandKeys.h"
+#include "handlers/Core/SessionRegistry.h"
+#include "handlers/Dispatcher/AppCommandDispatcher.h"
 
 DapHistoryCacheManager::DapHistoryCacheManager(QObject* parent)
     : QObject(parent)
@@ -223,7 +225,14 @@ void DapHistoryCacheManager::requestNextAddress()
         {Dap::KeysParam::OFFSET, addressOffset}
     };
 
-    DapTaskRunner::run("DapGetWalletHistoryCommand", request, this, &DapHistoryCacheManager::processHistoryResponse);
+    QPointer<DapHistoryCacheManager> self = this;
+    CommandExecution::AppCommandDispatcher::instance()->dispatch(
+        CommandExecution::CommandRequest::forSession(
+            "DapGetWalletHistoryCommand", request,
+            CommandExecution::SessionRegistry::instance()->systemSession(),
+            [self](const QVariant& result) {
+                if (self) self->processHistoryResponse(result);
+            }));
 
     stopUpdateTimer();
     m_alarmHistoryRequest->start(TIME_OUT_ALARM_HISTORY);
