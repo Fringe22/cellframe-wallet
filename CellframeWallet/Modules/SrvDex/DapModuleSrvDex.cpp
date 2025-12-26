@@ -93,7 +93,11 @@ void DapModuleSrvDex::initTimers()
 
     m_orderBookUpdateTimer = new QTimer(this);
     m_orderBookUpdateTimer->setInterval(ORDERBOOK_UPDATE_INTERVAL);
-    connect(m_orderBookUpdateTimer, &QTimer::timeout, this, &DapModuleSrvDex::requestOrderBook);
+    connect(m_orderBookUpdateTimer, &QTimer::timeout, this, [this]()
+    {
+        requestOrderBook();
+        requestAllOrders();
+    });
 
     // Stats calculated from raw trades, no separate market_rate timer needed
     
@@ -325,6 +329,199 @@ void DapModuleSrvDex::requestStatus()
 
     DapTaskRunner::run("DapGetSrvDexStatusCommand", request,
                        this, &DapModuleSrvDex::onStatusResponse);
+}
+
+// ========== Transaction methods (using temporary CLI-based commands) ==========
+
+void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSell,
+                                   const QString &tokenBuy, const QString &value,
+                                   const QString &rate, const QString &fee)
+{
+    if (wallet.isEmpty() || tokenSell.isEmpty() || tokenBuy.isEmpty() ||
+        value.isEmpty() || rate.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("createOrder", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
+    request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
+    request[Dap::KeysParam::VALUE] = value;
+    request[Dap::KeysParam::RATE] = rate;
+    request[Dap::KeysParam::FEE] = fee;
+
+    qDebug() << "[DapModuleSrvDex] createOrder:" << request;
+
+    DapTaskRunner::run("DapSrvDexOrderCreateTempCommand", request,
+                       this, &DapModuleSrvDex::onCreateOrderResponse);
+}
+
+void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHash,
+                                   const QString &fee)
+{
+    if (wallet.isEmpty() || orderHash.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("removeOrder", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::ORDER_HASH] = orderHash;
+    request[Dap::KeysParam::FEE] = fee;
+
+    qDebug() << "[DapModuleSrvDex] removeOrder:" << request;
+
+    DapTaskRunner::run("DapSrvDexOrderRemoveTempCommand", request,
+                       this, &DapModuleSrvDex::onRemoveOrderResponse);
+}
+
+void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHash,
+                                   const QString &value, const QString &fee)
+{
+    if (wallet.isEmpty() || orderHash.isEmpty() || value.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("updateOrder", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::ORDER_HASH] = orderHash;
+    request[Dap::KeysParam::VALUE] = value;
+    request[Dap::KeysParam::FEE] = fee;
+
+    qDebug() << "[DapModuleSrvDex] updateOrder:" << request;
+
+    DapTaskRunner::run("DapSrvDexOrderUpdateTempCommand", request,
+                       this, &DapModuleSrvDex::onUpdateOrderResponse);
+}
+
+void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderHash,
+                                     const QString &value, const QString &fee,
+                                     const QString &unit)
+{
+    if (wallet.isEmpty() || orderHash.isEmpty() || value.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("purchaseOrder", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::ORDER_HASH] = orderHash;
+    request[Dap::KeysParam::VALUE] = value;
+    request[Dap::KeysParam::FEE] = fee;
+    if (!unit.isEmpty())
+    {
+        request[Dap::KeysParam::UNIT] = unit;
+    }
+
+    qDebug() << "[DapModuleSrvDex] purchaseOrder:" << request;
+
+    DapTaskRunner::run("DapSrvDexPurchaseTempCommand", request,
+                       this, &DapModuleSrvDex::onPurchaseResponse);
+}
+
+void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderHashes,
+                                     const QString &value, const QString &fee,
+                                     const QString &unit)
+{
+    if (wallet.isEmpty() || orderHashes.isEmpty() || value.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("purchaseMulti", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::ORDERS] = orderHashes;
+    request[Dap::KeysParam::VALUE] = value;
+    request[Dap::KeysParam::FEE] = fee;
+    if (!unit.isEmpty())
+    {
+        request[Dap::KeysParam::UNIT] = unit;
+    }
+
+    qDebug() << "[DapModuleSrvDex] purchaseMulti:" << request;
+
+    DapTaskRunner::run("DapSrvDexPurchaseMultiTempCommand", request,
+                       this, &DapModuleSrvDex::onPurchaseMultiResponse);
+}
+
+void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSell,
+                                    const QString &tokenBuy, const QString &value,
+                                    const QString &fee, const QString &unit,
+                                    const QString &minRate)
+{
+    if (wallet.isEmpty() || tokenSell.isEmpty() || tokenBuy.isEmpty() || value.isEmpty())
+    {
+        emit transactionError("purchaseAuto", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
+    request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
+    request[Dap::KeysParam::VALUE] = value;
+    if (!fee.isEmpty())
+    {
+        request[Dap::KeysParam::FEE] = fee;
+    }
+    if (!unit.isEmpty())
+    {
+        request[Dap::KeysParam::UNIT] = unit;
+    }
+    if (!minRate.isEmpty())
+    {
+        request[Dap::KeysParam::MIN_RATE] = minRate;
+    }
+
+    qDebug() << "[DapModuleSrvDex] purchaseAuto:" << request;
+
+    DapTaskRunner::run("DapSrvDexPurchaseAutoTempCommand", request,
+                       this, &DapModuleSrvDex::onPurchaseAutoResponse);
+}
+
+void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &seller,
+                                         const QString &fee, int limit)
+{
+    if (wallet.isEmpty() || seller.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("cancelAllBySeller", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::SELLER] = seller;
+    request[Dap::KeysParam::FEE] = fee;
+    if (limit > 0)
+    {
+        request[Dap::KeysParam::LIMIT] = QString::number(limit);
+    }
+
+    qDebug() << "[DapModuleSrvDex] cancelAllBySeller:" << request;
+
+    DapTaskRunner::run("DapSrvDexCancelAllBySellerTempCommand", request,
+                       this, &DapModuleSrvDex::onCancelAllResponse);
 }
 
 void DapModuleSrvDex::setCurrentPair(const QString &baseToken,
@@ -564,6 +761,227 @@ void DapModuleSrvDex::onStatusResponse(const QVariant &rcvData)
     status["count"] = resultObj.value("count").toInt();
 
     emit statusUpdated(status);
+}
+
+// ========== Transaction response handlers ==========
+
+void DapModuleSrvDex::onCreateOrderResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onCreateOrderResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("createOrder", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("createOrder", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    emit orderCreated(result);
+
+    // Refresh orders list
+    requestAllOrders();
+}
+
+void DapModuleSrvDex::onRemoveOrderResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onRemoveOrderResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("removeOrder", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("removeOrder", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    emit orderRemoved(result);
+
+    // Refresh orders list
+    requestAllOrders();
+}
+
+void DapModuleSrvDex::onUpdateOrderResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onUpdateOrderResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("updateOrder", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("updateOrder", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    emit orderUpdated(result);
+
+    // Refresh orders list
+    requestAllOrders();
+}
+
+void DapModuleSrvDex::onPurchaseResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onPurchaseResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("purchase", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("purchase", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    emit purchaseCompleted(result);
+
+    // Refresh data
+    requestAllOrders();
+    requestOrderBook();
+}
+
+void DapModuleSrvDex::onPurchaseMultiResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onPurchaseMultiResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("purchaseMulti", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("purchaseMulti", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    emit purchaseCompleted(result);
+
+    // Refresh data
+    requestAllOrders();
+    requestOrderBook();
+}
+
+void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onPurchaseAutoResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("purchaseAuto", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("purchaseAuto", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": [ { "tx_hash": "...", ... } ] }
+    QVariantMap result;
+    QJsonValue resultValue = rootObj.value("result");
+    if (resultValue.isArray())
+    {
+        QJsonArray resultArray = resultValue.toArray();
+        if (!resultArray.isEmpty())
+        {
+            result = resultArray.first().toObject().toVariantMap();
+        }
+    }
+    else if (resultValue.isObject())
+    {
+        QJsonObject resultObj = resultValue.toObject();
+        result = resultObj.value("value").toObject().toVariantMap();
+    }
+    emit purchaseCompleted(result);
+
+    // Refresh data
+    requestAllOrders();
+    requestOrderBook();
+}
+
+void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onCancelAllResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        emit transactionError("cancelAll", "Empty response from node");
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    {
+        emit transactionError("cancelAll", rootObj.value("error").toString());
+        return;
+    }
+
+    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    emit cancelAllCompleted(result);
+
+    // Refresh orders list
+    requestAllOrders();
 }
 
 // Property getters

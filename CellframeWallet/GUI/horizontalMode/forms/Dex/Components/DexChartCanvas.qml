@@ -268,14 +268,25 @@ Item {
                 }
             }
             
-            // Draw volume bars
+            // Draw volume bars (use log scale for better visibility)
+            var minBarH = 2 * pt  // Minimum visible bar height
             for (var v = 0; v < visibleCount; v++)
             {
                 var vc = candles[v]
                 var vx = chartLeftPadding + (v + 0.5) * slotWidth
                 if (vx + candleWidth / 2 > chartLeftPadding + cw) continue
                 
-                var barH = (vc.volume / volumeMax) * volumeAreaH
+                // Use logarithmic scale for volume to show small values
+                var logVolume = vc.volume > 0 ? Math.log10(vc.volume + 1) : 0
+                var logMax = volumeMax > 0 ? Math.log10(volumeMax + 1) : 1
+                var barH = (logVolume / logMax) * volumeAreaH
+                
+                // Ensure minimum bar height if volume > 0
+                if (vc.volume > 0 && barH < minBarH)
+                {
+                    barH = minBarH
+                }
+                
                 ctx.fillStyle = vc.isGreen ? Qt.rgba(0.06, 0.73, 0.51, 0.6) : Qt.rgba(0.94, 0.31, 0.31, 0.6)
                 ctx.fillRect(vx - candleWidth / 2, volumeTop + volumeAreaH - barH, candleWidth, barH)
             }

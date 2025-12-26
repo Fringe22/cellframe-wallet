@@ -94,6 +94,27 @@ public:
     Q_INVOKABLE void requestVolume();
     Q_INVOKABLE void requestStatus();
 
+    // Transaction methods (using temporary CLI-based commands)
+    Q_INVOKABLE void createOrder(const QString &wallet, const QString &tokenSell, 
+                                  const QString &tokenBuy, const QString &value, 
+                                  const QString &rate, const QString &fee);
+    Q_INVOKABLE void removeOrder(const QString &wallet, const QString &orderHash, 
+                                  const QString &fee);
+    Q_INVOKABLE void updateOrder(const QString &wallet, const QString &orderHash, 
+                                  const QString &value, const QString &fee);
+    Q_INVOKABLE void purchaseOrder(const QString &wallet, const QString &orderHash, 
+                                    const QString &value, const QString &fee,
+                                    const QString &unit = QString());
+    Q_INVOKABLE void purchaseMulti(const QString &wallet, const QString &orderHashes, 
+                                    const QString &value, const QString &fee,
+                                    const QString &unit = QString());
+    Q_INVOKABLE void purchaseAuto(const QString &wallet, const QString &tokenSell, 
+                                   const QString &tokenBuy, const QString &value,
+                                   const QString &fee, const QString &unit = QString(),
+                                   const QString &minRate = QString());
+    Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller, 
+                                        const QString &fee, int limit = 0);
+
     // Current pair management
     Q_INVOKABLE void setCurrentPair(const QString &baseToken, 
                                      const QString &quoteToken, 
@@ -151,6 +172,14 @@ signals:
     void dataStateChanged();
     void errorOccurred(const QString &error);
 
+    // Transaction signals
+    void orderCreated(const QVariantMap &result);
+    void orderRemoved(const QVariantMap &result);
+    void orderUpdated(const QVariantMap &result);
+    void purchaseCompleted(const QVariantMap &result);
+    void cancelAllCompleted(const QVariantMap &result);
+    void transactionError(const QString &operation, const QString &error);
+
 protected slots:
     void onPairsResponse(const QVariant &rcvData);
     void onOrderBookResponse(const QVariant &rcvData);
@@ -163,6 +192,15 @@ protected slots:
     void onSpreadResponse(const QVariant &rcvData);
     void onVolumeResponse(const QVariant &rcvData);
     void onStatusResponse(const QVariant &rcvData);
+
+    // Transaction response handlers
+    void onCreateOrderResponse(const QVariant &rcvData);
+    void onRemoveOrderResponse(const QVariant &rcvData);
+    void onUpdateOrderResponse(const QVariant &rcvData);
+    void onPurchaseResponse(const QVariant &rcvData);
+    void onPurchaseMultiResponse(const QVariant &rcvData);
+    void onPurchaseAutoResponse(const QVariant &rcvData);
+    void onCancelAllResponse(const QVariant &rcvData);
 
 private slots:
     void slotUpdateData() override;
@@ -201,7 +239,7 @@ private:
 
     // Update intervals (ms)
     static const int PAIRS_UPDATE_INTERVAL = 60000;      // 1 minute
-    static const int ORDERBOOK_UPDATE_INTERVAL = 5000;   // 5 seconds
+    static const int ORDERBOOK_UPDATE_INTERVAL = 10000;  // 10 seconds
     static const int MARKET_RATE_UPDATE_INTERVAL = 3000; // 3 seconds
     static const int CHART_UPDATE_INTERVAL = 10000;      // 10 seconds
     

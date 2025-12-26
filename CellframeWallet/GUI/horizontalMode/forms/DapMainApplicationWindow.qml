@@ -13,6 +13,7 @@ import "controls"
 import "Dashboard/Components"
 import "MasterNode"
 import "Popups/Transactions"
+import "Popups/SrvDex"
 
 Rectangle {
     id: mainWindow
@@ -57,6 +58,8 @@ Rectangle {
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
     property alias refillSharedFundsPopup: refillSharedFundsPopup
     property alias doneCreateTxPopup: doneCreateTxPopup
+    property alias srvDexConfirmPopup: srvDexConfirmPopup
+    property alias srvDexDonePopup: srvDexDonePopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -291,6 +294,22 @@ Rectangle {
 
     PopupDoneCreateTX {
         id: doneCreateTxPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+    }
+
+    SrvDexConfirmPopup {
+        id: srvDexConfirmPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexDonePopup {
+        id: srvDexDonePopup
         anchors.fill: parent
         visible: false
         z: 20

@@ -5,6 +5,7 @@ import Qt5Compat.GraphicalEffects
 import DapCoinCalculator
 import "qrc:/widgets"
 import "../../controls/NewCommon"
+import "../../controls"
 
 Rectangle {
     id: root
@@ -45,10 +46,13 @@ Rectangle {
     function calculate(value, rate, multiply)
     {
         if (!value || value === "") return ""
+        if (!rate || rate === "") return ""
         
         // Normalize: "1" -> "1.0"
-        var v = value.indexOf(".") === -1 ? value + ".0" : value
-        var r = rate.indexOf(".") === -1 ? rate + ".0" : rate
+        var v = String(value).indexOf(".") === -1 ? value + ".0" : value
+        var r = String(rate).indexOf(".") === -1 ? rate + ".0" : rate
+        
+        console.log("[CreateOrder] calculate: v=", v, "r=", r, "multiply=", multiply)
         
         if (r === "0" || r === "0.0") return ""
         
@@ -56,9 +60,34 @@ Rectangle {
         if (v.replace(".", "").length > maxDigits) return ""
         if (r.replace(".", "").length > maxDigits) return ""
         
-        if (!coinCalculator.isValid(v) || !coinCalculator.isValid(r)) return ""
+        var validV = coinCalculator.isValid(v)
+        var validR = coinCalculator.isValid(r)
+        console.log("[CreateOrder] isValid: v=", validV, "r=", validR)
         
-        return multiply ? coinCalculator.multiply(v, r) : coinCalculator.divide(v, r)
+        if (!validV || !validR) return ""
+        
+        var result = multiply ? coinCalculator.multiply(v, r) : coinCalculator.divide(v, r)
+        console.log("[CreateOrder] result=", result)
+        return result
+    }
+
+    // Get rate for math calculations (inverted when swapped)
+    function getMathRate(rate)
+    {
+        var r = rate || "1.0"
+        return root.isSwapped ? root.invertRate(r) : r
+    }
+
+    // Clear form after successful transaction
+    function clearForm(keepPrice)
+    {
+        root.payAmount = ""
+        root.receiveAmount = ""
+        root.orderHash = ""
+        if (!keepPrice)
+        {
+            root.priceValue = ""
+        }
     }
 
     // ========== REUSABLE COMPONENTS ==========
@@ -141,8 +170,7 @@ Rectangle {
         Image {
             id: swapArrowImg
             anchors.centerIn: parent
-            width: 16 * pt
-            height: 16 * pt
+            sourceSize: Qt.size(16 * pt, 16 * pt)
             source: pathResources + pathTheme + "/icons/other/arrow_down_16.svg"
             rotation: 0
 
@@ -210,6 +238,7 @@ Rectangle {
 
             CFMaxButton {
                 visible: inputBlock.showMaxButton
+                enabled: inputBlock.balance !== "" && inputBlock.balance !== "0" && inputBlock.balance !== "0.0"
                 Layout.preferredWidth: implicitWidth
                 Layout.preferredHeight: implicitHeight
                 onClicked:
@@ -251,6 +280,15 @@ Rectangle {
                 onTextEdited: inputBlock.textEdited(text)
                 onActiveFocusChanged:
                 {
+                    showPlaceholder()
+                }
+                onTextChanged:
+                {
+                    showPlaceholder()
+                }
+
+                function showPlaceholder()
+                {
                     if (!activeFocus && text === "")
                         placeholderText = defaultPlaceholderText
                 }
@@ -271,12 +309,16 @@ Rectangle {
     property string receiveAmount: ""
     property string priceValue: ""
     property string orderHash: ""
+    
+    // Loading state for transaction
+    property bool isLoading: false
 
     // Token info from DEX module
     property string payToken: srvDexModule.quoteToken || "USDT"
     property string receiveToken: srvDexModule.baseToken || "CELL"
     property string payBalance: "0.0"
     property string receiveBalance: "0.0"
+    property bool isSwapped: false  // Track if tokens are swapped
 
     // Base and quote tokens from DEX module
     property string baseToken: srvDexModule.baseToken || "CELL"
@@ -285,21 +327,21 @@ Rectangle {
     // Current network from DEX module
     property string currentNetwork: srvDexModule.networkFilter || srvDexModule.network || ""
 
-    // Original market rate from module
-    property string originalRate: srvDexModule.chartWorker ? srvDexModule.chartWorker.currentPrice : "1.0"
+    // Original market rate from module (quote per base, e.g. tCELL per CELL)
+    property string originalRate: srvDexModule.chartWorker ? (srvDexModule.chartWorker.currentPrice || "") : ""
 
-    // Display rate (converts when swapped)
-    property string marketRate: root.originalRate
+    // Effective rate for calculations - originalRate or fallback to "1.0"
+    readonly property string effectiveRate: (root.originalRate && root.originalRate !== "") ? root.originalRate : "1.0"
 
     // Signal to notify components about rate update from module
     signal rateUpdatedFromModule()
+    
+    // Signal to clear input fields
+    signal clearInputFields()
 
-    // Update marketRate when originalRate changes from module
-    onOriginalRateChanged:
+    // Emit signal when rate changes
+    onEffectiveRateChanged:
     {
-        // Recalculate marketRate based on swap state
-        root.marketRate = root.isBuy ? root.originalRate : root.invertRate(root.originalRate)
-        // Notify components to recalculate
         root.rateUpdatedFromModule()
     }
 
@@ -326,7 +368,7 @@ Rectangle {
     {
         if (!tokenName || tokenName === "") return "0.0"
         var tokenData = walletTokensModel.get(tokenName)
-        if (tokenData && tokenData.value !== undefined)
+        if (tokenData && tokenData.value !== undefined && tokenData.value !== "")
         {
             return tokenData.value
         }
@@ -360,9 +402,84 @@ Rectangle {
         {
             root.baseToken = srvDexModule.baseToken || "CELL"
             root.quoteToken = srvDexModule.quoteToken || "USDT"
-            root.payToken = root.quoteToken
-            root.receiveToken = root.baseToken
+            // Respect swap state when pair changes
+            if (root.isSwapped)
+            {
+                root.payToken = root.baseToken
+                root.receiveToken = root.quoteToken
+            }
+            else
+            {
+                root.payToken = root.quoteToken
+                root.receiveToken = root.baseToken
+            }
             root.updateBalances()
+        }
+        // Transaction success handlers
+        function onOrderCreated(result)
+        {
+            console.log("[CreateOrder] Order created successfully:", JSON.stringify(result))
+            root.isLoading = false
+            mainWindow.srvDexConfirmPopup.hide()
+            mainWindow.srvDexDonePopup.show({
+                status: true,
+                operationType: "limit",
+                tokenSell: root.payToken,
+                tokenBuy: root.receiveToken,
+                amountSell: root.payAmount,
+                amountBuy: root.receiveAmount,
+                txHash: result.tx_hash || result.hash || ""
+            })
+            root.clearForm(true) // keep price for limit orders
+        }
+        function onOrderRemoved(result)
+        {
+            console.log("[CreateOrder] Order removed successfully:", JSON.stringify(result))
+            root.isLoading = false
+            showInfoNotification(qsTr("Order removed"), "check_icon.png")
+        }
+        function onOrderUpdated(result)
+        {
+            console.log("[CreateOrder] Order updated successfully:", JSON.stringify(result))
+            root.isLoading = false
+            showInfoNotification(qsTr("Order updated"), "check_icon.png")
+        }
+        function onPurchaseCompleted(result)
+        {
+            console.log("[CreateOrder] Purchase completed:", JSON.stringify(result))
+            root.isLoading = false
+            mainWindow.srvDexConfirmPopup.hide()
+            var opType = root.orderType === 2 ? "byHash" : "market"
+            mainWindow.srvDexDonePopup.show({
+                status: true,
+                operationType: opType,
+                tokenSell: root.payToken,
+                tokenBuy: root.receiveToken,
+                amountSell: root.payAmount,
+                amountBuy: root.receiveAmount,
+                txHash: result.tx_hash || result.hash || ""
+            })
+            root.clearForm(false) // clear all for market orders
+        }
+        function onCancelAllCompleted(result)
+        {
+            console.log("[CreateOrder] Cancel all completed:", JSON.stringify(result))
+            root.isLoading = false
+            showInfoNotification(qsTr("All orders cancelled"), "check_icon.png")
+        }
+        // Transaction error handler
+        function onTransactionError(operation, error)
+        {
+            console.log("[CreateOrder] Transaction error:", operation, error)
+            root.isLoading = false
+            mainWindow.srvDexConfirmPopup.hide()
+            mainWindow.srvDexDonePopup.show({
+                status: false,
+                operationType: mainWindow.srvDexConfirmPopup.operationType,
+                tokenSell: root.payToken,
+                tokenBuy: root.receiveToken,
+                errorMessage: error
+            })
         }
     }
 
@@ -398,6 +515,19 @@ Rectangle {
         return rate.substring(0, 25)
     }
 
+    // Function to normalize value - ensure decimal point exists
+    // Examples: "1" -> "1.0", "0.1" -> "0.1", "1.0" -> "1.0"
+    function normalizeValue(value)
+    {
+        if (!value || value === "") return "0.0"
+        var str = String(value)
+        if (str.indexOf(".") === -1)
+        {
+            return str + ".0"
+        }
+        return str
+    }
+
     // Function to get token icon color (base=dark, quote=green)
     function getTokenColor(tokenName)
     {
@@ -415,15 +545,18 @@ Rectangle {
         root.payToken = root.receiveToken
         root.receiveToken = temp
         root.isBuy = !root.isBuy
-        root.marketRate = root.invertRate(root.marketRate)
+        root.isSwapped = !root.isSwapped  // Toggle swap state
+        // effectiveRate stays the same (always quote/base)
+        // Inversion for math is done in calculate based on isSwapped
         root.updateBalances()
 
-        // Clear inputs by reloading component
+        // Clear pay/receive amounts but keep price for limit orders
         root.payAmount = ""
         root.receiveAmount = ""
-        root.priceValue = ""
-        contentLoader.active = false
-        contentLoader.active = true
+        // Don't reset priceValue - user's rate should persist
+        
+        // Notify components to clear their input fields
+        root.clearInputFields()
     }
 
     // ========== MARKET ORDER COMPONENT ==========
@@ -438,11 +571,28 @@ Rectangle {
                 target: root
                 function onRateUpdatedFromModule()
                 {
-                    if (marketPayBlock.text && marketPayBlock.text !== "0" && marketPayBlock.text !== "0.")
+                    // Don't update the focused field, recalculate the other one
+                    if (marketReceiveBlock.input.activeFocus && marketReceiveBlock.text)
                     {
-                        marketReceiveBlock.text = root.calculate(marketPayBlock.text, root.marketRate, false)
+                        // Receive is focused - recalculate pay
+                        var calcPay = root.calculate(marketReceiveBlock.text, root.getMathRate(root.effectiveRate), true)
+                        marketPayBlock.text = calcPay
+                        root.payAmount = calcPay
+                        marketPayBlock.input.cursorPosition = 0
+                    }
+                    else if (marketPayBlock.text && marketPayBlock.text !== "0" && marketPayBlock.text !== "0.")
+                    {
+                        // Pay is focused or nothing - recalculate receive
+                        var calcReceive = root.calculate(marketPayBlock.text, root.getMathRate(root.effectiveRate), false)
+                        marketReceiveBlock.text = calcReceive
+                        root.receiveAmount = calcReceive
                         marketReceiveBlock.input.cursorPosition = 0
                     }
+                }
+                function onClearInputFields()
+                {
+                    marketPayBlock.text = ""
+                    marketReceiveBlock.text = ""
                 }
             }
 
@@ -465,15 +615,30 @@ Rectangle {
                     {
                         text = root.payBalance
                         input.cursorPosition = 0
-                        marketReceiveBlock.text = root.calculate(root.payBalance, root.marketRate, false)
+                        root.payAmount = root.payBalance
+                        var calcReceive = root.calculate(root.payBalance, root.getMathRate(root.effectiveRate), false)
+                        marketReceiveBlock.text = calcReceive
+                        root.receiveAmount = calcReceive
                         marketReceiveBlock.input.cursorPosition = 0
                     }
-                    onTextEdited:
+                    onTextEdited: function(value)
                     {
+                        root.payAmount = value
+                        console.log("[CreateOrder] onTextEdited value:", value, "effectiveRate:", root.effectiveRate, "originalRate:", root.originalRate)
                         if (!value || value === "0" || value === "0.")
+                        {
                             marketReceiveBlock.text = ""
+                            root.receiveAmount = ""
+                        }
                         else
-                            marketReceiveBlock.text = root.calculate(value, root.marketRate, false)
+                        {
+                            var mathRate = root.getMathRate(root.effectiveRate)
+                            console.log("[CreateOrder] mathRate:", mathRate, "isSwapped:", root.isSwapped)
+                            var calcReceive = root.calculate(value, mathRate, false)
+                            console.log("[CreateOrder] calcReceive:", calcReceive)
+                            marketReceiveBlock.text = calcReceive
+                            root.receiveAmount = calcReceive
+                        }
                         marketReceiveBlock.input.cursorPosition = 0
                     }
                 }
@@ -487,12 +652,20 @@ Rectangle {
                     label: qsTr("You receive")
                     token: root.receiveToken
                     balance: root.receiveBalance
-                    onTextEdited:
+                    onTextEdited: function(value)
                     {
+                        root.receiveAmount = value
                         if (!value || value === "0" || value === "0.")
+                        {
                             marketPayBlock.text = ""
+                            root.payAmount = ""
+                        }
                         else
-                            marketPayBlock.text = root.calculate(value, root.marketRate, true)
+                        {
+                            var calcPay = root.calculate(value, root.getMathRate(root.effectiveRate), true)
+                            marketPayBlock.text = calcPay
+                            root.payAmount = calcPay
+                        }
                         marketPayBlock.input.cursorPosition = 0
                     }
                 }
@@ -591,11 +764,29 @@ Rectangle {
                     // Only recalculate if no custom price is set
                     if (limitPriceInput.text !== "") return
                     
-                    if (limitPayBlock.text && limitPayBlock.text !== "0" && limitPayBlock.text !== "0.")
+                    // Don't update the focused field, recalculate the other one
+                    if (limitReceiveBlock.input.activeFocus && limitReceiveBlock.text)
                     {
-                        limitReceiveBlock.text = root.calculate(limitPayBlock.text, root.marketRate, false)
+                        // Receive is focused - recalculate pay
+                        var calcPay = root.calculate(limitReceiveBlock.text, root.getMathRate(root.effectiveRate), true)
+                        limitPayBlock.text = calcPay
+                        root.payAmount = calcPay
+                        limitPayBlock.input.cursorPosition = 0
+                    }
+                    else if (limitPayBlock.text && limitPayBlock.text !== "0" && limitPayBlock.text !== "0.")
+                    {
+                        // Pay is focused or nothing - recalculate receive
+                        var calcReceive = root.calculate(limitPayBlock.text, root.getMathRate(root.effectiveRate), false)
+                        limitReceiveBlock.text = calcReceive
+                        root.receiveAmount = calcReceive
                         limitReceiveBlock.input.cursorPosition = 0
                     }
+                }
+                function onClearInputFields()
+                {
+                    limitPayBlock.text = ""
+                    limitReceiveBlock.text = ""
+                    // Keep price for limit orders - don't clear limitPriceInput
                 }
             }
 
@@ -618,16 +809,27 @@ Rectangle {
                     {
                         text = root.payBalance
                         input.cursorPosition = 0
-                        var rate = limitPriceInput.text || root.marketRate
-                        limitReceiveBlock.text = root.calculate(root.payBalance, rate, false)
+                        root.payAmount = root.payBalance
+                        var rate = limitPriceInput.text || root.effectiveRate
+                        var calcReceive = root.calculate(root.payBalance, root.getMathRate(rate), false)
+                        limitReceiveBlock.text = calcReceive
+                        root.receiveAmount = calcReceive
                         limitReceiveBlock.input.cursorPosition = 0
                     }
-                    onTextEdited:
+                    onTextEdited: function(value)
                     {
+                        root.payAmount = value
                         if (!value || value === "0" || value === "0.")
+                        {
                             limitReceiveBlock.text = ""
+                            root.receiveAmount = ""
+                        }
                         else
-                            limitReceiveBlock.text = root.calculate(value, limitPriceInput.text || root.marketRate, false)
+                        {
+                            var calcReceive = root.calculate(value, root.getMathRate(limitPriceInput.text || root.effectiveRate), false)
+                            limitReceiveBlock.text = calcReceive
+                            root.receiveAmount = calcReceive
+                        }
                         limitReceiveBlock.input.cursorPosition = 0
                     }
                 }
@@ -641,12 +843,20 @@ Rectangle {
                     label: qsTr("You receive")
                     token: root.receiveToken
                     balance: root.receiveBalance
-                    onTextEdited:
+                    onTextEdited: function(value)
                     {
+                        root.receiveAmount = value
                         if (!value || value === "0" || value === "0.")
+                        {
                             limitPayBlock.text = ""
+                            root.payAmount = ""
+                        }
                         else
-                            limitPayBlock.text = root.calculate(value, limitPriceInput.text || root.marketRate, true)
+                        {
+                            var calcPay = root.calculate(value, root.getMathRate(limitPriceInput.text || root.effectiveRate), true)
+                            limitPayBlock.text = calcPay
+                            root.payAmount = calcPay
+                        }
                         limitPayBlock.input.cursorPosition = 0
                     }
                 }
@@ -671,7 +881,7 @@ Rectangle {
                     anchors.leftMargin: 12 * pt
                     anchors.top: parent.top
                     anchors.topMargin: 12 * pt
-                    text: qsTr("Price per %1").arg(root.receiveToken)
+                    text: qsTr("Price per %1").arg(root.baseToken)
                     font: mainFont.dapFont.semiBold12
                     color: currTheme.lightGray
                 }
@@ -691,7 +901,7 @@ Rectangle {
                         onClicked:
                         {
                             root.forceActiveFocus()
-                            limitPriceInput.text = root.marketRate
+                            limitPriceInput.text = root.effectiveRate
                             limitPriceInput.cursorPosition = 0
                         }
                     }
@@ -712,7 +922,7 @@ Rectangle {
                     verticalAlignment: TextInput.AlignVCenter
                     font: mainFont.dapFont.semiBold18
                     backgroundColor: "transparent"
-                    defaultPlaceholderText: root.marketRate
+                    defaultPlaceholderText: root.effectiveRate
                     regExpValidator: /^\d*\.?\d*$/
                     selectByMouse: true
                     onTextChanged:
@@ -725,8 +935,8 @@ Rectangle {
                             limitReceiveBlock.text = ""
                         else
                         {
-                            var rate = text || root.marketRate
-                            limitReceiveBlock.text = root.calculate(payValue, rate, false)
+                            var rate = text || root.effectiveRate
+                            limitReceiveBlock.text = root.calculate(payValue, root.getMathRate(rate), false)
                         }
                     }
                     onActiveFocusChanged:
@@ -762,7 +972,7 @@ Rectangle {
                             onClicked:
                             {
                                 root.forceActiveFocus()
-                                var currentVal = limitPriceInput.text || root.marketRate || "0"
+                                var currentVal = limitPriceInput.text || root.effectiveRate || "0"
                                 var result = coinCalculator.subtract(currentVal, "0.0001")
                                 if (coinCalculator.compare(result, "0") < 0) result = "0"
                                 limitPriceInput.text = result
@@ -789,7 +999,7 @@ Rectangle {
                             onClicked:
                             {
                                 root.forceActiveFocus()
-                                var currentVal = limitPriceInput.text || root.marketRate || "0"
+                                var currentVal = limitPriceInput.text || root.effectiveRate || "0"
                                 limitPriceInput.text = coinCalculator.add(currentVal, "0.0001")
                             }
                         }
@@ -886,16 +1096,55 @@ Rectangle {
                 }
             }
 
+            // Purchase amount input
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 76 * pt
+                color: currTheme.thirdBackground
+                radius: 4 * pt
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12 * pt
+                    anchors.top: parent.top
+                    anchors.topMargin: 12 * pt
+                    text: qsTr("Amount to purchase")
+                    font: mainFont.dapFont.semiBold12
+                    color: currTheme.lightGray
+                }
+
+                DapTextField {
+                    id: hashAmountInput
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 12 * pt
+                    anchors.rightMargin: 12 * pt
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 12 * pt
+                    height: 24 * pt
+                    font: mainFont.dapFont.semiBold18
+                    backgroundColor: "transparent"
+                    defaultPlaceholderText: "0.0"
+                    regExpValidator: /^[0-9]{0,38}\.?[0-9]{0,18}$/
+                    onTextChanged: root.payAmount = text
+                    onActiveFocusChanged:
+                    {
+                        if (!activeFocus && text === "")
+                            placeholderText = defaultPlaceholderText
+                    }
+                }
+            }
+
             // Order info (placeholder)
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 120 * pt
+                Layout.preferredHeight: 80 * pt
                 color: currTheme.thirdBackground
                 radius: 4 * pt
 
                 Text {
                     anchors.centerIn: parent
-                    text: qsTr("Enter order hash and click Load")
+                    text: qsTr("Enter order hash and click Load to see details")
                     font: mainFont.dapFont.semiBold14
                     color: currTheme.lightGray
                 }
@@ -1005,6 +1254,7 @@ Rectangle {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 textButton: ""
+                enabled: !root.isLoading
 
                 onClicked:
                 {
@@ -1016,10 +1266,74 @@ Rectangle {
                                 "receive:", root.receiveAmount, root.receiveToken,
                                 "price:", root.priceValue,
                                 "hash:", root.orderHash)
+
+                    var walletName = walletModule.currentWalletName
+                    if (!walletName || walletName === "")
+                    {
+                        console.log("[CreateOrder] Error: No wallet selected")
+                        showInfoNotification(qsTr("No wallet selected"), "no_icon.png")
+                        return
+                    }
+
+                    if (!root.payAmount || root.payAmount === "" || root.payAmount === "0")
+                    {
+                        showInfoNotification(qsTr("Enter amount"), "no_icon.png")
+                        return
+                    }
+
+                    // Prepare data for confirmation popup
+                    var opType = ""
+                    var cliRate = ""
+                    var fee = "0.05" // TODO: Get from network fee settings
+
+                    switch (root.orderType)
+                    {
+                        case 0: // Market order
+                            opType = "market"
+                            cliRate = root.effectiveRate
+                            break
+
+                        case 1: // Limit order
+                            opType = "limit"
+                            cliRate = root.priceValue || root.originalRate
+                            break
+
+                        case 2: // By hash
+                            if (!root.orderHash || root.orderHash === "")
+                            {
+                                console.log("[CreateOrder] Error: Order hash is empty")
+                                showInfoNotification(qsTr("Enter order hash"), "no_icon.png")
+                                return
+                            }
+                            opType = "byHash"
+                            break
+                    }
+
+                    // Show confirmation popup
+                    mainWindow.srvDexConfirmPopup.show({
+                        operationType: opType,
+                        tokenSell: root.payToken,
+                        tokenBuy: root.receiveToken,
+                        amountSell: root.payAmount,
+                        amountBuy: root.receiveAmount,
+                        rate: cliRate,
+                        orderHash: root.orderHash,
+                        fee: fee
+                    })
+                }
+
+                DapLoadIndicator {
+                    id: buttonSpinner
+                    anchors.centerIn: parent
+                    visible: root.isLoading
+                    running: root.isLoading
+                    indicatorSize: 20 * pt
+                    colorElement: currTheme.primaryBlack
                 }
 
                 Text {
                     anchors.centerIn: parent
+                    visible: !root.isLoading
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font: mainFont.dapFont.semiBold14
@@ -1029,4 +1343,5 @@ Rectangle {
             }
         }
     }
+
 }
