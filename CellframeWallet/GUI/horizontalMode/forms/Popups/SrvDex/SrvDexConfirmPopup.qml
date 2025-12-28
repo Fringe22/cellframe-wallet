@@ -22,6 +22,10 @@ BasePopupTransaction
     property string rate: ""
     property string orderHash: ""
     property string fee: "0.05"
+    
+    // Pair info for coloring
+    property string baseToken: ""
+    property string quoteToken: ""
 
     // Loading state
     property bool isLoading: false
@@ -56,6 +60,8 @@ BasePopupTransaction
         rate          = hasValue(savedData.rate)          ? savedData.rate          : ""
         orderHash     = hasValue(savedData.orderHash)     ? savedData.orderHash     : ""
         fee           = hasValue(savedData.fee)           ? savedData.fee           : "0.05"
+        baseToken     = hasValue(savedData.baseToken)     ? savedData.baseToken     : ""
+        quoteToken    = hasValue(savedData.quoteToken)    ? savedData.quoteToken    : ""
     }
 
     onHideSignal:
@@ -74,20 +80,20 @@ BasePopupTransaction
         rate = ""
         orderHash = ""
         fee = "0.05"
+        baseToken = ""
+        quoteToken = ""
         isLoading = false
     }
 
-    // Get token color based on token name
+    // Get token color based on token name (quote=green, base=mainBackground)
     function getTokenColor(token)
     {
-        if (!token) return currTheme.gray
-        var hash = 0
-        for (var i = 0; i < token.length; i++)
+        if (!token) return currTheme.mainBackground
+        if (token === root.quoteToken)
         {
-            hash = token.charCodeAt(i) + ((hash << 5) - hash)
+            return currTheme.green
         }
-        var colors = [currTheme.primaryPurple, currTheme.lime, currTheme.orange, currTheme.red, currTheme.gray]
-        return colors[Math.abs(hash) % colors.length]
+        return currTheme.mainBackground
     }
 
     // Network fee from module

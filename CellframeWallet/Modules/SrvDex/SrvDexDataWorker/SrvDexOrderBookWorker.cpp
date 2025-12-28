@@ -9,7 +9,7 @@ SrvDexOrderBookWorker::SrvDexOrderBookWorker(QQmlContext *context, QObject *pare
     , m_bidsModel(new SrvDexOrderBookModel(this))
     , m_buyRatio(0.5)
     , m_sellRatio(0.5)
-    , m_precision(0.01)
+    , m_currentPrecisionIndex(3)
 {
     if (m_context)
     {
@@ -62,34 +62,25 @@ void SrvDexOrderBookWorker::updateFromJson(const QByteArray &json)
     m_bestAsk = resultObj.value("best_ask").toString();
     m_bestBid = resultObj.value("best_bid").toString();
     m_spread = resultObj.value("spread").toString();
-    m_midPrice = resultObj.value("mid").toString();
+    QString newMidPrice = resultObj.value("mid").toString();
 
-    // Parse asks
-    QList<SrvDexOrderBookItem> askItems;
+    // Parse asks into raw storage
+    m_rawAsks.clear();
     QJsonArray asksArray = resultObj.value("asks").toArray();
-    parseOrders(asksArray, "ask", askItems);
+    parseOrders(asksArray, "ask", m_rawAsks);
 
-    // Parse bids
-    QList<SrvDexOrderBookItem> bidItems;
+    // Parse bids into raw storage
+    m_rawBids.clear();
     QJsonArray bidsArray = resultObj.value("bids").toArray();
-    parseOrders(bidsArray, "bid", bidItems);
+    parseOrders(bidsArray, "bid", m_rawBids);
 
-    // Calculate depth percentages
-    calculateDepth(askItems);
-    calculateDepth(bidItems);
+    m_midPrice = newMidPrice;
 
-    // Update models
-    m_asksModel->updateModel(askItems);
-    m_bidsModel->updateModel(bidItems);
+    // Always recalculate precision steps based on actual order prices
+    calculatePrecisionSteps();
 
-    // Calculate buy/sell ratios
-    calculateRatios();
-
-    qDebug() << "[SrvDexOrderBookWorker] Updated - asks:" << m_asksModel->size()
-             << "bids:" << m_bidsModel->size()
-             << "spread:" << m_spread;
-
-    emit orderBookUpdated();
+    // Group orders by current precision and update models
+    groupOrdersByPrecision();
 }
 
 void SrvDexOrderBookWorker::parseOrders(const QJsonArray &orders, 
@@ -189,12 +180,20 @@ QVariantMap SrvDexOrderBookWorker::getBid(int index) const
     return QVariantMap();
 }
 
-void SrvDexOrderBookWorker::setPrecision(double precision)
+void SrvDexOrderBookWorker::setCurrentPrecision(const QString &precision)
 {
-    if (precision > 0.0)
+    if (precision.isEmpty() || precision == m_currentPrecision)
     {
-        m_precision = precision;
+        return;
     }
+    
+    m_currentPrecision = precision;
+    m_currentPrecisionIndex = m_precisionSteps.indexOf(precision);
+    
+    emit currentPrecisionChanged();
+    
+    // Re-group orders with new precision
+    groupOrdersByPrecision();
 }
 
 
@@ -202,13 +201,27 @@ void SrvDexOrderBookWorker::clear()
 {
     m_asksModel->clear();
     m_bidsModel->clear();
+    m_rawAsks.clear();
+    m_rawBids.clear();
     m_bestAsk.clear();
     m_bestBid.clear();
     m_spread.clear();
     m_midPrice.clear();
+    m_precisionSteps.clear();
+    m_currentPrecision.clear();
+    m_currentPrecisionIndex = 3;
     m_buyRatio = 0.5;
     m_sellRatio = 0.5;
+    
+    // Reset optimization cache
+    m_lastGroupedPrecision.clear();
+    m_lastAsksCount = 0;
+    m_lastBidsCount = 0;
+    m_lastFirstAskPrice.clear();
+    m_lastFirstBidPrice.clear();
 
+    emit precisionStepsChanged();
+    emit currentPrecisionChanged();
     emit orderBookUpdated();
 }
 
@@ -227,14 +240,303 @@ void SrvDexOrderBookWorker::setCurrentPair(const QString &baseToken,
     }
 }
 
+int SrvDexOrderBookWorker::getOrderOfMagnitude(const QString &price)
+{
+    // "0.00123" -> -3, "123.45" -> 2, "50.79" -> 1, "87805" -> 4
+    if (price.isEmpty())
+    {
+        return 0;
+    }
+    
+    int dotPos = price.indexOf('.');
+    if (dotPos == -1)
+    {
+        dotPos = price.length();
+    }
+    
+    for (int i = 0; i < price.length(); i++)
+    {
+        QChar c = price.at(i);
+        if (c.isDigit() && c != '0')
+        {
+            if (i < dotPos)
+            {
+                return dotPos - i - 1;  // Integer part
+            }
+            else
+            {
+                return dotPos - i;  // Fractional part (negative)
+            }
+        }
+    }
+    return 0;
+}
 
+QString SrvDexOrderBookWorker::powerOfTenString(int power)
+{
+    // power=2 -> "100", power=-2 -> "0.01", power=0 -> "1"
+    if (power >= 0)
+    {
+        return QString("1") + QString(power, '0');
+    }
+    else
+    {
+        return QString("0.") + QString(-power - 1, '0') + "1";
+    }
+}
 
+QString SrvDexOrderBookWorker::fiveTimesPowerOfTenString(int power)
+{
+    // power=1 -> "50", power=-2 -> "0.05", power=0 -> "5"
+    if (power >= 0)
+    {
+        return QString("5") + QString(power, '0');
+    }
+    else
+    {
+        return QString("0.") + QString(-power - 1, '0') + "5";
+    }
+}
 
+void SrvDexOrderBookWorker::calculatePrecisionSteps()
+{
+    // Determine order of magnitude from ACTUAL order prices in the list
+    // best_ask/best_bid may be in different units/format than list prices
+    QString referencePrice;
+    
+    // First try to get price from actual raw data (what we display)
+    if (!m_rawAsks.isEmpty())
+    {
+        referencePrice = m_rawAsks.first().price;
+    }
+    else if (!m_rawBids.isEmpty())
+    {
+        referencePrice = m_rawBids.first().price;
+    }
+    
+    // Fallback to metadata only if no raw data
+    if (referencePrice.isEmpty())
+    {
+        referencePrice = m_bestAsk.isEmpty() ? m_bestBid : m_bestAsk;
+    }
+    if (referencePrice.isEmpty())
+    {
+        referencePrice = m_midPrice;
+    }
+    
+    if (referencePrice.isEmpty())
+    {
+        return;
+    }
+    
+    int order = getOrderOfMagnitude(referencePrice);
+    
+    // Check if order changed - if not, keep current selection
+    int oldOrder = m_precisionSteps.isEmpty() ? INT_MIN : getOrderOfMagnitude(m_precisionSteps.at(3));
+    if (order == oldOrder && !m_precisionSteps.isEmpty())
+    {
+        // Order didn't change, keep current precision
+        return;
+    }
+    
+    QString previousPrecision = m_currentPrecision;
+    m_precisionSteps.clear();
+    
+    // Range: from 10^(order-6) to 10^(order-1) — max ~1% of price
+    // 6 powers of 10 + 1 intermediate value 5×10^(order-3) = 7 steps
+    // Example for price 87805 (order=4): 0.01, 0.1, 1, 10, 50, 100, 1000
+    
+    m_precisionSteps.append(powerOfTenString(order - 6));      // min precision
+    m_precisionSteps.append(powerOfTenString(order - 5));
+    m_precisionSteps.append(powerOfTenString(order - 4));
+    m_precisionSteps.append(powerOfTenString(order - 3));
+    m_precisionSteps.append(fiveTimesPowerOfTenString(order - 3));  // intermediate
+    m_precisionSteps.append(powerOfTenString(order - 2));
+    m_precisionSteps.append(powerOfTenString(order - 1));      // max ~1%
+    
+    // Try to restore previously selected precision in new steps list
+    int newIndex = -1;
+    if (!previousPrecision.isEmpty())
+    {
+        newIndex = m_precisionSteps.indexOf(previousPrecision);
+    }
+    
+    if (newIndex >= 0)
+    {
+        // Found same precision in new list - keep it
+        m_currentPrecisionIndex = newIndex;
+        m_currentPrecision = previousPrecision;
+    }
+    else
+    {
+        // Default: select 4th element (index 3)
+        m_currentPrecisionIndex = 3;
+        m_currentPrecision = m_precisionSteps.at(3);
+    }
+    
+    emit precisionStepsChanged();
+    emit currentPrecisionChanged();
+}
 
+QString SrvDexOrderBookWorker::roundPrice(const QString &price, const QString &precision)
+{
+    // floor(price / precision) * precision
+    DapCoinCalculator calc;
+    
+    if (price.isEmpty() || precision.isEmpty())
+    {
+        return price;
+    }
+    
+    // IMPORTANT: Dap::Coin interprets numbers without decimal point as DATOSHI!
+    // "1" = 1 datoshi = 0.000000000000000001 coins
+    // We need to add ".0" to ensure numbers are interpreted as COINS
+    QString priceCoins = price;
+    if (!priceCoins.contains('.'))
+    {
+        priceCoins += ".0";
+    }
+    
+    QString precisionCoins = precision;
+    if (!precisionCoins.contains('.'))
+    {
+        precisionCoins += ".0";
+    }
+    
+    // Check if price is less than precision - return "0" to group all small values
+    if (calc.isLess(priceCoins, precisionCoins))
+    {
+        return "0";
+    }
+    
+    // Divide price by precision
+    QString divided = calc.divide(priceCoins, precisionCoins);
+    if (divided.isEmpty())
+    {
+        return price;
+    }
+    
+    // Get floor (truncate to integer)
+    int dotPos = divided.indexOf('.');
+    QString floored = (dotPos == -1) ? divided : divided.left(dotPos);
+    if (floored.isEmpty() || floored == "-")
+    {
+        floored = "0";
+    }
+    
+    // Add ".0" to floored number for multiplication
+    if (!floored.contains('.'))
+    {
+        floored += ".0";
+    }
+    
+    // Multiply back by precision
+    QString result = calc.multiply(floored, precisionCoins);
+    return result.isEmpty() ? price : result;
+}
 
-
-
-
-
-
-
+void SrvDexOrderBookWorker::groupOrdersByPrecision()
+{
+    if (m_currentPrecision.isEmpty())
+    {
+        return;
+    }
+    
+    // Optimization: check if regrouping is needed
+    QString firstAskPrice = m_rawAsks.isEmpty() ? QString() : m_rawAsks.first().price;
+    QString firstBidPrice = m_rawBids.isEmpty() ? QString() : m_rawBids.first().price;
+    
+    bool dataChanged = (m_rawAsks.size() != m_lastAsksCount) ||
+                       (m_rawBids.size() != m_lastBidsCount) ||
+                       (firstAskPrice != m_lastFirstAskPrice) ||
+                       (firstBidPrice != m_lastFirstBidPrice);
+    
+    bool precisionChanged = (m_currentPrecision != m_lastGroupedPrecision);
+    
+    if (!dataChanged && !precisionChanged)
+    {
+        // Nothing changed - skip expensive regrouping
+        return;
+    }
+    
+    // Update cache
+    m_lastGroupedPrecision = m_currentPrecision;
+    m_lastAsksCount = m_rawAsks.size();
+    m_lastBidsCount = m_rawBids.size();
+    m_lastFirstAskPrice = firstAskPrice;
+    m_lastFirstBidPrice = firstBidPrice;
+    
+    DapCoinCalculator calc;
+    
+    // Group asks by rounded price
+    QMap<QString, SrvDexOrderBookItem> groupedAsks;
+    for (const SrvDexOrderBookItem &item : m_rawAsks)
+    {
+        QString roundedPrice = roundPrice(item.price, m_currentPrecision);
+        
+        if (groupedAsks.contains(roundedPrice))
+        {
+            // Sum volumes
+            SrvDexOrderBookItem &existing = groupedAsks[roundedPrice];
+            existing.amount = calc.add(existing.amount, item.amount);
+            existing.volumeBase = existing.amount;
+            existing.total = calc.add(existing.total, item.total);
+            existing.volumeQuote = existing.total;
+            existing.ordersCount += item.ordersCount;
+        }
+        else
+        {
+            SrvDexOrderBookItem grouped = item;
+            grouped.price = roundedPrice;
+            groupedAsks.insert(roundedPrice, grouped);
+        }
+    }
+    
+    // Group bids by rounded price
+    QMap<QString, SrvDexOrderBookItem> groupedBids;
+    for (const SrvDexOrderBookItem &item : m_rawBids)
+    {
+        QString roundedPrice = roundPrice(item.price, m_currentPrecision);
+        
+        if (groupedBids.contains(roundedPrice))
+        {
+            // Sum volumes
+            SrvDexOrderBookItem &existing = groupedBids[roundedPrice];
+            existing.amount = calc.add(existing.amount, item.amount);
+            existing.volumeBase = existing.amount;
+            existing.total = calc.add(existing.total, item.total);
+            existing.volumeQuote = existing.total;
+            existing.ordersCount += item.ordersCount;
+        }
+        else
+        {
+            SrvDexOrderBookItem grouped = item;
+            grouped.price = roundedPrice;
+            groupedBids.insert(roundedPrice, grouped);
+        }
+    }
+    
+    // Convert to lists (QMap keeps keys sorted)
+    QList<SrvDexOrderBookItem> asksList = groupedAsks.values();
+    QList<SrvDexOrderBookItem> bidsList = groupedBids.values();
+    
+    // Asks should be sorted ascending (lowest price first near spread)
+    // Bids should be sorted descending (highest price first near spread)
+    std::sort(bidsList.begin(), bidsList.end(), [](const SrvDexOrderBookItem &a, const SrvDexOrderBookItem &b)
+    {
+        return a.price.toDouble() > b.price.toDouble();
+    });
+    
+    // Recalculate depth for grouped data
+    calculateDepth(asksList);
+    calculateDepth(bidsList);
+    
+    // Update models
+    m_asksModel->updateModel(asksList);
+    m_bidsModel->updateModel(bidsList);
+    
+    // Recalculate ratios
+    calculateRatios();
+    
+    emit orderBookUpdated();
+}

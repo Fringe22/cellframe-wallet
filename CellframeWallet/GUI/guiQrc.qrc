@@ -758,6 +758,7 @@
         <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexCancelPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexDonePopup.qml</file>
         <file>horizontalMode/forms/Dex/DapDexScreen.qml</file>
         <file>horizontalMode/forms/Dex/DapDexTab.qml</file>

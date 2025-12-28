@@ -60,6 +60,7 @@ Rectangle {
     property alias doneCreateTxPopup: doneCreateTxPopup
     property alias srvDexConfirmPopup: srvDexConfirmPopup
     property alias srvDexDonePopup: srvDexDonePopup
+    property alias srvDexCancelPopup: srvDexCancelPopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -313,6 +314,15 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 20
+    }
+
+    SrvDexCancelPopup {
+        id: srvDexCancelPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
     }
 
     property alias infoItem: popupInfo

@@ -12,6 +12,17 @@ Flickable
     contentHeight: content.implicitHeight
     clip: true
 
+    // Signal for purchase order from OrdersTabs
+    signal purchaseOrderRequested(var orderData)
+
+    // Alias for CreateOrder form
+    property alias createOrderForm: createOrderForm
+
+    // Handle purchase order request - switch to By Hash and fill order data
+    onPurchaseOrderRequested: function(orderData) {
+        createOrderForm.setOrderForPurchase(orderData)
+    }
+
     // TapHandler to clear focus from inputs on any tap
     TapHandler {
         onTapped: forceActiveFocus()
@@ -94,6 +105,7 @@ Flickable
                     Layout.topMargin: 20 * pt
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    onPurchaseRequested: function(orderData) { dexScreen.purchaseOrderRequested(orderData) }
                 }
             }
 

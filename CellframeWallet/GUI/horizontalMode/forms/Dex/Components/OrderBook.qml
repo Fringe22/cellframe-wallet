@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "qrc:/widgets"
 
 Rectangle {
     id: root
@@ -10,9 +11,6 @@ Rectangle {
 
     // Filter mode: 0 = both, 1 = bids only, 2 = asks only
     property int filterMode: 0
-
-    // Precision filter
-    property string precision: "0.0001"
 
     // Models from srvDexModule
     property var asksModel: srvDexAsksModel
@@ -109,53 +107,128 @@ Rectangle {
                 }
             }
 
-            // Precision filter
-            Rectangle {
-                Layout.preferredWidth: 69 * pt
+            // Precision filter ComboBox
+            ComboBox {
+                id: precisionCombo
+                Layout.preferredWidth: 85 * pt
                 Layout.preferredHeight: 24 * pt
-                color: currTheme.thirdBackground
-                radius: 4 * pt
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 6 * pt
-                    anchors.rightMargin: 6 * pt
-                    spacing: 2 * pt
-
-                    Text {
-                        text: root.precision
-                        font: mainFont.dapFont.medium12
-                        color: currTheme.white
-                    }
-
-                    Canvas {
-                        id: dropdownArrow
-                        Layout.preferredWidth: 12 * pt
-                        Layout.preferredHeight: 12 * pt
-
-                        property color arrowColor: currTheme.lightGray
-
-                        onArrowColorChanged: requestPaint()
-
-                        onPaint: {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.fillStyle = arrowColor
-                            ctx.beginPath()
-                            ctx.moveTo(1 * pt, 3 * pt)
-                            ctx.lineTo(6 * pt, 8 * pt)
-                            ctx.lineTo(11 * pt, 3 * pt)
-                            ctx.closePath()
-                            ctx.fill()
-                        }
-
-                        Component.onCompleted: requestPaint()
+                model: srvDexModule.orderBookWorker ? srvDexModule.orderBookWorker.precisionSteps : []
+                // Don't use binding for currentIndex - it breaks when model changes
+                // Instead, set it explicitly via Connections below
+                
+                onActivated: function(index) {
+                    if (srvDexModule.orderBookWorker && index >= 0)
+                    {
+                        srvDexModule.orderBookWorker.setCurrentPrecision(currentText)
                     }
                 }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
+                
+                Component.onCompleted: {
+                    if (srvDexModule.orderBookWorker)
+                    {
+                        currentIndex = srvDexModule.orderBookWorker.currentPrecisionIndex
+                    }
+                }
+                
+                background: Rectangle {
+                    color: currTheme.thirdBackground
+                    radius: 4 * pt
+                }
+                
+                contentItem: Text {
+                    leftPadding: 8 * pt
+                    text: precisionCombo.displayText
+                    font: mainFont.dapFont.medium12
+                    color: currTheme.white
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+                
+                indicator: Canvas {
+                    id: dropdownArrow
+                    x: precisionCombo.width - width - 6 * pt
+                    y: (precisionCombo.height - height) / 2
+                    width: 12 * pt
+                    height: 12 * pt
+                    
+                    property color arrowColor: currTheme.lightGray
+                    
+                    onArrowColorChanged: requestPaint()
+                    
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.reset()
+                        ctx.fillStyle = arrowColor
+                        ctx.beginPath()
+                        ctx.moveTo(1 * pt, 3 * pt)
+                        ctx.lineTo(6 * pt, 8 * pt)
+                        ctx.lineTo(11 * pt, 3 * pt)
+                        ctx.closePath()
+                        ctx.fill()
+                    }
+                    
+                    Component.onCompleted: requestPaint()
+                }
+                
+                delegate: ItemDelegate {
+                    width: precisionCombo.width
+                    height: 28 * pt
+                    
+                    contentItem: Text {
+                        text: modelData
+                        font: mainFont.dapFont.medium12
+                        color: currTheme.white
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 8 * pt
+                    }
+                    
+                    background: Rectangle {
+                        color: highlighted ? currTheme.thirdBackground : currTheme.secondaryBackground
+                    }
+                    
+                    highlighted: precisionCombo.highlightedIndex === index
+                }
+                
+                popup: Popup {
+                    y: precisionCombo.height
+                    width: precisionCombo.width
+                    implicitHeight: contentItem.implicitHeight
+                    padding: 0
+                    
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: precisionCombo.popup.visible ? precisionCombo.delegateModel : null
+                        currentIndex: precisionCombo.highlightedIndex
+                    }
+                    
+                    background: Rectangle {
+                        color: currTheme.secondaryBackground
+                        radius: 4 * pt
+                        border.color: currTheme.thirdBackground
+                        border.width: 1
+                    }
+                }
+                
+                Connections {
+                    target: srvDexModule.orderBookWorker
+                    
+                    function onPrecisionStepsChanged() {
+                        // Model changed - restore index after model updates
+                        Qt.callLater(function() {
+                            if (srvDexModule.orderBookWorker)
+                            {
+                                precisionCombo.currentIndex = srvDexModule.orderBookWorker.currentPrecisionIndex
+                            }
+                        })
+                    }
+                    
+                    function onCurrentPrecisionChanged() {
+                        if (srvDexModule.orderBookWorker)
+                        {
+                            precisionCombo.currentIndex = srvDexModule.orderBookWorker.currentPrecisionIndex
+                        }
+                    }
                 }
             }
         }
@@ -248,60 +321,65 @@ Rectangle {
             readonly property int itemLimit: root.filterMode === 0 ? root.maxItemsBoth : root.maxItemsSingle
             readonly property real spreadHeight: 32 * pt
 
-            // Asks (sells) - reversed order
-            ListView {
-                id: asksList
+            // Asks (sells) - reversed order using Column + Repeater for stability
+            Item {
+                id: asksContainer
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.filterMode === 1 ? 0 : (listsContainer.itemLimit * root.rowHeight * pt)
                 visible: root.filterMode !== 1
-                interactive: false
                 clip: true
-                verticalLayoutDirection: ListView.BottomToTop
-                model: root.asksModel
+                
+                Column {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    
+                    Repeater {
+                        id: asksRepeater
+                        model: root.asksModel
+                        
+                        delegate: Item {
+                            width: asksContainer.width
+                            height: index < listsContainer.itemLimit ? root.rowHeight * pt : 0
+                            visible: index < listsContainer.itemLimit
 
-                delegate: Item {
-                    width: asksList.width
-                    height: index < listsContainer.itemLimit ? root.rowHeight * pt : 0
-                    visible: index < listsContainer.itemLimit
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: parent.width * (model.depth || 0)
+                                color: Qt.rgba(currTheme.red.r, currTheme.red.g, currTheme.red.b, 0.24)
+                            }
 
-                    Rectangle {
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: parent.width * (model.depth || 0)
-                        color: Qt.rgba(currTheme.red.r, currTheme.red.g, currTheme.red.b, 0.24)
-                    }
+                            Row {
+                                anchors.fill: parent
 
-                    Row {
-                        anchors.fill: parent
+                                DapBigText {
+                                    width: parent.width / 3
+                                    height: parent.height
+                                    fullText: model && model.price !== undefined ? model.price : ""
+                                    textFont: mainFont.dapFont.regular12
+                                    textColor: currTheme.red
+                                }
 
-                        Text {
-                            width: parent.width / 3
-                            height: parent.height
-                            text: model && model.price !== undefined ? model.price : ""
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.red
-                            verticalAlignment: Text.AlignVCenter
-                        }
+                                DapBigText {
+                                    width: parent.width / 3
+                                    height: parent.height
+                                    fullText: model && model.amount !== undefined ? model.amount : ""
+                                    textFont: mainFont.dapFont.regular12
+                                    textColor: currTheme.white
+                                    horizontalAlign: Text.AlignRight
+                                }
 
-                        Text {
-                            width: parent.width / 3
-                            height: parent.height
-                            text: model && model.amount !== undefined ? model.amount : ""
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.white
-                            horizontalAlignment: Text.AlignRight
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        Text {
-                            width: parent.width / 3
-                            height: parent.height
-                            text: model && model.total !== undefined ? model.total : ""
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.white
-                            horizontalAlignment: Text.AlignRight
-                            verticalAlignment: Text.AlignVCenter
+                                DapBigText {
+                                    width: parent.width / 3
+                                    height: parent.height
+                                    fullText: model && model.total !== undefined ? model.total : ""
+                                    textFont: mainFont.dapFont.regular12
+                                    textColor: currTheme.white
+                                    horizontalAlign: Text.AlignRight
+                                }
+                            }
                         }
                     }
                 }
@@ -317,7 +395,11 @@ Rectangle {
                 spacing: 4 * pt
 
                 Text {
-                    text: root.currentPrice > 0 ? root.currentPrice.toFixed(4) : "—"
+                    text: root.currentPrice > 0 
+                        ? root.currentPrice.toFixed(4) 
+                        : (srvDexModule.orderBookWorker && srvDexModule.orderBookWorker.midPrice 
+                            ? srvDexModule.orderBookWorker.midPrice 
+                            : "—")
                     font: mainFont.dapFont.bold18
                     color: srvDexModule.chartWorker.isPriceUp ? currTheme.green : currTheme.red
                     anchors.verticalCenter: parent.verticalCenter
@@ -358,59 +440,65 @@ Rectangle {
                 }
             }
 
-            // Bids (buys)
-            ListView {
-                id: bidsList
+            // Bids (buys) - using Column + Repeater for stability
+            Item {
+                id: bidsContainer
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.filterMode === 2 ? 0 : (listsContainer.itemLimit * root.rowHeight * pt)
                 visible: root.filterMode !== 2
-                interactive: false
                 clip: true
-                model: root.bidsModel
+                
+                Column {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    
+                    Repeater {
+                        id: bidsRepeater
+                        model: root.bidsModel
+                        
+                        delegate: Item {
+                            width: bidsContainer.width
+                            height: index < listsContainer.itemLimit ? root.rowHeight * pt : 0
+                            visible: index < listsContainer.itemLimit
 
-                delegate: Item {
-                    width: bidsList.width
-                    height: index < listsContainer.itemLimit ? root.rowHeight * pt : 0
-                    visible: index < listsContainer.itemLimit
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: parent.width * (model.depth || 0)
+                                color: Qt.rgba(currTheme.green.r, currTheme.green.g, currTheme.green.b, 0.12)
+                            }
 
-                    Rectangle {
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: parent.width * (model.depth || 0)
-                        color: Qt.rgba(currTheme.green.r, currTheme.green.g, currTheme.green.b, 0.12)
-                    }
+                            Row {
+                                anchors.fill: parent
 
-                    Row {
-                        anchors.fill: parent
+                                DapBigText {
+                                    width: parent.width / 3
+                                    height: parent.height
+                                    fullText: model && model.price !== undefined ? model.price : ""
+                                    textFont: mainFont.dapFont.regular12
+                                    textColor: currTheme.green
+                                }
 
-                        Text {
-                            width: parent.width / 3
-                            height: parent.height
-                            text: model && model.price !== undefined ? model.price : ""
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.green
-                            verticalAlignment: Text.AlignVCenter
-                        }
+                                DapBigText {
+                                    width: parent.width / 3
+                                    height: parent.height
+                                    fullText: model && model.amount !== undefined ? model.amount : ""
+                                    textFont: mainFont.dapFont.regular12
+                                    textColor: currTheme.white
+                                    horizontalAlign: Text.AlignRight
+                                }
 
-                        Text {
-                            width: parent.width / 3
-                            height: parent.height
-                            text: model && model.amount !== undefined ? model.amount : ""
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.white
-                            horizontalAlignment: Text.AlignRight
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        Text {
-                            width: parent.width / 3
-                            height: parent.height
-                            text: model && model.total !== undefined ? model.total : ""
-                            font: mainFont.dapFont.regular12
-                            color: currTheme.white
-                            horizontalAlignment: Text.AlignRight
-                            verticalAlignment: Text.AlignVCenter
+                                DapBigText {
+                                    width: parent.width / 3
+                                    height: parent.height
+                                    fullText: model && model.total !== undefined ? model.total : ""
+                                    textFont: mainFont.dapFont.regular12
+                                    textColor: currTheme.white
+                                    horizontalAlign: Text.AlignRight
+                                }
+                            }
                         }
                     }
                 }

@@ -12,6 +12,9 @@ Rectangle {
     color: currTheme.secondaryBackground
     radius: 12 * pt
 
+    // Signal to request purchase of order
+    signal purchaseRequested(var orderData)
+
     // Coin calculator for precise math
     DapCoinCalculator {
         id: coinCalculator
@@ -756,6 +759,16 @@ Rectangle {
                                     if (model && model.hash)
                                     {
                                         console.log("Purchase order:", model.hash)
+                                        root.purchaseRequested({
+                                            hash: model.hash,
+                                            price: model.price,
+                                            amount: model.amount,
+                                            side: model.side,
+                                            baseToken: model.baseToken,
+                                            quoteToken: model.quoteToken,
+                                            minFillPolicy: model.minFillPolicy || "any",
+                                            minFillValue: model.minFillValue || ""
+                                        })
                                     }
                                 }
                             }
@@ -785,8 +798,16 @@ Rectangle {
                                 {
                                     if (model && model.hash)
                                     {
-                                        console.log("Close order:", model.hash)
-                                        // TODO: srvDexModule.closeOrder(model.hash)
+                                        console.log("Cancel order:", model.hash)
+                                        mainWindow.srvDexCancelPopup.show({
+                                            orderHash: model.hash,
+                                            orderPrice: model.price,
+                                            orderAmount: model.amount,
+                                            orderSide: model.side,
+                                            baseToken: model.baseToken,
+                                            quoteToken: model.quoteToken,
+                                            fee: "0.05"
+                                        })
                                     }
                                 }
                             }

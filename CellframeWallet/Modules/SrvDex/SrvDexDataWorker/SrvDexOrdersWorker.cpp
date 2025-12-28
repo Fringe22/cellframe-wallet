@@ -98,6 +98,10 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         item.baseToken = m_currentBaseToken;
         item.quoteToken = m_currentQuoteToken;
 
+        // Parse min fill policy and value
+        item.minFillPolicy = orderObj.value("fill_policy").toString();
+        item.minFillValue = orderObj.value("min_fill").toString();
+
         items.append(item);
     }
     

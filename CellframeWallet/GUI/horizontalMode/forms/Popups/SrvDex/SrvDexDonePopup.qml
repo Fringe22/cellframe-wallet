@@ -56,6 +56,9 @@ PopupDoneCreateTX
                 case "byHash":
                     mainMessage = qsTr("Order\nPurchased!")
                     break
+                case "cancel":
+                    mainMessage = qsTr("Order\nCancelled!")
+                    break
                 default:
                     mainMessage = qsTr("Transaction\nSuccessful!")
             }

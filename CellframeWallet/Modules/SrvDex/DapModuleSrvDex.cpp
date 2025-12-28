@@ -163,6 +163,7 @@ void DapModuleSrvDex::requestOrderBook()
     request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
+    request[Dap::KeysParam::DEPTH] = 30;
 
     DapTaskRunner::run("DapGetSrvDexOrderBookCommand", request,
                        this, &DapModuleSrvDex::onOrderBookResponse);
@@ -785,9 +786,22 @@ void DapModuleSrvDex::onCreateOrderResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": { "key": "result", "value": { ... } } }
-    QJsonObject resultObj = rootObj.value("result").toObject();
-    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    // Result structure: { "result": [ { "tx_hash": "...", ... } ] }
+    QVariantMap result;
+    QJsonValue resultValue = rootObj.value("result");
+    if (resultValue.isArray())
+    {
+        QJsonArray resultArray = resultValue.toArray();
+        if (!resultArray.isEmpty())
+        {
+            result = resultArray.first().toObject().toVariantMap();
+        }
+    }
+    else if (resultValue.isObject())
+    {
+        QJsonObject resultObj = resultValue.toObject();
+        result = resultObj.value("value").toObject().toVariantMap();
+    }
     emit orderCreated(result);
 
     // Refresh orders list
@@ -814,9 +828,17 @@ void DapModuleSrvDex::onRemoveOrderResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": { "key": "result", "value": { ... } } }
-    QJsonObject resultObj = rootObj.value("result").toObject();
-    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    // Result structure: { "result": [ { "command": "order", "tx_hash": "..." } ] }
+    QVariantMap result;
+    QJsonValue resultValue = rootObj.value("result");
+    if (resultValue.isArray() && !resultValue.toArray().isEmpty())
+    {
+        result = resultValue.toArray().first().toObject().toVariantMap();
+    }
+    else if (resultValue.isObject())
+    {
+        result = resultValue.toObject().toVariantMap();
+    }
     emit orderRemoved(result);
 
     // Refresh orders list
@@ -872,9 +894,17 @@ void DapModuleSrvDex::onPurchaseResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": { "key": "result", "value": { ... } } }
-    QJsonObject resultObj = rootObj.value("result").toObject();
-    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    // Result structure: { "result": [ { "command": "purchase", "tx_hash": "..." } ] }
+    QVariantMap result;
+    QJsonValue resultValue = rootObj.value("result");
+    if (resultValue.isArray() && !resultValue.toArray().isEmpty())
+    {
+        result = resultValue.toArray().first().toObject().toVariantMap();
+    }
+    else if (resultValue.isObject())
+    {
+        result = resultValue.toObject().toVariantMap();
+    }
     emit purchaseCompleted(result);
 
     // Refresh data
