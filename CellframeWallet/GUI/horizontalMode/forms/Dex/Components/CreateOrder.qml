@@ -496,6 +496,18 @@ Rectangle {
         root.rateUpdatedFromModule()
     }
 
+    // Update fee and reset form when network changes
+    onCurrentNetworkChanged:
+    {
+        if (currentNetwork !== "")
+        {
+            walletModule.updateFee(currentNetwork)
+            // Full reset on network change
+            root.clearForm(true)
+            root.clearLoadedOrder()
+        }
+    }
+
     // Initialize on component load
     Component.onCompleted:
     {
@@ -509,6 +521,7 @@ Rectangle {
         if (network !== "")
         {
             walletModule.setWalletTokenModel(network)
+            walletModule.updateFee(network)
             root.currentNetwork = network
             updateBalances()
         }
@@ -979,6 +992,7 @@ Rectangle {
                         var calcReceive = root.calculate(payValue, root.getMathRate(rate), false)
                         limitReceiveBlock.text = calcReceive
                         root.receiveAmount = calcReceive
+                        limitReceiveBlock.input.cursorPosition = 0
                     }
                 }
             }
@@ -1132,6 +1146,7 @@ Rectangle {
                         {
                             var rate = text || root.effectiveRate
                             limitReceiveBlock.text = root.calculate(payValue, root.getMathRate(rate), false)
+                            limitReceiveBlock.input.cursorPosition = 0
                         }
                     }
                 }
@@ -1171,6 +1186,7 @@ Rectangle {
                                 var result = coinCalculator.subtract(currentVal, step)
                                 if (coinCalculator.isLess(result, "0.0")) result = "0.0"
                                 limitPriceInput.text = result
+                                limitPriceInput.cursorPosition = 0
                                 root.recalculateLimitWithRate(result)
                             }
                         }
@@ -1203,6 +1219,7 @@ Rectangle {
                                 var step = root.getRateStep(currentVal)
                                 var result = coinCalculator.add(currentVal, step)
                                 limitPriceInput.text = result
+                                limitPriceInput.cursorPosition = 0
                                 root.recalculateLimitWithRate(result)
                             }
                         }
@@ -1225,6 +1242,7 @@ Rectangle {
                 function onOrderDataLoaded()
                 {
                     hashInput.text = root.orderHash
+                    hashInput.cursorPosition = 0
                     byHashPayBlock.text = ""
                     byHashReceiveBlock.text = ""
                 }
@@ -1271,6 +1289,7 @@ Rectangle {
                         font: mainFont.dapFont.semiBold18
                         backgroundColor: "transparent"
                         defaultPlaceholderText: "0x..."
+                        validator: RegularExpressionValidator { regularExpression: /[0-9A-Za-zx]*/ }
                         onTextChanged:
                         {
                             root.orderHash = text
@@ -1281,6 +1300,8 @@ Rectangle {
                             if (!activeFocus && text === "")
                                 placeholderText = defaultPlaceholderText
                         }
+
+                        DapContextMenu {}
                     }
 
                     Rectangle {
@@ -1412,19 +1433,26 @@ Rectangle {
                     showTokenArrow: false
                     onMaxClicked:
                     {
-                        // Use available amount or pay balance, whichever is smaller
-                        var maxAmount = root.loadedOrderAmount
-                        if (coinCalculator.isLess(root.payBalance, maxAmount))
-                        {
-                            maxAmount = root.payBalance
-                        }
-                        byHashPayBlock.text = maxAmount
-                        root.payAmount = maxAmount
-                        // Calculate receive amount
+                        // loadedOrderAmount is in RECEIVE token (base)
+                        // Need to calculate max PAY = loadedOrderAmount * rate
                         var rate = root.loadedOrderRate
-                        var calcReceive = root.calculate(maxAmount, rate, false)
-                        byHashReceiveBlock.text = calcReceive
-                        root.receiveAmount = calcReceive
+                        var maxReceive = root.loadedOrderAmount
+                        var maxPay = root.calculate(maxReceive, rate, true)  // multiply
+                        
+                        // If pay balance is less than calculated max, limit by balance
+                        if (coinCalculator.isLess(root.payBalance, maxPay))
+                        {
+                            maxPay = root.payBalance
+                            // Recalculate receive based on limited pay
+                            maxReceive = root.calculate(maxPay, rate, false)  // divide
+                        }
+                        
+                        byHashPayBlock.text = maxPay
+                        root.payAmount = maxPay
+                        byHashPayBlock.input.cursorPosition = 0
+                        byHashReceiveBlock.text = maxReceive
+                        root.receiveAmount = maxReceive
+                        byHashReceiveBlock.input.cursorPosition = 0
                     }
                     onTextEdited: function(value)
                     {
@@ -1441,6 +1469,7 @@ Rectangle {
                             byHashReceiveBlock.text = calcReceive
                             root.receiveAmount = calcReceive
                         }
+                        byHashReceiveBlock.input.cursorPosition = 0
                     }
                 }
 
@@ -1470,6 +1499,7 @@ Rectangle {
                             byHashPayBlock.text = calcPay
                             root.payAmount = calcPay
                         }
+                        byHashPayBlock.input.cursorPosition = 0
                     }
                 }
             }
@@ -1623,6 +1653,13 @@ Rectangle {
                             {
                                 root.clearLoadedOrder()
                             }
+                            // Clear amounts when switching modes
+                            if (root.orderType !== modelData.type)
+                            {
+                                root.payAmount = ""
+                                root.receiveAmount = ""
+                                root.clearInputFields()
+                            }
                             root.orderType = modelData.type
                             root.updateBalances()
                         }
@@ -1707,14 +1744,27 @@ Rectangle {
 
                     if (!root.payAmount || root.payAmount === "" || root.payAmount === "0")
                     {
-                        showInfoNotification(qsTr("Enter amount"), "no_icon.png")
+                        showInfoNotification(qsTr("Enter pay amount"), "no_icon.png")
+                        return
+                    }
+                    
+                    if (!root.receiveAmount || root.receiveAmount === "" || root.receiveAmount === "0")
+                    {
+                        showInfoNotification(qsTr("Enter receive amount"), "no_icon.png")
                         return
                     }
 
                     // Prepare data for confirmation popup
                     var opType = ""
                     var cliRate = ""
-                    var fee = "0.05" // TODO: Get from network fee settings
+                    
+                    // Get fee from network settings
+                    var network = srvDexModule.networkFilter || srvDexModule.network || ""
+                    var feeInfo = walletModule.getFee(network)
+                    var fee = feeInfo.validator_fee || "0.05"
+                    // #region agent log
+                    console.log("[DEBUG] getFee result:", JSON.stringify(feeInfo), "network:", network)
+                    // #endregion
 
                     switch (root.orderType)
                     {
@@ -1741,6 +1791,24 @@ Rectangle {
                                 showInfoNotification(qsTr("Load order first"), "no_icon.png")
                                 return
                             }
+                            // Validate that receive amount doesn't exceed available amount
+                            if (root.receiveAmount && root.loadedOrderAmount)
+                            {
+                                // Normalize values for comparison
+                                var userReceive = root.normalizeNumber(String(root.receiveAmount))
+                                var available = root.normalizeNumber(String(root.loadedOrderAmount))
+                                // Ensure decimal point for comparison
+                                if (userReceive.indexOf(".") === -1) userReceive += ".0"
+                                if (available.indexOf(".") === -1) available += ".0"
+                                
+                                if (coinCalculator.isGreater(userReceive, available))
+                                {
+                                    console.log("[CreateOrder] Error: Amount exceeds available:",
+                                                userReceive, ">", available)
+                                    showInfoNotification(qsTr("Amount exceeds available in order"), "no_icon.png")
+                                    return
+                                }
+                            }
                             opType = "byHash"
                             cliRate = root.loadedOrderRate
                             break
@@ -1760,6 +1828,8 @@ Rectangle {
                         rate: cliRate,
                         orderHash: root.orderHash,
                         fee: fee,
+                        networkFee: feeInfo.network_fee || "0.0",
+                        networkFeeTicker: feeInfo.fee_ticker || "",
                         baseToken: root.baseToken,
                         quoteToken: root.quoteToken
                     })

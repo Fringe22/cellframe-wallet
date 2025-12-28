@@ -443,14 +443,14 @@ Rectangle {
             name: qsTr("Console")
             show: true
         }
-        ListElement {
-            tag: "DEX"
-            name: qsTr("DEX")
-            show: true
-        }
+        // ListElement {
+        //     tag: "DEX"
+        //     name: qsTr("DEX")
+        //     show: true
+        // }
         ListElement {
             tag: "DEX-2"
-            name: qsTr("DEX-2")
+            name: qsTr("DEX")
             show: true
         }
         ListElement {
@@ -496,15 +496,15 @@ Rectangle {
                 tag: "DEX",
                 name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
-                showTab: true,
+                showTab: false,  // Hidden - old DEX
                 page: stockScreenPath
             });
 
             append({
                 tag: "DEX-2",
-                name: qsTr("DEX-2"),
+                name: qsTr("DEX Beta"),
                 bttnIco: "icon_exchange.svg",
-                showTab: true,
+                showTab: app.nodeMode === 0,  // Only in local mode
                 page: dexScreenPath
             });
 
@@ -1015,9 +1015,23 @@ Rectangle {
         {
             var tabTag = modelMenuTab.get(j).tag;
 
+            // DEX (old) - always hidden
+            if (tabTag === "DEX")
+            {
+                modelMenuTab.setProperty(j, "showTab", false);
+                continue;
+            }
+
+            // DEX-2 - only in local mode
+            if (tabTag === "DEX-2")
+            {
+                modelMenuTab.setProperty(j, "showTab", app.nodeMode === 0);
+                continue;
+            }
+
             if(app.nodeMode !== 0) 
             {
-                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
+                if(tabTag === "Console" && app.nodeMode === 2) 
                 {
                     modelMenuTab.setProperty(j, "showTab", false);
                 }

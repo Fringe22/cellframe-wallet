@@ -22,7 +22,7 @@ FocusScope {
         selectByMouse: true
         font: mainFont.dapFont.regular14
 //        wrapMode: TextField.WrapAnywhere
-        regExpValidator: /[0-9A-Za-z\-\_\:\.\(\)\?\<\>\@\[\]\{\}\+\'\"\,\s*]+/
+        regExpValidator: /[0-9A-Za-z\-\_\:\.\(\)\?\<\>\@\[\]\{\}\+\'\"\,\/\\\=\&\|\#\$\%\^\~\;\!\`\s*]+/
         defaultPlaceholderText: qsTr("Type here...")
 //        background: Rectangle
 //        {

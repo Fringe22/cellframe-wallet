@@ -23,6 +23,9 @@ RowLayout {
         showIndicator: true
         placeholderText: qsTr("Network")
         
+        // Block onCurrentTextChanged during initialization
+        property bool initialized: false
+        
         // Color based on network status
         property string currentNetworkState: ""
         
@@ -32,6 +35,17 @@ RowLayout {
                 currentNetworkState = networkModel.get(currentIndex).networkState || ""
             else
                 currentNetworkState = ""
+        }
+        
+        // Find network index by name
+        function findNetworkIndex(networkName)
+        {
+            for (var i = 0; i < networkModel.count; i++)
+            {
+                if (networkModel.get(i).networkName === networkName)
+                    return i
+            }
+            return -1
         }
         
         indicatorColor: {
@@ -46,10 +60,28 @@ RowLayout {
         borderColor: indicatorColor
         
         onCurrentIndexChanged: updateNetworkState()
-        Component.onCompleted: updateNetworkState()
+        Component.onCompleted: {
+            // Restore network from worker (fix for tab switch desync)
+            if (srvDexModule && srvDexModule.networkFilter)
+            {
+                var savedIndex = findNetworkIndex(srvDexModule.networkFilter)
+                if (savedIndex >= 0 && savedIndex !== currentIndex)
+                {
+                    currentIndex = savedIndex
+                }
+            }
+            
+            updateNetworkState()
+            
+            // Now allow onCurrentTextChanged to update worker
+            initialized = true
+        }
         
         onCurrentTextChanged:
         {
+            // Skip during initialization to preserve worker state
+            if (!initialized) return
+            
             if (currentText && srvDexModule)
             {
                 srvDexModule.setNetworkFilter(currentText)
@@ -71,6 +103,7 @@ RowLayout {
 
     CFWalletButton {
         id: sendButton
+        visible: false  // TODO: temporarily hidden
         text: qsTr("Send")
         iconSource: pathResources + pathTheme + "/icons/other/arrow_up_16.svg"
         onClicked: {
@@ -80,6 +113,7 @@ RowLayout {
 
     CFWalletButton {
         id: receiveButton
+        visible: false  // TODO: temporarily hidden
         text: qsTr("Receive")
         iconSource: pathResources + pathTheme + "/icons/other/arrow_down_16.svg"
         onClicked: {
@@ -89,6 +123,7 @@ RowLayout {
 
     CFWalletButton {
         id: walletStatusButton
+        visible: walletModelList.count > 0
         text: ""
         iconSize: 24 * pt
         iconSource: {
@@ -131,6 +166,7 @@ RowLayout {
 
     CFWalletButton {
         id: themeButton
+        visible: false  // TODO: temporarily hidden
         text: qsTr("")
         iconSource: pathResources + pathTheme + "/icons/other/theme_icon_16.svg"
         onClicked: {
@@ -143,16 +179,28 @@ RowLayout {
         text: qsTr("Support")
         iconSource: pathResources + pathTheme + "/icons/other/support_icon_16.svg"
         onClicked: {
-            // TODO: Open support
+            Qt.openUrlExternally("https://t.me/cellframetechsupport")
         }
     }
 
     Connections {
         target: walletModule
         function onCurrentWalletChanged() {
-            root.currentWalletStatus = walletModule.currentWalletIndex >= 0 
-                ? walletModelList.get(walletModule.currentWalletIndex).statusProtected 
-                : ""
+            root.updateWalletStatus()
         }
+    }
+    
+    // Update wallet status when model data changes (activation/deactivation)
+    Connections {
+        target: walletModelList
+        function onDataChanged() {
+            root.updateWalletStatus()
+        }
+    }
+    
+    function updateWalletStatus() {
+        root.currentWalletStatus = walletModule.currentWalletIndex >= 0 
+            ? walletModelList.get(walletModule.currentWalletIndex).statusProtected 
+            : ""
     }
 }

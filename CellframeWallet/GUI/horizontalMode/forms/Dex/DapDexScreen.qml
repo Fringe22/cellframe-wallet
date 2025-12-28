@@ -30,8 +30,6 @@ Flickable
 
     Component.onCompleted:
     {
-        // Set default network to raiden
-        srvDexModule.setNetworkFilter("raiden")
         srvDexModule.setStatusProcessing(true)
     }
 

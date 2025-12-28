@@ -213,20 +213,20 @@ RowLayout {
                     Layout.fillWidth: true
                     spacing: 0
 
-                    Text {
+                    DapBigText {
                         Layout.fillWidth: true
-                        text: stats.currentPrice
-                        font: mainFont.dapFont.bold18
-                        color: stats.isPriceUp ? currTheme.green : currTheme.red
-                        elide: Text.ElideRight
+                        Layout.preferredHeight: 20 * pt
+                        fullText: stats.currentPrice
+                        textFont: mainFont.dapFont.bold18
+                        textColor: stats.isPriceUp ? currTheme.green : currTheme.red
                     }
 
-                    Text {
+                    DapBigText {
                         Layout.fillWidth: true
-                        text: "$" + stats.priceUsd
-                        font: mainFont.dapFont.regular10
-                        color: currTheme.lightGray
-                        elide: Text.ElideRight
+                        Layout.preferredHeight: 14 * pt
+                        fullText: "$" + stats.priceUsd
+                        textFont: mainFont.dapFont.regular10
+                        textColor: currTheme.lightGray
                     }
                 }
             }
@@ -255,12 +255,12 @@ RowLayout {
                     elide: Text.ElideRight
                 }
 
-                Text {
+                DapBigText {
                     Layout.fillWidth: true
-                    text: stats.change24h
-                    font: mainFont.dapFont.medium12
-                    color: stats.isPriceUp ? currTheme.green : currTheme.red
-                    elide: Text.ElideRight
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.change24h
+                    textFont: mainFont.dapFont.medium12
+                    textColor: stats.change24h.indexOf("-") === 0 ? currTheme.red : currTheme.green
                 }
             }
 
@@ -288,12 +288,12 @@ RowLayout {
                     elide: Text.ElideRight
                 }
 
-                Text {
+                DapBigText {
                     Layout.fillWidth: true
-                    text: stats.high24h
-                    font: mainFont.dapFont.medium12
-                    color: currTheme.white
-                    elide: Text.ElideRight
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.high24h
+                    textFont: mainFont.dapFont.medium12
+                    textColor: currTheme.white
                 }
             }
 
@@ -321,12 +321,12 @@ RowLayout {
                     elide: Text.ElideRight
                 }
 
-                Text {
+                DapBigText {
                     Layout.fillWidth: true
-                    text: stats.low24h
-                    font: mainFont.dapFont.medium12
-                    color: currTheme.white
-                    elide: Text.ElideRight
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.low24h
+                    textFont: mainFont.dapFont.medium12
+                    textColor: currTheme.white
                 }
             }
 
@@ -354,12 +354,12 @@ RowLayout {
                     elide: Text.ElideRight
                 }
 
-                Text {
+                DapBigText {
                     Layout.fillWidth: true
-                    text: stats.volume24h
-                    font: mainFont.dapFont.medium12
-                    color: currTheme.white
-                    elide: Text.ElideRight
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.volume24h
+                    textFont: mainFont.dapFont.medium12
+                    textColor: currTheme.white
                 }
             }
 

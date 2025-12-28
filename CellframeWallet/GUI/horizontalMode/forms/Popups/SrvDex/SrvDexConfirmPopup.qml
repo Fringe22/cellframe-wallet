@@ -60,6 +60,8 @@ BasePopupTransaction
         rate          = hasValue(savedData.rate)          ? savedData.rate          : ""
         orderHash     = hasValue(savedData.orderHash)     ? savedData.orderHash     : ""
         fee           = hasValue(savedData.fee)           ? savedData.fee           : "0.05"
+        networkFee    = hasValue(savedData.networkFee)    ? savedData.networkFee    : "0.0"
+        networkFeeTicker = hasValue(savedData.networkFeeTicker) ? savedData.networkFeeTicker : ""
         baseToken     = hasValue(savedData.baseToken)     ? savedData.baseToken     : ""
         quoteToken    = hasValue(savedData.quoteToken)    ? savedData.quoteToken    : ""
     }
@@ -80,6 +82,8 @@ BasePopupTransaction
         rate = ""
         orderHash = ""
         fee = "0.05"
+        networkFee = "0.0"
+        networkFeeTicker = ""
         baseToken = ""
         quoteToken = ""
         isLoading = false
@@ -96,35 +100,45 @@ BasePopupTransaction
         return currTheme.mainBackground
     }
 
-    // Network fee from module
-    property string networkFee:
+    // Network fee - passed from caller
+    property string networkFee: "0.0"
+    property string networkFeeTicker: ""
+
+    // Calculate total fees (validator_fee + network_fee)
+    property string totalFees: calculateTotalFees()
+
+    function calculateTotalFees()
     {
-        if (dexModule && dexModule.pairsWorker)
-            return dexModule.pairsWorker.feeAmount || "0.0"
-        return "0.0"
+        var feeVal = (root.fee && root.fee !== "") ? root.fee : "0.0"
+        var netFeeVal = (root.networkFee && root.networkFee !== "") ? root.networkFee : "0.0"
+
+        feeVal = feeVal.indexOf(".") === -1 ? feeVal + ".0" : feeVal
+        netFeeVal = netFeeVal.indexOf(".") === -1 ? netFeeVal + ".0" : netFeeVal
+
+        if (!coinCalculator.isValid(feeVal)) feeVal = "0.0"
+        if (!coinCalculator.isValid(netFeeVal)) netFeeVal = "0.0"
+
+        return coinCalculator.add(feeVal, netFeeVal)
     }
 
-    property string networkFeeTicker:
+    // Calculate total payment (amountSell + all fees) - only if same token
+    property string totalPayment: calculateTotalPayment()
+
+    function calculateTotalPayment()
     {
-        if (dexModule && dexModule.pairsWorker)
-            return dexModule.pairsWorker.feeTicker || ""
-        return ""
-    }
+        var amount = (root.amountSell && root.amountSell !== "") ? root.amountSell : "0.0"
+        amount = amount.indexOf(".") === -1 ? amount + ".0" : amount
 
-    // Calculate total payment (amountSell + fee)
-    property string totalPayment: calculateTotal()
+        if (!coinCalculator.isValid(amount)) return root.amountSell || "0.0"
 
-    function calculateTotal()
-    {
-        if (!root.amountSell || root.amountSell === "") return "0.0"
-        if (!root.fee || root.fee === "") return root.amountSell
+        // If sell token matches fee token, add fees to amount
+        if (root.tokenSell === root.networkFeeTicker)
+        {
+            return coinCalculator.add(amount, root.totalFees)
+        }
 
-        var amount = root.amountSell.indexOf(".") === -1 ? root.amountSell + ".0" : root.amountSell
-        var feeVal = root.fee.indexOf(".") === -1 ? root.fee + ".0" : root.fee
-
-        if (!coinCalculator.isValid(amount) || !coinCalculator.isValid(feeVal)) return root.amountSell
-
-        return coinCalculator.add(amount, feeVal)
+        // Otherwise just return amount (fees are in different token)
+        return amount
     }
 
     content: ColumnLayout
@@ -399,10 +413,34 @@ BasePopupTransaction
                     color: currTheme.secondaryBackground
                 }
 
-                // Total
+                // Total fees
                 RowLayout
                 {
                     Layout.fillWidth: true
+                    spacing: 8 * guiApp.scaleFactor
+
+                    Text
+                    {
+                        text: qsTr("Total fees:")
+                        font: mainFont.dapFont.semiBold14
+                        color: currTheme.white
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Text
+                    {
+                        text: root.totalFees + " " + root.networkFeeTicker
+                        font: mainFont.dapFont.semiBold14
+                        color: currTheme.lime
+                    }
+                }
+
+                // Total you pay
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4 * guiApp.scaleFactor
                     spacing: 8 * guiApp.scaleFactor
 
                     Text
@@ -414,9 +452,20 @@ BasePopupTransaction
 
                     Item { Layout.fillWidth: true }
 
+                    // If sell token == fee token, show combined total
                     Text
                     {
+                        visible: root.tokenSell === root.networkFeeTicker
                         text: root.totalPayment + " " + root.tokenSell
+                        font: mainFont.dapFont.semiBold14
+                        color: currTheme.lime
+                    }
+
+                    // If different tokens, show amount + fees separately
+                    Text
+                    {
+                        visible: root.tokenSell !== root.networkFeeTicker
+                        text: root.amountSell + " " + root.tokenSell + " + " + root.totalFees + " " + root.networkFeeTicker
                         font: mainFont.dapFont.semiBold14
                         color: currTheme.lime
                     }

@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
+import Qt.labs.platform as Platform
 
 Item {
     id: root
@@ -17,12 +19,44 @@ Item {
     property var candlesModel: srvDexCandlesModel
     property var pricesModel: srvDexPricesModel
 
+    // Screenshot save dialog
+    FileDialog {
+        id: screenshotDialog
+        title: qsTr("Save Chart Screenshot")
+        fileMode: FileDialog.SaveFile
+        nameFilters: ["PNG Images (*.png)"]
+        defaultSuffix: "png"
+        onAccepted: {
+            mainChart.grabToImage(function(result) {
+                // Convert URL to local path
+                var urlStr = screenshotDialog.selectedFile.toString()
+                var path = urlStr.replace("file://", "")
+                if (result && result.saveToFile(path)) {
+                    console.log("Screenshot saved to:", path)
+                    mainWindow.showInfoNotification(qsTr("Screenshot saved"), "check_icon.png")
+                } else {
+                    console.log("Failed to save screenshot, path:", path)
+                    mainWindow.showInfoNotification(qsTr("Failed to save screenshot"), "no_icon.png")
+                }
+            })
+        }
+    }
+
     // Scrolling / Navigation
     property int scrollOffset: 0
     property real zoomFactor: 1.0
     property bool isLoadingMore: false
 
     signal timeframeChanged(string timeframe)
+
+    Component.onCompleted:
+    {
+        // Sync worker timeframe with QML default (fix for tab switch desync)
+        if (srvDexModule && srvDexModule.chartWorker)
+        {
+            srvDexModule.requestChartHistory(selectedTimeframe)
+        }
+    }
 
     // Load more history when scrolling to left edge
     onScrollOffsetChanged:
@@ -263,7 +297,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked:
                         {
-                            console.log("Screenshot clicked")
+                            screenshotDialog.open()
                         }
                     }
                 }

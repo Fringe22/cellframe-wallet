@@ -8,6 +8,47 @@
 #include "handlers/Factory/DapTaskRunner.h"
 #include "Helpers/CommandKeys.h"
 
+namespace
+{
+    // Check for errors in response JSON (supports multiple error formats)
+    // Returns error message if found, empty string otherwise
+    QString checkResponseErrors(const QJsonObject &rootObj)
+    {
+        // Format 1: { "error": "message" }
+        if (rootObj.contains("error") && !rootObj.value("error").isNull())
+        {
+            return rootObj.value("error").toString();
+        }
+
+        // Format 2: { "result": [ { "errors": [ { "message": "..." } ] } ] }
+        QJsonValue resultValue = rootObj.value("result");
+        if (resultValue.isArray())
+        {
+            QJsonArray resultArray = resultValue.toArray();
+            if (!resultArray.isEmpty())
+            {
+                QJsonObject firstResult = resultArray.first().toObject();
+                if (firstResult.contains("errors"))
+                {
+                    QJsonArray errorsArray = firstResult.value("errors").toArray();
+                    if (!errorsArray.isEmpty())
+                    {
+                        QJsonObject firstError = errorsArray.first().toObject();
+                        QString message = firstError.value("message").toString();
+                        int code = firstError.value("code").toInt();
+                        if (!message.isEmpty())
+                        {
+                            return QString("Error %1: %2").arg(code).arg(message);
+                        }
+                    }
+                }
+            }
+        }
+
+        return QString();
+    }
+}
+
 DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_pairsWorker(nullptr)
@@ -780,9 +821,10 @@ void DapModuleSrvDex::onCreateOrderResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("createOrder", rootObj.value("error").toString());
+        emit transactionError("createOrder", errorMsg);
         return;
     }
 
@@ -822,9 +864,10 @@ void DapModuleSrvDex::onRemoveOrderResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("removeOrder", rootObj.value("error").toString());
+        emit transactionError("removeOrder", errorMsg);
         return;
     }
 
@@ -859,9 +902,10 @@ void DapModuleSrvDex::onUpdateOrderResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("updateOrder", rootObj.value("error").toString());
+        emit transactionError("updateOrder", errorMsg);
         return;
     }
 
@@ -888,9 +932,10 @@ void DapModuleSrvDex::onPurchaseResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("purchase", rootObj.value("error").toString());
+        emit transactionError("purchase", errorMsg);
         return;
     }
 
@@ -926,9 +971,10 @@ void DapModuleSrvDex::onPurchaseMultiResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("purchaseMulti", rootObj.value("error").toString());
+        emit transactionError("purchaseMulti", errorMsg);
         return;
     }
 
@@ -956,9 +1002,10 @@ void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("purchaseAuto", rootObj.value("error").toString());
+        emit transactionError("purchaseAuto", errorMsg);
         return;
     }
 
@@ -999,9 +1046,10 @@ void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
     QJsonDocument doc = QJsonDocument::fromJson(json);
     QJsonObject rootObj = doc.object();
 
-    if (rootObj.contains("error") && !rootObj.value("error").isNull())
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
     {
-        emit transactionError("cancelAll", rootObj.value("error").toString());
+        emit transactionError("cancelAll", errorMsg);
         return;
     }
 

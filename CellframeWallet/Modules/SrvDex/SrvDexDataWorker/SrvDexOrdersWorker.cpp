@@ -288,11 +288,3 @@ QString SrvDexOrdersWorker::formatDate(qint64 timestamp) const
         return dt.toString("dd.MM.yy");
     }
 }
-
-
-
-
-
-
-
-

@@ -11,6 +11,8 @@ ComboBox
     // Wallet module integration
     property alias walletModel: control.model
     property string defaultText: qsTr("Main Wallet")
+    property string emptyText: qsTr("No wallets")
+    property bool hasWallets: control.model && control.model.count > 0
 
     // Style properties
     property color backgroundColor: currTheme.secondaryBackground
@@ -31,7 +33,7 @@ ComboBox
 
     font: mainFont.dapFont.medium14
 
-    displayText: walletModule.currentWalletName || defaultText
+    displayText: hasWallets ? (walletModule.currentWalletName || defaultText) : emptyText
 
     textRole: "walletName"
 
@@ -250,18 +252,17 @@ ComboBox
 
         function onCurrentWalletChanged()
         {
-            control.displayText = walletModule.currentWalletName || control.defaultText
+            control.displayText = control.hasWallets ? (walletModule.currentWalletName || control.defaultText) : control.emptyText
         }
 
-        function onWalletsModelChanged() {
-            control.displayText = walletModule.currentWalletName || control.defaultText
+        function onWalletsModelChanged()
+        {
+            control.displayText = control.hasWallets ? (walletModule.currentWalletName || control.defaultText) : control.emptyText
         }
 
-        function onListWalletChanged() {
-
-            if (walletModule.currentWalletIndex >= 0) {
-                control.displayText = walletModule.currentWalletName || control.defaultText
-            }
+        function onListWalletChanged()
+        {
+            control.displayText = control.hasWallets ? (walletModule.currentWalletName || control.defaultText) : control.emptyText
         }
 
         function onWalletOperationSuccess(message) {

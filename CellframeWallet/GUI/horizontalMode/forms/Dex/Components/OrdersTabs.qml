@@ -82,7 +82,7 @@ Rectangle {
     property int currentTab: 0
 
     // Side filter: "All", "Buy", "Sell"
-    property string sideFilter: "All"
+    property string sideFilter: "Both"
 
     // Truncate hash for display (e.g., "0x97d3...84x9")
     function truncateHash(hash)
@@ -172,6 +172,12 @@ Rectangle {
 
     Component.onCompleted:
     {
+        // Sync worker filter with QML initial state (fix for tab switch desync)
+        if (srvDexModule.ordersWorker)
+        {
+            srvDexModule.ordersWorker.sideFilter = "both"
+        }
+        
         // Find parent Flickable once
         var p = parent
         while (p)
@@ -352,20 +358,20 @@ Rectangle {
                     width: allText.implicitWidth + 12 * pt
                     height: 24 * pt
                     radius: 4 * pt
-                    color: root.sideFilter === "All" ? currTheme.thirdBackground : "transparent"
+                    color: root.sideFilter === "Both" ? currTheme.thirdBackground : "transparent"
 
                     Text {
                         id: allText
                         anchors.centerIn: parent
-                        text: qsTr("All")
+                        text: qsTr("Both")
                         font: mainFont.dapFont.semiBold14
-                        color: root.sideFilter === "All" ? currTheme.white : currTheme.lightGray
+                        color: root.sideFilter === "Both" ? currTheme.white : currTheme.lightGray
                     }
 
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.sideFilter = "All"
+                        onClicked: root.sideFilter = "Both"
                     }
                 }
             }
@@ -544,11 +550,10 @@ Rectangle {
                         )
 
                         Row {
+                            id: availableTextRow
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
-                            anchors.right: parent.right
                             anchors.leftMargin: 8 * pt
-                            anchors.rightMargin: 8 * pt
                             spacing: 0
 
                             Text {
@@ -582,6 +587,7 @@ Rectangle {
                         DapCustomToolTip {
                             visible: availableMouse.containsMouse && (availableColumn.fullValue.length + availableColumn.availableToken.length + 2) > 16
                             contentText: "-" + availableColumn.fullValue + " " + availableColumn.availableToken
+                            x: availableTextRow.x + availableTextRow.width / 2 - width / 2
                             onVisibleChanged: updatePos()
                             bottomRect.visible: false
                         }
@@ -606,11 +612,10 @@ Rectangle {
                         )
 
                         Row {
+                            id: receiveTextRow
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
-                            anchors.right: parent.right
                             anchors.leftMargin: 8 * pt
-                            anchors.rightMargin: 8 * pt
                             spacing: 0
 
                             Text {
@@ -644,6 +649,7 @@ Rectangle {
                         DapCustomToolTip {
                             visible: receiveMouse.containsMouse && (receiveColumn.fullValue.length + receiveColumn.receiveToken.length + 2) > 16
                             contentText: "+" + receiveColumn.fullValue + " " + receiveColumn.receiveToken
+                            x: receiveTextRow.x + receiveTextRow.width / 2 - width / 2
                             onVisibleChanged: updatePos()
                             bottomRect.visible: false
                         }
