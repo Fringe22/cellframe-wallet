@@ -43,6 +43,7 @@ DapRectangleLitAndShaded {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.rightMargin: 8 * guiApp.scaleFactor
+                autoStart: txExplorerModule.isUpdating
                 onClickUpdate: {
                     txExplorerModule.updateHistory();
                     console.log("Update history");
