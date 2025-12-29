@@ -290,8 +290,9 @@ Rectangle {
                 }
             }
 
-            // Tab: Order history
+            // Tab: Order history (temporarily hidden)
             Text {
+                visible: false // TODO: temporarily hidden
                 text: qsTr("Order history") + " (" + root.historyCount + ")"
                 font: mainFont.dapFont.bold15
                 color: root.currentTab === 2 ? currTheme.white : currTheme.lightGray

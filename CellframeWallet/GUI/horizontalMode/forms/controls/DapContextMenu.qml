@@ -42,6 +42,7 @@ MouseArea {
     anchors.fill: parent
     acceptedButtons: Qt.RightButton
     hoverEnabled: true
+    cursorShape: Qt.IBeamCursor
     onClicked: function(mouse)
     {
         selectStart = parent.selectionStart;

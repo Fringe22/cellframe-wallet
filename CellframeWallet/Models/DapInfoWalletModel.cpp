@@ -3,6 +3,7 @@
 #include <QList>
 #include <QMetaEnum>
 #include "QQmlApplicationEngine"
+
 struct ItemItemBridge::Data
 {
     DapInfoWalletModel *model;

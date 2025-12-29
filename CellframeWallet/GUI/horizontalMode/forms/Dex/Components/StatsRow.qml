@@ -15,8 +15,9 @@ RowLayout {
         id: pairButton
         
         property bool isInverted: false
-        property string baseToken: srvDexModule.baseToken || "CELL"
-        property string quoteToken: srvDexModule.quoteToken || "USDT"
+        property string baseToken: srvDexModule.baseToken || ""
+        property string quoteToken: srvDexModule.quoteToken || ""
+        property bool hasPair: baseToken !== "" && quoteToken !== ""
         
         Connections {
             target: srvDexModule.chartWorker
@@ -44,10 +45,11 @@ RowLayout {
             anchors.rightMargin: 12 * pt
             spacing: 6 * pt
             
-            // Token icons (overlapping)
+            // Token icons (overlapping) - hidden when no pair
             Item {
                 Layout.preferredWidth: 40 * pt
                 Layout.preferredHeight: 24 * pt
+                visible: pairButton.hasPair
                 
                 // First token icon - color follows token (base=dark, quote=green)
                 Rectangle {
@@ -84,11 +86,13 @@ RowLayout {
             // Pair text
             Text {
                 Layout.fillWidth: true
-                text: pairButton.isInverted 
-                      ? (pairButton.quoteToken + "/" + pairButton.baseToken)
-                      : (pairButton.baseToken + "/" + pairButton.quoteToken)
+                text: pairButton.hasPair 
+                      ? (pairButton.isInverted 
+                         ? (pairButton.quoteToken + "/" + pairButton.baseToken)
+                         : (pairButton.baseToken + "/" + pairButton.quoteToken))
+                      : qsTr("Select pair")
                 font: mainFont.dapFont.semiBold15
-                color: currTheme.white
+                color: pairButton.hasPair ? currTheme.white : currTheme.gray
                 elide: Text.ElideRight
             }
             
@@ -146,17 +150,23 @@ RowLayout {
     Rectangle {
         id: stats
 
-        // Data from DEX module (srvDexModule)
-        property string currentPrice: srvDexModule.currentPrice || "0"
-        property string priceUsd: currentPrice  // TODO: convert to USD when rate available
-        property string change24h: srvDexModule.priceChange || "0.00%"
-        // Fallback to currentPrice if high/low not available
-        property string high24h: (srvDexModule.high24h && srvDexModule.high24h !== "0") 
-                                  ? srvDexModule.high24h : currentPrice
-        property string low24h: (srvDexModule.low24h && srvDexModule.low24h !== "0") 
-                                 ? srvDexModule.low24h : currentPrice
-        property string volume24h: srvDexModule.volumeBase || "0"
-        property string volumeToken: srvDexModule.quoteToken || "USDT"
+        // Check if pair is selected
+        property bool hasPair: pairButton.hasPair
+        
+        // Data from DEX module (srvDexModule) - show "---" when no pair
+        property string currentPrice: hasPair ? (srvDexModule.currentPrice || "---") : "---"
+        property string priceUsd: hasPair ? currentPrice : "---"
+        property string change24h: hasPair ? (srvDexModule.priceChange || "---") : "---"
+        property string high24h: hasPair 
+                                  ? ((srvDexModule.high24h && srvDexModule.high24h !== "0") 
+                                     ? srvDexModule.high24h : currentPrice)
+                                  : "---"
+        property string low24h: hasPair 
+                                 ? ((srvDexModule.low24h && srvDexModule.low24h !== "0") 
+                                    ? srvDexModule.low24h : currentPrice)
+                                 : "---"
+        property string volume24h: hasPair ? (srvDexModule.volumeBase || "---") : "---"
+        property string volumeToken: srvDexModule.quoteToken || ""
         // Sync with order book center - use chartWorker.isPriceUp for price direction
         property bool isPriceUp: srvDexModule.chartWorker ? srvDexModule.chartWorker.isPriceUp : true
 
@@ -177,12 +187,13 @@ RowLayout {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 4 * pt
 
-                // Price direction arrow
+                // Price direction arrow - hidden when no pair
                 Canvas {
                     id: priceArrow
                     width: 12 * pt
                     height: 12 * pt
                     rotation: stats.isPriceUp ? 0 : 180
+                    visible: stats.hasPair
 
                     onPaint: {
                         var ctx = getContext("2d")
@@ -218,13 +229,13 @@ RowLayout {
                         Layout.preferredHeight: 20 * pt
                         fullText: stats.currentPrice
                         textFont: mainFont.dapFont.bold18
-                        textColor: stats.isPriceUp ? currTheme.green : currTheme.red
+                        textColor: stats.hasPair ? (stats.isPriceUp ? currTheme.green : currTheme.red) : currTheme.gray
                     }
 
                     DapBigText {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 14 * pt
-                        fullText: "$" + stats.priceUsd
+                        fullText: stats.hasPair ? ("$" + stats.priceUsd) : "---"
                         textFont: mainFont.dapFont.regular10
                         textColor: currTheme.lightGray
                     }
@@ -260,7 +271,9 @@ RowLayout {
                     Layout.preferredHeight: 16 * pt
                     fullText: stats.change24h
                     textFont: mainFont.dapFont.medium12
-                    textColor: stats.change24h.indexOf("-") === 0 ? currTheme.red : currTheme.green
+                    textColor: stats.hasPair 
+                               ? (stats.change24h.indexOf("-") === 0 ? currTheme.red : currTheme.green)
+                               : currTheme.gray
                 }
             }
 

@@ -70,6 +70,7 @@ class DapModuleSrvDex : public DapAbstractModule
     Q_PROPERTY(bool hasData READ hasData NOTIFY dataStateChanged)
 
     // Workers access for QML
+    Q_PROPERTY(SrvDexPairsWorker* pairsWorker READ pairsWorker CONSTANT)
     Q_PROPERTY(SrvDexChartWorker* chartWorker READ chartWorker CONSTANT)
     Q_PROPERTY(SrvDexOrderBookWorker* orderBookWorker READ orderBookWorker CONSTANT)
     Q_PROPERTY(SrvDexOrdersWorker* ordersWorker READ ordersWorker CONSTANT)
@@ -154,9 +155,13 @@ public:
 public slots:
     void setNetworkFilter(const QString &network);
     Q_INVOKABLE void refreshAllData();
+    Q_INVOKABLE void clearAllData();
+    Q_INVOKABLE void pauseUpdates();
+    Q_INVOKABLE void resumeUpdates();
     void setStatusProcessing(bool status) override;
 
 signals:
+    void allDataCleared();
     void currentPairChanged();
     void marketDataUpdated();
     void orderBookUpdated();

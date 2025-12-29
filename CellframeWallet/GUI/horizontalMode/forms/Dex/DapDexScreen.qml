@@ -21,6 +21,8 @@ Flickable
     // Handle purchase order request - switch to By Hash and fill order data
     onPurchaseOrderRequested: function(orderData) {
         createOrderForm.setOrderForPurchase(orderData)
+        // Scroll to top to show the order form
+        dexScreen.contentY = 0
     }
 
     // TapHandler to clear focus from inputs on any tap

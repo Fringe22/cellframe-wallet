@@ -339,9 +339,11 @@ Rectangle {
                         model: root.asksModel
                         
                         delegate: Item {
+                            // Show last N items (closest to spread), not first N
+                            readonly property int startIndex: Math.max(0, root.asksModel.count - listsContainer.itemLimit)
                             width: asksContainer.width
-                            height: index < listsContainer.itemLimit ? root.rowHeight * pt : 0
-                            visible: index < listsContainer.itemLimit
+                            height: index >= startIndex ? root.rowHeight * pt : 0
+                            visible: index >= startIndex
 
                             Rectangle {
                                 anchors.right: parent.right

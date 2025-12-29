@@ -28,9 +28,13 @@ Item {
         defaultSuffix: "png"
         onAccepted: {
             mainChart.grabToImage(function(result) {
-                // Convert URL to local path
+                // Convert URL to local path (handle Windows file:///C:/ vs Unix file:///home/)
                 var urlStr = screenshotDialog.selectedFile.toString()
-                var path = urlStr.replace("file://", "")
+                var path = urlStr.replace("file:///", "")
+                // On Unix, paths start with /, so we need to add it back
+                if (path.length > 0 && path.charAt(0) !== '/' && path.charAt(1) !== ':') {
+                    path = "/" + path
+                }
                 if (result && result.saveToFile(path)) {
                     console.log("Screenshot saved to:", path)
                     mainWindow.showInfoNotification(qsTr("Screenshot saved"), "check_icon.png")

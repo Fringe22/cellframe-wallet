@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QStringList>
 
 #include "Models/SrvDexModel/SrvDexModels.h"
 
@@ -58,6 +59,19 @@ public:
                                     const QString &network);
 
     /**
+     * @brief Get all unique tokens from all pairs for current network filter
+     * @return List of unique token names
+     */
+    Q_INVOKABLE QStringList getAllTokens() const;
+
+    /**
+     * @brief Get tokens that can form a pair with the specified token
+     * @param token Token to find compatible pairs for
+     * @return List of compatible token names
+     */
+    Q_INVOKABLE QStringList getCompatibleTokens(const QString &token) const;
+
+    /**
      * @brief Get pair model for QML binding
      */
     SrvDexPairModel* pairsModel() const { return m_pairsModel; }
@@ -75,6 +89,7 @@ public:
 public slots:
     void setCurrentPairIndex(int index);
     void clear();
+    void clearCurrentPair();
 
 signals:
     void currentPairIndexChanged(int index);

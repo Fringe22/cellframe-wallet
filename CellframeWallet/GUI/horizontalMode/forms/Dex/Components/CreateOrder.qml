@@ -123,6 +123,8 @@ Rectangle {
     function getMathRate(rate)
     {
         var r = rate || "1.0"
+        // Normalize rate: "1" -> "1.0"
+        if (String(r).indexOf(".") === -1) r = r + ".0"
         return root.isSwapped ? root.invertRate(r) : r
     }
 
@@ -236,11 +238,12 @@ Rectangle {
         width: 24 * pt
         height: 24 * pt
         radius: width / 2
-        color: getTokenColor(token)
+        color: token ? getTokenColor(token) : currTheme.gray
+        visible: token !== ""
 
         Text {
             anchors.centerIn: parent
-            text: token.charAt(0)
+            text: token ? token.charAt(0) : ""
             font: mainFont.dapFont.bold12
             color: currTheme.white
         }
@@ -265,25 +268,47 @@ Rectangle {
     }
 
     // Token selector component (badge + name + arrow)
-    component TokenSelector: Row {
+    component TokenSelector: Item {
+        id: tokenSelectorRow
         property string token: ""
         property bool showArrow: true
-        spacing: 4 * pt
+        property bool clickable: showArrow
+        signal clicked()
+        
+        // Fixed width: badge(24) + spacing(4) + text(max 60) + spacing(4) + arrow(12) = ~104
+        implicitWidth: 110 * pt
+        implicitHeight: 32 * pt
 
-        TokenBadge {
-            token: parent.token
+        Row {
+            id: selectorContent
+            anchors.fill: parent
+            spacing: 4 * pt
+
+            TokenBadge {
+                token: tokenSelectorRow.token
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 60 * pt
+                text: tokenSelectorRow.token || qsTr("Select")
+                font: mainFont.dapFont.semiBold14
+                color: tokenSelectorRow.token ? currTheme.white : currTheme.gray
+                elide: Text.ElideRight
+            }
+
+            DropdownArrow {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: tokenSelectorRow.showArrow
+            }
         }
 
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: token
-            font: mainFont.dapFont.semiBold18
-            color: currTheme.white
-        }
-
-        DropdownArrow {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: showArrow
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: tokenSelectorRow.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+            enabled: tokenSelectorRow.clickable
+            onClicked: tokenSelectorRow.clicked()
         }
     }
 
@@ -339,11 +364,13 @@ Rectangle {
         property string balance: "0.0"
         property bool showMaxButton: false
         property bool showTokenArrow: true
+        property bool tokenClickable: showTokenArrow
         property alias text: amountInput.text
         property alias input: amountInput
 
         signal maxClicked()
         signal textEdited(string value)
+        signal tokenClicked()
 
         height: 76 * pt
         color: currTheme.thirdBackground
@@ -403,6 +430,8 @@ Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 token: inputBlock.token
                 showArrow: inputBlock.showTokenArrow
+                clickable: inputBlock.tokenClickable
+                onClicked: inputBlock.tokenClicked()
             }
 
             DapTextField {
@@ -464,16 +493,25 @@ Rectangle {
     // Loading state for transaction
     property bool isLoading: false
 
-    // Token info from DEX module
-    property string payToken: srvDexModule.quoteToken || "USDT"
-    property string receiveToken: srvDexModule.baseToken || "CELL"
+    // Token info - NOT bound to module to allow user selection
+    property string payToken: ""
+    property string receiveToken: ""
     property string payBalance: "0.0"
     property string receiveBalance: "0.0"
     property bool isSwapped: false  // Track if tokens are swapped
 
-    // Base and quote tokens from DEX module
-    property string baseToken: srvDexModule.baseToken || "CELL"
-    property string quoteToken: srvDexModule.quoteToken || "USDT"
+    // Flag to prevent onCurrentPairChanged from overwriting tokens during selection
+    property bool isSelectingToken: false
+    
+    // True when both tokens form a valid pair
+    property bool isPairComplete: true
+
+    // Signal to clear all DEX components when token changes
+    signal tokenChanged()
+
+    // Base and quote tokens from DEX module (read-only reference)
+    property string baseToken: srvDexModule.baseToken || ""
+    property string quoteToken: srvDexModule.quoteToken || ""
 
     // Current network from DEX module
     property string currentNetwork: srvDexModule.networkFilter || srvDexModule.network || ""
@@ -512,6 +550,24 @@ Rectangle {
     Component.onCompleted:
     {
         updateTokenModel()
+        initializeTokens()
+    }
+    
+    // Initialize pay/receive tokens from current pair (once on load)
+    function initializeTokens()
+    {
+        var base = srvDexModule.baseToken || ""
+        var quote = srvDexModule.quoteToken || ""
+        
+        if (base !== "" && quote !== "")
+        {
+            // Default: pay = quote, receive = base (normal direction)
+            root.payToken = quote
+            root.receiveToken = base
+            root.isSwapped = false
+            root.isPairComplete = true
+            console.log("[CreateOrder] Initialized tokens: pay=" + quote + " receive=" + base)
+        }
     }
 
     // Update token model for current network (same as in DapNewPaymentMainRightPanelForm)
@@ -554,6 +610,19 @@ Rectangle {
             root.receiveBalance = getTokenBalance(root.receiveToken)
         }
     }
+    
+    // Ensure walletTokensModel is set to correct DEX network
+    function ensureCorrectNetwork()
+    {
+        var dexNetwork = srvDexModule.networkFilter || srvDexModule.network || ""
+        if (dexNetwork !== "" && walletModule.getCurrentNetworkName() !== dexNetwork)
+        {
+            // Set global network to match DEX network
+            walletModule.setCurrentNetworkName(dexNetwork)
+            return true // Network was corrected
+        }
+        return false // Network is correct
+    }
 
     // Update when wallet changes
     Connections {
@@ -573,18 +642,17 @@ Rectangle {
         }
         function onCurrentPairChanged()
         {
-            root.baseToken = srvDexModule.baseToken || "CELL"
-            root.quoteToken = srvDexModule.quoteToken || "USDT"
-            // Respect swap state when pair changes
-            if (root.isSwapped)
-            {
-                root.payToken = root.baseToken
-                root.receiveToken = root.quoteToken
-            }
-            else
+            root.baseToken = srvDexModule.baseToken || ""
+            root.quoteToken = srvDexModule.quoteToken || ""
+            
+            // Initialize tokens only if empty (first load or network change)
+            // Don't overwrite if user is selecting tokens manually
+            if (!root.isSelectingToken && root.payToken === "" && root.receiveToken === "")
             {
                 root.payToken = root.quoteToken
                 root.receiveToken = root.baseToken
+                root.isSwapped = false
+                root.isPairComplete = (root.baseToken !== "" && root.quoteToken !== "")
             }
             root.updateBalances()
         }
@@ -671,15 +739,24 @@ Rectangle {
         target: walletTokensModel
         function onDataChanged()
         {
-            root.updateBalances()
+            // Check if model switched to wrong network and restore if needed
+            if (!root.ensureCorrectNetwork()) {
+                root.updateBalances()
+            }
         }
         function onRowsInserted()
         {
-            root.updateBalances()
+            // Check if model switched to wrong network and restore if needed
+            if (!root.ensureCorrectNetwork()) {
+                root.updateBalances()
+            }
         }
         function onModelReset()
         {
-            root.updateBalances()
+            // Check if model switched to wrong network and restore if needed
+            if (!root.ensureCorrectNetwork()) {
+                root.updateBalances()
+            }
         }
     }
 
@@ -687,7 +764,9 @@ Rectangle {
     function invertRate(rate)
     {
         if (!rate || rate === "0" || rate === "0.0") return "0.0"
-        return coinCalculator.divide("1.0", rate)
+        // Normalize rate: "1" -> "1.0"
+        var normalizedRate = String(rate).indexOf(".") === -1 ? rate + ".0" : rate
+        return coinCalculator.divide("1.0", normalizedRate)
     }
 
     // Function to truncate rate string for display (max 20 chars)
@@ -797,6 +876,8 @@ Rectangle {
                     token: root.payToken
                     balance: root.payBalance
                     showMaxButton: true
+                    tokenClickable: true
+                    onTokenClicked: root.openPayTokenSelector()
                     onMaxClicked:
                     {
                         text = root.payBalance
@@ -838,6 +919,8 @@ Rectangle {
                     label: qsTr("You receive")
                     token: root.receiveToken
                     balance: root.receiveBalance
+                    tokenClickable: true
+                    onTokenClicked: root.openReceiveTokenSelector()
                     onTextEdited: function(value)
                     {
                         root.receiveAmount = value
@@ -1012,6 +1095,8 @@ Rectangle {
                     token: root.payToken
                     balance: root.payBalance
                     showMaxButton: true
+                    tokenClickable: true
+                    onTokenClicked: root.openPayTokenSelector()
                     onMaxClicked:
                     {
                         text = root.payBalance
@@ -1050,6 +1135,8 @@ Rectangle {
                     label: qsTr("You receive")
                     token: root.receiveToken
                     balance: root.receiveBalance
+                    tokenClickable: true
+                    onTokenClicked: root.openReceiveTokenSelector()
                     onTextEdited: function(value)
                     {
                         root.receiveAmount = value
@@ -1109,7 +1196,9 @@ Rectangle {
                         {
                             // Clear custom price to follow market rate again
                             limitPriceInput.text = ""
-                            limitPriceInput.focus = false  // Trigger placeholder restore
+                            limitPriceInput.focus = false
+                            // Explicitly restore placeholder (focus change may not trigger if already unfocused)
+                            limitPriceInput.placeholderText = root.effectiveRate
                             root.priceValue = ""
                             root.recalculateLimitWithRate(root.effectiveRate)
                         }
@@ -1371,12 +1460,18 @@ Rectangle {
                             {
                                 root.forceActiveFocus()
                                 hashInput.cursorPosition = 0
-                                if (root.orderHash)
+                                if (!root.orderHash || root.orderHash === "")
                                 {
-                                    if (!root.loadOrderByHash(root.orderHash))
-                                    {
-                                        showInfoNotification(qsTr("Order not found"), "no_icon.svg")
-                                    }
+                                    showInfoNotification(qsTr("Enter order hash"), "no_icon.svg")
+                                    return
+                                }
+                                if (root.loadOrderByHash(root.orderHash))
+                                {
+                                    showInfoNotification(qsTr("Order loaded"), "check_icon.svg")
+                                }
+                                else
+                                {
+                                    showInfoNotification(qsTr("Order not found"), "no_icon.svg")
                                 }
                             }
                         }
@@ -1433,18 +1528,24 @@ Rectangle {
                     showTokenArrow: false
                     onMaxClicked:
                     {
-                        // loadedOrderAmount is in RECEIVE token (base)
-                        // Need to calculate max PAY = loadedOrderAmount * rate
+                        // loadedOrderAmount is in RECEIVE token
                         var rate = root.loadedOrderRate
                         var maxReceive = root.loadedOrderAmount
-                        var maxPay = root.calculate(maxReceive, rate, true)  // multiply
+                        var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                        
+                        // For ASK: pay = receive * rate (I pay quote to get base)
+                        // For BID: pay = receive / rate (I pay base to get quote)
+                        var isAsk = (orderSide === "ASK")
+                        var maxPay = root.calculate(maxReceive, rate, isAsk)
                         
                         // If pay balance is less than calculated max, limit by balance
                         if (coinCalculator.isLess(root.payBalance, maxPay))
                         {
                             maxPay = root.payBalance
                             // Recalculate receive based on limited pay
-                            maxReceive = root.calculate(maxPay, rate, false)  // divide
+                            // For ASK: receive = pay / rate
+                            // For BID: receive = pay * rate
+                            maxReceive = root.calculate(maxPay, rate, !isAsk)
                         }
                         
                         byHashPayBlock.text = maxPay
@@ -1465,7 +1566,11 @@ Rectangle {
                         else
                         {
                             var rate = root.loadedOrderRate
-                            var calcReceive = root.calculate(value, rate, false)
+                            var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                            var isAsk = (orderSide === "ASK")
+                            // For ASK: receive = pay / rate (I pay quote, get base)
+                            // For BID: receive = pay * rate (I pay base, get quote)
+                            var calcReceive = root.calculate(value, rate, !isAsk)
                             byHashReceiveBlock.text = calcReceive
                             root.receiveAmount = calcReceive
                         }
@@ -1495,7 +1600,11 @@ Rectangle {
                         else
                         {
                             var rate = root.loadedOrderRate
-                            var calcPay = root.calculate(value, rate, true)
+                            var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                            var isAsk = (orderSide === "ASK")
+                            // For ASK: pay = receive * rate (I pay quote to get base)
+                            // For BID: pay = receive / rate (I pay base to get quote)
+                            var calcPay = root.calculate(value, rate, isAsk)
                             byHashPayBlock.text = calcPay
                             root.payAmount = calcPay
                         }
@@ -1648,9 +1757,10 @@ Rectangle {
                         onClicked:
                         {
                             root.forceActiveFocus()
-                            // Clear loaded order when switching away from By Hash
+                            // Clear loaded order and hash when switching away from By Hash
                             if (root.orderType === 2 && modelData.type !== 2)
                             {
+                                root.orderHash = ""
                                 root.clearLoadedOrder()
                             }
                             // Clear amounts when switching modes
@@ -1855,6 +1965,114 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // ========== TOKEN SELECTOR POPUP ==========
+    TokenSelectorPopup {
+        id: tokenSelectorPopup
+        pairsWorker: srvDexModule.pairsWorker
+        tokensModel: walletTokensModel
+
+        onTokenSelected: function(token, filterWasCleared)
+        {
+            root.handleTokenSelection(token, filterWasCleared)
+        }
+    }
+
+    // Track which token field opened the popup: "pay" or "receive"
+    property string tokenSelectionTarget: ""
+
+    // Open token selector for pay token
+    function openPayTokenSelector()
+    {
+        tokenSelectionTarget = "pay"
+        // Pass the receive token as paired token for filtering
+        var pairedToken = root.orderType === 2 ? "" : root.receiveToken
+        tokenSelectorPopup.show(pairedToken)
+    }
+
+    // Open token selector for receive token
+    function openReceiveTokenSelector()
+    {
+        tokenSelectionTarget = "receive"
+        // Pass the pay token as paired token for filtering
+        var pairedToken = root.orderType === 2 ? "" : root.payToken
+        tokenSelectorPopup.show(pairedToken)
+    }
+
+    // Handle token selection from popup
+    function handleTokenSelection(token, filterWasCleared)
+    {
+        console.log("[CreateOrder] Token selected:", token, "target:", tokenSelectionTarget, 
+                    "filterCleared:", filterWasCleared)
+
+        // Set flag to prevent onCurrentPairChanged from overwriting our tokens
+        root.isSelectingToken = true
+
+        // Clear all DEX data immediately via C++ module
+        srvDexModule.clearAllData()
+
+        // Emit signal for local listeners
+        root.tokenChanged()
+
+        // Clear form data
+        root.payAmount = ""
+        root.receiveAmount = ""
+        root.clearInputFields()
+
+        if (tokenSelectionTarget === "pay")
+        {
+            root.payToken = token
+            // If filter was cleared, reset the other token
+            if (filterWasCleared)
+            {
+                root.receiveToken = ""
+            }
+        }
+        else if (tokenSelectionTarget === "receive")
+        {
+            root.receiveToken = token
+            // If filter was cleared, reset the other token
+            if (filterWasCleared)
+            {
+                root.payToken = ""
+            }
+        }
+
+        // Check if we have a complete pair
+        var hasPay = root.payToken && root.payToken !== ""
+        var hasReceive = root.receiveToken && root.receiveToken !== ""
+
+        if (hasPay && hasReceive)
+        {
+            var network = srvDexModule.networkFilter || ""
+            
+            // Resume updates and set pair
+            srvDexModule.resumeUpdates()
+            
+            // setCurrentPair will try both directions and trigger onCurrentPairChanged
+            // which requests orderbook, orders, trades, spread automatically
+            srvDexModule.setCurrentPair(root.receiveToken, root.payToken, network)
+            
+            // Update swap state based on actual pair direction
+            root.isSwapped = (srvDexModule.baseToken === root.payToken)
+            root.isPairComplete = true
+            
+            console.log("[CreateOrder] Pair set:", srvDexModule.baseToken, "/", srvDexModule.quoteToken, 
+                        "isSwapped:", root.isSwapped)
+        }
+        else
+        {
+            // Pause updates until pair is complete
+            srvDexModule.pauseUpdates()
+            root.isPairComplete = false
+            console.log("[CreateOrder] Incomplete pair - updates paused")
+        }
+
+        root.updateBalances()
+        
+        // Reset flag
+        root.isSelectingToken = false
     }
 
 }

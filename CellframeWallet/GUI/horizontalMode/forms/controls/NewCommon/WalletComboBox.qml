@@ -116,7 +116,6 @@ ComboBox
 
         contentItem: RowLayout
         {
-            // anchors.fill: parent
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
             anchors.right: parent.right
@@ -126,9 +125,9 @@ ComboBox
 
             Text
             {
-                Layout.alignment:  Qt.AlignVCenter
+                Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.rightMargin: 8 * pt
                 verticalAlignment: Text.AlignVCenter
                 text: delegateItem.model.walletName || ""
                 font: control.font
@@ -141,36 +140,38 @@ ComboBox
             // Outdated warning icon
             Image
             {
-                Layout.alignment:  Qt.AlignVCenter
-                Layout.rightMargin: statusIcon.visible ? 0 : 16 * pt
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: 20 * pt
+                Layout.preferredHeight: 20 * pt
+                Layout.rightMargin: statusIcon.visible ? 0 : 8 * pt
                 visible: delegateItem.model.isSignatureOutdated || false
-
                 source: delegateItem.useActiveStyle
-                            ? pathResources + pathTheme + "/icons/other/warning_black.svg"
-                            : pathResources + pathTheme + "/icons/other/warning.svg"
-                    sourceSize: Qt.size(20 * pt, 20 * pt)
-                    mipmap: true
-                }
+                        ? pathResources + pathTheme + "/icons/other/warning_black.svg"
+                        : pathResources + pathTheme + "/icons/other/warning.svg"
+                sourceSize: Qt.size(20 * pt, 20 * pt)
+                mipmap: true
+            }
 
             // Status icon (locked/unlocked)
             Image
             {
                 id: statusIcon
-                Layout.alignment:  Qt.AlignVCenter
-                Layout.rightMargin: 16 * pt
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: 20 * pt
+                Layout.preferredHeight: 20 * pt
+                Layout.rightMargin: 8 * pt
                 visible: (delegateItem.model.statusProtected || "") !== ""
-                    source:
-                    {
-                        var isActive = delegateItem.model.statusProtected === "Active"
+                source: {
+                    var isActive = delegateItem.model.statusProtected === "Active"
                     if (delegateItem.useActiveStyle)
-                            return isActive ? control.enabledIconBlack : control.disabledIconBlack
-                        else
-                            return isActive ? control.enabledIcon : control.disabledIcon
-                    }
-                    sourceSize: Qt.size(20 * pt, 20 * pt)
-                    mipmap: true
+                        return isActive ? control.enabledIconBlack : control.disabledIconBlack
+                    else
+                        return isActive ? control.enabledIcon : control.disabledIcon
                 }
+                sourceSize: Qt.size(20 * pt, 20 * pt)
+                mipmap: true
             }
+        }
 
         background: Rectangle
         {

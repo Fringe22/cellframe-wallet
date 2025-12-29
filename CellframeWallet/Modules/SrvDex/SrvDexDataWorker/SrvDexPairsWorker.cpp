@@ -1,5 +1,6 @@
 #include "SrvDexPairsWorker.h"
 #include <QDebug>
+#include <QSet>
 
 SrvDexPairsWorker::SrvDexPairsWorker(QQmlContext *context, QObject *parent)
     : QObject(parent)
@@ -108,11 +109,66 @@ void SrvDexPairsWorker::setCurrentPair(const QString &baseToken,
                                         const QString &quoteToken, 
                                         const QString &network)
 {
+    // Try direct order first
     int idx = findPairIndex(baseToken, quoteToken, network);
     if (idx >= 0)
     {
+        qDebug() << "[SrvDexPairsWorker] setCurrentPair found (direct):" << baseToken << "/" << quoteToken;
         setCurrentPairIndex(idx);
+        return;
     }
+    
+    // Try reverse order
+    idx = findPairIndex(quoteToken, baseToken, network);
+    if (idx >= 0)
+    {
+        qDebug() << "[SrvDexPairsWorker] setCurrentPair found (reverse):" << quoteToken << "/" << baseToken;
+        setCurrentPairIndex(idx);
+        return;
+    }
+    
+    qDebug() << "[SrvDexPairsWorker] setCurrentPair not found:" << baseToken << "/" << quoteToken << "network:" << network;
+}
+
+QStringList SrvDexPairsWorker::getAllTokens() const
+{
+    QSet<QString> tokens;
+    
+    for (int i = 0; i < m_pairsModel->size(); ++i)
+    {
+        const SrvDexPairItem &item = m_pairsModel->at(i);
+        tokens.insert(item.baseToken);
+        tokens.insert(item.quoteToken);
+    }
+    
+    QStringList result = tokens.values();
+    result.sort();
+    qDebug() << "[SrvDexPairsWorker] getAllTokens: model size=" << m_pairsModel->size() 
+             << "tokens=" << result;
+    return result;
+}
+
+QStringList SrvDexPairsWorker::getCompatibleTokens(const QString &token) const
+{
+    QSet<QString> compatibleTokens;
+    
+    for (int i = 0; i < m_pairsModel->size(); ++i)
+    {
+        const SrvDexPairItem &item = m_pairsModel->at(i);
+        
+        if (item.baseToken == token)
+        {
+            compatibleTokens.insert(item.quoteToken);
+        }
+        else if (item.quoteToken == token)
+        {
+            compatibleTokens.insert(item.baseToken);
+        }
+    }
+    
+    QStringList result = compatibleTokens.values();
+    result.sort();
+    return result;
 }
 
 void SrvDexPairsWorker::setCurrentPairIndex(int index)
@@ -140,6 +196,14 @@ void SrvDexPairsWorker::clear()
     m_currentPairIndex = 0;
 
     emit pairsCountChanged();
+    emit currentPairChanged();
+}
+
+void SrvDexPairsWorker::clearCurrentPair()
+{
+    m_currentPair = SrvDexPairItem();
+    m_currentPairIndex = -1;
+    
     emit currentPairChanged();
 }
 

@@ -520,8 +520,12 @@ void SrvDexOrderBookWorker::groupOrdersByPrecision()
     QList<SrvDexOrderBookItem> asksList = groupedAsks.values();
     QList<SrvDexOrderBookItem> bidsList = groupedBids.values();
     
-    // Asks should be sorted ascending (lowest price first near spread)
+    // Asks should be sorted descending (highest price at top, lowest near spread)
     // Bids should be sorted descending (highest price first near spread)
+    std::sort(asksList.begin(), asksList.end(), [](const SrvDexOrderBookItem &a, const SrvDexOrderBookItem &b)
+    {
+        return a.price.toDouble() > b.price.toDouble();
+    });
     std::sort(bidsList.begin(), bidsList.end(), [](const SrvDexOrderBookItem &a, const SrvDexOrderBookItem &b)
     {
         return a.price.toDouble() > b.price.toDouble();

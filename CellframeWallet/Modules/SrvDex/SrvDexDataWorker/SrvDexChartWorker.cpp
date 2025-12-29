@@ -1137,8 +1137,19 @@ void SrvDexChartWorker::clear()
     m_currentCandleEndTime = 0;
     m_priceMin = 0.0;
     m_priceMax = 0.0;
+    
+    // Clear stats data
+    m_currentPrice.clear();
+    m_priceChange.clear();
+    m_high24h.clear();
+    m_low24h.clear();
+    m_volumeBase.clear();
+    m_volumeQuote.clear();
+    m_previousPrice = 0.0;
+    m_isPriceUp = true;
 
     emit historyUpdated();
+    emit statsUpdated();
 }
 
 void SrvDexChartWorker::setCurrentPair(const QString &baseToken, 

@@ -10,6 +10,64 @@
 
 namespace
 {
+    // Convert technical error messages to user-friendly messages
+    QString humanizeErrorMessage(int code, const QString &technicalMessage)
+    {
+        // Map known error codes to user-friendly messages
+        switch (code)
+        {
+            case -3:
+                if (technicalMessage.contains("wallet open failed", Qt::CaseInsensitive))
+                {
+                    return QObject::tr("Wallet open failed");
+                }
+                break;
+            case -1:
+                if (technicalMessage.contains("not enough", Qt::CaseInsensitive) || 
+                    technicalMessage.contains("insufficient", Qt::CaseInsensitive))
+                {
+                    return QObject::tr("Insufficient funds for this operation.");
+                }
+                break;
+            case -2:
+                if (technicalMessage.contains("order not found", Qt::CaseInsensitive))
+                {
+                    return QObject::tr("Order not found. It may have been cancelled or already filled.");
+                }
+                break;
+            case 8:
+                // Error when trying to purchase own order
+                return QObject::tr("Cannot purchase your own order. You can only cancel it.");
+        }
+        
+        // Map known message patterns (fallback for unknown codes)
+        if (technicalMessage.contains("wallet open failed", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Wallet is locked. Please unlock your wallet with password first.");
+        }
+        if (technicalMessage.contains("not enough", Qt::CaseInsensitive) ||
+            technicalMessage.contains("insufficient", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Insufficient funds for this operation.");
+        }
+        if (technicalMessage.contains("order not found", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Order not found. It may have been cancelled or already filled.");
+        }
+        if (technicalMessage.contains("network", Qt::CaseInsensitive) && 
+            technicalMessage.contains("not found", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Network not available. Please check your connection.");
+        }
+        if (technicalMessage.contains("timeout", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Operation timed out. Please try again.");
+        }
+        
+        // Return original message if no mapping found
+        return technicalMessage;
+    }
+
     // Check for errors in response JSON (supports multiple error formats)
     // Returns error message if found, empty string otherwise
     QString checkResponseErrors(const QJsonObject &rootObj)
@@ -17,7 +75,8 @@ namespace
         // Format 1: { "error": "message" }
         if (rootObj.contains("error") && !rootObj.value("error").isNull())
         {
-            return rootObj.value("error").toString();
+            QString rawError = rootObj.value("error").toString();
+            return humanizeErrorMessage(0, rawError);
         }
 
         // Format 2: { "result": [ { "errors": [ { "message": "..." } ] } ] }
@@ -38,7 +97,7 @@ namespace
                         int code = firstError.value("code").toInt();
                         if (!message.isEmpty())
                         {
-                            return QString("Error %1: %2").arg(code).arg(message);
+                            return humanizeErrorMessage(code, message);
                         }
                     }
                 }
@@ -597,6 +656,70 @@ void DapModuleSrvDex::refreshAllData()
     requestSpread();
     requestTvl();
     requestStatus();
+}
+
+void DapModuleSrvDex::clearAllData()
+{
+    qDebug() << "[DapModuleSrvDex] Clearing all data";
+    
+    // Clear current pair selection (but keep pairs list)
+    if (m_pairsWorker)
+    {
+        m_pairsWorker->clearCurrentPair();
+    }
+    
+    // Clear chart data
+    if (m_chartWorker)
+    {
+        m_chartWorker->clear();
+    }
+    
+    // Clear order book data
+    if (m_orderBookWorker)
+    {
+        m_orderBookWorker->clear();
+    }
+    
+    // Clear orders data
+    if (m_ordersWorker)
+    {
+        m_ordersWorker->clear();
+    }
+    
+    // Reset market data
+    m_high24h = "";
+    m_low24h = "";
+    m_tvl = "";
+    
+    emit marketDataUpdated();
+    emit orderBookUpdated();
+    emit ordersUpdated();
+    emit spreadUpdated();
+    emit allDataCleared();
+}
+
+void DapModuleSrvDex::pauseUpdates()
+{
+    qDebug() << "[DapModuleSrvDex] Pausing auto-updates";
+    
+    if (m_pairsUpdateTimer)
+        m_pairsUpdateTimer->stop();
+    if (m_orderBookUpdateTimer)
+        m_orderBookUpdateTimer->stop();
+    if (m_chartUpdateTimer)
+        m_chartUpdateTimer->stop();
+}
+
+void DapModuleSrvDex::resumeUpdates()
+{
+    qDebug() << "[DapModuleSrvDex] Resuming auto-updates";
+    
+    if (m_pairsUpdateTimer && !m_pairsUpdateTimer->isActive())
+        m_pairsUpdateTimer->start();
+    if (m_orderBookUpdateTimer && !m_orderBookUpdateTimer->isActive())
+        m_orderBookUpdateTimer->start();
+    if (m_chartUpdateTimer && !m_chartUpdateTimer->isActive())
+        m_chartUpdateTimer->start();
 }
 
 void DapModuleSrvDex::setStatusProcessing(bool status)
