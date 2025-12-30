@@ -8,6 +8,7 @@
 #include "NodeGlobals.h"
 #include "handlers/Dispatcher/AppCommandDispatcher.h"
 #include "handlers/Core/SessionRegistry.h"
+#include "TransactionModule/CommandRouter.h"
 
 /// Standard constructor.
 /// @param apParent Parent.
@@ -213,11 +214,11 @@ void DapServiceController::configureService()
         // Set NodeConfig before configureManagers - this is the central source for SDK
         m_managerController->setNodeConfig(config);
         
-        // CRITICAL: Set NodeConfigProvider BEFORE configureManagers!
-        // configureManagers() creates WalletsManagerNode which immediately calls
-        // updateListWallets() -> AppCommandDispatcher::dispatch()
-        // Without this, the default read handler will crash on Q_ASSERT.
-        CommandExecution::AppCommandDispatcher::instance()->setNodeConfigProvider(m_managerController);
+        // CRITICAL: Initialize CommandRouter BEFORE configureManagers!
+        // configureManagers() creates WalletsManagerNode which connects to signals
+        // that can immediately trigger command dispatch via AppCommandDispatcher.
+        // CommandRouter::initialize() sets up handlers in AppCommandDispatcher.
+        CommandRouter::instance()->initialize(m_managerController);
         
         m_managerController->configureManagers(DapNodeMode::getNodeModeString(), Dap::WalletDefines::WalletStorage::WALLET_PATH,
                                                                                     Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
