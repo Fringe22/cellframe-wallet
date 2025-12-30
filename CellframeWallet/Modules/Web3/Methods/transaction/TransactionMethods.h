@@ -265,6 +265,38 @@ public:
 };
 REGISTER_WEB3_METHOD(CondTxInfoMethod)
 
+// ==================== CondTxHistory ====================
+class CondTxHistoryMethod : public Web3Method {
+public:
+    QString methodName() const override { return "cellframe_condTxHistory"; }
+    QStringList methodAliases() const override { return {"CondTxHistory"}; }
+    QString description() const override { return "Get conditional transaction history"; }
+    QString category() const override { return "info"; }
+    bool requiresApproval() const override { return false; }
+    QString commandClass() const override { return "DapTxCondHistoryCommand"; }
+    
+    ParamList parameters() const override {
+        return {
+            Param::Required("network", ParamType::String)
+                .aliases({"net"})
+                .internalKey(Dap::KeysParam::NETWORK_NAME)
+                .description("Network name"),
+            Param::Required("hash", ParamType::String)
+                .aliases({"hashTx", "tx_hash", "tx"})
+                .internalKey(Dap::KeysParam::TX_HASH)
+                .description("Conditional transaction hash"),
+            Param::Optional("action", ParamType::String)
+                .internalKey(Dap::KeysParam::ACTION)
+                .description("Filter by action: all, refill, spend"),
+            Param::Optional("hashFormat", ParamType::String)
+                .aliases({"H"})
+                .internalKey(Dap::KeysParam::HASH_FORMAT)
+                .description("Hash output format (base58, hex)"),
+        };
+    }
+};
+REGISTER_WEB3_METHOD(CondTxHistoryMethod)
+
 // ==================== CondTxList ====================
 class CondTxListMethod : public Web3Method {
 public:
@@ -300,6 +332,10 @@ public:
                 .aliases({"H"})
                 .internalKey(Dap::KeysParam::HASH_FORMAT)
                 .description("Hash output format (base58, hex)"),
+            Param::Optional("pkeyCert", ParamType::String)
+                .aliases({"pkey_cert"})
+                .internalKey(Dap::KeysParam::PKEY_CERT)
+                .description("Filter by condition public key hash"),
         };
     }
     
