@@ -160,12 +160,22 @@ public:
      * Example: "cellframe_getWallets" can have alias "GetWallets"
      * to support old HTTP API format.
      */
-    virtual QStringList methodAliases() const { return {}; }
+    virtual QStringList methodAliases() const = 0;
     
     /**
      * @brief Human-readable description
      */
     virtual QString description() const { return QString(); }
+    
+    /**
+     * @brief Get method signature with parameters
+     * 
+     * Auto-generated from methodName() and parameters().
+     * Example: "cellframe_getMempoolList(network, address, chain)"
+     * 
+     * @return Signature string
+     */
+    virtual QString methodSignature() const;
     
     /**
      * @brief Method category for grouping

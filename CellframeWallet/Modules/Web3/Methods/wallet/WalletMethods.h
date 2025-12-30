@@ -70,6 +70,7 @@ REGISTER_WEB3_METHOD(GetWalletDataMethod)
 class GetWalletsWithDataMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_getWalletsWithData"; }
+    QStringList methodAliases() const override { return {"GetWallets"}; }
     QString description() const override { return "Get all wallets with balances in one request"; }
     QString category() const override { return "wallet"; }
     bool requiresApproval() const override { return false; }

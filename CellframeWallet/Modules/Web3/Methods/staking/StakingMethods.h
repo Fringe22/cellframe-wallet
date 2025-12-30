@@ -18,6 +18,7 @@ namespace Web3 {
 class StakeMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_stake"; }
+    QStringList methodAliases() const override { return {"StakeLockHold"}; }
     QString description() const override { return "Lock tokens for staking"; }
     QString category() const override { return "staking"; }
     bool requiresApproval() const override { return true; }
@@ -56,6 +57,7 @@ REGISTER_WEB3_METHOD(StakeMethod)
 class UnstakeMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_unstake"; }
+    QStringList methodAliases() const override { return {"StakeLockTake", "Unstake"}; }
     QString description() const override { return "Withdraw staked tokens"; }
     QString category() const override { return "staking"; }
     bool requiresApproval() const override { return true; }
@@ -153,6 +155,7 @@ REGISTER_WEB3_METHOD(StakeLockTakeMethod)
 class DelegateMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_delegate"; }
+    QStringList methodAliases() const override { return {"Delegate"}; }
     QString description() const override { return "Delegate stake to validator node"; }
     QString category() const override { return "staking"; }
     bool requiresApproval() const override { return true; }
@@ -316,6 +319,7 @@ REGISTER_WEB3_METHOD(CreateOrderValidatorMethod)
 class GetStakeKeysMethod : public Web3Method {
 public:
     QString methodName() const override { return "cellframe_getStakeKeys"; }
+    QStringList methodAliases() const override { return {"GetStakeKeys"}; }
     QString description() const override { return "Get list of stake keys"; }
     QString category() const override { return "staking"; }
     bool requiresApproval() const override { return false; }

@@ -71,23 +71,35 @@ public:
         QJsonArray methodsArray;
         QJsonObject detailsObject;
         
-        for (const QString& name : names) {
+        for(const QString& name : names) 
+        {
             methodsArray.append(name);
             
             Web3Method* method = registry->findMethod(name);
-            if (method) {
+            if(method)
+            {
+                QString signature = method->methodSignature();
                 QJsonObject methodInfo{
                     {"category", method->category()},
                     {"requiresApproval", method->requiresApproval()},
-                    {"description", method->description()}
+                    {"description", method->description()},
+                    {"signature", signature}
                 };
                 
                 QJsonObject schema = method->paramsSchema();
-                if (!schema.isEmpty()) {
+                if(!schema.isEmpty())
+                {
                     methodInfo["params"] = schema;
                 }
                 
-                detailsObject[name] = methodInfo;
+                // Key format: "cellframe_getMethods (GetMethods)" - name + (aliases)
+                QString keyWithAliases = name;
+                QStringList aliases = method->methodAliases();
+                if(!aliases.isEmpty())
+                {
+                    keyWithAliases = name + " (" + aliases.join(", ") + ")";
+                }
+                detailsObject[keyWithAliases] = methodInfo;
             }
         }
         
@@ -96,7 +108,8 @@ public:
         result["details"] = detailsObject;
         result["count"] = names.size();
         
-        if (onResult) {
+        if(onResult)
+        {
             onResult(result);
         }
     }

@@ -155,6 +155,21 @@ QJsonValue Web3Method::postprocessResponse(const QVariant& result) const {
     return QJsonValue(result.toString());
 }
 
+QString Web3Method::methodSignature() const
+{
+    QStringList paramNames;
+    for(const auto& param : parameters())
+    {
+        paramNames << param.name();
+    }
+    
+    if(paramNames.isEmpty())
+    {
+        return methodAliases().first() + "()";
+    }
+    return methodAliases().first() + "(" + paramNames.join(", ") + ")";
+}
+
 // addCommonParams removed - nodeUrl/nodeMode are now part of OperationContext
 
 void Web3Method::execute(const QJsonObject& params,
