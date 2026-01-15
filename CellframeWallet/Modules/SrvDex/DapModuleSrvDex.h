@@ -84,7 +84,8 @@ public:
     Q_INVOKABLE void requestOrderBook();
     Q_INVOKABLE void requestAllOrders();
     Q_INVOKABLE void requestMyOrders(const QString &seller);
-    Q_INVOKABLE void requestOrderHistory(const QString &seller = QString());
+    Q_INVOKABLE void requestOrderHistory(const QString &address = QString());
+    Q_INVOKABLE void resetWalletData();
     Q_INVOKABLE void requestTrades();
     Q_INVOKABLE void requestChartHistory(const QString &timeframe = "1h");
     Q_INVOKABLE void requestMoreChartHistory(qint64 beforeTs);
@@ -191,6 +192,8 @@ protected slots:
     void onAllOrdersResponse(const QVariant &rcvData);
     void onMyOrdersResponse(const QVariant &rcvData);
     void onOrderHistoryResponse(const QVariant &rcvData);
+    void onTradeHistoryAsSellerResponse(const QVariant &rcvData);
+    void onTradeHistoryAsBuyerResponse(const QVariant &rcvData);
     void onTradesResponse(const QVariant &rcvData);
     void onSlippageResponse(const QVariant &rcvData);
     void onTvlResponse(const QVariant &rcvData);
@@ -212,6 +215,8 @@ private slots:
     void onCurrentPairChanged();
 
 private:
+    void resetTradeHistoryContext(const QString &address);
+    void refreshTradeHistory();
     void initWorkers();
     void initTimers();
     void updateWorkersCurrentPair();
@@ -239,6 +244,7 @@ private:
     QString m_tvl;
     QString m_high24h;
     QString m_low24h;
+    QString m_currentTradeHistoryAddress;
     bool m_isLoading;
     bool m_hasData;
 

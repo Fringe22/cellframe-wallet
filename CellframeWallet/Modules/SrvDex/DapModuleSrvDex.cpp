@@ -197,6 +197,7 @@ void DapModuleSrvDex::initTimers()
     {
         requestOrderBook();
         requestAllOrders();
+        refreshTradeHistory();
     });
 
     // Stats calculated from raw trades, no separate market_rate timer needed
@@ -222,6 +223,14 @@ void DapModuleSrvDex::onCurrentPairChanged()
     requestAllOrders();
     requestTrades();
     requestSpread();
+
+    // Clear trade history on pair change (different pair = different trades)
+    // But don't reset address - QML will call requestOrderHistory which handles it
+    if (m_ordersWorker && !m_currentTradeHistoryAddress.isEmpty())
+    {
+        m_ordersWorker->clearTradeHistory();
+        refreshTradeHistory();
+    }
 
     emit currentPairChanged();
 }
@@ -302,26 +311,29 @@ void DapModuleSrvDex::requestMyOrders(const QString &seller)
                        this, &DapModuleSrvDex::onMyOrdersResponse);
 }
 
-void DapModuleSrvDex::requestOrderHistory(const QString &seller)
+void DapModuleSrvDex::requestOrderHistory(const QString &address)
 {
     if (m_pairsWorker->baseToken().isEmpty())
     {
         return;
     }
 
-    QVariantMap request;
-    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
-    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
-    request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
-    
-    if (!seller.isEmpty())
+    // Empty address - just return, don't clear (nothing to show anyway)
+    if (address.isEmpty())
     {
-        request[Dap::KeysParam::SELLER] = seller;
+        return;
     }
 
-    // TODO: Use history command when available
-    // For now, return empty
-    m_ordersWorker->updateHistory(QByteArray());
+    // Same address - only refresh without clearing (smooth update)
+    if (address == m_currentTradeHistoryAddress)
+    {
+        refreshTradeHistory();
+        return;
+    }
+
+    // Address changed - reset context and refresh
+    resetTradeHistoryContext(address);
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::requestTrades()
@@ -339,6 +351,58 @@ void DapModuleSrvDex::requestTrades()
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
                        this, &DapModuleSrvDex::onTradesResponse);
+}
+
+void DapModuleSrvDex::resetTradeHistoryContext(const QString &address)
+{
+    m_currentTradeHistoryAddress = address;
+    if (m_ordersWorker)
+    {
+        m_ordersWorker->clearTradeHistory();
+    }
+}
+
+void DapModuleSrvDex::resetWalletData()
+{
+    // Called from QML on wallet change to force full reset
+    m_currentTradeHistoryAddress.clear();
+    if (m_ordersWorker)
+    {
+        // Clear all wallet-specific data (my orders + trade history)
+        m_ordersWorker->clearWalletData();
+    }
+}
+
+void DapModuleSrvDex::refreshTradeHistory()
+{
+    if (m_pairsWorker->baseToken().isEmpty())
+    {
+        return;
+    }
+    if (m_currentTradeHistoryAddress.isEmpty())
+    {
+        return;
+    }
+
+    QVariantMap requestSeller;
+    requestSeller[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    requestSeller[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    requestSeller[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
+    requestSeller[Dap::KeysParam::MODE] = "trades";
+    requestSeller[Dap::KeysParam::SELLER] = m_currentTradeHistoryAddress;
+
+    DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestSeller,
+                       this, &DapModuleSrvDex::onTradeHistoryAsSellerResponse);
+
+    QVariantMap requestBuyer;
+    requestBuyer[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    requestBuyer[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    requestBuyer[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
+    requestBuyer[Dap::KeysParam::MODE] = "trades";
+    requestBuyer[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
+
+    DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestBuyer,
+                       this, &DapModuleSrvDex::onTradeHistoryAsBuyerResponse);
 }
 
 void DapModuleSrvDex::requestChartHistory(const QString &timeframe)
@@ -809,6 +873,24 @@ void DapModuleSrvDex::onOrderHistoryResponse(const QVariant &rcvData)
     m_ordersWorker->updateHistory(json);
 }
 
+void DapModuleSrvDex::onTradeHistoryAsSellerResponse(const QVariant &rcvData)
+{
+    QByteArray json = extractResultJson(rcvData);
+    if (m_ordersWorker)
+    {
+        m_ordersWorker->updateSellerTrades(json);
+    }
+}
+
+void DapModuleSrvDex::onTradeHistoryAsBuyerResponse(const QVariant &rcvData)
+{
+    QByteArray json = extractResultJson(rcvData);
+    if (m_ordersWorker)
+    {
+        m_ordersWorker->updateBuyerTrades(json);
+    }
+}
+
 void DapModuleSrvDex::onTradesResponse(const QVariant &rcvData)
 {
     QByteArray json = extractResultJson(rcvData);
@@ -971,6 +1053,7 @@ void DapModuleSrvDex::onCreateOrderResponse(const QVariant &rcvData)
 
     // Refresh orders list
     requestAllOrders();
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::onRemoveOrderResponse(const QVariant &rcvData)
@@ -1009,6 +1092,7 @@ void DapModuleSrvDex::onRemoveOrderResponse(const QVariant &rcvData)
 
     // Refresh orders list
     requestAllOrders();
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::onUpdateOrderResponse(const QVariant &rcvData)
@@ -1039,6 +1123,7 @@ void DapModuleSrvDex::onUpdateOrderResponse(const QVariant &rcvData)
 
     // Refresh orders list
     requestAllOrders();
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::onPurchaseResponse(const QVariant &rcvData)
@@ -1078,6 +1163,7 @@ void DapModuleSrvDex::onPurchaseResponse(const QVariant &rcvData)
     // Refresh data
     requestAllOrders();
     requestOrderBook();
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::onPurchaseMultiResponse(const QVariant &rcvData)
@@ -1109,6 +1195,7 @@ void DapModuleSrvDex::onPurchaseMultiResponse(const QVariant &rcvData)
     // Refresh data
     requestAllOrders();
     requestOrderBook();
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
@@ -1153,6 +1240,7 @@ void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
     // Refresh data
     requestAllOrders();
     requestOrderBook();
+    refreshTradeHistory();
 }
 
 void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
@@ -1183,6 +1271,7 @@ void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
 
     // Refresh orders list
     requestAllOrders();
+    refreshTradeHistory();
 }
 
 // Property getters

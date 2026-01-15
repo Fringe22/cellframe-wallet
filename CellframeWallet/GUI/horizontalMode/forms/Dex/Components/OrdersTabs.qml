@@ -122,6 +122,7 @@ Rectangle {
     property var allOrdersModel: srvDexAllOrdersModel
     property var myOrdersModel: srvDexMyOrdersModel
     property var historyModel: srvDexHistoryModel
+    property var tradeHistoryModel: srvDexTradeHistoryModel
 
     // Current active model based on tab
     property var currentModel:
@@ -133,7 +134,7 @@ Rectangle {
         case 1:
             return myOrdersModel
         case 2:
-            return historyModel
+            return tradeHistoryModel
         default:
             return allOrdersModel
         }
@@ -142,7 +143,7 @@ Rectangle {
     // Order counts for tabs
     property int allOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.allOrdersCount : 0
     property int myOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.myOrdersCount : 0
-    property int historyCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.historyCount : 0
+    property int tradeHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.tradeHistoryCount : 0
 
     // Request data when tab changes
     onCurrentTabChanged:
@@ -198,6 +199,7 @@ Rectangle {
         target: srvDexModule
         function onCurrentPairChanged()
         {
+            srvDexModule.resetWalletData()
             loadAllData()
         }
     }
@@ -207,6 +209,8 @@ Rectangle {
         target: walletModule
         function onCurrentWalletChanged()
         {
+            // Reset wallet-specific data (my orders + trade history) to force full refresh
+            srvDexModule.resetWalletData()
             loadAllData()
         }
     }
@@ -223,6 +227,7 @@ Rectangle {
         if (myAddress)
         {
             srvDexModule.requestMyOrders(myAddress)
+            srvDexModule.requestOrderHistory(myAddress)
         }
     }
 
@@ -247,7 +252,10 @@ Rectangle {
             var walletName2 = walletModule.getCurrentWalletName()
             var network2 = srvDexModule.network || ""
             var myAddress2 = walletModule.getAddressWallet(network2, walletName2) || ""
-            srvDexModule.requestOrderHistory(myAddress2)
+            if (myAddress2)
+            {
+                srvDexModule.requestOrderHistory(myAddress2)
+            }
         }
     }
 
@@ -290,10 +298,9 @@ Rectangle {
                 }
             }
 
-            // Tab: Order history (temporarily hidden)
+            // Tab: Order history
             Text {
-                visible: false // TODO: temporarily hidden
-                text: qsTr("Order history") + " (" + root.historyCount + ")"
+                text: qsTr("Order history") + " (" + root.tradeHistoryCount + ")"
                 font: mainFont.dapFont.bold15
                 color: root.currentTab === 2 ? currTheme.white : currTheme.lightGray
 
@@ -486,6 +493,11 @@ Rectangle {
                     Item {
                         Layout.preferredWidth: 78 * pt
                         Layout.fillHeight: true
+                        
+                        property bool isTradeHistory: root.currentTab === 2
+                        property bool isSell: isTradeHistory
+                            ? (model && model.role === "seller")
+                            : (model && model.side === "ASK")
 
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
@@ -528,10 +540,10 @@ Rectangle {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 leftPadding: 5 * pt
-                                text: model && model.side === "ASK" ? qsTr("Sell") : qsTr("Buy")
+                                text: parent.parent.isSell ? qsTr("Sell") : qsTr("Buy")
                                 font.family: "Roboto Mono"
                                 font.pixelSize: 12 * pt
-                                color: model && model.side === "ASK" ? currTheme.red : currTheme.green
+                                color: parent.parent.isSell ? currTheme.red : currTheme.green
                             }
                         }
                     }
@@ -542,12 +554,26 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 100 * pt
                         Layout.fillHeight: true
+                        
+                        property bool isTradeHistory: root.currentTab === 2
+                        property bool isSell: isTradeHistory
+                            ? (model && model.role === "seller")
+                            : (model && model.side === "ASK")
 
-                        property string fullValue: model && model.amount ? model.amount : "0.00"
+                        property string fullValue:
+                        {
+                            if (isTradeHistory)
+                            {
+                                return isSell
+                                    ? (model && model.base ? model.base : "0.00")
+                                    : (model && model.quote ? model.quote : "0.00")
+                            }
+                            return model && model.amount ? model.amount : "0.00"
+                        }
                         property string availableToken: getAvailableToken(
                             model ? model.baseToken : "",
                             model ? model.quoteToken : "",
-                            model ? model.side : "ASK"
+                            isSell ? "ASK" : "BID"
                         )
 
                         Row {
@@ -600,16 +626,30 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 100 * pt
                         Layout.fillHeight: true
+                        
+                        property bool isTradeHistory: root.currentTab === 2
+                        property bool isSell: isTradeHistory
+                            ? (model && model.role === "seller")
+                            : (model && model.side === "ASK")
 
-                        property string fullValue: calculateReceive(
-                            model ? model.amount : "",
-                            model ? model.price : "",
-                            model ? model.side : "ASK"
-                        )
+                        property string fullValue:
+                        {
+                            if (isTradeHistory)
+                            {
+                                return isSell
+                                    ? (model && model.quote ? model.quote : "0.00")
+                                    : (model && model.base ? model.base : "0.00")
+                            }
+                            return calculateReceive(
+                                model ? model.amount : "",
+                                model ? model.price : "",
+                                isSell ? "ASK" : "BID"
+                            )
+                        }
                         property string receiveToken: getReceiveToken(
                             model ? model.baseToken : "",
                             model ? model.quoteToken : "",
-                            model ? model.side : "ASK"
+                            isSell ? "ASK" : "BID"
                         )
 
                         Row {
@@ -819,6 +859,21 @@ Rectangle {
                                 }
                             }
                         }
+                        
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8 * pt
+                            text: qsTr("Completed")
+                            font.family: "Roboto Mono"
+                            font.weight: Font.Normal
+                            font.pixelSize: 12 * pt
+                            lineHeight: 16 * pt
+                            lineHeightMode: Text.FixedHeight
+                            horizontalAlignment: Text.AlignRight
+                            color: currTheme.green
+                            visible: root.currentTab === 2
+                        }
                     }
 
                     // Settings icon
@@ -924,7 +979,12 @@ Item {
 
                                         Text {
                                             id: hashText
-                                            text: truncateHash(model ? model.hash : "")
+                                            
+                                            property string hashValue: root.currentTab === 2
+                                                ? (model && model.txHash ? model.txHash : "")
+                                                : (model && model.hash ? model.hash : "")
+                                            
+                                            text: truncateHash(hashValue)
                                             font: mainFont.dapFont.semiBold14
                                             color: hashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
 
@@ -935,9 +995,9 @@ Item {
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked:
                                                 {
-                                                    if (model && model.hash && model.network)
+                                                    if (hashText.hashValue && model && model.network)
                                                     {
-                                                        Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + model.hash + "?net=" + model.network)
+                                                        Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + hashText.hashValue + "?net=" + model.network)
                                                     }
                                                     settingsPopup.close()
                                                 }
