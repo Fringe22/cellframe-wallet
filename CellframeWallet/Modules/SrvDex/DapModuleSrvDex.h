@@ -245,6 +245,7 @@ private:
     QString m_high24h;
     QString m_low24h;
     QString m_currentTradeHistoryAddress;
+    QString m_currentMyOrdersAddress;  // Track current address for My orders requests
     bool m_isLoading;
     bool m_hasData;
 

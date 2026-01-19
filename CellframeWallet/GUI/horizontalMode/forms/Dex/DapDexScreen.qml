@@ -12,6 +12,51 @@ Flickable
     contentHeight: content.implicitHeight
     clip: true
 
+    // ========== GLOBAL DEX STATUS PROPERTIES ==========
+    // Node status
+    readonly property bool isNodeInstalled: cellframeNodeWrapper.nodeInstalled
+    readonly property bool isNodeServiceLoaded: cellframeNodeWrapper.nodeServiceLoaded
+    readonly property bool isNodeConnected: modulesController.nodeIsConnected
+    readonly property bool isLocalNodeMode: app.nodeMode === 0
+    
+    // Network status (reactive - updated via Connections)
+    readonly property string currentNetwork: srvDexModule.networkFilter || srvDexModule.network || ""
+    property string networkState: ""
+    readonly property bool isNetworkOnline: networkState === "NET_STATE_ONLINE"
+    readonly property bool isNetworkOffline: networkState === "NET_STATE_OFFLINE"
+    readonly property bool isNetworkSyncing: networkState !== "" && !isNetworkOnline && !isNetworkOffline
+    
+    // Combined ready status - true when DEX operations are safe
+    readonly property bool isDexReady: isNodeConnected && isNetworkOnline && 
+                                        (!isLocalNodeMode || (isNodeInstalled && isNodeServiceLoaded))
+    
+    // Update network state from networkModel
+    function updateNetworkState() {
+        if (!currentNetwork || !networkModel) {
+            networkState = ""
+            return
+        }
+        for (var i = 0; i < networkModel.count; i++) {
+            var item = networkModel.get(i)
+            if (item.networkName === currentNetwork) {
+                networkState = item.networkState || ""
+                return
+            }
+        }
+        networkState = ""
+    }
+    
+    // React to network model changes
+    Connections {
+        target: networkModel
+        function onDataChanged() { dexScreen.updateNetworkState() }
+        function onModelReset() { dexScreen.updateNetworkState() }
+    }
+    
+    // React to current network changes
+    onCurrentNetworkChanged: updateNetworkState()
+    // ===================================================
+
     // Signal for purchase order from OrdersTabs
     signal purchaseOrderRequested(var orderData)
 
@@ -33,6 +78,7 @@ Flickable
     Component.onCompleted:
     {
         srvDexModule.setStatusProcessing(true)
+        updateNetworkState()
     }
 
     Component.onDestruction:

@@ -38,6 +38,9 @@ namespace
             case 8:
                 // Error when trying to purchase own order
                 return QObject::tr("Cannot purchase your own order. You can only cancel it.");
+            case 10:
+                // Insufficient funds error
+                return QObject::tr("Insufficient funds for this operation.");
         }
         
         // Map known message patterns (fallback for unknown codes)
@@ -301,6 +304,9 @@ void DapModuleSrvDex::requestMyOrders(const QString &seller)
         return;
     }
 
+    // Track current address to validate responses
+    m_currentMyOrdersAddress = seller;
+
     QVariantMap request;
     request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
@@ -366,6 +372,7 @@ void DapModuleSrvDex::resetWalletData()
 {
     // Called from QML on wallet change to force full reset
     m_currentTradeHistoryAddress.clear();
+    m_currentMyOrdersAddress.clear();  // Clear to reject pending responses
     if (m_ordersWorker)
     {
         // Clear all wallet-specific data (my orders + trade history)
@@ -853,6 +860,12 @@ void DapModuleSrvDex::onAllOrdersResponse(const QVariant &rcvData)
 
 void DapModuleSrvDex::onMyOrdersResponse(const QVariant &rcvData)
 {
+    // Ignore stale responses if wallet was deactivated or changed
+    if (m_currentMyOrdersAddress.isEmpty())
+    {
+        return;
+    }
+
     QByteArray json = extractResultJson(rcvData);
     if (json.isEmpty())
     {
@@ -875,6 +888,12 @@ void DapModuleSrvDex::onOrderHistoryResponse(const QVariant &rcvData)
 
 void DapModuleSrvDex::onTradeHistoryAsSellerResponse(const QVariant &rcvData)
 {
+    // Ignore stale responses if wallet was deactivated
+    if (m_currentTradeHistoryAddress.isEmpty())
+    {
+        return;
+    }
+
     QByteArray json = extractResultJson(rcvData);
     if (m_ordersWorker)
     {
@@ -884,6 +903,12 @@ void DapModuleSrvDex::onTradeHistoryAsSellerResponse(const QVariant &rcvData)
 
 void DapModuleSrvDex::onTradeHistoryAsBuyerResponse(const QVariant &rcvData)
 {
+    // Ignore stale responses if wallet was deactivated
+    if (m_currentTradeHistoryAddress.isEmpty())
+    {
+        return;
+    }
+
     QByteArray json = extractResultJson(rcvData);
     if (m_ordersWorker)
     {

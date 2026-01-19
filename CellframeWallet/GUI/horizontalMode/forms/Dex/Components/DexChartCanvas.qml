@@ -296,7 +296,15 @@ Item {
             ctx.fillStyle = currTheme.lightGray
             ctx.font = "500 " + (9 * pt) + "px Quicksand"
             ctx.textAlign = "center"
-            var labelInterval = Math.max(1, Math.floor(visibleCount / 8))
+            
+            // Calculate label interval based on timeframe (longer labels need more space)
+            var maxLabels = 8
+            if (selectedTimeframe === "1H" || selectedTimeframe === "4H")
+            {
+                maxLabels = 5  // Longer labels like "16.01 14:00" need fewer labels
+            }
+            var labelInterval = Math.max(1, Math.floor(visibleCount / maxLabels))
+            
             for (var t = 0; t < visibleCount; t += labelInterval)
             {
                 var tc = candles[t]

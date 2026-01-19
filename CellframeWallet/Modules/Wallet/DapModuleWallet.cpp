@@ -523,6 +523,21 @@ void DapModuleWallet::sendTx(QVariantMap data)
 
 void DapModuleWallet::setWalletTokenModel(const QString &network)
 {
+    // Check if current wallet is active - if not, clear token model
+    auto &walletsInfo = getWalletsInfo();
+    QString currentWalletName = getCurrentWallet().second;
+    if (walletsInfo.contains(currentWalletName))
+    {
+        QString status = walletsInfo.value(currentWalletName).status;
+        if (status.isEmpty() || status == "non-Active")
+        {
+            // Wallet is deactivated - clear token model by passing empty list
+            m_tokenModel->setDataFromOtherModel({});
+            emit tokenModelChanged();
+            return;
+        }
+    }
+
     auto model = m_infoWallet->getModel(network);
 
     m_tokenModel->setDataFromOtherModel(model->getData());

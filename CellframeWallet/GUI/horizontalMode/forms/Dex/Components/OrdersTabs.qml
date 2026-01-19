@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import DapCoinCalculator
+import qmlclipboard 1.0
 
 import "qrc:/widgets"
 
@@ -14,6 +15,98 @@ Rectangle {
 
     // Signal to request purchase of order
     signal purchaseRequested(var orderData)
+    
+    // Track wallet active state to prevent loading wallet data when deactivated
+    property bool walletIsActive: true
+    
+    // Check if current wallet is active from the model
+    function checkWalletIsActive() {
+        if (walletModule.currentWalletIndex < 0 || walletModule.currentWalletIndex >= walletModelList.count)
+            return false
+        var status = walletModelList.get(walletModule.currentWalletIndex).statusProtected || ""
+        return status !== "" && status !== "non-Active"
+    }
+    
+    // Listen to wallet changes
+    Connections {
+        target: walletModule
+        function onRcvActivateOrDeactivateReply(rcvData) {
+            // Parse response to determine if it was activation or deactivation
+            try {
+                var response = JSON.parse(rcvData)
+                var result = response.result || {}
+                var cmd = result.cmd || ""
+                var success = result.success || false
+                
+                if (success) {
+                    // Reset wallet data first
+                    srvDexModule.resetWalletData()
+                    
+                    if (cmd === "deactivate") {
+                        // Mark wallet as inactive BEFORE any other handlers run
+                        root.walletIsActive = false
+                        // Wallet deactivated - only load all orders
+                        srvDexModule.requestAllOrders()
+                    } else if (cmd === "activate") {
+                        // Mark wallet as active
+                        root.walletIsActive = true
+                        // Wallet activated - load all data
+                        loadAllData()
+                    }
+                }
+            } catch (e) {
+                // Ignore parse errors
+            }
+        }
+        function onCurrentWalletChanged() {
+            // Reset wallet-specific data (my orders + trade history) to force full refresh
+            srvDexModule.resetWalletData()
+            
+            // Don't load wallet data if wallet is not active
+            if (!root.walletIsActive)
+            {
+                srvDexModule.requestAllOrders()
+                return
+            }
+            
+            // Try to load immediately if address available
+            var walletName = walletModule.getCurrentWalletName()
+            var network = srvDexModule.network || ""
+            var myAddress = walletModule.getAddressWallet(network, walletName) || ""
+            
+            if (myAddress) {
+                root.pendingWalletDataReload = false
+                loadAllData()
+            } else {
+                // Address not available yet - wait for tokenModelChanged
+                root.pendingWalletDataReload = true
+            }
+        }
+        function onTokenModelChanged() {
+            // Don't load wallet data if wallet is not active
+            if (!root.walletIsActive)
+            {
+                return
+            }
+            // Token data updated - reload wallet-specific data if pending
+            if (root.pendingWalletDataReload) {
+                var walletName = walletModule.getCurrentWalletName()
+                var network = srvDexModule.network || ""
+                var myAddress = walletModule.getAddressWallet(network, walletName) || ""
+                
+                if (myAddress) {
+                    root.pendingWalletDataReload = false
+                    loadAllData()
+                }
+            }
+        }
+    }
+    
+
+    // Clipboard for copy functionality
+    QMLClipboard {
+        id: clipboard
+    }
 
     // Coin calculator for precise math
     DapCoinCalculator {
@@ -169,6 +262,8 @@ Rectangle {
                 srvDexModule.ordersWorker.sideFilter = "both"
             }
         }
+        // Scroll list to beginning when filter changes
+        ordersList.positionViewAtBeginning()
     }
 
     Component.onCompleted:
@@ -191,6 +286,9 @@ Rectangle {
             p = p.parent
         }
         
+        // Initialize wallet active state from the model
+        root.walletIsActive = checkWalletIsActive()
+        
         loadAllData()
     }
 
@@ -204,23 +302,21 @@ Rectangle {
         }
     }
     
-    // Listen for wallet changes
-    Connections {
-        target: walletModule
-        function onCurrentWalletChanged()
-        {
-            // Reset wallet-specific data (my orders + trade history) to force full refresh
-            srvDexModule.resetWalletData()
-            loadAllData()
-        }
-    }
+    // Track if wallet data needs reload after token model update
+    property bool pendingWalletDataReload: false
 
     function loadAllData()
     {
         // Request all orders
         srvDexModule.requestAllOrders()
         
-        // Request my orders
+        // Don't request wallet-specific data if wallet is not active
+        if (!root.walletIsActive)
+        {
+            return
+        }
+        
+        // Request my orders and history
         var walletName = walletModule.getCurrentWalletName()
         var network = srvDexModule.network || ""
         var myAddress = walletModule.getAddressWallet(network, walletName) || ""
@@ -228,6 +324,11 @@ Rectangle {
         {
             srvDexModule.requestMyOrders(myAddress)
             srvDexModule.requestOrderHistory(myAddress)
+        }
+        else
+        {
+            // Address not available yet - set pending flag
+            root.pendingWalletDataReload = true
         }
     }
 
@@ -239,6 +340,9 @@ Rectangle {
         }
         else if (currentTab === 1)
         {
+            // Don't request my orders if wallet is not active
+            if (!root.walletIsActive) return
+            
             var walletName = walletModule.getCurrentWalletName()
             var network = srvDexModule.network || ""
             var myAddress = walletModule.getAddressWallet(network, walletName) || ""
@@ -249,6 +353,9 @@ Rectangle {
         }
         else if (currentTab === 2)
         {
+            // Don't request order history if wallet is not active
+            if (!root.walletIsActive) return
+            
             var walletName2 = walletModule.getCurrentWalletName()
             var network2 = srvDexModule.network || ""
             var myAddress2 = walletModule.getAddressWallet(network2, walletName2) || ""
@@ -927,10 +1034,27 @@ Item {
                         Popup {
                             id: settingsPopup
                             x: -width + settingsItem.width
-                            y: settingsItem.height - 10 * pt
                             width: 200 * pt
                             padding: 0
                             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+                            
+                            // Calculate if popup should appear above or below
+                            property real popupHeight: 56 * pt  // padding(8*2) + row height(40)
+                            property bool showAbove: false
+                            
+                            y: showAbove ? -popupHeight + 10 * pt : settingsItem.height - 10 * pt
+                            
+                            onAboutToShow:
+                            {
+                                // Map to window to get absolute position
+                                var posInWindow = settingsItem.mapToItem(null, 0, settingsItem.height)
+                                var windowHeight = mainWindow.height || 900
+                                var footerHeight = 50 * pt  // Reserve space for footer
+                                
+                                // Space below popup position to bottom of visible area (above footer)
+                                var spaceBelow = windowHeight - footerHeight - posInWindow.y
+                                showAbove = spaceBelow < popupHeight
+                            }
                             
                             onOpened: ordersList.activePopup = settingsPopup
                             onClosed:
@@ -959,48 +1083,84 @@ Item {
                                 padding: 8 * pt
                                 spacing: 0
 
-                                // CFScan row
+                                // CFScan row: hash click = copy, browser icon = open in browser
                                 Item {
+                                    id: cfScanRow
                                     width: 184 * pt
                                     height: 40 * pt
 
-                                    RowLayout {
-                                        anchors.fill: parent
+                                    property string hashValue: root.currentTab === 2
+                                        ? (model && model.txHash ? model.txHash : "")
+                                        : (model && model.hash ? model.hash : "")
+
+                                    Text {
+                                        id: cfScanLabel
+                                        anchors.left: parent.left
                                         anchors.leftMargin: 12 * pt
-                                        anchors.rightMargin: 12 * pt
-                                        spacing: 10 * pt
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("CFScan")
+                                        font: mainFont.dapFont.semiBold14
+                                        color: currTheme.lightGray
+                                    }
 
-                                        Text {
-                                            text: qsTr("CFScan")
-                                            font: mainFont.dapFont.semiBold14
-                                            color: currTheme.lightGray
-                                            Layout.fillWidth: true
-                                        }
+                                    // Hash text - click to copy
+                                    Text {
+                                        id: hashText
+                                        anchors.left: cfScanLabel.right
+                                        anchors.leftMargin: 10 * pt
+                                        anchors.right: browserIcon.left
+                                        anchors.rightMargin: 8 * pt
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        // Shorter hash for popup: 4...4 instead of 6...4
+                                        text: cfScanRow.hashValue.length > 10
+                                            ? cfScanRow.hashValue.substring(0, 4) + "..." + cfScanRow.hashValue.substring(cfScanRow.hashValue.length - 4)
+                                            : cfScanRow.hashValue
+                                        font: mainFont.dapFont.semiBold14
+                                        color: hashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
 
-                                        Text {
-                                            id: hashText
-                                            
-                                            property string hashValue: root.currentTab === 2
-                                                ? (model && model.txHash ? model.txHash : "")
-                                                : (model && model.hash ? model.hash : "")
-                                            
-                                            text: truncateHash(hashValue)
-                                            font: mainFont.dapFont.semiBold14
-                                            color: hashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
-
-                                            MouseArea {
-                                                id: hashMouseArea
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked:
+                                        MouseArea {
+                                            id: hashMouseArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked:
+                                            {
+                                                if (cfScanRow.hashValue)
                                                 {
-                                                    if (hashText.hashValue && model && model.network)
-                                                    {
-                                                        Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + hashText.hashValue + "?net=" + model.network)
-                                                    }
-                                                    settingsPopup.close()
+                                                    clipboard.setText(cfScanRow.hashValue)
+                                                    mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
                                                 }
+                                                settingsPopup.close()
+                                            }
+                                        }
+                                    }
+
+                                    // Browser icon - click to open in browser
+                                    Image {
+                                        id: browserIcon
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 12 * pt
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 16 * pt
+                                        height: 16 * pt
+                                        source: browserMouseArea.containsMouse
+                                            ? pathResources + pathTheme + "/icons/other/browser_hover.svg"
+                                            : pathResources + pathTheme + "/icons/other/browser.svg"
+                                        sourceSize: Qt.size(16 * pt, 16 * pt)
+                                        fillMode: Image.PreserveAspectFit
+
+                                        MouseArea {
+                                            id: browserMouseArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked:
+                                            {
+                                                if (cfScanRow.hashValue && model && model.network)
+                                                {
+                                                    Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + cfScanRow.hashValue + "?net=" + model.network)
+                                                }
+                                                settingsPopup.close()
                                             }
                                         }
                                     }

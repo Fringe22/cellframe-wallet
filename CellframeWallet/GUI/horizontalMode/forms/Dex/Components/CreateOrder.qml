@@ -638,6 +638,17 @@ Rectangle {
         target: srvDexModule
         function onNetworkFilterChanged()
         {
+            // Clear token pair and form when network changes
+            root.payToken = ""
+            root.receiveToken = ""
+            root.payAmount = ""
+            root.receiveAmount = ""
+            root.payBalance = "0.0"
+            root.receiveBalance = "0.0"
+            root.baseToken = ""
+            root.quoteToken = ""
+            root.isPairComplete = false
+            root.clearInputFields()
             root.updateTokenModel()
         }
         function onCurrentPairChanged()
@@ -800,6 +811,46 @@ Rectangle {
         return currTheme.mainBackground
     }
 
+    // Function to calculate max pay amount considering validator fee for native token
+    // tokenOverride - optional, used for by hash mode where pay token differs
+    // Note: network_fee is deducted separately by the system, only validator_fee needs to be subtracted from order amount
+    function getMaxPayAmount(tokenOverride)
+    {
+        var network = srvDexModule.networkFilter || srvDexModule.network || ""
+        var feeInfo = walletModule.getFee(network)
+        var feeTicker = feeInfo.fee_ticker || ""
+        var checkToken = tokenOverride || root.payToken
+        
+        // Check if pay token is native (same as fee ticker)
+        if (checkToken === feeTicker && feeTicker !== "")
+        {
+            var validatorFee = feeInfo.validator_fee || "0.05"
+            
+            // Subtract only validator fee from balance (network fee is deducted separately)
+            var maxAmount = coinCalculator.subtract(root.payBalance, validatorFee)
+            
+            // Ensure non-negative
+            if (coinCalculator.isLess(maxAmount, "0"))
+            {
+                maxAmount = "0"
+            }
+            
+            console.log("[CreateOrder] MAX: payToken is native, balance:", root.payBalance, 
+                        "validatorFee:", validatorFee, "maxAmount:", maxAmount)
+            
+            return maxAmount
+        }
+        
+        // Non-native token: use full balance
+        return root.payBalance
+    }
+    
+    // Alias for by hash mode
+    function getMaxPayAmountForToken(token)
+    {
+        return getMaxPayAmount(token)
+    }
+
     // Function to swap tokens
     function swapTokens()
     {
@@ -880,10 +931,11 @@ Rectangle {
                     onTokenClicked: root.openPayTokenSelector()
                     onMaxClicked:
                     {
-                        text = root.payBalance
+                        var maxPay = root.getMaxPayAmount()
+                        text = maxPay
                         input.cursorPosition = 0
-                        root.payAmount = root.payBalance
-                        var calcReceive = root.calculate(root.payBalance, root.getMathRate(root.effectiveRate), false)
+                        root.payAmount = maxPay
+                        var calcReceive = root.calculate(maxPay, root.getMathRate(root.effectiveRate), false)
                         marketReceiveBlock.text = calcReceive
                         root.receiveAmount = calcReceive
                         marketReceiveBlock.input.cursorPosition = 0
@@ -1099,11 +1151,12 @@ Rectangle {
                     onTokenClicked: root.openPayTokenSelector()
                     onMaxClicked:
                     {
-                        text = root.payBalance
+                        var maxPay = root.getMaxPayAmount()
+                        text = maxPay
                         input.cursorPosition = 0
-                        root.payAmount = root.payBalance
+                        root.payAmount = maxPay
                         var rate = limitPriceInput.text || root.effectiveRate
-                        var calcReceive = root.calculate(root.payBalance, root.getMathRate(rate), false)
+                        var calcReceive = root.calculate(maxPay, root.getMathRate(rate), false)
                         limitReceiveBlock.text = calcReceive
                         root.receiveAmount = calcReceive
                         limitReceiveBlock.input.cursorPosition = 0
@@ -1538,10 +1591,13 @@ Rectangle {
                         var isAsk = (orderSide === "ASK")
                         var maxPay = root.calculate(maxReceive, rate, isAsk)
                         
-                        // If pay balance is less than calculated max, limit by balance
-                        if (coinCalculator.isLess(root.payBalance, maxPay))
+                        // Get max pay considering fees for native token
+                        var maxPayWithFees = root.getMaxPayAmountForToken(root.loadedOrderPayToken)
+                        
+                        // If pay balance (minus fees) is less than calculated max, limit by balance
+                        if (coinCalculator.isLess(maxPayWithFees, maxPay))
                         {
-                            maxPay = root.payBalance
+                            maxPay = maxPayWithFees
                             // Recalculate receive based on limited pay
                             // For ASK: receive = pay / rate
                             // For BID: receive = pay * rate
@@ -1852,6 +1908,46 @@ Rectangle {
                         return
                     }
 
+                    // Check if token pair is selected
+                    if (!root.payToken || root.payToken === "" || !root.receiveToken || root.receiveToken === "")
+                    {
+                        console.log("[CreateOrder] Error: Token pair not selected")
+                        showInfoNotification(qsTr("Select token pair"), "no_icon.png")
+                        return
+                    }
+
+                    // Check DEX ready status using global properties from dexScreen
+                    if (dexScreen.isLocalNodeMode)
+                    {
+                        if (!dexScreen.isNodeInstalled)
+                        {
+                            console.log("[CreateOrder] Error: Node is not installed")
+                            showInfoNotification(qsTr("Node is not installed"), "no_icon.png")
+                            return
+                        }
+                        if (!dexScreen.isNodeServiceLoaded)
+                        {
+                            console.log("[CreateOrder] Error: Node services are disabled")
+                            showInfoNotification(qsTr("Node services are disabled"), "no_icon.png")
+                            return
+                        }
+                    }
+                    if (!dexScreen.isNodeConnected)
+                    {
+                        console.log("[CreateOrder] Error: Node is not connected")
+                        showInfoNotification(qsTr("Node is not connected"), "no_icon.png")
+                        return
+                    }
+                    if (!dexScreen.isNetworkOnline)
+                    {
+                        console.log("[CreateOrder] Error: Network not online, state:", dexScreen.networkState)
+                        if (dexScreen.isNetworkOffline)
+                            showInfoNotification(qsTr("Network is offline"), "no_icon.png")
+                        else
+                            showInfoNotification(qsTr("Network is syncing"), "no_icon.png")
+                        return
+                    }
+
                     if (!root.payAmount || root.payAmount === "" || root.payAmount === "0")
                     {
                         showInfoNotification(qsTr("Enter pay amount"), "no_icon.png")
@@ -1864,17 +1960,37 @@ Rectangle {
                         return
                     }
 
+                    // Check if user has enough balance (considering fees for native token)
+                    var currentPayToken = root.orderType === 2 ? root.loadedOrderPayToken : root.payToken
+                    var network = srvDexModule.networkFilter || srvDexModule.network || ""
+                    var feeInfo = walletModule.getFee(network)
+                    var feeTicker = feeInfo.fee_ticker || ""
+                    var validatorFee = feeInfo.validator_fee || "0.05"
+                    
+                    // Normalize values for proper comparison (add decimal point if missing)
+                    var normalizedPayAmount = root.normalizeNumber(String(root.payAmount))
+                    var normalizedPayBalance = root.normalizeNumber(String(root.payBalance))
+                    if (normalizedPayAmount.indexOf(".") === -1) normalizedPayAmount += ".0"
+                    if (normalizedPayBalance.indexOf(".") === -1) normalizedPayBalance += ".0"
+                    
+                    // Calculate required amount: payAmount + validatorFee for native token
+                    var requiredAmount = normalizedPayAmount
+                    if (currentPayToken === feeTicker && feeTicker !== "")
+                    {
+                        requiredAmount = coinCalculator.add(normalizedPayAmount, validatorFee)
+                    }
+                    
+                    // Check balance
+                    if (coinCalculator.isGreater(requiredAmount, normalizedPayBalance))
+                    {
+                        showInfoNotification(qsTr("Insufficient balance"), "no_icon.png")
+                        return
+                    }
+
                     // Prepare data for confirmation popup
                     var opType = ""
                     var cliRate = ""
-                    
-                    // Get fee from network settings
-                    var network = srvDexModule.networkFilter || srvDexModule.network || ""
-                    var feeInfo = walletModule.getFee(network)
-                    var fee = feeInfo.validator_fee || "0.05"
-                    // #region agent log
-                    console.log("[DEBUG] getFee result:", JSON.stringify(feeInfo), "network:", network)
-                    // #endregion
+                    var fee = validatorFee
 
                     switch (root.orderType)
                     {
@@ -2045,7 +2161,8 @@ Rectangle {
 
         if (hasPay && hasReceive)
         {
-            var network = srvDexModule.networkFilter || ""
+            // Try multiple sources for network
+            var network = srvDexModule.networkFilter || srvDexModule.network || walletModule.getCurrentNetworkName() || ""
             
             // Resume updates and set pair
             srvDexModule.resumeUpdates()
@@ -2057,9 +2174,6 @@ Rectangle {
             // Update swap state based on actual pair direction
             root.isSwapped = (srvDexModule.baseToken === root.payToken)
             root.isPairComplete = true
-            
-            console.log("[CreateOrder] Pair set:", srvDexModule.baseToken, "/", srvDexModule.quoteToken, 
-                        "isSwapped:", root.isSwapped)
         }
         else
         {

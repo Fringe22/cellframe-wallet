@@ -75,6 +75,12 @@ RowLayout {
             
             // Now allow onCurrentTextChanged to update worker
             initialized = true
+            
+            // If networkFilter is still empty, set it from current selection
+            if (srvDexModule && !srvDexModule.networkFilter && currentText)
+            {
+                srvDexModule.setNetworkFilter(currentText)
+            }
         }
         
         onCurrentTextChanged:
