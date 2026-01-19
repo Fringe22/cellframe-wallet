@@ -4,19 +4,14 @@ add_definitions(
     -D_GNU_SOURCE
 )
 
-# ARM32 cross-compilation fix: Qt6 static build records absolute paths to static librt.a
-# which requires __libc_do_syscall (a glibc internal symbol not in dynamic libc).
-# Solution: Link static libc.a at the end to provide the missing symbol.
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm" AND CMAKE_CROSSCOMPILING)
-    message(STATUS "ARM32 cross-compile: Applying librt.a workaround")
-    # libc.a contains __libc_do_syscall that librt.a needs
-    set(LIBC_STATIC "${CMAKE_SYSROOT}/usr/lib/arm-linux-gnueabihf/libc.a")
-    if(EXISTS "${LIBC_STATIC}")
-        message(STATUS "ARM32 cross-compile: Adding ${LIBC_STATIC} to resolve static librt symbols")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${LIBC_STATIC}" CACHE STRING "" FORCE)
-    else()
-        message(WARNING "ARM32 cross-compile: ${LIBC_STATIC} not found, linking may fail")
-    endif()
+# ARM32 cross-compilation: Qt6 static build links static librt.a which requires
+# __libc_do_syscall (glibc internal symbol). We must force dynamic linking of librt
+# to avoid both the undefined symbol error AND GLIBC_PRIVATE version conflicts.
+if(CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm")
+    message(STATUS "ARM32 cross-compile: Forcing dynamic librt to avoid __libc_do_syscall issue")
+    # Force dynamic linking for rt - this must come BEFORE Qt static libs in link order
+    # Using -Wl,-Bdynamic forces dynamic linking, then -Wl,-Bstatic returns to static mode
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-Bdynamic -lrt -lpthread -ldl -Wl,-Bstatic" CACHE STRING "" FORCE)
 endif()
 
 find_library(MAGIC_LIBRARY magic)
