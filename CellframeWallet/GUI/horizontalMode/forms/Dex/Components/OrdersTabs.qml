@@ -971,14 +971,14 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
                             anchors.rightMargin: 8 * pt
-                            text: qsTr("Completed")
+                            text: model && model.status === "closed" ? qsTr("Closed") : qsTr("Open")
                             font.family: "Roboto Mono"
                             font.weight: Font.Normal
                             font.pixelSize: 12 * pt
                             lineHeight: 16 * pt
                             lineHeightMode: Text.FixedHeight
                             horizontalAlignment: Text.AlignRight
-                            color: currTheme.green
+                            color: model && model.status === "closed" ? currTheme.lightGray : currTheme.green
                             visible: root.currentTab === 2
                         }
                     }

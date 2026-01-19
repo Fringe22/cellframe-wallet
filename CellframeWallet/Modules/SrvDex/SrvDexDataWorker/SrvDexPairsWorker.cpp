@@ -209,6 +209,8 @@ void SrvDexPairsWorker::clearCurrentPair()
 
 void SrvDexPairsWorker::updateCurrentPairFromIndex()
 {
+    SrvDexPairItem oldPair = m_currentPair;
+
     if (m_currentPairIndex >= 0 && m_currentPairIndex < m_pairsModel->size())
     {
         m_currentPair = m_pairsModel->at(m_currentPairIndex);
@@ -222,7 +224,13 @@ void SrvDexPairsWorker::updateCurrentPairFromIndex()
         m_currentPair = SrvDexPairItem();
     }
 
+    // Only emit if pair actually changed (compare by key fields)
+    if (oldPair.baseToken != m_currentPair.baseToken ||
+        oldPair.quoteToken != m_currentPair.quoteToken ||
+        oldPair.network != m_currentPair.network)
+    {
     emit currentPairChanged();
+    }
 }
 
 int SrvDexPairsWorker::findPairIndex(const QString &baseToken, 

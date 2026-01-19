@@ -23,7 +23,7 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
     QString quote;
     QString txHash;
     QString prevTail;
-    QString type;       // "market" | "targeted"
+    QString type;       // Operation type: "order", "cancellation", "update", "order+market", "order+target"
     QString pair;
     QString network;
     QString baseToken;
@@ -31,6 +31,7 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
     QString role;       // "buyer" | "seller"
     QString date;
     QString fullDate;
+    QString status;     // Computed: "open" | "closed" based on type
 
     static constexpr auto fields()
     {
@@ -49,7 +50,8 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
             std::make_pair("quoteToken", &SrvDexTradeHistoryItem::quoteToken),
             std::make_pair("role", &SrvDexTradeHistoryItem::role),
             std::make_pair("date", &SrvDexTradeHistoryItem::date),
-            std::make_pair("fullDate", &SrvDexTradeHistoryItem::fullDate)
+            std::make_pair("fullDate", &SrvDexTradeHistoryItem::fullDate),
+            std::make_pair("status", &SrvDexTradeHistoryItem::status)
         );
     }
 

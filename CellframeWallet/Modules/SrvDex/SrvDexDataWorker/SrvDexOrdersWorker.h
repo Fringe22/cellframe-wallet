@@ -88,6 +88,11 @@ public:
     int bidsCount() const { return m_bidsCount; }
     QString sideFilter() const { return m_sideFilter; }
 
+    // Current pair getters (for checking if pair changed)
+    QString currentBaseToken() const { return m_currentBaseToken; }
+    QString currentQuoteToken() const { return m_currentQuoteToken; }
+    QString currentNetwork() const { return m_currentNetwork; }
+
 public slots:
     void clear();
     void setCurrentPair(const QString &baseToken, const QString &quoteToken, const QString &network);

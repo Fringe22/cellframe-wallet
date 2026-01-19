@@ -529,7 +529,8 @@ void DapModuleWallet::setWalletTokenModel(const QString &network)
     if (walletsInfo.contains(currentWalletName))
     {
         QString status = walletsInfo.value(currentWalletName).status;
-        if (status.isEmpty() || status == "non-Active")
+        // Only clear if explicitly non-Active (empty status means not yet loaded)
+        if (status == "non-Active")
         {
             // Wallet is deactivated - clear token model by passing empty list
             m_tokenModel->setDataFromOtherModel({});

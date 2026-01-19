@@ -368,7 +368,12 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         resultObj = rootObj;
     }
 
+    // Support both "trades" (without -orders flag) and "orders" (with -orders flag)
     QJsonArray tradesArray = resultObj.value("trades").toArray();
+    if (tradesArray.isEmpty())
+    {
+        tradesArray = resultObj.value("orders").toArray();
+    }
     for (const QJsonValue &tradeValue : tradesArray)
     {
         QJsonObject tradeObj = tradeValue.toObject();
@@ -389,6 +394,9 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         item.txHash = tradeObj.value("tx_hash").toString();
         item.prevTail = tradeObj.value("prev_tail").toString();
         item.type = tradeObj.value("type").toString();
+        
+        // Compute status based on type: cancellation = closed, everything else = open
+        item.status = (item.type == "cancellation") ? "closed" : "open";
 
         item.pair = QString("%1/%2").arg(m_currentBaseToken, m_currentQuoteToken);
         item.network = m_currentNetwork;

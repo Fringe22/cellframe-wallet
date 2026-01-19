@@ -129,10 +129,11 @@ DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     initTimers();
     
     // Connect pairs worker signals
+    // Note: We only connect currentPairChanged, NOT pairsUpdated
+    // pairsUpdated fires on every 60-second refresh even if pair didn't change
+    // We only want to notify QML when the actual current pair changes
     connect(m_pairsWorker, &SrvDexPairsWorker::currentPairChanged,
             this, &DapModuleSrvDex::onCurrentPairChanged);
-    connect(m_pairsWorker, &SrvDexPairsWorker::pairsUpdated,
-            this, &DapModuleSrvDex::currentPairChanged);
     
     // Connect chart worker signals
     connect(m_chartWorker, &SrvDexChartWorker::statsUpdated,
@@ -219,6 +220,19 @@ void DapModuleSrvDex::slotUpdateData()
 
 void DapModuleSrvDex::onCurrentPairChanged()
 {
+    // Get new pair from pairs worker
+    QString newBase = m_pairsWorker->baseToken();
+    QString newQuote = m_pairsWorker->quoteToken();
+    QString newNet = m_pairsWorker->network();
+
+    // Check if pair actually changed by comparing with orders worker current pair
+    // (orders worker already has the "old" pair before updateWorkersCurrentPair)
+    QString oldBase = m_ordersWorker->currentBaseToken();
+    QString oldQuote = m_ordersWorker->currentQuoteToken();
+    QString oldNet = m_ordersWorker->currentNetwork();
+    
+    bool pairChanged = (oldBase != newBase || oldQuote != newQuote || oldNet != newNet);
+
     updateWorkersCurrentPair();
 
     // Request fresh data for new pair
@@ -227,15 +241,18 @@ void DapModuleSrvDex::onCurrentPairChanged()
     requestTrades();
     requestSpread();
 
-    // Clear trade history on pair change (different pair = different trades)
-    // But don't reset address - QML will call requestOrderHistory which handles it
-    if (m_ordersWorker && !m_currentTradeHistoryAddress.isEmpty())
+    // Clear trade history ONLY if pair actually changed (different pair = different trades)
+    if (pairChanged && m_ordersWorker && !m_currentTradeHistoryAddress.isEmpty())
     {
         m_ordersWorker->clearTradeHistory();
         refreshTradeHistory();
     }
 
+    // Only emit signal if pair actually changed
+    if (pairChanged)
+    {
     emit currentPairChanged();
+    }
 }
 
 void DapModuleSrvDex::updateWorkersCurrentPair()
@@ -391,12 +408,14 @@ void DapModuleSrvDex::refreshTradeHistory()
         return;
     }
 
+    // Request order history (with -orders flag to get order events: order, cancellation, update)
     QVariantMap requestSeller;
     requestSeller[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     requestSeller[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     requestSeller[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
     requestSeller[Dap::KeysParam::MODE] = "trades";
     requestSeller[Dap::KeysParam::SELLER] = m_currentTradeHistoryAddress;
+    requestSeller[Dap::KeysParam::INCLUDE_ORDERS] = true;
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestSeller,
                        this, &DapModuleSrvDex::onTradeHistoryAsSellerResponse);
@@ -407,6 +426,7 @@ void DapModuleSrvDex::refreshTradeHistory()
     requestBuyer[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
     requestBuyer[Dap::KeysParam::MODE] = "trades";
     requestBuyer[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
+    requestBuyer[Dap::KeysParam::INCLUDE_ORDERS] = true;
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestBuyer,
                        this, &DapModuleSrvDex::onTradeHistoryAsBuyerResponse);
