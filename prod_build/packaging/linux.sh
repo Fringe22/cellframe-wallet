@@ -37,7 +37,11 @@ PACK()
 
     # Use cross-arch if set, otherwise detect from host
     if [ -n "$CROSS_ARCH" ]; then
-        ARCH="$CROSS_ARCH"
+        # Map internal arch names to Debian architecture names
+        case "$CROSS_ARCH" in
+            arm32) ARCH="armhf" ;;
+            *)     ARCH="$CROSS_ARCH" ;;
+        esac
     else
         ARCH=$(dpkg --print-architecture)
     fi
