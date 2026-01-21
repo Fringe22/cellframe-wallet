@@ -370,7 +370,8 @@ void DapModuleSrvDex::requestTrades()
     request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
-    request[Dap::KeysParam::MODE] = "trades";
+    request[Dap::KeysParam::VIEW] = "events";
+    request[Dap::KeysParam::TYPE] = "market";
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
                        this, &DapModuleSrvDex::onTradesResponse);
@@ -408,14 +409,17 @@ void DapModuleSrvDex::refreshTradeHistory()
         return;
     }
 
-    // Request order history (with -orders flag to get order events: order, cancellation, update)
+    // Request only "order" type events for order list (fast, no fills/cancels)
+    // Status will be determined by checking against My Orders list
+    // Details (fills/cancels) are loaded on demand when user clicks "Details"
     QVariantMap requestSeller;
     requestSeller[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     requestSeller[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     requestSeller[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
-    requestSeller[Dap::KeysParam::MODE] = "trades";
+    requestSeller[Dap::KeysParam::VIEW] = "events";
+    requestSeller[Dap::KeysParam::TYPE] = "order";
     requestSeller[Dap::KeysParam::SELLER] = m_currentTradeHistoryAddress;
-    requestSeller[Dap::KeysParam::INCLUDE_ORDERS] = true;
+    requestSeller[Dap::KeysParam::LIMIT] = "1000";
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestSeller,
                        this, &DapModuleSrvDex::onTradeHistoryAsSellerResponse);
@@ -424,9 +428,10 @@ void DapModuleSrvDex::refreshTradeHistory()
     requestBuyer[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     requestBuyer[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     requestBuyer[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
-    requestBuyer[Dap::KeysParam::MODE] = "trades";
+    requestBuyer[Dap::KeysParam::VIEW] = "events";
+    requestBuyer[Dap::KeysParam::TYPE] = "order";
     requestBuyer[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
-    requestBuyer[Dap::KeysParam::INCLUDE_ORDERS] = true;
+    requestBuyer[Dap::KeysParam::LIMIT] = "1000";
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestBuyer,
                        this, &DapModuleSrvDex::onTradeHistoryAsBuyerResponse);
@@ -521,6 +526,31 @@ void DapModuleSrvDex::requestStatus()
 
     DapTaskRunner::run("DapGetSrvDexStatusCommand", request,
                        this, &DapModuleSrvDex::onStatusResponse);
+}
+
+void DapModuleSrvDex::requestOrderDetails(const QString &orderHash)
+{
+    if (orderHash.isEmpty())
+    {
+        qWarning() << "[DapModuleSrvDex] requestOrderDetails: empty orderHash";
+        return;
+    }
+    if (m_pairsWorker->network().isEmpty())
+    {
+        qWarning() << "[DapModuleSrvDex] requestOrderDetails: no network selected";
+        return;
+    }
+
+    m_pendingOrderDetailsHash = orderHash;
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::ORDER_HASH] = orderHash;
+    request[Dap::KeysParam::VIEW] = "events";
+
+    DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
+                       this, &DapModuleSrvDex::onOrderDetailsResponse);
 }
 
 // ========== Transaction methods (using temporary CLI-based commands) ==========
@@ -1053,6 +1083,79 @@ void DapModuleSrvDex::onStatusResponse(const QVariant &rcvData)
     status["count"] = resultObj.value("count").toInt();
 
     emit statusUpdated(status);
+}
+
+void DapModuleSrvDex::onOrderDetailsResponse(const QVariant &rcvData)
+{
+    QString orderHash = m_pendingOrderDetailsHash;
+    m_pendingOrderDetailsHash.clear();
+
+    if (orderHash.isEmpty())
+    {
+        qWarning() << "[DapModuleSrvDex] onOrderDetailsResponse: no pending orderHash";
+        return;
+    }
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        qWarning() << "[DapModuleSrvDex] onOrderDetailsResponse: empty response";
+        emit orderDetailsReceived(orderHash, QVariantList());
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    
+    // Response can be:
+    // 1. Full JSON: {"result": [{history: [...]}]}
+    // 2. Array: [{history: [...]}]
+    // 3. Object: {history: [...]}
+    QJsonObject rootObj;
+    if (doc.isObject())
+    {
+        QJsonObject obj = doc.object();
+        // Check if this is full response with "result" wrapper
+        if (obj.contains("result"))
+        {
+            QJsonValue resultVal = obj.value("result");
+            if (resultVal.isArray() && !resultVal.toArray().isEmpty())
+            {
+                rootObj = resultVal.toArray().first().toObject();
+            }
+            else if (resultVal.isObject())
+            {
+                rootObj = resultVal.toObject();
+            }
+        }
+        else
+        {
+            rootObj = obj;
+        }
+    }
+    else if (doc.isArray() && !doc.array().isEmpty())
+    {
+        rootObj = doc.array().first().toObject();
+    }
+
+    // Get events array from response
+    // Note: -order flag returns "history" key, -pair flag returns "events" key
+    QJsonArray eventsArray;
+    if (rootObj.contains("history"))
+    {
+        eventsArray = rootObj.value("history").toArray();
+    }
+    else if (rootObj.contains("events"))
+    {
+        eventsArray = rootObj.value("events").toArray();
+    }
+
+    QVariantList events;
+    for (const QJsonValue &val : eventsArray)
+    {
+        events.append(val.toObject().toVariantMap());
+    }
+
+    emit orderDetailsReceived(orderHash, events);
 }
 
 // ========== Transaction response handlers ==========

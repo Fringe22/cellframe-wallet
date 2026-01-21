@@ -21,10 +21,12 @@ Rectangle {
     
     // Check if current wallet is active from the model
     function checkWalletIsActive() {
-        if (walletModule.currentWalletIndex < 0 || walletModule.currentWalletIndex >= walletModelList.count)
+        if (walletModule.currentWalletIndex < 0 || walletModule.currentWalletIndex >= walletModelList.count) {
             return false
+        }
         var status = walletModelList.get(walletModule.currentWalletIndex).statusProtected || ""
-        return status !== "" && status !== "non-Active"
+        // "" (no password) = always active, "Active" = active, "non-Active" = not active
+        return status !== "non-Active"
     }
     
     // Listen to wallet changes
@@ -216,6 +218,7 @@ Rectangle {
     property var myOrdersModel: srvDexMyOrdersModel
     property var historyModel: srvDexHistoryModel
     property var tradeHistoryModel: srvDexTradeHistoryModel
+    property var orderHistoryModel: srvDexOrderHistoryModel
 
     // Current active model based on tab
     property var currentModel:
@@ -227,7 +230,7 @@ Rectangle {
         case 1:
             return myOrdersModel
         case 2:
-            return tradeHistoryModel
+            return orderHistoryModel
         default:
             return allOrdersModel
         }
@@ -236,7 +239,7 @@ Rectangle {
     // Order counts for tabs
     property int allOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.allOrdersCount : 0
     property int myOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.myOrdersCount : 0
-    property int tradeHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.tradeHistoryCount : 0
+    property int orderHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.orderHistoryCount : 0
 
     // Request data when tab changes
     onCurrentTabChanged:
@@ -302,6 +305,20 @@ Rectangle {
         }
     }
     
+    // Listen for wallet model changes (activation status)
+    Connections {
+        target: walletModelList
+        function onDataChanged() {
+            var wasActive = root.walletIsActive
+            root.walletIsActive = checkWalletIsActive()
+            
+            // If wallet became active - reload data
+            if (!wasActive && root.walletIsActive) {
+                loadAllData()
+            }
+        }
+    }
+    
     // Track if wallet data needs reload after token model update
     property bool pendingWalletDataReload: false
 
@@ -320,6 +337,7 @@ Rectangle {
         var walletName = walletModule.getCurrentWalletName()
         var network = srvDexModule.network || ""
         var myAddress = walletModule.getAddressWallet(network, walletName) || ""
+        
         if (myAddress)
         {
             srvDexModule.requestMyOrders(myAddress)
@@ -407,7 +425,7 @@ Rectangle {
 
             // Tab: Order history
             Text {
-                text: qsTr("Order history") + " (" + root.tradeHistoryCount + ")"
+                text: qsTr("Order history") + " (" + root.orderHistoryCount + ")"
                 font: mainFont.dapFont.bold15
                 color: root.currentTab === 2 ? currTheme.white : currTheme.lightGray
 
@@ -601,9 +619,9 @@ Rectangle {
                         Layout.preferredWidth: 78 * pt
                         Layout.fillHeight: true
                         
-                        property bool isTradeHistory: root.currentTab === 2
-                        property bool isSell: isTradeHistory
-                            ? (model && model.role === "seller")
+                        property bool isOrderHistory: root.currentTab === 2
+                        property bool isSell: isOrderHistory
+                            ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
                         Row {
@@ -662,18 +680,17 @@ Rectangle {
                         Layout.minimumWidth: 100 * pt
                         Layout.fillHeight: true
                         
-                        property bool isTradeHistory: root.currentTab === 2
-                        property bool isSell: isTradeHistory
-                            ? (model && model.role === "seller")
+                        property bool isOrderHistory: root.currentTab === 2
+                        property bool isSell: isOrderHistory
+                            ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
                         property string fullValue:
                         {
-                            if (isTradeHistory)
+                            if (isOrderHistory)
                             {
-                                return isSell
-                                    ? (model && model.base ? model.base : "0.00")
-                                    : (model && model.quote ? model.quote : "0.00")
+                                // For order history, show totalAmount
+                                return model && model.totalAmount ? model.totalAmount : "0.00"
                             }
                             return model && model.amount ? model.amount : "0.00"
                         }
@@ -727,25 +744,24 @@ Rectangle {
                         }
                     }
 
-                    // Receive column
+                    // Receive column (for Order History shows Filled amount)
                     Item {
                         id: receiveColumn
                         Layout.fillWidth: true
                         Layout.minimumWidth: 100 * pt
                         Layout.fillHeight: true
                         
-                        property bool isTradeHistory: root.currentTab === 2
-                        property bool isSell: isTradeHistory
-                            ? (model && model.role === "seller")
+                        property bool isOrderHistory: root.currentTab === 2
+                        property bool isSell: isOrderHistory
+                            ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
                         property string fullValue:
                         {
-                            if (isTradeHistory)
+                            if (isOrderHistory)
                             {
-                                return isSell
-                                    ? (model && model.quote ? model.quote : "0.00")
-                                    : (model && model.base ? model.base : "0.00")
+                                // For order history, show filledAmount
+                                return model && model.filledAmount ? model.filledAmount : "0.00"
                             }
                             return calculateReceive(
                                 model ? model.amount : "",
@@ -855,7 +871,10 @@ Rectangle {
                         Layout.preferredWidth: 67 * pt
                         Layout.fillHeight: true
 
-                        property string fullDateValue: model && model.fullDate ? model.fullDate : ""
+                        property bool isOrderHistory: root.currentTab === 2
+                        property string fullDateValue: isOrderHistory
+                            ? (model && model.lastEventDate ? model.lastEventDate : "")
+                            : (model && model.fullDate ? model.fullDate : "")
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -863,7 +882,9 @@ Rectangle {
                             anchors.right: parent.right
                             anchors.leftMargin: 8 * pt
                             anchors.rightMargin: 8 * pt
-                            text: model && model.date ? model.date : ""
+                            text: dateColumn.isOrderHistory
+                                ? (model && model.lastEventDate ? model.lastEventDate.substring(0, 10) : "")
+                                : (model && model.date ? model.date : "")
                             font.family: "Roboto Mono"
                             font.pixelSize: 12 * pt
                             color: currTheme.white
@@ -971,14 +992,32 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
                             anchors.rightMargin: 8 * pt
-                            text: model && model.status === "closed" ? qsTr("Closed") : qsTr("Open")
+                            text: {
+                                if (!model) return ""
+                                switch (model.status) {
+                                    case "completed": return qsTr("Completed")
+                                    case "cancelled": return qsTr("Cancelled")
+                                    case "partial": return qsTr("Partial")
+                                    case "active": return qsTr("Active")
+                                    default: return model.status || ""
+                                }
+                            }
                             font.family: "Roboto Mono"
                             font.weight: Font.Normal
                             font.pixelSize: 12 * pt
                             lineHeight: 16 * pt
                             lineHeightMode: Text.FixedHeight
                             horizontalAlignment: Text.AlignRight
-                            color: model && model.status === "closed" ? currTheme.lightGray : currTheme.green
+                            color: {
+                                if (!model || model.status === undefined) return "#94A3B8"
+                                switch (model.status) {
+                                    case "completed": return currTheme.green || "#10B981"
+                                    case "cancelled": return currTheme.red || "#EF4444"
+                                    case "partial": return "#F59E0B"
+                                    case "active": return currTheme.blue || "#3B82F6"
+                                    default: return "#94A3B8"
+                                }
+                            }
                             visible: root.currentTab === 2
                         }
                     }
@@ -1039,7 +1078,8 @@ Item {
                             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
                             
                             // Calculate if popup should appear above or below
-                            property real popupHeight: 56 * pt  // padding(8*2) + row height(40)
+                            // For Order History: 56 + 40 (details btn) + 1 (separator) = 97
+                            property real popupHeight: root.currentTab === 2 ? 97 * pt : 56 * pt
                             property bool showAbove: false
                             
                             y: showAbove ? -popupHeight + 10 * pt : settingsItem.height - 10 * pt
@@ -1083,6 +1123,75 @@ Item {
                                 padding: 8 * pt
                                 spacing: 0
 
+                                // Details button (for My Orders and Order History tabs)
+                                Item {
+                                    width: 184 * pt
+                                    height: 40 * pt
+                                    visible: root.currentTab === 1 || root.currentTab === 2
+
+                                    Text {
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 12 * pt
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Order Details")
+                                        font: mainFont.dapFont.semiBold14
+                                        color: detailsMouseArea.containsMouse ? currTheme.white : currTheme.lightGray
+                                    }
+
+                                    Image {
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 12 * pt
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 16 * pt
+                                        height: 16 * pt
+                                        source: pathResources + pathTheme + "/icons/other/ic_info.svg"
+                                        sourceSize: Qt.size(16 * pt, 16 * pt)
+                                    }
+
+                                    MouseArea {
+                                        id: detailsMouseArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            settingsPopup.close()
+                                            // For My Orders (tab 1) use hash, for Order History (tab 2) use orderRoot
+                                            var orderHash = root.currentTab === 2 
+                                                ? (model.orderRoot || "") 
+                                                : (model.hash || "")
+                                            orderDetailsPopup.orderRoot = orderHash
+                                            
+                                            var pct = root.currentTab === 2 
+                                                ? (parseInt(model.filledPercent) || 0)
+                                                : 0
+                                            orderDetailsPopup.orderData = {
+                                                pair: model.pair || "",
+                                                side: root.currentTab === 2 ? (model.side || "") : (model.direction || ""),
+                                                price: model.price || "",
+                                                totalAmount: root.currentTab === 2 ? (model.totalAmount || "") : (model.amount || ""),
+                                                filledAmount: root.currentTab === 2 ? (model.filledAmount || "") : "",
+                                                filledPercent: pct,
+                                                status: model.status || "",
+                                                createdDate: root.currentTab === 2 ? (model.createdDate || "") : (model.date || ""),
+                                                eventsCount: root.currentTab === 2 ? (parseInt(model.eventsCount) || 0) : 0,
+                                                baseToken: model.baseToken || "",
+                                                quoteToken: model.quoteToken || ""
+                                            }
+                                            orderDetailsPopup.loadEvents()
+                                            orderDetailsPopup.open()
+                                        }
+                                    }
+                                }
+
+                                // Separator (for My Orders and Order History tabs)
+                                Rectangle {
+                                    width: 176 * pt
+                                    height: 1 * pt
+                                    color: currTheme.secondaryBackground
+                                    visible: root.currentTab === 1 || root.currentTab === 2
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                }
+
                                 // CFScan row: hash click = copy, browser icon = open in browser
                                 Item {
                                     id: cfScanRow
@@ -1090,7 +1199,7 @@ Item {
                                     height: 40 * pt
 
                                     property string hashValue: root.currentTab === 2
-                                        ? (model && model.txHash ? model.txHash : "")
+                                        ? (model && model.lastTxHash ? model.lastTxHash : "")
                                         : (model && model.hash ? model.hash : "")
 
                                     Text {
@@ -1201,6 +1310,512 @@ Item {
                 font: mainFont.dapFont.medium14
                 color: currTheme.lightGray
                 visible: !root.currentModel || root.currentModel.count === 0
+            }
+        }
+    }
+
+    // Order Details Popup with Timeline
+    Popup {
+        id: orderDetailsPopup
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(700 * pt, mainWindow.width - 80 * pt)
+        height: Math.min(600 * pt, mainWindow.height - 120 * pt)
+        modal: true
+        dim: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        padding: 0
+
+        property string orderRoot: ""
+        property var orderData: ({})
+        property var events: []
+        property bool isLoading: false
+
+        function loadEvents() {
+            if (orderRoot && srvDexModule) {
+                isLoading = true
+                events = []
+                srvDexModule.requestOrderDetails(orderRoot)
+            } else {
+                events = []
+            }
+        }
+        
+        Connections {
+            target: srvDexModule
+            function onOrderDetailsReceived(orderHash, eventsList) {
+                if (orderHash === orderDetailsPopup.orderRoot) {
+                    orderDetailsPopup.events = eventsList
+                    orderDetailsPopup.isLoading = false
+                }
+            }
+        }
+
+        function getEventIcon(type) {
+            switch(type) {
+                case "order": return "📝"
+                case "market": return "✓"
+                case "targeted": return "🎯"
+                case "update": return "✏️"
+                case "cancellation": return "✕"
+                default: return "•"
+            }
+        }
+
+        function getEventLabel(type) {
+            switch(type) {
+                case "order": return qsTr("Order Created")
+                case "market": return qsTr("Market Fill")
+                case "targeted": return qsTr("Targeted Fill")
+                case "update": return qsTr("Order Updated")
+                case "cancellation": return qsTr("Order Cancelled")
+                default: return type
+            }
+        }
+
+        function getEventColor(type) {
+            switch(type) {
+                case "order": return "#3b82f6"      // blue
+                case "market": return "#10b981"     // green
+                case "targeted": return "#8b5cf6"   // purple
+                case "update": return "#f59e0b"     // yellow
+                case "cancellation": return "#ef4444" // red
+                default: return currTheme.lightGray
+            }
+        }
+
+        background: Rectangle {
+            color: currTheme.mainBackground
+            border.color: currTheme.secondaryBackground
+            border.width: 1 * pt
+            radius: 16 * pt
+
+            layer.enabled: true
+            layer.effect: DropShadow {
+                horizontalOffset: 0
+                verticalOffset: 8 * pt
+                radius: 24 * pt
+                samples: 25
+                color: "#40000000"
+            }
+        }
+
+        contentItem: Item {
+            // Header
+            Rectangle {
+                id: popupHeader
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 60 * pt
+                color: currTheme.secondaryBackground
+                radius: 16 * pt
+
+                // Bottom corners should be square
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: 16 * pt
+                    color: parent.color
+                }
+
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20 * pt
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 12 * pt
+
+                    // Side badge
+                    Rectangle {
+                        width: 50 * pt
+                        height: 24 * pt
+                        radius: 6 * pt
+                        color: orderDetailsPopup.orderData.side === "ask"
+                            ? Qt.rgba(239/255, 68/255, 68/255, 0.15)
+                            : Qt.rgba(16/255, 185/255, 129/255, 0.15)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: orderDetailsPopup.orderData.side === "ask" ? "SELL" : "BUY"
+                            font: mainFont.dapFont.bold12
+                            color: orderDetailsPopup.orderData.side === "ask" ? "#ef4444" : "#10b981"
+                        }
+                    }
+
+                    Text {
+                        text: orderDetailsPopup.orderData.pair || ""
+                        font: mainFont.dapFont.bold15
+                        color: currTheme.white
+                    }
+                }
+
+                // Close button
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16 * pt
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 32 * pt
+                    height: 32 * pt
+                    radius: 8 * pt
+                    color: closeMouseArea.containsMouse ? Qt.rgba(239/255, 68/255, 68/255, 0.15) : "transparent"
+                    border.color: closeMouseArea.containsMouse ? "#ef4444" : currTheme.secondaryBackground
+                    border.width: 1 * pt
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        font.pixelSize: 20 * pt
+                        color: closeMouseArea.containsMouse ? "#ef4444" : currTheme.lightGray
+                    }
+
+                    MouseArea {
+                        id: closeMouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: orderDetailsPopup.close()
+                    }
+                }
+            }
+
+            // Summary section
+            Rectangle {
+                id: summarySection
+                anchors.top: popupHeader.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 16 * pt
+                height: 80 * pt
+                color: currTheme.secondaryBackground
+                radius: 10 * pt
+
+                Row {
+                    anchors.fill: parent
+                    anchors.margins: 12 * pt
+
+                    // Total Amount
+                    Item {
+                        width: parent.width / 4
+                        height: parent.height
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 4 * pt
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: orderDetailsPopup.orderData.totalAmount || "0"
+                                font: mainFont.dapFont.bold14
+                                color: currTheme.white
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: qsTr("Total")
+                                font: mainFont.dapFont.regular12
+                                color: currTheme.lightGray
+                            }
+                        }
+                    }
+
+                    // Filled Amount
+                    Item {
+                        width: parent.width / 4
+                        height: parent.height
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 4 * pt
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: orderDetailsPopup.orderData.filledAmount || "0"
+                                font: mainFont.dapFont.bold14
+                                color: "#10b981"
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: qsTr("Filled")
+                                font: mainFont.dapFont.regular12
+                                color: currTheme.lightGray
+                            }
+                        }
+                    }
+
+                    // Price
+                    Item {
+                        width: parent.width / 4
+                        height: parent.height
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 4 * pt
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: orderDetailsPopup.orderData.price || "0"
+                                font: mainFont.dapFont.bold14
+                                color: currTheme.white
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: qsTr("Price")
+                                font: mainFont.dapFont.regular12
+                                color: currTheme.lightGray
+                            }
+                        }
+                    }
+
+                    // Events Count
+                    Item {
+                        width: parent.width / 4
+                        height: parent.height
+
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 4 * pt
+
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: orderDetailsPopup.events.length.toString()
+                                font: mainFont.dapFont.bold14
+                                color: currTheme.white
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: qsTr("Events")
+                                font: mainFont.dapFont.regular12
+                                color: currTheme.lightGray
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Progress bar
+            Item {
+                id: progressSection
+                anchors.top: summarySection.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 16 * pt
+                height: 40 * pt
+
+                Row {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+
+                    Text {
+                        text: qsTr("Fill Progress")
+                        font: mainFont.dapFont.regular12
+                        color: currTheme.lightGray
+                    }
+                    Item { width: parent.width - 100 * pt; height: 1 }
+                    Text {
+                        text: (orderDetailsPopup.orderData.filledPercent || 0) + "%"
+                        font: mainFont.dapFont.bold12
+                        color: "#10b981"
+                    }
+                }
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: 8 * pt
+                    radius: 4 * pt
+                    color: currTheme.secondaryBackground
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: parent.width * (orderDetailsPopup.orderData.filledPercent || 0) / 100
+                        radius: 4 * pt
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: "#3b82f6" }
+                            GradientStop { position: 1.0; color: "#10b981" }
+                        }
+                    }
+                }
+            }
+
+            // Timeline title
+            Text {
+                id: timelineTitle
+                anchors.top: progressSection.bottom
+                anchors.left: parent.left
+                anchors.leftMargin: 16 * pt
+                anchors.topMargin: 16 * pt
+                text: qsTr("Event Timeline")
+                font: mainFont.dapFont.semiBold14
+                color: currTheme.white
+            }
+
+            // Loading indicator
+            BusyIndicator {
+                anchors.centerIn: parent
+                running: orderDetailsPopup.isLoading
+                visible: running
+                width: 40 * pt
+                height: 40 * pt
+            }
+            
+            // Empty state
+            Text {
+                anchors.centerIn: parent
+                text: qsTr("No events found")
+                font: mainFont.dapFont.regular14
+                color: currTheme.gray
+                visible: !orderDetailsPopup.isLoading && orderDetailsPopup.events.length === 0
+            }
+
+            // Timeline list
+            ListView {
+                id: timelineList
+                anchors.top: timelineTitle.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 16 * pt
+                anchors.topMargin: 8 * pt
+                clip: true
+                spacing: 0
+                visible: !orderDetailsPopup.isLoading && orderDetailsPopup.events.length > 0
+                model: orderDetailsPopup.events
+
+                delegate: Item {
+                    width: timelineList.width
+                    height: 70 * pt
+
+                    // Timeline line
+                    Rectangle {
+                        id: timelineLine
+                        anchors.left: parent.left
+                        anchors.leftMargin: 11 * pt
+                        anchors.top: timelineDot.bottom
+                        anchors.bottom: parent.bottom
+                        width: 2 * pt
+                        color: index < timelineList.count - 1 ? "#3b82f6" : "transparent"
+                        opacity: 0.5
+                    }
+
+                    // Timeline dot
+                    Rectangle {
+                        id: timelineDot
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.topMargin: 8 * pt
+                        width: 24 * pt
+                        height: 24 * pt
+                        radius: 12 * pt
+                        color: Qt.rgba(
+                            orderDetailsPopup.getEventColor(modelData.type).r || 0.23,
+                            orderDetailsPopup.getEventColor(modelData.type).g || 0.51,
+                            orderDetailsPopup.getEventColor(modelData.type).b || 0.96,
+                            0.15
+                        )
+                        border.width: 2 * pt
+                        border.color: orderDetailsPopup.getEventColor(modelData.type)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: orderDetailsPopup.getEventIcon(modelData.type)
+                            font.pixelSize: 10 * pt
+                        }
+                    }
+
+                    // Event card
+                    Rectangle {
+                        anchors.left: timelineDot.right
+                        anchors.leftMargin: 12 * pt
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 4 * pt
+                        height: 62 * pt
+                        color: currTheme.secondaryBackground
+                        radius: 8 * pt
+
+                        Column {
+                            anchors.fill: parent
+                            anchors.margins: 10 * pt
+                            spacing: 4 * pt
+
+                            // Header row
+                            Row {
+                                width: parent.width
+
+                                Text {
+                                    text: orderDetailsPopup.getEventLabel(modelData.type)
+                                    font: mainFont.dapFont.semiBold12
+                                    color: orderDetailsPopup.getEventColor(modelData.type)
+                                }
+
+                                Item { width: parent.width - 200 * pt; height: 1 }
+
+                                Text {
+                                    text: modelData.ts_str || modelData.fullDate || modelData.tsStr || ""
+                                    font: mainFont.dapFont.regular10
+                                    color: currTheme.lightGray
+                                }
+                            }
+
+                            // Details row
+                            Row {
+                                width: parent.width
+                                spacing: 16 * pt
+
+                                Text {
+                                    text: qsTr("Amount: ") + (modelData.base || "0") + " " + (orderDetailsPopup.orderData.baseToken || "")
+                                    font: mainFont.dapFont.regular11
+                                    color: currTheme.white
+                                }
+
+                                Text {
+                                    text: qsTr("Price: ") + (modelData.price || "0")
+                                    font: mainFont.dapFont.regular11
+                                    color: currTheme.lightGray
+                                }
+                            }
+
+                            // TX Hash row
+                            Row {
+                                width: parent.width
+                                spacing: 4 * pt
+
+                                Text {
+                                    text: "TX: "
+                                    font: mainFont.dapFont.regular10
+                                    color: currTheme.lightGray
+                                }
+
+                                Text {
+                                    property string hash: modelData.tx_hash || modelData.txHash || ""
+                                    text: hash
+                                        ? hash.substring(0, 8) + "..." + hash.substring(hash.length - 6)
+                                        : ""
+                                    font: mainFont.dapFont.regular10
+                                    color: txHashMouseArea.containsMouse ? currTheme.white : "#3b82f6"
+
+                                    MouseArea {
+                                        id: txHashMouseArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (parent.hash) {
+                                                clipboard.setText(parent.hash)
+                                                mainWindow.showInfoNotification(qsTr("TX Hash copied"), "check_icon.png")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

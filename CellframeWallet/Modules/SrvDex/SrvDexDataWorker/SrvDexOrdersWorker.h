@@ -28,6 +28,7 @@ class SrvDexOrdersWorker : public QObject
     Q_PROPERTY(int myOrdersCount READ myOrdersCount NOTIFY myOrdersUpdated)
     Q_PROPERTY(int historyCount READ historyCount NOTIFY historyUpdated)
     Q_PROPERTY(int tradeHistoryCount READ tradeHistoryCount NOTIFY tradeHistoryUpdated)
+    Q_PROPERTY(int orderHistoryCount READ orderHistoryCount NOTIFY orderHistoryUpdated)
     Q_PROPERTY(int asksCount READ asksCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(int bidsCount READ bidsCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(QString sideFilter READ sideFilter WRITE setSideFilter NOTIFY sideFilterChanged)
@@ -73,17 +74,24 @@ public:
      */
     Q_INVOKABLE QVariantMap getOrder(const QString &hash) const;
 
+    /**
+     * @brief Get all events for a specific order (for popup details)
+     */
+    Q_INVOKABLE QVariantList getOrderEvents(const QString &orderRoot) const;
+
     // Models for QML
     SrvDexOrderModel* allOrdersModel() const { return m_allOrdersModel; }
     SrvDexOrderModel* myOrdersModel() const { return m_myOrdersModel; }
     SrvDexOrderModel* historyModel() const { return m_historyModel; }
     SrvDexTradeHistoryModel* tradeHistoryModel() const { return m_tradeHistoryModel; }
+    SrvDexOrderHistoryModel* orderHistoryModel() const { return m_orderHistoryModel; }
 
     // Property getters
     int allOrdersCount() const { return m_allOrdersModel->size(); }
     int myOrdersCount() const { return m_myOrdersModel->size(); }
     int historyCount() const { return m_historyModel->size(); }
     int tradeHistoryCount() const { return m_tradeHistoryModel->size(); }
+    int orderHistoryCount() const { return m_orderHistoryModel->size(); }
     int asksCount() const { return m_asksCount; }
     int bidsCount() const { return m_bidsCount; }
     QString sideFilter() const { return m_sideFilter; }
@@ -103,6 +111,7 @@ signals:
     void myOrdersUpdated();
     void historyUpdated();
     void tradeHistoryUpdated();
+    void orderHistoryUpdated();
     void sideFilterChanged();
 
 private:
@@ -110,16 +119,18 @@ private:
     void applyFiltersToModel(const QList<SrvDexOrderItem> &source, SrvDexOrderModel *model);
     void parseTradeHistory(const QByteArray &json, const QString &role, QList<SrvDexTradeHistoryItem> &outList);
     void mergeAndUpdateTradeHistory();
+    void aggregateOrderHistory();
     QString formatDate(qint64 timestamp) const;
 
 private:
     QQmlContext *m_context;
     
-    // Three separate models
+    // Separate models
     SrvDexOrderModel *m_allOrdersModel;
     SrvDexOrderModel *m_myOrdersModel;
     SrvDexOrderModel *m_historyModel;
     SrvDexTradeHistoryModel *m_tradeHistoryModel;
+    SrvDexOrderHistoryModel *m_orderHistoryModel;  // Aggregated orders
     
     // Raw data storage
     QList<SrvDexOrderItem> m_allOrdersRaw;
@@ -127,6 +138,7 @@ private:
     QList<SrvDexOrderItem> m_historyRaw;
     QList<SrvDexTradeHistoryItem> m_sellerTradesRaw;
     QList<SrvDexTradeHistoryItem> m_buyerTradesRaw;
+    QList<SrvDexTradeHistoryItem> m_mergedTradesRaw;  // Merged for event lookup
 
     int m_asksCount;
     int m_bidsCount;
@@ -135,6 +147,10 @@ private:
     QString m_currentQuoteToken;
     QString m_currentNetwork;
     QString m_sideFilter;
+    
+    // Flags to track if both responses received before merging
+    bool m_buyerResponseReceived = false;
+    bool m_sellerResponseReceived = false;
 };
 
 #endif // SRVDEXORDERSWORKER_H

@@ -23,7 +23,11 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
     QString quote;
     QString txHash;
     QString prevTail;
-    QString type;       // Operation type: "order", "cancellation", "update", "order+market", "order+target"
+    QString orderRoot;  // Root hash for grouping events by order
+    QString side;       // "ask" | "bid"
+    QString seller;
+    QString buyer;
+    QString type;       // Operation type: "order", "market", "targeted", "update", "cancel"
     QString pair;
     QString network;
     QString baseToken;
@@ -43,6 +47,10 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
             std::make_pair("quote", &SrvDexTradeHistoryItem::quote),
             std::make_pair("txHash", &SrvDexTradeHistoryItem::txHash),
             std::make_pair("prevTail", &SrvDexTradeHistoryItem::prevTail),
+            std::make_pair("orderRoot", &SrvDexTradeHistoryItem::orderRoot),
+            std::make_pair("side", &SrvDexTradeHistoryItem::side),
+            std::make_pair("seller", &SrvDexTradeHistoryItem::seller),
+            std::make_pair("buyer", &SrvDexTradeHistoryItem::buyer),
             std::make_pair("type", &SrvDexTradeHistoryItem::type),
             std::make_pair("pair", &SrvDexTradeHistoryItem::pair),
             std::make_pair("network", &SrvDexTradeHistoryItem::network),

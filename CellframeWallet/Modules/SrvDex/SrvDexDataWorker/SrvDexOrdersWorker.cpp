@@ -2,6 +2,7 @@
 #include <QDebug>
 #include <QDateTime>
 #include <QHash>
+#include <QSet>
 #include <algorithm>
 
 SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
@@ -11,6 +12,7 @@ SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
     , m_myOrdersModel(new SrvDexOrderModel(this))
     , m_historyModel(new SrvDexOrderModel(this))
     , m_tradeHistoryModel(new SrvDexTradeHistoryModel(this))
+    , m_orderHistoryModel(new SrvDexOrderHistoryModel(this))
     , m_asksCount(0)
     , m_bidsCount(0)
     , m_sideFilter("both")
@@ -21,6 +23,7 @@ SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
         m_context->setContextProperty("srvDexMyOrdersModel", m_myOrdersModel);
         m_context->setContextProperty("srvDexHistoryModel", m_historyModel);
         m_context->setContextProperty("srvDexTradeHistoryModel", m_tradeHistoryModel);
+        m_context->setContextProperty("srvDexOrderHistoryModel", m_orderHistoryModel);
     }
 }
 
@@ -163,21 +166,38 @@ void SrvDexOrdersWorker::updateHistory(const QByteArray &json)
 void SrvDexOrdersWorker::updateSellerTrades(const QByteArray &json)
 {
     parseTradeHistory(json, "seller", m_sellerTradesRaw);
-    mergeAndUpdateTradeHistory();
+    m_sellerResponseReceived = true;
+    
+    // Only merge when both responses received
+    if (m_buyerResponseReceived && m_sellerResponseReceived)
+    {
+        mergeAndUpdateTradeHistory();
+    }
 }
 
 void SrvDexOrdersWorker::updateBuyerTrades(const QByteArray &json)
 {
     parseTradeHistory(json, "buyer", m_buyerTradesRaw);
-    mergeAndUpdateTradeHistory();
+    m_buyerResponseReceived = true;
+    
+    // Only merge when both responses received
+    if (m_buyerResponseReceived && m_sellerResponseReceived)
+    {
+        mergeAndUpdateTradeHistory();
+    }
 }
 
 void SrvDexOrdersWorker::clearTradeHistory()
 {
     m_sellerTradesRaw.clear();
     m_buyerTradesRaw.clear();
+    m_mergedTradesRaw.clear();
+    m_buyerResponseReceived = false;
+    m_sellerResponseReceived = false;
     m_tradeHistoryModel->clear();
+    m_orderHistoryModel->clear();
     emit tradeHistoryUpdated();
+    emit orderHistoryUpdated();
 }
 
 void SrvDexOrdersWorker::clearMyOrders()
@@ -249,11 +269,13 @@ void SrvDexOrdersWorker::clear()
     m_historyRaw.clear();
     m_sellerTradesRaw.clear();
     m_buyerTradesRaw.clear();
+    m_mergedTradesRaw.clear();
     
     m_allOrdersModel->clear();
     m_myOrdersModel->clear();
     m_historyModel->clear();
     m_tradeHistoryModel->clear();
+    m_orderHistoryModel->clear();
     
     m_asksCount = 0;
     m_bidsCount = 0;
@@ -262,6 +284,7 @@ void SrvDexOrdersWorker::clear()
     emit myOrdersUpdated();
     emit historyUpdated();
     emit tradeHistoryUpdated();
+    emit orderHistoryUpdated();
 }
 
 void SrvDexOrdersWorker::setCurrentPair(const QString &baseToken, 
@@ -368,11 +391,18 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         resultObj = rootObj;
     }
 
-    // Support both "trades" (without -orders flag) and "orders" (with -orders flag)
-    QJsonArray tradesArray = resultObj.value("trades").toArray();
+    // Support "events" (new API), "trades" and "orders" (legacy API)
+    QJsonArray tradesArray = resultObj.value("events").toArray();
+    QString foundKey = "events";
+    if (tradesArray.isEmpty())
+    {
+        tradesArray = resultObj.value("trades").toArray();
+        foundKey = "trades";
+    }
     if (tradesArray.isEmpty())
     {
         tradesArray = resultObj.value("orders").toArray();
+        foundKey = "orders";
     }
     for (const QJsonValue &tradeValue : tradesArray)
     {
@@ -393,10 +423,14 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
 
         item.txHash = tradeObj.value("tx_hash").toString();
         item.prevTail = tradeObj.value("prev_tail").toString();
+        item.orderRoot = tradeObj.value("order_root").toString();
+        item.side = tradeObj.value("side").toString();
+        item.seller = tradeObj.value("seller").toString();
+        item.buyer = tradeObj.value("buyer").toString();
         item.type = tradeObj.value("type").toString();
         
         // Compute status based on type: cancellation = closed, everything else = open
-        item.status = (item.type == "cancellation") ? "closed" : "open";
+        item.status = (item.type == "cancellation" || item.type == "cancel") ? "closed" : "open";
 
         item.pair = QString("%1/%2").arg(m_currentBaseToken, m_currentQuoteToken);
         item.network = m_currentNetwork;
@@ -436,16 +470,16 @@ void SrvDexOrdersWorker::mergeAndUpdateTradeHistory()
         }
     }
 
-    QList<SrvDexTradeHistoryItem> merged = byTxHash.values();
-    std::sort(merged.begin(), merged.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b)
+    m_mergedTradesRaw = byTxHash.values();
+    std::sort(m_mergedTradesRaw.begin(), m_mergedTradesRaw.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b)
     {
         return a.ts > b.ts;
     });
 
     QList<SrvDexTradeHistoryItem> filtered;
-    filtered.reserve(merged.size());
+    filtered.reserve(m_mergedTradesRaw.size());
 
-    for (const SrvDexTradeHistoryItem &item : merged)
+    for (const SrvDexTradeHistoryItem &item : m_mergedTradesRaw)
     {
         if (m_sideFilter == "buy" && item.role != "buyer")
         {
@@ -460,4 +494,105 @@ void SrvDexOrdersWorker::mergeAndUpdateTradeHistory()
 
     m_tradeHistoryModel->updateModel(filtered);
     emit tradeHistoryUpdated();
+
+    // Build aggregated order history
+    aggregateOrderHistory();
+}
+
+void SrvDexOrdersWorker::aggregateOrderHistory()
+{
+    // Since we now request only "-type order" events, each event is one order creation
+    // No need to group by order_root - each event = one order
+    // Status is determined by checking against My Orders list
+    
+    // Build set of active order hashes from My Orders model
+    QSet<QString> activeOrderHashes;
+    const auto &myOrders = m_myOrdersModel->getItems();
+    for (const SrvDexOrderItem &myOrder : myOrders)
+    {
+        if (!myOrder.hash.isEmpty())
+        {
+            activeOrderHashes.insert(myOrder.hash);
+        }
+    }
+
+    QList<SrvDexOrderHistoryItem> aggregated;
+    aggregated.reserve(m_mergedTradesRaw.size());
+
+    for (const SrvDexTradeHistoryItem &event : m_mergedTradesRaw)
+    {
+        // Skip events without order_root (shouldn't happen with -type order)
+        if (event.orderRoot.isEmpty())
+        {
+            continue;
+        }
+
+        SrvDexOrderHistoryItem order;
+        order.orderRoot = event.orderRoot;
+        order.pair = event.pair;
+        order.network = event.network;
+        order.baseToken = event.baseToken;
+        order.quoteToken = event.quoteToken;
+        order.side = event.side;
+        order.price = event.price;
+        order.totalAmount = event.base;
+        order.createdTs = event.ts;
+        order.createdDate = event.fullDate;
+        order.lastTxHash = event.txHash;
+        order.lastEventTs = event.ts;
+        order.lastEventDate = event.fullDate;
+        order.eventsCount = 1;  // Will be updated when details are loaded
+
+        // Filled amount unknown until details are loaded
+        order.filledAmount = "0";
+        order.remainingAmount = event.base;
+        order.filledPercent = 0;
+
+        // Status: active if in My Orders, completed otherwise
+        order.status = activeOrderHashes.contains(event.orderRoot) ? "active" : "completed";
+
+        aggregated.append(order);
+    }
+
+    // Sort by creation time (newest first)
+    std::sort(aggregated.begin(), aggregated.end(), [](const SrvDexOrderHistoryItem &a, const SrvDexOrderHistoryItem &b)
+    {
+        return a.createdTs > b.createdTs;
+    });
+
+    m_orderHistoryModel->updateModel(aggregated);
+    emit orderHistoryUpdated();
+}
+
+QVariantList SrvDexOrdersWorker::getOrderEvents(const QString &orderRoot) const
+{
+    QVariantList result;
+
+    for (const SrvDexTradeHistoryItem &item : m_mergedTradesRaw)
+    {
+        if (item.orderRoot == orderRoot)
+        {
+            QVariantMap eventMap;
+            eventMap["ts"] = item.ts;
+            eventMap["tsStr"] = item.tsStr;
+            eventMap["fullDate"] = item.fullDate;
+            eventMap["type"] = item.type;
+            eventMap["price"] = item.price;
+            eventMap["base"] = item.base;
+            eventMap["quote"] = item.quote;
+            eventMap["txHash"] = item.txHash;
+            eventMap["side"] = item.side;
+            eventMap["seller"] = item.seller;
+            eventMap["buyer"] = item.buyer;
+            result.append(eventMap);
+        }
+    }
+
+    // Sort by timestamp (oldest first for timeline)
+    std::sort(result.begin(), result.end(), [](const QVariant &a, const QVariant &b)
+    {
+        return a.toMap()["ts"].toLongLong() < b.toMap()["ts"].toLongLong();
+    });
+
+    return result;
 }

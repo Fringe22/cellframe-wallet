@@ -88,13 +88,6 @@ void SrvDexChartWorker::updateTrades(const QByteArray &json)
     {
         QJsonObject tradeObj = tradeValue.toObject();
         
-        // Skip targeted trades (off-market), only process market trades
-        QString type = tradeObj.value("type").toString();
-        if (type == "targeted")
-        {
-            continue;
-        }
-        
         QString txHash = tradeObj.value("tx_hash").toString();
         
         // Skip known anomalous trade (price=0.95 outlier) - raiden network only
@@ -135,7 +128,7 @@ void SrvDexChartWorker::updateTrades(const QByteArray &json)
             
             trade.txHash = txHash;
             trade.prevTail = tradeObj.value("prev_tail").toString();
-            trade.type = type;
+            trade.type = tradeObj.value("type").toString();
             
             m_rawTrades.insert(txHash, trade);
             newTrades.append(trade);

@@ -7,6 +7,7 @@
 #include "SrvDexCandleItem.h"
 #include "SrvDexStatsItem.h"
 #include "SrvDexTradeHistoryItem.h"
+#include "SrvDexOrderHistoryItem.h"
 
 /**
  * @brief Type aliases for SrvDex models
@@ -21,6 +22,7 @@ using SrvDexPriceModel = DapGenericModel<SrvDexPriceItem>;
 using SrvDexStatsModel = DapGenericModel<SrvDexStatsItem>;
 using SrvDexSlippageModel = DapGenericModel<SrvDexSlippageResult>;
 using SrvDexTradeHistoryModel = DapGenericModel<SrvDexTradeHistoryItem>;
+using SrvDexOrderHistoryModel = DapGenericModel<SrvDexOrderHistoryItem>;
 
 #endif // SRVDEXMODELS_H
 

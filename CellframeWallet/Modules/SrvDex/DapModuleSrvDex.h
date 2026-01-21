@@ -95,6 +95,7 @@ public:
     Q_INVOKABLE void requestSpread();
     Q_INVOKABLE void requestVolume();
     Q_INVOKABLE void requestStatus();
+    Q_INVOKABLE void requestOrderDetails(const QString &orderHash);
 
     // Transaction methods (using temporary CLI-based commands)
     Q_INVOKABLE void createOrder(const QString &wallet, const QString &tokenSell, 
@@ -185,6 +186,9 @@ signals:
     void purchaseCompleted(const QVariantMap &result);
     void cancelAllCompleted(const QVariantMap &result);
     void transactionError(const QString &operation, const QString &error);
+    
+    // Order details signal
+    void orderDetailsReceived(const QString &orderHash, const QVariantList &events);
 
 protected slots:
     void onPairsResponse(const QVariant &rcvData);
@@ -200,6 +204,7 @@ protected slots:
     void onSpreadResponse(const QVariant &rcvData);
     void onVolumeResponse(const QVariant &rcvData);
     void onStatusResponse(const QVariant &rcvData);
+    void onOrderDetailsResponse(const QVariant &rcvData);
 
     // Transaction response handlers
     void onCreateOrderResponse(const QVariant &rcvData);
@@ -246,6 +251,7 @@ private:
     QString m_low24h;
     QString m_currentTradeHistoryAddress;
     QString m_currentMyOrdersAddress;  // Track current address for My orders requests
+    QString m_pendingOrderDetailsHash; // Track order hash for details request
     bool m_isLoading;
     bool m_hasData;
 
