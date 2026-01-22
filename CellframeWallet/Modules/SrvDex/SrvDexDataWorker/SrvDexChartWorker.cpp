@@ -61,7 +61,7 @@ void SrvDexChartWorker::updateTrades(const QByteArray &json)
         QJsonValue resultValue = rootObj.value("result");
         if (resultValue.isArray() && !resultValue.toArray().isEmpty())
         {
-            resultObj = resultValue.toArray().first().toObject();
+            resultObj = resultValue.toArray().at(0).toObject();
         }
         else if (resultValue.isObject())
         {

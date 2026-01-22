@@ -51,7 +51,7 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         QJsonValue resultValue = rootObj.value("result");
         if (resultValue.isArray() && !resultValue.toArray().isEmpty())
         {
-            resultObj = resultValue.toArray().first().toObject();
+            resultObj = resultValue.toArray().at(0).toObject();
         }
         else if (resultValue.isObject())
         {
@@ -194,6 +194,8 @@ void SrvDexOrdersWorker::clearTradeHistory()
     m_mergedTradesRaw.clear();
     m_buyerResponseReceived = false;
     m_sellerResponseReceived = false;
+    m_pendingOrderRoots.clear();
+    m_loadedOrderRoots.clear();  // Reset on pair/wallet change
     m_tradeHistoryModel->clear();
     m_orderHistoryModel->clear();
     emit tradeHistoryUpdated();
@@ -379,7 +381,7 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         QJsonValue resultValue = rootObj.value("result");
         if (resultValue.isArray() && !resultValue.toArray().isEmpty())
         {
-            resultObj = resultValue.toArray().first().toObject();
+            resultObj = resultValue.toArray().at(0).toObject();
         }
         else if (resultValue.isObject())
         {
@@ -428,6 +430,7 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         item.seller = tradeObj.value("seller").toString();
         item.buyer = tradeObj.value("buyer").toString();
         item.type = tradeObj.value("type").toString();
+        item.filledPct = tradeObj.value("filled_pct").toInt(0);
         
         // Compute status based on type: cancellation = closed, everything else = open
         item.status = (item.type == "cancellation" || item.type == "cancel") ? "closed" : "open";
@@ -501,9 +504,9 @@ void SrvDexOrdersWorker::mergeAndUpdateTradeHistory()
 
 void SrvDexOrdersWorker::aggregateOrderHistory()
 {
-    // Since we now request only "-type order" events, each event is one order creation
-    // No need to group by order_root - each event = one order
-    // Status is determined by checking against My Orders list
+    // Two-phase approach:
+    // Phase 1: Build order list from "order" events (fast, shows UI immediately)
+    // Phase 2: Request details per order_root to get filled_pct (async)
     
     // Build set of active order hashes from My Orders model
     QSet<QString> activeOrderHashes;
@@ -516,40 +519,131 @@ void SrvDexOrdersWorker::aggregateOrderHistory()
         }
     }
 
-    QList<SrvDexOrderHistoryItem> aggregated;
-    aggregated.reserve(m_mergedTradesRaw.size());
-
+    // Group events by order_root
+    QHash<QString, QList<SrvDexTradeHistoryItem>> eventsByOrder;
     for (const SrvDexTradeHistoryItem &event : m_mergedTradesRaw)
     {
-        // Skip events without order_root (shouldn't happen with -type order)
-        if (event.orderRoot.isEmpty())
+        if (!event.orderRoot.isEmpty())
         {
-            continue;
+            eventsByOrder[event.orderRoot].append(event);
+        }
+    }
+
+    QList<SrvDexOrderHistoryItem> aggregated;
+    aggregated.reserve(eventsByOrder.size());
+    
+    // Collect order_roots that need details (not active, need filled_pct)
+    m_pendingOrderRoots.clear();
+
+    for (auto it = eventsByOrder.begin(); it != eventsByOrder.end(); ++it)
+    {
+        QList<SrvDexTradeHistoryItem> &events = it.value();
+        if (events.isEmpty()) continue;
+
+        // Sort events by timestamp (oldest first)
+        std::sort(events.begin(), events.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b)
+        {
+            return a.ts < b.ts;
+        });
+
+        // Find order creation event for initial data
+        const SrvDexTradeHistoryItem *orderEvent = nullptr;
+        for (const SrvDexTradeHistoryItem &e : events)
+        {
+            if (e.type == "order")
+            {
+                orderEvent = &e;
+                break;
+            }
+        }
+
+        // Use first event if no "order" type found
+        const SrvDexTradeHistoryItem &first = orderEvent ? *orderEvent : events.first();
+        const SrvDexTradeHistoryItem &last = events.last();
+
+        // Check if cancelled
+        bool hasCancellation = false;
+        for (const SrvDexTradeHistoryItem &e : events)
+        {
+            if (e.type == "cancellation" || e.type == "cancel")
+            {
+                hasCancellation = true;
+                break;
+            }
         }
 
         SrvDexOrderHistoryItem order;
-        order.orderRoot = event.orderRoot;
-        order.pair = event.pair;
-        order.network = event.network;
-        order.baseToken = event.baseToken;
-        order.quoteToken = event.quoteToken;
-        order.side = event.side;
-        order.price = event.price;
-        order.totalAmount = event.base;
-        order.createdTs = event.ts;
-        order.createdDate = event.fullDate;
-        order.lastTxHash = event.txHash;
-        order.lastEventTs = event.ts;
-        order.lastEventDate = event.fullDate;
-        order.eventsCount = 1;  // Will be updated when details are loaded
+        order.orderRoot = it.key();
+        order.pair = first.pair;
+        order.network = first.network;
+        order.baseToken = first.baseToken;
+        order.quoteToken = first.quoteToken;
+        order.side = first.side;
+        order.price = first.price;
+        order.totalAmount = first.base;
+        order.createdTs = first.ts;
+        order.createdDate = first.fullDate;
+        order.lastTxHash = last.txHash;
+        order.lastEventTs = last.ts;
+        order.lastEventDate = last.fullDate;
+        order.eventsCount = events.size();
 
-        // Filled amount unknown until details are loaded
-        order.filledAmount = "0";
-        order.remainingAmount = event.base;
-        order.filledPercent = 0;
+        // Use filled_pct from LAST event (may be 0 if only "order" events loaded)
+        order.filledPercent = last.filledPct;
+        
+        // Calculate filled/remaining amounts based on percent
+        double totalAmt = first.base.toDouble();
+        double filledAmt = totalAmt * last.filledPct / 100.0;
+        order.filledAmount = QString::number(filledAmt, 'f', 8);
+        order.remainingAmount = QString::number(totalAmt - filledAmt, 'f', 8);
 
-        // Status: active if in My Orders, completed otherwise
-        order.status = activeOrderHashes.contains(event.orderRoot) ? "active" : "completed";
+        // Status logic (preliminary - will be updated after details loaded)
+        bool isActive = activeOrderHashes.contains(order.orderRoot);
+        
+        // Skip active orders - they are shown in My Orders tab, not in Order History
+        if (isActive)
+        {
+            continue;
+        }
+        
+        if (last.filledPct >= 100)
+        {
+            order.status = "completed";
+            m_loadedOrderRoots.insert(order.orderRoot);
+        }
+        else if (hasCancellation)
+        {
+            order.status = last.filledPct > 0 ? "partial" : "cancelled";
+            m_loadedOrderRoots.insert(order.orderRoot);
+        }
+        else if (m_loadedOrderRoots.contains(order.orderRoot))
+        {
+            // Already loaded before - keep previous status, don't request again
+            // Find existing status in model
+            const auto &existingItems = m_orderHistoryModel->getItems();
+            for (const auto &existing : existingItems)
+            {
+                if (existing.orderRoot == order.orderRoot)
+                {
+                    order.status = existing.status;
+                    order.filledPercent = existing.filledPercent;
+                    order.filledAmount = existing.filledAmount;
+                    order.remainingAmount = existing.remainingAmount;
+                    break;
+                }
+            }
+            if (order.status.isEmpty() || order.status == "loading")
+            {
+                order.status = "completed"; // Fallback
+            }
+        }
+        else
+        {
+            // Not active, no cancel, filled_pct unknown, not loaded before
+            // Need to load details
+            order.status = "loading";
+            m_pendingOrderRoots.append(order.orderRoot);
+        }
 
         aggregated.append(order);
     }
@@ -562,6 +656,15 @@ void SrvDexOrdersWorker::aggregateOrderHistory()
 
     m_orderHistoryModel->updateModel(aggregated);
     emit orderHistoryUpdated();
+    
+    // Request details for pending orders ONLY on first load (not on timer updates)
+    // This is controlled by m_loadedOrderRoots - if we already loaded some orders,
+    // we're in "update" mode and shouldn't spam with detail requests
+    bool isFirstLoad = m_loadedOrderRoots.isEmpty();
+    if (isFirstLoad && !m_pendingOrderRoots.isEmpty())
+    {
+        emit orderDetailsNeeded(m_pendingOrderRoots);
+    }
 }
 
 QVariantList SrvDexOrdersWorker::getOrderEvents(const QString &orderRoot) const
@@ -584,6 +687,7 @@ QVariantList SrvDexOrdersWorker::getOrderEvents(const QString &orderRoot) const
             eventMap["side"] = item.side;
             eventMap["seller"] = item.seller;
             eventMap["buyer"] = item.buyer;
+            eventMap["filledPct"] = item.filledPct;
             result.append(eventMap);
         }
     }
@@ -595,4 +699,57 @@ QVariantList SrvDexOrdersWorker::getOrderEvents(const QString &orderRoot) const
     });
 
     return result;
+}
+
+void SrvDexOrdersWorker::updateOrderFilledPct(const QString &orderRoot, int filledPct)
+{
+    // Find the order index
+    const auto &items = m_orderHistoryModel->getItems();
+    int foundIndex = -1;
+    
+    for (int i = 0; i < items.size(); ++i)
+    {
+        if (items[i].orderRoot == orderRoot)
+        {
+            foundIndex = i;
+            break;
+        }
+    }
+    
+    if (foundIndex < 0)
+    {
+        return;
+    }
+    
+    // Use modifyItem for safe update with proper signals
+    m_orderHistoryModel->modifyItem(foundIndex, [filledPct](SrvDexOrderHistoryItem &order)
+    {
+        order.filledPercent = filledPct;
+        
+        // Recalculate filled/remaining amounts
+        double totalAmt = order.totalAmount.toDouble();
+        double filledAmt = totalAmt * filledPct / 100.0;
+        order.filledAmount = QString::number(filledAmt, 'f', 8);
+        order.remainingAmount = QString::number(totalAmt - filledAmt, 'f', 8);
+        
+        // Update status based on filled_pct
+        if (filledPct >= 100)
+        {
+            order.status = "completed";
+        }
+        else if (filledPct > 0)
+        {
+            // Partial fill but not active - was cancelled with partial fill
+            order.status = "partial";
+        }
+        else
+        {
+            // 0% filled and not active - was cancelled
+            order.status = "cancelled";
+        }
+    });
+    
+    // Mark as loaded and remove from pending
+    m_loadedOrderRoots.insert(orderRoot);
+    m_pendingOrderRoots.removeAll(orderRoot);
 }

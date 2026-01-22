@@ -430,7 +430,7 @@ void DapModuleWallet::rcvDefatultTxReply(const QVariant &rcvData)
     // TODO add queue processing
 
     QJsonObject rcvObj = QJsonDocument::fromJson(rcvData.toByteArray()).object();
-    QJsonObject objResult = rcvObj["result"].toArray().first().toObject();
+    QJsonObject objResult = rcvObj["result"].toArray().at(0).toObject();
 
     QJsonObject reply;
 

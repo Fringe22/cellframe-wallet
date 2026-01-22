@@ -79,6 +79,21 @@ public:
      */
     Q_INVOKABLE QVariantList getOrderEvents(const QString &orderRoot) const;
 
+    /**
+     * @brief Update filled_pct for a specific order from order details response
+     */
+    Q_INVOKABLE void updateOrderFilledPct(const QString &orderRoot, int filledPct);
+
+    /**
+     * @brief Get list of order roots that need filled_pct update
+     */
+    QStringList getPendingOrderRoots() const { return m_pendingOrderRoots; }
+
+    /**
+     * @brief Clear pending order roots after requesting details
+     */
+    void clearPendingOrderRoots() { m_pendingOrderRoots.clear(); }
+
     // Models for QML
     SrvDexOrderModel* allOrdersModel() const { return m_allOrdersModel; }
     SrvDexOrderModel* myOrdersModel() const { return m_myOrdersModel; }
@@ -113,6 +128,7 @@ signals:
     void tradeHistoryUpdated();
     void orderHistoryUpdated();
     void sideFilterChanged();
+    void orderDetailsNeeded(const QStringList &orderRoots);  // Request details for these orders
 
 private:
     void parseOrders(const QByteArray &json, QList<SrvDexOrderItem> &items);
@@ -151,6 +167,13 @@ private:
     // Flags to track if both responses received before merging
     bool m_buyerResponseReceived = false;
     bool m_sellerResponseReceived = false;
+    
+    // Order roots pending filled_pct update
+    QStringList m_pendingOrderRoots;
+    
+    // Set of order_roots that already have final status (completed/cancelled/partial)
+    // Don't request details for these again
+    QSet<QString> m_loadedOrderRoots;
 };
 
 #endif // SRVDEXORDERSWORKER_H

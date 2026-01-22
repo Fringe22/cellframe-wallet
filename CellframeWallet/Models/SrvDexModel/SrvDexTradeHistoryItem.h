@@ -28,6 +28,7 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
     QString seller;
     QString buyer;
     QString type;       // Operation type: "order", "market", "targeted", "update", "cancel"
+    int filledPct = 0;  // Cumulative fill percentage from API (0-100)
     QString pair;
     QString network;
     QString baseToken;
@@ -52,6 +53,7 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
             std::make_pair("seller", &SrvDexTradeHistoryItem::seller),
             std::make_pair("buyer", &SrvDexTradeHistoryItem::buyer),
             std::make_pair("type", &SrvDexTradeHistoryItem::type),
+            std::make_pair("filledPct", &SrvDexTradeHistoryItem::filledPct),
             std::make_pair("pair", &SrvDexTradeHistoryItem::pair),
             std::make_pair("network", &SrvDexTradeHistoryItem::network),
             std::make_pair("baseToken", &SrvDexTradeHistoryItem::baseToken),

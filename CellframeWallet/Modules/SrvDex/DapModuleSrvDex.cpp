@@ -89,13 +89,13 @@ namespace
             QJsonArray resultArray = resultValue.toArray();
             if (!resultArray.isEmpty())
             {
-                QJsonObject firstResult = resultArray.first().toObject();
+                QJsonObject firstResult = resultArray.at(0).toObject();
                 if (firstResult.contains("errors"))
                 {
                     QJsonArray errorsArray = firstResult.value("errors").toArray();
                     if (!errorsArray.isEmpty())
                     {
-                        QJsonObject firstError = errorsArray.first().toObject();
+                        QJsonObject firstError = errorsArray.at(0).toObject();
                         QString message = firstError.value("message").toString();
                         int code = firstError.value("code").toInt();
                         if (!message.isEmpty())
@@ -148,6 +148,10 @@ DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     // Connect orders worker signals
     connect(m_ordersWorker, &SrvDexOrdersWorker::allOrdersUpdated,
             this, &DapModuleSrvDex::ordersUpdated);
+    
+    // Connect signal to load order details for filled_pct
+    connect(m_ordersWorker, &SrvDexOrdersWorker::orderDetailsNeeded,
+            this, &DapModuleSrvDex::onOrderDetailsNeeded);
 
     qDebug() << "[DapModuleSrvDex] Module initialized";
 }
@@ -201,7 +205,7 @@ void DapModuleSrvDex::initTimers()
     {
         requestOrderBook();
         requestAllOrders();
-        refreshTradeHistory();
+        refreshTradeHistory();  // Safe now - won't request details for already loaded orders
     });
 
     // Stats calculated from raw trades, no separate market_rate timer needed
@@ -409,15 +413,14 @@ void DapModuleSrvDex::refreshTradeHistory()
         return;
     }
 
-    // Request only "order" type events for order list (fast, no fills/cancels)
-    // Status will be determined by checking against My Orders list
-    // Details (fills/cancels) are loaded on demand when user clicks "Details"
+    // OPTIMIZED: Request only "order" type events for order list (fast)
+    // filled_pct will be loaded separately per order_root (async)
     QVariantMap requestSeller;
     requestSeller[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     requestSeller[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     requestSeller[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
     requestSeller[Dap::KeysParam::VIEW] = "events";
-    requestSeller[Dap::KeysParam::TYPE] = "order";
+    requestSeller[Dap::KeysParam::TYPE] = "order";  // Only order creation events
     requestSeller[Dap::KeysParam::SELLER] = m_currentTradeHistoryAddress;
     requestSeller[Dap::KeysParam::LIMIT] = "1000";
 
@@ -429,7 +432,7 @@ void DapModuleSrvDex::refreshTradeHistory()
     requestBuyer[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     requestBuyer[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
     requestBuyer[Dap::KeysParam::VIEW] = "events";
-    requestBuyer[Dap::KeysParam::TYPE] = "order";
+    requestBuyer[Dap::KeysParam::TYPE] = "order";  // Only order creation events
     requestBuyer[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
     requestBuyer[Dap::KeysParam::LIMIT] = "1000";
 
@@ -557,7 +560,11 @@ void DapModuleSrvDex::requestOrderDetails(const QString &orderHash)
 
 void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSell,
                                    const QString &tokenBuy, const QString &value,
-                                   const QString &rate, const QString &fee)
+                                   const QString &rate, const QString &fee,
+                                   const QString &fillPolicy,
+                                   const QString &minFillValue,
+                                   bool leftoverEnabled,
+                                   const QString &leftoverRate)
 {
     if (wallet.isEmpty() || tokenSell.isEmpty() || tokenBuy.isEmpty() ||
         value.isEmpty() || rate.isEmpty() || fee.isEmpty())
@@ -575,6 +582,20 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
     request[Dap::KeysParam::VALUE] = value;
     request[Dap::KeysParam::RATE] = rate;
     request[Dap::KeysParam::FEE] = fee;
+    
+    // Advanced settings
+    if (!fillPolicy.isEmpty() && fillPolicy != "any") {
+        request[Dap::KeysParam::FILL_POLICY] = fillPolicy;
+        if (!minFillValue.isEmpty()) {
+            request[Dap::KeysParam::MIN_FILL_VALUE] = minFillValue;
+        }
+    }
+    if (leftoverEnabled) {
+        request[Dap::KeysParam::LEFTOVER_ENABLED] = true;
+        if (!leftoverRate.isEmpty()) {
+            request[Dap::KeysParam::LEFTOVER_RATE] = leftoverRate;
+        }
+    }
 
     qDebug() << "[DapModuleSrvDex] createOrder:" << request;
 
@@ -1120,7 +1141,7 @@ void DapModuleSrvDex::onOrderDetailsResponse(const QVariant &rcvData)
             QJsonValue resultVal = obj.value("result");
             if (resultVal.isArray() && !resultVal.toArray().isEmpty())
             {
-                rootObj = resultVal.toArray().first().toObject();
+                rootObj = resultVal.toArray().at(0).toObject();
             }
             else if (resultVal.isObject())
             {
@@ -1134,7 +1155,7 @@ void DapModuleSrvDex::onOrderDetailsResponse(const QVariant &rcvData)
     }
     else if (doc.isArray() && !doc.array().isEmpty())
     {
-        rootObj = doc.array().first().toObject();
+        rootObj = doc.array().at(0).toObject();
     }
 
     // Get events array from response
@@ -1156,6 +1177,101 @@ void DapModuleSrvDex::onOrderDetailsResponse(const QVariant &rcvData)
     }
 
     emit orderDetailsReceived(orderHash, events);
+}
+
+void DapModuleSrvDex::onOrderDetailsNeeded(const QStringList &orderRoots)
+{
+    if (orderRoots.isEmpty())
+    {
+        return;
+    }
+    
+    // Store pending requests
+    m_pendingFilledPctRequests = orderRoots;
+    
+    // Request details for each order to get filled_pct
+    for (const QString &orderRoot : orderRoots)
+    {
+        QVariantMap request;
+        request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+        request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+        request[Dap::KeysParam::ORDER_HASH] = orderRoot;
+        request[Dap::KeysParam::VIEW] = "events";
+        
+        DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
+                           this, &DapModuleSrvDex::onOrderFilledPctResponse);
+    }
+}
+
+void DapModuleSrvDex::onOrderFilledPctResponse(const QVariant &rcvData)
+{
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        return;
+    }
+    
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    if (!doc.isObject())
+    {
+        return;
+    }
+    
+    QJsonObject rootObj = doc.object();
+    
+    // Handle result wrapper
+    QJsonObject resultObj;
+    if (rootObj.contains("result"))
+    {
+        QJsonValue resultValue = rootObj.value("result");
+        if (resultValue.isArray() && !resultValue.toArray().isEmpty())
+        {
+            resultObj = resultValue.toArray().at(0).toObject();
+        }
+        else if (resultValue.isObject())
+        {
+            resultObj = resultValue.toObject();
+        }
+    }
+    else
+    {
+        resultObj = rootObj;
+    }
+    
+    // Get order_root from response
+    QString orderRoot = resultObj.value("order_root").toString();
+    if (orderRoot.isEmpty())
+    {
+        return;
+    }
+    
+    // Get events array (may be "history" or "events")
+    QJsonArray eventsArray = resultObj.value("history").toArray();
+    if (eventsArray.isEmpty())
+    {
+        eventsArray = resultObj.value("events").toArray();
+    }
+    
+    // Find the highest filled_pct (from the last event)
+    int maxFilledPct = 0;
+    for (const QJsonValue &val : eventsArray)
+    {
+        QJsonObject event = val.toObject();
+        int filledPct = event.value("filled_pct").toInt(0);
+        if (filledPct > maxFilledPct)
+        {
+            maxFilledPct = filledPct;
+        }
+    }
+    
+    // Update the order in the model
+    if (m_ordersWorker)
+    {
+        m_ordersWorker->updateOrderFilledPct(orderRoot, maxFilledPct);
+    }
+    
+    // Remove from pending list
+    m_pendingFilledPctRequests.removeAll(orderRoot);
 }
 
 // ========== Transaction response handlers ==========
@@ -1189,7 +1305,7 @@ void DapModuleSrvDex::onCreateOrderResponse(const QVariant &rcvData)
         QJsonArray resultArray = resultValue.toArray();
         if (!resultArray.isEmpty())
         {
-            result = resultArray.first().toObject().toVariantMap();
+            result = resultArray.at(0).toObject().toVariantMap();
         }
     }
     else if (resultValue.isObject())
@@ -1230,7 +1346,7 @@ void DapModuleSrvDex::onRemoveOrderResponse(const QVariant &rcvData)
     QJsonValue resultValue = rootObj.value("result");
     if (resultValue.isArray() && !resultValue.toArray().isEmpty())
     {
-        result = resultValue.toArray().first().toObject().toVariantMap();
+        result = resultValue.toArray().at(0).toObject().toVariantMap();
     }
     else if (resultValue.isObject())
     {
@@ -1300,7 +1416,7 @@ void DapModuleSrvDex::onPurchaseResponse(const QVariant &rcvData)
     QJsonValue resultValue = rootObj.value("result");
     if (resultValue.isArray() && !resultValue.toArray().isEmpty())
     {
-        result = resultValue.toArray().first().toObject().toVariantMap();
+        result = resultValue.toArray().at(0).toObject().toVariantMap();
     }
     else if (resultValue.isObject())
     {
@@ -1375,7 +1491,7 @@ void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
         QJsonArray resultArray = resultValue.toArray();
         if (!resultArray.isEmpty())
         {
-            result = resultArray.first().toObject().toVariantMap();
+            result = resultArray.at(0).toObject().toVariantMap();
         }
     }
     else if (resultValue.isObject())

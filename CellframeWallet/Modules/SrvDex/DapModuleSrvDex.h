@@ -100,7 +100,11 @@ public:
     // Transaction methods (using temporary CLI-based commands)
     Q_INVOKABLE void createOrder(const QString &wallet, const QString &tokenSell, 
                                   const QString &tokenBuy, const QString &value, 
-                                  const QString &rate, const QString &fee);
+                                  const QString &rate, const QString &fee,
+                                  const QString &fillPolicy = "any",
+                                  const QString &minFillValue = "",
+                                  bool leftoverEnabled = false,
+                                  const QString &leftoverRate = "");
     Q_INVOKABLE void removeOrder(const QString &wallet, const QString &orderHash, 
                                   const QString &fee);
     Q_INVOKABLE void updateOrder(const QString &wallet, const QString &orderHash, 
@@ -218,6 +222,8 @@ protected slots:
 private slots:
     void slotUpdateData() override;
     void onCurrentPairChanged();
+    void onOrderDetailsNeeded(const QStringList &orderRoots);
+    void onOrderFilledPctResponse(const QVariant &rcvData);
 
 private:
     void resetTradeHistoryContext(const QString &address);
@@ -252,6 +258,7 @@ private:
     QString m_currentTradeHistoryAddress;
     QString m_currentMyOrdersAddress;  // Track current address for My orders requests
     QString m_pendingOrderDetailsHash; // Track order hash for details request
+    QStringList m_pendingFilledPctRequests; // Track pending filled_pct requests
     bool m_isLoading;
     bool m_hasData;
 

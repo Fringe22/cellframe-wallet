@@ -20,20 +20,35 @@ Rectangle {
         onClicked: forceActiveFocus()
     }
 
-    // Dynamic height based on order type
+    // Dynamic height based on order type and widget states
+    // Base heights:
     // Market: top(16) + tabs(24) + spacing(12) + payReceive(160) + spacing(12) + rate(40) + spacing(12) + invertRate(40) + bottomSafe(68) = 384
     // Limit:  top(16) + tabs(24) + spacing(12) + payReceive(160) + spacing(12) + price(76) + bottomSafe(68) = 368
     // ByHash: top(16) + tabs(24) + spacing(12) + hash(76) + available(52) + payReceive(164) + rate(76) + minfill(40) + bottomSafe(68) = 528
+    // Fee widget: collapsed=38, expanded=110
+    // Advanced widget: collapsed=38, expanded=156/202 (with leftover)
+    
+    // Fee widget height (only for Market and Limit)
+    readonly property int feeWidgetHeight: orderType !== 2 ? (feeWidget.expanded ? 110 : 38) : 0
+    // Advanced settings height (only for Limit)
+    readonly property int advancedWidgetHeight: orderType === 1 ? (advancedSettingsWidget.expanded ? advancedSettingsWidget.expandedHeight : 38) : 0
+    // Spacing for widgets
+    readonly property int widgetSpacing: orderType === 2 ? 0 : (orderType === 1 ? 24 : 12) // 12px per widget
+    
     implicitHeight: {
+        var baseHeight = 0
         switch (orderType)
         {
-            case 0: return 404 * pt  // Market
-            case 1: return 388 * pt  // Limit
-            case 2: return 540 * pt  // By hash (expanded)
-            default: return 404 * pt
+            case 0: baseHeight = 404; break  // Market
+            case 1: baseHeight = 388; break  // Limit
+            case 2: baseHeight = 540; break  // By hash (no widgets)
+            default: baseHeight = 404
         }
+        return (baseHeight + feeWidgetHeight + advancedWidgetHeight + widgetSpacing) * pt
     }
-
+    
+    clip: true
+    
     // Coin calculator for price math
     DapCoinCalculator {
         id: coinCalculator
@@ -140,6 +155,14 @@ Rectangle {
         }
         // Clear input fields in components
         root.clearInputFields()
+        // Reset advanced settings
+        root.fillPolicy = "any"
+        root.minFillValue = ""
+        root.leftoverEnabled = false
+        root.leftoverRate = ""
+        if (advancedSettingsWidget) {
+            advancedSettingsWidget.reset()
+        }
     }
 
     // Load order by hash and fill form
@@ -492,6 +515,13 @@ Rectangle {
     
     // Loading state for transaction
     property bool isLoading: false
+
+    // Fee and Advanced Settings
+    property string selectedFee: "0.05"
+    property string fillPolicy: "any"  // any, aon, min, min_percent, min_from_origin
+    property string minFillValue: ""
+    property bool leftoverEnabled: false
+    property string leftoverRate: ""
 
     // Token info - NOT bound to module to allow user selection
     property string payToken: ""
@@ -1850,6 +1880,31 @@ Rectangle {
             }
         }
 
+        // Fee widget (expandable)
+        ExpandableFeeWidget {
+            id: feeWidget
+            Layout.fillWidth: true
+            network: root.currentNetwork
+            visible: root.orderType !== 2  // Hide for By Hash mode
+            onValueChanged: function(value) {
+                root.selectedFee = value
+            }
+        }
+
+        // Advanced settings widget (expandable)
+        ExpandableAdvancedSettings {
+            id: advancedSettingsWidget
+            Layout.fillWidth: true
+            marketRate: root.effectiveRate
+            visible: root.orderType === 1  // Only for Limit orders
+            onSettingsChanged: {
+                root.fillPolicy = advancedSettingsWidget.fillPolicy
+                root.minFillValue = advancedSettingsWidget.minFillValue
+                root.leftoverEnabled = advancedSettingsWidget.leftoverEnabled
+                root.leftoverRate = advancedSettingsWidget.leftoverRate
+            }
+        }
+
         // Bottom safe area with button
         Rectangle {
             Layout.fillWidth: true
@@ -1992,6 +2047,9 @@ Rectangle {
                     var cliRate = ""
                     var fee = validatorFee
 
+                    // Use selected fee from widget (or default)
+                    fee = root.selectedFee || validatorFee
+
                     switch (root.orderType)
                     {
                         case 0: // Market order
@@ -2057,7 +2115,12 @@ Rectangle {
                         networkFee: feeInfo.network_fee || "0.0",
                         networkFeeTicker: feeInfo.fee_ticker || "",
                         baseToken: root.baseToken,
-                        quoteToken: root.quoteToken
+                        quoteToken: root.quoteToken,
+                        // Advanced settings (for limit orders)
+                        fillPolicy: root.orderType === 1 ? root.fillPolicy : "any",
+                        minFillValue: root.orderType === 1 ? root.minFillValue : "",
+                        leftoverEnabled: root.orderType === 1 ? root.leftoverEnabled : false,
+                        leftoverRate: root.orderType === 1 ? root.leftoverRate : ""
                     })
                 }
 
