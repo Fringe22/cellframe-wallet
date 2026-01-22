@@ -6,6 +6,10 @@ import qmlclipboard 1.0
 MouseArea {
 
     id: area
+    
+    // Disable custom context menu on iOS to avoid conflict with native iOS context menu
+    enabled: CURRENT_OS !== "ios"
+    
     property int selectStart
     property int selectEnd
     property int curPos

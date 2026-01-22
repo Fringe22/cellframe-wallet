@@ -293,7 +293,7 @@ Page {
 
     DapNetworkMenu {
         id: networkDrawer
-        width: parent.width * 0.73
+        width: Math.min(267 * guiApp.scaleFactor, parent.width - 50 * guiApp.scaleFactor)
         height: parent.height
 
         onOpened: blurBackground = true
