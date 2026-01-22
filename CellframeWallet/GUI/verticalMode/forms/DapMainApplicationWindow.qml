@@ -282,14 +282,14 @@ Page {
         }
     }
 
-    DapDapsMenu {
-        id: dappsDrawer
-        width: parent.width * 0.73
-        height: parent.height
+    // DapDapsMenu {
+    //     id: dappsDrawer
+    //     width: parent.width * 0.73
+    //     height: parent.height
 
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
-    }
+    //     onOpened: blurBackground = true
+    //     onClosed: blurBackground = false
+    // }
 
     DapNetworkMenu {
         id: networkDrawer
