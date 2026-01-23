@@ -574,4 +574,11 @@ void DapHistoryCacheManager::stopUpdateTimer()
     m_timerHistoryUpdate->stop();
 }
 
+void DapHistoryCacheManager::stopAllUpdates()
+{
+    qDebug() << "[DapHistoryCacheManager] Stopping all updates";
+    m_timerHistoryUpdate->stop();
+    m_alarmHistoryRequest->stop();
+    m_isRequestInProgress = false;
+}
 

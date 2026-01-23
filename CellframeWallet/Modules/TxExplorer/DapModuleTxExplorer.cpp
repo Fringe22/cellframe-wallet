@@ -35,6 +35,20 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     connect(walletManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
     connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork, this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
     
+    // Handle wallet list changes (e.g., when last wallet is deleted)
+    connect(walletManager, &DapWalletsManager::walletListChanged, this, [this]()
+    {
+        auto* walletManager = getWalletManager();
+        if (walletManager && walletManager->getWalletsInfo().isEmpty())
+        {
+            qDebug() << "[DapModuleTxExplorer] All wallets deleted - hiding spinner";
+            m_cacheManager->stopAllUpdates();
+            m_historyModel->clear();
+            setIsUpdating(false);
+            setDataIsLoad(true); // Hide spinner when no wallets exist
+        }
+    });
+    
     // Connect to walletInfoChanged to update history when wallet addresses become available
     connect(walletManager, &DapWalletsManager::walletInfoChanged, this, [this](const QString& wallet, const QString& network)
     {
@@ -109,7 +123,16 @@ void DapModuleTxExplorer::initConnect()
             {
                 if(!m_modulesCtrl->isNodeWorking())
                 {
-                    this->cleareData();
+                    // Node stopped working - stop updates and show cached data (or empty state)
+                    m_cacheManager->stopAllUpdates();
+                    m_historyModel->clear();
+                    setIsUpdating(false);
+                    setDataIsLoad(true); // Hide spinner - show whatever we have (cached or empty)
+                }
+                else
+                {
+                    // Node started working again - reload data
+                    cleareData();
                 }
             });
 
