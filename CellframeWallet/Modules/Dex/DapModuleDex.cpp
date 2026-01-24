@@ -2,6 +2,7 @@
 #include <QJsonObject>
 #include <QQmlContext>
 #include <QRegularExpression>
+#include <QDateTime>
 #include "../DapTypes/DapCoin.h"
 #include "DapDataManager.h"
 #include "Factory/DapTaskRunner.h"
@@ -103,6 +104,7 @@ void DapModuleDex::currentWalletChangedSlot()
 {
     setWalletInfoIsLoad(false);
     requestTXList();
+    requestHistoryOrders();
     updateBalance();
     updateDexTokenModel();
     m_proxyModel->tryUpdateFilter();
@@ -138,8 +140,6 @@ void DapModuleDex::startInitData()
 
 void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
 {
-    emit initRequestCompleted();
-
     m_isSandDapGetXchangeTokenPair = false;
     QByteArray rcvResult = convertJsonResult(rcvData.toByteArray());
     if(m_tokenPairsCash != rcvResult)
@@ -148,12 +148,14 @@ void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
     }
     else
     {
+        emit initRequestCompleted();
         return;
     }
 
     QJsonArray tokenPairsArray = QJsonDocument::fromJson(rcvResult).array();
     if(tokenPairsArray.isEmpty())
     {
+        emit initRequestCompleted();
         return;
     }
 
@@ -221,6 +223,7 @@ void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
         DapModuleDex::setNetworkFilterText(netList.first());
 
     emit dexNetListChanged();
+    emit initRequestCompleted();
 }
 
 void DapModuleDex::updateTokenModels()
@@ -266,6 +269,14 @@ void DapModuleDex::respondCurrentTokenPairs(const QVariant &rcvData)
         currentRateFirstTimeSlot();
         emit isReadyDataPairChanged();
         emit currentTokenPairInfoChanged();
+
+        // Rate is ready from current token pairs request, update order book status
+        m_rateReady = true;
+        updateOrderBookLoadStatus();
+
+        // Update last update time for main screen
+        m_mainLastUpdateTime = QDateTime::currentDateTime().toString("HH:mm");
+        emit mainLastUpdateTimeChanged();
     }
 }
 
@@ -298,6 +309,10 @@ void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
     m_stockDataWorker->getCandleChartWorker()->respondTokenPairsHistory(tokenHistoryObject["history"].toArray());
 
     setDataIsLoad(true);
+
+    // Rate is ready from history, update order book status
+    m_rateReady = true;
+    updateOrderBookLoadStatus();
 }
 
 void DapModuleDex::respondTxList(const QVariant &rcvData)
@@ -347,6 +362,14 @@ void DapModuleDex::respondOrdersHistory(const QVariant &rcvData)
     setOrdersHistory(byteArrayData);
     m_stockDataWorker->getOrderBookWorker()->setCurrentRate(m_currentPair.rate);
     m_stockDataWorker->getOrderBookWorker()->setBookModel(std::move(byteArrayData));
+
+    // Update last update time for orders
+    m_ordersLastUpdateTime = QDateTime::currentDateTime().toString("HH:mm");
+    emit ordersLastUpdateTimeChanged();
+
+    // Orders data is ready, update order book status
+    m_ordersReady = true;
+    updateOrderBookLoadStatus();
 }
 
 void DapModuleDex::setOrdersHistory(const QByteArray& data)
@@ -841,6 +864,11 @@ void DapModuleDex::setStepChart(const int &index)
 void DapModuleDex::setCurrentTokenPair(const QString& namePair, const QString& network)
 {       
     setDataIsLoad(false);
+    resetOrderBookFlags();
+    // Reset request flags to allow new requests for the new pair
+    m_isSandXchangeTokenPriceAverage = false;
+    m_isSandDapGetXchangeTokenPair = false;
+    m_requestHistoryPair.clear();
     m_currentPair.reset();
     emit isReadyDataPairChanged();
     emit currentTokenPairInfoChanged();
@@ -882,7 +910,14 @@ void DapModuleDex::workersUpdate()
     m_stockDataWorker->getOrderBookWorker()->setTokenPair(m_currentPair);
     m_stockDataWorker->getOrderBookWorker()->setCurrentRate(m_currentPair.rate);
     m_stockDataWorker->getOrderBookWorker()->setBookModel(m_ordersHistoryCash);
+    // If we have cached orders, mark orders as ready
+    if(!m_ordersHistoryCash.isEmpty())
+    {
+        m_ordersReady = true;
+        updateOrderBookLoadStatus();
+    }
     requestHistoryTokenPairs();
+    requestCurrentTokenPairs();
     m_stockDataWorker->getCandleChartWorker()->respondTokenPairsHistory(QJsonArray());
     m_proxyModel->setPairAndNetworkOrderFilter(m_currentPair.displayText, m_currentPair.network);
 }
@@ -909,6 +944,7 @@ void DapModuleDex::setStatusProcessing(bool status)
         m_txListTimerRefCount = 0;
 
         setDataIsLoad(false);
+        resetOrderBookFlags();
     }
 }
 
@@ -1017,7 +1053,7 @@ void DapModuleDex::requestHistoryTokenPairs()
 {
     if(isCurrentPair())
     {
-        if(m_requestHistoryPair.contains(m_currentPair.token1) && m_requestHistoryPair.contains(m_currentPair.token1))
+        if(m_requestHistoryPair.contains(m_currentPair.token1) && m_requestHistoryPair.contains(m_currentPair.token2))
         {
             emit initRequestCompleted();
             return;
@@ -1052,6 +1088,29 @@ void DapModuleDex::setWalletInfoIsLoad(bool isLoad)
 {
     m_walletInfoIsLoad = isLoad;
     emit walletInfoIsLoadChanged();
+}
+
+void DapModuleDex::setOrderBookIsLoad(bool isLoad)
+{
+    if(m_orderBookIsLoad != isLoad)
+    {
+        m_orderBookIsLoad = isLoad;
+        emit orderBookIsLoadChanged();
+    }
+}
+
+void DapModuleDex::updateOrderBookLoadStatus()
+{
+    // Order book is ready only when both orders and rate are received
+    bool newStatus = m_ordersReady && m_rateReady;
+    setOrderBookIsLoad(newStatus);
+}
+
+void DapModuleDex::resetOrderBookFlags()
+{
+    m_ordersReady = false;
+    m_rateReady = false;
+    setOrderBookIsLoad(false);
 }
 
 void DapModuleDex::requestHistoryOrders()
@@ -1398,4 +1457,18 @@ void DapModuleDex::updateDexTokenModel()
     updateBalance();
 
     setWalletInfoIsLoad(walletManager->walletIsLoad(currentWallet));
+}
+
+void DapModuleDex::manualRefreshOrders()
+{
+    requestTXList();
+    requestHistoryOrders();
+}
+
+void DapModuleDex::manualRefreshMain()
+{
+    requestHistoryTokenPairs();
+    requestTokenPairs();
+    requestCurrentTokenPairs();
+    requestHistoryOrders();
 }

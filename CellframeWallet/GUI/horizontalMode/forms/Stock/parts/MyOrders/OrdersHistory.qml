@@ -28,15 +28,26 @@ Item {
         anchors.right: parent.right
         height: 42 * guiApp.scaleFactor
         Text {
-            anchors.fill: parent
+            anchors.left: parent.left
             anchors.leftMargin: 16 * guiApp.scaleFactor
+            anchors.top: parent.top
             anchors.topMargin: 10 * guiApp.scaleFactor
+            anchors.bottom: parent.bottom
             anchors.bottomMargin: 10 * guiApp.scaleFactor
 
             verticalAlignment: Qt.AlignVCenter
             text: qsTr("Order history")
             font: mainFont.dapFont.bold14
             color: currTheme.white
+        }
+
+        DapRefreshButton
+        {
+            anchors.right: parent.right
+            anchors.rightMargin: 16 * guiApp.scaleFactor
+            anchors.verticalCenter: parent.verticalCenter
+            lastUpdateTime: dexModule.ordersLastUpdateTime
+            onRefreshClicked: dexModule.manualRefreshOrders()
         }
     }
 
@@ -146,8 +157,7 @@ Item {
         id: openOrdersdelegate
         Item {
             id: delegate
-            anchors.left: parent.left
-            anchors.right: parent.right
+            width: parent ? parent.width : 0
             height: 50 * guiApp.scaleFactor
 
             MouseArea {

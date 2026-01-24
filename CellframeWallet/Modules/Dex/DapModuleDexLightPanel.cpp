@@ -456,6 +456,7 @@ void DapModuleDexLightPanel::setStatusProcessing(bool status)
         m_ordersHistoryTimerRefCount = 0;
 
         setDataIsLoad(false);
+        resetOrderBookFlags();
     }
 }
 
@@ -517,7 +518,31 @@ void DapModuleDexLightPanel::processNextInitStage()
             m_ordersHistoryUpdateTimer->start(ORDERS_HISTORY_UPDATE_TIMEOUT);
         }
         break;
+    // Manual refresh stages
+    case InitStage::ManualHistoryTokenPairs:
+        m_initStage = InitStage::ManualTokenPairs;
+        requestTokenPairs();
+        break;
+    case InitStage::ManualTokenPairs:
+        m_initStage = InitStage::ManualCurrentTokenPairs;
+        requestCurrentTokenPairs();
+        break;
+    case InitStage::ManualCurrentTokenPairs:
+        m_initStage = InitStage::ManualHistoryOrders;
+        requestHistoryOrders();
+        break;
+    case InitStage::ManualHistoryOrders:
+        m_initStage = InitStage::Completed;
+        // Manual refresh completed, no need to restart timers
+        break;
     default:
         break;
     }
+}
+
+void DapModuleDexLightPanel::manualRefreshMain()
+{
+    // Start sequential chain of requests for manual refresh
+    m_initStage = InitStage::ManualHistoryTokenPairs;
+    requestHistoryTokenPairs();
 }

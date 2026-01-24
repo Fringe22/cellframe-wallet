@@ -17,7 +17,12 @@ class DapModuleDexLightPanel : public DapModuleDex
         TokenPairs,
         CurrentTokenPairs,
         HistoryOrders,
-        Completed
+        Completed,
+        // Manual refresh stages
+        ManualHistoryTokenPairs,
+        ManualTokenPairs,
+        ManualCurrentTokenPairs,
+        ManualHistoryOrders
     };
 
 public:
@@ -62,6 +67,7 @@ public:
     Q_INVOKABLE void stopOrdersHistoryTimer();
 
     void setStatusProcessing(bool status) override;
+    void manualRefreshMain() override;
 public slots:
     void setNetworkFilterText(const QString &network) override;
 

@@ -147,7 +147,6 @@ RowLayout
         logic.filtrResults()
     }
 
-    anchors.fill: parent
     spacing: 20 * guiApp.scaleFactor
 
     ColumnLayout

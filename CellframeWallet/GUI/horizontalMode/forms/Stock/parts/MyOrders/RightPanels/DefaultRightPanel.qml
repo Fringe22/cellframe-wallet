@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts 1.2
 import Qt.labs.platform 1.0
 import "qrc:/widgets"
+import "../parts"
 
 Item
 {
@@ -37,15 +38,28 @@ Item
     ColumnLayout {
         anchors.fill: parent
         anchors.leftMargin: 16 * guiApp.scaleFactor
+        anchors.rightMargin: 16 * guiApp.scaleFactor
         spacing: 0
 
-        Text {
+        RowLayout {
             Layout.minimumHeight: 35 * guiApp.scaleFactor
             Layout.maximumHeight: 35 * guiApp.scaleFactor
-            verticalAlignment: Text.AlignVCenter
-            font: mainFont.dapFont.bold14
-            color: currTheme.white
-            text: qsTr("Orders")
+            Layout.fillWidth: true
+
+            Text {
+                Layout.fillWidth: true
+                verticalAlignment: Text.AlignVCenter
+                font: mainFont.dapFont.bold14
+                color: currTheme.white
+                text: qsTr("Orders")
+            }
+
+            DapRefreshButton
+            {
+                showLabel: false
+                lastUpdateTime: dexModule.ordersLastUpdateTime
+                onRefreshClicked: dexModule.manualRefreshOrders()
+            }
         }
 
         ListModel {
