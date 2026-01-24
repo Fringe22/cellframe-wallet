@@ -77,6 +77,13 @@ RowLayout
         logic.changeRightPanel(emptyRightPanel)
         initCompleted()
         isInitCompleted = true
+        dexModule.startTxListTimer()
+        dexModule.startOrdersHistoryTimer()
+    }
+
+    Component.onDestruction: {
+        dexModule.stopTxListTimer()
+        dexModule.stopOrdersHistoryTimer()
     }
 
     Connections

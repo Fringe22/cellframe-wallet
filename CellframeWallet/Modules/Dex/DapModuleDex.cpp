@@ -22,6 +22,7 @@ DapModuleDex::DapModuleDex(DapModulesController *parent)
     , m_allTakenPairsUpdateTimer(new QTimer())
     , m_curentTokenPairUpdateTimer(new QTimer())
     , m_ordersHistoryUpdateTimer(new QTimer())
+    , m_txListUpdateTimer(new QTimer())
 {
     m_tokenPairsProxyModel->setSourceModel(m_tokenPairsModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelTokenPair", m_tokenPairsProxyModel);
@@ -62,6 +63,7 @@ DapModuleDex::~DapModuleDex()
     delete m_allTakenPairsUpdateTimer;
     delete m_curentTokenPairUpdateTimer;
     delete m_ordersHistoryUpdateTimer;
+    delete m_txListUpdateTimer;
 }
 
 void DapModuleDex::slotUpdateData()
@@ -91,9 +93,9 @@ void DapModuleDex::onInit()
 
     // connect(m_modulesCtrl, &DapModulesController::initDone, this, &DapModuleDex::startInitData);
     connect(m_allTakenPairsUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestTokenPairs);
-    connect(m_ordersHistoryUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestTXList);
     connect(m_curentTokenPairUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestCurrentTokenPairs);
     connect(m_ordersHistoryUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestHistoryOrders);
+    connect(m_txListUpdateTimer, &QTimer::timeout, this, &DapModuleDex::requestTXList);
     connect(this, &DapModuleDex::txListChanged, m_proxyModel, &OrdersHistoryProxyModel::tryUpdateFilter);
 }
 
@@ -136,6 +138,8 @@ void DapModuleDex::startInitData()
 
 void DapModuleDex::respondTokenPairs(const QVariant &rcvData)
 {
+    emit initRequestCompleted();
+
     m_isSandDapGetXchangeTokenPair = false;
     QByteArray rcvResult = convertJsonResult(rcvData.toByteArray());
     if(m_tokenPairsCash != rcvResult)
@@ -226,6 +230,8 @@ void DapModuleDex::updateTokenModels()
 
 void DapModuleDex::respondCurrentTokenPairs(const QVariant &rcvData)
 {
+    emit initRequestCompleted();
+
     m_isSandXchangeTokenPriceAverage = false;
     auto resultObject = QJsonDocument::fromJson(rcvData.toByteArray()).object();
 
@@ -265,6 +271,8 @@ void DapModuleDex::respondCurrentTokenPairs(const QVariant &rcvData)
 
 void DapModuleDex::respondTokenPairsHistory(const QVariant &rcvData)
 {
+    emit initRequestCompleted();
+
     auto resultObject = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     QJsonObject tokenHistoryObject = resultObject["result"].toObject();
     if(tokenHistoryObject.isEmpty())
@@ -327,6 +335,8 @@ void DapModuleDex::respondTxList(const QVariant &rcvData)
 
 void DapModuleDex::respondOrdersHistory(const QVariant &rcvData)
 {
+    emit initRequestCompleted();
+
     auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
     if(byteArrayData == m_ordersHistoryCash)
     {
@@ -337,7 +347,6 @@ void DapModuleDex::respondOrdersHistory(const QVariant &rcvData)
     setOrdersHistory(byteArrayData);
     m_stockDataWorker->getOrderBookWorker()->setCurrentRate(m_currentPair.rate);
     m_stockDataWorker->getOrderBookWorker()->setBookModel(std::move(byteArrayData));
-
 }
 
 void DapModuleDex::setOrdersHistory(const QByteArray& data)
@@ -883,7 +892,6 @@ void DapModuleDex::setStatusProcessing(bool status)
     DapAbstractModule::setStatusProcessing(status);
     if(status)
     {
-        requestTXList();
         requestHistoryTokenPairs();
         requestTokenPairs();
         requestCurrentTokenPairs();
@@ -897,8 +905,32 @@ void DapModuleDex::setStatusProcessing(bool status)
         m_allTakenPairsUpdateTimer->stop();
         m_curentTokenPairUpdateTimer->stop();
         m_ordersHistoryUpdateTimer->stop();
+        m_txListUpdateTimer->stop();
+        m_txListTimerRefCount = 0;
 
         setDataIsLoad(false);
+    }
+}
+
+void DapModuleDex::startTxListTimer()
+{
+    ++m_txListTimerRefCount;
+    if(m_txListTimerRefCount == 1)
+    {
+        requestTXList();
+        m_txListUpdateTimer->start(TX_LIST_UPDATE_TIMEOUT);
+    }
+}
+
+void DapModuleDex::stopTxListTimer()
+{
+    if(m_txListTimerRefCount > 0)
+    {
+        --m_txListTimerRefCount;
+    }
+    if(m_txListTimerRefCount == 0)
+    {
+        m_txListUpdateTimer->stop();
     }
 }
 
@@ -917,6 +949,10 @@ void DapModuleDex::requestTokenPairs()
 
         m_isSandDapGetXchangeTokenPair = true;
         DapTaskRunner::run("DapGetXchangeTokenPair", request, this, &DapModuleDex::respondTokenPairs);
+    }
+    else
+    {
+        emit initRequestCompleted();
     }
 }
 
@@ -938,10 +974,15 @@ void DapModuleDex::requestCurrentTokenPairs()
             m_isSandXchangeTokenPriceAverage = true;
             DapTaskRunner::run("DapGetXchangeTokenPriceAverage", request, this, &DapModuleDex::respondCurrentTokenPairs);
         }
+        else
+        {
+            emit initRequestCompleted();
+        }
     }
     else
     {
         qWarning() << "The request cannot be executed, there is no data";
+        emit initRequestCompleted();
     }
 }
 
@@ -978,6 +1019,7 @@ void DapModuleDex::requestHistoryTokenPairs()
     {
         if(m_requestHistoryPair.contains(m_currentPair.token1) && m_requestHistoryPair.contains(m_currentPair.token1))
         {
+            emit initRequestCompleted();
             return;
         }
         m_requestHistoryPair.clear();
@@ -997,6 +1039,7 @@ void DapModuleDex::requestHistoryTokenPairs()
     else
     {
         qWarning() << "The request cannot be executed, there is no data";
+        emit initRequestCompleted();
     }
 }
 

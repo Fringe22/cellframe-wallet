@@ -8,6 +8,18 @@ import "qrc:/widgets"
 Item {
     anchors.fill: parent
 
+    Component.onCompleted:
+    {
+        dexModule.startTxListTimer()
+        dexModule.startOrdersHistoryTimer()
+    }
+
+    Component.onDestruction:
+    {
+        dexModule.stopTxListTimer()
+        dexModule.stopOrdersHistoryTimer()
+    }
+
     // Header
     Item {
         id: header

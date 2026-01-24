@@ -24,6 +24,14 @@ Item
     Component.onCompleted:
     {
         print("AllOrders currentSide", myOrdersTab.currentSide)
+        dexModule.startTxListTimer()
+        dexModule.startOrdersHistoryTimer()
+    }
+
+    Component.onDestruction:
+    {
+        dexModule.stopTxListTimer()
+        dexModule.stopOrdersHistoryTimer()
     }
 
     // Header

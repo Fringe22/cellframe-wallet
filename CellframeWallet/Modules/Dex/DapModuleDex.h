@@ -48,6 +48,9 @@ public:
 
     Q_INVOKABLE void requestOrderDelete(const QString& network, const QString& hash, const QString &fee, const QString &tokenName, const QString &amount);
 
+    Q_INVOKABLE void startTxListTimer();
+    Q_INVOKABLE void stopTxListTimer();
+
     Q_PROPERTY(QString networkFilter READ getNetworkFilterText WRITE setNetworkFilterText NOTIFY networkFilterChanged)
     Q_INVOKABLE QString getNetworkFilterText() const { return m_networkFilter; }
 
@@ -127,6 +130,7 @@ signals:
     void rcvXchangeOrderPurchase(const QVariant& rcvData);
     void rcvXchangeCreate(const QVariant& rcvData);
     void rcvXchangeRemove(const QVariant& rcvData);
+    void initRequestCompleted();
 protected slots:
     void startInitData();
 
@@ -183,6 +187,8 @@ protected:
     QTimer* m_allTakenPairsUpdateTimer = nullptr;
     QTimer* m_curentTokenPairUpdateTimer = nullptr;
     QTimer* m_ordersHistoryUpdateTimer = nullptr;
+    QTimer* m_txListUpdateTimer = nullptr;
+    int m_txListTimerRefCount = 0;
 
     QByteArray m_tokenPairsCash;
     QByteArray m_ordersHistoryCash;
@@ -205,9 +211,10 @@ protected:
 
     int m_stepChartIndex = 0;
 
-    const int ALL_TOKEN_UPDATE_TIMEOUT = 60000;
-    const int CURRENT_TOKEN_UPDATE_TIMEOUT = 3000;
-    const int ORDERS_HISTORY_UPDATE_TIMEOUT = 40000;
+    const int ALL_TOKEN_UPDATE_TIMEOUT = 1200000; // 20 minutes
+    const int CURRENT_TOKEN_UPDATE_TIMEOUT = 120000; // 2 minutes
+    const int ORDERS_HISTORY_UPDATE_TIMEOUT = 120000; // 2 minutes
+    const int TX_LIST_UPDATE_TIMEOUT = 1200000; // 20 minutes
 
     const QRegularExpression REGULAR_VALID_VALUE = QRegularExpression(R"((?=.*[0-9])(?:\d+|\d*\.\d+)$)");
 

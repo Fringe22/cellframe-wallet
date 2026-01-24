@@ -974,7 +974,7 @@ Rectangle {
 
             if(app.nodeMode !== 0) 
             {
-                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
+                if(tabTag === "Console" && app.nodeMode === 2) 
                 {
                     modelMenuTab.setProperty(j, "showTab", false);
                 }

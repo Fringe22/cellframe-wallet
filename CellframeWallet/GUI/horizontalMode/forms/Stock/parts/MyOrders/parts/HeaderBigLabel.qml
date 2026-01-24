@@ -14,7 +14,7 @@ Item {
         id: label
         anchors.fill: parent
         textColor: currTheme.white
-        textElement.elide: Text.ElideCenter
+        textElement.elide: Text.ElideMiddle
         textFont: mainFont.dapFont.regular13
         fullText: price
     }
