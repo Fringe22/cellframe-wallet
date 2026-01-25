@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../DapPairComboBox"
 import "../../../controls"
+import "../MyOrders/parts"
 
 Item {
     id: root
@@ -179,7 +180,7 @@ Item {
                 }
 
                 DapLoadingPanel {
-                    visible: !dexModule.dataIsLoad
+                    visible: dexModule.networkPair === ""
                     radiusEnabled: true
                 }
             }
@@ -221,7 +222,7 @@ Item {
                 }
 
                 DapLoadingPanel {
-                    visible: !dexModule.dataIsLoad
+                    visible: dexModule.displayText === ""
                     radiusEnabled: true
                 }
             }
@@ -229,7 +230,8 @@ Item {
             DapSelector {
                 id: modeSelector
                 height: 24 * guiApp.scaleFactor
-                anchors.right: parent.right
+                anchors.left: pairBox.right
+                anchors.leftMargin: 16 * guiApp.scaleFactor
                 textFont: mainFont.dapFont.regular13
                 defaultIndex: {
                     for (var i = 0; i < typePanelModel.count; i++) {
@@ -246,6 +248,15 @@ Item {
                 onItemSelected: {
                     dexModule.typePanel = typePanelModel.get(modeSelector.currentIndex).workName;
                 }
+            }
+
+            DapRefreshButton
+            {
+                id: refreshButton
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                lastUpdateTime: dexModule.mainLastUpdateTime
+                onRefreshClicked: dexModule.manualRefreshMain()
             }
         }
 
