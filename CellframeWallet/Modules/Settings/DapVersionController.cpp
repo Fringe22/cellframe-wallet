@@ -79,6 +79,12 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
                         .toObject()
                         .value(Dap::JsonKeys::MESSAGE)
                         .toString();
+        
+        // Emit error response to reset m_guiVersionRequest flag in DapModuleSettings
+        QJsonObject errorData;
+        errorData.insert(MESSAGE, replyObj.value(Dap::JsonKeys::ERROR_KEY).toObject().value(Dap::JsonKeys::MESSAGE).toString());
+        errorData.insert(HAS_UPDATE, false);
+        emit sigVersionInfo(QJsonDocument(errorData).toJson());
         return;
     }
     if (replyObj.contains(Dap::JsonKeys::RESULT_KEY))

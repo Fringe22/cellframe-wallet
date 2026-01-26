@@ -102,6 +102,9 @@ public:
     bool hasCachedDataForAddress(const QString& address) const;
     bool hasMoreData(const QString& walletName) const;
     bool isMoreUpdateMode() const { return m_isMoreUpdateMode; }
+    
+    // Stop all pending updates and timers
+    void stopAllUpdates();
 
 signals:
     void historyDataChanged(const QString& walletName, const HistoryList& history);

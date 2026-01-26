@@ -47,17 +47,19 @@ DapBottomScreen{
             id: scrollView
             visible: recoveryType === "Words"
             Layout.fillWidth: true
-            Layout.fillHeight: false
+            Layout.fillHeight: true
             Layout.leftMargin: 16 * guiApp.scaleFactor
             Layout.rightMargin: 16 * guiApp.scaleFactor
             Layout.bottomMargin: -16 * guiApp.scaleFactor
-            Layout.maximumHeight: logicMainApp.restoreWalletMode ? 309 * guiApp.scaleFactor : 241 * guiApp.scaleFactor
+            // Dynamic height based on content, with minimum visible area
+            Layout.minimumHeight: 200 * guiApp.scaleFactor
             //Layout.topMargin: 24 * guiApp.scaleFactor
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
             contentWidth: width
-            contentHeight: wordsGrid.height
+            // Content height exactly matches grid's calculated height
+            contentHeight: wordsGridContainer.height
 
             function scrollToField(fieldIndex) {
                 var field = wordsGrid.children[fieldIndex];
@@ -81,23 +83,37 @@ DapBottomScreen{
                 }
             }
 
-            ColumnLayout {
-                width: parent.width
-                // spacing: 16 * guiApp.scaleFactor
+            Item {
+                id: wordsGridContainer
+                width: scrollView.width
+                // Explicit height = exactly what the grid needs
+                implicitHeight: wordsGrid.calculatedHeight
+                height: wordsGrid.calculatedHeight
 
-                GridLayout {
+                Grid {
                     id: wordsGrid
-                    //Layout.fillWidth: true
                     width: parent.width
-                    columns: 2
-                    columnSpacing: 8 * guiApp.scaleFactor
-                    rowSpacing: 8 * guiApp.scaleFactor
-                    Layout.preferredHeight: Math.ceil(fieldsNumber / 2) * (42 + 8) * guiApp.scaleFactor
-
+                    // Explicit height to prevent extra space
+                    height: calculatedHeight
+                    
+                    // Adaptive columns based on available width
+                    // Use smaller min width to allow more columns on wide screens
+                    property int minColumnWidth: 140 * guiApp.scaleFactor
+                    property int itemSpacing: 8 * guiApp.scaleFactor
+                    // Calculate columns: at least 2, at most 4
+                    property int calculatedColumns: Math.max(2, Math.min(4, Math.floor((width + itemSpacing) / (minColumnWidth + itemSpacing))))
+                    property int itemWidth: (width - (calculatedColumns - 1) * itemSpacing) / calculatedColumns
+                    property int rowCount: Math.ceil(fieldsNumber / calculatedColumns)
+                    property int itemHeight: 42 * guiApp.scaleFactor
+                    property int calculatedHeight: rowCount * itemHeight + Math.max(0, rowCount - 1) * itemSpacing
+                    
+                    columns: calculatedColumns
+                    spacing: itemSpacing
+                    
                     Repeater {
                         model: fieldsNumber
                         Item {
-                            width: 167 * guiApp.scaleFactor
+                            width: wordsGrid.itemWidth
                             height: 42 * guiApp.scaleFactor
 
                             DapTextField {
@@ -353,11 +369,28 @@ DapBottomScreen{
                     {
                         if (!logicMainApp.restoreWalletMode)
                         {
-                            saveFileDialog.open()
+                            // Use iOS native picker on iOS, FileDialog on other platforms
+                            if (Qt.platform.os === "ios")
+                            {
+                                walletHashManager.saveFileIOS(logicMainApp.walletName)
+                            }
+                            else
+                            {
+                                saveFileDialog.open()
+                            }
                         }
                         else
                         {
-                            openFileDialog.open()
+                            // Use iOS native picker on iOS, FileDialog on other platforms
+                            if (Qt.platform.os === "ios")
+                            {
+                                // #region agent log
+                                walletHashManager.openFileIOS(logicMainApp.walletPass)
+                            }
+                            else
+                            {
+                                openFileDialog.open()
+                            }
                         }
                     }
                 }
@@ -537,6 +570,17 @@ DapBottomScreen{
                 backupFileNameText.visible = true
                 backupFileNameText.text = qsTr("File loaded from:\n") + fileName
             }
+        }
+        
+        // iOS-specific signals for native document picker
+        function onFileSaved()
+        {
+            nextButton.enabled = true
+        }
+        
+        function onFileOpened()
+        {
+            nextButton.enabled = true
         }
     }
 

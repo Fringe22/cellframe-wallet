@@ -107,6 +107,13 @@ set(ASSET_CATALOG_PATH "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets")
 set(APP_BUNDLE_PATH "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.app")
 set(SOURCE_ICON "${ASSET_CATALOG_PATH}/AppIcon.appiconset/icon-1024.png")
 
+# Find ImageMagick with full path (Xcode doesn't inherit Homebrew PATH)
+find_program(MAGICK_EXECUTABLE magick
+    HINTS /opt/homebrew/bin /usr/local/bin
+    REQUIRED
+)
+message(STATUS "Found ImageMagick: ${MAGICK_EXECUTABLE}")
+
 # Create the EXACT icon files Apple expects with correct naming
 add_custom_command(
     OUTPUT 
@@ -116,13 +123,13 @@ add_custom_command(
         "${APP_BUNDLE_PATH}/Icon-1024.png"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_BUNDLE_PATH}"
     # Create 120x120 icon for iPhone using Apple's exact naming convention
-    COMMAND magick "${SOURCE_ICON}" -resize 120x120 "${APP_BUNDLE_PATH}/Icon-60@2x.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 120x120 "${APP_BUNDLE_PATH}/Icon-60@2x.png"
     # Create 167x167 icon for iPad Pro using Apple's exact naming convention  
-    COMMAND magick "${SOURCE_ICON}" -resize 167x167 "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 167x167 "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png"
     # Create 152x152 icon for iPad using Apple's exact naming convention
-    COMMAND magick "${SOURCE_ICON}" -resize 152x152 "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 152x152 "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
     # Create 1024x1024 icon for App Store using Apple's exact naming convention
-    COMMAND magick "${SOURCE_ICON}" -resize 1024x1024 "${APP_BUNDLE_PATH}/Icon-1024.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 1024x1024 "${APP_BUNDLE_PATH}/Icon-1024.png"
     DEPENDS "${SOURCE_ICON}"
     COMMENT "Creating iOS icons with Apple's exact legacy naming conventions for TestFlight compatibility"
     VERBATIM
