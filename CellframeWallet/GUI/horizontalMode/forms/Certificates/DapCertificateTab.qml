@@ -109,26 +109,4 @@ DapPage
 
     dapRightPanelFrame.visible: false
 
-    Connections{
-        target: certificatesModule
-        function onCopyCertificateResult(rcvData) {
-            certScreen.dapScreen.infoTitleTextVisibleClick = false
-            if(status)
-            {
-                mainWindow.infoItem.showInfo(
-                            220 * guiApp.scaleFactor,0,
-                            mainWindow.width*0.5,
-                            8 * guiApp.scaleFactor,
-                            "Certificate is imported",
-                            pathResources + pathTheme + "/icons/other/check_icon.png")
-            } else {
-                mainWindow.infoItem.showInfo(
-                            240 * guiApp.scaleFactor,0,
-                            mainWindow.width*0.5,
-                            8 * guiApp.scaleFactor,
-                            "Certificate is not imported",
-                            pathResources + pathTheme + "/icons/other/no_icon.png")
-            }
-        }
-    }
 }
