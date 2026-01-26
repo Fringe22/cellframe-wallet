@@ -444,7 +444,8 @@ DapRectangleLitAndShaded {
                 id: optionalBody
                 Layout.fillWidth: true
                 Layout.topMargin: 20 * guiApp.scaleFactor
-                implicitHeight: optionalBodyLayout.implicitHeight
+                Layout.bottomMargin: 6 * guiApp.scaleFactor  // Space for last field's bottomLine (5px spacing + 1px line)
+                implicitHeight: optionalBodyLayout.implicitHeight + 6 * guiApp.scaleFactor  // Include space for last bottomLine
                 implicitWidth: optionalBodyLayout.implicitWidth
 
                 ColumnLayout {
