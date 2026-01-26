@@ -9,6 +9,22 @@
 class DapModuleDexLightPanel : public DapModuleDex
 {
     Q_OBJECT
+
+    enum class InitStage
+    {
+        None = 0,
+        HistoryTokenPairs,
+        TokenPairs,
+        CurrentTokenPairs,
+        HistoryOrders,
+        Completed,
+        // Manual refresh stages
+        ManualHistoryTokenPairs,
+        ManualTokenPairs,
+        ManualCurrentTokenPairs,
+        ManualHistoryOrders
+    };
+
 public:
     DapModuleDexLightPanel(DapModulesController *parent = nullptr);
     ~DapModuleDexLightPanel();
@@ -46,6 +62,12 @@ public:
     Q_INVOKABLE QString tryCreateOrderRegular(const QString& price, const QString& amount, const QString& fee);
 
     Q_INVOKABLE QString getDeltaRatePercent(const QString& rateValue);
+
+    Q_INVOKABLE void startOrdersHistoryTimer();
+    Q_INVOKABLE void stopOrdersHistoryTimer();
+
+    void setStatusProcessing(bool status) override;
+    void manualRefreshMain() override;
 public slots:
     void setNetworkFilterText(const QString &network) override;
 
@@ -61,6 +83,7 @@ protected:
     void workersUpdate() override;
 private:
     void updateRegularModels();
+    void processNextInitStage();
 
 private:
     DapTokensModel* m_tokensModel = nullptr;
@@ -77,6 +100,10 @@ private:
     QString m_sellValueField = "1.0";
 
     bool m_isSwapTokens = false;
+
+    int m_ordersHistoryTimerRefCount = 0;
+
+    InitStage m_initStage = InitStage::None;
 };
 
 #endif // DAPMODULEDEXLIGHTPANEL_H
