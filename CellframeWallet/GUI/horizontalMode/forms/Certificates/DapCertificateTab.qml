@@ -97,9 +97,7 @@ DapPage
     dapHeader.initialItem: DapSearchTopPanel
     {
         onFindHandler: {    //text
-            models.certificatesFind.findString = text
-            models.certificatesFind.accessKeyTypeIndex = models.accessKeyType.selectedIndex
-            models.certificatesFind.update()
+            certificatesModel.setNameFilter(text)
         }
     }
 
