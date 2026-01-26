@@ -136,7 +136,7 @@ DapRectangleLitAndShaded {
                 Text
                 {
                     id: textHeader
-                    text: qsTr("Create certificate")
+                    text: isRecoveryMode ? qsTr("Recovery certificate") : qsTr("Create certificate")
                     verticalAlignment: Qt.AlignLeft
                     anchors.left: itemButtonClose.right
                     anchors.verticalCenter: parent.verticalCenter
