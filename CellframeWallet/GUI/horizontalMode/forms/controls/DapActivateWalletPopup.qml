@@ -337,7 +337,6 @@ Item{
                 onClicked:
                 {
                     walletModule.activateOrDeactivateWallet(nameWallet,"activate", textInputPasswordWallet.text, ttl)
-                    walletModule.updateWalletList()
                 }
             }
 
@@ -360,6 +359,7 @@ Item{
                                         qsTr("Wallet activated"),
                                         pathResources + pathTheme + "/icons/other/icon_walletUnlocked.svg")
                             walletModule.updateWalletInfo()
+                            walletModule.updateWalletList()
                             hide()
                         }
                         else
