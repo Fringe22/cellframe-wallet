@@ -22,27 +22,32 @@ Rectangle {
 
     // Dynamic height based on order type and widget states
     // Base heights:
-    // Market: top(16) + tabs(24) + spacing(12) + payReceive(160) + spacing(12) + rate(40) + spacing(12) + invertRate(40) + bottomSafe(68) = 384
-    // Limit:  top(16) + tabs(24) + spacing(12) + payReceive(160) + spacing(12) + price(76) + bottomSafe(68) = 368
-    // ByHash: top(16) + tabs(24) + spacing(12) + hash(76) + available(52) + payReceive(164) + rate(76) + minfill(40) + bottomSafe(68) = 528
+    // Market: top(16) + tabs(24) + spacing(12) + payReceive(164) + spacing(12) + rate(16+8+12) + bottomSafe(68) = 348
+    // Limit:  top(16) + tabs(24) + spacing(12) + payReceive(164) + spacing(12) + price(76) + bottomSafe(68) = 388
+    // ByHash: top(16) + tabs(24) + spacing(12) + hash(76) + sp(12) + available(40) + sp(12) + payReceive(164) + sp(12) + rate(76) + bottomSafe(68) = 512
     // Fee widget: collapsed=38, expanded=110
     // Advanced widget: collapsed=38, expanded=156/202 (with leftover)
     
-    // Fee widget height (only for Market and Limit)
-    readonly property int feeWidgetHeight: orderType !== 2 ? (feeWidget.expanded ? 110 : 38) : 0
-    // Advanced settings height (only for Limit)
-    readonly property int advancedWidgetHeight: orderType === 1 ? (advancedSettingsWidget.expanded ? advancedSettingsWidget.expandedHeight : 38) : 0
-    // Spacing for widgets
-    readonly property int widgetSpacing: orderType === 2 ? 0 : (orderType === 1 ? 24 : 12) // 12px per widget
+    // Fee widget height (hidden for byHash until order loaded)
+    readonly property bool feeVisible: orderType !== 2 || loadedOrder !== null
+    readonly property int feeWidgetHeight: feeVisible ? (feeWidget.expanded ? 110 : 38) : 0
+    // Advanced settings height (0 if hidden for byHash without loaded order)
+    readonly property bool advancedVisible: orderType !== 2 || loadedOrder !== null
+    readonly property int advancedWidgetHeight: advancedVisible ? (advancedSettingsWidget.expanded ? advancedSettingsWidget.expandedHeight : 38) : 0
+    // Spacing for widgets (fee and advanced conditional for byHash)
+    readonly property int widgetSpacing: {
+        // Each visible widget adds 12pt spacing
+        return (feeVisible ? 12 : 0) + (advancedVisible ? 12 : 0)
+    }
     
     implicitHeight: {
         var baseHeight = 0
         switch (orderType)
         {
-            case 0: baseHeight = 404; break  // Market
+            case 0: baseHeight = 324; break  // Market (rate 16pt, topMargin -4pt)
             case 1: baseHeight = 388; break  // Limit
-            case 2: baseHeight = 540; break  // By hash (no widgets)
-            default: baseHeight = 404
+            case 2: baseHeight = 460; break  // By hash (rate row 16pt like Market)
+            default: baseHeight = 328
         }
         return (baseHeight + feeWidgetHeight + advancedWidgetHeight + widgetSpacing) * pt
     }
@@ -494,6 +499,19 @@ Rectangle {
 
     // Order type: 0 = Market, 1 = Limit, 2 = By hash
     property int orderType: 0
+    
+    // Reset widgets when order type changes
+    onOrderTypeChanged: {
+        // Reset Advanced settings
+        if (advancedSettingsWidget) {
+            advancedSettingsWidget.expanded = false
+            advancedSettingsWidget.reset()
+        }
+        // Reset Fee widget
+        if (feeWidget) {
+            feeWidget.expanded = false
+        }
+    }
 
     // Order side: true = Buy, false = Sell
     property bool isBuy: true
@@ -1029,72 +1047,29 @@ Rectangle {
                 }
             }
 
-            // Exchange rate display: 1 base = X quote
-            Rectangle {
-                id: exchangeRateBlock
+            // Rate info row (8pt from pay/receive, 12pt to fee via main spacing)
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 40 * pt
-                color: currTheme.mainBackground
-                radius: 4 * pt
-
-                property string displayRateText: "1 " + root.baseToken + " = " + truncateRate(root.originalRate) + " " + root.quoteToken
-                property bool needsTooltip: root.originalRate.length > 25
+                Layout.preferredHeight: 16 * pt
+                Layout.topMargin: -4 * pt  // 12 (spacing) - 4 = 8pt total
+                spacing: 12 * pt
 
                 Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12 * pt
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: exchangeRateBlock.displayRateText
-                    font: mainFont.dapFont.bold14
-                    color: currTheme.white
+                    text: qsTr("Rate")
+                    font: mainFont.dapFont.semiBold12
+                    color: currTheme.lightGray
                 }
 
-                MouseArea {
-                    id: rateMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: forceActiveFocus()
-                }
-
-                DapCustomToolTip {
-                    visible: rateMouseArea.containsMouse && exchangeRateBlock.needsTooltip
-                    contentText: root.originalRate + " " + root.quoteToken
-                    onVisibleChanged: updatePos()
-                }
-            }
-
-            // Inverted exchange rate display: 1 quote = X base
-            Rectangle {
-                id: exchangeInvertRateBlock
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40 * pt
-                color: currTheme.mainBackground
-                radius: 4 * pt
-
-                property string invertedRate: root.invertRate(root.originalRate)
-                property string displayRateText: "1 " + root.quoteToken + " = " + truncateRate(invertedRate) + " " + root.baseToken
-                property bool needsTooltip: invertedRate.length > 25
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12 * pt
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: exchangeInvertRateBlock.displayRateText
-                    font: mainFont.dapFont.bold14
-                    color: currTheme.white
-                }
-
-                MouseArea {
-                    id: invertRateMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: forceActiveFocus()
-                }
-
-                DapCustomToolTip {
-                    visible: invertRateMouseArea.containsMouse && exchangeInvertRateBlock.needsTooltip
-                    contentText: exchangeInvertRateBlock.invertedRate + " " + root.baseToken
-                    onVisibleChanged: updatePos()
+                DapBigText {
+                    id: marketRateValue
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 16 * pt
+                    // Not swapped: 1 BASE = rate QUOTE (original rate)
+                    // Swapped: 1 QUOTE = 1/rate BASE (inverted rate)
+                    fullText: "1 " + root.receiveToken + " = " + truncateRate(root.isSwapped ? root.invertRate(root.originalRate) : root.originalRate) + " " + root.payToken
+                    textFont: mainFont.dapFont.semiBold12
+                    textColor: currTheme.white
+                    horizontalAlign: Qt.AlignRight
                 }
             }
         }
@@ -1258,7 +1233,7 @@ Rectangle {
                     anchors.leftMargin: 12 * pt
                     anchors.top: parent.top
                     anchors.topMargin: 12 * pt
-                    text: qsTr("Price per %1").arg(root.baseToken)
+                    text: qsTr("Price per %1").arg(root.receiveToken)
                     font: mainFont.dapFont.semiBold12
                     color: currTheme.lightGray
                 }
@@ -1429,6 +1404,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 76 * pt
+                Layout.maximumHeight: 76 * pt
                 color: currTheme.thirdBackground
                 radius: 4 * pt
 
@@ -1562,13 +1538,14 @@ Rectangle {
                 }
             }
 
-            // Available amount (shown only when order is loaded)
+            // Available amount (always visible, disabled when no order)
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40 * pt
+                Layout.maximumHeight: 40 * pt
                 color: currTheme.thirdBackground
                 radius: 4 * pt
-                visible: root.loadedOrder !== null
+                opacity: root.loadedOrder !== null ? 1.0 : 0.5
 
                 RowLayout {
                     anchors.fill: parent
@@ -1585,7 +1562,9 @@ Rectangle {
                     Item { Layout.fillWidth: true }
 
                     Text {
-                        text: root.loadedOrderAmount + " " + root.loadedOrderReceiveToken
+                        text: root.loadedOrder !== null 
+                            ? (root.loadedOrderAmount + " " + root.loadedOrderReceiveToken)
+                            : "---"
                         font: mainFont.dapFont.semiBold14
                         color: currTheme.white
                     }
@@ -1596,7 +1575,8 @@ Rectangle {
             Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 76 * pt + 12 * pt + 76 * pt
-                visible: root.loadedOrder !== null
+                Layout.maximumHeight: 76 * pt + 12 * pt + 76 * pt
+                opacity: root.loadedOrder !== null ? 1.0 : 0.5
 
                 // You pay input (using TokenInputBlock without dropdown arrow)
                 TokenInputBlock {
@@ -1605,10 +1585,11 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     label: qsTr("You pay")
-                    token: root.loadedOrderPayToken
-                    balance: root.payBalance
-                    showMaxButton: true
+                    token: root.loadedOrder !== null ? root.loadedOrderPayToken : "---"
+                    balance: root.loadedOrder !== null ? root.payBalance : ""
+                    showMaxButton: root.loadedOrder !== null
                     showTokenArrow: false
+                    enabled: root.loadedOrder !== null
                     onMaxClicked:
                     {
                         // loadedOrderAmount is in RECEIVE token
@@ -1671,10 +1652,11 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     label: qsTr("You receive")
-                    token: root.loadedOrderReceiveToken
-                    balance: root.receiveBalance
+                    token: root.loadedOrder !== null ? root.loadedOrderReceiveToken : "---"
+                    balance: root.loadedOrder !== null ? root.receiveBalance : ""
                     showMaxButton: false
                     showTokenArrow: false
+                    enabled: root.loadedOrder !== null
                     onTextEdited: function(value)
                     {
                         root.receiveAmount = value
@@ -1699,46 +1681,39 @@ Rectangle {
                 }
             }
 
-            // Rate display (readonly, no +/- buttons)
-            Rectangle {
+            // Rate info row (same style as Market)
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 76 * pt
-                color: currTheme.thirdBackground
-                radius: 4 * pt
-                visible: root.loadedOrder !== null
+                Layout.preferredHeight: 16 * pt
+                Layout.topMargin: -4 * pt  // 12 (spacing) - 4 = 8pt total
+                spacing: 12 * pt
+                opacity: root.loadedOrder !== null ? 1.0 : 0.5
 
                 Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12 * pt
-                    anchors.top: parent.top
-                    anchors.topMargin: 12 * pt
-                    text: qsTr("Rate per %1").arg(root.loadedOrderReceiveToken || "token")
+                    text: qsTr("Rate")
                     font: mainFont.dapFont.semiBold12
                     color: currTheme.lightGray
                 }
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12 * pt
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 16 * pt
-                    text: root.loadedOrderRate || "---"
-                    font: mainFont.dapFont.semiBold18
-                    color: currTheme.white
-                }
-
-                Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 12 * pt
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 16 * pt
-                    text: root.loadedOrderPayToken || ""
-                    font: mainFont.dapFont.semiBold14
-                    color: currTheme.lightGray
+                DapBigText {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 16 * pt
+                    // ASK order (receive BASE): rate is QUOTE/BASE, show as-is
+                    // BID order (receive QUOTE): rate is QUOTE/BASE, need to invert
+                    fullText: root.loadedOrder !== null 
+                        ? ("1 " + root.loadedOrderReceiveToken + " = " + truncateRate(
+                            root.loadedOrderReceiveToken === root.baseToken 
+                                ? root.loadedOrderRate 
+                                : root.invertRate(root.loadedOrderRate)
+                          ) + " " + root.loadedOrderPayToken)
+                        : "---"
+                    textFont: mainFont.dapFont.semiBold12
+                    textColor: currTheme.white
+                    horizontalAlign: Qt.AlignRight
                 }
             }
 
-            // Min fill info (hidden for "any")
+            // Min fill info (shown only when order loaded and policy !== "any")
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40 * pt
@@ -1779,23 +1754,6 @@ Rectangle {
                         color: currTheme.white
                         visible: root.loadedOrderMinFillPolicy !== "aon" || text !== ""
                     }
-                }
-            }
-
-            // Placeholder when no order loaded
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 200 * pt
-                color: currTheme.thirdBackground
-                radius: 4 * pt
-                visible: root.loadedOrder === null
-
-                Text {
-                    anchors.centerIn: parent
-                    text: qsTr("Enter order hash and click Load\nto see order details")
-                    font: mainFont.dapFont.semiBold14
-                    color: currTheme.lightGray
-                    horizontalAlignment: Text.AlignHCenter
                 }
             }
         }
@@ -1868,7 +1826,6 @@ Rectangle {
         Loader {
             id: contentLoader
             Layout.fillWidth: true
-            Layout.fillHeight: true
             sourceComponent: {
                 switch (root.orderType)
                 {
@@ -1880,23 +1837,28 @@ Rectangle {
             }
         }
 
-        // Fee widget (expandable)
+        // Fee widget (expandable, hidden for byHash until order loaded)
         ExpandableFeeWidget {
             id: feeWidget
             Layout.fillWidth: true
             network: root.currentNetwork
-            visible: root.orderType !== 2  // Hide for By Hash mode
+            visible: root.orderType !== 2 || root.loadedOrder !== null
             onValueChanged: function(value) {
                 root.selectedFee = value
             }
         }
 
         // Advanced settings widget (expandable)
+        // - Market (0): leftover only
+        // - Limit (1): fill policy only
+        // - ByHash (2): leftover only (hidden until order loaded)
         ExpandableAdvancedSettings {
             id: advancedSettingsWidget
             Layout.fillWidth: true
             marketRate: root.effectiveRate
-            visible: root.orderType === 1  // Only for Limit orders
+            orderMode: root.orderType === 0 ? "market" : (root.orderType === 1 ? "limit" : "byHash")
+            // For byHash mode, hide until order is loaded
+            visible: root.orderType !== 2 || root.loadedOrder !== null
             onSettingsChanged: {
                 root.fillPolicy = advancedSettingsWidget.fillPolicy
                 root.minFillValue = advancedSettingsWidget.minFillValue
@@ -1942,7 +1904,8 @@ Rectangle {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 textButton: ""
-                enabled: !root.isLoading
+                // For By Hash (type 2): require loaded order
+                enabled: !root.isLoading && (root.orderType !== 2 || root.loadedOrder !== null)
 
                 onClicked:
                 {
@@ -2076,7 +2039,8 @@ Rectangle {
                                 return
                             }
                             // Validate that receive amount doesn't exceed available amount
-                            if (root.receiveAmount && root.loadedOrderAmount)
+                            // Skip this check if leftover is enabled - excess will create counter-order
+                            if (!root.leftoverEnabled && root.receiveAmount && root.loadedOrderAmount)
                             {
                                 // Normalize values for comparison
                                 var userReceive = root.normalizeNumber(String(root.receiveAmount))
@@ -2098,6 +2062,38 @@ Rectangle {
                             break
                     }
 
+                    // Validate minFillValue for limit orders
+                    if (root.orderType === 1 && root.minFillValue)
+                    {
+                        if (root.fillPolicy === "min")
+                        {
+                            // For token amount: cannot exceed receive amount
+                            var minVal = root.normalizeNumber(String(root.minFillValue))
+                            var receiveVal = root.normalizeNumber(String(root.receiveAmount))
+                            if (minVal.indexOf(".") === -1) minVal += ".0"
+                            if (receiveVal.indexOf(".") === -1) receiveVal += ".0"
+                            
+                            if (coinCalculator.isGreater(minVal, receiveVal))
+                            {
+                                console.log("[CreateOrder] Error: Min fill value exceeds receive amount:",
+                                            minVal, ">", receiveVal)
+                                showInfoNotification(qsTr("Min fill value cannot exceed receive amount"), "no_icon.png")
+                                return
+                            }
+                        }
+                        else if (root.fillPolicy === "min_percent" || root.fillPolicy === "min_from_origin")
+                        {
+                            // For percentage: cannot exceed 100
+                            var pctVal = parseInt(root.minFillValue, 10)
+                            if (isNaN(pctVal) || pctVal < 0 || pctVal > 100)
+                            {
+                                console.log("[CreateOrder] Error: Invalid percentage value:", root.minFillValue)
+                                showInfoNotification(qsTr("Percentage must be between 0 and 100"), "no_icon.png")
+                                return
+                            }
+                        }
+                    }
+
                     // For by hash mode, use loaded order tokens
                     var sellToken = root.orderType === 2 ? root.loadedOrderPayToken : root.payToken
                     var buyToken = root.orderType === 2 ? root.loadedOrderReceiveToken : root.receiveToken
@@ -2116,11 +2112,12 @@ Rectangle {
                         networkFeeTicker: feeInfo.fee_ticker || "",
                         baseToken: root.baseToken,
                         quoteToken: root.quoteToken,
-                        // Advanced settings (for limit orders)
+                        // Advanced settings (for limit orders - fillPolicy, for byHash - leftover)
                         fillPolicy: root.orderType === 1 ? root.fillPolicy : "any",
-                        minFillValue: root.orderType === 1 ? root.minFillValue : "",
-                        leftoverEnabled: root.orderType === 1 ? root.leftoverEnabled : false,
-                        leftoverRate: root.orderType === 1 ? root.leftoverRate : ""
+                        minFillValue: root.orderType === 1 && root.minFillValue ? root.normalizeValue(root.minFillValue) : "",
+                        // Leftover for Market (0) and ByHash (2), not for Limit (1)
+                        leftoverEnabled: (root.orderType === 0 || root.orderType === 2) ? root.leftoverEnabled : false,
+                        leftoverRate: (root.orderType === 0 || root.orderType === 2) && root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
                     })
                 }
 

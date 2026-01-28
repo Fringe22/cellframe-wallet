@@ -102,23 +102,27 @@ public:
                                   const QString &tokenBuy, const QString &value, 
                                   const QString &rate, const QString &fee,
                                   const QString &fillPolicy = "any",
-                                  const QString &minFillValue = "",
-                                  bool leftoverEnabled = false,
-                                  const QString &leftoverRate = "");
+                                  const QString &minFillValue = "");
     Q_INVOKABLE void removeOrder(const QString &wallet, const QString &orderHash, 
                                   const QString &fee);
     Q_INVOKABLE void updateOrder(const QString &wallet, const QString &orderHash, 
                                   const QString &value, const QString &fee);
     Q_INVOKABLE void purchaseOrder(const QString &wallet, const QString &orderHash, 
                                     const QString &value, const QString &fee,
-                                    const QString &unit = QString());
+                                    const QString &unit = QString(),
+                                    bool leftoverEnabled = false,
+                                    const QString &leftoverRate = QString());
     Q_INVOKABLE void purchaseMulti(const QString &wallet, const QString &orderHashes, 
                                     const QString &value, const QString &fee,
-                                    const QString &unit = QString());
+                                    const QString &unit = QString(),
+                                    bool leftoverEnabled = false,
+                                    const QString &leftoverRate = QString());
     Q_INVOKABLE void purchaseAuto(const QString &wallet, const QString &tokenSell, 
                                    const QString &tokenBuy, const QString &value,
                                    const QString &fee, const QString &unit = QString(),
-                                   const QString &minRate = QString());
+                                   const QString &minRate = QString(),
+                                   bool leftoverEnabled = false,
+                                   const QString &leftoverRate = QString());
     Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller, 
                                         const QString &fee, int limit = 0);
 
@@ -200,8 +204,8 @@ protected slots:
     void onAllOrdersResponse(const QVariant &rcvData);
     void onMyOrdersResponse(const QVariant &rcvData);
     void onOrderHistoryResponse(const QVariant &rcvData);
-    void onTradeHistoryAsSellerResponse(const QVariant &rcvData);
-    void onTradeHistoryAsBuyerResponse(const QVariant &rcvData);
+    void onOrderSummaryAsSellerResponse(const QVariant &rcvData);
+    void onTradeHistoryResponse(const QVariant &rcvData);
     void onTradesResponse(const QVariant &rcvData);
     void onSlippageResponse(const QVariant &rcvData);
     void onTvlResponse(const QVariant &rcvData);
@@ -222,8 +226,6 @@ protected slots:
 private slots:
     void slotUpdateData() override;
     void onCurrentPairChanged();
-    void onOrderDetailsNeeded(const QStringList &orderRoots);
-    void onOrderFilledPctResponse(const QVariant &rcvData);
 
 private:
     void resetTradeHistoryContext(const QString &address);
@@ -258,7 +260,6 @@ private:
     QString m_currentTradeHistoryAddress;
     QString m_currentMyOrdersAddress;  // Track current address for My orders requests
     QString m_pendingOrderDetailsHash; // Track order hash for details request
-    QStringList m_pendingFilledPctRequests; // Track pending filled_pct requests
     bool m_isLoading;
     bool m_hasData;
 

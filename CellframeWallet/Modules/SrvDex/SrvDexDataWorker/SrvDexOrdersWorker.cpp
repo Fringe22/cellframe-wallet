@@ -11,8 +11,8 @@ SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
     , m_allOrdersModel(new SrvDexOrderModel(this))
     , m_myOrdersModel(new SrvDexOrderModel(this))
     , m_historyModel(new SrvDexOrderModel(this))
-    , m_tradeHistoryModel(new SrvDexTradeHistoryModel(this))
     , m_orderHistoryModel(new SrvDexOrderHistoryModel(this))
+    , m_tradeHistoryModel(new SrvDexTradeHistoryModel(this))
     , m_asksCount(0)
     , m_bidsCount(0)
     , m_sideFilter("both")
@@ -22,8 +22,8 @@ SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
         m_context->setContextProperty("srvDexAllOrdersModel", m_allOrdersModel);
         m_context->setContextProperty("srvDexMyOrdersModel", m_myOrdersModel);
         m_context->setContextProperty("srvDexHistoryModel", m_historyModel);
-        m_context->setContextProperty("srvDexTradeHistoryModel", m_tradeHistoryModel);
         m_context->setContextProperty("srvDexOrderHistoryModel", m_orderHistoryModel);
+        m_context->setContextProperty("srvDexTradeHistoryModel", m_tradeHistoryModel);
     }
 }
 
@@ -163,43 +163,13 @@ void SrvDexOrdersWorker::updateHistory(const QByteArray &json)
     emit historyUpdated();
 }
 
-void SrvDexOrdersWorker::updateSellerTrades(const QByteArray &json)
-{
-    parseTradeHistory(json, "seller", m_sellerTradesRaw);
-    m_sellerResponseReceived = true;
-    
-    // Only merge when both responses received
-    if (m_buyerResponseReceived && m_sellerResponseReceived)
-    {
-        mergeAndUpdateTradeHistory();
-    }
-}
-
-void SrvDexOrdersWorker::updateBuyerTrades(const QByteArray &json)
-{
-    parseTradeHistory(json, "buyer", m_buyerTradesRaw);
-    m_buyerResponseReceived = true;
-    
-    // Only merge when both responses received
-    if (m_buyerResponseReceived && m_sellerResponseReceived)
-    {
-        mergeAndUpdateTradeHistory();
-    }
-}
-
 void SrvDexOrdersWorker::clearTradeHistory()
 {
-    m_sellerTradesRaw.clear();
-    m_buyerTradesRaw.clear();
-    m_mergedTradesRaw.clear();
-    m_buyerResponseReceived = false;
-    m_sellerResponseReceived = false;
-    m_pendingOrderRoots.clear();
-    m_loadedOrderRoots.clear();  // Reset on pair/wallet change
-    m_tradeHistoryModel->clear();
+    m_sellerSummaryRaw.clear();
     m_orderHistoryModel->clear();
-    emit tradeHistoryUpdated();
+    m_tradeHistoryModel->clear();
     emit orderHistoryUpdated();
+    emit tradeHistoryUpdated();
 }
 
 void SrvDexOrdersWorker::clearMyOrders()
@@ -269,15 +239,13 @@ void SrvDexOrdersWorker::clear()
     m_allOrdersRaw.clear();
     m_myOrdersRaw.clear();
     m_historyRaw.clear();
-    m_sellerTradesRaw.clear();
-    m_buyerTradesRaw.clear();
-    m_mergedTradesRaw.clear();
+    m_sellerSummaryRaw.clear();
     
     m_allOrdersModel->clear();
     m_myOrdersModel->clear();
     m_historyModel->clear();
-    m_tradeHistoryModel->clear();
     m_orderHistoryModel->clear();
+    m_tradeHistoryModel->clear();
     
     m_asksCount = 0;
     m_bidsCount = 0;
@@ -285,8 +253,8 @@ void SrvDexOrdersWorker::clear()
     emit allOrdersUpdated();
     emit myOrdersUpdated();
     emit historyUpdated();
-    emit tradeHistoryUpdated();
     emit orderHistoryUpdated();
+    emit tradeHistoryUpdated();
 }
 
 void SrvDexOrdersWorker::setCurrentPair(const QString &baseToken, 
@@ -319,7 +287,7 @@ void SrvDexOrdersWorker::setSideFilter(const QString &side)
         emit allOrdersUpdated();
         emit myOrdersUpdated();
         emit historyUpdated();
-        mergeAndUpdateTradeHistory();
+        updateOrderHistoryModel();
     }
 }
 
@@ -356,7 +324,7 @@ QString SrvDexOrdersWorker::formatDate(qint64 timestamp) const
     }
 }
 
-void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString &role, QList<SrvDexTradeHistoryItem> &outList)
+void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderHistoryItem> &outList)
 {
     outList.clear();
 
@@ -368,7 +336,7 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
     QJsonDocument doc = QJsonDocument::fromJson(json);
     if (doc.isNull())
     {
-        qWarning() << "[SrvDexOrdersWorker] Invalid trade history JSON";
+        qWarning() << "[SrvDexOrdersWorker] Invalid summary JSON";
         return;
     }
 
@@ -381,7 +349,7 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         QJsonValue resultValue = rootObj.value("result");
         if (resultValue.isArray() && !resultValue.toArray().isEmpty())
         {
-            resultObj = resultValue.toArray().at(0).toObject();
+            resultObj = resultValue.toArray().first().toObject();
         }
         else if (resultValue.isObject())
         {
@@ -393,363 +361,171 @@ void SrvDexOrdersWorker::parseTradeHistory(const QByteArray &json, const QString
         resultObj = rootObj;
     }
 
-    // Support "events" (new API), "trades" and "orders" (legacy API)
-    QJsonArray tradesArray = resultObj.value("events").toArray();
-    QString foundKey = "events";
-    if (tradesArray.isEmpty())
+    // Parse summary array
+    QJsonArray summaryArray = resultObj.value("summary").toArray();
+    for (const QJsonValue &itemValue : summaryArray)
     {
-        tradesArray = resultObj.value("trades").toArray();
-        foundKey = "trades";
-    }
-    if (tradesArray.isEmpty())
-    {
-        tradesArray = resultObj.value("orders").toArray();
-        foundKey = "orders";
-    }
-    for (const QJsonValue &tradeValue : tradesArray)
-    {
-        QJsonObject tradeObj = tradeValue.toObject();
+        QJsonObject obj = itemValue.toObject();
 
-        SrvDexTradeHistoryItem item;
-        item.ts = tradeObj.value("ts").toVariant().toLongLong();
-        item.tsStr = tradeObj.value("ts_str").toString();
+        SrvDexOrderHistoryItem item;
+        item.orderRoot = obj.value("order_root").toString();
+        item.lastTxHash = obj.value("tail").toString();
+        item.status = obj.value("state").toString();
+        item.filledPercent = obj.value("filled_pct").toInt();
+        item.side = obj.value("side").toString();
+        item.createdTs = obj.value("ts_created").toVariant().toLongLong();
+        item.lastEventTs = obj.value("ts_last").toVariant().toLongLong();
+        item.seller = obj.value("seller").toString();
+        item.lastEvent = obj.value("last_event").toString();
 
-        auto priceVal = tradeObj.value("price");
-        item.price = priceVal.isString() ? priceVal.toString() : QString::number(priceVal.toDouble(), 'f', 8);
-
-        auto baseVal = tradeObj.value("base");
-        item.base = baseVal.isString() ? baseVal.toString() : QString::number(baseVal.toDouble(), 'f', 8);
-
-        auto quoteVal = tradeObj.value("quote");
-        item.quote = quoteVal.isString() ? quoteVal.toString() : QString::number(quoteVal.toDouble(), 'f', 8);
-
-        item.txHash = tradeObj.value("tx_hash").toString();
-        item.prevTail = tradeObj.value("prev_tail").toString();
-        item.orderRoot = tradeObj.value("order_root").toString();
-        item.side = tradeObj.value("side").toString();
-        item.seller = tradeObj.value("seller").toString();
-        item.buyer = tradeObj.value("buyer").toString();
-        item.type = tradeObj.value("type").toString();
-        item.filledPct = tradeObj.value("filled_pct").toInt(0);
-        
-        // Compute status based on type: cancellation = closed, everything else = open
-        item.status = (item.type == "cancellation" || item.type == "cancel") ? "closed" : "open";
-
+        // Set pair and tokens from current context
         item.pair = QString("%1/%2").arg(m_currentBaseToken, m_currentQuoteToken);
         item.network = m_currentNetwork;
         item.baseToken = m_currentBaseToken;
         item.quoteToken = m_currentQuoteToken;
-        item.role = role;
 
-        item.date = formatDate(item.ts);
-        if (item.ts > 0)
-        {
-            QDateTime dt = QDateTime::fromSecsSinceEpoch(item.ts);
-            item.fullDate = dt.toString("dd.MM.yyyy HH:mm:ss");
-        }
+        // Format dates
+        item.createdDate = formatDate(item.createdTs);
+        item.lastEventDate = formatDate(item.lastEventTs);
+
+        // Note: totalAmount, filledAmount, remainingAmount, price are not in summary
+        // They can be loaded via order details if needed
+        item.totalAmount = "";
+        item.filledAmount = "";
+        item.remainingAmount = "";
+        item.price = "";
+        item.eventsCount = 0;
 
         outList.append(item);
     }
 }
 
-void SrvDexOrdersWorker::mergeAndUpdateTradeHistory()
+void SrvDexOrdersWorker::updateSellerSummary(const QByteArray &json)
 {
-    // Dedupe by txHash, seller has priority over buyer
-    QHash<QString, SrvDexTradeHistoryItem> byTxHash;
-    byTxHash.reserve(m_buyerTradesRaw.size() + m_sellerTradesRaw.size());
+    parseSummary(json, m_sellerSummaryRaw);
+    updateOrderHistoryModel();
+}
 
-    for (const SrvDexTradeHistoryItem &item : m_buyerTradesRaw)
-    {
-        if (!item.txHash.isEmpty())
-        {
-            byTxHash.insert(item.txHash, item);
-        }
-    }
-    for (const SrvDexTradeHistoryItem &item : m_sellerTradesRaw)
-    {
-        if (!item.txHash.isEmpty())
-        {
-            byTxHash.insert(item.txHash, item);
-        }
-    }
-
-    m_mergedTradesRaw = byTxHash.values();
-    std::sort(m_mergedTradesRaw.begin(), m_mergedTradesRaw.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b)
-    {
+void SrvDexOrdersWorker::updateTradeHistory(const QByteArray &json)
+{
+    QList<SrvDexTradeHistoryItem> trades;
+    parseTradeEvents(json, trades);
+    
+    // Sort by timestamp descending (most recent first)
+    std::sort(trades.begin(), trades.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b) {
         return a.ts > b.ts;
     });
+    
+    m_tradeHistoryModel->updateModel(trades);
+    emit tradeHistoryUpdated();
+}
 
-    QList<SrvDexTradeHistoryItem> filtered;
-    filtered.reserve(m_mergedTradesRaw.size());
+void SrvDexOrdersWorker::updateOrderHistoryModel()
+{
+    // Filter: exclude open orders (shown in My Orders Active tab)
+    QList<SrvDexOrderHistoryItem> filtered;
+    filtered.reserve(m_sellerSummaryRaw.size());
 
-    for (const SrvDexTradeHistoryItem &item : m_mergedTradesRaw)
+    for (const SrvDexOrderHistoryItem &item : m_sellerSummaryRaw)
     {
-        if (m_sideFilter == "buy" && item.role != "buyer")
+        // Skip open orders (they should be in My Orders Active, not History)
+        if (item.status == "open")
         {
             continue;
         }
-        if (m_sideFilter == "sell" && item.role != "seller")
+
+        // Apply side filter if set
+        if (m_sideFilter == "buy" && item.side != "bid")
         {
             continue;
         }
+        if (m_sideFilter == "sell" && item.side != "ask")
+        {
+            continue;
+        }
+
         filtered.append(item);
     }
 
-    m_tradeHistoryModel->updateModel(filtered);
-    emit tradeHistoryUpdated();
-
-    // Build aggregated order history
-    aggregateOrderHistory();
-}
-
-void SrvDexOrdersWorker::aggregateOrderHistory()
-{
-    // Two-phase approach:
-    // Phase 1: Build order list from "order" events (fast, shows UI immediately)
-    // Phase 2: Request details per order_root to get filled_pct (async)
-    
-    // Build set of active order hashes from My Orders model
-    QSet<QString> activeOrderHashes;
-    const auto &myOrders = m_myOrdersModel->getItems();
-    for (const SrvDexOrderItem &myOrder : myOrders)
+    // Sort by lastEventTs descending (most recent first)
+    std::sort(filtered.begin(), filtered.end(), [](const SrvDexOrderHistoryItem &a, const SrvDexOrderHistoryItem &b)
     {
-        if (!myOrder.hash.isEmpty())
-        {
-            activeOrderHashes.insert(myOrder.hash);
-        }
-    }
-
-    // Group events by order_root
-    QHash<QString, QList<SrvDexTradeHistoryItem>> eventsByOrder;
-    for (const SrvDexTradeHistoryItem &event : m_mergedTradesRaw)
-    {
-        if (!event.orderRoot.isEmpty())
-        {
-            eventsByOrder[event.orderRoot].append(event);
-        }
-    }
-
-    QList<SrvDexOrderHistoryItem> aggregated;
-    aggregated.reserve(eventsByOrder.size());
-    
-    // Collect order_roots that need details (not active, need filled_pct)
-    m_pendingOrderRoots.clear();
-
-    for (auto it = eventsByOrder.begin(); it != eventsByOrder.end(); ++it)
-    {
-        QList<SrvDexTradeHistoryItem> &events = it.value();
-        if (events.isEmpty()) continue;
-
-        // Sort events by timestamp (oldest first)
-        std::sort(events.begin(), events.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b)
-        {
-            return a.ts < b.ts;
-        });
-
-        // Find order creation event for initial data
-        const SrvDexTradeHistoryItem *orderEvent = nullptr;
-        for (const SrvDexTradeHistoryItem &e : events)
-        {
-            if (e.type == "order")
-            {
-                orderEvent = &e;
-                break;
-            }
-        }
-
-        // Use first event if no "order" type found
-        const SrvDexTradeHistoryItem &first = orderEvent ? *orderEvent : events.first();
-        const SrvDexTradeHistoryItem &last = events.last();
-
-        // Check if cancelled
-        bool hasCancellation = false;
-        for (const SrvDexTradeHistoryItem &e : events)
-        {
-            if (e.type == "cancellation" || e.type == "cancel")
-            {
-                hasCancellation = true;
-                break;
-            }
-        }
-
-        SrvDexOrderHistoryItem order;
-        order.orderRoot = it.key();
-        order.pair = first.pair;
-        order.network = first.network;
-        order.baseToken = first.baseToken;
-        order.quoteToken = first.quoteToken;
-        order.side = first.side;
-        order.price = first.price;
-        order.totalAmount = first.base;
-        order.createdTs = first.ts;
-        order.createdDate = first.fullDate;
-        order.lastTxHash = last.txHash;
-        order.lastEventTs = last.ts;
-        order.lastEventDate = last.fullDate;
-        order.eventsCount = events.size();
-
-        // Use filled_pct from LAST event (may be 0 if only "order" events loaded)
-        order.filledPercent = last.filledPct;
-        
-        // Calculate filled/remaining amounts based on percent
-        double totalAmt = first.base.toDouble();
-        double filledAmt = totalAmt * last.filledPct / 100.0;
-        order.filledAmount = QString::number(filledAmt, 'f', 8);
-        order.remainingAmount = QString::number(totalAmt - filledAmt, 'f', 8);
-
-        // Status logic (preliminary - will be updated after details loaded)
-        bool isActive = activeOrderHashes.contains(order.orderRoot);
-        
-        // Skip active orders - they are shown in My Orders tab, not in Order History
-        if (isActive)
-        {
-            continue;
-        }
-        
-        if (last.filledPct >= 100)
-        {
-            order.status = "completed";
-            m_loadedOrderRoots.insert(order.orderRoot);
-        }
-        else if (hasCancellation)
-        {
-            order.status = last.filledPct > 0 ? "partial" : "cancelled";
-            m_loadedOrderRoots.insert(order.orderRoot);
-        }
-        else if (m_loadedOrderRoots.contains(order.orderRoot))
-        {
-            // Already loaded before - keep previous status, don't request again
-            // Find existing status in model
-            const auto &existingItems = m_orderHistoryModel->getItems();
-            for (const auto &existing : existingItems)
-            {
-                if (existing.orderRoot == order.orderRoot)
-                {
-                    order.status = existing.status;
-                    order.filledPercent = existing.filledPercent;
-                    order.filledAmount = existing.filledAmount;
-                    order.remainingAmount = existing.remainingAmount;
-                    break;
-                }
-            }
-            if (order.status.isEmpty() || order.status == "loading")
-            {
-                order.status = "completed"; // Fallback
-            }
-        }
-        else
-        {
-            // Not active, no cancel, filled_pct unknown, not loaded before
-            // Need to load details
-            order.status = "loading";
-            m_pendingOrderRoots.append(order.orderRoot);
-        }
-
-        aggregated.append(order);
-    }
-
-    // Sort by creation time (newest first)
-    std::sort(aggregated.begin(), aggregated.end(), [](const SrvDexOrderHistoryItem &a, const SrvDexOrderHistoryItem &b)
-    {
-        return a.createdTs > b.createdTs;
+        return a.lastEventTs > b.lastEventTs;
     });
 
-    m_orderHistoryModel->updateModel(aggregated);
+    m_orderHistoryModel->updateModel(filtered);
     emit orderHistoryUpdated();
-    
-    // Request details for pending orders ONLY on first load (not on timer updates)
-    // This is controlled by m_loadedOrderRoots - if we already loaded some orders,
-    // we're in "update" mode and shouldn't spam with detail requests
-    bool isFirstLoad = m_loadedOrderRoots.isEmpty();
-    if (isFirstLoad && !m_pendingOrderRoots.isEmpty())
-    {
-        emit orderDetailsNeeded(m_pendingOrderRoots);
-    }
 }
 
-QVariantList SrvDexOrdersWorker::getOrderEvents(const QString &orderRoot) const
+void SrvDexOrdersWorker::parseTradeEvents(const QByteArray &json, QList<SrvDexTradeHistoryItem> &outList)
 {
-    QVariantList result;
+    outList.clear();
 
-    for (const SrvDexTradeHistoryItem &item : m_mergedTradesRaw)
-    {
-        if (item.orderRoot == orderRoot)
-        {
-            QVariantMap eventMap;
-            eventMap["ts"] = item.ts;
-            eventMap["tsStr"] = item.tsStr;
-            eventMap["fullDate"] = item.fullDate;
-            eventMap["type"] = item.type;
-            eventMap["price"] = item.price;
-            eventMap["base"] = item.base;
-            eventMap["quote"] = item.quote;
-            eventMap["txHash"] = item.txHash;
-            eventMap["side"] = item.side;
-            eventMap["seller"] = item.seller;
-            eventMap["buyer"] = item.buyer;
-            eventMap["filledPct"] = item.filledPct;
-            result.append(eventMap);
-        }
-    }
-
-    // Sort by timestamp (oldest first for timeline)
-    std::sort(result.begin(), result.end(), [](const QVariant &a, const QVariant &b)
-    {
-        return a.toMap()["ts"].toLongLong() < b.toMap()["ts"].toLongLong();
-    });
-
-    return result;
-}
-
-void SrvDexOrdersWorker::updateOrderFilledPct(const QString &orderRoot, int filledPct)
-{
-    // Find the order index
-    const auto &items = m_orderHistoryModel->getItems();
-    int foundIndex = -1;
-    
-    for (int i = 0; i < items.size(); ++i)
-    {
-        if (items[i].orderRoot == orderRoot)
-        {
-            foundIndex = i;
-            break;
-        }
-    }
-    
-    if (foundIndex < 0)
+    if (json.isEmpty())
     {
         return;
     }
-    
-    // Use modifyItem for safe update with proper signals
-    m_orderHistoryModel->modifyItem(foundIndex, [filledPct](SrvDexOrderHistoryItem &order)
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    if (doc.isNull())
     {
-        order.filledPercent = filledPct;
+        qWarning() << "[SrvDexOrdersWorker] Invalid trade events JSON";
+        return;
+    }
+
+    QJsonObject rootObj = doc.object();
+
+    // Handle result wrapper
+    QJsonObject resultObj;
+    if (rootObj.contains("result"))
+    {
+        QJsonValue resultValue = rootObj.value("result");
+        if (resultValue.isArray() && !resultValue.toArray().isEmpty())
+        {
+            resultObj = resultValue.toArray().first().toObject();
+        }
+        else if (resultValue.isObject())
+        {
+            resultObj = resultValue.toObject();
+        }
+    }
+    else
+    {
+        resultObj = rootObj;
+    }
+
+    // Parse events array
+    QJsonArray eventsArray = resultObj.value("events").toArray();
+    for (const QJsonValue &itemValue : eventsArray)
+    {
+        QJsonObject obj = itemValue.toObject();
+
+        SrvDexTradeHistoryItem item;
+        item.ts = obj.value("ts").toVariant().toLongLong();
+        item.tsStr = obj.value("ts_str").toString();
+        item.price = obj.value("price").toVariant().toString();
+        item.base = obj.value("base").toVariant().toString();
+        item.quote = obj.value("quote").toVariant().toString();
+        item.txHash = obj.value("tx_hash").toString();
+        item.prevTail = obj.value("prev_tail").toString();
+        item.orderRoot = obj.value("order_root").toString();
+        item.side = obj.value("side").toString();
+        item.seller = obj.value("seller").toString();
+        item.buyer = obj.value("buyer").toString();
+        item.type = obj.value("type").toString();
+        item.filledPct = obj.value("filled_pct").toInt();
         
-        // Recalculate filled/remaining amounts
-        double totalAmt = order.totalAmount.toDouble();
-        double filledAmt = totalAmt * filledPct / 100.0;
-        order.filledAmount = QString::number(filledAmt, 'f', 8);
-        order.remainingAmount = QString::number(totalAmt - filledAmt, 'f', 8);
+        // Set current pair info
+        item.pair = m_currentBaseToken + "/" + m_currentQuoteToken;
+        item.network = m_currentNetwork;
+        item.baseToken = m_currentBaseToken;
+        item.quoteToken = m_currentQuoteToken;
+        item.role = "buyer";  // All events from -buyer query are where user is buyer
         
-        // Update status based on filled_pct
-        if (filledPct >= 100)
-        {
-            order.status = "completed";
-        }
-        else if (filledPct > 0)
-        {
-            // Partial fill but not active - was cancelled with partial fill
-            order.status = "partial";
-        }
-        else
-        {
-            // 0% filled and not active - was cancelled
-            order.status = "cancelled";
-        }
-    });
-    
-    // Mark as loaded and remove from pending
-    m_loadedOrderRoots.insert(orderRoot);
-    m_pendingOrderRoots.removeAll(orderRoot);
+        // Format date
+        item.date = formatDate(item.ts);
+        item.fullDate = item.tsStr;
+        
+        outList.append(item);
+    }
 }

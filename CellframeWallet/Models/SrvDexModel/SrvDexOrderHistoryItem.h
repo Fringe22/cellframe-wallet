@@ -35,12 +35,14 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
     QString filledAmount;   // Sum of executed fills
     QString remainingAmount;// totalAmount - filledAmount
     int filledPercent = 0;  // (filledAmount / totalAmount) * 100
-    QString status;         // "active" | "completed" | "partial" | "cancelled"
+    QString status;         // "open" | "fully filled" | "partially filled" | "cancelled"
     qint64 createdTs = 0;   // Timestamp of order creation
     QString createdDate;    // Formatted creation date
     qint64 lastEventTs = 0; // Timestamp of last event
     QString lastEventDate;  // Formatted last event date
-    int eventsCount = 0;    // Number of related events
+    QString lastEvent;      // Last event type: "new order" | "market trade" | "cancellation"
+    QString seller;         // Order creator address
+    int eventsCount = 0;    // Number of related events (for details popup)
 
     static constexpr auto fields()
     {
@@ -62,6 +64,8 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
             std::make_pair("createdDate", &SrvDexOrderHistoryItem::createdDate),
             std::make_pair("lastEventTs", &SrvDexOrderHistoryItem::lastEventTs),
             std::make_pair("lastEventDate", &SrvDexOrderHistoryItem::lastEventDate),
+            std::make_pair("lastEvent", &SrvDexOrderHistoryItem::lastEvent),
+            std::make_pair("seller", &SrvDexOrderHistoryItem::seller),
             std::make_pair("eventsCount", &SrvDexOrderHistoryItem::eventsCount)
         );
     }

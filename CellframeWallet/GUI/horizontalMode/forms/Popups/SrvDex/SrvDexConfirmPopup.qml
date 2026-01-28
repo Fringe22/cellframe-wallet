@@ -64,6 +64,11 @@ BasePopupTransaction
         networkFeeTicker = hasValue(savedData.networkFeeTicker) ? savedData.networkFeeTicker : ""
         baseToken     = hasValue(savedData.baseToken)     ? savedData.baseToken     : ""
         quoteToken    = hasValue(savedData.quoteToken)    ? savedData.quoteToken    : ""
+        // Advanced order settings
+        fillPolicy    = hasValue(savedData.fillPolicy)    ? savedData.fillPolicy    : "any"
+        minFillValue  = hasValue(savedData.minFillValue)  ? savedData.minFillValue  : ""
+        leftoverEnabled = savedData.leftoverEnabled === true
+        leftoverRate  = hasValue(savedData.leftoverRate)  ? savedData.leftoverRate  : ""
     }
 
     onHideSignal:
@@ -86,6 +91,11 @@ BasePopupTransaction
         networkFeeTicker = ""
         baseToken = ""
         quoteToken = ""
+        // Advanced order settings
+        fillPolicy = "any"
+        minFillValue = ""
+        leftoverEnabled = false
+        leftoverRate = ""
         isLoading = false
     }
 
@@ -103,6 +113,12 @@ BasePopupTransaction
     // Network fee - passed from caller
     property string networkFee: "0.0"
     property string networkFeeTicker: ""
+
+    // Advanced order settings (for limit orders)
+    property string fillPolicy: "any"
+    property string minFillValue: ""
+    property bool leftoverEnabled: false
+    property string leftoverRate: ""
 
     // Calculate total fees (validator_fee + network_fee)
     property string totalFees: calculateTotalFees()
@@ -578,18 +594,32 @@ BasePopupTransaction
                     root.tokenBuy,
                     root.normalizeValue(root.amountSell),
                     root.normalizeValue(root.fee),
-                    "sell"
+                    "sell",
+                    "",  // minRate
+                    root.leftoverEnabled,
+                    root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
                 )
                 break
 
             case "limit":
+                // For fillPolicy "min" - normalize value (token amount with decimal)
+                // For "min_percent"/"min_from_origin" - pass percentage as-is (integer 0-100)
+                var minFillArg = ""
+                if (root.minFillValue)
+                {
+                    minFillArg = root.fillPolicy === "min" 
+                        ? root.normalizeValue(root.minFillValue) 
+                        : root.minFillValue
+                }
                 dexModule.createOrder(
                     walletName,
                     root.tokenSell,
                     root.tokenBuy,
                     root.normalizeValue(root.amountSell),
                     root.normalizeValue(root.rate),
-                    root.normalizeValue(root.fee)
+                    root.normalizeValue(root.fee),
+                    root.fillPolicy,
+                    minFillArg
                 )
                 break
 
@@ -598,7 +628,10 @@ BasePopupTransaction
                     walletName,
                     root.orderHash,
                     root.normalizeValue(root.amountSell),
-                    root.normalizeValue(root.fee)
+                    root.normalizeValue(root.fee),
+                    "",  // unit
+                    root.leftoverEnabled,
+                    root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
                 )
                 break
         }

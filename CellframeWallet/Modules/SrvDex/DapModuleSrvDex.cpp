@@ -148,10 +148,6 @@ DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     // Connect orders worker signals
     connect(m_ordersWorker, &SrvDexOrdersWorker::allOrdersUpdated,
             this, &DapModuleSrvDex::ordersUpdated);
-    
-    // Connect signal to load order details for filled_pct
-    connect(m_ordersWorker, &SrvDexOrdersWorker::orderDetailsNeeded,
-            this, &DapModuleSrvDex::onOrderDetailsNeeded);
 
     qDebug() << "[DapModuleSrvDex] Module initialized";
 }
@@ -413,31 +409,29 @@ void DapModuleSrvDex::refreshTradeHistory()
         return;
     }
 
-    // OPTIMIZED: Request only "order" type events for order list (fast)
-    // filled_pct will be loaded separately per order_root (async)
+    // Order history: -view summary -seller (price/amount will be added in node later)
     QVariantMap requestSeller;
     requestSeller[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     requestSeller[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     requestSeller[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
-    requestSeller[Dap::KeysParam::VIEW] = "events";
-    requestSeller[Dap::KeysParam::TYPE] = "order";  // Only order creation events
+    requestSeller[Dap::KeysParam::VIEW] = "summary";
     requestSeller[Dap::KeysParam::SELLER] = m_currentTradeHistoryAddress;
     requestSeller[Dap::KeysParam::LIMIT] = "1000";
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestSeller,
-                       this, &DapModuleSrvDex::onTradeHistoryAsSellerResponse);
+                       this, &DapModuleSrvDex::onOrderSummaryAsSellerResponse);
 
-    QVariantMap requestBuyer;
-    requestBuyer[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
-    requestBuyer[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
-    requestBuyer[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
-    requestBuyer[Dap::KeysParam::VIEW] = "events";
-    requestBuyer[Dap::KeysParam::TYPE] = "order";  // Only order creation events
-    requestBuyer[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
-    requestBuyer[Dap::KeysParam::LIMIT] = "1000";
+    // Trade history: -view events -buyer (trades where user was buyer)
+    QVariantMap requestTrades;
+    requestTrades[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    requestTrades[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    requestTrades[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
+    requestTrades[Dap::KeysParam::VIEW] = "events";
+    requestTrades[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
+    requestTrades[Dap::KeysParam::LIMIT] = "1000";
 
-    DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestBuyer,
-                       this, &DapModuleSrvDex::onTradeHistoryAsBuyerResponse);
+    DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestTrades,
+                       this, &DapModuleSrvDex::onTradeHistoryResponse);
 }
 
 void DapModuleSrvDex::requestChartHistory(const QString &timeframe)
@@ -562,9 +556,7 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
                                    const QString &tokenBuy, const QString &value,
                                    const QString &rate, const QString &fee,
                                    const QString &fillPolicy,
-                                   const QString &minFillValue,
-                                   bool leftoverEnabled,
-                                   const QString &leftoverRate)
+                                   const QString &minFillValue)
 {
     if (wallet.isEmpty() || tokenSell.isEmpty() || tokenBuy.isEmpty() ||
         value.isEmpty() || rate.isEmpty() || fee.isEmpty())
@@ -583,17 +575,13 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
     request[Dap::KeysParam::RATE] = rate;
     request[Dap::KeysParam::FEE] = fee;
     
-    // Advanced settings
-    if (!fillPolicy.isEmpty() && fillPolicy != "any") {
+    // Advanced settings (fill policy)
+    if (!fillPolicy.isEmpty() && fillPolicy != "any")
+    {
         request[Dap::KeysParam::FILL_POLICY] = fillPolicy;
-        if (!minFillValue.isEmpty()) {
+        if (!minFillValue.isEmpty())
+        {
             request[Dap::KeysParam::MIN_FILL_VALUE] = minFillValue;
-        }
-    }
-    if (leftoverEnabled) {
-        request[Dap::KeysParam::LEFTOVER_ENABLED] = true;
-        if (!leftoverRate.isEmpty()) {
-            request[Dap::KeysParam::LEFTOVER_RATE] = leftoverRate;
         }
     }
 
@@ -650,7 +638,9 @@ void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHas
 
 void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderHash,
                                      const QString &value, const QString &fee,
-                                     const QString &unit)
+                                     const QString &unit,
+                                     bool leftoverEnabled,
+                                     const QString &leftoverRate)
 {
     if (wallet.isEmpty() || orderHash.isEmpty() || value.isEmpty() || fee.isEmpty())
     {
@@ -669,6 +659,14 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
     {
         request[Dap::KeysParam::UNIT] = unit;
     }
+    if (leftoverEnabled)
+    {
+        request[Dap::KeysParam::LEFTOVER_ENABLED] = true;
+        if (!leftoverRate.isEmpty())
+        {
+            request[Dap::KeysParam::LEFTOVER_RATE] = leftoverRate;
+        }
+    }
 
     qDebug() << "[DapModuleSrvDex] purchaseOrder:" << request;
 
@@ -678,7 +676,9 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
 
 void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderHashes,
                                      const QString &value, const QString &fee,
-                                     const QString &unit)
+                                     const QString &unit,
+                                     bool leftoverEnabled,
+                                     const QString &leftoverRate)
 {
     if (wallet.isEmpty() || orderHashes.isEmpty() || value.isEmpty() || fee.isEmpty())
     {
@@ -697,6 +697,14 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
     {
         request[Dap::KeysParam::UNIT] = unit;
     }
+    if (leftoverEnabled)
+    {
+        request[Dap::KeysParam::LEFTOVER_ENABLED] = true;
+        if (!leftoverRate.isEmpty())
+        {
+            request[Dap::KeysParam::LEFTOVER_RATE] = leftoverRate;
+        }
+    }
 
     qDebug() << "[DapModuleSrvDex] purchaseMulti:" << request;
 
@@ -707,7 +715,9 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
 void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSell,
                                     const QString &tokenBuy, const QString &value,
                                     const QString &fee, const QString &unit,
-                                    const QString &minRate)
+                                    const QString &minRate,
+                                    bool leftoverEnabled,
+                                    const QString &leftoverRate)
 {
     if (wallet.isEmpty() || tokenSell.isEmpty() || tokenBuy.isEmpty() || value.isEmpty())
     {
@@ -733,6 +743,14 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
     if (!minRate.isEmpty())
     {
         request[Dap::KeysParam::MIN_RATE] = minRate;
+    }
+    if (leftoverEnabled)
+    {
+        request[Dap::KeysParam::LEFTOVER_ENABLED] = true;
+        if (!leftoverRate.isEmpty())
+        {
+            request[Dap::KeysParam::LEFTOVER_RATE] = leftoverRate;
+        }
     }
 
     qDebug() << "[DapModuleSrvDex] purchaseAuto:" << request;
@@ -957,7 +975,7 @@ void DapModuleSrvDex::onOrderHistoryResponse(const QVariant &rcvData)
     m_ordersWorker->updateHistory(json);
 }
 
-void DapModuleSrvDex::onTradeHistoryAsSellerResponse(const QVariant &rcvData)
+void DapModuleSrvDex::onOrderSummaryAsSellerResponse(const QVariant &rcvData)
 {
     // Ignore stale responses if wallet was deactivated
     if (m_currentTradeHistoryAddress.isEmpty())
@@ -968,11 +986,11 @@ void DapModuleSrvDex::onTradeHistoryAsSellerResponse(const QVariant &rcvData)
     QByteArray json = extractResultJson(rcvData);
     if (m_ordersWorker)
     {
-        m_ordersWorker->updateSellerTrades(json);
+        m_ordersWorker->updateSellerSummary(json);
     }
 }
 
-void DapModuleSrvDex::onTradeHistoryAsBuyerResponse(const QVariant &rcvData)
+void DapModuleSrvDex::onTradeHistoryResponse(const QVariant &rcvData)
 {
     // Ignore stale responses if wallet was deactivated
     if (m_currentTradeHistoryAddress.isEmpty())
@@ -983,7 +1001,7 @@ void DapModuleSrvDex::onTradeHistoryAsBuyerResponse(const QVariant &rcvData)
     QByteArray json = extractResultJson(rcvData);
     if (m_ordersWorker)
     {
-        m_ordersWorker->updateBuyerTrades(json);
+        m_ordersWorker->updateTradeHistory(json);
     }
 }
 
@@ -1177,101 +1195,6 @@ void DapModuleSrvDex::onOrderDetailsResponse(const QVariant &rcvData)
     }
 
     emit orderDetailsReceived(orderHash, events);
-}
-
-void DapModuleSrvDex::onOrderDetailsNeeded(const QStringList &orderRoots)
-{
-    if (orderRoots.isEmpty())
-    {
-        return;
-    }
-    
-    // Store pending requests
-    m_pendingFilledPctRequests = orderRoots;
-    
-    // Request details for each order to get filled_pct
-    for (const QString &orderRoot : orderRoots)
-    {
-        QVariantMap request;
-        request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
-        request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
-        request[Dap::KeysParam::ORDER_HASH] = orderRoot;
-        request[Dap::KeysParam::VIEW] = "events";
-        
-        DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
-                           this, &DapModuleSrvDex::onOrderFilledPctResponse);
-    }
-}
-
-void DapModuleSrvDex::onOrderFilledPctResponse(const QVariant &rcvData)
-{
-    QByteArray json = extractResultJson(rcvData);
-    if (json.isEmpty())
-    {
-        return;
-    }
-    
-    QJsonDocument doc = QJsonDocument::fromJson(json);
-    if (!doc.isObject())
-    {
-        return;
-    }
-    
-    QJsonObject rootObj = doc.object();
-    
-    // Handle result wrapper
-    QJsonObject resultObj;
-    if (rootObj.contains("result"))
-    {
-        QJsonValue resultValue = rootObj.value("result");
-        if (resultValue.isArray() && !resultValue.toArray().isEmpty())
-        {
-            resultObj = resultValue.toArray().at(0).toObject();
-        }
-        else if (resultValue.isObject())
-        {
-            resultObj = resultValue.toObject();
-        }
-    }
-    else
-    {
-        resultObj = rootObj;
-    }
-    
-    // Get order_root from response
-    QString orderRoot = resultObj.value("order_root").toString();
-    if (orderRoot.isEmpty())
-    {
-        return;
-    }
-    
-    // Get events array (may be "history" or "events")
-    QJsonArray eventsArray = resultObj.value("history").toArray();
-    if (eventsArray.isEmpty())
-    {
-        eventsArray = resultObj.value("events").toArray();
-    }
-    
-    // Find the highest filled_pct (from the last event)
-    int maxFilledPct = 0;
-    for (const QJsonValue &val : eventsArray)
-    {
-        QJsonObject event = val.toObject();
-        int filledPct = event.value("filled_pct").toInt(0);
-        if (filledPct > maxFilledPct)
-        {
-            maxFilledPct = filledPct;
-        }
-    }
-    
-    // Update the order in the model
-    if (m_ordersWorker)
-    {
-        m_ordersWorker->updateOrderFilledPct(orderRoot, maxFilledPct);
-    }
-    
-    // Remove from pending list
-    m_pendingFilledPctRequests.removeAll(orderRoot);
 }
 
 // ========== Transaction response handlers ==========

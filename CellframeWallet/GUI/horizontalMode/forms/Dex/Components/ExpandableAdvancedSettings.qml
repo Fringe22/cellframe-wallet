@@ -6,13 +6,23 @@ import "qrc:/widgets"
 /**
  * Expandable Advanced Settings Widget for DEX order creation
  * Collapsed: Shows "Advanced" label with arrow
- * Expanded: Shows Fill Policy, Expiration, Leftover settings
+ * Expanded: Content depends on orderMode:
+ *   - "limit": Fill Policy, Expiration (no leftover)
+ *   - "market": Leftover only (no fill policy)
+ *   - "byHash": Leftover only (no fill policy)
  */
 Rectangle {
     id: root
 
     // Public properties
     property bool expanded: false
+    
+    // Order mode: "limit", "market", "byHash"
+    property string orderMode: "limit"
+    
+    // Computed visibility for sections
+    readonly property bool showFillPolicy: orderMode === "limit"
+    readonly property bool showLeftover: orderMode === "market" || orderMode === "byHash"
     
     // Fill Policy: "any", "aon", "min", "min_percent", "min_from_origin"
     property string fillPolicy: "any"
@@ -23,22 +33,63 @@ Rectangle {
     
     // Leftover settings
     property bool leftoverEnabled: false
+    property bool leftoverAutoMarketPrice: true  // Auto sync with market rate (default ON)
     property string leftoverRate: ""
     property string marketRate: "0.0"  // Current market rate for default
 
     // Signals
     signal settingsChanged()
 
+    // Sync leftover rate with market rate when auto is enabled
+    onMarketRateChanged: {
+        if (leftoverAutoMarketPrice && leftoverEnabled) {
+            leftoverRate = marketRate
+        }
+    }
+    
+    // When auto market price is enabled, sync rate immediately
+    onLeftoverAutoMarketPriceChanged: {
+        if (leftoverAutoMarketPrice && leftoverEnabled) {
+            leftoverRate = marketRate
+        }
+        settingsChanged()
+    }
+    
+    // When leftover is enabled, sync rate if auto is on
+    onLeftoverEnabledChanged: {
+        if (leftoverEnabled && leftoverAutoMarketPrice) {
+            leftoverRate = marketRate
+        }
+    }
+
     // Dynamic height calculation
+    // Collapsed: 11 (top) + 16 (header) + 11 (bottom) = 38
     readonly property int collapsedHeight: 38
-    readonly property int baseExpandedHeight: 156  // Without leftover rate input
-    readonly property int leftoverExpandedHeight: 202  // With leftover rate input
-    readonly property int expandedHeight: leftoverEnabled ? leftoverExpandedHeight : baseExpandedHeight
+    
+    // Limit mode: 11 + 16 + 12 + 32 (FillPolicy) + 12 + 32 (Expiration) + 11 = 126
+    readonly property int limitBaseHeight: 126
+    // Market/ByHash mode: 11 + 16 + 12 + 24 (Leftover checkbox) + 11 = 74
+    readonly property int leftoverBaseHeight: 74
+    
+    readonly property int minFillInputHeight: 44   // Min Fill Value input row (32 + 12 spacing)
+    readonly property int leftoverRateHeight: 44   // Leftover Rate input row (32 + 12 spacing)
+    
+    readonly property bool minFillVisible: showFillPolicy && (fillPolicy === "min" || fillPolicy === "min_percent" || fillPolicy === "min_from_origin")
+    
+    readonly property int expandedHeight: {
+        if (showFillPolicy) {
+            // Limit mode
+            return limitBaseHeight + (minFillVisible ? minFillInputHeight : 0)
+        } else {
+            // Market/ByHash mode - leftover only
+            return leftoverBaseHeight + (leftoverEnabled ? leftoverRateHeight : 0)
+        }
+    }
     
     implicitHeight: expanded ? expandedHeight * pt : collapsedHeight * pt
     clip: true
     
-    color: headerArea.containsMouse ? (currTheme.input || "#434247") : currTheme.thirdBackground
+    color: currTheme.thirdBackground
     radius: 4 * pt
 
     // Fill policy options model
@@ -59,18 +110,21 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 11 * pt
-        spacing: 10 * pt
+        anchors.leftMargin: 16 * pt
+        anchors.rightMargin: 16 * pt
+        anchors.topMargin: 11 * pt
+        anchors.bottomMargin: 11 * pt
+        spacing: 12 * pt
 
         // Header row (always visible)
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: expanded ? 20 * pt : 16 * pt
+            Layout.preferredHeight: 16 * pt
             spacing: 8 * pt
 
             Text {
                 text: qsTr("Advanced")
-                font: expanded ? mainFont.dapFont.semiBold14 : mainFont.dapFont.semiBold12
+                font: mainFont.dapFont.semiBold12
                 color: currTheme.lightGray
             }
 
@@ -117,30 +171,33 @@ Rectangle {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 10 * pt
+                spacing: 12 * pt
 
-                // Fill Policy row
+                // Fill Policy row (only for limit orders)
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32 * pt
+                    visible: root.showFillPolicy
                     spacing: 10 * pt
 
                     Text {
                         text: qsTr("Fill Policy")
                         font: mainFont.dapFont.semiBold12
                         color: currTheme.lightGray
-                        Layout.preferredWidth: 60 * pt
                     }
+
+                    Item { Layout.fillWidth: true }
 
                     // Fill Policy Dropdown
                     Rectangle {
                         id: fillPolicyDropdown
-                        Layout.fillWidth: true
+                        Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
                         color: currTheme.mainBackground
                         radius: 4 * pt
 
-                        property bool dropdownOpen: false
+                        property bool dropdownOpen: fillPolicyPopup.visible
+                        property bool skipNextClick: false
 
                         RowLayout {
                             anchors.fill: parent
@@ -183,9 +240,21 @@ Rectangle {
                         }
 
                         MouseArea {
+                            id: fillPolicyMouseArea
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: fillPolicyPopup.open()
+                            onClicked: {
+                                if (fillPolicyDropdown.skipNextClick) {
+                                    fillPolicyDropdown.skipNextClick = false
+                                    return
+                                }
+                                if (fillPolicyPopup.visible) {
+                                    fillPolicyPopup.close()
+                                } else {
+                                    fillPolicyPopup.open()
+                                }
+                            }
                         }
 
                         Popup {
@@ -193,6 +262,12 @@ Rectangle {
                             y: parent.height + 4 * pt
                             width: parent.width
                             padding: 4 * pt
+
+                            onClosed: {
+                                if (fillPolicyMouseArea.containsMouse) {
+                                    fillPolicyDropdown.skipNextClick = true
+                                }
+                            }
 
                             background: Rectangle {
                                 color: currTheme.mainBackground
@@ -241,33 +316,34 @@ Rectangle {
                     }
                 }
 
-                // Min Fill Value input (only for min, min_percent, min_from_origin)
+                // Min Fill Value input (only for min, min_percent, min_from_origin in limit mode)
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32 * pt
                     spacing: 10 * pt
-                    visible: root.fillPolicy === "min" || root.fillPolicy === "min_percent" || root.fillPolicy === "min_from_origin"
+                    visible: root.showFillPolicy && (root.fillPolicy === "min" || root.fillPolicy === "min_percent" || root.fillPolicy === "min_from_origin")
 
                     Text {
                         text: root.fillPolicy === "min" ? qsTr("Min Value") : qsTr("Min %")
                         font: mainFont.dapFont.semiBold12
                         color: currTheme.lightGray
-                        Layout.preferredWidth: 60 * pt
                     }
 
+                    Item { Layout.fillWidth: true }
+
                     Rectangle {
-                        Layout.fillWidth: true
+                        Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
-                        color: (currTheme.input || "#434247")
+                        color: currTheme.mainBackground
                         radius: 4 * pt
 
                         DapTextField {
                             id: minFillInput
                             anchors.fill: parent
                             anchors.leftMargin: 12 * pt
-                            anchors.rightMargin: 12 * pt
+                            anchors.rightMargin: root.fillPolicy === "min" ? 12 * pt : 28 * pt
                             font: mainFont.dapFont.semiBold12
-                            backgroundColor: "transparent"
+                            backgroundColor: currTheme.mainBackground
                             borderWidth: 0
                             horizontalAlignment: Text.AlignRight
                             defaultPlaceholderText: root.fillPolicy === "min" ? "0.0" : "0"
@@ -281,9 +357,9 @@ Rectangle {
 
                         Text {
                             anchors.right: parent.right
-                            anchors.rightMargin: 12 * pt
+                            anchors.rightMargin: 10 * pt
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.fillPolicy === "min" ? "" : "%"
+                            text: "%"
                             font: mainFont.dapFont.semiBold12
                             color: currTheme.lightGray
                             visible: root.fillPolicy !== "min"
@@ -291,22 +367,24 @@ Rectangle {
                     }
                 }
 
-                // Expiration row
+                // Expiration row (only for limit orders)
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32 * pt
+                    visible: root.showFillPolicy
                     spacing: 10 * pt
 
                     Text {
                         text: qsTr("Expiration")
                         font: mainFont.dapFont.semiBold12
                         color: currTheme.lightGray
-                        Layout.preferredWidth: 60 * pt
                     }
+
+                    Item { Layout.fillWidth: true }
 
                     // Expiration Dropdown (disabled for now - only GTC)
                     Rectangle {
-                        Layout.fillWidth: true
+                        Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
                         color: currTheme.mainBackground
                         radius: 4 * pt
@@ -356,20 +434,21 @@ Rectangle {
                     }
                 }
 
-                // Leftover checkbox row
+                // Leftover checkbox row (only for market/byHash orders)
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 24 * pt
+                    visible: root.showLeftover
                     spacing: 10 * pt
 
-                    // Checkbox
+                    // Leftover Checkbox
                     Rectangle {
                         width: 24 * pt
                         height: 24 * pt
                         radius: 2 * pt
-                        color: root.leftoverEnabled ? currTheme.primary : "transparent"
+                        color: root.leftoverEnabled ? currTheme.primaryPurple : "transparent"
                         border.width: root.leftoverEnabled ? 0 : 2 * pt
-                        border.color: (currTheme.input || "#434247")
+                        border.color: currTheme.grayDark
 
                         // Checkmark
                         Canvas {
@@ -398,9 +477,6 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.leftoverEnabled = !root.leftoverEnabled
-                                if (root.leftoverEnabled && root.leftoverRate === "") {
-                                    root.leftoverRate = root.marketRate
-                                }
                                 root.settingsChanged()
                             }
                         }
@@ -416,33 +492,90 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.leftoverEnabled = !root.leftoverEnabled
-                                if (root.leftoverEnabled && root.leftoverRate === "") {
-                                    root.leftoverRate = root.marketRate
-                                }
                                 root.settingsChanged()
+                            }
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    // Auto market price checkbox (only visible when leftover enabled)
+                    Rectangle {
+                        width: 24 * pt
+                        height: 24 * pt
+                        radius: 2 * pt
+                        visible: root.leftoverEnabled
+                        color: root.leftoverAutoMarketPrice ? currTheme.primaryPurple : "transparent"
+                        border.width: root.leftoverAutoMarketPrice ? 0 : 2 * pt
+                        border.color: currTheme.grayDark
+
+                        // Checkmark
+                        Canvas {
+                            anchors.centerIn: parent
+                            width: 16 * pt
+                            height: 16 * pt
+                            visible: root.leftoverAutoMarketPrice
+
+                            onPaint: {
+                                var ctx = getContext("2d")
+                                ctx.reset()
+                                ctx.strokeStyle = currTheme.mainBackground
+                                ctx.lineWidth = 2 * pt
+                                ctx.lineCap = "round"
+                                ctx.lineJoin = "round"
+                                ctx.beginPath()
+                                ctx.moveTo(3, 8)
+                                ctx.lineTo(6, 11)
+                                ctx.lineTo(13, 4)
+                                ctx.stroke()
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                root.leftoverAutoMarketPrice = !root.leftoverAutoMarketPrice
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: qsTr("Auto")
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.lightGray
+                        visible: root.leftoverEnabled
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                root.leftoverAutoMarketPrice = !root.leftoverAutoMarketPrice
                             }
                         }
                     }
                 }
 
-                // Leftover Rate input (only when leftover enabled)
+                // Leftover Rate input (only when leftover enabled in market/byHash mode)
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 32 * pt
                     spacing: 10 * pt
-                    visible: root.leftoverEnabled
+                    visible: root.showLeftover && root.leftoverEnabled
 
                     Text {
                         text: qsTr("Rate")
                         font: mainFont.dapFont.semiBold12
                         color: currTheme.lightGray
-                        Layout.preferredWidth: 60 * pt
                     }
 
+                    Item { Layout.fillWidth: true }
+
                     Rectangle {
-                        Layout.fillWidth: true
+                        id: rateInputContainer
+                        Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
-                        color: (currTheme.input || "#434247")
+                        color: root.leftoverAutoMarketPrice ? currTheme.secondaryBackground : currTheme.mainBackground
                         radius: 4 * pt
 
                         RowLayout {
@@ -455,13 +588,14 @@ Rectangle {
                                 id: leftoverRateInput
                                 Layout.fillWidth: true
                                 font: mainFont.dapFont.semiBold12
-                                backgroundColor: "transparent"
+                                backgroundColor: rateInputContainer.color
                                 borderWidth: 0
                                 horizontalAlignment: Text.AlignRight
                                 defaultPlaceholderText: root.marketRate || "0.0"
                                 regExpValidator: /^[0-9]*\.?[0-9]{0,18}$/
                                 text: root.leftoverRate
-                                onTextChanged: {
+                                enabled: !root.leftoverAutoMarketPrice
+                                onTextEdited: {
                                     root.leftoverRate = text
                                     root.settingsChanged()
                                 }
@@ -504,6 +638,7 @@ Rectangle {
         minFillValue = ""
         expiration = "gtc"
         leftoverEnabled = false
+        leftoverAutoMarketPrice = true
         leftoverRate = ""
     }
 }

@@ -27,8 +27,8 @@ class SrvDexOrdersWorker : public QObject
     Q_PROPERTY(int allOrdersCount READ allOrdersCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(int myOrdersCount READ myOrdersCount NOTIFY myOrdersUpdated)
     Q_PROPERTY(int historyCount READ historyCount NOTIFY historyUpdated)
-    Q_PROPERTY(int tradeHistoryCount READ tradeHistoryCount NOTIFY tradeHistoryUpdated)
     Q_PROPERTY(int orderHistoryCount READ orderHistoryCount NOTIFY orderHistoryUpdated)
+    Q_PROPERTY(int tradeHistoryCount READ tradeHistoryCount NOTIFY tradeHistoryUpdated)
     Q_PROPERTY(int asksCount READ asksCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(int bidsCount READ bidsCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(QString sideFilter READ sideFilter WRITE setSideFilter NOTIFY sideFilterChanged)
@@ -53,14 +53,14 @@ public:
     Q_INVOKABLE void updateHistory(const QByteArray &json);
 
     /**
-     * @brief Update trade history from seller trades response
+     * @brief Update order history from seller summary response (-view summary)
      */
-    Q_INVOKABLE void updateSellerTrades(const QByteArray &json);
+    Q_INVOKABLE void updateSellerSummary(const QByteArray &json);
 
     /**
-     * @brief Update trade history from buyer trades response
+     * @brief Update trade history from events response (-view events -buyer)
      */
-    Q_INVOKABLE void updateBuyerTrades(const QByteArray &json);
+    Q_INVOKABLE void updateTradeHistory(const QByteArray &json);
 
     /**
      * @brief Clear trade history (hard reset), used on wallet/pair change
@@ -74,39 +74,19 @@ public:
      */
     Q_INVOKABLE QVariantMap getOrder(const QString &hash) const;
 
-    /**
-     * @brief Get all events for a specific order (for popup details)
-     */
-    Q_INVOKABLE QVariantList getOrderEvents(const QString &orderRoot) const;
-
-    /**
-     * @brief Update filled_pct for a specific order from order details response
-     */
-    Q_INVOKABLE void updateOrderFilledPct(const QString &orderRoot, int filledPct);
-
-    /**
-     * @brief Get list of order roots that need filled_pct update
-     */
-    QStringList getPendingOrderRoots() const { return m_pendingOrderRoots; }
-
-    /**
-     * @brief Clear pending order roots after requesting details
-     */
-    void clearPendingOrderRoots() { m_pendingOrderRoots.clear(); }
-
     // Models for QML
     SrvDexOrderModel* allOrdersModel() const { return m_allOrdersModel; }
     SrvDexOrderModel* myOrdersModel() const { return m_myOrdersModel; }
     SrvDexOrderModel* historyModel() const { return m_historyModel; }
-    SrvDexTradeHistoryModel* tradeHistoryModel() const { return m_tradeHistoryModel; }
     SrvDexOrderHistoryModel* orderHistoryModel() const { return m_orderHistoryModel; }
+    SrvDexTradeHistoryModel* tradeHistoryModel() const { return m_tradeHistoryModel; }
 
     // Property getters
     int allOrdersCount() const { return m_allOrdersModel->size(); }
     int myOrdersCount() const { return m_myOrdersModel->size(); }
     int historyCount() const { return m_historyModel->size(); }
-    int tradeHistoryCount() const { return m_tradeHistoryModel->size(); }
     int orderHistoryCount() const { return m_orderHistoryModel->size(); }
+    int tradeHistoryCount() const { return m_tradeHistoryModel->size(); }
     int asksCount() const { return m_asksCount; }
     int bidsCount() const { return m_bidsCount; }
     QString sideFilter() const { return m_sideFilter; }
@@ -125,17 +105,16 @@ signals:
     void allOrdersUpdated();
     void myOrdersUpdated();
     void historyUpdated();
-    void tradeHistoryUpdated();
     void orderHistoryUpdated();
+    void tradeHistoryUpdated();
     void sideFilterChanged();
-    void orderDetailsNeeded(const QStringList &orderRoots);  // Request details for these orders
 
 private:
     void parseOrders(const QByteArray &json, QList<SrvDexOrderItem> &items);
     void applyFiltersToModel(const QList<SrvDexOrderItem> &source, SrvDexOrderModel *model);
-    void parseTradeHistory(const QByteArray &json, const QString &role, QList<SrvDexTradeHistoryItem> &outList);
-    void mergeAndUpdateTradeHistory();
-    void aggregateOrderHistory();
+    void parseSummary(const QByteArray &json, QList<SrvDexOrderHistoryItem> &outList);
+    void parseTradeEvents(const QByteArray &json, QList<SrvDexTradeHistoryItem> &outList);
+    void updateOrderHistoryModel();
     QString formatDate(qint64 timestamp) const;
 
 private:
@@ -145,16 +124,14 @@ private:
     SrvDexOrderModel *m_allOrdersModel;
     SrvDexOrderModel *m_myOrdersModel;
     SrvDexOrderModel *m_historyModel;
-    SrvDexTradeHistoryModel *m_tradeHistoryModel;
-    SrvDexOrderHistoryModel *m_orderHistoryModel;  // Aggregated orders
+    SrvDexOrderHistoryModel *m_orderHistoryModel;    // Order history from -view summary -seller
+    SrvDexTradeHistoryModel *m_tradeHistoryModel;    // Trade history from -view events -buyer
     
     // Raw data storage
     QList<SrvDexOrderItem> m_allOrdersRaw;
     QList<SrvDexOrderItem> m_myOrdersRaw;
     QList<SrvDexOrderItem> m_historyRaw;
-    QList<SrvDexTradeHistoryItem> m_sellerTradesRaw;
-    QList<SrvDexTradeHistoryItem> m_buyerTradesRaw;
-    QList<SrvDexTradeHistoryItem> m_mergedTradesRaw;  // Merged for event lookup
+    QList<SrvDexOrderHistoryItem> m_sellerSummaryRaw;  // Summary from -view summary -seller
 
     int m_asksCount;
     int m_bidsCount;
@@ -163,17 +140,6 @@ private:
     QString m_currentQuoteToken;
     QString m_currentNetwork;
     QString m_sideFilter;
-    
-    // Flags to track if both responses received before merging
-    bool m_buyerResponseReceived = false;
-    bool m_sellerResponseReceived = false;
-    
-    // Order roots pending filled_pct update
-    QStringList m_pendingOrderRoots;
-    
-    // Set of order_roots that already have final status (completed/cancelled/partial)
-    // Don't request details for these again
-    QSet<QString> m_loadedOrderRoots;
 };
 
 #endif // SRVDEXORDERSWORKER_H

@@ -173,8 +173,13 @@ Rectangle {
         }
     }
 
-    // Current tab: 0 = All orders, 1 = My orders, 2 = Order history
+    // Current tab: 0 = All orders, 1 = My orders, 2 = Trade history
     property int currentTab: 0
+    
+    // Helper properties for delegate logic
+    property bool isTradeHistory: currentTab === 2
+    property bool isMyOrdersHistory: currentTab === 1 && myOrdersSubTab === 1
+    property bool isOrderHistory: isTradeHistory || isMyOrdersHistory
 
     // Side filter: "All", "Buy", "Sell"
     property string sideFilter: "Both"
@@ -217,10 +222,10 @@ Rectangle {
     property var allOrdersModel: srvDexAllOrdersModel
     property var myOrdersModel: srvDexMyOrdersModel
     property var historyModel: srvDexHistoryModel
-    property var tradeHistoryModel: srvDexTradeHistoryModel
     property var orderHistoryModel: srvDexOrderHistoryModel
+    property var tradeHistoryModel: srvDexTradeHistoryModel
 
-    // Current active model based on tab
+    // Current active model based on tab and subtab
     property var currentModel:
     {
         switch (currentTab)
@@ -228,9 +233,12 @@ Rectangle {
         case 0:
             return allOrdersModel
         case 1:
-            return myOrdersModel
+            // My orders subtabs: 0 = Active, 1 = History, 2 = Migration
+            if (myOrdersSubTab === 0) return myOrdersModel
+            if (myOrdersSubTab === 1) return orderHistoryModel
+            return null // Migration - empty
         case 2:
-            return orderHistoryModel
+            return tradeHistoryModel
         default:
             return allOrdersModel
         }
@@ -240,6 +248,10 @@ Rectangle {
     property int allOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.allOrdersCount : 0
     property int myOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.myOrdersCount : 0
     property int orderHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.orderHistoryCount : 0
+    property int tradeHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.tradeHistoryCount : 0
+    
+    // Subtab for My orders: 0 = Active, 1 = History, 2 = Migration
+    property int myOrdersSubTab: 0
 
     // Request data when tab changes
     onCurrentTabChanged:
@@ -371,7 +383,7 @@ Rectangle {
         }
         else if (currentTab === 2)
         {
-            // Don't request order history if wallet is not active
+            // Trade history: request trade events for buyer
             if (!root.walletIsActive) return
             
             var walletName2 = walletModule.getCurrentWalletName()
@@ -381,6 +393,13 @@ Rectangle {
             {
                 srvDexModule.requestOrderHistory(myAddress2)
             }
+        }
+    }
+    
+    // Request data when subtab changes for My orders
+    onMyOrdersSubTabChanged: {
+        if (currentTab === 1) {
+            requestOrdersForCurrentTab()
         }
     }
 
@@ -423,9 +442,9 @@ Rectangle {
                 }
             }
 
-            // Tab: Order history
+            // Tab: Trade history
             Text {
-                text: qsTr("Order history") + " (" + root.orderHistoryCount + ")"
+                text: qsTr("Trade history") + " (" + root.tradeHistoryCount + ")"
                 font: mainFont.dapFont.bold15
                 color: root.currentTab === 2 ? currTheme.white : currTheme.lightGray
 
@@ -510,6 +529,81 @@ Rectangle {
             }
         }
 
+        // Subtabs for My orders (chips) - separate row below main tabs
+        Row {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.currentTab === 1 ? 34 * pt : 0
+            Layout.topMargin: root.currentTab === 1 ? 8 * pt : 0
+            visible: root.currentTab === 1
+            spacing: 8 * pt
+            
+            // Chip: Active
+            Rectangle {
+                width: activeChipText.implicitWidth + 20 * pt
+                height: 28 * pt
+                radius: 14 * pt
+                color: root.myOrdersSubTab === 0 ? currTheme.green : currTheme.thirdBackground
+                
+                Text {
+                    id: activeChipText
+                    anchors.centerIn: parent
+                    text: qsTr("Active") + " (" + root.myOrdersCount + ")"
+                    font: mainFont.dapFont.semiBold12
+                    color: root.myOrdersSubTab === 0 ? currTheme.white : currTheme.lightGray
+                }
+                
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.myOrdersSubTab = 0
+                }
+            }
+            
+            // Chip: History
+            Rectangle {
+                width: historyChipText.implicitWidth + 20 * pt
+                height: 28 * pt
+                radius: 14 * pt
+                color: root.myOrdersSubTab === 1 ? currTheme.green : currTheme.thirdBackground
+                
+                Text {
+                    id: historyChipText
+                    anchors.centerIn: parent
+                    text: qsTr("History") + " (" + root.orderHistoryCount + ")"
+                    font: mainFont.dapFont.semiBold12
+                    color: root.myOrdersSubTab === 1 ? currTheme.white : currTheme.lightGray
+                }
+                
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.myOrdersSubTab = 1
+                }
+            }
+            
+            // Chip: Migration
+            Rectangle {
+                width: migrationChipText.implicitWidth + 20 * pt
+                height: 28 * pt
+                radius: 14 * pt
+                color: root.myOrdersSubTab === 2 ? currTheme.green : currTheme.thirdBackground
+                
+                Text {
+                    id: migrationChipText
+                    anchors.centerIn: parent
+                    text: qsTr("Migration")
+                    font: mainFont.dapFont.semiBold12
+                    color: root.myOrdersSubTab === 2 ? currTheme.white : currTheme.lightGray
+                }
+                
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.myOrdersSubTab = 2
+                }
+            }
+        }
+
         // Column headers
         RowLayout {
             Layout.fillWidth: true
@@ -534,9 +628,10 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
                 leftPadding: 8 * pt
                 rightPadding: 8 * pt
-                text: qsTr("Available")
+                text: root.isMyOrdersHistory ? qsTr("Amount") : (root.isTradeHistory ? qsTr("Pay") : qsTr("Available"))
                 font: mainFont.dapFont.semiBold12
                 color: currTheme.lightGray
+                visible: !root.isMyOrdersHistory  // Hide for Order History (no data in summary)
             }
 
             Text {
@@ -571,7 +666,7 @@ Rectangle {
             }
 
             Text {
-                Layout.preferredWidth: 80 * pt
+                Layout.preferredWidth: root.isTradeHistory ? 0 : 80 * pt
                 verticalAlignment: Text.AlignVCenter
                 horizontalAlignment: Text.AlignRight
                 leftPadding: 8 * pt
@@ -579,6 +674,7 @@ Rectangle {
                 text: qsTr("Action")
                 font: mainFont.dapFont.semiBold12
                 color: currTheme.lightGray
+                visible: !root.isTradeHistory
             }
 
             Item {
@@ -619,8 +715,7 @@ Rectangle {
                         Layout.preferredWidth: 78 * pt
                         Layout.fillHeight: true
                         
-                        property bool isOrderHistory: root.currentTab === 2
-                        property bool isSell: isOrderHistory
+                        property bool isSell: root.isOrderHistory
                             ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
@@ -673,32 +768,45 @@ Rectangle {
                         }
                     }
 
-                    // Available column
+                    // Available/Pay column (hidden for Order History - no data in summary)
                     Item {
                         id: availableColumn
                         Layout.fillWidth: true
-                        Layout.minimumWidth: 100 * pt
+                        Layout.minimumWidth: root.isMyOrdersHistory ? 0 : 100 * pt
                         Layout.fillHeight: true
+                        visible: !root.isMyOrdersHistory
                         
-                        property bool isOrderHistory: root.currentTab === 2
-                        property bool isSell: isOrderHistory
+                        property bool isSell: root.isOrderHistory
                             ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
                         property string fullValue:
                         {
-                            if (isOrderHistory)
+                            if (root.isTradeHistory)
                             {
-                                // For order history, show totalAmount
-                                return model && model.totalAmount ? model.totalAmount : "0.00"
+                                // For trade history (buyer events): Pay = quote (what buyer pays)
+                                return model && model.quote ? model.quote : "0.00"
+                            }
+                            if (root.isOrderHistory)
+                            {
+                                // For order history, show totalAmount (or base for trade events)
+                                return model && (model.totalAmount || model.base) ? (model.totalAmount || model.base) : "0.00"
                             }
                             return model && model.amount ? model.amount : "0.00"
                         }
-                        property string availableToken: getAvailableToken(
-                            model ? model.baseToken : "",
-                            model ? model.quoteToken : "",
-                            isSell ? "ASK" : "BID"
-                        )
+                        property string availableToken:
+                        {
+                            if (root.isTradeHistory)
+                            {
+                                // For trade history (buyer events): Pay token = quoteToken
+                                return model && model.quoteToken ? model.quoteToken : ""
+                            }
+                            return getAvailableToken(
+                                model ? model.baseToken : "",
+                                model ? model.quoteToken : "",
+                                isSell ? "ASK" : "BID"
+                            )
+                        }
 
                         Row {
                             id: availableTextRow
@@ -744,21 +852,25 @@ Rectangle {
                         }
                     }
 
-                    // Receive column (for Order History shows Filled amount)
+                    // Receive column
                     Item {
                         id: receiveColumn
                         Layout.fillWidth: true
                         Layout.minimumWidth: 100 * pt
                         Layout.fillHeight: true
                         
-                        property bool isOrderHistory: root.currentTab === 2
-                        property bool isSell: isOrderHistory
+                        property bool isSell: root.isOrderHistory
                             ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
                         property string fullValue:
                         {
-                            if (isOrderHistory)
+                            if (root.isTradeHistory)
+                            {
+                                // For trade history (buyer events): Receive = base (what buyer receives)
+                                return model && model.base ? model.base : "0.00"
+                            }
+                            if (root.isOrderHistory)
                             {
                                 // For order history, show filledAmount
                                 return model && model.filledAmount ? model.filledAmount : "0.00"
@@ -769,11 +881,19 @@ Rectangle {
                                 isSell ? "ASK" : "BID"
                             )
                         }
-                        property string receiveToken: getReceiveToken(
-                            model ? model.baseToken : "",
-                            model ? model.quoteToken : "",
-                            isSell ? "ASK" : "BID"
-                        )
+                        property string receiveToken:
+                        {
+                            if (root.isTradeHistory)
+                            {
+                                // For trade history (buyer events): Receive token = baseToken
+                                return model && model.baseToken ? model.baseToken : ""
+                            }
+                            return getReceiveToken(
+                                model ? model.baseToken : "",
+                                model ? model.quoteToken : "",
+                                isSell ? "ASK" : "BID"
+                            )
+                        }
 
                         Row {
                             id: receiveTextRow
@@ -871,9 +991,8 @@ Rectangle {
                         Layout.preferredWidth: 67 * pt
                         Layout.fillHeight: true
 
-                        property bool isOrderHistory: root.currentTab === 2
-                        property string fullDateValue: isOrderHistory
-                            ? (model && model.lastEventDate ? model.lastEventDate : "")
+                        property string fullDateValue: root.isOrderHistory
+                            ? (model && (model.lastEventDate || model.fullDate) ? (model.lastEventDate || model.fullDate) : "")
                             : (model && model.fullDate ? model.fullDate : "")
 
                         Text {
@@ -882,8 +1001,8 @@ Rectangle {
                             anchors.right: parent.right
                             anchors.leftMargin: 8 * pt
                             anchors.rightMargin: 8 * pt
-                            text: dateColumn.isOrderHistory
-                                ? (model && model.lastEventDate ? model.lastEventDate.substring(0, 10) : "")
+                            text: root.isOrderHistory
+                                ? (model && (model.lastEventDate || model.date) ? (model.lastEventDate || model.date).substring(0, 10) : "")
                                 : (model && model.date ? model.date : "")
                             font.family: "Roboto Mono"
                             font.pixelSize: 12 * pt
@@ -904,10 +1023,11 @@ Rectangle {
                         }
                     }
 
-                    // Action column
+                    // Action column (hidden for Trade History)
                     Item {
-                        Layout.preferredWidth: 80 * pt
+                        Layout.preferredWidth: root.isTradeHistory ? 0 : 80 * pt
                         Layout.fillHeight: true
+                        visible: !root.isTradeHistory
 
                         // Purchase button (All orders tab)
                         Text {
@@ -949,7 +1069,7 @@ Rectangle {
                             }
                         }
                         
-                        // Close button (My orders tab)
+                        // Close button (My orders -> Active only)
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
@@ -962,7 +1082,7 @@ Rectangle {
                             lineHeightMode: Text.FixedHeight
                             horizontalAlignment: Text.AlignRight
                             color: cancelArea.containsMouse ? currTheme.red : currTheme.primaryPurple
-                            visible: root.currentTab === 1
+                            visible: root.currentTab === 1 && root.myOrdersSubTab === 0
 
                             MouseArea {
                                 id: cancelArea
@@ -995,10 +1115,13 @@ Rectangle {
                             text: {
                                 if (!model) return ""
                                 switch (model.status) {
-                                    case "completed": return qsTr("Completed")
+                                    case "completed":
+                                    case "fully filled": return qsTr("Completed")
                                     case "cancelled": return qsTr("Cancelled")
-                                    case "partial": return qsTr("Partial")
-                                    case "active": return qsTr("Active")
+                                    case "partial":
+                                    case "partially filled": return qsTr("Partial")
+                                    case "active":
+                                    case "open": return qsTr("Active")
                                     default: return model.status || ""
                                 }
                             }
@@ -1011,19 +1134,22 @@ Rectangle {
                             color: {
                                 if (!model || model.status === undefined) return "#94A3B8"
                                 switch (model.status) {
-                                    case "completed": return currTheme.green || "#10B981"
+                                    case "completed":
+                                    case "fully filled": return currTheme.green || "#10B981"
                                     case "cancelled": return currTheme.red || "#EF4444"
-                                    case "partial": return "#F59E0B"
-                                    case "active": return currTheme.blue || "#3B82F6"
+                                    case "partial":
+                                    case "partially filled": return "#F59E0B"
+                                    case "active":
+                                    case "open": return currTheme.blue || "#3B82F6"
                                     default: return "#94A3B8"
                                 }
                             }
-                            visible: root.currentTab === 2
+                            visible: root.isMyOrdersHistory
                         }
                     }
 
                     // Settings icon
-Item {
+                    Item {
                         id: settingsItem
                         Layout.preferredWidth: 28 * pt
                         Layout.fillHeight: true
@@ -1079,7 +1205,7 @@ Item {
                             
                             // Calculate if popup should appear above or below
                             // For Order History: 56 + 40 (details btn) + 1 (separator) = 97
-                            property real popupHeight: root.currentTab === 2 ? 97 * pt : 56 * pt
+                            property real popupHeight: root.isMyOrdersHistory ? 97 * pt : 56 * pt
                             property bool showAbove: false
                             
                             y: showAbove ? -popupHeight + 10 * pt : settingsItem.height - 10 * pt
@@ -1127,7 +1253,7 @@ Item {
                                 Item {
                                     width: 184 * pt
                                     height: 40 * pt
-                                    visible: root.currentTab === 1 || root.currentTab === 2
+                                    visible: root.currentTab === 1
 
                                     Text {
                                         anchors.left: parent.left
@@ -1155,25 +1281,25 @@ Item {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
                                             settingsPopup.close()
-                                            // For My Orders (tab 1) use hash, for Order History (tab 2) use orderRoot
-                                            var orderHash = root.currentTab === 2 
+                                            // For My Orders Active use hash, for My Orders History use orderRoot
+                                            var orderHash = root.isMyOrdersHistory 
                                                 ? (model.orderRoot || "") 
                                                 : (model.hash || "")
                                             orderDetailsPopup.orderRoot = orderHash
                                             
-                                            var pct = root.currentTab === 2 
+                                            var pct = root.isMyOrdersHistory 
                                                 ? (parseInt(model.filledPercent) || 0)
                                                 : 0
                                             orderDetailsPopup.orderData = {
                                                 pair: model.pair || "",
-                                                side: root.currentTab === 2 ? (model.side || "") : (model.direction || ""),
+                                                side: root.isMyOrdersHistory ? (model.side || "") : (model.direction || ""),
                                                 price: model.price || "",
-                                                totalAmount: root.currentTab === 2 ? (model.totalAmount || "") : (model.amount || ""),
-                                                filledAmount: root.currentTab === 2 ? (model.filledAmount || "") : "",
+                                                totalAmount: root.isMyOrdersHistory ? (model.totalAmount || "") : (model.amount || ""),
+                                                filledAmount: root.isMyOrdersHistory ? (model.filledAmount || "") : "",
                                                 filledPercent: pct,
                                                 status: model.status || "",
-                                                createdDate: root.currentTab === 2 ? (model.createdDate || "") : (model.date || ""),
-                                                eventsCount: root.currentTab === 2 ? (parseInt(model.eventsCount) || 0) : 0,
+                                                createdDate: root.isMyOrdersHistory ? (model.createdDate || "") : (model.date || ""),
+                                                eventsCount: root.isMyOrdersHistory ? (parseInt(model.eventsCount) || 0) : 0,
                                                 baseToken: model.baseToken || "",
                                                 quoteToken: model.quoteToken || ""
                                             }
@@ -1188,7 +1314,7 @@ Item {
                                     width: 176 * pt
                                     height: 1 * pt
                                     color: currTheme.secondaryBackground
-                                    visible: root.currentTab === 1 || root.currentTab === 2
+                                    visible: root.currentTab === 1
                                     anchors.horizontalCenter: parent.horizontalCenter
                                 }
 
@@ -1198,9 +1324,11 @@ Item {
                                     width: 184 * pt
                                     height: 40 * pt
 
-                                    property string hashValue: root.currentTab === 2
+                                    property string hashValue: root.isMyOrdersHistory
                                         ? (model && model.lastTxHash ? model.lastTxHash : "")
-                                        : (model && model.hash ? model.hash : "")
+                                        : (root.isTradeHistory 
+                                            ? (model && model.txHash ? model.txHash : "")
+                                            : (model && model.hash ? model.hash : ""))
 
                                     Text {
                                         id: cfScanLabel
@@ -1299,11 +1427,14 @@ Item {
                 {
                     if (root.currentTab === 1)
                     {
+                        if (root.myOrdersSubTab === 0) return qsTr("No active orders")
+                        if (root.myOrdersSubTab === 1) return qsTr("No order history")
+                        if (root.myOrdersSubTab === 2) return qsTr("No migration orders")
                         return qsTr("No orders from your wallet")
                     }
                     else if (root.currentTab === 2)
                     {
-                        return qsTr("No history")
+                        return qsTr("No trades")
                     }
                     return qsTr("No orders")
                 }
@@ -1808,6 +1939,45 @@ Item {
                                             if (parent.hash) {
                                                 clipboard.setText(parent.hash)
                                                 mainWindow.showInfoNotification(qsTr("TX Hash copied"), "check_icon.png")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Buyer row (for market/targeted trades)
+                            Row {
+                                width: parent.width
+                                spacing: 4 * pt
+                                visible: (modelData.type === "market" || modelData.type === "targeted" || modelData.type === "market trade") && modelData.buyer
+
+                                Text {
+                                    text: qsTr("Buyer: ")
+                                    font: mainFont.dapFont.regular10
+                                    color: currTheme.lightGray
+                                }
+
+                                Text {
+                                    property string buyerAddr: modelData.buyer || ""
+                                    property string currentAddr: {
+                                        var walletName = walletModule.getCurrentWalletName()
+                                        var network = srvDexModule.network || ""
+                                        return walletModule.getAddressWallet(network, walletName) || ""
+                                    }
+                                    property bool isMe: buyerAddr && currentAddr && buyerAddr === currentAddr
+
+                                    text: isMe ? qsTr("You") : (buyerAddr ? buyerAddr.substring(0, 8) + "..." + buyerAddr.substring(buyerAddr.length - 4) : "")
+                                    font: isMe ? mainFont.dapFont.bold10 : mainFont.dapFont.regular10
+                                    color: isMe ? "#10b981" : currTheme.lightGray
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (parent.buyerAddr) {
+                                                clipboard.setText(parent.buyerAddr)
+                                                mainWindow.showInfoNotification(qsTr("Buyer address copied"), "check_icon.png")
                                             }
                                         }
                                     }
