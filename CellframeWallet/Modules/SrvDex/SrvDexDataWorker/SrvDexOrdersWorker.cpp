@@ -13,6 +13,7 @@ SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
     , m_historyModel(new SrvDexOrderModel(this))
     , m_orderHistoryModel(new SrvDexOrderHistoryModel(this))
     , m_tradeHistoryModel(new SrvDexTradeHistoryModel(this))
+    , m_migrationOrdersModel(new SrvXchangeOrderModel(this))
     , m_asksCount(0)
     , m_bidsCount(0)
     , m_sideFilter("both")
@@ -24,6 +25,7 @@ SrvDexOrdersWorker::SrvDexOrdersWorker(QQmlContext *context, QObject *parent)
         m_context->setContextProperty("srvDexHistoryModel", m_historyModel);
         m_context->setContextProperty("srvDexOrderHistoryModel", m_orderHistoryModel);
         m_context->setContextProperty("srvDexTradeHistoryModel", m_tradeHistoryModel);
+        m_context->setContextProperty("srvXchangeMigrationOrdersModel", m_migrationOrdersModel);
     }
 }
 
@@ -83,6 +85,9 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         item.amount = item.valueSell;
         item.filled = "0.00";
         
+        // Filled percentage (0-100)
+        item.filledPct = orderObj.value("filled_pct").toDouble();
+        
         // Parse "created" string like "Wed, 24 Dec 2025 13:38:57 +0700"
         QString createdStr = orderObj.value("created").toString();
         if (!createdStr.isEmpty())
@@ -105,8 +110,32 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         item.quoteToken = m_currentQuoteToken;
 
         // Parse min fill policy and value
-        item.minFillPolicy = orderObj.value("fill_policy").toString();
-        item.minFillValue = orderObj.value("min_fill").toString();
+        // Node returns: min_fill_pct (0-100), min_fill_from_origin (bool)
+        int minFillPct = orderObj.value("min_fill_pct").toInt();
+        bool fromOrigin = orderObj.value("min_fill_from_origin").toBool();
+        
+        if (minFillPct == 100)
+        {
+            item.minFillPolicy = "aon";  // All or Nothing
+            item.minFillValue = "";
+        }
+        else if (minFillPct > 0)
+        {
+            if (fromOrigin)
+            {
+                item.minFillPolicy = "min_from_origin";
+            }
+            else
+            {
+                item.minFillPolicy = "min_percent";
+            }
+            item.minFillValue = QString::number(minFillPct);
+        }
+        else
+        {
+            item.minFillPolicy = "any";
+            item.minFillValue = "";
+        }
 
         items.append(item);
     }
@@ -181,9 +210,16 @@ void SrvDexOrdersWorker::clearMyOrders()
 
 void SrvDexOrdersWorker::clearWalletData()
 {
-    // Clear all wallet-specific data (my orders + trade history)
+    // Clear all wallet-specific data (my orders + trade history + migration)
     clearMyOrders();
     clearTradeHistory();
+    clearMigrationOrders();
+}
+
+void SrvDexOrdersWorker::clearMigrationOrders()
+{
+    m_migrationOrdersModel->clear();
+    emit migrationOrdersUpdated();
 }
 
 void SrvDexOrdersWorker::applyFiltersToModel(const QList<SrvDexOrderItem> &source, SrvDexOrderModel *model)
@@ -246,6 +282,7 @@ void SrvDexOrdersWorker::clear()
     m_historyModel->clear();
     m_orderHistoryModel->clear();
     m_tradeHistoryModel->clear();
+    m_migrationOrdersModel->clear();
     
     m_asksCount = 0;
     m_bidsCount = 0;
@@ -255,6 +292,7 @@ void SrvDexOrdersWorker::clear()
     emit historyUpdated();
     emit orderHistoryUpdated();
     emit tradeHistoryUpdated();
+    emit migrationOrdersUpdated();
 }
 
 void SrvDexOrdersWorker::setCurrentPair(const QString &baseToken, 
@@ -528,4 +566,107 @@ void SrvDexOrdersWorker::parseTradeEvents(const QByteArray &json, QList<SrvDexTr
         
         outList.append(item);
     }
+}
+
+void SrvDexOrdersWorker::parseMigrationOrders(const QByteArray &json, QList<SrvXchangeOrderItem> &outList)
+{
+    outList.clear();
+
+    if (json.isEmpty())
+    {
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    if (doc.isNull())
+    {
+        qWarning() << "[SrvDexOrdersWorker] Invalid migration orders JSON";
+        return;
+    }
+
+    QJsonObject rootObj = doc.object();
+
+    // Handle result wrapper
+    QJsonObject resultObj;
+    if (rootObj.contains("result"))
+    {
+        QJsonValue resultValue = rootObj.value("result");
+        if (resultValue.isArray() && !resultValue.toArray().isEmpty())
+        {
+            resultObj = resultValue.toArray().first().toObject();
+        }
+        else if (resultValue.isObject())
+        {
+            resultObj = resultValue.toObject();
+        }
+    }
+    else
+    {
+        resultObj = rootObj;
+    }
+
+    // Parse ORDERS array - format from DapGetXchangeOrdersList (transformed)
+    QJsonArray ordersArray = resultObj.value("ORDERS").toArray();
+    for (const QJsonValue &itemValue : ordersArray)
+    {
+        QJsonObject obj = itemValue.toObject();
+
+        SrvXchangeOrderItem item;
+        item.hash = obj.value("order_hash").toString();
+        item.status = obj.value("availability").toString();  // New field name: availability (cancel_only, migrate)
+        item.proposedAmount = obj.value("proposed_amount").toString();
+        item.remainingAmount = obj.value("amount").toString();
+        item.filledPct = obj.value("filled").toVariant().toDouble();
+        item.tokenBuy = obj.value("buy_token").toString();
+        item.tokenSell = obj.value("sell_token").toString();
+        item.rate = obj.value("rate").toString();
+        item.network = obj.value("network").toString();
+        item.ownerAddr = obj.value("owner_addr").toString();
+
+        // Parse created_unix (unix timestamp as string) - may not exist in new format
+        QString createdUnixStr = obj.value("created_unix").toString();
+        if (!createdUnixStr.isEmpty())
+        {
+            item.timestamp = createdUnixStr.toLongLong();
+        }
+        else
+        {
+            // Use current time if no timestamp available
+            item.timestamp = QDateTime::currentSecsSinceEpoch();
+        }
+        
+        // Use created for fullDate or generate from pair
+        item.fullDate = obj.value("created").toString();
+        if (item.fullDate.isEmpty())
+        {
+            item.fullDate = obj.value("pair").toString();  // Use pair as identifier in new format
+        }
+        item.date = formatDate(item.timestamp);
+        
+        // Set compatible fields for QML delegate
+        item.baseToken = item.tokenSell;   // What seller offers
+        item.quoteToken = item.tokenBuy;   // What seller wants
+        item.amount = item.remainingAmount;
+        item.side = "ASK";                 // xchange orders are always sell orders
+        item.price = item.rate;
+
+        outList.append(item);
+    }
+}
+
+void SrvDexOrdersWorker::updateMigrationOrders(const QByteArray &json)
+{
+    QList<SrvXchangeOrderItem> orders;
+    parseMigrationOrders(json, orders);
+
+    // Sort by timestamp descending (newest first)
+    std::sort(orders.begin(), orders.end(), [](const SrvXchangeOrderItem &a, const SrvXchangeOrderItem &b)
+    {
+        return a.timestamp > b.timestamp;
+    });
+
+    qDebug() << "[SrvDexOrdersWorker] Migration orders:" << orders.size();
+
+    m_migrationOrdersModel->updateModel(orders);
+    emit migrationOrdersUpdated();
 }

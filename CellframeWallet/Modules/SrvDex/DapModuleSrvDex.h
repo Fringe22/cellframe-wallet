@@ -85,6 +85,7 @@ public:
     Q_INVOKABLE void requestAllOrders();
     Q_INVOKABLE void requestMyOrders(const QString &seller);
     Q_INVOKABLE void requestOrderHistory(const QString &address = QString());
+    Q_INVOKABLE void requestMigrationOrders(const QString &ownerAddr);
     Q_INVOKABLE void resetWalletData();
     Q_INVOKABLE void requestTrades();
     Q_INVOKABLE void requestChartHistory(const QString &timeframe = "1h");
@@ -125,6 +126,12 @@ public:
                                    const QString &leftoverRate = QString());
     Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller, 
                                         const QString &fee, int limit = 0);
+    
+    // Migration commands for legacy xchange orders
+    Q_INVOKABLE void migrateOrder(const QString &wallet, const QString &orderHash,
+                                   const QString &rate, const QString &fee);
+    Q_INVOKABLE void cancelXchangeOrder(const QString &wallet, const QString &orderHash,
+                                         const QString &fee);
 
     // Current pair management
     Q_INVOKABLE void setCurrentPair(const QString &baseToken, 
@@ -195,6 +202,14 @@ signals:
     void cancelAllCompleted(const QVariantMap &result);
     void transactionError(const QString &operation, const QString &error);
     
+    // Migration signals
+    void orderMigrated(const QVariantMap &result);
+    void xchangeOrderCancelled(const QVariantMap &result);
+    void migrateOrderCompleted(const QVariantMap &result);
+    void migrateOrderError(const QString &error);
+    void cancelXchangeOrderCompleted(const QVariantMap &result);
+    void cancelXchangeOrderError(const QString &error);
+    
     // Order details signal
     void orderDetailsReceived(const QString &orderHash, const QVariantList &events);
 
@@ -206,6 +221,7 @@ protected slots:
     void onOrderHistoryResponse(const QVariant &rcvData);
     void onOrderSummaryAsSellerResponse(const QVariant &rcvData);
     void onTradeHistoryResponse(const QVariant &rcvData);
+    void onMigrationOrdersResponse(const QVariant &rcvData);
     void onTradesResponse(const QVariant &rcvData);
     void onSlippageResponse(const QVariant &rcvData);
     void onTvlResponse(const QVariant &rcvData);
@@ -222,6 +238,8 @@ protected slots:
     void onPurchaseMultiResponse(const QVariant &rcvData);
     void onPurchaseAutoResponse(const QVariant &rcvData);
     void onCancelAllResponse(const QVariant &rcvData);
+    void onMigrateOrderResponse(const QVariant &rcvData);
+    void onCancelXchangeOrderResponse(const QVariant &rcvData);
 
 private slots:
     void slotUpdateData() override;
@@ -259,6 +277,7 @@ private:
     QString m_low24h;
     QString m_currentTradeHistoryAddress;
     QString m_currentMyOrdersAddress;  // Track current address for My orders requests
+    QString m_currentMigrationAddress; // Track current address for migration orders
     QString m_pendingOrderDetailsHash; // Track order hash for details request
     bool m_isLoading;
     bool m_hasData;

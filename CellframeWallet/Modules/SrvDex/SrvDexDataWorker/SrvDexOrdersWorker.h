@@ -29,6 +29,7 @@ class SrvDexOrdersWorker : public QObject
     Q_PROPERTY(int historyCount READ historyCount NOTIFY historyUpdated)
     Q_PROPERTY(int orderHistoryCount READ orderHistoryCount NOTIFY orderHistoryUpdated)
     Q_PROPERTY(int tradeHistoryCount READ tradeHistoryCount NOTIFY tradeHistoryUpdated)
+    Q_PROPERTY(int migrationOrdersCount READ migrationOrdersCount NOTIFY migrationOrdersUpdated)
     Q_PROPERTY(int asksCount READ asksCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(int bidsCount READ bidsCount NOTIFY allOrdersUpdated)
     Q_PROPERTY(QString sideFilter READ sideFilter WRITE setSideFilter NOTIFY sideFilterChanged)
@@ -63,11 +64,17 @@ public:
     Q_INVOKABLE void updateTradeHistory(const QByteArray &json);
 
     /**
+     * @brief Update migration orders from srv_xchange orders response
+     */
+    Q_INVOKABLE void updateMigrationOrders(const QByteArray &json);
+
+    /**
      * @brief Clear trade history (hard reset), used on wallet/pair change
      */
     Q_INVOKABLE void clearTradeHistory();
     Q_INVOKABLE void clearMyOrders();
     Q_INVOKABLE void clearWalletData();
+    Q_INVOKABLE void clearMigrationOrders();
 
     /**
      * @brief Get order by hash
@@ -80,6 +87,7 @@ public:
     SrvDexOrderModel* historyModel() const { return m_historyModel; }
     SrvDexOrderHistoryModel* orderHistoryModel() const { return m_orderHistoryModel; }
     SrvDexTradeHistoryModel* tradeHistoryModel() const { return m_tradeHistoryModel; }
+    SrvXchangeOrderModel* migrationOrdersModel() const { return m_migrationOrdersModel; }
 
     // Property getters
     int allOrdersCount() const { return m_allOrdersModel->size(); }
@@ -87,6 +95,7 @@ public:
     int historyCount() const { return m_historyModel->size(); }
     int orderHistoryCount() const { return m_orderHistoryModel->size(); }
     int tradeHistoryCount() const { return m_tradeHistoryModel->size(); }
+    int migrationOrdersCount() const { return m_migrationOrdersModel->size(); }
     int asksCount() const { return m_asksCount; }
     int bidsCount() const { return m_bidsCount; }
     QString sideFilter() const { return m_sideFilter; }
@@ -107,6 +116,7 @@ signals:
     void historyUpdated();
     void orderHistoryUpdated();
     void tradeHistoryUpdated();
+    void migrationOrdersUpdated();
     void sideFilterChanged();
 
 private:
@@ -114,6 +124,7 @@ private:
     void applyFiltersToModel(const QList<SrvDexOrderItem> &source, SrvDexOrderModel *model);
     void parseSummary(const QByteArray &json, QList<SrvDexOrderHistoryItem> &outList);
     void parseTradeEvents(const QByteArray &json, QList<SrvDexTradeHistoryItem> &outList);
+    void parseMigrationOrders(const QByteArray &json, QList<SrvXchangeOrderItem> &outList);
     void updateOrderHistoryModel();
     QString formatDate(qint64 timestamp) const;
 
@@ -126,6 +137,7 @@ private:
     SrvDexOrderModel *m_historyModel;
     SrvDexOrderHistoryModel *m_orderHistoryModel;    // Order history from -view summary -seller
     SrvDexTradeHistoryModel *m_tradeHistoryModel;    // Trade history from -view events -buyer
+    SrvXchangeOrderModel *m_migrationOrdersModel;    // Legacy srv_xchange orders for migration
     
     // Raw data storage
     QList<SrvDexOrderItem> m_allOrdersRaw;

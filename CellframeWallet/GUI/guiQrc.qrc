@@ -760,6 +760,8 @@
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexConfirmPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexCancelPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexDonePopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexMigratePopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexLegacyCancelPopup.qml</file>
         <file>horizontalMode/forms/Dex/DapDexScreen.qml</file>
         <file>horizontalMode/forms/Dex/DapDexTab.qml</file>
         <file>horizontalMode/forms/Dex/Components/TopRow.qml</file>

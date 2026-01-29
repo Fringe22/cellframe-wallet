@@ -179,6 +179,7 @@ Rectangle {
     // Helper properties for delegate logic
     property bool isTradeHistory: currentTab === 2
     property bool isMyOrdersHistory: currentTab === 1 && myOrdersSubTab === 1
+    property bool isMigrationTab: currentTab === 1 && myOrdersSubTab === 2
     property bool isOrderHistory: isTradeHistory || isMyOrdersHistory
 
     // Side filter: "All", "Buy", "Sell"
@@ -236,7 +237,7 @@ Rectangle {
             // My orders subtabs: 0 = Active, 1 = History, 2 = Migration
             if (myOrdersSubTab === 0) return myOrdersModel
             if (myOrdersSubTab === 1) return orderHistoryModel
-            return null // Migration - empty
+            return srvXchangeMigrationOrdersModel // Migration - legacy xchange orders
         case 2:
             return tradeHistoryModel
         default:
@@ -249,6 +250,7 @@ Rectangle {
     property int myOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.myOrdersCount : 0
     property int orderHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.orderHistoryCount : 0
     property int tradeHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.tradeHistoryCount : 0
+    property int migrationOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.migrationOrdersCount : 0
     
     // Subtab for My orders: 0 = Active, 1 = History, 2 = Migration
     property int myOrdersSubTab: 0
@@ -354,6 +356,7 @@ Rectangle {
         {
             srvDexModule.requestMyOrders(myAddress)
             srvDexModule.requestOrderHistory(myAddress)
+            srvDexModule.requestMigrationOrders(myAddress)
         }
         else
         {
@@ -378,7 +381,16 @@ Rectangle {
             var myAddress = walletModule.getAddressWallet(network, walletName) || ""
             if (myAddress)
             {
-                srvDexModule.requestMyOrders(myAddress)
+                // Request based on subtab
+                if (myOrdersSubTab === 2)
+                {
+                    // Migration subtab - request legacy xchange orders
+                    srvDexModule.requestMigrationOrders(myAddress)
+                }
+                else
+                {
+                    srvDexModule.requestMyOrders(myAddress)
+                }
             }
         }
         else if (currentTab === 2)
@@ -591,7 +603,7 @@ Rectangle {
                 Text {
                     id: migrationChipText
                     anchors.centerIn: parent
-                    text: qsTr("Migration")
+                    text: qsTr("Migration") + " (" + root.migrationOrdersCount + ")"
                     font: mainFont.dapFont.semiBold12
                     color: root.myOrdersSubTab === 2 ? currTheme.white : currTheme.lightGray
                 }
@@ -613,7 +625,7 @@ Rectangle {
             spacing: 0
 
             Text {
-                Layout.preferredWidth: 78 * pt
+                Layout.preferredWidth: root.isMigrationTab ? 100 * pt : 78 * pt
                 verticalAlignment: Text.AlignVCenter
                 leftPadding: 8 * pt
                 rightPadding: 8 * pt
@@ -656,13 +668,14 @@ Rectangle {
             }
 
             Text {
-                Layout.preferredWidth: 67 * pt
+                Layout.preferredWidth: root.isMigrationTab ? 0 : 67 * pt
                 verticalAlignment: Text.AlignVCenter
                 leftPadding: 8 * pt
                 rightPadding: 8 * pt
                 text: qsTr("Date")
                 font: mainFont.dapFont.semiBold12
                 color: currTheme.lightGray
+                visible: !root.isMigrationTab
             }
 
             Text {
@@ -712,14 +725,40 @@ Rectangle {
 
                     // Pair column
                     Item {
-                        Layout.preferredWidth: 78 * pt
+                        Layout.preferredWidth: root.isMigrationTab ? 100 * pt : 78 * pt
                         Layout.fillHeight: true
                         
                         property bool isSell: root.isOrderHistory
                             ? (model && model.side === "ask")
                             : (model && model.side === "ASK")
 
+                        // Migration layout (vertical: Migration text + pair)
+                        Column {
+                            visible: root.isMigrationTab
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8 * pt
+                            spacing: 0
+
+                            Text {
+                                text: qsTr("Migration")
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                font.weight: Font.Normal
+                                color: "#F0DA65"  // status-warning yellow
+                            }
+
+                            Text {
+                                text: model && model.baseToken && model.quoteToken ? model.baseToken + "/" + model.quoteToken : ""
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                color: currTheme.white
+                            }
+                        }
+
+                        // Normal layout (horizontal with icons)
                         Row {
+                            visible: !root.isMigrationTab
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 0
 
@@ -808,47 +847,106 @@ Rectangle {
                             )
                         }
 
-                        Row {
-                            id: availableTextRow
+                        // Show progress bar for My Orders Active only
+                        property bool showProgressBar: root.currentTab === 1 && root.myOrdersSubTab === 0
+                        property double filledPct: model && model.filledPct !== undefined ? model.filledPct : 0
+
+                        Column {
+                            id: availableContentColumn
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.leftMargin: 8 * pt
-                            spacing: 0
+                            spacing: 4 * pt
 
-                            Text {
-                                text: "-"
-                                font.family: "Roboto Mono"
-                                font.pixelSize: 12 * pt
-                                color: currTheme.red
+                            // Text row with its own MouseArea for tooltip
+                            Item {
+                                id: availableTextContainer
+                                width: availableTextRow.width
+                                height: availableTextRow.height
+
+                                Row {
+                                    id: availableTextRow
+                                    spacing: 0
+
+                                    Text {
+                                        text: "-"
+                                        font.family: "Roboto Mono"
+                                        font.pixelSize: 12 * pt
+                                        color: currTheme.red
+                                    }
+
+                                    Text {
+                                        text: truncateValue(availableColumn.fullValue, availableColumn.availableToken, 15)
+                                        font.family: "Roboto Mono"
+                                        font.pixelSize: 12 * pt
+                                        color: currTheme.red
+                                    }
+
+                                    Text {
+                                        text: " " + availableColumn.availableToken
+                                        font.family: "Roboto Mono"
+                                        font.pixelSize: 12 * pt
+                                        color: currTheme.lightGray
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: availableMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                DapCustomToolTip {
+                                    visible: availableMouse.containsMouse && (availableColumn.fullValue.length + availableColumn.availableToken.length + 2) > 16
+                                    contentText: "-" + availableColumn.fullValue + " " + availableColumn.availableToken
+                                    x: availableTextRow.width / 2 - width / 2
+                                    onVisibleChanged: updatePos()
+                                    bottomRect.visible: false
+                                }
                             }
 
-                            Text {
-                                text: truncateValue(availableColumn.fullValue, availableColumn.availableToken, 15)
-                                font.family: "Roboto Mono"
-                                font.pixelSize: 12 * pt
-                                color: currTheme.red
+                            // Filled percentage progress bar
+                            Item {
+                                id: progressBarContainer
+                                visible: availableColumn.showProgressBar
+                                width: 96 * pt
+                                height: 8 * pt  // Larger hit area for hover
+
+                                Row {
+                                    anchors.centerIn: parent
+                                    width: parent.width
+                                    height: 2 * pt
+                                    spacing: 0
+
+                                    // Filled area (red)
+                                    Rectangle {
+                                        width: parent.width * (availableColumn.filledPct / 100)
+                                        height: parent.height
+                                        color: "#F65A5A"
+                                    }
+
+                                    // Remaining area (gray)
+                                    Rectangle {
+                                        width: parent.width * (1 - availableColumn.filledPct / 100)
+                                        height: parent.height
+                                        color: "#413F4D"
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: progressMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                DapCustomToolTip {
+                                    visible: progressMouse.containsMouse
+                                    contentText: availableColumn.fullValue + " " + availableColumn.availableToken + " " + qsTr("left")
+                                    x: parent.width / 2 - width / 2
+                                    onVisibleChanged: updatePos()
+                                    bottomRect.visible: false
+                                }
                             }
-
-                            Text {
-                                text: " " + availableColumn.availableToken
-                                font.family: "Roboto Mono"
-                                font.pixelSize: 12 * pt
-                                color: currTheme.lightGray
-                            }
-                        }
-
-                        MouseArea {
-                            id: availableMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                        }
-
-                        DapCustomToolTip {
-                            visible: availableMouse.containsMouse && (availableColumn.fullValue.length + availableColumn.availableToken.length + 2) > 16
-                            contentText: "-" + availableColumn.fullValue + " " + availableColumn.availableToken
-                            x: availableTextRow.x + availableTextRow.width / 2 - width / 2
-                            onVisibleChanged: updatePos()
-                            bottomRect.visible: false
                         }
                     }
 
@@ -985,11 +1083,12 @@ Rectangle {
                         }
                     }
 
-                    // Date column
+                    // Date column (hidden for Migration tab)
                     Item {
                         id: dateColumn
-                        Layout.preferredWidth: 67 * pt
+                        Layout.preferredWidth: root.isMigrationTab ? 0 : 67 * pt
                         Layout.fillHeight: true
+                        visible: !root.isMigrationTab
 
                         property string fullDateValue: root.isOrderHistory
                             ? (model && (model.lastEventDate || model.fullDate) ? (model.lastEventDate || model.fullDate) : "")
@@ -1108,6 +1207,209 @@ Rectangle {
                             }
                         }
                         
+                        // Migration: Cancel button (for cancel_only availability)
+                        Text {
+                            id: migrationCancelText
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8 * pt
+                            text: qsTr("Cancel")
+                            font.family: "Roboto Mono"
+                            font.weight: Font.Normal
+                            font.pixelSize: 12 * pt
+                            lineHeight: 16 * pt
+                            lineHeightMode: Text.FixedHeight
+                            horizontalAlignment: Text.AlignRight
+                            color: migrationCancelArea.containsMouse ? currTheme.white : "#B3A3FF"
+                            visible: root.isMigrationTab && model && model.status === "cancel_only"
+
+                            MouseArea {
+                                id: migrationCancelArea
+                                hoverEnabled: true
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked:
+                                {
+                                    if (model && model.hash)
+                                    {
+                                        console.log("Open cancel legacy popup for:", model.hash)
+                                        mainWindow.srvDexLegacyCancelPopup.show({
+                                            orderHash: model.hash,
+                                            pair: model.baseToken + "/" + model.quoteToken,
+                                            tokenSell: model.baseToken,
+                                            tokenBuy: model.quoteToken,
+                                            rate: model.price || model.rate || "",
+                                            amount: model.amount || "",
+                                            fee: "0.05"
+                                        })
+                                    }
+                                }
+                            }
+                        }
+                        
+                        // Migration: Action button with popup (for migrate availability)
+                        Item {
+                            id: migrationActionItem
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8 * pt
+                            width: migrationActionText.implicitWidth
+                            height: migrationActionText.implicitHeight
+                            visible: root.isMigrationTab && model && model.status === "migrate"
+                            
+                            property bool popupOpen: migrationActionPopup.visible
+                            property bool skipNextClick: false
+                            
+                            Text {
+                                id: migrationActionText
+                                text: qsTr("Action")
+                                font.family: "Roboto Mono"
+                                font.weight: Font.Normal
+                                font.pixelSize: 12 * pt
+                                lineHeight: 16 * pt
+                                lineHeightMode: Text.FixedHeight
+                                horizontalAlignment: Text.AlignRight
+                                color: migrationActionArea.containsMouse || migrationActionItem.popupOpen ? currTheme.white : "#B3A3FF"
+                            }
+                            
+                            MouseArea {
+                                id: migrationActionArea
+                                hoverEnabled: true
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked:
+                                {
+                                    if (migrationActionItem.skipNextClick)
+                                    {
+                                        migrationActionItem.skipNextClick = false
+                                        return
+                                    }
+                                    if (migrationActionPopup.visible)
+                                    {
+                                        migrationActionPopup.close()
+                                    }
+                                    else
+                                    {
+                                        migrationActionPopup.open()
+                                    }
+                                }
+                            }
+                            
+                            Popup {
+                                id: migrationActionPopup
+                                x: -width + migrationActionItem.width
+                                y: migrationActionItem.height + 4 * pt
+                                width: 120 * pt
+                                padding: 8 * pt
+                                topPadding: 8 * pt
+                                bottomPadding: 8 * pt
+                                leftPadding: 0
+                                rightPadding: 0
+                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+                                
+                                onOpened: ordersList.activePopup = migrationActionPopup
+                                onClosed:
+                                {
+                                    if (ordersList.activePopup === migrationActionPopup) ordersList.activePopup = null
+                                    if (migrationActionArea.containsMouse) migrationActionItem.skipNextClick = true
+                                }
+                                
+                                background: Rectangle {
+                                    color: currTheme.mainBackground
+                                    border.color: currTheme.secondaryBackground
+                                    border.width: 1 * pt
+                                    radius: 12 * pt
+                                    
+                                    layer.enabled: true
+                                    layer.effect: DropShadow {
+                                        horizontalOffset: 0
+                                        verticalOffset: 4 * pt
+                                        radius: 8 * pt
+                                        samples: 17
+                                        color: "#26000000"
+                                    }
+                                }
+                                
+                                contentItem: Column {
+                                    spacing: 0
+                                    
+                                    // Migrate button row
+                                    Rectangle {
+                                        width: 120 * pt
+                                        height: 40 * pt
+                                        color: migrateRowArea.containsMouse ? currTheme.secondaryBackground : "transparent"
+                                        
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: 12 * pt
+                                            text: qsTr("Migrate")
+                                            font: mainFont.dapFont.semiBold14
+                                            color: migrateRowArea.containsMouse ? currTheme.white : currTheme.lightGray
+                                        }
+                                        
+                                        MouseArea {
+                                            id: migrateRowArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked:
+                                            {
+                                                migrationActionPopup.close()
+                                                console.log("Open migrate popup for:", model.hash)
+                                                mainWindow.srvDexMigratePopup.show({
+                                                    orderHash: model.hash || "",
+                                                    pair: model.baseToken + "/" + model.quoteToken,
+                                                    tokenSell: model.baseToken,
+                                                    tokenBuy: model.quoteToken,
+                                                    rate: model.rate || model.price || "",
+                                                    amount: model.amount || "",
+                                                    fee: "0.05"
+                                                })
+                                            }
+                                        }
+                                    }
+                                    
+                                    // Cancel button row
+                                    Rectangle {
+                                        width: 120 * pt
+                                        height: 40 * pt
+                                        color: cancelRowArea.containsMouse ? currTheme.secondaryBackground : "transparent"
+                                        
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: 12 * pt
+                                            text: qsTr("Cancel")
+                                            font: mainFont.dapFont.semiBold14
+                                            color: cancelRowArea.containsMouse ? currTheme.white : currTheme.lightGray
+                                        }
+                                        
+                                        MouseArea {
+                                            id: cancelRowArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked:
+                                            {
+                                                migrationActionPopup.close()
+                                                console.log("Open cancel legacy popup for:", model.hash)
+                                                mainWindow.srvDexLegacyCancelPopup.show({
+                                                    orderHash: model.hash || "",
+                                                    pair: model.baseToken + "/" + model.quoteToken,
+                                                    tokenSell: model.baseToken,
+                                                    tokenBuy: model.quoteToken,
+                                                    rate: model.rate || model.price || "",
+                                                    amount: model.amount || "",
+                                                    fee: "0.05"
+                                                })
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
@@ -1204,8 +1506,11 @@ Rectangle {
                             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
                             
                             // Calculate if popup should appear above or below
-                            // For Order History: 56 + 40 (details btn) + 1 (separator) = 97
-                            property real popupHeight: root.isMyOrdersHistory ? 97 * pt : 56 * pt
+                            // Base: 56pt (CFScan row), +40 (details btn) +1 (separator) for My Orders, +28 for fill policy
+                            property bool isMigrationTab: root.currentTab === 1 && root.myOrdersSubTab === 2
+                            property string policyValue: model ? (model.minFillPolicy ? model.minFillPolicy : "any") : "any"
+                            property bool hasFillPolicy: !root.isTradeHistory && !isMigrationTab
+                            property real popupHeight: (root.isMyOrdersHistory ? 97 * pt : 56 * pt) + (hasFillPolicy ? 28 * pt : 0)
                             property bool showAbove: false
                             
                             y: showAbove ? -popupHeight + 10 * pt : settingsItem.height - 10 * pt
@@ -1249,11 +1554,11 @@ Rectangle {
                                 padding: 8 * pt
                                 spacing: 0
 
-                                // Details button (for My Orders and Order History tabs)
+                                // Details button (for My Orders and Order History tabs, but not Migration)
                                 Item {
                                     width: 184 * pt
                                     height: 40 * pt
-                                    visible: root.currentTab === 1
+                                    visible: root.currentTab === 1 && !root.isMigrationTab
 
                                     Text {
                                         anchors.left: parent.left
@@ -1301,7 +1606,9 @@ Rectangle {
                                                 createdDate: root.isMyOrdersHistory ? (model.createdDate || "") : (model.date || ""),
                                                 eventsCount: root.isMyOrdersHistory ? (parseInt(model.eventsCount) || 0) : 0,
                                                 baseToken: model.baseToken || "",
-                                                quoteToken: model.quoteToken || ""
+                                                quoteToken: model.quoteToken || "",
+                                                minFillPolicy: model.minFillPolicy || "any",
+                                                minFillValue: model.minFillValue || ""
                                             }
                                             orderDetailsPopup.loadEvents()
                                             orderDetailsPopup.open()
@@ -1309,12 +1616,40 @@ Rectangle {
                                     }
                                 }
 
-                                // Separator (for My Orders and Order History tabs)
+                                // Fill Policy row (visible for all orders except trades/migration)
+                                Item {
+                                    width: 184 * pt
+                                    height: 28 * pt
+                                    visible: settingsPopup.hasFillPolicy
+
+                                    Text {
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 12 * pt
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: {
+                                            var policy = model ? (model.minFillPolicy || "any") : "any"
+                                            var value = model ? (model.minFillValue || "") : ""
+                                            var baseToken = model ? (model.baseToken || "") : ""
+                                            switch (policy) {
+                                                case "aon": return qsTr("Fill policy") + " AON"
+                                                case "min": return qsTr("Fill policy") + " Min " + value + " " + baseToken
+                                                case "min_percent": return qsTr("Fill policy") + " Min " + value + "%"
+                                                case "min_from_origin": return qsTr("Fill policy") + " Min " + value + "% " + qsTr("from origin")
+                                                case "any":
+                                                default: return qsTr("Fill policy") + " Any"
+                                            }
+                                        }
+                                        font: mainFont.dapFont.regular12
+                                        color: currTheme.lightGray
+                                    }
+                                }
+
+                                // Separator (for My Orders and Order History tabs, but not Migration)
                                 Rectangle {
                                     width: 176 * pt
                                     height: 1 * pt
                                     color: currTheme.secondaryBackground
-                                    visible: root.currentTab === 1
+                                    visible: root.currentTab === 1 && !root.isMigrationTab
                                     anchors.horizontalCenter: parent.horizontalCenter
                                 }
 
@@ -1415,7 +1750,7 @@ Rectangle {
                     anchors.leftMargin: 16 * pt
                     anchors.rightMargin: 16 * pt
                     height: 1 * pt
-                    color: "#292929"
+                    color: currTheme.thirdBackground
                     visible: index < ordersList.count - 1
                 }
             }
@@ -1773,10 +2108,39 @@ Rectangle {
                 }
             }
 
+            // Fill Policy row (visible for orders, not for trades)
+            Row {
+                id: fillPolicyRow
+                anchors.top: progressSection.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: 16 * pt
+                anchors.topMargin: 12 * pt
+                height: 20 * pt
+                visible: !root.isTradeHistory && (root.currentTab !== 1 || root.myOrdersSubTab !== 2)
+
+                Text {
+                    text: {
+                        var policy = orderDetailsPopup.orderData.minFillPolicy || "any"
+                        var value = orderDetailsPopup.orderData.minFillValue || ""
+                        var baseToken = orderDetailsPopup.orderData.baseToken || ""
+                        switch (policy) {
+                            case "aon": return qsTr("Fill policy") + " AON"
+                            case "min": return qsTr("Fill policy") + " Min " + value + " " + baseToken
+                            case "min_percent": return qsTr("Fill policy") + " Min " + value + "%"
+                            case "min_from_origin": return qsTr("Fill policy") + " Min " + value + "% " + qsTr("from origin")
+                            default: return qsTr("Fill policy") + " Any"
+                        }
+                    }
+                    font: mainFont.dapFont.regular12
+                    color: currTheme.lightGray
+                }
+            }
+
             // Timeline title
             Text {
                 id: timelineTitle
-                anchors.top: progressSection.bottom
+                anchors.top: fillPolicyRow.visible ? fillPolicyRow.bottom : progressSection.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 16 * pt
                 anchors.topMargin: 16 * pt

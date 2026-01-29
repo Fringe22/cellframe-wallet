@@ -59,6 +59,12 @@ PopupDoneCreateTX
                 case "cancel":
                     mainMessage = qsTr("Order\nCancelled!")
                     break
+                case "migrate":
+                    mainMessage = qsTr("Order\nMigrated!")
+                    break
+                case "cancelLegacy":
+                    mainMessage = qsTr("Legacy Order\nCancelled!")
+                    break
                 default:
                     mainMessage = qsTr("Transaction\nSuccessful!")
             }

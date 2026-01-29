@@ -6,6 +6,7 @@
 #include "SrvDexStatsItem.h"
 #include "SrvDexTradeHistoryItem.h"
 #include "SrvDexOrderHistoryItem.h"
+#include "SrvXchangeOrderItem.h"
 
 // Explicit template instantiations for SrvDex model types
 // Note: SrvDexTradeItem is NOT included - it's used internally with QHash, not DapGenericModel
@@ -36,6 +37,9 @@ template class DapGenericBridge<SrvDexTradeHistoryItem>;
 
 template class DapGenericModel<SrvDexOrderHistoryItem>;
 template class DapGenericBridge<SrvDexOrderHistoryItem>;
+
+template class DapGenericModel<SrvXchangeOrderItem>;
+template class DapGenericBridge<SrvXchangeOrderItem>;
 
 
 

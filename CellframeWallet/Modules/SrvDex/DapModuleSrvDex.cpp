@@ -359,6 +359,25 @@ void DapModuleSrvDex::requestOrderHistory(const QString &address)
     refreshTradeHistory();
 }
 
+void DapModuleSrvDex::requestMigrationOrders(const QString &ownerAddr)
+{
+    if (m_pairsWorker->network().isEmpty() || ownerAddr.isEmpty())
+    {
+        return;
+    }
+
+    m_currentMigrationAddress = ownerAddr;
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_ADDRESS] = ownerAddr;
+    // Note: new CLI format returns only open orders by default when filtering by address
+
+    DapTaskRunner::run("DapGetXchangeOrdersList", request,
+                       this, &DapModuleSrvDex::onMigrationOrdersResponse);
+}
+
 void DapModuleSrvDex::requestTrades()
 {
     if (m_pairsWorker->baseToken().isEmpty())
@@ -785,6 +804,52 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
                        this, &DapModuleSrvDex::onCancelAllResponse);
 }
 
+void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHash,
+                                    const QString &rate, const QString &fee)
+{
+    if (wallet.isEmpty() || orderHash.isEmpty() || rate.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("migrateOrder", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::FROM] = orderHash;
+    request[Dap::KeysParam::RATE] = rate;
+    request[Dap::KeysParam::FEE] = fee;
+
+    qDebug() << "[DapModuleSrvDex] migrateOrder:" << request;
+
+    DapTaskRunner::run("DapSrvDexMigrateTempCommand", request,
+                       this, &DapModuleSrvDex::onMigrateOrderResponse);
+}
+
+void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &orderHash,
+                                          const QString &fee)
+{
+    if (wallet.isEmpty() || orderHash.isEmpty() || fee.isEmpty())
+    {
+        emit transactionError("cancelXchangeOrder", "Missing required parameters");
+        return;
+    }
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::WALLET_NAME] = wallet;
+    request[Dap::KeysParam::TX_HASH] = orderHash;
+    request[Dap::KeysParam::FEE] = fee;
+
+    qDebug() << "[DapModuleSrvDex] cancelXchangeOrder:" << request;
+
+    // Use the xchange order remove request directly since there's no temp command
+    DapTaskRunner::run("DapXchangeOrderRemoveTempCommand", request,
+                       this, &DapModuleSrvDex::onCancelXchangeOrderResponse);
+}
+
 void DapModuleSrvDex::setCurrentPair(const QString &baseToken,
                                       const QString &quoteToken,
                                       const QString &network)
@@ -1002,6 +1067,54 @@ void DapModuleSrvDex::onTradeHistoryResponse(const QVariant &rcvData)
     if (m_ordersWorker)
     {
         m_ordersWorker->updateTradeHistory(json);
+    }
+}
+
+void DapModuleSrvDex::onMigrationOrdersResponse(const QVariant &rcvData)
+{
+    // The DapGetXchangeOrdersList returns data in a different format
+    // Extract the JSON from the response
+    QByteArray json;
+    
+    if (rcvData.canConvert<QByteArray>())
+    {
+        json = rcvData.toByteArray();
+    }
+    else if (rcvData.canConvert<QString>())
+    {
+        json = rcvData.toString().toUtf8();
+    }
+
+    if (json.isEmpty())
+    {
+        qWarning() << "[DapModuleSrvDex] Empty migration orders response";
+        return;
+    }
+
+    // Parse to extract orders for current network
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    if (doc.isNull())
+    {
+        qWarning() << "[DapModuleSrvDex] Invalid migration orders JSON";
+        return;
+    }
+
+    QJsonObject rootObj = doc.object();
+    QJsonObject resultObj = rootObj.value("result").toObject();
+    
+    // Get orders for current network
+    QString currentNetwork = m_pairsWorker->network();
+    QJsonArray ordersArray = resultObj.value(currentNetwork).toArray();
+    
+    // Re-pack into expected format for the worker
+    QJsonObject wrappedResult;
+    wrappedResult["ORDERS"] = ordersArray;
+    
+    QJsonDocument wrappedDoc(wrappedResult);
+    
+    if (m_ordersWorker)
+    {
+        m_ordersWorker->updateMigrationOrders(wrappedDoc.toJson());
     }
 }
 
@@ -1459,6 +1572,112 @@ void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
     // Refresh orders list
     requestAllOrders();
     refreshTradeHistory();
+}
+
+void DapModuleSrvDex::onMigrateOrderResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onMigrateOrderResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        QString error = "Empty response from node";
+        emit transactionError("migrateOrder", error);
+        emit migrateOrderError(error);
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
+    {
+        emit transactionError("migrateOrder", errorMsg);
+        emit migrateOrderError(errorMsg);
+        return;
+    }
+
+    // Parse result - check different formats
+    QVariantMap result;
+    if (rootObj.contains("result"))
+    {
+        QJsonValue resultVal = rootObj.value("result");
+        if (resultVal.isArray())
+        {
+            QJsonArray arr = resultVal.toArray();
+            if (!arr.isEmpty())
+                result = arr.first().toObject().toVariantMap();
+        }
+        else if (resultVal.isObject())
+        {
+            QJsonObject resultObj = resultVal.toObject();
+            if (resultObj.contains("value"))
+                result = resultObj.value("value").toObject().toVariantMap();
+            else
+                result = resultObj.toVariantMap();
+        }
+    }
+    
+    emit orderMigrated(result);
+    emit migrateOrderCompleted(result);
+
+    // Refresh orders lists
+    requestAllOrders();
+    requestMigrationOrders(m_currentMigrationAddress);
+    refreshTradeHistory();
+}
+
+void DapModuleSrvDex::onCancelXchangeOrderResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onCancelXchangeOrderResponse:" << rcvData;
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        QString error = "Empty response from node";
+        emit transactionError("cancelXchangeOrder", error);
+        emit cancelXchangeOrderError(error);
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    QString errorMsg = checkResponseErrors(rootObj);
+    if (!errorMsg.isEmpty())
+    {
+        emit transactionError("cancelXchangeOrder", errorMsg);
+        emit cancelXchangeOrderError(errorMsg);
+        return;
+    }
+
+    // Parse result - check different formats
+    QVariantMap result;
+    if (rootObj.contains("result"))
+    {
+        QJsonValue resultVal = rootObj.value("result");
+        if (resultVal.isArray())
+        {
+            QJsonArray arr = resultVal.toArray();
+            if (!arr.isEmpty())
+                result = arr.first().toObject().toVariantMap();
+        }
+        else if (resultVal.isObject())
+        {
+            QJsonObject resultObj = resultVal.toObject();
+            if (resultObj.contains("value"))
+                result = resultObj.value("value").toObject().toVariantMap();
+            else
+                result = resultObj.toVariantMap();
+        }
+    }
+    
+    emit xchangeOrderCancelled(result);
+    emit cancelXchangeOrderCompleted(result);
+
+    // Refresh migration orders list
+    requestMigrationOrders(m_currentMigrationAddress);
 }
 
 // Property getters

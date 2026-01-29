@@ -29,6 +29,7 @@ struct SrvDexOrderItem : public DapGenericItem
     QString quoteToken;
     QString minFillPolicy;  // any, aon, abs_sum, percent, percent_origin
     QString minFillValue;   // value for abs_sum/percent/percent_origin
+    double filledPct = 0.0; // Filled percentage (0-100)
 
     static constexpr auto fields()
     {
@@ -50,7 +51,8 @@ struct SrvDexOrderItem : public DapGenericItem
             std::make_pair("baseToken", &SrvDexOrderItem::baseToken),
             std::make_pair("quoteToken", &SrvDexOrderItem::quoteToken),
             std::make_pair("minFillPolicy", &SrvDexOrderItem::minFillPolicy),
-            std::make_pair("minFillValue", &SrvDexOrderItem::minFillValue)
+            std::make_pair("minFillValue", &SrvDexOrderItem::minFillValue),
+            std::make_pair("filledPct", &SrvDexOrderItem::filledPct)
         );
     }
 
