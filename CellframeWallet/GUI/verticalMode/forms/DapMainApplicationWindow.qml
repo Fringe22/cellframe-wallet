@@ -673,12 +673,17 @@ Page {
             mainMenu.pendingApproval = true
             mainMenu.setCurrentTab(0)
             
+            var bodyItems = [
+                { name: qsTr("dApp:"), info: proposalInfo.peerName || "Unknown" },
+                { name: qsTr("URL:"), info: proposalInfo.peerUrl || "", copyButton: true }
+            ]
+            // Add description if present
+            if (proposalInfo.peerDescription && proposalInfo.peerDescription !== "") {
+                bodyItems.push({ name: qsTr("Description:"), info: proposalInfo.peerDescription })
+            }
             var data = {
                 head: qsTr("Connection Request"),
-                body: [
-                    { name: qsTr("dApp:"), info: proposalInfo.peerName || "Unknown" },
-                    { name: qsTr("URL:"), info: proposalInfo.peerUrl || "", copyButton: true }
-                ],
+                body: bodyItems,
                 rawParams: proposalInfo,
                 confirmText: qsTr("Approve"),
                 cancelText: qsTr("Reject")

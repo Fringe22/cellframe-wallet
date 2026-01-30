@@ -182,8 +182,15 @@ QVariantList HttpProtocol::pendingProposals() const {
     QVariantList list;
     for (const auto& proposal : m_pendingProposals) {
         QVariantMap info;
+        info["id"] = proposal.proposalId;
         info["proposalId"] = proposal.proposalId;
+        info["peerName"] = proposal.dappName;
+        info["peerUrl"] = proposal.dappUrl;
+        info["peerDescription"] = proposal.dappDescription;
+        info["peerIcon"] = proposal.dappIcons.isEmpty() ? QString() : proposal.dappIcons.first();
+        info["peerIcons"] = proposal.dappIcons;
         info["site"] = proposal.site;
+        info["protocol"] = "http";
         info["timestamp"] = proposal.timestamp.toString(Qt::ISODate);
         list.append(info);
     }
@@ -456,18 +463,51 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
     // Create new proposal
     QString proposalId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     
-    // Extract dApp name from request params (if provided)
-    QString dappName = req.params.value("dappName").toString();
+    // Extract dApp metadata from request params
+    // Support both "name" (ConnectMethod standard) and "dappName" (legacy)
+    QString dappName = req.params.value("name").toString();
+    if (dappName.isEmpty()) {
+        dappName = req.params.value("dappName").toString();
+    }
     if (dappName.isEmpty()) {
         // Fallback: try to extract domain from origin
         QUrl url(req.origin);
         dappName = url.host().isEmpty() ? req.origin : url.host();
     }
     
+    // Extract URL from params or use origin
+    QString dappUrl = req.params.value("url").toString();
+    if (dappUrl.isEmpty()) {
+        dappUrl = req.origin;
+    }
+    
+    // Extract description
+    QString dappDescription = req.params.value("description").toString();
+    
+    // Extract icons array
+    QStringList iconsList;
+    QString iconsParam = req.params.value("icons").toString();
+    if (!iconsParam.isEmpty()) {
+        // Icons can be JSON array or comma-separated string
+        if (iconsParam.startsWith("[")) {
+            QJsonDocument iconsDoc = QJsonDocument::fromJson(iconsParam.toUtf8());
+            if (iconsDoc.isArray()) {
+                for (const auto& icon : iconsDoc.array()) {
+                    iconsList.append(icon.toString());
+                }
+            }
+        } else {
+            iconsList = iconsParam.split(",", Qt::SkipEmptyParts);
+        }
+    }
+    
     ConnectionProposal proposal;
     proposal.proposalId = proposalId;
     proposal.site = req.origin;
     proposal.dappName = dappName;
+    proposal.dappUrl = dappUrl;
+    proposal.dappDescription = dappDescription;
+    proposal.dappIcons = iconsList;
     proposal.socketId = req.socketId;
     proposal.timestamp = QDateTime::currentDateTime();
     
@@ -477,14 +517,17 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
     QVariantMap proposalInfo;
     proposalInfo["id"] = proposalId;           // Use "id" like WC for unified handling
     proposalInfo["proposalId"] = proposalId;   // Keep for backward compat
-    proposalInfo["peerName"] = dappName;       // Use dappName from request or fallback
-    proposalInfo["peerUrl"] = req.origin;
+    proposalInfo["peerName"] = dappName;
+    proposalInfo["peerUrl"] = dappUrl;
+    proposalInfo["peerDescription"] = dappDescription;
+    proposalInfo["peerIcon"] = iconsList.isEmpty() ? QString() : iconsList.first();
+    proposalInfo["peerIcons"] = iconsList;
     proposalInfo["site"] = req.origin;
     proposalInfo["protocol"] = "http";
     
     emit proposalReceived(proposalInfo);
     
-    qInfo() << LOG_TAG << "Connect request from" << req.origin << "dappName:" << dappName;
+    qInfo() << LOG_TAG << "Connect request from" << req.origin << "name:" << dappName << "url:" << dappUrl;
 }
 
 

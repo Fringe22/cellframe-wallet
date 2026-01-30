@@ -39,7 +39,10 @@ struct HttpRequest {
 struct ConnectionProposal {
     QString proposalId;
     QString site;
-    QString dappName;  // Human-readable dApp name from Connect request
+    QString dappName;        // Human-readable dApp name from Connect request
+    QString dappUrl;         // dApp URL (may differ from origin)
+    QString dappDescription; // dApp description
+    QStringList dappIcons;   // dApp icon URLs
     int socketId;
     QDateTime timestamp;
 };
