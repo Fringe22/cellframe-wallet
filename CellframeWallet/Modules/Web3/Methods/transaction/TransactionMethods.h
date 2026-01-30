@@ -332,7 +332,7 @@ public:
                 .aliases({"H"})
                 .internalKey(Dap::KeysParam::HASH_FORMAT)
                 .description("Hash output format (base58, hex)"),
-            Param::Optional("pkeyCert", ParamType::String)
+            Param::Optional("pKeyCert", ParamType::String)
                 .aliases({"pkey_cert"})
                 .internalKey(Dap::KeysParam::PKEY_CERT)
                 .description("Filter by condition public key hash"),
