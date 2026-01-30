@@ -8,6 +8,7 @@
 #include "WcCrypto.h"
 #include "../../Core/Web3Method.h"
 #include "../Web3ProtocolFactory.h"
+#include "ConfigData/ConfigDataManger.h"
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -539,37 +540,37 @@ void WcProtocol::sendSessionSettle(const QString& sessionTopic) {
 
 // ==================== Persistence ====================
 
-QString WcProtocol::sessionFilePath() const {
-    QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QDir().mkpath(path);
-    return path + "/wc_session.json";
-}
-
-void WcProtocol::saveSession() {
-    if (!m_session || m_session->topic().isEmpty()) {
+void WcProtocol::saveSession()
+{
+    if(!m_session || m_session->topic().isEmpty())
+    {
         clearSession();
         return;
     }
     
-    QFile file(sessionFilePath());
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(m_session->toJson()).toJson());
-    }
+    ConfigDataManger configMgr;
+    configMgr.getSettings()->setValue("web3/wc_session", 
+        QJsonDocument(m_session->toJson()).toJson(QJsonDocument::Compact));
 }
 
-void WcProtocol::loadSession() {
-    QFile file(sessionFilePath());
-    if (!file.exists() || !file.open(QIODevice::ReadOnly)) return;
+void WcProtocol::loadSession()
+{
+    ConfigDataManger configMgr;
+    QByteArray data = configMgr.getSettings()->value("web3/wc_session").toByteArray();
+    if(data.isEmpty()) return;
     
-    QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
-    if (doc.isObject() && m_session->fromJson(doc.object())) {
+    QJsonDocument doc = QJsonDocument::fromJson(data);
+    if(doc.isObject() && m_session->fromJson(doc.object()))
+    {
         qInfo() << LOG_TAG << "Session loaded:" << m_session->peerName();
         emit sessionEstablished(m_session);
     }
 }
 
-void WcProtocol::clearSession() {
-    QFile::remove(sessionFilePath());
+void WcProtocol::clearSession()
+{
+    ConfigDataManger configMgr;
+    configMgr.getSettings()->remove("web3/wc_session");
 }
 
 // ==================== Helpers ====================

@@ -210,7 +210,6 @@ private:
     
     // ==================== Session Persistence ====================
     
-    QString sessionsFilePath() const;
     void saveSessions();
     void loadSessions();
     

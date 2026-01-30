@@ -34,7 +34,7 @@ public:
     QString description() const override { return "Get detailed wallet data including balances"; }
     QString category() const override { return "wallet"; }
     bool requiresApproval() const override { return false; }
-    QString commandClass() const override { return "DapGetWalletInfoCommand"; }
+    QString commandClass() const override { return "DapGetWalletInfoManager"; }
     
     ParamList parameters() const override {
         return {
@@ -42,6 +42,10 @@ public:
                 .aliases({"walletName"})
                 .internalKey(Dap::KeysParam::WALLET_NAME)
                 .description("Wallet name"),
+            Param::Optional("network", ParamType::String)
+                .aliases({"net"})
+                .internalKey(Dap::KeysParam::NETWORK_NAME)
+                .description("Network name (optional, returns all networks if not specified)")
         };
     }
     
@@ -55,9 +59,9 @@ public:
         QJsonValue baseResult = Web3Method::postprocessResponse(result);
         
         // Then extract networks array
-        if (baseResult.isObject()) {
+        if(baseResult.isObject()) {
             QJsonObject obj = baseResult.toObject();
-            if (obj.contains("networks")) {
+            if(obj.contains("networks")) {
                 return obj["networks"];
             }
         }

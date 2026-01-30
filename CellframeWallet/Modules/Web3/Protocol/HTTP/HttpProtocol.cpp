@@ -7,6 +7,7 @@
 #include "HttpProtocol.h"
 #include "DapWebServerController.h"
 #include "../Web3ProtocolFactory.h"
+#include "ConfigData/ConfigDataManger.h"
 
 #include <QUuid>
 #include <QDebug>
@@ -747,83 +748,74 @@ void HttpProtocol::handleRequest(const QString& clientId, const QString& method,
 
 // ==================== Session Persistence ====================
 
-QString HttpProtocol::sessionsFilePath() const {
-    QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QDir().mkpath(path);
-    return path + "/http_sessions.json";
-}
-
-void HttpProtocol::saveSessions() {
+void HttpProtocol::saveSessions()
+{
     QJsonArray sessionsArray;
     
-    for (auto* session : m_sessions) {
-        if (!session->isExpired()) {
+    for(auto* session : m_sessions)
+    {
+        if(!session->isExpired())
+        {
             sessionsArray.append(session->toJson());
         }
     }
     
     // Also save valid tokens
     QJsonArray tokensArray;
-    for (const QString& token : m_validTokens) {
+    for(const QString& token : m_validTokens)
+    {
         tokensArray.append(token);
     }
     
-    QJsonObject root;
-    root["sessions"] = sessionsArray;
-    root["validTokens"] = tokensArray;
-    root["savedAt"] = QDateTime::currentDateTime().toSecsSinceEpoch();
+    ConfigDataManger configMgr;
+    auto* settings = configMgr.getSettings();
+    settings->setValue("web3/http_sessions", QJsonDocument(sessionsArray).toJson(QJsonDocument::Compact));
+    settings->setValue("web3/http_tokens", QJsonDocument(tokensArray).toJson(QJsonDocument::Compact));
     
-    QFile file(sessionsFilePath());
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(root).toJson());
-        file.close();
-        qDebug() << LOG_TAG << "Saved" << sessionsArray.size() << "sessions";
-    } else {
-        qWarning() << LOG_TAG << "Failed to save sessions:" << file.errorString();
-    }
+    qDebug() << LOG_TAG << "Saved" << sessionsArray.size() << "sessions";
 }
 
-void HttpProtocol::loadSessions() {
-    QFile file(sessionsFilePath());
-    if (!file.exists()) {
-        qDebug() << LOG_TAG << "No saved sessions file";
-        return;
-    }
-    
-    if (!file.open(QIODevice::ReadOnly)) {
-        qWarning() << LOG_TAG << "Failed to open sessions file:" << file.errorString();
-        return;
-    }
-    
-    QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
-    file.close();
-    
-    if (!doc.isObject()) {
-        qWarning() << LOG_TAG << "Invalid sessions file format";
-        return;
-    }
-    
-    QJsonObject root = doc.object();
+void HttpProtocol::loadSessions()
+{
+    ConfigDataManger configMgr;
+    auto* settings = configMgr.getSettings();
     
     // Load valid tokens
-    QJsonArray tokensArray = root["validTokens"].toArray();
-    for (const auto& tokenVal : tokensArray) {
-        m_validTokens.insert(tokenVal.toString());
+    QByteArray tokensData = settings->value("web3/http_tokens").toByteArray();
+    if(!tokensData.isEmpty())
+    {
+        QJsonArray tokensArray = QJsonDocument::fromJson(tokensData).array();
+        for(const auto& tokenVal : tokensArray)
+        {
+            m_validTokens.insert(tokenVal.toString());
+        }
     }
     
     // Load sessions
-    QJsonArray sessionsArray = root["sessions"].toArray();
+    QByteArray sessionsData = settings->value("web3/http_sessions").toByteArray();
+    if(sessionsData.isEmpty())
+    {
+        qDebug() << LOG_TAG << "No saved sessions";
+        return;
+    }
+    
+    QJsonArray sessionsArray = QJsonDocument::fromJson(sessionsData).array();
     int loadedCount = 0;
     int expiredCount = 0;
     
-    for (const auto& sessionVal : sessionsArray) {
+    for(const auto& sessionVal : sessionsArray)
+    {
         HttpSession* session = HttpSession::createFromJson(this, sessionVal.toObject());
-        if (session) {
-            if (session->isExpired()) {
+        if(session)
+        {
+            if(session->isExpired())
+            {
                 m_validTokens.remove(session->sessionId());
                 delete session;
                 expiredCount++;
-            } else {
+            }
+            else
+            {
                 m_sessions[session->sessionId()] = session;
                 loadedCount++;
                 
@@ -835,8 +827,9 @@ void HttpProtocol::loadSessions() {
     
     qInfo() << LOG_TAG << "Loaded" << loadedCount << "sessions," << expiredCount << "expired";
     
-    // Save to remove expired sessions from file
-    if (expiredCount > 0) {
+    // Save to remove expired sessions
+    if(expiredCount > 0)
+    {
         saveSessions();
     }
 }
