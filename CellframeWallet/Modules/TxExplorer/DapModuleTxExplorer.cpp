@@ -12,7 +12,6 @@
 #include <QDebug>
 #include "Helpers/DapCommandInvocationHelper.h"
 #include "handlers/Core/SessionRegistry.h"
-#include "handlers/Factory/DapTaskRunner.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 #include "Helpers/CommandKeys.h"
 

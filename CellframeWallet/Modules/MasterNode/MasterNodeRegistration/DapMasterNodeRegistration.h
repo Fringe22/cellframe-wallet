@@ -9,7 +9,6 @@
 #include "DapMasterNodeDataManager.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "DapCoin.h"
-#include "handlers/Factory/DapTaskRunner.h"
 #include "DataManager/DapDataManager.h"
 #include "Modules/MasterNode/MasterNodeRegistration/MasterNodeTypes.h"
 
