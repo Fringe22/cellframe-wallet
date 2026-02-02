@@ -1,4 +1,5 @@
 #include "SrvDexOrdersWorker.h"
+#include "Helpers/DapCoinCalculator.h"
 #include <QDebug>
 #include <QDateTime>
 #include <QHash>
@@ -75,18 +76,78 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         SrvDexOrderItem item;
         item.hash = orderObj.value("root").toString();
         item.tailHash = orderObj.value("tail").toString();
-        item.side = orderObj.value("side").toString();
+        item.side = orderObj.value("side").toString().toLower();  // normalize to lowercase
         item.price = orderObj.value("price").toString();
         item.valueSell = orderObj.value("value_sell").toString();
         item.seller = orderObj.value("seller").toString();
         
-        // Set amount fields
-        item.amountTotal = item.valueSell;
-        item.amount = item.valueSell;
-        item.filled = "0.00";
+        // Set amount fields for active orders
+        // value_sell = REMAINING locked amount (not initial!)
+        // 
+        // BID (buy CELL for tCELL):
+        //   - Locked: tCELL (quote) - value_sell is in tCELL
+        //   - Receives: CELL (base)
+        //   - Amount = initial locked tCELL
+        //   - Receive = CELL already received
+        //   - Remaining = CELL still to receive
+        //
+        // ASK (sell CELL for tCELL):
+        //   - Locked: CELL (base) - value_sell is in CELL
+        //   - Receives: tCELL (quote)
+        //   - Amount = initial locked CELL
+        //   - Receive = tCELL already received
+        //   - Remaining = tCELL still to receive
         
-        // Filled percentage (0-100)
+        // Filled percentage (0-100) - read FIRST before calculations!
         item.filledPct = orderObj.value("filled_pct").toDouble();
+        
+        DapCoinCalculator calc;
+        double filledPct = item.filledPct;
+        QString side = item.side.toLower();
+        
+        // Amount = initial LOCKED tokens (in locked token)
+        // Receive = already RECEIVED tokens (in receive token)
+        // Remaining = still to RECEIVE tokens (in receive token)
+        //
+        // BID: locked=quote(tCELL), receives=base(CELL)
+        // ASK: locked=base(CELL), receives=quote(tCELL)
+        
+        // Calculate initial locked: value_sell / (1 - pct/100)
+        // value_sell is remaining locked amount
+        if (filledPct > 0 && filledPct < 100) {
+            // Partially filled: calculate initial from remaining
+            QString divisor = QString::number((100.0 - filledPct) / 100.0, 'f', 18);
+            item.amountTotal = calc.divide(item.valueSell, divisor);
+        } else if (filledPct <= 0) {
+            // 0% filled - all still locked, value_sell = initial
+            item.amountTotal = item.valueSell;
+        } else {
+            // 100% filled - value_sell should be 0, but we need initial
+            // This case is rare for active orders (they get closed)
+            // Use value_sell as fallback (will be 0 or near 0)
+            item.amountTotal = item.valueSell;
+        }
+        
+        // Calculate spent locked amount
+        QString spentLocked = calc.subtract(item.amountTotal, item.valueSell);
+        
+        // Calculate filled (received) and remaining (to receive)
+        if (side == "bid" && !item.price.isEmpty() && item.price != "0") {
+            // BID: locked quote, receives base
+            // filled (CELL) = spentLocked / price
+            item.filled = calc.divide(spentLocked, item.price);
+            // remaining (CELL) = value_sell / price
+            item.amount = calc.divide(item.valueSell, item.price);
+        } else if (!item.price.isEmpty() && item.price != "0") {
+            // ASK: locked base, receives quote
+            // filled (tCELL) = spentLocked * price
+            item.filled = calc.multiply(spentLocked, item.price);
+            // remaining (tCELL) = value_sell * price
+            item.amount = calc.multiply(item.valueSell, item.price);
+        } else {
+            item.filled = "0";
+            item.amount = item.valueSell;
+        }
         
         // Parse "created" string like "Wed, 24 Dec 2025 13:38:57 +0700"
         QString createdStr = orderObj.value("created").toString();
@@ -410,7 +471,7 @@ void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderH
         item.lastTxHash = obj.value("tail").toString();
         item.status = obj.value("state").toString();
         item.filledPercent = obj.value("filled_pct").toInt();
-        item.side = obj.value("side").toString();
+        item.side = obj.value("side").toString().toLower();  // normalize to lowercase
         item.createdTs = obj.value("ts_created").toVariant().toLongLong();
         item.lastEventTs = obj.value("ts_last").toVariant().toLongLong();
         item.seller = obj.value("seller").toString();
@@ -426,12 +487,47 @@ void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderH
         item.createdDate = formatDate(item.createdTs);
         item.lastEventDate = formatDate(item.lastEventTs);
 
-        // Note: totalAmount, filledAmount, remainingAmount, price are not in summary
-        // They can be loaded via order details if needed
-        item.totalAmount = "";
-        item.filledAmount = "";
-        item.remainingAmount = "";
-        item.price = "";
+        // Parse amounts from summary
+        // Note: spent/received/remained contain token suffix (e.g. "10.0 CELL")
+        // We need to extract just the number
+        item.price = obj.value("rate").toString();
+        
+        QString spentStr = obj.value("spent").toString();
+        QString receivedStr = obj.value("received").toString();
+        QString remainedStr = obj.value("remained").toString();
+        
+        // Extract number (first space-separated part)
+        QString spentNum = spentStr.split(' ').first();
+        QString receivedNum = receivedStr.split(' ').first();
+        QString remainedNum = remainedStr.split(' ').first();
+        
+        // Amount = what was LOCKED (spent token)
+        // Receive/Remaining = what user GETS (received token)
+        // BID: locked QUOTE (tCELL), receives BASE (CELL)
+        // ASK: locked BASE (CELL), receives QUOTE (tCELL)
+        DapCoinCalculator calc;
+        QString side = item.side.toLower();
+        
+        // totalAmount = initial locked amount = spent + remained (in locked token)
+        item.totalAmount = calc.add(spentNum, remainedNum);
+        
+        if (side == "bid" && !item.price.isEmpty() && item.price != "0") {
+            // BID: locked quote, receives base
+            // filledAmount = received (already in base - what user got)
+            item.filledAmount = receivedNum;
+            // remainingAmount = remained / price (convert remaining locked to receive token)
+            item.remainingAmount = calc.divide(remainedNum, item.price);
+        } else if (side == "ask" && !item.price.isEmpty() && item.price != "0") {
+            // ASK: locked base, receives quote
+            // filledAmount = received (already in quote - what user got)
+            item.filledAmount = receivedNum;
+            // remainingAmount = remained * price (convert remaining locked to receive token)
+            item.remainingAmount = calc.multiply(remainedNum, item.price);
+        } else {
+            // Fallback
+            item.filledAmount = receivedNum;
+            item.remainingAmount = remainedNum;
+        }
         item.eventsCount = 0;
 
         outList.append(item);
@@ -460,14 +556,21 @@ void SrvDexOrdersWorker::updateTradeHistory(const QByteArray &json)
 
 void SrvDexOrdersWorker::updateOrderHistoryModel()
 {
-    // Filter: exclude open orders (shown in My Orders Active tab)
+    // Build set of active order hashes from My Orders
+    QSet<QString> activeOrderHashes;
+    for (int i = 0; i < m_myOrdersModel->size(); ++i)
+    {
+        activeOrderHashes.insert(m_myOrdersModel->at(i).hash);
+    }
+
+    // Filter: exclude orders that are still in My Orders Active
     QList<SrvDexOrderHistoryItem> filtered;
     filtered.reserve(m_sellerSummaryRaw.size());
 
     for (const SrvDexOrderHistoryItem &item : m_sellerSummaryRaw)
     {
-        // Skip open orders (they should be in My Orders Active, not History)
-        if (item.status == "open")
+        // Skip if order is still active (exists in My Orders)
+        if (activeOrderHashes.contains(item.orderRoot))
         {
             continue;
         }
@@ -547,7 +650,7 @@ void SrvDexOrdersWorker::parseTradeEvents(const QByteArray &json, QList<SrvDexTr
         item.txHash = obj.value("tx_hash").toString();
         item.prevTail = obj.value("prev_tail").toString();
         item.orderRoot = obj.value("order_root").toString();
-        item.side = obj.value("side").toString();
+        item.side = obj.value("side").toString().toLower();  // normalize to lowercase
         item.seller = obj.value("seller").toString();
         item.buyer = obj.value("buyer").toString();
         item.type = obj.value("type").toString();

@@ -20,37 +20,9 @@ Rectangle {
         onClicked: forceActiveFocus()
     }
 
-    // Dynamic height based on order type and widget states
-    // Base heights:
-    // Market: top(16) + tabs(24) + spacing(12) + payReceive(164) + spacing(12) + rate(16+8+12) + bottomSafe(68) = 348
-    // Limit:  top(16) + tabs(24) + spacing(12) + payReceive(164) + spacing(12) + price(76) + bottomSafe(68) = 388
-    // ByHash: top(16) + tabs(24) + spacing(12) + hash(76) + sp(12) + available(40) + sp(12) + payReceive(164) + sp(12) + rate(76) + bottomSafe(68) = 512
-    // Fee widget: collapsed=38, expanded=110
-    // Advanced widget: collapsed=38, expanded=156/202 (with leftover)
-    
-    // Fee widget height (hidden for byHash until order loaded)
-    readonly property bool feeVisible: orderType !== 2 || loadedOrder !== null
-    readonly property int feeWidgetHeight: feeVisible ? (feeWidget.expanded ? 110 : 38) : 0
-    // Advanced settings height (0 if hidden for byHash without loaded order)
-    readonly property bool advancedVisible: orderType !== 2 || loadedOrder !== null
-    readonly property int advancedWidgetHeight: advancedVisible ? (advancedSettingsWidget.expanded ? advancedSettingsWidget.expandedHeight : 38) : 0
-    // Spacing for widgets (fee and advanced conditional for byHash)
-    readonly property int widgetSpacing: {
-        // Each visible widget adds 12pt spacing
-        return (feeVisible ? 12 : 0) + (advancedVisible ? 12 : 0)
-    }
-    
-    implicitHeight: {
-        var baseHeight = 0
-        switch (orderType)
-        {
-            case 0: baseHeight = 324; break  // Market (rate 16pt, topMargin -4pt)
-            case 1: baseHeight = 388; break  // Limit
-            case 2: baseHeight = 460; break  // By hash (rate row 16pt like Market)
-            default: baseHeight = 328
-        }
-        return (baseHeight + feeWidgetHeight + advancedWidgetHeight + widgetSpacing) * pt
-    }
+    // Use natural height from internal ColumnLayout
+    // topMargin(16) + content + bottomMargin(0) 
+    implicitHeight: mainLayout.implicitHeight + 16 * pt
     
     clip: true
     
@@ -225,6 +197,82 @@ Rectangle {
         root.loadedOrderReceiveToken = ""
         root.loadedOrderMinFillPolicy = "any"
         root.loadedOrderMinFillValue = ""
+        root.fillPolicyError = ""
+        // Clear amounts for Total reset
+        root.payAmount = ""
+        root.receiveAmount = ""
+        root.clearInputFields()
+    }
+    
+    // Validate fill policy for By Hash orders
+    function validateFillPolicy()
+    {
+        root.fillPolicyError = ""
+        
+        if (root.orderType !== 2 || !root.loadedOrder) return true
+        
+        var receiveAmount = root.receiveAmount || "0"
+        var orderAmount = root.loadedOrderAmount || "0"
+        var policy = root.loadedOrderMinFillPolicy
+        var minValue = root.loadedOrderMinFillValue || "0"
+        var token = root.loadedOrderReceiveToken || ""
+        
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Validating fill policy',data:{receiveAmount:receiveAmount,orderAmount:orderAmount,policy:policy,minValue:minValue,token:token},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
+        // #endregion
+        
+        // Check maximum available
+        if (coinCalculator.isGreater(receiveAmount, orderAmount))
+        {
+            root.fillPolicyError = qsTr("Maximum available: ") + orderAmount + " " + token
+            // #region agent log
+            fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: Maximum exceeded',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
+            // #endregion
+            return false
+        }
+        
+        // AON - must buy entire order
+        if (policy === "aon")
+        {
+            if (receiveAmount !== orderAmount && coinCalculator.isLess(receiveAmount, orderAmount))
+            {
+                root.fillPolicyError = qsTr("AoN policy: You must buy the entire order (") + orderAmount + " " + token + ")"
+                // #region agent log
+                fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: AON policy',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'C'})}).catch(()=>{});
+                // #endregion
+                return false
+            }
+        }
+        // Min percent from origin (original order amount)
+        else if (policy === "min_from_origin")
+        {
+            if (coinCalculator.isLess(receiveAmount, minValue))
+            {
+                root.fillPolicyError = qsTr("Minimum from origin required: ") + minValue + " " + token
+                // #region agent log
+                fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: Min from origin',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'D'})}).catch(()=>{});
+                // #endregion
+                return false
+            }
+        }
+        // Min percent (from current remaining)
+        else if (policy === "min_percent")
+        {
+            if (coinCalculator.isLess(receiveAmount, minValue))
+            {
+                root.fillPolicyError = qsTr("Minimum required: ") + minValue + " " + token
+                // #region agent log
+                fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: Min percent',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'E'})}).catch(()=>{});
+                // #endregion
+                return false
+            }
+        }
+        
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Validation passed',data:{receiveAmount:receiveAmount,orderAmount:orderAmount},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'F'})}).catch(()=>{});
+        // #endregion
+        
+        return true
     }
 
     // Set order for purchase from external source (e.g. OrdersTabs)
@@ -232,6 +280,9 @@ Rectangle {
     {
         // Switch to By Hash tab
         root.orderType = 2
+        
+        // Clear previous order data first
+        root.clearLoadedOrder()
         
         // Fill order data
         root.loadedOrder = orderData
@@ -530,6 +581,10 @@ Rectangle {
     property string loadedOrderReceiveToken: ""
     property string loadedOrderMinFillPolicy: "any"
     property string loadedOrderMinFillValue: ""
+    
+    // Validation error for fill policy
+    property string fillPolicyError: ""
+    property bool hasValidationError: fillPolicyError !== ""
     
     // Loading state for transaction
     property bool isLoading: false
@@ -1383,6 +1438,11 @@ Rectangle {
         ColumnLayout {
             spacing: 12 * pt
 
+            // Disabled state colors from theme
+            readonly property color disabledBg: currTheme.mainBackground
+            readonly property color disabledText: currTheme.grayDark
+            readonly property bool isLoaded: root.loadedOrder !== null
+
             // Handle order data loaded signal
             Connections {
                 target: root
@@ -1390,8 +1450,26 @@ Rectangle {
                 {
                     hashInput.text = root.orderHash
                     hashInput.cursorPosition = 0
-                    byHashPayBlock.text = ""
-                    byHashReceiveBlock.text = ""
+                    
+                    // For AON - auto-fill with full order amount
+                    if (root.loadedOrderMinFillPolicy === "aon")
+                    {
+                        var rate = root.loadedOrderRate
+                        var maxReceive = root.loadedOrderAmount
+                        var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                        var isAsk = (orderSide === "ASK")
+                        var maxPay = root.calculate(maxReceive, rate, isAsk)
+                        byHashPayBlock.text = maxPay
+                        root.payAmount = maxPay
+                        byHashReceiveBlock.text = maxReceive
+                        root.receiveAmount = maxReceive
+                    }
+                    else
+                    {
+                        byHashPayBlock.text = ""
+                        byHashReceiveBlock.text = ""
+                    }
+                    root.validateFillPolicy()
                 }
                 function onClearInputFields()
                 {
@@ -1400,294 +1478,484 @@ Rectangle {
                 }
             }
 
-            // Hash input
+            // Hash input (48pt height, no label)
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 76 * pt
-                Layout.maximumHeight: 76 * pt
+                Layout.preferredHeight: 48 * pt
                 color: currTheme.thirdBackground
                 radius: 4 * pt
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12 * pt
-                    anchors.top: parent.top
-                    anchors.topMargin: 12 * pt
-                    text: qsTr("Order hash")
-                    font: mainFont.dapFont.semiBold12
-                    color: currTheme.lightGray
-                }
-
-                RowLayout {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.leftMargin: 12 * pt
-                    anchors.rightMargin: 12 * pt
-                    anchors.bottomMargin: 12 * pt
-                    spacing: 8 * pt
-
-                    DapTextField {
-                        id: hashInput
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 32 * pt
-                        topPadding: 0
-                        bottomPadding: 0
-                        verticalAlignment: TextInput.AlignVCenter
-                        font: mainFont.dapFont.semiBold18
-                        backgroundColor: "transparent"
-                        defaultPlaceholderText: "0x..."
-                        validator: RegularExpressionValidator { regularExpression: /[0-9A-Za-zx]*/ }
-                        onTextChanged:
-                        {
-                            root.orderHash = text
-                            if (text === "") root.clearLoadedOrder()
-                        }
-                        onActiveFocusChanged:
-                        {
-                            if (!activeFocus && text === "")
-                                placeholderText = defaultPlaceholderText
-                        }
-
-                        DapContextMenu {}
-                    }
-
-                    Rectangle {
-                        id: updateHashBtn
-                        Layout.preferredWidth: 60 * pt
-                        Layout.preferredHeight: 24 * pt
-                        radius: 4 * pt
-                        visible: root.loadedOrder !== null
-                        color: updateHashArea.containsMouse ? currTheme.greenHover : currTheme.green
-                        Behavior on color { ColorAnimation { duration: 150 } }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: qsTr("Update")
-                            font: mainFont.dapFont.semiBold12
-                            color: currTheme.secondaryBackground
-                        }
-
-                        MouseArea {
-                            id: updateHashArea
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            hoverEnabled: true
-                            onClicked:
-                            {
-                                root.forceActiveFocus()
-                                hashInput.cursorPosition = 0
-                                if (root.orderHash)
-                                {
-                                    if (!root.loadOrderByHash(root.orderHash))
-                                    {
-                                        root.clearLoadedOrder()
-                                        byHashPayBlock.text = ""
-                                        byHashReceiveBlock.text = ""
-                                        showInfoNotification(qsTr("Order removed"), "no_icon.svg")
-                                    }
-                                    else
-                                    {
-                                        showInfoNotification(qsTr("Order updated"), "check_icon.svg")
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        id: loadHashBtn
-                        Layout.preferredWidth: 60 * pt
-                        Layout.preferredHeight: 24 * pt
-                        radius: 4 * pt
-                        color: loadHashArea.containsMouse ? currTheme.mainButtonColorNormal1 : currTheme.primaryPurple
-                        Behavior on color { ColorAnimation { duration: 150 } }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: qsTr("Load")
-                            font: mainFont.dapFont.semiBold12
-                            color: currTheme.secondaryBackground
-                        }
-
-                        MouseArea {
-                            id: loadHashArea
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            hoverEnabled: true
-                            onClicked:
-                            {
-                                root.forceActiveFocus()
-                                hashInput.cursorPosition = 0
-                                if (!root.orderHash || root.orderHash === "")
-                                {
-                                    showInfoNotification(qsTr("Enter order hash"), "no_icon.svg")
-                                    return
-                                }
-                                if (root.loadOrderByHash(root.orderHash))
-                                {
-                                    showInfoNotification(qsTr("Order loaded"), "check_icon.svg")
-                                }
-                                else
-                                {
-                                    showInfoNotification(qsTr("Order not found"), "no_icon.svg")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Available amount (always visible, disabled when no order)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40 * pt
-                Layout.maximumHeight: 40 * pt
-                color: currTheme.thirdBackground
-                radius: 4 * pt
-                opacity: root.loadedOrder !== null ? 1.0 : 0.5
-
-                RowLayout {
+                DapTextField {
+                    id: hashInput
                     anchors.fill: parent
                     anchors.leftMargin: 12 * pt
                     anchors.rightMargin: 12 * pt
-                    spacing: 8 * pt
-
-                    Text {
-                        text: qsTr("Available amount")
-                        font: mainFont.dapFont.semiBold12
-                        color: currTheme.lightGray
+                    topPadding: 0
+                    bottomPadding: 0
+                    verticalAlignment: TextInput.AlignVCenter
+                    font: mainFont.dapFont.semiBold15
+                    backgroundColor: "transparent"
+                    defaultPlaceholderText: qsTr("Type or paste order hash")
+                    validator: RegularExpressionValidator { regularExpression: /[0-9A-Za-zx]*/ }
+                    onTextChanged:
+                    {
+                        root.orderHash = text
+                        if (text === "") root.clearLoadedOrder()
+                    }
+                    onActiveFocusChanged:
+                    {
+                        if (!activeFocus && text === "")
+                            placeholderText = defaultPlaceholderText
                     }
 
-                    Item { Layout.fillWidth: true }
-
-                    Text {
-                        text: root.loadedOrder !== null 
-                            ? (root.loadedOrderAmount + " " + root.loadedOrderReceiveToken)
-                            : "---"
-                        font: mainFont.dapFont.semiBold14
-                        color: currTheme.white
-                    }
+                    DapContextMenu {}
                 }
             }
 
-            // Pay/Receive container using TokenInputBlock (no swap button)
-            Item {
+            // Find button (36pt)
+            DapButton {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 76 * pt + 12 * pt + 76 * pt
-                Layout.maximumHeight: 76 * pt + 12 * pt + 76 * pt
-                opacity: root.loadedOrder !== null ? 1.0 : 0.5
+                Layout.preferredHeight: 36 * pt
+                radius: 4 * pt
+                horizontalAligmentText: Text.AlignHCenter
+                indentTextRight: 0
+                textButton: ""
 
-                // You pay input (using TokenInputBlock without dropdown arrow)
-                TokenInputBlock {
-                    id: byHashPayBlock
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    label: qsTr("You pay")
-                    token: root.loadedOrder !== null ? root.loadedOrderPayToken : "---"
-                    balance: root.loadedOrder !== null ? root.payBalance : ""
-                    showMaxButton: root.loadedOrder !== null
-                    showTokenArrow: false
-                    enabled: root.loadedOrder !== null
-                    onMaxClicked:
+                onClicked:
+                {
+                    root.forceActiveFocus()
+                    hashInput.cursorPosition = 0
+                    if (!root.orderHash || root.orderHash === "")
                     {
-                        // loadedOrderAmount is in RECEIVE token
-                        var rate = root.loadedOrderRate
-                        var maxReceive = root.loadedOrderAmount
-                        var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                        
-                        // For ASK: pay = receive * rate (I pay quote to get base)
-                        // For BID: pay = receive / rate (I pay base to get quote)
-                        var isAsk = (orderSide === "ASK")
-                        var maxPay = root.calculate(maxReceive, rate, isAsk)
-                        
-                        // Get max pay considering fees for native token
-                        var maxPayWithFees = root.getMaxPayAmountForToken(root.loadedOrderPayToken)
-                        
-                        // If pay balance (minus fees) is less than calculated max, limit by balance
-                        if (coinCalculator.isLess(maxPayWithFees, maxPay))
-                        {
-                            maxPay = maxPayWithFees
-                            // Recalculate receive based on limited pay
-                            // For ASK: receive = pay / rate
-                            // For BID: receive = pay * rate
-                            maxReceive = root.calculate(maxPay, rate, !isAsk)
-                        }
-                        
-                        byHashPayBlock.text = maxPay
-                        root.payAmount = maxPay
-                        byHashPayBlock.input.cursorPosition = 0
-                        byHashReceiveBlock.text = maxReceive
-                        root.receiveAmount = maxReceive
-                        byHashReceiveBlock.input.cursorPosition = 0
+                        showInfoNotification(qsTr("Enter order hash"), "no_icon.svg")
+                        return
                     }
-                    onTextEdited: function(value)
+                    if (root.loadOrderByHash(root.orderHash))
                     {
-                        root.payAmount = value
-                        if (!value || value === "0" || value === "0.")
-                        {
-                            byHashReceiveBlock.text = ""
-                            root.receiveAmount = ""
-                        }
-                        else
-                        {
-                            var rate = root.loadedOrderRate
-                            var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                            var isAsk = (orderSide === "ASK")
-                            // For ASK: receive = pay / rate (I pay quote, get base)
-                            // For BID: receive = pay * rate (I pay base, get quote)
-                            var calcReceive = root.calculate(value, rate, !isAsk)
-                            byHashReceiveBlock.text = calcReceive
-                            root.receiveAmount = calcReceive
-                        }
-                        byHashReceiveBlock.input.cursorPosition = 0
+                        showInfoNotification(qsTr("Order loaded"), "check_icon.svg")
+                    }
+                    else
+                    {
+                        showInfoNotification(qsTr("Order not found"), "no_icon.svg")
                     }
                 }
 
-                // You receive input (using TokenInputBlock without dropdown arrow)
-                TokenInputBlock {
-                    id: byHashReceiveBlock
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    label: qsTr("You receive")
-                    token: root.loadedOrder !== null ? root.loadedOrderReceiveToken : "---"
-                    balance: root.loadedOrder !== null ? root.receiveBalance : ""
-                    showMaxButton: false
-                    showTokenArrow: false
-                    enabled: root.loadedOrder !== null
-                    onTextEdited: function(value)
-                    {
-                        root.receiveAmount = value
-                        if (!value || value === "0" || value === "0.")
-                        {
-                            byHashPayBlock.text = ""
-                            root.payAmount = ""
-                        }
-                        else
-                        {
-                            var rate = root.loadedOrderRate
-                            var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                            var isAsk = (orderSide === "ASK")
-                            // For ASK: pay = receive * rate (I pay quote to get base)
-                            // For BID: pay = receive / rate (I pay base to get quote)
-                            var calcPay = root.calculate(value, rate, isAsk)
-                            byHashPayBlock.text = calcPay
-                            root.payAmount = calcPay
-                        }
-                        byHashPayBlock.input.cursorPosition = 0
-                    }
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("Find order")
+                    font: mainFont.dapFont.semiBold14
+                    color: currTheme.primaryBlack
                 }
             }
 
-            // Rate info row (same style as Market)
+            // Amount info row (16pt like Rate) - always visible
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 16 * pt
-                Layout.topMargin: -4 * pt  // 12 (spacing) - 4 = 8pt total
                 spacing: 12 * pt
-                opacity: root.loadedOrder !== null ? 1.0 : 0.5
+
+                Text {
+                    text: qsTr("Amount")
+                    font: mainFont.dapFont.semiBold12
+                    color: isLoaded ? currTheme.lightGray : disabledText
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    text: isLoaded ? (root.loadedOrderAmount + " " + root.loadedOrderReceiveToken) : "-"
+                    font: mainFont.dapFont.semiBold12
+                    color: isLoaded ? currTheme.white : disabledText
+                }
+            }
+
+            // Fill Policy info row (16pt, value is yellow) - always visible
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 16 * pt
+                spacing: 12 * pt
+
+                Text {
+                    text: qsTr("Fill policy")
+                    font: mainFont.dapFont.semiBold12
+                    color: isLoaded ? currTheme.lightGray : disabledText
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    text: {
+                        if (!isLoaded) return "-"
+                        var policy = root.loadedOrderMinFillPolicy || "any"
+                        var value = root.loadedOrderMinFillValue || ""
+                        var token = root.loadedOrderReceiveToken || ""
+                        switch (policy) {
+                            case "aon": return "AON"
+                            case "min": return qsTr("Min") + " " + value + " " + token
+                            case "min_percent": return qsTr("Min") + " " + value + "%"
+                            case "min_from_origin": return qsTr("Min") + " " + value + "% " + qsTr("from origin")
+                            case "any":
+                            default: return qsTr("Any")
+                        }
+                    }
+                    font: mainFont.dapFont.semiBold12
+                    color: isLoaded ? "#F0DA65" : disabledText
+                }
+            }
+
+            // Pay/Receive container - always visible
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 76 * pt + 8 * pt + 76 * pt
+
+                // You pay input block
+                Rectangle {
+                    id: byHashPayBlockBg
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: 76 * pt
+                    color: isLoaded ? currTheme.thirdBackground : disabledBg
+                    radius: 4 * pt
+                    // Red border on validation error
+                    border.width: root.hasValidationError ? 1 * pt : 0
+                    border.color: root.hasValidationError ? currTheme.red : "transparent"
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12 * pt
+                        anchors.top: parent.top
+                        anchors.topMargin: 12 * pt
+                        text: qsTr("You pay")
+                        font: mainFont.dapFont.semiBold12
+                        color: isLoaded ? currTheme.lightGray : disabledText
+                    }
+
+                    // Balance + MAX button row
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12 * pt
+                        anchors.top: parent.top
+                        anchors.topMargin: 12 * pt
+                        spacing: 4 * pt
+
+                        Text {
+                            text: isLoaded ? (qsTr("Balance: ") + root.payBalance) : qsTr("Balance: -")
+                            font: mainFont.dapFont.semiBold12
+                            color: isLoaded ? currTheme.lightGray : disabledText
+                        }
+
+                        // MIN button - visible for min_percent and min_from_origin policies
+                        Rectangle {
+                            width: 30 * pt
+                            height: 16 * pt
+                            radius: 4 * pt
+                            color: isLoaded ? currTheme.primaryDark : disabledText
+                            visible: isLoaded && (root.loadedOrderMinFillPolicy === "min_percent" || root.loadedOrderMinFillPolicy === "min_from_origin")
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "MIN"
+                                font: mainFont.dapFont.semiBold12
+                                color: isLoaded ? currTheme.primaryPurple : disabledBg
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: isLoaded
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked:
+                                {
+                                    if (!isLoaded) return
+                                    var rate = root.loadedOrderRate
+                                    var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                                    var isAsk = (orderSide === "ASK")
+                                    var minReceive = root.loadedOrderMinFillValue || "0"
+                                    var minPay = root.calculate(minReceive, rate, isAsk)
+                                    byHashPayBlock.text = minPay
+                                    root.payAmount = minPay
+                                    byHashPayBlock.cursorPosition = 0
+                                    byHashReceiveBlock.text = minReceive
+                                    root.receiveAmount = minReceive
+                                    byHashReceiveBlock.cursorPosition = 0
+                                    root.validateFillPolicy()
+                                }
+                            }
+                        }
+
+                        // MAX button
+                        Rectangle {
+                            width: 34 * pt
+                            height: 16 * pt
+                            radius: 4 * pt
+                            color: isLoaded ? currTheme.primaryDark : disabledText
+                            // Hide MAX for AON - amount is fixed
+                            visible: isLoaded && root.loadedOrderMinFillPolicy !== "aon"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "MAX"
+                                font: mainFont.dapFont.semiBold12
+                                color: isLoaded ? currTheme.primaryPurple : disabledBg
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: isLoaded
+                                cursorShape: isLoaded ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked:
+                                {
+                                    if (!isLoaded) return
+                                    var rate = root.loadedOrderRate
+                                    var maxReceive = root.loadedOrderAmount
+                                    var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                                    var isAsk = (orderSide === "ASK")
+                                    var maxPay = root.calculate(maxReceive, rate, isAsk)
+                                    var maxPayWithFees = root.getMaxPayAmountForToken(root.loadedOrderPayToken)
+                                    if (coinCalculator.isLess(maxPayWithFees, maxPay))
+                                    {
+                                        maxPay = maxPayWithFees
+                                        maxReceive = root.calculate(maxPay, rate, !isAsk)
+                                    }
+                                    byHashPayBlock.text = maxPay
+                                    root.payAmount = maxPay
+                                    byHashPayBlock.cursorPosition = 0
+                                    byHashReceiveBlock.text = maxReceive
+                                    root.receiveAmount = maxReceive
+                                    byHashReceiveBlock.cursorPosition = 0
+                                    root.validateFillPolicy()
+                                }
+                            }
+                        }
+                    }
+
+                    // Token badge
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12 * pt
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 12 * pt
+                        width: 24 * pt
+                        height: 24 * pt
+                        radius: 12 * pt
+                        color: isLoaded ? root.getTokenColor(root.loadedOrderPayToken) : disabledText
+                        opacity: isLoaded ? 1.0 : 0.5
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: isLoaded && root.loadedOrderPayToken ? root.loadedOrderPayToken.charAt(0) : "-"
+                            font: mainFont.dapFont.bold12
+                            color: currTheme.white
+                        }
+                    }
+
+                    // Token name
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 40 * pt
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 14 * pt
+                        text: isLoaded ? root.loadedOrderPayToken : "---"
+                        font: mainFont.dapFont.semiBold18
+                        color: isLoaded ? currTheme.white : disabledText
+                    }
+
+                    // Amount input - fill available width
+                    DapTextField {
+                        id: byHashPayBlock
+                        anchors.left: parent.left
+                        anchors.leftMargin: 100 * pt  // After token badge and name
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12 * pt
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 12 * pt
+                        height: 32 * pt
+                        topPadding: 0
+                        bottomPadding: 0
+                        leftPadding: 0
+                        verticalAlignment: TextInput.AlignVCenter
+                        horizontalAlignment: Text.AlignRight
+                        font: mainFont.dapFont.semiBold18
+                        backgroundColor: "transparent"
+                        defaultPlaceholderText: "0.00"
+                        placeholderTextColor: isLoaded ? currTheme.lightGray : disabledText
+                        textColor: isLoaded ? currTheme.white : disabledText
+                        regExpValidator: /^[0-9]{0,38}\.?[0-9]{0,18}$/
+                        // Disable for AON - amount is fixed
+                        enabled: isLoaded && root.loadedOrderMinFillPolicy !== "aon"
+                        selectByMouse: true
+                        onTextChanged: showPlaceholder()
+                        onActiveFocusChanged: showPlaceholder()
+                        function showPlaceholder() {
+                            if (!activeFocus && text === "")
+                                placeholderText = defaultPlaceholderText
+                        }
+                        onTextEdited:
+                        {
+                            root.payAmount = text
+                            if (!text || text === "0" || text === "0.")
+                            {
+                                byHashReceiveBlock.text = ""
+                                byHashReceiveBlock.showPlaceholder()
+                                root.receiveAmount = ""
+                            }
+                            else
+                            {
+                                var rate = root.loadedOrderRate
+                                var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                                var isAsk = (orderSide === "ASK")
+                                var calcReceive = root.calculate(text, rate, !isAsk)
+                                byHashReceiveBlock.text = calcReceive
+                                root.receiveAmount = calcReceive
+                            }
+                            byHashReceiveBlock.cursorPosition = 0
+                            root.validateFillPolicy()
+                        }
+                    }
+                }
+
+                // You receive input block
+                Rectangle {
+                    id: byHashReceiveBlockBg
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: 76 * pt
+                    color: isLoaded ? currTheme.thirdBackground : disabledBg
+                    radius: 4 * pt
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12 * pt
+                        anchors.top: parent.top
+                        anchors.topMargin: 12 * pt
+                        text: qsTr("You receive")
+                        font: mainFont.dapFont.semiBold12
+                        color: isLoaded ? currTheme.lightGray : disabledText
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12 * pt
+                        anchors.top: parent.top
+                        anchors.topMargin: 12 * pt
+                        text: isLoaded ? (qsTr("Balance: ") + root.receiveBalance) : qsTr("Balance: -")
+                        font: mainFont.dapFont.semiBold12
+                        color: isLoaded ? currTheme.lightGray : disabledText
+                    }
+
+                    // Token badge
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12 * pt
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 12 * pt
+                        width: 24 * pt
+                        height: 24 * pt
+                        radius: 12 * pt
+                        color: isLoaded ? root.getTokenColor(root.loadedOrderReceiveToken) : disabledText
+                        opacity: isLoaded ? 1.0 : 0.5
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: isLoaded && root.loadedOrderReceiveToken ? root.loadedOrderReceiveToken.charAt(0) : "-"
+                            font: mainFont.dapFont.bold12
+                            color: currTheme.white
+                        }
+                    }
+
+                    // Token name
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 40 * pt
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 14 * pt
+                        text: isLoaded ? root.loadedOrderReceiveToken : "---"
+                        font: mainFont.dapFont.semiBold18
+                        color: isLoaded ? currTheme.white : disabledText
+                    }
+
+                    // Amount input - fill available width
+                    DapTextField {
+                        id: byHashReceiveBlock
+                        anchors.left: parent.left
+                        anchors.leftMargin: 100 * pt  // After token badge and name
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12 * pt
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 12 * pt
+                        height: 32 * pt
+                        topPadding: 0
+                        bottomPadding: 0
+                        leftPadding: 0
+                        verticalAlignment: TextInput.AlignVCenter
+                        horizontalAlignment: Text.AlignRight
+                        font: mainFont.dapFont.semiBold18
+                        backgroundColor: "transparent"
+                        defaultPlaceholderText: "0.00"
+                        placeholderTextColor: isLoaded ? currTheme.lightGray : disabledText
+                        textColor: isLoaded ? currTheme.white : disabledText
+                        regExpValidator: /^[0-9]{0,38}\.?[0-9]{0,18}$/
+                        // Disable for AON - amount is fixed
+                        enabled: isLoaded && root.loadedOrderMinFillPolicy !== "aon"
+                        selectByMouse: true
+                        onTextChanged: showPlaceholder()
+                        onActiveFocusChanged: showPlaceholder()
+                        function showPlaceholder() {
+                            if (!activeFocus && text === "")
+                                placeholderText = defaultPlaceholderText
+                        }
+                        onTextEdited:
+                        {
+                            root.receiveAmount = text
+                            if (!text || text === "0" || text === "0.")
+                            {
+                                byHashPayBlock.text = ""
+                                byHashPayBlock.showPlaceholder()
+                                root.payAmount = ""
+                            }
+                            else
+                            {
+                                var rate = root.loadedOrderRate
+                                var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
+                                var isAsk = (orderSide === "ASK")
+                                var calcPay = root.calculate(text, rate, isAsk)
+                                byHashPayBlock.text = calcPay
+                                root.payAmount = calcPay
+                            }
+                            byHashPayBlock.cursorPosition = 0
+                            root.validateFillPolicy()
+                        }
+                    }
+                }
+            }
+
+            // Fill policy error message
+            RowLayout {
+                id: fillPolicyErrorRow
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.hasValidationError ? 16 * pt : 0
+                visible: root.hasValidationError
+                spacing: 0
+
+                Item { Layout.preferredWidth: 12 * pt }
+                
+                Text {
+                    Layout.fillWidth: true
+                    text: root.fillPolicyError
+                    font: mainFont.dapFont.semiBold12
+                    color: currTheme.red
+                    elide: Text.ElideRight
+                }
+                
+                Item { Layout.preferredWidth: 12 * pt }
+            }
+
+            // Rate info row - always visible
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 16 * pt
+                spacing: 12 * pt
 
                 Text {
                     text: qsTr("Rate")
@@ -1695,65 +1963,18 @@ Rectangle {
                     color: currTheme.lightGray
                 }
 
-                DapBigText {
+                Text {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 16 * pt
-                    // ASK order (receive BASE): rate is QUOTE/BASE, show as-is
-                    // BID order (receive QUOTE): rate is QUOTE/BASE, need to invert
-                    fullText: root.loadedOrder !== null 
+                    horizontalAlignment: Text.AlignRight
+                    text: isLoaded 
                         ? ("1 " + root.loadedOrderReceiveToken + " = " + truncateRate(
                             root.loadedOrderReceiveToken === root.baseToken 
                                 ? root.loadedOrderRate 
                                 : root.invertRate(root.loadedOrderRate)
                           ) + " " + root.loadedOrderPayToken)
-                        : "---"
-                    textFont: mainFont.dapFont.semiBold12
-                    textColor: currTheme.white
-                    horizontalAlign: Qt.AlignRight
-                }
-            }
-
-            // Min fill info (shown only when order loaded and policy !== "any")
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40 * pt
-                color: currTheme.thirdBackground
-                radius: 4 * pt
-                visible: root.loadedOrder !== null && root.loadedOrderMinFillPolicy !== "any"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 12 * pt
-                    anchors.rightMargin: 12 * pt
-                    spacing: 8 * pt
-
-                    Text {
-                        text: qsTr("Min fill policy")
-                        font: mainFont.dapFont.semiBold12
-                        color: currTheme.lightGray
-                    }
-
-                    Text {
-                        text: root.loadedOrderMinFillPolicy
-                        font: mainFont.dapFont.semiBold14
-                        color: currTheme.white
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    Text {
-                        text: {
-                            var policy = root.loadedOrderMinFillPolicy
-                            var value = root.loadedOrderMinFillValue
-                            if (policy === "aon") return qsTr("All or nothing")
-                            if (policy === "percent" || policy === "percent_origin") return value + "%"
-                            if (policy === "abs_sum") return value + " " + root.loadedOrderReceiveToken
-                            return ""
-                        }
-                        font: mainFont.dapFont.semiBold14
-                        color: currTheme.white
-                        visible: root.loadedOrderMinFillPolicy !== "aon" || text !== ""
-                    }
+                        : "-"
+                    font: mainFont.dapFont.semiBold12
+                    color: isLoaded ? currTheme.white : disabledText
                 }
             }
         }
@@ -1761,11 +1982,13 @@ Rectangle {
 
     // ========== MAIN LAYOUT ==========
     ColumnLayout {
-        anchors.fill: parent
+        id: mainLayout
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
         anchors.topMargin: 16 * pt
         anchors.leftMargin: 16 * pt
         anchors.rightMargin: 16 * pt
-        anchors.bottomMargin: 0
         spacing: 12 * pt
 
         // Order type tabs
@@ -1837,33 +2060,213 @@ Rectangle {
             }
         }
 
-        // Fee widget (expandable, hidden for byHash until order loaded)
-        ExpandableFeeWidget {
-            id: feeWidget
+        // Fee widget (expandable)
+        // For byHash: always visible but disabled until order loaded
+        Item {
             Layout.fillWidth: true
-            network: root.currentNetwork
-            visible: root.orderType !== 2 || root.loadedOrder !== null
-            onValueChanged: function(value) {
-                root.selectedFee = value
+            Layout.preferredHeight: feeWidget.implicitHeight
+            
+            ExpandableFeeWidget {
+                id: feeWidget
+                anchors.fill: parent
+                network: root.currentNetwork
+                enabled: root.orderType !== 2 || root.loadedOrder !== null
+                onValueChanged: function(value) {
+                    root.selectedFee = value
+                }
+            }
+            
+            // Disabled overlay for byHash without loaded order
+            Rectangle {
+                anchors.fill: parent
+                radius: 4 * pt
+                color: currTheme.mainBackground
+                visible: root.orderType === 2 && root.loadedOrder === null
+                
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 16 * pt
+                    anchors.rightMargin: 16 * pt
+                    
+                    Text {
+                        text: qsTr("Fee")
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.grayDark
+                    }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        text: "-"
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.grayDark
+                    }
+                    Text {
+                        text: "CELL"
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.grayDark
+                    }
+                    Canvas {
+                        width: 12 * pt
+                        height: 12 * pt
+                        rotation: 180
+                        onPaint: {
+                            var ctx = getContext("2d")
+                            ctx.reset()
+                            ctx.fillStyle = currTheme.grayDark
+                            ctx.beginPath()
+                            ctx.moveTo(1, 3)
+                            ctx.lineTo(6, 8)
+                            ctx.lineTo(11, 3)
+                            ctx.lineTo(11, 5)
+                            ctx.lineTo(6, 10)
+                            ctx.lineTo(1, 5)
+                            ctx.closePath()
+                            ctx.fill()
+                        }
+                    }
+                }
             }
         }
 
         // Advanced settings widget (expandable)
-        // - Market (0): leftover only
-        // - Limit (1): fill policy only
-        // - ByHash (2): leftover only (hidden until order loaded)
-        ExpandableAdvancedSettings {
-            id: advancedSettingsWidget
+        // For byHash: always visible but disabled until order loaded
+        Item {
             Layout.fillWidth: true
-            marketRate: root.effectiveRate
-            orderMode: root.orderType === 0 ? "market" : (root.orderType === 1 ? "limit" : "byHash")
-            // For byHash mode, hide until order is loaded
-            visible: root.orderType !== 2 || root.loadedOrder !== null
-            onSettingsChanged: {
-                root.fillPolicy = advancedSettingsWidget.fillPolicy
-                root.minFillValue = advancedSettingsWidget.minFillValue
-                root.leftoverEnabled = advancedSettingsWidget.leftoverEnabled
-                root.leftoverRate = advancedSettingsWidget.leftoverRate
+            Layout.preferredHeight: advancedSettingsWidget.implicitHeight
+            
+            ExpandableAdvancedSettings {
+                id: advancedSettingsWidget
+                anchors.fill: parent
+                marketRate: root.effectiveRate
+                orderMode: root.orderType === 0 ? "market" : (root.orderType === 1 ? "limit" : "byHash")
+                enabled: root.orderType !== 2 || root.loadedOrder !== null
+                onSettingsChanged: {
+                    root.fillPolicy = advancedSettingsWidget.fillPolicy
+                    root.minFillValue = advancedSettingsWidget.minFillValue
+                    root.leftoverEnabled = advancedSettingsWidget.leftoverEnabled
+                    root.leftoverRate = advancedSettingsWidget.leftoverRate
+                }
+            }
+            
+            // Disabled overlay for byHash without loaded order
+            Rectangle {
+                anchors.fill: parent
+                radius: 4 * pt
+                color: currTheme.mainBackground
+                visible: root.orderType === 2 && root.loadedOrder === null
+                
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 16 * pt
+                    anchors.rightMargin: 16 * pt
+                    
+                    Text {
+                        text: qsTr("Advanced")
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.grayDark
+                    }
+                    Item { Layout.fillWidth: true }
+                    Canvas {
+                        width: 12 * pt
+                        height: 12 * pt
+                        rotation: 180
+                        onPaint: {
+                            var ctx = getContext("2d")
+                            ctx.reset()
+                            ctx.fillStyle = currTheme.grayDark
+                            ctx.beginPath()
+                            ctx.moveTo(1, 3)
+                            ctx.lineTo(6, 8)
+                            ctx.lineTo(11, 3)
+                            ctx.lineTo(11, 5)
+                            ctx.lineTo(6, 10)
+                            ctx.lineTo(1, 5)
+                            ctx.closePath()
+                            ctx.fill()
+                        }
+                    }
+                }
+            }
+        }
+
+        // Total row
+        RowLayout {
+            id: totalRow
+            Layout.fillWidth: true
+            Layout.preferredHeight: 24 * pt
+            spacing: 4 * pt
+            
+            // Show data only if: not byHash OR (byHash AND has payAmount)
+            readonly property bool showData: (root.orderType !== 2 && root.payAmount && root.payAmount !== "") || 
+                                             (root.orderType === 2 && root.loadedOrder !== null && root.payAmount && root.payAmount !== "")
+            
+            Text {
+                text: qsTr("Total")
+                font: mainFont.dapFont.semiBold15
+                color: currTheme.lightGray
+                Layout.alignment: Qt.AlignVCenter
+            }
+            
+            // Amount value (white) - fills available space
+            DapBigText {
+                visible: totalRow.showData
+                Layout.fillWidth: true
+                Layout.minimumWidth: 24 * pt
+                Layout.preferredHeight: 24 * pt
+                horizontalAlign: Text.AlignRight
+                fullText: root.payAmount || "0"
+                textFont: mainFont.dapFont.semiBold18
+                textColor: currTheme.white
+            }
+            
+            // Amount token (gray)
+            Text {
+                visible: totalRow.showData
+                text: root.payToken || ""
+                font: mainFont.dapFont.semiBold18
+                color: currTheme.lightGray
+                Layout.alignment: Qt.AlignVCenter
+            }
+            
+            // Plus sign (12px, centered)
+            Text {
+                visible: totalRow.showData
+                text: "+"
+                font: mainFont.dapFont.semiBold12
+                color: currTheme.lightGray
+                Layout.alignment: Qt.AlignVCenter
+            }
+            
+            // Fee value (white)
+            Text {
+                visible: totalRow.showData
+                text: root.selectedFee || "0.05"
+                font: mainFont.dapFont.semiBold18
+                color: currTheme.white
+                Layout.alignment: Qt.AlignVCenter
+            }
+            
+            // Fee token (gray)
+            Text {
+                visible: totalRow.showData
+                text: "CELL"
+                font: mainFont.dapFont.semiBold18
+                color: currTheme.lightGray
+                Layout.alignment: Qt.AlignVCenter
+            }
+            
+            // Spacer to push dash to right
+            Item {
+                visible: !totalRow.showData
+                Layout.fillWidth: true
+            }
+            
+            // Placeholder for empty state (aligned right)
+            Text {
+                visible: !totalRow.showData
+                text: "-"
+                font: mainFont.dapFont.semiBold18
+                color: currTheme.lightGray
+                Layout.alignment: Qt.AlignVCenter
             }
         }
 
@@ -2137,7 +2540,7 @@ Rectangle {
                     verticalAlignment: Text.AlignVCenter
                     font: mainFont.dapFont.semiBold14
                     color: currTheme.primaryBlack
-                    text: root.orderType === 2 ? qsTr("Purchase order") : qsTr("Create order")
+                    text: root.orderType === 2 ? qsTr("Buy by hash") : qsTr("Create order")
                 }
             }
         }

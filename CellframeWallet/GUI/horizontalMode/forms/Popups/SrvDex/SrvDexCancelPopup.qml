@@ -29,7 +29,9 @@ BasePopupTransaction
     signal confirmed()
     signal cancelled()
 
-    titleText: qsTr("Cancel Order")
+    titleText: qsTr("Cancel order")
+    widthFrame: 500 * pt
+    heightFrame: 440 * pt
 
     verticalScrollMode: ScrollBar.AlwaysOff
 
@@ -70,17 +72,6 @@ BasePopupTransaction
         quoteToken = ""
         fee = "0.05"
         isLoading = false
-    }
-
-    // Get token color based on token name (quote=green, base=mainBackground)
-    function getTokenColor(token)
-    {
-        if (!token) return currTheme.mainBackground
-        if (token === root.quoteToken)
-        {
-            return currTheme.green
-        }
-        return currTheme.mainBackground
     }
 
     // Network fee from module
@@ -137,33 +128,241 @@ BasePopupTransaction
     content: ColumnLayout
     {
         width: contentWidth
-        spacing: 16 * guiApp.scaleFactor
+        spacing: 16 * pt
 
-        // Order info block
-        Rectangle
+        // Order details section
+        ColumnLayout
         {
-            Layout.leftMargin: popupMargin
-            Layout.rightMargin: popupMargin
+            Layout.leftMargin: 16 * pt
+            Layout.rightMargin: 16 * pt
             Layout.fillWidth: true
-            Layout.preferredHeight: 80 * guiApp.scaleFactor
-            color: currTheme.thirdBackground
-            radius: 8 * guiApp.scaleFactor
+            spacing: 16 * pt
 
+            // Order container block
+            Rectangle
+            {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 74 * pt
+                color: currTheme.thirdBackground
+                radius: 4 * pt
+
+                ColumnLayout
+                {
+                    anchors.fill: parent
+                    anchors.margins: 12 * pt
+                    spacing: 10 * pt
+
+                    // Order label
+                    Text
+                    {
+                        text: qsTr("Order to Cancel")
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.lightGray
+                    }
+
+                    // Order info row
+                    RowLayout
+                    {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        // Token icon + Amount
+                        RowLayout
+                        {
+                            spacing: 12 * pt
+
+                            // Token icon
+                            Rectangle
+                            {
+                                width: 24 * pt
+                                height: 24 * pt
+                                radius: width / 2
+                                color: currTheme.green
+
+                                Text
+                                {
+                                    anchors.centerIn: parent
+                                    text: root.displayToken ? root.displayToken.charAt(0) : ""
+                                    font: mainFont.dapFont.bold12
+                                    color: currTheme.white
+                                }
+                            }
+
+                            // Amount + Token
+                            RowLayout
+                            {
+                                spacing: 4 * pt
+
+                                Text
+                                {
+                                    text: root.orderAmount || "0"
+                                    font: mainFont.dapFont.semiBold18
+                                    color: currTheme.white
+                                }
+
+                                Text
+                                {
+                                    text: root.displayToken || ""
+                                    font: mainFont.dapFont.semiBold18
+                                    color: currTheme.lightGray
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        // Order type (Buy/Sell)
+                        Text
+                        {
+                            text: root.orderSide === "ASK" ? qsTr("Sell") : qsTr("Buy")
+                            font: mainFont.dapFont.semiBold18
+                            color: currTheme.lightGreen
+                        }
+                    }
+                }
+            }
+
+            // Additional details
             ColumnLayout
             {
-                anchors.fill: parent
-                anchors.margins: 12 * guiApp.scaleFactor
-                spacing: 8 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                spacing: 8 * pt
 
+                // Hash row
                 RowLayout
                 {
                     Layout.fillWidth: true
-                    spacing: 8 * guiApp.scaleFactor
+                    Layout.preferredHeight: 24 * pt
 
                     Text
                     {
-                        text: qsTr("Order to cancel")
-                        font: mainFont.dapFont.semiBold12
+                        text: qsTr("Hash")
+                        font: mainFont.dapFont.semiBold15
+                        color: currTheme.lightGray
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    RowLayout
+                    {
+                        spacing: 4 * pt
+
+                        Text
+                        {
+                            property string fullHash: root.orderHash || ""
+                            text: fullHash.length > 16 
+                                ? fullHash.substring(0, 8) + "..." + fullHash.substring(fullHash.length - 6)
+                                : fullHash
+                            font: mainFont.dapFont.semiBold15
+                            color: currTheme.white
+                        }
+
+                        Image
+                        {
+                            width: 16 * pt
+                            height: 16 * pt
+                            source: hashCopyArea.containsMouse
+                                ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
+                                : pathResources + pathTheme + "/icons/other/copy_small.svg"
+                            sourceSize: Qt.size(16 * pt, 16 * pt)
+
+                            MouseArea
+                            {
+                                id: hashCopyArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked:
+                                {
+                                    clipboard.setText(root.orderHash)
+                                    mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Rate row
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 24 * pt
+                    visible: root.orderPrice !== ""
+
+                    Text
+                    {
+                        text: qsTr("Rate per %1").arg(root.baseToken)
+                        font: mainFont.dapFont.semiBold15
+                        color: currTheme.lightGray
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    RowLayout
+                    {
+                        spacing: 4 * pt
+
+                        Text
+                        {
+                            text: root.orderPrice || "0"
+                            font: mainFont.dapFont.semiBold15
+                            color: currTheme.white
+                        }
+
+                        Text
+                        {
+                            text: root.quoteToken || ""
+                            font: mainFont.dapFont.semiBold15
+                            color: currTheme.lightGray
+                        }
+                    }
+                }
+
+                // Fee row
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 24 * pt
+
+                    Text
+                    {
+                        text: qsTr("Cancellation fee")
+                        font: mainFont.dapFont.semiBold15
+                        color: currTheme.lightGray
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    RowLayout
+                    {
+                        spacing: 4 * pt
+
+                        Text
+                        {
+                            text: root.fee || "0"
+                            font: mainFont.dapFont.semiBold15
+                            color: currTheme.white
+                        }
+
+                        Text
+                        {
+                            text: root.networkFeeTicker || ""
+                            font: mainFont.dapFont.semiBold15
+                            color: currTheme.lightGray
+                        }
+                    }
+                }
+
+                // Availability row
+                RowLayout
+                {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 24 * pt
+
+                    Text
+                    {
+                        text: qsTr("Availability")
+                        font: mainFont.dapFont.semiBold15
                         color: currTheme.lightGray
                     }
 
@@ -171,189 +370,96 @@ BasePopupTransaction
 
                     Text
                     {
-                        text: root.orderHash.length > 16 
-                            ? root.orderHash.substring(0, 8) + "..." + root.orderHash.substring(root.orderHash.length - 6)
-                            : root.orderHash
-                        font: mainFont.dapFont.semiBold12
-                        color: currTheme.gray
-                    }
-                }
-
-                RowLayout
-                {
-                    Layout.fillWidth: true
-                    spacing: 8 * guiApp.scaleFactor
-
-                    // Token badge
-                    Rectangle
-                    {
-                        width: 24 * guiApp.scaleFactor
-                        height: 24 * guiApp.scaleFactor
-                        radius: width / 2
-                        color: getTokenColor(displayToken)
-
-                        Text
-                        {
-                            anchors.centerIn: parent
-                            text: displayToken.charAt(0)
-                            font: mainFont.dapFont.bold12
-                            color: currTheme.white
-                        }
-                    }
-
-                    Text
-                    {
-                        text: root.orderAmount + " " + displayToken
-                        font: mainFont.dapFont.bold14
+                        text: "1"
+                        font: mainFont.dapFont.semiBold15
                         color: currTheme.white
                     }
+                }
+            }
+        }
 
-                    Item { Layout.fillWidth: true }
+        // Warning message
+        Text
+        {
+            Layout.leftMargin: 16 * pt
+            Layout.rightMargin: 16 * pt
+            Layout.fillWidth: true
+            Layout.topMargin: 4 * pt  // 16px spacing + 4px = 20px gap
+            text: qsTr("This action cannot be undone. The order will be permanently removed from the order book.")
+            font: mainFont.dapFont.semiBold12
+            color: currTheme.darkYellow
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            lineHeight: 16 * pt
+            lineHeightMode: Text.FixedHeight
+        }
 
-                    Text
+        // Separator
+        Rectangle
+        {
+            Layout.fillWidth: true
+            Layout.leftMargin: 16 * pt
+            Layout.rightMargin: 16 * pt
+            Layout.topMargin: 4 * pt  // 16px spacing + 4px = 20px gap
+            Layout.preferredHeight: 1 * pt
+            color: currTheme.thirdBackground
+        }
+
+        // Buttons row
+        RowLayout
+        {
+            Layout.fillWidth: true
+            Layout.leftMargin: 16 * pt
+            Layout.rightMargin: 16 * pt
+            Layout.topMargin: 15 * pt  // padding
+            spacing: 10 * pt
+
+            // Close button
+            Rectangle
+            {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 36 * pt
+                color: closeArea.containsMouse ? currTheme.rowHover : currTheme.thirdBackground
+                radius: 4 * pt
+
+                Text
+                {
+                    anchors.centerIn: parent
+                    text: qsTr("Back")
+                    font: mainFont.dapFont.semiBold14
+                    color: currTheme.white
+                }
+
+                MouseArea
+                {
+                    id: closeArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    enabled: !root.isLoading
+                    onClicked:
                     {
-                        text: (root.orderSide === "ASK" ? qsTr("Sell") : qsTr("Buy"))
-                        font: mainFont.dapFont.semiBold14
-                        color: root.orderSide === "ASK" ? currTheme.red : currTheme.green
+                        root.cancelled()
+                        root.hide()
                     }
                 }
             }
-        }
 
-        // Rate info block
-        Rectangle
-        {
-            Layout.leftMargin: popupMargin
-            Layout.rightMargin: popupMargin
-            Layout.fillWidth: true
-            Layout.preferredHeight: 56 * guiApp.scaleFactor
-            color: currTheme.thirdBackground
-            radius: 8 * guiApp.scaleFactor
-            visible: root.orderPrice !== ""
-
-            RowLayout
-            {
-                anchors.fill: parent
-                anchors.margins: 12 * guiApp.scaleFactor
-                spacing: 8 * guiApp.scaleFactor
-
-                Text
-                {
-                    text: qsTr("Rate per %1").arg(root.baseToken)
-                    font: mainFont.dapFont.semiBold12
-                    color: currTheme.lightGray
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text
-                {
-                    text: root.orderPrice + " " + root.quoteToken
-                    font: mainFont.dapFont.bold14
-                    color: currTheme.white
-                }
-            }
-        }
-
-        // Fee info block
-        Rectangle
-        {
-            Layout.leftMargin: popupMargin
-            Layout.rightMargin: popupMargin
-            Layout.fillWidth: true
-            Layout.preferredHeight: 56 * guiApp.scaleFactor
-            color: currTheme.thirdBackground
-            radius: 8 * guiApp.scaleFactor
-
-            RowLayout
-            {
-                anchors.fill: parent
-                anchors.margins: 12 * guiApp.scaleFactor
-                spacing: 8 * guiApp.scaleFactor
-
-                Text
-                {
-                    text: qsTr("Cancellation fee")
-                    font: mainFont.dapFont.semiBold12
-                    color: currTheme.lightGray
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text
-                {
-                    text: root.fee + " " + root.networkFeeTicker
-                    font: mainFont.dapFont.bold14
-                    color: currTheme.white
-                }
-            }
-        }
-
-        // Warning text
-        Text
-        {
-            Layout.leftMargin: popupMargin
-            Layout.rightMargin: popupMargin
-            Layout.fillWidth: true
-            text: qsTr("This action cannot be undone. The order will be permanently removed from the order book.")
-            font: mainFont.dapFont.semiBold12
-            color: currTheme.orange
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
-        }
-
-        Item { Layout.fillHeight: true }
-
-        // Buttons
-        RowLayout
-        {
-            Layout.leftMargin: popupMargin
-            Layout.rightMargin: popupMargin
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40 * guiApp.scaleFactor
-            spacing: 12 * guiApp.scaleFactor
-
-            // Cancel button
-            DapButton
+            // Cancel Order button
+            Rectangle
             {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 36 * guiApp.scaleFactor
-                textButton: qsTr("Back")
-                horizontalAligmentText: Text.AlignHCenter
-                verticalAligmentText: Text.AlignVCenter
-                selected: false
-                defaultColorUnselectedNormal: currTheme.thirdBackground
-                defaultColorUnselectedHovered: currTheme.rowHover
-                colorTextButton: currTheme.white
-                fontButton: mainFont.dapFont.semiBold15
-                enabled: !root.isLoading
-                onClicked:
-                {
-                    root.cancelled()
-                    root.hide()
-                }
-            }
+                Layout.preferredHeight: 36 * pt
+                color: cancelArea.containsMouse ? currTheme.redHover : currTheme.red
+                radius: 4 * pt
 
-            // Confirm button
-            DapButton
-            {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 36 * guiApp.scaleFactor
-                textButton: root.isLoading ? "" : qsTr("Cancel Order")
-                horizontalAligmentText: Text.AlignHCenter
-                verticalAligmentText: Text.AlignVCenter
-                selected: true
-                defaultColorNormal0: currTheme.red
-                defaultColorNormal1: currTheme.red
-                defaultColorHovered0: currTheme.redHover
-                defaultColorHovered1: currTheme.redHover
-                fontButton: mainFont.dapFont.semiBold15
-                enabled: !root.isLoading
-                onClicked:
+                Text
                 {
-                    root.isLoading = true
-                    var wallet = walletModule.currentWalletName || ""
-                    srvDexModule.removeOrder(wallet, root.orderHash, root.fee)
+                    anchors.centerIn: parent
+                    text: qsTr("Cancel Order")
+                    font: mainFont.dapFont.semiBold14
+                    color: currTheme.mainBackground
+                    visible: !root.isLoading
                 }
 
                 DapLoadIndicator
@@ -361,11 +467,25 @@ BasePopupTransaction
                     anchors.centerIn: parent
                     visible: root.isLoading
                     running: root.isLoading
-                    indicatorSize: 20 * guiApp.scaleFactor
-                    colorElement: currTheme.white
+                    indicatorSize: 20 * pt
+                    colorElement: currTheme.mainBackground
+                }
+
+                MouseArea
+                {
+                    id: cancelArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    enabled: !root.isLoading
+                    onClicked:
+                    {
+                        root.isLoading = true
+                        var wallet = walletModule.currentWalletName || ""
+                        srvDexModule.removeOrder(wallet, root.orderHash, root.fee)
+                    }
                 }
             }
         }
     }
 }
-

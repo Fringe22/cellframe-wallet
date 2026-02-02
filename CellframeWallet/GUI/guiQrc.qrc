@@ -772,6 +772,7 @@
         <file>horizontalMode/forms/Dex/Components/DexChartCanvas.qml</file>
         <file>horizontalMode/forms/Dex/Components/OrderBook.qml</file>
         <file>horizontalMode/forms/Dex/Components/OrdersTabs.qml</file>
+        <file>horizontalMode/forms/Dex/Components/OrderDetailsPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/CreateOrder.qml</file>
         <file>horizontalMode/forms/Dex/Components/TokenSelectorPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableFeeWidget.qml</file>
