@@ -63,6 +63,7 @@ Rectangle {
     property alias srvDexCancelPopup: srvDexCancelPopup
     property alias srvDexMigratePopup: srvDexMigratePopup
     property alias srvDexLegacyCancelPopup: srvDexLegacyCancelPopup
+    property alias srvDexCancelAllPopup: srvDexCancelAllPopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -338,6 +339,15 @@ Rectangle {
 
     SrvDexLegacyCancelPopup {
         id: srvDexLegacyCancelPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexCancelAllPopup {
+        id: srvDexCancelAllPopup
         anchors.fill: parent
         visible: false
         z: 20

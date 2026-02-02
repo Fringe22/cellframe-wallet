@@ -217,17 +217,10 @@ Rectangle {
         var minValue = root.loadedOrderMinFillValue || "0"
         var token = root.loadedOrderReceiveToken || ""
         
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Validating fill policy',data:{receiveAmount:receiveAmount,orderAmount:orderAmount,policy:policy,minValue:minValue,token:token},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
-        // #endregion
-        
         // Check maximum available
         if (coinCalculator.isGreater(receiveAmount, orderAmount))
         {
             root.fillPolicyError = qsTr("Maximum available: ") + orderAmount + " " + token
-            // #region agent log
-            fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: Maximum exceeded',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-            // #endregion
             return false
         }
         
@@ -237,9 +230,6 @@ Rectangle {
             if (receiveAmount !== orderAmount && coinCalculator.isLess(receiveAmount, orderAmount))
             {
                 root.fillPolicyError = qsTr("AoN policy: You must buy the entire order (") + orderAmount + " " + token + ")"
-                // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: AON policy',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'C'})}).catch(()=>{});
-                // #endregion
                 return false
             }
         }
@@ -249,9 +239,6 @@ Rectangle {
             if (coinCalculator.isLess(receiveAmount, minValue))
             {
                 root.fillPolicyError = qsTr("Minimum from origin required: ") + minValue + " " + token
-                // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: Min from origin',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'D'})}).catch(()=>{});
-                // #endregion
                 return false
             }
         }
@@ -261,16 +248,9 @@ Rectangle {
             if (coinCalculator.isLess(receiveAmount, minValue))
             {
                 root.fillPolicyError = qsTr("Minimum required: ") + minValue + " " + token
-                // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Error: Min percent',data:{error:root.fillPolicyError},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'E'})}).catch(()=>{});
-                // #endregion
                 return false
             }
         }
-        
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/d3047eea-f918-4ce4-8fb5-5a4aae476fbc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateOrder.qml:validateFillPolicy',message:'Validation passed',data:{receiveAmount:receiveAmount,orderAmount:orderAmount},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'F'})}).catch(()=>{});
-        // #endregion
         
         return true
     }

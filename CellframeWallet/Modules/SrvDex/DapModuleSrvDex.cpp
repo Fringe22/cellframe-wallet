@@ -779,9 +779,9 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
 }
 
 void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &seller,
-                                         const QString &fee, int limit)
+                                         const QString &pair, const QString &fee, int limit)
 {
-    if (wallet.isEmpty() || seller.isEmpty() || fee.isEmpty())
+    if (wallet.isEmpty() || seller.isEmpty() || pair.isEmpty() || fee.isEmpty())
     {
         emit transactionError("cancelAllBySeller", "Missing required parameters");
         return;
@@ -792,6 +792,7 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     request[Dap::KeysParam::WALLET_NAME] = wallet;
     request[Dap::KeysParam::SELLER] = seller;
+    request[Dap::KeysParam::PAIR] = pair;
     request[Dap::KeysParam::FEE] = fee;
     if (limit > 0)
     {
@@ -1564,9 +1565,23 @@ void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": { "key": "result", "value": { ... } } }
-    QJsonObject resultObj = rootObj.value("result").toObject();
-    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    // Result structure: { "result": [ { "command": "...", "count": N, "result": [ { "tx": "..." } ] } ] }
+    QJsonArray resultArray = rootObj.value("result").toArray();
+    QVariantMap result;
+    if (!resultArray.isEmpty())
+    {
+        QJsonObject cmdResult = resultArray.first().toObject();
+        result["count"] = cmdResult.value("count").toInt();
+        result["command"] = cmdResult.value("command").toString();
+        
+        // Get first tx hash from result array
+        QJsonArray txArray = cmdResult.value("result").toArray();
+        if (!txArray.isEmpty())
+        {
+            QJsonObject txObj = txArray.first().toObject();
+            result["tx_hash"] = txObj.value("tx").toString();
+        }
+    }
     emit cancelAllCompleted(result);
 
     // Refresh orders list

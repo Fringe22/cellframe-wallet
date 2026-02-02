@@ -695,8 +695,80 @@ Rectangle {
                 visible: !root.isTradeHistory
             }
 
+            // Cancel all orders button
             Item {
-                Layout.preferredWidth: 30 * pt
+                Layout.preferredWidth: 28 * pt
+                Layout.preferredHeight: 24 * pt
+                Layout.alignment: Qt.AlignVCenter
+
+                Rectangle {
+                    id: cancelAllButton
+                    anchors.fill: parent
+                    width: 24 * pt
+                    height: 24 * pt
+                    radius: 4 * pt
+                    color: cancelAllMouseArea.containsMouse ? currTheme.redHover : currTheme.red
+                    visible: root.currentTab === 1 && root.myOrdersSubTab === 0 && root.myOrdersCount > 0
+
+                    Image {
+                        anchors.centerIn: parent
+                        width: 16 * pt
+                        height: 16 * pt
+                        source: "qrc:/otherQrc/otherQrc/gui_icons/trash_icon.svg"
+                        sourceSize: Qt.size(16 * pt, 16 * pt)
+                    }
+
+                MouseArea {
+                    id: cancelAllMouseArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var pairName = srvDexModule ? (srvDexModule.baseToken + "/" + srvDexModule.quoteToken) : ""
+                        var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
+                        var feeInfo = walletModule.getFee(network)
+                        var feeAmount = feeInfo.validator_fee || "0.05"
+                        var feeTicker = feeInfo.fee_ticker || ""
+                        mainWindow.srvDexCancelAllPopup.show({
+                            ordersCount: root.myOrdersCount,
+                            pairName: pairName,
+                            fee: feeAmount,
+                            feeTicker: feeTicker
+                        })
+                    }
+                }
+
+                    // Tooltip on hover
+                    Rectangle {
+                        visible: cancelAllMouseArea.containsMouse
+                        width: cancelAllTooltipText.implicitWidth + 16 * pt
+                        height: 32 * pt
+                        color: currTheme.red
+                        border.color: currTheme.redHover
+                        border.width: 1
+                        radius: 4 * pt
+                        anchors.right: parent.right
+                        anchors.bottom: parent.top
+                        anchors.bottomMargin: 4 * pt
+
+                        layer.enabled: true
+                        layer.effect: DropShadow {
+                            horizontalOffset: 0
+                            verticalOffset: 4
+                            radius: 8
+                            samples: 17
+                            color: "#40000000"
+                        }
+
+                        Text {
+                            id: cancelAllTooltipText
+                            anchors.centerIn: parent
+                            text: qsTr("Cancel all orders")
+                            font: mainFont.dapFont.semiBold12
+                            color: currTheme.white
+                        }
+                    }
+                }
             }
         }
 
@@ -1222,6 +1294,9 @@ Rectangle {
                                     if (model && model.hash)
                                     {
                                         console.log("Cancel order:", model.hash)
+                                        var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
+                                        var feeInfo = walletModule.getFee(network)
+                                        var feeAmount = feeInfo.validator_fee || "0.05"
                                         mainWindow.srvDexCancelPopup.show({
                                             orderHash: model.hash,
                                             orderPrice: model.price,
@@ -1229,7 +1304,7 @@ Rectangle {
                                             orderSide: model.side,
                                             baseToken: model.baseToken,
                                             quoteToken: model.quoteToken,
-                                            fee: "0.05"
+                                            fee: feeAmount
                                         })
                                     }
                                 }
@@ -1262,6 +1337,9 @@ Rectangle {
                                     if (model && model.hash)
                                     {
                                         console.log("Open cancel legacy popup for:", model.hash)
+                                        var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
+                                        var feeInfo = walletModule.getFee(network)
+                                        var feeAmount = feeInfo.validator_fee || "0.05"
                                         mainWindow.srvDexLegacyCancelPopup.show({
                                             orderHash: model.hash,
                                             pair: model.baseToken + "/" + model.quoteToken,
@@ -1269,7 +1347,7 @@ Rectangle {
                                             tokenBuy: model.quoteToken,
                                             rate: model.price || model.rate || "",
                                             amount: model.amount || "",
-                                            fee: "0.05"
+                                            fee: feeAmount
                                         })
                                     }
                                 }
@@ -1386,6 +1464,9 @@ Rectangle {
                                             {
                                                 migrationActionPopup.close()
                                                 console.log("Open migrate popup for:", model.hash)
+                                                var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
+                                                var feeInfo = walletModule.getFee(network)
+                                                var feeAmount = feeInfo.validator_fee || "0.05"
                                                 mainWindow.srvDexMigratePopup.show({
                                                     orderHash: model.hash || "",
                                                     pair: model.baseToken + "/" + model.quoteToken,
@@ -1393,7 +1474,7 @@ Rectangle {
                                                     tokenBuy: model.quoteToken,
                                                     rate: model.rate || model.price || "",
                                                     amount: model.amount || "",
-                                                    fee: "0.05"
+                                                    fee: feeAmount
                                                 })
                                             }
                                         }
@@ -1423,6 +1504,9 @@ Rectangle {
                                             {
                                                 migrationActionPopup.close()
                                                 console.log("Open cancel legacy popup for:", model.hash)
+                                                var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
+                                                var feeInfo = walletModule.getFee(network)
+                                                var feeAmount = feeInfo.validator_fee || "0.05"
                                                 mainWindow.srvDexLegacyCancelPopup.show({
                                                     orderHash: model.hash || "",
                                                     pair: model.baseToken + "/" + model.quoteToken,
@@ -1430,7 +1514,7 @@ Rectangle {
                                                     tokenBuy: model.quoteToken,
                                                     rate: model.rate || model.price || "",
                                                     amount: model.amount || "",
-                                                    fee: "0.05"
+                                                    fee: feeAmount
                                                 })
                                             }
                                         }
@@ -1635,6 +1719,7 @@ Rectangle {
                                                 totalAmount: root.isMyOrdersHistory ? (model.totalAmount || "0") : (model.amountTotal || "0"),
                                                 filledAmount: root.isMyOrdersHistory ? (model.filledAmount || "0") : (model.filled || "0"),
                                                 remainingAmount: root.isMyOrdersHistory ? (model.remainingAmount || "0") : (model.amount || "0"),
+                                                unlockedAmount: root.isMyOrdersHistory ? (model.unlockedAmount || "0") : "0",
                                                 filledPercent: pct,
                                                 status: model.status || "",
                                                 createdDate: root.isMyOrdersHistory ? (model.createdDate || "") : (model.date || ""),
@@ -1642,7 +1727,8 @@ Rectangle {
                                                 baseToken: model.baseToken || "",
                                                 quoteToken: model.quoteToken || "",
                                                 minFillPolicy: model.minFillPolicy || "any",
-                                                minFillValue: model.minFillValue || ""
+                                                minFillValue: model.minFillValue || "",
+                                                network: model.network || ""
                                             }
                                             orderDetailsPopup.open()
                                             orderDetailsPopup.loadEvents()

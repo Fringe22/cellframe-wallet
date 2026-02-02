@@ -495,11 +495,13 @@ void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderH
         QString spentStr = obj.value("spent").toString();
         QString receivedStr = obj.value("received").toString();
         QString remainedStr = obj.value("remained").toString();
+        QString unlockedStr = obj.value("unlocked").toString();
         
         // Extract number (first space-separated part)
         QString spentNum = spentStr.split(' ').first();
         QString receivedNum = receivedStr.split(' ').first();
         QString remainedNum = remainedStr.split(' ').first();
+        QString unlockedNum = unlockedStr.split(' ').first();
         
         // Amount = what was LOCKED (spent token)
         // Receive/Remaining = what user GETS (received token)
@@ -528,6 +530,9 @@ void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderH
             item.filledAmount = receivedNum;
             item.remainingAmount = remainedNum;
         }
+        
+        // Store unlocked amount (returned on cancellation, in locked token)
+        item.unlockedAmount = unlockedNum;
         item.eventsCount = 0;
 
         outList.append(item);

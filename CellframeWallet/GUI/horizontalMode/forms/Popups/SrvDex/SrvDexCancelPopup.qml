@@ -20,7 +20,7 @@ BasePopupTransaction
     property string orderSide: ""
     property string baseToken: ""
     property string quoteToken: ""
-    property string fee: "0.05"
+    property string fee: "0.0"
 
     // Loading state
     property bool isLoading: false
@@ -53,7 +53,7 @@ BasePopupTransaction
         orderSide   = hasValue(savedData.orderSide)   ? savedData.orderSide   : ""
         baseToken   = hasValue(savedData.baseToken)   ? savedData.baseToken   : ""
         quoteToken  = hasValue(savedData.quoteToken)  ? savedData.quoteToken  : ""
-        fee         = hasValue(savedData.fee)         ? savedData.fee         : "0.05"
+        fee         = hasValue(savedData.fee)         ? savedData.fee         : "0.0"
     }
 
     onHideSignal:
@@ -70,18 +70,11 @@ BasePopupTransaction
         orderSide = ""
         baseToken = ""
         quoteToken = ""
-        fee = "0.05"
+        fee = "0.0"
         isLoading = false
     }
 
-    // Network fee from module
-    property string networkFee:
-    {
-        if (dexModule && dexModule.pairsWorker)
-            return dexModule.pairsWorker.feeAmount || "0.0"
-        return "0.0"
-    }
-
+    // Network fee ticker (passed via parameters or from module as fallback)
     property string networkFeeTicker:
     {
         if (dexModule && dexModule.pairsWorker)

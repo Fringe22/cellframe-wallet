@@ -21,7 +21,7 @@ BasePopupTransaction
     property string amountBuy: ""
     property string rate: ""
     property string orderHash: ""
-    property string fee: "0.05"
+    property string fee: "0.0"
     
     // Pair info for coloring
     property string baseToken: ""
@@ -59,7 +59,7 @@ BasePopupTransaction
         amountBuy     = hasValue(savedData.amountBuy)     ? savedData.amountBuy     : ""
         rate          = hasValue(savedData.rate)          ? savedData.rate          : ""
         orderHash     = hasValue(savedData.orderHash)     ? savedData.orderHash     : ""
-        fee           = hasValue(savedData.fee)           ? savedData.fee           : "0.05"
+        fee           = hasValue(savedData.fee)           ? savedData.fee           : "0.0"
         networkFee    = hasValue(savedData.networkFee)    ? savedData.networkFee    : "0.0"
         networkFeeTicker = hasValue(savedData.networkFeeTicker) ? savedData.networkFeeTicker : ""
         baseToken     = hasValue(savedData.baseToken)     ? savedData.baseToken     : ""
@@ -86,7 +86,7 @@ BasePopupTransaction
         amountBuy = ""
         rate = ""
         orderHash = ""
-        fee = "0.05"
+        fee = "0.0"
         networkFee = "0.0"
         networkFeeTicker = ""
         baseToken = ""

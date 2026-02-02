@@ -34,6 +34,7 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
     QString totalAmount;    // Initial order amount (base)
     QString filledAmount;   // Sum of executed fills
     QString remainingAmount;// totalAmount - filledAmount
+    QString unlockedAmount; // Amount returned on cancellation (in locked token)
     int filledPercent = 0;  // (filledAmount / totalAmount) * 100
     QString status;         // "open" | "fully filled" | "partially filled" | "cancelled"
     qint64 createdTs = 0;   // Timestamp of order creation
@@ -58,6 +59,7 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
             std::make_pair("totalAmount", &SrvDexOrderHistoryItem::totalAmount),
             std::make_pair("filledAmount", &SrvDexOrderHistoryItem::filledAmount),
             std::make_pair("remainingAmount", &SrvDexOrderHistoryItem::remainingAmount),
+            std::make_pair("unlockedAmount", &SrvDexOrderHistoryItem::unlockedAmount),
             std::make_pair("filledPercent", &SrvDexOrderHistoryItem::filledPercent),
             std::make_pair("status", &SrvDexOrderHistoryItem::status),
             std::make_pair("createdTs", &SrvDexOrderHistoryItem::createdTs),

@@ -20,7 +20,7 @@ BasePopupTransaction
     property string tokenBuy: ""
     property string rate: ""
     property string amount: ""
-    property string fee: "0.05"
+    property string fee: "0.0"
 
     // Loading state
     property bool isLoading: false
@@ -51,7 +51,7 @@ BasePopupTransaction
         tokenBuy   = hasValue(savedData.tokenBuy)   ? savedData.tokenBuy   : ""
         rate       = hasValue(savedData.rate)       ? savedData.rate       : ""
         amount     = hasValue(savedData.amount)     ? savedData.amount     : ""
-        fee        = hasValue(savedData.fee)        ? savedData.fee        : "0.05"
+        fee        = hasValue(savedData.fee)        ? savedData.fee        : "0.0"
     }
 
     onHideSignal:
@@ -68,7 +68,7 @@ BasePopupTransaction
         tokenBuy = ""
         rate = ""
         amount = ""
-        fee = "0.05"
+        fee = "0.0"
         isLoading = false
     }
 

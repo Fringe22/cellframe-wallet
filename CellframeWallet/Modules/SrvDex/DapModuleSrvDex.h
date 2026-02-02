@@ -124,8 +124,8 @@ public:
                                    const QString &minRate = QString(),
                                    bool leftoverEnabled = false,
                                    const QString &leftoverRate = QString());
-    Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller, 
-                                        const QString &fee, int limit = 0);
+    Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller,
+                                        const QString &pair, const QString &fee, int limit = 0);
     
     // Migration commands for legacy xchange orders
     Q_INVOKABLE void migrateOrder(const QString &wallet, const QString &orderHash,
