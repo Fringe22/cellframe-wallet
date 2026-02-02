@@ -75,12 +75,12 @@ Item {
 
             if(result.status === DapCertificateCommands.statusOK)
             {
-                showResultPopup(true, qsTr("Certificate copied"), 210 * guiApp.scaleFactor)
+                showResultPopup(true, qsTr("Imported"))
             }
             else
             {
                 console.error("importCertificate failed: %1".arg(result.errorMessage))
-                showResultPopup(false, qsTr("Error copy certificate"), 210 * guiApp.scaleFactor)
+                showResultPopup(false, qsTr("Error import certificate"))
             }
         }
 
@@ -106,11 +106,10 @@ Item {
                     console.error("exportPublicCertificateToFile result.data not object")
                     return
                 }
-                
-                showResultPopup(true, qsTr("Certificate exported"), 210 * guiApp.scaleFactor)
+                showResultPopup(true, qsTr("Exported"))
             } else {
                 console.error("exportPublicCertificateToFile failed: %1".arg(result.errorMessage))
-                showResultPopup(false, qsTr("Error export certificate"), 210 * guiApp.scaleFactor)
+                showResultPopup(false, qsTr("Error export certificate"))
             }
         }
 
@@ -180,10 +179,10 @@ Item {
             }
 
             if (result.status === DapCertificateCommands.statusOK) {
-                showResultPopup(true, qsTr("Certificate deleted"), 210 * guiApp.scaleFactor)
+                showResultPopup(true, qsTr("Certificate deleted"))
             } else {
                 console.error("deleteCertificate failed: %1".arg(result.errorMessage))
-                showResultPopup(false, qsTr("Error delete certificate"), 210 * guiApp.scaleFactor)
+                showResultPopup(false, qsTr("Error delete certificate"))
             }
         }
 
@@ -335,26 +334,10 @@ Item {
             console.error("not valid index", index)         //
     }
 
-    function showResultPopup(status, text, width)
+    function showResultPopup(status, text)
     {
-        if(status)
-        {
-            mainWindow.infoItem.showInfo(
-                        width,0,
-                        mainWindow.width*0.5,
-                        8 * guiApp.scaleFactor,
-                        text,
-                        pathResources + pathTheme + "/icons/other/check_icon.png")
-        }
-        else
-        {
-            mainWindow.infoItem.showInfo(
-                        width,0,
-                        mainWindow.width*0.5,
-                        8 * guiApp.scaleFactor,
-                        text,
-                        pathResources + pathTheme + "/icons/other/no_icon.png")
-        }
+        var icon = status ? "check_icon.png" : "no_icon.png"
+        mainWindow.showInfoNotification(text, icon)
     }
 
 
