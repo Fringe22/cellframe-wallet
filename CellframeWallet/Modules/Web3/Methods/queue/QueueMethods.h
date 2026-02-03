@@ -31,7 +31,7 @@ public:
                 .internalKey(Dap::KeysParam::WALLET_ADDRESS)
                 .description("Wallet address"),
             // Fixed: idQueue maps to HASH_QUEUE_KEY ("queueHash") which command expects
-            Param::Optional("idQueue", ParamType::String)
+            Param::Optional("queueHash", ParamType::String)
                 .internalKey(Dap::KeysParam::HASH_QUEUE_KEY)
                 .description("Queue transaction ID"),
         };

@@ -149,15 +149,18 @@ public:
                 .description("Token name"),
             Param::Optional("value", ParamType::String)
                 .aliases({"amount"})
-                .internalKey(Dap::KeysParam::VALUE)
+                .internalKey(Dap::KeysParam::AMOUNT)
                 .description("Amount in datoshi"),
             Param::Optional("certName", ParamType::String)
                 .internalKey(Dap::KeysParam::CERT_NAME)
                 .description("Public certificate name"),
+            Param::Optional("pKeyHash", ParamType::String)
+                .internalKey(Dap::KeysParam::PKEY_HASH)
+                .description("Public key certificate"),
             Param::Optional("unit", ParamType::String)
                 .internalKey(Dap::KeysParam::UNIT)
                 .description("Unit type (mb, kb, b, sec, day)"),
-            Param::Optional("srv_uid", ParamType::Number)
+            Param::Optional("srv_uid", ParamType::String)
                 .internalKey(Dap::KeysParam::SRV_UID)
                 .description("Service UID (1 for VPN)"),
         };
@@ -227,7 +230,7 @@ public:
             Param::Required("fee", ParamType::String)
                 .internalKey(Dap::KeysParam::FEE)
                 .description("Transaction fee in datoshi"),
-            Param::Required("srv_uid", ParamType::Number)
+            Param::Required("srv_uid", ParamType::String)
                 .internalKey(Dap::KeysParam::SRV_UID)
                 .description("Service UID (e.g., 1 for VPN)"),
         };
