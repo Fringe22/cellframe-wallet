@@ -187,6 +187,10 @@ public:
             Param::Required("wallet", ParamType::String)
                 .aliases({"walletName"})
                 .description("Wallet name"),
+            Param::Required("token", ParamType::String)
+                .aliases({"tokenName"})
+                .internalKey(Dap::KeysParam::TOKEN_NAME)
+                .description("Token name for refill"),
             Param::Required("value", ParamType::String)
                 .aliases({"amount"})
                 .internalKey(Dap::KeysParam::AMOUNT)
