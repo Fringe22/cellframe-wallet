@@ -103,8 +103,6 @@ bool DapHashManager::pasteWordsFromClipboard()
         }
     }
 
-    m_clipboard->clear();
-
     if (newWords.size() >= m_maxWordsCount) {
         newWords = newWords.mid(0, m_maxWordsCount);
     }
