@@ -98,6 +98,11 @@ public:
      * @brief Get newest candle timestamp
      */
     Q_INVOKABLE qint64 newestTimestamp() const;
+    
+    /**
+     * @brief Get newest trade timestamp (for incremental loading)
+     */
+    qint64 newestTradeTimestamp() const;
 
     /**
      * @brief Check if more history can be loaded

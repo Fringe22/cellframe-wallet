@@ -385,12 +385,28 @@ void DapModuleSrvDex::requestTrades()
         return;
     }
 
+    QString currentPair = m_pairsWorker->displayText();
+    
+    // Reset timestamp if pair changed (need full reload)
+    if (m_currentTradesPair != currentPair)
+    {
+        m_newestTradeTimestamp = 0;
+        m_currentTradesPair = currentPair;
+    }
+
     QVariantMap request;
     request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
-    request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
+    request[Dap::KeysParam::PAIR] = currentPair;
     request[Dap::KeysParam::VIEW] = "events";
     request[Dap::KeysParam::TYPE] = "market";
+    
+    // Incremental update: request only trades newer than last known timestamp
+    if (m_newestTradeTimestamp > 0)
+    {
+        // Add 1 second to avoid duplicates (API uses >= comparison)
+        request[Dap::KeysParam::FROM] = QString::number(m_newestTradeTimestamp + 1);
+    }
 
     DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
                        this, &DapModuleSrvDex::onTradesResponse);
@@ -900,6 +916,10 @@ void DapModuleSrvDex::clearAllData()
         m_chartWorker->clear();
     }
     
+    // Reset incremental trades loading state
+    m_newestTradeTimestamp = 0;
+    m_currentTradesPair.clear();
+    
     // Clear order book data
     if (m_orderBookWorker)
     {
@@ -1137,6 +1157,13 @@ void DapModuleSrvDex::onTradesResponse(const QVariant &rcvData)
 
     // Update raw trades - candles and stats will be built from them
     m_chartWorker->updateTrades(json);
+    
+    // Update newest timestamp for incremental loading
+    qint64 newNewest = m_chartWorker->newestTradeTimestamp();
+    if (newNewest > m_newestTradeTimestamp)
+    {
+        m_newestTradeTimestamp = newNewest;
+    }
 }
 
 void DapModuleSrvDex::onSlippageResponse(const QVariant &rcvData)

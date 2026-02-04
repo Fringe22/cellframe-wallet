@@ -161,14 +161,31 @@ Rectangle {
         root.loadedOrder = order
         root.orderHash = order.hash || ""
         root.loadedOrderRate = order.price || ""
-        root.loadedOrderAmount = order.amount || ""
+        
+        // Determine what buyer will receive based on order side:
+        // ASK: seller sells base (CELL), buyer receives valueSell (base token amount)
+        // BID: seller sells quote (tCELL), buyer receives amount (= valueSell/price = base token amount)
+        var side = (order.side || "").toLowerCase()
+        if (side === "ask")
+        {
+            // ASK: buyer receives base token = valueSell
+            root.loadedOrderAmount = order.valueSell
+        }
+        else
+        {
+            // BID: buyer receives base token = amount (calculated from valueSell/price)
+            root.loadedOrderAmount = order.amount
+        }
+        
+        root.loadedOrderFilled = order.filled || "0"  // Already received for min_from_origin calculation
         root.loadedOrderMinFillPolicy = order.minFillPolicy || "any"
         root.loadedOrderMinFillValue = order.minFillValue || ""
+        root.loadedOrderSide = side  // Store side for later use
         
         // Determine pay/receive tokens based on order side
-        // ASK: seller sells base token, buyer pays quote token to receive base
-        // BID: seller sells quote token, buyer pays base token to receive quote
-        if (order.side === "ASK")
+        // ask: seller sells base token, buyer pays quote token to receive base
+        // bid: seller sells quote token, buyer pays base token to receive quote
+        if (side === "ask")
         {
             root.loadedOrderPayToken = order.quoteToken || ""
             root.loadedOrderReceiveToken = order.baseToken || ""
@@ -193,8 +210,10 @@ Rectangle {
         root.loadedOrder = null
         root.loadedOrderRate = ""
         root.loadedOrderAmount = ""
+        root.loadedOrderFilled = ""
         root.loadedOrderPayToken = ""
         root.loadedOrderReceiveToken = ""
+        root.loadedOrderSide = ""
         root.loadedOrderMinFillPolicy = "any"
         root.loadedOrderMinFillValue = ""
         root.fillPolicyError = ""
@@ -211,22 +230,30 @@ Rectangle {
         
         if (root.orderType !== 2 || !root.loadedOrder) return true
         
-        var receiveAmount = root.receiveAmount || "0"
-        var orderAmount = root.loadedOrderAmount || "0"
+        // Normalize values: add ".0" if no decimal point (required for Dap::Coin comparison)
+        var rawReceive = root.receiveAmount || "0"
+        var rawOrder = root.loadedOrderAmount || "0"
+        var rawTotal = root.loadedOrderAmountTotal || rawOrder
+        var receiveAmount = String(rawReceive).indexOf(".") === -1 ? rawReceive + ".0" : rawReceive
+        var orderAmount = String(rawOrder).indexOf(".") === -1 ? rawOrder + ".0" : rawOrder
+        var amountTotal = String(rawTotal).indexOf(".") === -1 ? rawTotal + ".0" : rawTotal  // Original amount for min_from_origin
         var policy = root.loadedOrderMinFillPolicy
-        var minValue = root.loadedOrderMinFillValue || "0"
+        var minPercent = root.loadedOrderMinFillValue || "0"
         var token = root.loadedOrderReceiveToken || ""
         
-        // Check maximum available
-        if (coinCalculator.isGreater(receiveAmount, orderAmount))
+        
+        // Check maximum available (skip if leftover is enabled - allows buying more than available)
+        if (!root.leftoverEnabled && coinCalculator.isGreater(receiveAmount, orderAmount))
         {
             root.fillPolicyError = qsTr("Maximum available: ") + orderAmount + " " + token
+            console.log("[validateFillPolicy] ERROR set:", root.fillPolicyError)
             return false
         }
         
-        // AON - must buy entire order
+        // AON - must buy entire order (no partial fills allowed)
         if (policy === "aon")
         {
+            // AON is fixed - amount must equal order amount exactly
             if (receiveAmount !== orderAmount && coinCalculator.isLess(receiveAmount, orderAmount))
             {
                 root.fillPolicyError = qsTr("AoN policy: You must buy the entire order (") + orderAmount + " " + token + ")"
@@ -236,18 +263,22 @@ Rectangle {
         // Min percent from origin (original order amount)
         else if (policy === "min_from_origin")
         {
-            if (coinCalculator.isLess(receiveAmount, minValue))
+            // Calculate minimum as percentage of ORIGINAL order amount
+            var minFromOrigin = coinCalculator.multiply(amountTotal, coinCalculator.divide(minPercent, "100"))
+            if (coinCalculator.isLess(receiveAmount, minFromOrigin))
             {
-                root.fillPolicyError = qsTr("Minimum from origin required: ") + minValue + " " + token
+                root.fillPolicyError = qsTr("Minimum from origin required: ") + minFromOrigin + " " + token + " (" + minPercent + "%)"
                 return false
             }
         }
         // Min percent (from current remaining)
         else if (policy === "min_percent")
         {
-            if (coinCalculator.isLess(receiveAmount, minValue))
+            // Calculate minimum as percentage of REMAINING order amount
+            var minFromRemaining = coinCalculator.multiply(orderAmount, coinCalculator.divide(minPercent, "100"))
+            if (coinCalculator.isLess(receiveAmount, minFromRemaining))
             {
-                root.fillPolicyError = qsTr("Minimum required: ") + minValue + " " + token
+                root.fillPolicyError = qsTr("Minimum required: ") + minFromRemaining + " " + token + " (" + minPercent + "%)"
                 return false
             }
         }
@@ -268,12 +299,31 @@ Rectangle {
         root.loadedOrder = orderData
         root.orderHash = orderData.hash || ""
         root.loadedOrderRate = orderData.price || ""
-        root.loadedOrderAmount = orderData.amount || ""
+        
+        // Determine what buyer will receive based on order side:
+        // ASK: seller sells base (CELL), buyer receives valueSell (base token amount)
+        // BID: seller sells quote (tCELL), buyer receives amount (= valueSell/price = base token amount)
+        var side = (orderData.side || "").toLowerCase()
+        if (side === "ask")
+        {
+            // ASK: buyer receives base token = valueSell
+            root.loadedOrderAmount = orderData.valueSell
+        }
+        else
+        {
+            // BID: buyer receives base token = amount (calculated from valueSell/price)
+            root.loadedOrderAmount = orderData.amount
+        }
+        
+        root.loadedOrderFilled = orderData.filled || "0"  // Already received for min_from_origin calculation
         root.loadedOrderMinFillPolicy = orderData.minFillPolicy || "any"
         root.loadedOrderMinFillValue = orderData.minFillValue || ""
+        root.loadedOrderSide = side  // Store side for later use
         
         // Determine pay/receive tokens based on order side
-        if (orderData.side === "ASK")
+        // ask: seller sells base token, buyer pays quote token to receive base
+        // bid: seller sells quote token, buyer pays base token to receive quote
+        if (side === "ask")
         {
             root.loadedOrderPayToken = orderData.quoteToken || ""
             root.loadedOrderReceiveToken = orderData.baseToken || ""
@@ -556,11 +606,18 @@ Rectangle {
     // Loaded order data for by-hash purchase
     property var loadedOrder: null
     property string loadedOrderRate: ""
-    property string loadedOrderAmount: ""
+    property string loadedOrderAmount: ""          // Remaining receive amount
+    property string loadedOrderFilled: ""          // Already received amount
     property string loadedOrderPayToken: ""
     property string loadedOrderReceiveToken: ""
+    property string loadedOrderSide: ""  // "ask" or "bid"
     property string loadedOrderMinFillPolicy: "any"
     property string loadedOrderMinFillValue: ""
+    // Original receive amount = remaining + filled (for min_from_origin calculation)
+    readonly property string loadedOrderAmountTotal: {
+        if (!loadedOrderAmount || !loadedOrderFilled) return loadedOrderAmount || "0"
+        return coinCalculator.add(loadedOrderAmount, loadedOrderFilled)
+    }
     
     // Validation error for fill policy
     property string fillPolicyError: ""
@@ -755,7 +812,9 @@ Rectangle {
         {
             console.log("[CreateOrder] Order created successfully:", JSON.stringify(result))
             root.isLoading = false
+            // Hide both popups (only one is visible at a time)
             mainWindow.srvDexConfirmPopup.hide()
+            mainWindow.srvDexLimitConfirmPopup.hide()
             mainWindow.srvDexDonePopup.show({
                 status: true,
                 operationType: "limit",
@@ -783,7 +842,10 @@ Rectangle {
         {
             console.log("[CreateOrder] Purchase completed:", JSON.stringify(result))
             root.isLoading = false
+            // Hide all popups (only one is visible at a time)
             mainWindow.srvDexConfirmPopup.hide()
+            mainWindow.srvDexMarketConfirmPopup.hide()
+            mainWindow.srvDexByHashConfirmPopup.hide()
             var opType = root.orderType === 2 ? "byHash" : "market"
             mainWindow.srvDexDonePopup.show({
                 status: true,
@@ -817,10 +879,15 @@ Rectangle {
         {
             console.log("[CreateOrder] Transaction error:", operation, error)
             root.isLoading = false
+            // Hide all popups (only one is visible at a time)
             mainWindow.srvDexConfirmPopup.hide()
+            mainWindow.srvDexMarketConfirmPopup.hide()
+            mainWindow.srvDexLimitConfirmPopup.hide()
+            mainWindow.srvDexByHashConfirmPopup.hide()
+            var opType = root.orderType === 0 ? "market" : (root.orderType === 1 ? "limit" : "byHash")
             mainWindow.srvDexDonePopup.show({
                 status: false,
-                operationType: mainWindow.srvDexConfirmPopup.operationType,
+                operationType: opType,
                 tokenSell: root.payToken,
                 tokenBuy: root.receiveToken,
                 errorMessage: error
@@ -1422,6 +1489,10 @@ Rectangle {
             readonly property color disabledBg: currTheme.mainBackground
             readonly property color disabledText: currTheme.grayDark
             readonly property bool isLoaded: root.loadedOrder !== null
+            readonly property bool isAon: root.loadedOrderMinFillPolicy === "aon"
+            // For input fields: disabled when not loaded OR when AON without leftover
+            // AON with leftover enabled = fields are active (can specify more than order amount)
+            readonly property bool isInputDisabled: !isLoaded || (isAon && !root.leftoverEnabled)
 
             // Handle order data loaded signal
             Connections {
@@ -1436,8 +1507,8 @@ Rectangle {
                     {
                         var rate = root.loadedOrderRate
                         var maxReceive = root.loadedOrderAmount
-                        var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                        var isAsk = (orderSide === "ASK")
+                        var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
+                        var isAsk = (orderSide === "ask")
                         var maxPay = root.calculate(maxReceive, rate, isAsk)
                         byHashPayBlock.text = maxPay
                         root.payAmount = maxPay
@@ -1455,6 +1526,24 @@ Rectangle {
                 {
                     byHashPayBlock.text = ""
                     byHashReceiveBlock.text = ""
+                }
+                function onLeftoverEnabledChanged()
+                {
+                    // When leftover is disabled for AON, reset to fixed order amount
+                    if (!root.leftoverEnabled && root.loadedOrderMinFillPolicy === "aon" && root.loadedOrder)
+                    {
+                        var rate = root.loadedOrderRate
+                        var maxReceive = root.loadedOrderAmount
+                        var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
+                        var isAsk = (orderSide === "ask")
+                        var maxPay = root.calculate(maxReceive, rate, isAsk)
+                        byHashPayBlock.text = maxPay
+                        root.payAmount = maxPay
+                        byHashReceiveBlock.text = maxReceive
+                        root.receiveAmount = maxReceive
+                    }
+                    // Always revalidate when leftover changes (enables/disables different limits)
+                    root.validateFillPolicy()
                 }
             }
 
@@ -1516,6 +1605,8 @@ Rectangle {
                     }
                     else
                     {
+                        // Clear form and reset to disabled state
+                        root.clearLoadedOrder()
                         showInfoNotification(qsTr("Order not found"), "no_icon.svg")
                     }
                 }
@@ -1595,7 +1686,7 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     height: 76 * pt
-                    color: isLoaded ? currTheme.thirdBackground : disabledBg
+                    color: isInputDisabled ? disabledBg : currTheme.thirdBackground
                     radius: 4 * pt
                     // Red border on validation error
                     border.width: root.hasValidationError ? 1 * pt : 0
@@ -1608,21 +1699,31 @@ Rectangle {
                         anchors.topMargin: 12 * pt
                         text: qsTr("You pay")
                         font: mainFont.dapFont.semiBold12
-                        color: isLoaded ? currTheme.lightGray : disabledText
+                        color: isInputDisabled ? disabledText : currTheme.lightGray
                     }
 
-                    // Balance + MAX button row
+                    // Balance + MIN/MAX buttons row
                     Row {
+                        id: balanceButtonsRow
                         anchors.right: parent.right
                         anchors.rightMargin: 12 * pt
                         anchors.top: parent.top
                         anchors.topMargin: 12 * pt
                         spacing: 4 * pt
+                        
+                        // Calculate available width for balance text
+                        // Parent width - left margin (12) - "You pay" width (~50) - spacing - right margin (12) - buttons width
+                        readonly property bool hasMinButton: isLoaded && (root.loadedOrderMinFillPolicy === "min_percent" || root.loadedOrderMinFillPolicy === "min_from_origin")
+                        readonly property bool hasMaxButton: isLoaded && root.loadedOrderMinFillPolicy !== "aon"
+                        readonly property int buttonsWidth: (hasMinButton ? 34 : 0) + (hasMaxButton ? 38 : 0)  // 30+4 and 34+4
+                        readonly property int maxBalanceWidth: byHashPayBlockBg.width - 60 * pt - 24 * pt - buttonsWidth
 
                         Text {
                             text: isLoaded ? (qsTr("Balance: ") + root.payBalance) : qsTr("Balance: -")
                             font: mainFont.dapFont.semiBold12
-                            color: isLoaded ? currTheme.lightGray : disabledText
+                            color: isInputDisabled ? disabledText : currTheme.lightGray
+                            width: Math.min(implicitWidth, balanceButtonsRow.maxBalanceWidth)
+                            elide: Text.ElideRight
                         }
 
                         // MIN button - visible for min_percent and min_from_origin policies
@@ -1648,9 +1749,22 @@ Rectangle {
                                 {
                                     if (!isLoaded) return
                                     var rate = root.loadedOrderRate
-                                    var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                                    var isAsk = (orderSide === "ASK")
-                                    var minReceive = root.loadedOrderMinFillValue || "0"
+                                    var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
+                                    var isAsk = (orderSide === "ask")
+                                    var minPercent = root.loadedOrderMinFillValue || "0"
+                                    var policy = root.loadedOrderMinFillPolicy
+                                    var minReceive
+                                    
+                                    if (policy === "min_from_origin") {
+                                        // Calculate from ORIGINAL order amount
+                                        var amountTotal = root.loadedOrderAmountTotal || root.loadedOrderAmount || "0"
+                                        minReceive = coinCalculator.multiply(amountTotal, coinCalculator.divide(minPercent, "100"))
+                                    } else {
+                                        // min_percent: Calculate from REMAINING order amount
+                                        var orderAmount = root.loadedOrderAmount || "0"
+                                        minReceive = coinCalculator.multiply(orderAmount, coinCalculator.divide(minPercent, "100"))
+                                    }
+                                    
                                     var minPay = root.calculate(minReceive, rate, isAsk)
                                     byHashPayBlock.text = minPay
                                     root.payAmount = minPay
@@ -1688,8 +1802,8 @@ Rectangle {
                                     if (!isLoaded) return
                                     var rate = root.loadedOrderRate
                                     var maxReceive = root.loadedOrderAmount
-                                    var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                                    var isAsk = (orderSide === "ASK")
+                                    var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
+                                    var isAsk = (orderSide === "ask")
                                     var maxPay = root.calculate(maxReceive, rate, isAsk)
                                     var maxPayWithFees = root.getMaxPayAmountForToken(root.loadedOrderPayToken)
                                     if (coinCalculator.isLess(maxPayWithFees, maxPay))
@@ -1737,7 +1851,7 @@ Rectangle {
                         anchors.bottomMargin: 14 * pt
                         text: isLoaded ? root.loadedOrderPayToken : "---"
                         font: mainFont.dapFont.semiBold18
-                        color: isLoaded ? currTheme.white : disabledText
+                        color: isInputDisabled ? disabledText : currTheme.white
                     }
 
                     // Amount input - fill available width
@@ -1758,11 +1872,11 @@ Rectangle {
                         font: mainFont.dapFont.semiBold18
                         backgroundColor: "transparent"
                         defaultPlaceholderText: "0.00"
-                        placeholderTextColor: isLoaded ? currTheme.lightGray : disabledText
-                        textColor: isLoaded ? currTheme.white : disabledText
+                        placeholderTextColor: isInputDisabled ? disabledText : currTheme.lightGray
+                        textColor: isInputDisabled ? disabledText : currTheme.white
                         regExpValidator: /^[0-9]{0,38}\.?[0-9]{0,18}$/
                         // Disable for AON - amount is fixed
-                        enabled: isLoaded && root.loadedOrderMinFillPolicy !== "aon"
+                        enabled: !isInputDisabled
                         selectByMouse: true
                         onTextChanged: showPlaceholder()
                         onActiveFocusChanged: showPlaceholder()
@@ -1782,8 +1896,8 @@ Rectangle {
                             else
                             {
                                 var rate = root.loadedOrderRate
-                                var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                                var isAsk = (orderSide === "ASK")
+                                var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
+                                var isAsk = (orderSide === "ask")
                                 var calcReceive = root.calculate(text, rate, !isAsk)
                                 byHashReceiveBlock.text = calcReceive
                                 root.receiveAmount = calcReceive
@@ -1801,7 +1915,7 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     height: 76 * pt
-                    color: isLoaded ? currTheme.thirdBackground : disabledBg
+                    color: isInputDisabled ? disabledBg : currTheme.thirdBackground
                     radius: 4 * pt
 
                     Text {
@@ -1811,7 +1925,7 @@ Rectangle {
                         anchors.topMargin: 12 * pt
                         text: qsTr("You receive")
                         font: mainFont.dapFont.semiBold12
-                        color: isLoaded ? currTheme.lightGray : disabledText
+                        color: isInputDisabled ? disabledText : currTheme.lightGray
                     }
 
                     Text {
@@ -1821,7 +1935,7 @@ Rectangle {
                         anchors.topMargin: 12 * pt
                         text: isLoaded ? (qsTr("Balance: ") + root.receiveBalance) : qsTr("Balance: -")
                         font: mainFont.dapFont.semiBold12
-                        color: isLoaded ? currTheme.lightGray : disabledText
+                        color: isInputDisabled ? disabledText : currTheme.lightGray
                     }
 
                     // Token badge
@@ -1852,7 +1966,7 @@ Rectangle {
                         anchors.bottomMargin: 14 * pt
                         text: isLoaded ? root.loadedOrderReceiveToken : "---"
                         font: mainFont.dapFont.semiBold18
-                        color: isLoaded ? currTheme.white : disabledText
+                        color: isInputDisabled ? disabledText : currTheme.white
                     }
 
                     // Amount input - fill available width
@@ -1873,11 +1987,11 @@ Rectangle {
                         font: mainFont.dapFont.semiBold18
                         backgroundColor: "transparent"
                         defaultPlaceholderText: "0.00"
-                        placeholderTextColor: isLoaded ? currTheme.lightGray : disabledText
-                        textColor: isLoaded ? currTheme.white : disabledText
+                        placeholderTextColor: isInputDisabled ? disabledText : currTheme.lightGray
+                        textColor: isInputDisabled ? disabledText : currTheme.white
                         regExpValidator: /^[0-9]{0,38}\.?[0-9]{0,18}$/
                         // Disable for AON - amount is fixed
-                        enabled: isLoaded && root.loadedOrderMinFillPolicy !== "aon"
+                        enabled: !isInputDisabled
                         selectByMouse: true
                         onTextChanged: showPlaceholder()
                         onActiveFocusChanged: showPlaceholder()
@@ -1897,8 +2011,8 @@ Rectangle {
                             else
                             {
                                 var rate = root.loadedOrderRate
-                                var orderSide = root.loadedOrder ? root.loadedOrder.side : "unknown"
-                                var isAsk = (orderSide === "ASK")
+                                var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
+                                var isAsk = (orderSide === "ask")
                                 var calcPay = root.calculate(text, rate, isAsk)
                                 byHashPayBlock.text = calcPay
                                 root.payAmount = calcPay
@@ -2168,85 +2282,65 @@ Rectangle {
             }
         }
 
-        // Total row
-        RowLayout {
-            id: totalRow
+        // Total row with expandable fee details
+        DexTotalPayValue {
+            id: totalPayValue
             Layout.fillWidth: true
-            Layout.preferredHeight: 24 * pt
-            spacing: 4 * pt
             
             // Show data only if: not byHash OR (byHash AND has payAmount)
             readonly property bool showData: (root.orderType !== 2 && root.payAmount && root.payAmount !== "") || 
                                              (root.orderType === 2 && root.loadedOrder !== null && root.payAmount && root.payAmount !== "")
             
+            visible: showData
+            
+            // Amount
+            amount: root.payAmount || "0"
+            amountToken: root.payToken || ""
+            
+            // Get fee info from wallet module
+            readonly property var feeInfo: root.currentNetwork ? walletModule.getFee(root.currentNetwork) : ({})
+            
+            // Fee ticker (same for network and validator fees)
+            feeToken: feeInfo.fee_ticker || "CELL"
+            
+            // Total fee (sum of network + validator)
+            totalFee: {
+                var netFee = feeInfo.network_fee || "0"
+                var valFee = root.selectedFee || feeInfo.validator_fee || "0.05"
+                return coinCalculator.add(netFee, valFee)
+            }
+            
+            // Individual fees
+            networkFee: feeInfo.network_fee || "0"
+            networkFeeToken: feeToken
+            
+            validatorFee: root.selectedFee || feeInfo.validator_fee || "0.05"
+            validatorFeeToken: feeToken
+            
+            // Service fee from pairs worker
+            serviceFee: srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeAmount : "0"
+            serviceFeeToken: srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeTicker : ""
+            serviceFeeType: srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeType : "native"
+        }
+        
+        // Placeholder for empty state
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 24 * pt
+            visible: !totalPayValue.showData
+            
             Text {
                 text: qsTr("Total")
                 font: mainFont.dapFont.semiBold15
                 color: currTheme.lightGray
-                Layout.alignment: Qt.AlignVCenter
             }
             
-            // Amount value (white) - fills available space
-            DapBigText {
-                visible: totalRow.showData
-                Layout.fillWidth: true
-                Layout.minimumWidth: 24 * pt
-                Layout.preferredHeight: 24 * pt
-                horizontalAlign: Text.AlignRight
-                fullText: root.payAmount || "0"
-                textFont: mainFont.dapFont.semiBold18
-                textColor: currTheme.white
-            }
+            Item { Layout.fillWidth: true }
             
-            // Amount token (gray)
             Text {
-                visible: totalRow.showData
-                text: root.payToken || ""
-                font: mainFont.dapFont.semiBold18
-                color: currTheme.lightGray
-                Layout.alignment: Qt.AlignVCenter
-            }
-            
-            // Plus sign (12px, centered)
-            Text {
-                visible: totalRow.showData
-                text: "+"
-                font: mainFont.dapFont.semiBold12
-                color: currTheme.lightGray
-                Layout.alignment: Qt.AlignVCenter
-            }
-            
-            // Fee value (white)
-            Text {
-                visible: totalRow.showData
-                text: root.selectedFee || "0.05"
-                font: mainFont.dapFont.semiBold18
-                color: currTheme.white
-                Layout.alignment: Qt.AlignVCenter
-            }
-            
-            // Fee token (gray)
-            Text {
-                visible: totalRow.showData
-                text: "CELL"
-                font: mainFont.dapFont.semiBold18
-                color: currTheme.lightGray
-                Layout.alignment: Qt.AlignVCenter
-            }
-            
-            // Spacer to push dash to right
-            Item {
-                visible: !totalRow.showData
-                Layout.fillWidth: true
-            }
-            
-            // Placeholder for empty state (aligned right)
-            Text {
-                visible: !totalRow.showData
                 text: "-"
                 font: mainFont.dapFont.semiBold18
                 color: currTheme.lightGray
-                Layout.alignment: Qt.AlignVCenter
             }
         }
 
@@ -2339,9 +2433,9 @@ Rectangle {
                         showInfoNotification(qsTr("Node is not connected"), "no_icon.png")
                         return
                     }
-                    if (!dexScreen.isNetworkOnline)
+                    if (!dexScreen.isNetworkDexReady)
                     {
-                        console.log("[CreateOrder] Error: Network not online, state:", dexScreen.networkState)
+                        console.log("[CreateOrder] Error: Network not ready for DEX, state:", dexScreen.networkState)
                         if (dexScreen.isNetworkOffline)
                             showInfoNotification(qsTr("Network is offline"), "no_icon.png")
                         else
@@ -2481,27 +2575,53 @@ Rectangle {
                     var sellToken = root.orderType === 2 ? root.loadedOrderPayToken : root.payToken
                     var buyToken = root.orderType === 2 ? root.loadedOrderReceiveToken : root.receiveToken
 
-                    // Show confirmation popup
-                    mainWindow.srvDexConfirmPopup.show({
-                        operationType: opType,
-                        tokenSell: sellToken,
-                        tokenBuy: buyToken,
-                        amountSell: root.payAmount,
-                        amountBuy: root.receiveAmount,
-                        rate: cliRate,
-                        orderHash: root.orderHash,
-                        fee: fee,
-                        networkFee: feeInfo.network_fee || "0.0",
-                        networkFeeTicker: feeInfo.fee_ticker || "",
-                        baseToken: root.baseToken,
-                        quoteToken: root.quoteToken,
-                        // Advanced settings (for limit orders - fillPolicy, for byHash - leftover)
-                        fillPolicy: root.orderType === 1 ? root.fillPolicy : "any",
-                        minFillValue: root.orderType === 1 && root.minFillValue ? root.normalizeValue(root.minFillValue) : "",
-                        // Leftover for Market (0) and ByHash (2), not for Limit (1)
-                        leftoverEnabled: (root.orderType === 0 || root.orderType === 2) ? root.leftoverEnabled : false,
-                        leftoverRate: (root.orderType === 0 || root.orderType === 2) && root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
-                    })
+                    // Show confirmation popup based on order type
+                    if (root.orderType === 0) {
+                        // Market order
+                        mainWindow.srvDexMarketConfirmPopup.show({
+                            tokenSell: sellToken,
+                            tokenBuy: buyToken,
+                            amountSell: root.payAmount,
+                            amountBuy: root.receiveAmount,
+                            fee: fee,
+                            networkFeeTicker: feeInfo.fee_ticker || "",
+                            baseToken: root.baseToken,
+                            quoteToken: root.quoteToken,
+                            leftoverEnabled: root.leftoverEnabled,
+                            leftoverRate: root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
+                        })
+                    } else if (root.orderType === 1) {
+                        // Limit order
+                        mainWindow.srvDexLimitConfirmPopup.show({
+                            tokenSell: sellToken,
+                            tokenBuy: buyToken,
+                            amountSell: root.payAmount,
+                            amountBuy: root.receiveAmount,
+                            rate: cliRate,
+                            fee: fee,
+                            networkFeeTicker: feeInfo.fee_ticker || "",
+                            baseToken: root.baseToken,
+                            quoteToken: root.quoteToken,
+                            fillPolicy: root.fillPolicy,
+                            minFillValue: root.minFillValue ? root.normalizeValue(root.minFillValue) : ""
+                        })
+                    } else {
+                        // ByHash (2)
+                        mainWindow.srvDexByHashConfirmPopup.show({
+                            tokenSell: sellToken,
+                            tokenBuy: buyToken,
+                            amountSell: root.payAmount,
+                            amountBuy: root.receiveAmount,
+                            rate: cliRate,
+                            orderHash: root.orderHash,
+                            fee: fee,
+                            networkFeeTicker: feeInfo.fee_ticker || "",
+                            baseToken: root.baseToken,
+                            quoteToken: root.quoteToken,
+                            leftoverEnabled: root.leftoverEnabled,
+                            leftoverRate: root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
+                        })
+                    }
                 }
 
                 DapLoadIndicator {

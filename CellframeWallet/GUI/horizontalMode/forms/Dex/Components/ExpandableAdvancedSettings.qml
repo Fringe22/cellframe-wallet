@@ -73,6 +73,7 @@ Rectangle {
     
     readonly property int minFillInputHeight: 44   // Min Fill Value input row (32 + 12 spacing)
     readonly property int leftoverRateHeight: 44   // Leftover Rate input row (32 + 12 spacing)
+    readonly property int leftoverExpirationHeight: 44  // Expiration row (32 + 12 spacing)
     
     readonly property bool minFillVisible: showFillPolicy && (fillPolicy === "min" || fillPolicy === "min_percent" || fillPolicy === "min_from_origin")
     
@@ -82,7 +83,8 @@ Rectangle {
             return limitBaseHeight + (minFillVisible ? minFillInputHeight : 0)
         } else {
             // Market/ByHash mode - leftover only
-            return leftoverBaseHeight + (leftoverEnabled ? leftoverRateHeight : 0)
+            // When leftover enabled: +Expiration(44) + Rate(44)
+            return leftoverBaseHeight + (leftoverEnabled ? (leftoverExpirationHeight + leftoverRateHeight) : 0)
         }
     }
     
@@ -551,6 +553,66 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.leftoverAutoMarketPrice = !root.leftoverAutoMarketPrice
+                            }
+                        }
+                    }
+                }
+
+                // Expiration row (only when leftover enabled in market/byHash mode)
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32 * pt
+                    visible: root.showLeftover && root.leftoverEnabled
+                    spacing: 10 * pt
+
+                    Text {
+                        text: qsTr("Expiration")
+                        font: mainFont.dapFont.semiBold12
+                        color: currTheme.lightGray
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    // Expiration Dropdown
+                    Rectangle {
+                        Layout.preferredWidth: 192 * pt
+                        Layout.preferredHeight: 32 * pt
+                        color: currTheme.mainBackground
+                        radius: 4 * pt
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12 * pt
+                            anchors.rightMargin: 12 * pt
+                            spacing: 8 * pt
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("GTC (Good Till Cancel)")
+                                font: mainFont.dapFont.semiBold12
+                                color: currTheme.white
+                                elide: Text.ElideRight
+                            }
+
+                            Canvas {
+                                width: 12 * pt
+                                height: 12 * pt
+                                rotation: 180
+
+                                onPaint: {
+                                    var ctx = getContext("2d")
+                                    ctx.reset()
+                                    ctx.fillStyle = currTheme.gray
+                                    ctx.beginPath()
+                                    ctx.moveTo(1, 3)
+                                    ctx.lineTo(6, 8)
+                                    ctx.lineTo(11, 3)
+                                    ctx.lineTo(11, 5)
+                                    ctx.lineTo(6, 10)
+                                    ctx.lineTo(1, 5)
+                                    ctx.closePath()
+                                    ctx.fill()
+                                }
                             }
                         }
                     }

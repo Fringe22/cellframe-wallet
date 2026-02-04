@@ -333,7 +333,7 @@ Rectangle {
             
             // If wallet became active - reload data
             if (!wasActive && root.walletIsActive) {
-                loadAllData()
+            loadAllData()
             }
         }
     }
@@ -393,8 +393,8 @@ Rectangle {
                     srvDexModule.requestMigrationOrders(myAddress)
                 }
                 else
-                {
-                    srvDexModule.requestMyOrders(myAddress)
+            {
+                srvDexModule.requestMyOrders(myAddress)
                 }
             }
         }
@@ -408,7 +408,7 @@ Rectangle {
             var myAddress2 = walletModule.getAddressWallet(network2, walletName2) || ""
             if (myAddress2)
             {
-                srvDexModule.requestOrderHistory(myAddress2)
+            srvDexModule.requestOrderHistory(myAddress2)
             }
         }
     }
@@ -698,53 +698,61 @@ Rectangle {
             // Cancel all orders button
             Item {
                 Layout.preferredWidth: 28 * pt
-                Layout.preferredHeight: 24 * pt
+                Layout.preferredHeight: 20 * pt
                 Layout.alignment: Qt.AlignVCenter
 
                 Rectangle {
                     id: cancelAllButton
-                    anchors.fill: parent
-                    width: 24 * pt
-                    height: 24 * pt
+                    anchors.centerIn: parent
+                    width: 20 * pt
+                    height: 20 * pt
                     radius: 4 * pt
-                    color: cancelAllMouseArea.containsMouse ? currTheme.redHover : currTheme.red
+                    color: cancelAllMouseArea.containsMouse ? currTheme.rowHover : currTheme.thirdBackground
                     visible: root.currentTab === 1 && root.myOrdersSubTab === 0 && root.myOrdersCount > 0
 
                     Image {
+                        id: cancelAllIcon
                         anchors.centerIn: parent
                         width: 16 * pt
                         height: 16 * pt
                         source: "qrc:/otherQrc/otherQrc/gui_icons/trash_icon.svg"
                         sourceSize: Qt.size(16 * pt, 16 * pt)
+                        visible: false
                     }
 
-                MouseArea {
-                    id: cancelAllMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        var pairName = srvDexModule ? (srvDexModule.baseToken + "/" + srvDexModule.quoteToken) : ""
-                        var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
-                        var feeInfo = walletModule.getFee(network)
-                        var feeAmount = feeInfo.validator_fee || "0.05"
-                        var feeTicker = feeInfo.fee_ticker || ""
-                        mainWindow.srvDexCancelAllPopup.show({
-                            ordersCount: root.myOrdersCount,
-                            pairName: pairName,
-                            fee: feeAmount,
-                            feeTicker: feeTicker
-                        })
+                    ColorOverlay {
+                        anchors.fill: cancelAllIcon
+                        source: cancelAllIcon
+                        color: cancelAllMouseArea.containsMouse ? "#F87A7A" : currTheme.red
                     }
-                }
+
+                    MouseArea {
+                        id: cancelAllMouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var pairName = srvDexModule ? (srvDexModule.baseToken + "/" + srvDexModule.quoteToken) : ""
+                            var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
+                            var feeInfo = walletModule.getFee(network)
+                            var feeAmount = feeInfo.validator_fee || "0.05"
+                            var feeTicker = feeInfo.fee_ticker || ""
+                            mainWindow.srvDexCancelAllPopup.show({
+                                ordersCount: root.myOrdersCount,
+                                pairName: pairName,
+                                fee: feeAmount,
+                                feeTicker: feeTicker
+                            })
+                        }
+                    }
 
                     // Tooltip on hover
                     Rectangle {
                         visible: cancelAllMouseArea.containsMouse
                         width: cancelAllTooltipText.implicitWidth + 16 * pt
                         height: 32 * pt
-                        color: currTheme.red
-                        border.color: currTheme.redHover
+                        color: currTheme.mainBackground
+                        border.color: currTheme.thirdBackground
                         border.width: 1
                         radius: 4 * pt
                         anchors.right: parent.right
@@ -757,7 +765,7 @@ Rectangle {
                             verticalOffset: 4
                             radius: 8
                             samples: 17
-                            color: "#40000000"
+                            color: "#4D000000"
                         }
 
                         Text {
@@ -765,7 +773,7 @@ Rectangle {
                             anchors.centerIn: parent
                             text: qsTr("Cancel all orders")
                             font: mainFont.dapFont.semiBold12
-                            color: currTheme.white
+                            color: currTheme.red
                         }
                     }
                 }
@@ -804,7 +812,7 @@ Rectangle {
                     Item {
                         Layout.preferredWidth: root.isMigrationTab ? 100 * pt : 78 * pt
                         Layout.fillHeight: true
-                        
+
                         // side is lowercase in C++ model ("ask" or "bid")
                         property bool isSell: model && (model.side === "ask" || model.side === "ASK")
 
@@ -923,8 +931,8 @@ Rectangle {
                                 return model && model.quoteToken ? model.quoteToken : ""
                             }
                             return getAvailableToken(
-                                model ? model.baseToken : "",
-                                model ? model.quoteToken : "",
+                            model ? model.baseToken : "",
+                            model ? model.quoteToken : "",
                                 isSell ? "ASK" : "BID"
                             )
                         }
@@ -948,42 +956,42 @@ Rectangle {
 
                                 Row {
                                     id: availableTextRow
-                                    spacing: 0
+                            spacing: 0
 
-                                    Text {
-                                        text: "-"
-                                        font.family: "Roboto Mono"
-                                        font.pixelSize: 12 * pt
-                                        color: currTheme.red
-                                    }
+                            Text {
+                                text: "-"
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                color: currTheme.red
+                            }
 
-                                    Text {
-                                        text: truncateValue(availableColumn.fullValue, availableColumn.availableToken, 15)
-                                        font.family: "Roboto Mono"
-                                        font.pixelSize: 12 * pt
-                                        color: currTheme.red
-                                    }
+                            Text {
+                                text: truncateValue(availableColumn.fullValue, availableColumn.availableToken, 15)
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                color: currTheme.red
+                            }
 
-                                    Text {
-                                        text: " " + availableColumn.availableToken
-                                        font.family: "Roboto Mono"
-                                        font.pixelSize: 12 * pt
-                                        color: currTheme.lightGray
-                                    }
-                                }
+                            Text {
+                                text: " " + availableColumn.availableToken
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                color: currTheme.lightGray
+                            }
+                        }
 
-                                MouseArea {
-                                    id: availableMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                }
+                        MouseArea {
+                            id: availableMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                        }
 
-                                DapCustomToolTip {
-                                    visible: availableMouse.containsMouse && (availableColumn.fullValue.length + availableColumn.availableToken.length + 2) > 16
-                                    contentText: "-" + availableColumn.fullValue + " " + availableColumn.availableToken
+                        DapCustomToolTip {
+                            visible: availableMouse.containsMouse && (availableColumn.fullValue.length + availableColumn.availableToken.length + 2) > 16
+                            contentText: "-" + availableColumn.fullValue + " " + availableColumn.availableToken
                                     x: availableTextRow.width / 2 - width / 2
-                                    onVisibleChanged: updatePos()
-                                    bottomRect.visible: false
+                            onVisibleChanged: updatePos()
+                            bottomRect.visible: false
                                 }
                             }
 
@@ -1038,7 +1046,7 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 100 * pt
                         Layout.fillHeight: true
-                        
+
                         // side is lowercase in C++ model ("ask" or "bid")
                         property bool isSell: model && (model.side === "ask" || model.side === "ASK")
 
@@ -1067,10 +1075,10 @@ Rectangle {
                                 return model && model.baseToken ? model.baseToken : ""
                             }
                             return getReceiveToken(
-                                model ? model.baseToken : "",
-                                model ? model.quoteToken : "",
+                            model ? model.baseToken : "",
+                            model ? model.quoteToken : "",
                                 isSell ? "ASK" : "BID"
-                            )
+                        )
                         }
 
                         Row {
@@ -1228,13 +1236,13 @@ Rectangle {
                             
                             Text {
                                 id: purchaseText
-                                text: qsTr("Purchase")
-                                font.family: "Roboto Mono"
-                                font.weight: Font.Normal
-                                font.pixelSize: 12 * pt
-                                lineHeight: 16 * pt
-                                lineHeightMode: Text.FixedHeight
-                                horizontalAlignment: Text.AlignRight
+                            text: qsTr("Purchase")
+                            font.family: "Roboto Mono"
+                            font.weight: Font.Normal
+                            font.pixelSize: 12 * pt
+                            lineHeight: 16 * pt
+                            lineHeightMode: Text.FixedHeight
+                            horizontalAlignment: Text.AlignRight
                                 color: purchaseButton.isMyOrder 
                                     ? currTheme.gray 
                                     : (purchaseArea.containsMouse ? currTheme.white : currTheme.primaryPurple)
@@ -1253,6 +1261,7 @@ Rectangle {
                                             hash: model.hash,
                                             price: model.price,
                                             amount: model.amount,
+                                            valueSell: model.valueSell,
                                             side: model.side,
                                             baseToken: model.baseToken,
                                             quoteToken: model.quoteToken,
@@ -1564,7 +1573,7 @@ Rectangle {
                     }
 
                     // Settings icon
-                    Item {
+Item {
                         id: settingsItem
                         Layout.preferredWidth: 28 * pt
                         Layout.fillHeight: true
@@ -1793,43 +1802,43 @@ Rectangle {
                                             ? (model && model.txHash ? model.txHash : "")
                                             : (model && model.hash ? model.hash : ""))
 
-                                    Text {
+                                        Text {
                                         id: cfScanLabel
                                         anchors.left: parent.left
                                         anchors.leftMargin: 12 * pt
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: qsTr("CFScan")
-                                        font: mainFont.dapFont.semiBold14
-                                        color: currTheme.lightGray
-                                    }
+                                            text: qsTr("CFScan")
+                                            font: mainFont.dapFont.semiBold14
+                                            color: currTheme.lightGray
+                                        }
 
                                     // Hash text - click to open in browser
-                                    Text {
-                                        id: hashText
+                                        Text {
+                                            id: hashText
                                         anchors.right: copyIcon.left
                                         anchors.rightMargin: 10 * pt
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: cfScanRow.hashValue.length > 12
                                             ? cfScanRow.hashValue.substring(0, 6) + "..." + cfScanRow.hashValue.substring(cfScanRow.hashValue.length - 4)
                                             : cfScanRow.hashValue
-                                        font: mainFont.dapFont.semiBold14
-                                        color: hashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
+                                            font: mainFont.dapFont.semiBold14
+                                            color: hashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
 
-                                        MouseArea {
-                                            id: hashMouseArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked:
-                                            {
-                                                if (cfScanRow.hashValue && model && model.network)
+                                            MouseArea {
+                                                id: hashMouseArea
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked:
                                                 {
+                                                if (cfScanRow.hashValue && model && model.network)
+                                                    {
                                                     Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + cfScanRow.hashValue + "?net=" + model.network)
+                                                    }
+                                                    settingsPopup.close()
                                                 }
-                                                settingsPopup.close()
                                             }
                                         }
-                                    }
 
                                     // Copy icon - click to copy hash
                                     Image {

@@ -24,7 +24,10 @@ Flickable
     property string networkState: ""
     readonly property bool isNetworkOnline: networkState === "NET_STATE_ONLINE"
     readonly property bool isNetworkOffline: networkState === "NET_STATE_OFFLINE"
-    readonly property bool isNetworkSyncing: networkState !== "" && !isNetworkOnline && !isNetworkOffline
+    readonly property bool isNetworkResyncChains: networkState === "NET_STATE_RESYNC_CHAINS"
+    readonly property bool isNetworkSyncing: networkState !== "" && !isNetworkOnline && !isNetworkOffline && !isNetworkResyncChains
+    // DEX operations allowed when online OR resync_chains (can still create orders during chain resync)
+    readonly property bool isNetworkDexReady: isNetworkOnline || isNetworkResyncChains
     
     // Combined ready status - true when DEX operations are safe
     readonly property bool isDexReady: isNodeConnected && isNetworkOnline && 

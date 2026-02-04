@@ -1113,6 +1113,19 @@ qint64 SrvDexChartWorker::newestTimestamp() const
     return items.last().time;
 }
 
+qint64 SrvDexChartWorker::newestTradeTimestamp() const
+{
+    qint64 maxTs = 0;
+    for (const auto &trade : m_rawTrades)
+    {
+        if (trade.ts > maxTs)
+        {
+            maxTs = trade.ts;
+        }
+    }
+    return maxTs;
+}
+
 bool SrvDexChartWorker::canLoadMoreHistory() const
 {
     // Can load more if we have data and oldest timestamp is not at the beginning

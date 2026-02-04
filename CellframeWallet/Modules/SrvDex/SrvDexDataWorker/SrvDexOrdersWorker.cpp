@@ -125,7 +125,7 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
             // 100% filled - value_sell should be 0, but we need initial
             // This case is rare for active orders (they get closed)
             // Use value_sell as fallback (will be 0 or near 0)
-            item.amountTotal = item.valueSell;
+        item.amountTotal = item.valueSell;
         }
         
         // Calculate spent locked amount
@@ -146,7 +146,7 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
             item.amount = calc.multiply(item.valueSell, item.price);
         } else {
             item.filled = "0";
-            item.amount = item.valueSell;
+        item.amount = item.valueSell;
         }
         
         // Parse "created" string like "Wed, 24 Dec 2025 13:38:57 +0700"

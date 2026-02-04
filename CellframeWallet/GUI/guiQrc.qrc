@@ -758,6 +758,9 @@
         <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexMarketConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexLimitConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexByHashConfirmPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexCancelPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexDonePopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexMigratePopup.qml</file>
@@ -775,6 +778,7 @@
         <file>horizontalMode/forms/Dex/Components/OrdersTabs.qml</file>
         <file>horizontalMode/forms/Dex/Components/OrderDetailsPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/CreateOrder.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexTotalPayValue.qml</file>
         <file>horizontalMode/forms/Dex/Components/TokenSelectorPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableFeeWidget.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableAdvancedSettings.qml</file>

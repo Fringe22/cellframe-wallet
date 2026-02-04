@@ -64,7 +64,7 @@ void SrvDexPairsWorker::updateFromJson(const QByteArray &json)
             
             // Parse fee object
             QJsonObject feeObj = pairObj.value("fee").toObject();
-            item.feeAmount = feeObj.value("amount").toString();
+            item.feeAmount = feeObj.value("value").toString();
             item.feeTicker = feeObj.value("ticker").toString();
             item.feeType = feeObj.value("type").toString();
             

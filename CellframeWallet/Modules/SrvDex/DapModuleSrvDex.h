@@ -124,7 +124,7 @@ public:
                                    const QString &minRate = QString(),
                                    bool leftoverEnabled = false,
                                    const QString &leftoverRate = QString());
-    Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller,
+    Q_INVOKABLE void cancelAllBySeller(const QString &wallet, const QString &seller, 
                                         const QString &pair, const QString &fee, int limit = 0);
     
     // Migration commands for legacy xchange orders
@@ -281,6 +281,10 @@ private:
     QString m_pendingOrderDetailsHash; // Track order hash for details request
     bool m_isLoading;
     bool m_hasData;
+    
+    // Incremental trades loading
+    qint64 m_newestTradeTimestamp = 0;  // For incremental updates (-from parameter)
+    QString m_currentTradesPair;        // Track pair for trades cache invalidation
 
     // Update intervals (ms)
     static const int PAIRS_UPDATE_INTERVAL = 60000;      // 1 minute

@@ -2,6 +2,7 @@ import QtQuick
 import QtQml
 import QtQuick.Controls
 import QtQuick.Layouts
+import qmlclipboard 1.0
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
@@ -13,6 +14,11 @@ BasePopupTransaction
     property var dexModule: null
     property var walletRef: null
 
+    QMLClipboard
+    {
+        id: clipboard
+    }
+
     // Transaction data
     property string operationType: ""  // "limit", "market", "byHash"
     property string tokenSell: ""
@@ -22,6 +28,7 @@ BasePopupTransaction
     property string rate: ""
     property string orderHash: ""
     property string fee: "0.0"
+    property string network: ""
     
     // Pair info for coloring
     property string baseToken: ""
@@ -60,6 +67,7 @@ BasePopupTransaction
         rate          = hasValue(savedData.rate)          ? savedData.rate          : ""
         orderHash     = hasValue(savedData.orderHash)     ? savedData.orderHash     : ""
         fee           = hasValue(savedData.fee)           ? savedData.fee           : "0.0"
+        network       = hasValue(savedData.network)       ? savedData.network       : ""
         networkFee    = hasValue(savedData.networkFee)    ? savedData.networkFee    : "0.0"
         networkFeeTicker = hasValue(savedData.networkFeeTicker) ? savedData.networkFeeTicker : ""
         baseToken     = hasValue(savedData.baseToken)     ? savedData.baseToken     : ""
@@ -87,6 +95,7 @@ BasePopupTransaction
         rate = ""
         orderHash = ""
         fee = "0.0"
+        network = ""
         networkFee = "0.0"
         networkFeeTicker = ""
         baseToken = ""
@@ -351,9 +360,56 @@ BasePopupTransaction
                 {
                     text: root.orderHash
                     font: mainFont.dapFont.semiBold12
-                    color: currTheme.white
+                    color: confirmHashMouseArea.containsMouse ? Qt.lighter(currTheme.mainButtonColorNormal1, 1.2) : currTheme.mainButtonColorNormal1
                     Layout.fillWidth: true
                     elide: Text.ElideMiddle
+
+                    MouseArea
+                    {
+                        id: confirmHashMouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked:
+                        {
+                            if (root.orderHash && root.network)
+                            {
+                                Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + root.orderHash + "?net=" + root.network)
+                            }
+                        }
+                    }
+                }
+
+                // Copy button
+                Rectangle
+                {
+                    width: 16 * pt
+                    height: 16 * pt
+                    color: "transparent"
+
+                    Image
+                    {
+                        anchors.centerIn: parent
+                        width: 16 * pt
+                        height: 16 * pt
+                        source: confirmCopyMouseArea.containsMouse 
+                            ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
+                            : pathResources + pathTheme + "/icons/other/copy_small.svg"
+                        fillMode: Image.PreserveAspectFit
+                    }
+
+                    MouseArea
+                    {
+                        id: confirmCopyMouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked:
+                        {
+                            clipboard.setText(root.orderHash)
+                            mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
+                        }
+                    }
                 }
             }
         }
@@ -624,12 +680,14 @@ BasePopupTransaction
                 break
 
             case "byHash":
+                // Pass amountBuy (receive amount) as -value with -unit buy
+                // Without -unit buy, node interprets value as sell token (quote), not buy token (base)!
                 dexModule.purchaseOrder(
                     walletName,
                     root.orderHash,
-                    root.normalizeValue(root.amountSell),
+                    root.normalizeValue(root.amountBuy),
                     root.normalizeValue(root.fee),
-                    "",  // unit
+                    "buy",  // unit - MUST specify buy, otherwise node uses sell units!
                     root.leftoverEnabled,
                     root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""
                 )

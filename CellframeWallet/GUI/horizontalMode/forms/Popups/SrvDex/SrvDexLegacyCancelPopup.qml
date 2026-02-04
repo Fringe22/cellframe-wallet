@@ -21,6 +21,7 @@ BasePopupTransaction
     property string rate: ""
     property string amount: ""
     property string fee: "0.0"
+    property string network: ""
 
     // Loading state
     property bool isLoading: false
@@ -54,6 +55,7 @@ BasePopupTransaction
         rate       = hasValue(savedData.rate)       ? savedData.rate       : ""
         amount     = hasValue(savedData.amount)     ? savedData.amount     : ""
         fee        = hasValue(savedData.fee)        ? savedData.fee        : "0.0"
+        network    = hasValue(savedData.network)    ? savedData.network    : ""
     }
 
     onHideSignal:
@@ -71,6 +73,7 @@ BasePopupTransaction
         rate = ""
         amount = ""
         fee = "0.0"
+        network = ""
         isLoading = false
     }
 
@@ -244,7 +247,22 @@ BasePopupTransaction
                                 ? fullHash.substring(0, 8) + "..." + fullHash.substring(fullHash.length - 6)
                                 : fullHash
                             font: mainFont.dapFont.semiBold15
-                            color: currTheme.white
+                            color: hashClickArea.containsMouse ? Qt.lighter(currTheme.mainButtonColorNormal1, 1.2) : currTheme.mainButtonColorNormal1
+
+                            MouseArea
+                            {
+                                id: hashClickArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked:
+                                {
+                                    if (root.orderHash && root.network)
+                                    {
+                                        Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + root.orderHash + "?net=" + root.network)
+                                    }
+                                }
+                            }
                         }
 
                         Image

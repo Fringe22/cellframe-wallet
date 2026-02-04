@@ -27,6 +27,7 @@ class SrvDexPairsWorker : public QObject
     Q_PROPERTY(QString displayText READ displayText NOTIFY currentPairChanged)
     Q_PROPERTY(QString feeAmount READ feeAmount NOTIFY currentPairChanged)
     Q_PROPERTY(QString feeTicker READ feeTicker NOTIFY currentPairChanged)
+    Q_PROPERTY(QString feeType READ feeType NOTIFY currentPairChanged)
     Q_PROPERTY(int pairsCount READ pairsCount NOTIFY pairsCountChanged)
 
 public:
@@ -84,6 +85,7 @@ public:
     QString displayText() const { return m_currentPair.displayText; }
     QString feeAmount() const { return m_currentPair.feeAmount; }
     QString feeTicker() const { return m_currentPair.feeTicker; }
+    QString feeType() const { return m_currentPair.feeType; }
     int pairsCount() const { return m_pairsModel->size(); }
 
 public slots:
