@@ -34,6 +34,11 @@ struct SrvXchangeOrderItem : public DapGenericItem
     QString amount;         // = remainingAmount
     QString side;           // Always "ASK" for xchange orders (seller side)
     QString price;          // = rate
+    
+    // Pending order status: none, removing, migrating
+    QString pendingStatus;  // Status for orders in transaction queue
+    QString queueHash;      // Queue hash for tracking pending transactions
+    bool isPending = false; // True if order is in pending state
 
     static constexpr auto fields()
     {
@@ -55,7 +60,10 @@ struct SrvXchangeOrderItem : public DapGenericItem
             std::make_pair("quoteToken", &SrvXchangeOrderItem::quoteToken),
             std::make_pair("amount", &SrvXchangeOrderItem::amount),
             std::make_pair("side", &SrvXchangeOrderItem::side),
-            std::make_pair("price", &SrvXchangeOrderItem::price)
+            std::make_pair("price", &SrvXchangeOrderItem::price),
+            std::make_pair("pendingStatus", &SrvXchangeOrderItem::pendingStatus),
+            std::make_pair("queueHash", &SrvXchangeOrderItem::queueHash),
+            std::make_pair("isPending", &SrvXchangeOrderItem::isPending)
         );
     }
 

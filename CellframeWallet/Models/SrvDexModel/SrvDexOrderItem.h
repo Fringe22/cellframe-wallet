@@ -30,6 +30,11 @@ struct SrvDexOrderItem : public DapGenericItem
     QString minFillPolicy;  // any, aon, abs_sum, percent, percent_origin
     QString minFillValue;   // value for abs_sum/percent/percent_origin
     double filledPct = 0.0; // Filled percentage (0-100)
+    
+    // Pending order status: none, creating, removing, migrating
+    QString pendingStatus;  // Status for orders in transaction queue
+    QString queueHash;      // Queue hash for tracking pending transactions
+    bool isPending = false; // True if order is in pending state
 
     static constexpr auto fields()
     {
@@ -52,7 +57,10 @@ struct SrvDexOrderItem : public DapGenericItem
             std::make_pair("quoteToken", &SrvDexOrderItem::quoteToken),
             std::make_pair("minFillPolicy", &SrvDexOrderItem::minFillPolicy),
             std::make_pair("minFillValue", &SrvDexOrderItem::minFillValue),
-            std::make_pair("filledPct", &SrvDexOrderItem::filledPct)
+            std::make_pair("filledPct", &SrvDexOrderItem::filledPct),
+            std::make_pair("pendingStatus", &SrvDexOrderItem::pendingStatus),
+            std::make_pair("queueHash", &SrvDexOrderItem::queueHash),
+            std::make_pair("isPending", &SrvDexOrderItem::isPending)
         );
     }
 

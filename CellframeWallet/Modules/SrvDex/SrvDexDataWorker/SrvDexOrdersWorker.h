@@ -9,6 +9,9 @@
 
 #include "Models/SrvDexModel/SrvDexModels.h"
 
+// Forward declaration
+struct PendingOrderInfo;
+
 /**
  * @brief Worker class for managing SrvDex orders list
  * 
@@ -67,6 +70,11 @@ public:
      * @brief Update migration orders from srv_xchange orders response
      */
     Q_INVOKABLE void updateMigrationOrders(const QByteArray &json);
+
+    /**
+     * @brief Update pending orders from transaction queue
+     */
+    void updatePendingOrders(const QList<PendingOrderInfo> &pendingOrders);
 
     /**
      * @brief Clear trade history (hard reset), used on wallet/pair change
@@ -144,6 +152,8 @@ private:
     QList<SrvDexOrderItem> m_myOrdersRaw;
     QList<SrvDexOrderItem> m_historyRaw;
     QList<SrvDexOrderHistoryItem> m_sellerSummaryRaw;  // Summary from -view summary -seller
+    QList<SrvDexOrderItem> m_pendingOrdersRaw;         // Pending orders from transaction queue
+    QList<SrvXchangeOrderItem> m_migrationOrdersRaw;   // Migration orders raw data
 
     int m_asksCount;
     int m_bidsCount;

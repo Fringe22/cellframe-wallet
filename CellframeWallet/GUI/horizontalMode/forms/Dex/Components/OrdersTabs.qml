@@ -802,6 +802,13 @@ Rectangle {
             delegate: Item {
                 width: ordersList.width
                 height: 48 * pt
+                
+                // Pending order properties
+                property bool isPending: model && model.isPending === true
+                property string pendingStatus: model && model.pendingStatus ? model.pendingStatus : ""
+                
+                // Dimmed style for pending orders
+                opacity: isPending ? 0.7 : 1.0
 
                 RowLayout {
                     anchors.fill: parent
@@ -815,10 +822,76 @@ Rectangle {
 
                         // side is lowercase in C++ model ("ask" or "bid")
                         property bool isSell: model && (model.side === "ask" || model.side === "ASK")
+                        
+                        // Pending order layout (vertical: status text + location)
+                        Column {
+                            visible: isPending && !root.isMigrationTab
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8 * pt
+                            spacing: 0
+                            
+                            // Check if in mempool (no "_queued" suffix) or in queue
+                            property bool isInMempool: pendingStatus && !pendingStatus.endsWith("_queued")
+                            property string baseStatus: pendingStatus ? pendingStatus.replace("_queued", "") : ""
 
+                            Text {
+                                text: {
+                                    var base = parent.baseStatus
+                                    if (base === "creating") return qsTr("Creating")
+                                    if (base === "removing") return qsTr("Removing")
+                                    if (base === "migrating") return qsTr("Migrating")
+                                    return qsTr("Pending")
+                                }
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                font.weight: Font.Normal
+                                color: currTheme.darkYellow
+                            }
+
+                            Text {
+                                text: parent.isInMempool ? qsTr("in mempool") : qsTr("in queue")
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 10 * pt
+                                color: "#545454"
+                            }
+                        }
+
+                        // Migration pending layout (vertical: status text + pair)
+                        Column {
+                            visible: root.isMigrationTab && isPending
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8 * pt
+                            spacing: 0
+                            
+                            property bool isInMempool: pendingStatus && !pendingStatus.endsWith("_queued")
+                            property string baseStatus: pendingStatus ? pendingStatus.replace("_queued", "") : ""
+
+                            Text {
+                                text: {
+                                    var base = parent.baseStatus
+                                    if (base === "removing") return qsTr("Removing")
+                                    if (base === "migrating") return qsTr("Migrating")
+                                    return qsTr("Pending")
+                                }
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 12 * pt
+                                font.weight: Font.Normal
+                                color: currTheme.darkYellow
+                            }
+
+                            Text {
+                                text: parent.isInMempool ? qsTr("in mempool") : qsTr("in queue")
+                                font.family: "Roboto Mono"
+                                font.pixelSize: 10 * pt
+                                color: "#545454"
+                            }
+                        }
+                        
                         // Migration layout (vertical: Migration text + pair)
                         Column {
-                            visible: root.isMigrationTab
+                            visible: root.isMigrationTab && !isPending
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.leftMargin: 8 * pt
@@ -842,7 +915,7 @@ Rectangle {
 
                         // Normal layout (horizontal with icons)
                         Row {
-                            visible: !root.isMigrationTab
+                            visible: !root.isMigrationTab && !isPending
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 0
 
@@ -1178,9 +1251,7 @@ Rectangle {
                         Layout.fillHeight: true
                         visible: !root.isMigrationTab
 
-                        property string fullDateValue: root.isOrderHistory
-                            ? (model && (model.lastEventDate || model.fullDate) ? (model.lastEventDate || model.fullDate) : "")
-                            : (model && model.fullDate ? model.fullDate : "")
+                        property string fullDateValue: model && model.fullDate ? model.fullDate : ""
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -1188,8 +1259,8 @@ Rectangle {
                             anchors.right: parent.right
                             anchors.leftMargin: 8 * pt
                             anchors.rightMargin: 8 * pt
-                            text: root.isOrderHistory
-                                ? (model && (model.lastEventDate || model.date) ? (model.lastEventDate || model.date).substring(0, 10) : "")
+                            text: root.isMyOrdersHistory
+                                ? (model && model.lastEventDate ? model.lastEventDate : "")
                                 : (model && model.date ? model.date : "")
                             font.family: "Roboto Mono"
                             font.pixelSize: 12 * pt
@@ -1278,7 +1349,24 @@ Rectangle {
                             }
                         }
                         
-                        // Close button (My orders -> Active only)
+                        // Pending status text (My orders -> Active only, when order is pending)
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8 * pt
+                            property bool isInMempool: pendingStatus && !pendingStatus.endsWith("_queued")
+                            text: isInMempool ? qsTr("Mempool") : qsTr("Queued")
+                            font.family: "Roboto Mono"
+                            font.weight: Font.Normal
+                            font.pixelSize: 12 * pt
+                            lineHeight: 16 * pt
+                            lineHeightMode: Text.FixedHeight
+                            horizontalAlignment: Text.AlignRight
+                            color: currTheme.darkYellow
+                            visible: root.currentTab === 1 && root.myOrdersSubTab === 0 && isPending
+                        }
+                        
+                        // Close button (My orders -> Active only, when order is not pending)
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.right: parent.right
@@ -1291,7 +1379,7 @@ Rectangle {
                             lineHeightMode: Text.FixedHeight
                             horizontalAlignment: Text.AlignRight
                             color: cancelArea.containsMouse ? currTheme.red : currTheme.primaryPurple
-                            visible: root.currentTab === 1 && root.myOrdersSubTab === 0
+                            visible: root.currentTab === 1 && root.myOrdersSubTab === 0 && !isPending
 
                             MouseArea {
                                 id: cancelArea
@@ -1323,6 +1411,23 @@ Rectangle {
                             }
                         }
                         
+                        // Migration: Pending status text
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8 * pt
+                            property bool isInMempool: pendingStatus && !pendingStatus.endsWith("_queued")
+                            text: isInMempool ? qsTr("Mempool") : qsTr("Queued")
+                            font.family: "Roboto Mono"
+                            font.weight: Font.Normal
+                            font.pixelSize: 12 * pt
+                            lineHeight: 16 * pt
+                            lineHeightMode: Text.FixedHeight
+                            horizontalAlignment: Text.AlignRight
+                            color: currTheme.darkYellow
+                            visible: root.isMigrationTab && isPending
+                        }
+                        
                         // Migration: Cancel button (for cancel_only availability)
                         Text {
                             id: migrationCancelText
@@ -1337,7 +1442,7 @@ Rectangle {
                             lineHeightMode: Text.FixedHeight
                             horizontalAlignment: Text.AlignRight
                             color: migrationCancelArea.containsMouse ? currTheme.white : currTheme.primaryPurple
-                            visible: root.isMigrationTab && model && model.status === "cancel_only"
+                            visible: root.isMigrationTab && model && model.status === "cancel_only" && !isPending
 
                             MouseArea {
                                 id: migrationCancelArea
@@ -1378,7 +1483,7 @@ Rectangle {
                             anchors.rightMargin: 8 * pt
                             width: migrationActionText.implicitWidth
                             height: migrationActionText.implicitHeight
-                            visible: root.isMigrationTab && model && model.status === "migrate"
+                            visible: root.isMigrationTab && model && model.status === "migrate" && !isPending
                             
                             property bool popupOpen: migrationActionPopup.visible
                             property bool skipNextClick: false

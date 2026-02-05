@@ -1,4 +1,5 @@
 #include "SrvDexOrdersWorker.h"
+#include "../DapModuleSrvDex.h"  // For PendingOrderInfo
 #include "Helpers/DapCoinCalculator.h"
 #include <QDebug>
 #include <QDateTime>
@@ -237,9 +238,60 @@ void SrvDexOrdersWorker::updateMyOrders(const QByteArray &json)
 {
     parseOrders(json, m_myOrdersRaw);
 
-    qDebug() << "[SrvDexOrdersWorker] My orders:" << m_myOrdersRaw.size();
+    qDebug() << "[SrvDexOrdersWorker] My orders:" << m_myOrdersRaw.size()
+             << "pending:" << m_pendingOrdersRaw.size();
 
-    applyFiltersToModel(m_myOrdersRaw, m_myOrdersModel);
+    // Build map of pending statuses by orderHash (only for active tab)
+    QMap<QString, QString> pendingStatusByHash;
+    QMap<QString, QString> pendingQueueHashByHash;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        // Check targetTab stored in network field (reusing unused field)
+        QString targetTab = pending.network;
+        bool showInActive = (targetTab == "active" || targetTab == "both");
+        
+        if (!pending.hash.isEmpty() && showInActive)
+        {
+            pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
+            pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
+        }
+    }
+    
+    // Mark existing orders with pending status (for removing)
+    for (auto &order : m_myOrdersRaw)
+    {
+        if (pendingStatusByHash.contains(order.hash))
+        {
+            order.pendingStatus = pendingStatusByHash.value(order.hash);
+            order.queueHash = pendingQueueHashByHash.value(order.hash);
+            order.isPending = true;
+        }
+    }
+    
+    // Add pending orders for creating/migrating (new orders not yet in chain)
+    QList<SrvDexOrderItem> combined;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        QString targetTab = pending.network;
+        bool showInActive = (targetTab == "active" || targetTab == "both");
+        
+        // Show creating orders in Active tab
+        // Also show migrating orders in Active tab as "creating"
+        if (showInActive && (pending.pendingStatus.startsWith("creating") || 
+                            pending.pendingStatus.startsWith("migrating")))
+        {
+            SrvDexOrderItem item = pending;
+            // For migrating, show as "creating" in Active tab
+            if (pending.pendingStatus.startsWith("migrating"))
+            {
+                item.pendingStatus = QString(pending.pendingStatus).replace("migrating", "creating");
+            }
+            combined.append(item);
+        }
+    }
+    combined.append(m_myOrdersRaw);
+    
+    applyFiltersToModel(combined, m_myOrdersModel);
     emit myOrdersUpdated();
 }
 
@@ -486,6 +538,10 @@ void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderH
         // Format dates
         item.createdDate = formatDate(item.createdTs);
         item.lastEventDate = formatDate(item.lastEventTs);
+        if (item.lastEventTs > 0)
+        {
+            item.fullDate = QDateTime::fromSecsSinceEpoch(item.lastEventTs).toString("dd.MM.yyyy HH:mm:ss");
+        }
 
         // Parse amounts from summary
         // Note: spent/received/remained contain token suffix (e.g. "10.0 CELL")
@@ -670,7 +726,10 @@ void SrvDexOrdersWorker::parseTradeEvents(const QByteArray &json, QList<SrvDexTr
         
         // Format date
         item.date = formatDate(item.ts);
-        item.fullDate = item.tsStr;
+        if (item.ts > 0)
+        {
+            item.fullDate = QDateTime::fromSecsSinceEpoch(item.ts).toString("dd.MM.yyyy HH:mm:ss");
+        }
         
         outList.append(item);
     }
@@ -764,17 +823,209 @@ void SrvDexOrdersWorker::parseMigrationOrders(const QByteArray &json, QList<SrvX
 
 void SrvDexOrdersWorker::updateMigrationOrders(const QByteArray &json)
 {
-    QList<SrvXchangeOrderItem> orders;
-    parseMigrationOrders(json, orders);
+    parseMigrationOrders(json, m_migrationOrdersRaw);
 
     // Sort by timestamp descending (newest first)
-    std::sort(orders.begin(), orders.end(), [](const SrvXchangeOrderItem &a, const SrvXchangeOrderItem &b)
+    std::sort(m_migrationOrdersRaw.begin(), m_migrationOrdersRaw.end(), 
+              [](const SrvXchangeOrderItem &a, const SrvXchangeOrderItem &b)
     {
         return a.timestamp > b.timestamp;
     });
 
-    qDebug() << "[SrvDexOrdersWorker] Migration orders:" << orders.size();
+    qDebug() << "[SrvDexOrdersWorker] Migration orders:" << m_migrationOrdersRaw.size()
+             << "pending:" << m_pendingOrdersRaw.size();
 
-    m_migrationOrdersModel->updateModel(orders);
+    // Build map of pending statuses by orderHash for migration orders
+    QMap<QString, QString> pendingStatusByHash;
+    QMap<QString, QString> pendingQueueHashByHash;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        QString targetTab = pending.network;
+        bool showInMigration = (targetTab == "migration" || targetTab == "both");
+        
+        // Only show pending in migration tab if targetTab allows it
+        if (showInMigration && !pending.hash.isEmpty())
+        {
+            pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
+            pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
+        }
+    }
+    
+    // Apply pending statuses to migration orders
+    for (auto &order : m_migrationOrdersRaw)
+    {
+        if (pendingStatusByHash.contains(order.hash))
+        {
+            order.pendingStatus = pendingStatusByHash.value(order.hash);
+            order.queueHash = pendingQueueHashByHash.value(order.hash);
+            order.isPending = true;
+        }
+        else
+        {
+            order.pendingStatus.clear();
+            order.queueHash.clear();
+            order.isPending = false;
+        }
+    }
+
+    m_migrationOrdersModel->updateModel(m_migrationOrdersRaw);
     emit migrationOrdersUpdated();
+}
+
+void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pendingOrders)
+{
+    m_pendingOrdersRaw.clear();
+    
+    for (const auto &pending : pendingOrders)
+    {
+        SrvDexOrderItem item;
+        item.hash = pending.orderHash.isEmpty() ? pending.queueHash : pending.orderHash;
+        item.queueHash = pending.queueHash;
+        item.pendingStatus = pending.status;
+        item.isPending = true;
+        item.side = pending.side;
+        
+        // Set tokens based on side
+        // ASK (sell base): tokenSell = base, tokenBuy = quote
+        // BID (buy base): tokenSell = quote, tokenBuy = base
+        if (pending.side == "ask")
+        {
+            item.baseToken = pending.tokenSell;
+            item.quoteToken = pending.tokenBuy;
+        }
+        else
+        {
+            // BID: paying quote (tokenSell), getting base (tokenBuy)
+            item.baseToken = pending.tokenBuy;
+            item.quoteToken = pending.tokenSell;
+        }
+        
+        item.amount = pending.amount;
+        item.valueSell = pending.amount;  // For Available column (locked amount)
+        item.price = pending.rate;
+        item.timestamp = pending.timestamp;
+        item.date = formatDate(pending.timestamp);
+        item.network = pending.targetTab;  // Store targetTab in network field
+        
+        // Set pair from base/quote tokens
+        if (!item.baseToken.isEmpty() && !item.quoteToken.isEmpty())
+        {
+            item.pair = item.baseToken + "/" + item.quoteToken;
+        }
+        
+        m_pendingOrdersRaw.append(item);
+    }
+    
+    qDebug() << "[SrvDexOrdersWorker] updatePendingOrders: pending=" << m_pendingOrdersRaw.size()
+             << "myOrdersRaw=" << m_myOrdersRaw.size();
+    
+    // If no real orders loaded yet, just store pending and wait
+    if (m_myOrdersRaw.isEmpty())
+    {
+        qDebug() << "[SrvDexOrdersWorker] No myOrdersRaw yet, storing pending for later";
+        return;
+    }
+    
+    // Build map of pending statuses by orderHash (for Active tab only)
+    QMap<QString, QString> pendingStatusByHash;
+    QMap<QString, QString> pendingQueueHashByHash;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        QString targetTab = pending.network;
+        bool showInActive = (targetTab == "active" || targetTab == "both");
+        
+        if (!pending.hash.isEmpty() && showInActive)
+        {
+            pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
+            pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
+        }
+    }
+    
+    // Create copy of myOrdersRaw with pending statuses applied
+    QList<SrvDexOrderItem> ordersWithPending = m_myOrdersRaw;
+    for (auto &order : ordersWithPending)
+    {
+        if (pendingStatusByHash.contains(order.hash))
+        {
+            order.pendingStatus = pendingStatusByHash.value(order.hash);
+            order.queueHash = pendingQueueHashByHash.value(order.hash);
+            order.isPending = true;
+        }
+        else
+        {
+            // Clear pending status for orders not in pending list
+            order.pendingStatus.clear();
+            order.queueHash.clear();
+            order.isPending = false;
+        }
+    }
+    
+    // Add pending orders for creating/migrating (new orders not yet in chain)
+    QList<SrvDexOrderItem> combined;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        QString targetTab = pending.network;
+        bool showInActive = (targetTab == "active" || targetTab == "both");
+        
+        // Show creating orders in Active tab
+        // Also show migrating orders in Active tab as "creating"
+        if (showInActive && (pending.pendingStatus.startsWith("creating") || 
+                            pending.pendingStatus.startsWith("migrating")))
+        {
+            SrvDexOrderItem item = pending;
+            // For migrating, show as "creating" in Active tab
+            if (pending.pendingStatus.startsWith("migrating"))
+            {
+                item.pendingStatus = QString(pending.pendingStatus).replace("migrating", "creating");
+            }
+            combined.append(item);
+        }
+    }
+    combined.append(ordersWithPending);
+    
+    m_myOrdersModel->updateModel(combined);
+    emit myOrdersUpdated();
+    
+    qDebug() << "[SrvDexOrdersWorker] Updated model with pending statuses, total:" << combined.size();
+    
+    // Also update migration orders if we have any
+    if (!m_migrationOrdersRaw.isEmpty())
+    {
+        // Build map for migration tab (only migration/both targets)
+        QMap<QString, QString> migrationPendingByHash;
+        QMap<QString, QString> migrationQueueHashByHash;
+        for (const auto &pending : m_pendingOrdersRaw)
+        {
+            QString targetTab = pending.network;
+            bool showInMigration = (targetTab == "migration" || targetTab == "both");
+            
+            if (!pending.hash.isEmpty() && showInMigration)
+            {
+                migrationPendingByHash.insert(pending.hash, pending.pendingStatus);
+                migrationQueueHashByHash.insert(pending.hash, pending.queueHash);
+            }
+        }
+        
+        // Apply pending statuses to migration orders
+        for (auto &order : m_migrationOrdersRaw)
+        {
+            if (migrationPendingByHash.contains(order.hash))
+            {
+                order.pendingStatus = migrationPendingByHash.value(order.hash);
+                order.queueHash = migrationQueueHashByHash.value(order.hash);
+                order.isPending = true;
+            }
+            else
+            {
+                order.pendingStatus.clear();
+                order.queueHash.clear();
+                order.isPending = false;
+            }
+        }
+        
+        m_migrationOrdersModel->updateModel(m_migrationOrdersRaw);
+        emit migrationOrdersUpdated();
+        
+        qDebug() << "[SrvDexOrdersWorker] Updated migration orders with pending statuses";
+    }
 }

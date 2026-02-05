@@ -19,6 +19,23 @@
 #include "Models/SrvDexModel/SrvDexModels.h"
 
 /**
+ * @brief Information about pending order in transaction queue
+ */
+struct PendingOrderInfo
+{
+    QString orderHash;      // Order hash (if known) or empty for new orders
+    QString queueHash;      // Queue transaction hash
+    QString status;         // creating, removing, migrating
+    QString tokenSell;      // Token being sold
+    QString tokenBuy;       // Token being bought
+    QString amount;         // Order amount
+    QString rate;           // Order rate/price
+    QString side;           // ask or bid
+    qint64 timestamp = 0;   // When added to queue
+    QString targetTab;      // Where to show: "active", "migration", "both"
+};
+
+/**
  * @brief Main module for SrvDex (DEX v2) GUI backend
  * 
  * This module provides data management and QML bindings for the new srv_dex API.
@@ -133,6 +150,11 @@ public:
     Q_INVOKABLE void cancelXchangeOrder(const QString &wallet, const QString &orderHash,
                                          const QString &fee);
     Q_INVOKABLE void findMatches(const QString &orderHash, const QString &walletAddress);
+    
+    // Pending orders management
+    Q_INVOKABLE QVariantList getPendingOrders() const;
+    Q_INVOKABLE QString getPendingStatus(const QString &orderHash) const;
+    Q_INVOKABLE bool hasPendingOrders() const;
 
     // Current pair management
     Q_INVOKABLE void setCurrentPair(const QString &baseToken, 
@@ -214,6 +236,9 @@ signals:
     
     // Order details signal
     void orderDetailsReceived(const QString &orderHash, const QVariantList &events);
+    
+    // Pending orders signal
+    void pendingOrdersChanged();
 
 protected slots:
     void onPairsResponse(const QVariant &rcvData);
@@ -247,6 +272,19 @@ protected slots:
 private slots:
     void slotUpdateData() override;
     void onCurrentPairChanged();
+    void onQueueUpdated(const QString &walletAddr);
+
+private:
+    void addPendingOrder(const QString &queueHash, const QString &status,
+                         const QString &orderHash = QString(),
+                         const QString &tokenSell = QString(),
+                         const QString &tokenBuy = QString(),
+                         const QString &amount = QString(),
+                         const QString &rate = QString(),
+                         const QString &side = QString());
+    void removePendingOrder(const QString &queueHash);
+    void updatePendingOrdersFromQueue();
+    void syncPendingOrdersToWorker();
 
 private:
     void resetTradeHistoryContext(const QString &address);
@@ -299,6 +337,9 @@ private:
     
     // Current chart timeframe for refresh (must match QML default in DexGraph.qml)
     QString m_currentChartTimeframe = "1D";
+    
+    // Pending orders tracking (queueHash -> PendingOrderInfo)
+    QMap<QString, PendingOrderInfo> m_pendingOrders;
 };
 
 #endif // DAPMODULESRVDEX_H

@@ -40,7 +40,8 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
     qint64 createdTs = 0;   // Timestamp of order creation
     QString createdDate;    // Formatted creation date
     qint64 lastEventTs = 0; // Timestamp of last event
-    QString lastEventDate;  // Formatted last event date
+    QString lastEventDate;  // Formatted last event date (relative)
+    QString fullDate;       // Full date string "dd.MM.yyyy HH:mm:ss" for tooltip
     QString lastEvent;      // Last event type: "new order" | "market trade" | "cancellation"
     QString seller;         // Order creator address
     int eventsCount = 0;    // Number of related events (for details popup)
@@ -66,6 +67,7 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
             std::make_pair("createdDate", &SrvDexOrderHistoryItem::createdDate),
             std::make_pair("lastEventTs", &SrvDexOrderHistoryItem::lastEventTs),
             std::make_pair("lastEventDate", &SrvDexOrderHistoryItem::lastEventDate),
+            std::make_pair("fullDate", &SrvDexOrderHistoryItem::fullDate),
             std::make_pair("lastEvent", &SrvDexOrderHistoryItem::lastEvent),
             std::make_pair("seller", &SrvDexOrderHistoryItem::seller),
             std::make_pair("eventsCount", &SrvDexOrderHistoryItem::eventsCount)

@@ -7,6 +7,7 @@
 
 #include "handlers/Factory/DapTaskRunner.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
+#include "TransactionQueue/DapTransactionQueueController.h"
 #include "Helpers/CommandKeys.h"
 
 namespace
@@ -149,6 +150,15 @@ DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     // Connect orders worker signals
     connect(m_ordersWorker, &SrvDexOrdersWorker::allOrdersUpdated,
             this, &DapModuleSrvDex::ordersUpdated);
+    
+    // Connect to transaction queue for pending orders tracking
+    DapTransactionQueueController *queueController = 
+        DapTransactionQueueController::getTransactionController();
+    if (queueController)
+    {
+        connect(queueController, &DapTransactionQueueController::queueUpdated,
+                this, &DapModuleSrvDex::onQueueUpdated);
+    }
 
     qDebug() << "[DapModuleSrvDex] Module initialized";
 }
@@ -1965,8 +1975,251 @@ CommonWallet::WalletInfo DapModuleSrvDex::getWalletInfo(const QString &walletNam
     return walletManager->getWalletInfo(walletName);
 }
 
+// ==================== Pending Orders Management ====================
 
+void DapModuleSrvDex::onQueueUpdated(const QString &walletAddr)
+{
+    Q_UNUSED(walletAddr)
+    updatePendingOrdersFromQueue();
+}
 
+void DapModuleSrvDex::updatePendingOrdersFromQueue()
+{
+    DapTransactionQueueController *controller = 
+        DapTransactionQueueController::getTransactionController();
+    if (!controller)
+    {
+        return;
+    }
+    
+    const auto &queue = controller->getQueue();
+    QSet<QString> currentQueueHashes;
+    
+    // Scan all wallets in queue for SrvDex commands
+    for (auto it = queue.begin(); it != queue.end(); ++it)
+    {
+        const auto &transactions = it.value();
+        for (int i = 0; i < transactions.size(); ++i)
+        {
+            const auto &tx = transactions[i];
+            
+            // Check if this is a SrvDex command
+            QString cmd = tx.nameCommand;
+            if (cmd.contains("SrvDex", Qt::CaseInsensitive) ||
+                cmd.contains("Xchange", Qt::CaseInsensitive))
+            {
+                currentQueueHashes.insert(tx.queueHash);
+                
+                // Determine base operation type and target tab
+                QString operationType = "creating";
+                QString targetTab = "active";  // Default: show in Active tab
+                
+                bool isXchangeCmd = cmd.contains("Xchange", Qt::CaseInsensitive);
+                
+                if (cmd.contains("Remove", Qt::CaseInsensitive) ||
+                    cmd.contains("Cancel", Qt::CaseInsensitive))
+                {
+                    operationType = "removing";
+                    // Xchange cancel/remove -> only Migration tab
+                    // SrvDex cancel/remove -> only Active tab
+                    targetTab = isXchangeCmd ? "migration" : "active";
+                }
+                else if (cmd.contains("Migrate", Qt::CaseInsensitive))
+                {
+                    operationType = "migrating";
+                    // Migrate shows in both tabs: Migration (migrating) + Active (creating)
+                    targetTab = "both";
+                }
+                else
+                {
+                    // Creating/Purchase -> Active tab only
+                    targetTab = "active";
+                }
+                
+                // Determine if in mempool (first in queue) or still waiting
+                // Position 0 means it's being processed (in mempool)
+                bool isInMempool = (i == 0);
+                
+                // Add or update pending order
+                if (!m_pendingOrders.contains(tx.queueHash))
+                {
+                    PendingOrderInfo info;
+                    info.queueHash = tx.queueHash;
+                    info.orderHash = tx.paramCommand.value(Dap::KeysParam::ORDER_HASH).toString();
+                    if (info.orderHash.isEmpty())
+                    {
+                        info.orderHash = tx.paramCommand.value(Dap::KeysParam::TX_HASH).toString();
+                    }
+                    info.status = isInMempool ? operationType : (operationType + "_queued");
+                    info.tokenSell = tx.paramCommand.value(Dap::KeysParam::TOKEN_SELL).toString();
+                    info.tokenBuy = tx.paramCommand.value(Dap::KeysParam::TOKEN_BUY).toString();
+                    info.amount = tx.paramCommand.value(Dap::KeysParam::VALUE).toString();
+                    info.rate = tx.paramCommand.value(Dap::KeysParam::RATE).toString();
+                    info.side = tx.paramCommand.value(Dap::KeysParam::SIDE).toString();
+                    info.timestamp = tx.time;
+                    info.targetTab = targetTab;
+                    
+                    m_pendingOrders.insert(tx.queueHash, info);
+                    
+                    qDebug() << "[DapModuleSrvDex] Added pending order:" 
+                             << "queueHash:" << tx.queueHash
+                             << "status:" << info.status
+                             << "orderHash:" << info.orderHash
+                             << "targetTab:" << targetTab
+                             << "inMempool:" << isInMempool;
+                }
+                else
+                {
+                    // Update status if changed (e.g., moved from queue to mempool)
+                    QString newStatus = isInMempool ? operationType : (operationType + "_queued");
+                    if (m_pendingOrders[tx.queueHash].status != newStatus)
+                    {
+                        qDebug() << "[DapModuleSrvDex] Updated pending order status:"
+                                 << tx.queueHash << "from" << m_pendingOrders[tx.queueHash].status
+                                 << "to" << newStatus;
+                        m_pendingOrders[tx.queueHash].status = newStatus;
+                    }
+                }
+            }
+        }
+    }
+    
+    // Remove orders that are no longer in queue
+    QStringList toRemove;
+    bool needRefreshActiveOrders = false;
+    bool needRefreshMigrationOrders = false;
+    
+    for (auto it = m_pendingOrders.begin(); it != m_pendingOrders.end(); ++it)
+    {
+        if (!currentQueueHashes.contains(it.key()))
+        {
+            // Check if completed order needs data refresh
+            QString status = it.value().status;
+            QString targetTab = it.value().targetTab;
+            
+            // If removing/migrating completed, refresh relevant data
+            if (status.startsWith("removing") || status.startsWith("migrating") || 
+                status.startsWith("creating"))
+            {
+                if (targetTab == "active" || targetTab == "both")
+                {
+                    needRefreshActiveOrders = true;
+                }
+                if (targetTab == "migration" || targetTab == "both")
+                {
+                    needRefreshMigrationOrders = true;
+                }
+            }
+            
+            toRemove.append(it.key());
+        }
+    }
+    
+    for (const QString &hash : toRemove)
+    {
+        qDebug() << "[DapModuleSrvDex] Removed pending order:" << hash;
+        m_pendingOrders.remove(hash);
+    }
+    
+    if (!toRemove.isEmpty() || !currentQueueHashes.isEmpty())
+    {
+        syncPendingOrdersToWorker();
+        emit pendingOrdersChanged();
+    }
+    
+    // Refresh data from node after transactions completed
+    if (needRefreshActiveOrders && !m_currentMyOrdersAddress.isEmpty())
+    {
+        qDebug() << "[DapModuleSrvDex] Refreshing active orders after queue update";
+        requestMyOrders(m_currentMyOrdersAddress);
+    }
+    
+    if (needRefreshMigrationOrders && !m_currentMyOrdersAddress.isEmpty())
+    {
+        qDebug() << "[DapModuleSrvDex] Refreshing migration orders after queue update";
+        requestMigrationOrders(m_currentMyOrdersAddress);
+    }
+}
+
+void DapModuleSrvDex::addPendingOrder(const QString &queueHash, const QString &status,
+                                       const QString &orderHash,
+                                       const QString &tokenSell, const QString &tokenBuy,
+                                       const QString &amount, const QString &rate,
+                                       const QString &side)
+{
+    PendingOrderInfo info;
+    info.queueHash = queueHash;
+    info.orderHash = orderHash;
+    info.status = status;
+    info.tokenSell = tokenSell;
+    info.tokenBuy = tokenBuy;
+    info.amount = amount;
+    info.rate = rate;
+    info.side = side;
+    info.timestamp = QDateTime::currentSecsSinceEpoch();
+    
+    m_pendingOrders.insert(queueHash, info);
+    syncPendingOrdersToWorker();
+    emit pendingOrdersChanged();
+}
+
+void DapModuleSrvDex::removePendingOrder(const QString &queueHash)
+{
+    if (m_pendingOrders.remove(queueHash) > 0)
+    {
+        syncPendingOrdersToWorker();
+        emit pendingOrdersChanged();
+    }
+}
+
+void DapModuleSrvDex::syncPendingOrdersToWorker()
+{
+    if (!m_ordersWorker)
+    {
+        return;
+    }
+    
+    // Convert pending orders to list and sync with worker
+    QList<PendingOrderInfo> pendingList = m_pendingOrders.values();
+    m_ordersWorker->updatePendingOrders(pendingList);
+}
+
+QVariantList DapModuleSrvDex::getPendingOrders() const
+{
+    QVariantList result;
+    for (auto it = m_pendingOrders.begin(); it != m_pendingOrders.end(); ++it)
+    {
+        QVariantMap order;
+        order["queueHash"] = it->queueHash;
+        order["orderHash"] = it->orderHash;
+        order["status"] = it->status;
+        order["tokenSell"] = it->tokenSell;
+        order["tokenBuy"] = it->tokenBuy;
+        order["amount"] = it->amount;
+        order["rate"] = it->rate;
+        order["side"] = it->side;
+        order["timestamp"] = it->timestamp;
+        result.append(order);
+    }
+    return result;
+}
+
+QString DapModuleSrvDex::getPendingStatus(const QString &orderHash) const
+{
+    for (auto it = m_pendingOrders.begin(); it != m_pendingOrders.end(); ++it)
+    {
+        if (it->orderHash == orderHash)
+        {
+            return it->status;
+        }
+    }
+    return QString();
+}
+
+bool DapModuleSrvDex::hasPendingOrders() const
+{
+    return !m_pendingOrders.isEmpty();
+}
 
 
 
