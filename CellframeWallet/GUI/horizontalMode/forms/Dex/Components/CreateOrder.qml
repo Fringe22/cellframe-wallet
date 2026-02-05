@@ -162,19 +162,23 @@ Rectangle {
         root.orderHash = order.hash || ""
         root.loadedOrderRate = order.price || ""
         
-        // Determine what buyer will receive based on order side:
-        // ASK: seller sells base (CELL), buyer receives valueSell (base token amount)
-        // BID: seller sells quote (tCELL), buyer receives amount (= valueSell/price = base token amount)
+        // Determine pay/receive amounts based on order side:
+        // ASK: seller sells base, buyer pays quote (valueSell * price), receives base (valueSell)
+        // BID: seller sells quote, buyer pays base (amount), receives quote (valueSell)
         var side = (order.side || "").toLowerCase()
         if (side === "ask")
         {
-            // ASK: buyer receives base token = valueSell
-            root.loadedOrderAmount = order.valueSell
+            // ASK: buyer pays quote, receives base
+            root.loadedOrderAmount = order.valueSell  // receive base
+            // Pay amount = valueSell * price (calculated, as it's not stored directly)
+            var payCalc = coinCalculator.multiply(order.valueSell || "0", order.price || "1")
+            root.loadedOrderPayAmount = payCalc
         }
         else
         {
-            // BID: buyer receives base token = amount (calculated from valueSell/price)
-            root.loadedOrderAmount = order.amount
+            // BID: buyer pays base, receives quote
+            root.loadedOrderAmount = order.valueSell  // receive quote (what seller sells)
+            root.loadedOrderPayAmount = order.amount  // pay base (amount = valueSell/price)
         }
         
         root.loadedOrderFilled = order.filled || "0"  // Already received for min_from_origin calculation
@@ -210,6 +214,7 @@ Rectangle {
         root.loadedOrder = null
         root.loadedOrderRate = ""
         root.loadedOrderAmount = ""
+        root.loadedOrderPayAmount = ""
         root.loadedOrderFilled = ""
         root.loadedOrderPayToken = ""
         root.loadedOrderReceiveToken = ""
@@ -300,19 +305,23 @@ Rectangle {
         root.orderHash = orderData.hash || ""
         root.loadedOrderRate = orderData.price || ""
         
-        // Determine what buyer will receive based on order side:
-        // ASK: seller sells base (CELL), buyer receives valueSell (base token amount)
-        // BID: seller sells quote (tCELL), buyer receives amount (= valueSell/price = base token amount)
+        // Determine pay/receive amounts based on order side:
+        // ASK: seller sells base, buyer pays quote (valueSell * price), receives base (valueSell)
+        // BID: seller sells quote, buyer pays base (amount), receives quote (valueSell)
         var side = (orderData.side || "").toLowerCase()
         if (side === "ask")
         {
-            // ASK: buyer receives base token = valueSell
-            root.loadedOrderAmount = orderData.valueSell
+            // ASK: buyer pays quote, receives base
+            root.loadedOrderAmount = orderData.valueSell  // receive base
+            // Pay amount = valueSell * price
+            var payCalc = coinCalculator.multiply(orderData.valueSell || "0", orderData.price || "1")
+            root.loadedOrderPayAmount = payCalc
         }
         else
         {
-            // BID: buyer receives base token = amount (calculated from valueSell/price)
-            root.loadedOrderAmount = orderData.amount
+            // BID: buyer pays base, receives quote
+            root.loadedOrderAmount = orderData.valueSell  // receive quote (what seller sells)
+            root.loadedOrderPayAmount = orderData.amount  // pay base
         }
         
         root.loadedOrderFilled = orderData.filled || "0"  // Already received for min_from_origin calculation
@@ -606,7 +615,8 @@ Rectangle {
     // Loaded order data for by-hash purchase
     property var loadedOrder: null
     property string loadedOrderRate: ""
-    property string loadedOrderAmount: ""          // Remaining receive amount
+    property string loadedOrderAmount: ""          // Remaining receive amount (what buyer gets)
+    property string loadedOrderPayAmount: ""       // Pay amount (what buyer pays)
     property string loadedOrderFilled: ""          // Already received amount
     property string loadedOrderPayToken: ""
     property string loadedOrderReceiveToken: ""
@@ -1510,18 +1520,13 @@ Rectangle {
                     hashInput.text = root.orderHash
                     hashInput.cursorPosition = 0
                     
-                    // For AON - auto-fill with full order amount
+                    // For AON - auto-fill with full order amount from loaded data
                     if (root.loadedOrderMinFillPolicy === "aon")
                     {
-                        var rate = root.loadedOrderRate
-                        var maxReceive = root.loadedOrderAmount
-                        var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
-                        var isAsk = (orderSide === "ask")
-                        var maxPay = root.calculate(maxReceive, rate, isAsk)
-                        byHashPayBlock.text = maxPay
-                        root.payAmount = maxPay
-                        byHashReceiveBlock.text = maxReceive
-                        root.receiveAmount = maxReceive
+                        byHashPayBlock.text = root.loadedOrderPayAmount
+                        root.payAmount = root.loadedOrderPayAmount
+                        byHashReceiveBlock.text = root.loadedOrderAmount
+                        root.receiveAmount = root.loadedOrderAmount
                     }
                     else
                     {
@@ -1537,18 +1542,13 @@ Rectangle {
                 }
                 function onLeftoverEnabledChanged()
                 {
-                    // When leftover is disabled for AON, reset to fixed order amount
+                    // When leftover is disabled for AON, reset to fixed order amount from loaded data
                     if (!root.leftoverEnabled && root.loadedOrderMinFillPolicy === "aon" && root.loadedOrder)
                     {
-                        var rate = root.loadedOrderRate
-                        var maxReceive = root.loadedOrderAmount
-                        var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
-                        var isAsk = (orderSide === "ask")
-                        var maxPay = root.calculate(maxReceive, rate, isAsk)
-                        byHashPayBlock.text = maxPay
-                        root.payAmount = maxPay
-                        byHashReceiveBlock.text = maxReceive
-                        root.receiveAmount = maxReceive
+                        byHashPayBlock.text = root.loadedOrderPayAmount
+                        root.payAmount = root.loadedOrderPayAmount
+                        byHashReceiveBlock.text = root.loadedOrderAmount
+                        root.receiveAmount = root.loadedOrderAmount
                     }
                     // Always revalidate when leftover changes (enables/disables different limits)
                     root.validateFillPolicy()
@@ -2618,7 +2618,7 @@ Rectangle {
                             tokenBuy: buyToken,
                             amountSell: root.payAmount,
                             amountBuy: root.receiveAmount,
-                            rate: cliRate,
+                            rate: root.normalizeValue(cliRate),
                             networkFee: networkFee,
                             networkFeeToken: networkFeeToken,
                             validatorFee: validatorFee,
@@ -2637,7 +2637,7 @@ Rectangle {
                             tokenBuy: buyToken,
                             amountSell: root.payAmount,
                             amountBuy: root.receiveAmount,
-                            rate: cliRate,
+                            rate: root.normalizeValue(cliRate),
                             orderHash: root.orderHash,
                             networkFee: networkFee,
                             networkFeeToken: networkFeeToken,

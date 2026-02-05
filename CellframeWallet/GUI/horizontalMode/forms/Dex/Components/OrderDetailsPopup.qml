@@ -16,6 +16,13 @@ Popup
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     padding: 0
 
+    // Same overlay dimming as confirmation popups
+    Overlay.modal: Rectangle
+    {
+        color: currTheme.mainBackground
+        opacity: 0.4
+    }
+
     // External dependencies (coinCalculator and clipboard passed from parent)
     required property var coinCalculator
     required property var clipboard
@@ -35,6 +42,9 @@ Popup
         }
         return false
     }
+    
+    // Check if order is still open (not cancelled and not fully filled)
+    property bool isOrderOpen: !isCancelledOrder && (orderData.filledPercent || 0) < 100
 
     Timer
     {
@@ -766,291 +776,349 @@ Popup
                     }
                 }
 
-                // Transaction cards
+                // Transaction cards with roadmap
                 Repeater
                 {
                     model: root.isLoading ? 0 : root.events
 
-                    Rectangle
+                    Row
                     {
                         width: contentColumn.width
-                        height: transactionContent.height + 24 * pt
-                        color: currTheme.thirdBackground
-                        radius: 4 * pt
+                        spacing: 16 * pt
 
-                        Column
+                        property int eventIndex: index
+                        property bool isFirstEvent: index === 0
+                        property bool isLastEvent: index === root.events.length - 1
+                        // Show line down: always except last event of closed order
+                        property bool showLineDown: !isLastEvent || root.isOrderOpen
+
+                        // Roadmap column (dot + line)
+                        Item
                         {
-                            id: transactionContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 12 * pt
-                            spacing: 8 * pt
+                            width: 16 * pt
+                            height: eventCard.height
+                            clip: false
 
-                            // Determine event type
-                            property string eventType: (modelData.type || "").toLowerCase()
-                            // Priority: if "new order" is present, treat as order event
-                            property bool isOrderEvent: eventType.indexOf("new order") !== -1 || eventType === "order" || (eventType.indexOf("update") !== -1 && eventType.indexOf("new order") === -1)
-                            property bool isTradeEvent: !isOrderEvent && !isCancelEvent && (eventType.indexOf("market") !== -1 || eventType.indexOf("targeted") !== -1)
-                            property bool isCancelEvent: eventType.indexOf("cancel") !== -1
-
-                            // Event title
-                            Text
+                            // Dot (always visible)
+                            Rectangle
                             {
-                                text: root.getEventLabel(modelData.type)
-                                font: mainFont.dapFont.semiBold18
-                                color: root.getEventColor(modelData.type)
+                                id: roadmapDot
+                                width: 12 * pt
+                                height: 12 * pt
+                                radius: 6 * pt
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 18 * pt
+                                color: "#B3A3FF"  // accent-brand
+                                border.width: 2 * pt
+                                border.color: "#CCC2FF"  // accent-brand-light
                             }
 
-                            // Initial Amount row (for order events) / Filled row (for trade events) / Final Amount (for cancel events)
-                            Item
+                            // Connecting line up (from previous event through spacing gap)
+                            Rectangle
                             {
-                                width: parent.width
-                                height: 24 * pt
+                                width: 3 * pt
+                                anchors.horizontalCenter: roadmapDot.horizontalCenter
+                                y: -(16 + 18) * pt  // extend up through spacing gap + bottom margin
+                                height: 18 * pt + 16 * pt + 18 * pt  // to dot + spacing + bottom margin
+                                color: "#5B5576"  // accent-action-light
+                                visible: !isFirstEvent
+                            }
 
+                            // Connecting line down (not shown on last event of closed order)
+                            Rectangle
+                            {
+                                width: 3 * pt
+                                anchors.horizontalCenter: roadmapDot.horizontalCenter
+                                anchors.top: roadmapDot.bottom
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 18 * pt
+                                color: "#5B5576"  // accent-action-light
+                                visible: showLineDown
+                            }
+                        }
+
+                        // Event card
+                        Rectangle
+                        {
+                            id: eventCard
+                            width: contentColumn.width - 16 * pt - 16 * pt  // minus roadmap width and spacing
+                            height: transactionContent.height + 24 * pt
+                            color: currTheme.thirdBackground
+                            radius: 4 * pt
+
+                            Column
+                            {
+                                id: transactionContent
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 12 * pt
+                                spacing: 8 * pt
+
+                                // Determine event type
+                                property string eventType: (modelData.type || "").toLowerCase()
+                                // Priority: if "new order" is present, treat as order event
+                                property bool isOrderEvent: eventType.indexOf("new order") !== -1 || eventType === "order" || (eventType.indexOf("update") !== -1 && eventType.indexOf("new order") === -1)
+                                property bool isTradeEvent: !isOrderEvent && !isCancelEvent && (eventType.indexOf("market") !== -1 || eventType.indexOf("targeted") !== -1)
+                                property bool isCancelEvent: eventType.indexOf("cancel") !== -1
+
+                                // Event title
                                 Text
                                 {
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    // Order events: "Initial Amount" (locked), Trade events: "Filled" (received), Cancel: "Final Amount"
-                                    text: transactionContent.isCancelEvent 
-                                        ? qsTr("Final Amount")
-                                        : (transactionContent.isOrderEvent ? qsTr("Initial Amount") : qsTr("Filled"))
-                                    font: mainFont.dapFont.semiBold15
-                                    color: currTheme.lightGray
+                                    text: root.getEventLabel(modelData.type)
+                                    font: mainFont.dapFont.semiBold18
+                                    color: root.getEventColor(modelData.type)
                                 }
 
-                                Row
+                                // Initial Amount row (for order events) / Filled row (for trade events) / Final Amount (for cancel events)
+                                Item
                                 {
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4 * pt
-
-                                    // BID: locked quote, receives base
-                                    // ASK: locked base, receives quote
-                                    property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
+                                    width: parent.width
+                                    height: 24 * pt
 
                                     Text
                                     {
-                                        // Order events: locked amount, Trade events: received amount
-                                        // Cancel events: unlocked amount (from summary - real return value)
-                                        // BID order: locked=quote, received=base
-                                        // ASK order: locked=base, received=quote
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        // Order events: "Initial Amount" (locked), Trade events: "Filled" (received), Cancel: "Final Amount"
                                         text: transactionContent.isCancelEvent
-                                            ? (root.orderData.unlockedAmount || "0")
-                                            : (transactionContent.isOrderEvent 
-                                                ? (parent.isBid ? (modelData.quote || "0") : (modelData.base || "0"))
-                                                : (parent.isBid ? (modelData.base || "0") : (modelData.quote || "0")))
-                                        font: mainFont.dapFont.semiBold15
-                                        color: transactionContent.isTradeEvent ? currTheme.lightGreen : currTheme.white
-                                    }
-
-                                    Text
-                                    {
-                                        // Token matches the amount
-                                        // Cancel: shows locked token (what's being returned)
-                                        text: transactionContent.isCancelEvent
-                                            ? (parent.isBid ? (root.orderData.quoteToken || "") : (root.orderData.baseToken || ""))
-                                            : (transactionContent.isOrderEvent 
-                                                ? (parent.isBid ? (root.orderData.quoteToken || "") : (root.orderData.baseToken || ""))
-                                                : (parent.isBid ? (root.orderData.baseToken || "") : (root.orderData.quoteToken || "")))
-                                        font: mainFont.dapFont.semiBold15
-                                        color: transactionContent.isTradeEvent ? currTheme.lightGreen : currTheme.lightGray
-                                    }
-                                }
-                            }
-
-                            // Remaining row (for trade events only)
-                            // Shows how much user still expects to RECEIVE
-                            Item
-                            {
-                                width: parent.width
-                                height: 24 * pt
-                                visible: transactionContent.isTradeEvent
-
-                                property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
-                                // BID: receive base, ASK: receive quote
-                                property string receiveToken: isBid ? (root.orderData.baseToken || "") : (root.orderData.quoteToken || "")
-
-                                Text
-                                {
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: qsTr("Remaining")
-                                    font: mainFont.dapFont.semiBold15
-                                    color: currTheme.lightGray
-                                }
-
-                                Row
-                                {
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4 * pt
-
-                                    Text
-                                    {
-                                        // Remaining = totalExpected * (100 - filled_pct) / 100
-                                        // totalExpected = totalAmount / price (BID) or * price (ASK)
-                                        property string orderTotal: root.orderData.totalAmount || "0"
-                                        property string price: root.orderData.price || "1"
-                                        property int filledPct: parseInt(modelData.filled_pct) || 0
-                                        property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
-
-                                        property string totalExpected: isBid 
-                                            ? root.coinCalculator.divide(orderTotal, price)
-                                            : root.coinCalculator.multiply(orderTotal, price)
-
-                                        text: filledPct < 100 
-                                            ? root.coinCalculator.multiply(totalExpected, String((100 - filledPct) / 100.0)) 
-                                            : "0"
-                                        font: mainFont.dapFont.semiBold15
-                                        color: currTheme.darkYellow
-                                    }
-
-                                    Text
-                                    {
-                                        text: parent.parent.receiveToken
-                                        font: mainFont.dapFont.semiBold15
-                                        color: currTheme.darkYellow
-                                    }
-                                }
-                            }
-
-                            // Rate row
-                            Item
-                            {
-                                width: parent.width
-                                height: 24 * pt
-
-                                Text
-                                {
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: qsTr("Rate")
-                                    font: mainFont.dapFont.semiBold15
-                                    color: currTheme.lightGray
-                                }
-
-                                Row
-                                {
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4 * pt
-
-                                    Text
-                                    {
-                                        text: modelData.price || "0"
-                                        font: mainFont.dapFont.semiBold15
-                                        color: currTheme.white
-                                    }
-
-                                    Text
-                                    {
-                                        text: root.orderData.quoteToken || ""
+                                            ? qsTr("Final Amount")
+                                            : (transactionContent.isOrderEvent ? qsTr("Initial Amount") : qsTr("Filled"))
                                         font: mainFont.dapFont.semiBold15
                                         color: currTheme.lightGray
                                     }
-                                }
-                            }
 
-                            // Date row (if available)
-                            Item
-                            {
-                                width: parent.width
-                                height: 24 * pt
-                                visible: (modelData.ts_str || modelData.fullDate || modelData.tsStr || "") !== ""
+                                    Row
+                                    {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 4 * pt
 
-                                Text
-                                {
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: qsTr("Date")
-                                    font: mainFont.dapFont.semiBold15
-                                    color: currTheme.lightGray
-                                }
+                                        // BID: locked quote, receives base
+                                        // ASK: locked base, receives quote
+                                        property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
 
-                                Text
-                                {
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.ts_str || modelData.fullDate || modelData.tsStr || ""
-                                    font: mainFont.dapFont.semiBold15
-                                    color: currTheme.white
-                                }
-                            }
+                                        Text
+                                        {
+                                            // Order events: locked amount, Trade events: received amount
+                                            // Cancel events: unlocked amount (from summary - real return value)
+                                            // BID order: locked=quote, received=base
+                                            // ASK order: locked=base, received=quote
+                                            text: transactionContent.isCancelEvent
+                                                ? (root.orderData.unlockedAmount || "0")
+                                                : (transactionContent.isOrderEvent
+                                                    ? (parent.isBid ? (modelData.quote || "0") : (modelData.base || "0"))
+                                                    : (parent.isBid ? (modelData.base || "0") : (modelData.quote || "0")))
+                                            font: mainFont.dapFont.semiBold15
+                                            color: transactionContent.isTradeEvent ? currTheme.lightGreen : currTheme.white
+                                        }
 
-                            // Hash row
-                            Item
-                            {
-                                width: parent.width
-                                height: 24 * pt
-
-                                Text
-                                {
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: qsTr("Hash")
-                                    font: mainFont.dapFont.semiBold15
-                                    color: currTheme.lightGray
+                                        Text
+                                        {
+                                            // Token matches the amount
+                                            // Cancel: shows locked token (what's being returned)
+                                            text: transactionContent.isCancelEvent
+                                                ? (parent.isBid ? (root.orderData.quoteToken || "") : (root.orderData.baseToken || ""))
+                                                : (transactionContent.isOrderEvent
+                                                    ? (parent.isBid ? (root.orderData.quoteToken || "") : (root.orderData.baseToken || ""))
+                                                    : (parent.isBid ? (root.orderData.baseToken || "") : (root.orderData.quoteToken || "")))
+                                            font: mainFont.dapFont.semiBold15
+                                            color: transactionContent.isTradeEvent ? currTheme.lightGreen : currTheme.lightGray
+                                        }
+                                    }
                                 }
 
-                                Row
+                                // Remaining row (for trade events only)
+                                // Shows how much user still expects to RECEIVE
+                                Item
                                 {
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4 * pt
+                                    width: parent.width
+                                    height: 24 * pt
+                                    visible: transactionContent.isTradeEvent
+
+                                    property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
+                                    // BID: receive base, ASK: receive quote
+                                    property string receiveToken: isBid ? (root.orderData.baseToken || "") : (root.orderData.quoteToken || "")
 
                                     Text
                                     {
-                                        id: txHashText
-                                        property string fullHash: modelData.tx_hash || modelData.txHash || ""
-                                        text: fullHash
-                                            ? fullHash.substring(0, 8) + "..." + fullHash.substring(fullHash.length - 6)
-                                            : "-"
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Remaining")
                                         font: mainFont.dapFont.semiBold15
-                                        color: txHashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
+                                        color: currTheme.lightGray
+                                    }
 
-                                        MouseArea
+                                    Row
+                                    {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 4 * pt
+
+                                        Text
                                         {
-                                            id: txHashMouseArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked:
+                                            // Remaining = totalExpected * (100 - filled_pct) / 100
+                                            // totalExpected = totalAmount / price (BID) or * price (ASK)
+                                            property string orderTotal: root.orderData.totalAmount || "0"
+                                            property string price: root.orderData.price || "1"
+                                            property int filledPct: parseInt(modelData.filled_pct) || 0
+                                            property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
+
+                                            property string totalExpected: isBid
+                                                ? root.coinCalculator.divide(orderTotal, price)
+                                                : root.coinCalculator.multiply(orderTotal, price)
+
+                                            text: filledPct < 100
+                                                ? root.coinCalculator.multiply(totalExpected, String((100 - filledPct) / 100.0))
+                                                : "0"
+                                            font: mainFont.dapFont.semiBold15
+                                            color: currTheme.darkYellow
+                                        }
+
+                                        Text
+                                        {
+                                            text: parent.parent.receiveToken
+                                            font: mainFont.dapFont.semiBold15
+                                            color: currTheme.darkYellow
+                                        }
+                                    }
+                                }
+
+                                // Rate row
+                                Item
+                                {
+                                    width: parent.width
+                                    height: 24 * pt
+
+                                    Text
+                                    {
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Rate")
+                                        font: mainFont.dapFont.semiBold15
+                                        color: currTheme.lightGray
+                                    }
+
+                                    Row
+                                    {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 4 * pt
+
+                                        Text
+                                        {
+                                            text: modelData.price || "0"
+                                            font: mainFont.dapFont.semiBold15
+                                            color: currTheme.white
+                                        }
+
+                                        Text
+                                        {
+                                            text: root.orderData.quoteToken || ""
+                                            font: mainFont.dapFont.semiBold15
+                                            color: currTheme.lightGray
+                                        }
+                                    }
+                                }
+
+                                // Date row (if available)
+                                Item
+                                {
+                                    width: parent.width
+                                    height: 24 * pt
+                                    visible: (modelData.ts_str || modelData.fullDate || modelData.tsStr || "") !== ""
+
+                                    Text
+                                    {
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Date")
+                                        font: mainFont.dapFont.semiBold15
+                                        color: currTheme.lightGray
+                                    }
+
+                                    Text
+                                    {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.ts_str || modelData.fullDate || modelData.tsStr || ""
+                                        font: mainFont.dapFont.semiBold15
+                                        color: currTheme.white
+                                    }
+                                }
+
+                                // Hash row
+                                Item
+                                {
+                                    width: parent.width
+                                    height: 24 * pt
+
+                                    Text
+                                    {
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Hash")
+                                        font: mainFont.dapFont.semiBold15
+                                        color: currTheme.lightGray
+                                    }
+
+                                    Row
+                                    {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 4 * pt
+
+                                        Text
+                                        {
+                                            id: txHashText
+                                            property string fullHash: modelData.tx_hash || modelData.txHash || ""
+                                            text: fullHash
+                                                ? fullHash.substring(0, 8) + "..." + fullHash.substring(fullHash.length - 6)
+                                                : "-"
+                                            font: mainFont.dapFont.semiBold15
+                                            color: txHashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
+
+                                            MouseArea
                                             {
-                                                if (txHashText.fullHash && root.orderData.network)
+                                                id: txHashMouseArea
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked:
                                                 {
-                                                    Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + txHashText.fullHash + "?net=" + root.orderData.network)
+                                                    if (txHashText.fullHash && root.orderData.network)
+                                                    {
+                                                        Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + txHashText.fullHash + "?net=" + root.orderData.network)
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        Image
+                                        {
+                                            width: 16 * pt
+                                            height: 16 * pt
+                                            source: txCopyArea.containsMouse
+                                                ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
+                                                : pathResources + pathTheme + "/icons/other/copy_small.svg"
+                                            sourceSize: Qt.size(16 * pt, 16 * pt)
+
+                                            MouseArea
+                                            {
+                                                id: txCopyArea
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked:
+                                                {
+                                                    root.clipboard.setText(txHashText.fullHash)
+                                                    mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
                                                 }
                                             }
                                         }
                                     }
-
-                                    Image
-                                    {
-                                        width: 16 * pt
-                                        height: 16 * pt
-                                        source: txCopyArea.containsMouse
-                                            ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
-                                            : pathResources + pathTheme + "/icons/other/copy_small.svg"
-                                        sourceSize: Qt.size(16 * pt, 16 * pt)
-
-                                        MouseArea
-                                        {
-                                            id: txCopyArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked:
-                                            {
-                                                root.clipboard.setText(txHashText.fullHash)
-                                                mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
-                                            }
-                                        }
-                                    }
                                 }
                             }
-
                         }
                     }
                 }

@@ -192,33 +192,7 @@ BasePopupTransaction
             Layout.fillWidth: true
             spacing: 8 * pt
 
-            // Rate row
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8 * pt
-
-                Text {
-                    text: qsTr("Rate")
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    text: root.rate
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.white
-                }
-
-                Text {
-                    text: root.quoteToken + "/" + root.baseToken
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
-                }
-            }
-
-            // Rate row
+            // Rate per baseToken row
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 4 * pt
@@ -232,7 +206,7 @@ BasePopupTransaction
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: root.rate || "0"
+                    text: (root.rate && root.rate !== "" && root.rate !== "0") ? root.rate : "0"
                     font: mainFont.dapFont.semiBold15
                     color: currTheme.white
                 }
