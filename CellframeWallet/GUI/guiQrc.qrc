@@ -779,6 +779,7 @@
         <file>horizontalMode/forms/Dex/Components/OrderDetailsPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/CreateOrder.qml</file>
         <file>horizontalMode/forms/Dex/Components/DexTotalPayValue.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexTotalFee.qml</file>
         <file>horizontalMode/forms/Dex/Components/TokenSelectorPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableFeeWidget.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableAdvancedSettings.qml</file>

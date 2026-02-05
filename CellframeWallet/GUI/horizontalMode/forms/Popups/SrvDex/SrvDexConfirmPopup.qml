@@ -6,6 +6,7 @@ import qmlclipboard 1.0
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {

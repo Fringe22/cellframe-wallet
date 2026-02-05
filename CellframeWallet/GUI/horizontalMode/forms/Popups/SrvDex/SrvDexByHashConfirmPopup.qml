@@ -6,6 +6,7 @@ import qmlclipboard 1.0
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {
@@ -25,8 +26,12 @@ BasePopupTransaction
     property string amountBuy: ""
     property string rate: ""
     property string orderHash: ""
-    property string fee: "0.0"
-    property string networkFeeTicker: ""
+    property string networkFee: "0.0"
+    property string networkFeeToken: ""
+    property string validatorFee: "0.0"
+    property string validatorFeeToken: ""
+    property string serviceFee: "0"
+    property string serviceFeeToken: ""
     property string network: ""
     
     // Pair info
@@ -44,9 +49,10 @@ BasePopupTransaction
     signal confirmed(var result)
     signal cancelled()
 
-    // Popup size (dynamic based on leftover)
+    // Popup size (dynamic based on leftover and fee expansion)
     widthFrame: 500 * pt
-    heightFrame: root.leftoverEnabled ? 510 * pt : 460 * pt
+    readonly property int feeExpandedHeight: 64 * pt
+    heightFrame: (root.leftoverEnabled ? 542 * pt : 492 * pt) + (totalFeeComponent.expanded ? feeExpandedHeight : 0)
 
     titleText: qsTr("Buy by hash")
     verticalScrollMode: ScrollBar.AlwaysOff
@@ -65,8 +71,12 @@ BasePopupTransaction
             root.amountBuy = savedData.amountBuy || ""
             root.rate = savedData.rate || ""
             root.orderHash = savedData.orderHash || ""
-            root.fee = savedData.fee || "0.0"
-            root.networkFeeTicker = savedData.networkFeeTicker || ""
+            root.networkFee = savedData.networkFee || "0.0"
+            root.networkFeeToken = savedData.networkFeeToken || ""
+            root.validatorFee = savedData.validatorFee || "0.0"
+            root.validatorFeeToken = savedData.validatorFeeToken || ""
+            root.serviceFee = savedData.serviceFee || "0"
+            root.serviceFeeToken = savedData.serviceFeeToken || ""
             root.network = savedData.network || ""
             root.baseToken = savedData.baseToken || ""
             root.quoteToken = savedData.quoteToken || ""
@@ -83,8 +93,10 @@ BasePopupTransaction
         root.amountBuy = ""
         root.rate = ""
         root.orderHash = ""
-        root.fee = "0.0"
-        root.networkFeeTicker = ""
+        root.networkFee = "0.0"
+        root.networkFeeToken = ""
+        root.serviceFee = "0"
+        root.serviceFeeToken = ""
         root.network = ""
         root.baseToken = ""
         root.quoteToken = ""
@@ -210,30 +222,42 @@ BasePopupTransaction
                 }
             }
 
-            // Fee row
+            // Rate row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8 * pt
+                spacing: 4 * pt
 
                 Text {
-                    text: qsTr("Fee")
+                    text: qsTr("Rate per %1").arg(root.baseToken)
                     font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
+                    color: currTheme.lightGray
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: root.fee
+                    text: root.rate || "0"
                     font: mainFont.dapFont.semiBold15
                     color: currTheme.white
                 }
 
                 Text {
-                    text: root.networkFeeTicker
+                    text: root.quoteToken
                     font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
+                    color: currTheme.lightGray
                 }
+            }
+
+            // Total fee with expandable details
+            DexTotalFee {
+                id: totalFeeComponent
+                Layout.fillWidth: true
+                networkFee: root.networkFee
+                networkFeeToken: root.networkFeeToken
+                validatorFee: root.validatorFee
+                validatorFeeToken: root.validatorFeeToken
+                serviceFee: root.serviceFee
+                serviceFeeToken: root.serviceFeeToken
             }
 
             // Hash row
@@ -328,7 +352,7 @@ BasePopupTransaction
                 }
 
                 Text {
-                    text: root.networkFeeTicker
+                    text: root.quoteToken
                     font: mainFont.dapFont.semiBold15
                     color: currTheme.gray
                 }
@@ -443,7 +467,7 @@ BasePopupTransaction
             walletName,
             root.orderHash,
             root.normalizeValue(root.amountBuy),
-            root.normalizeValue(root.fee),
+            root.normalizeValue(root.validatorFee),
             "buy",  // unit - MUST specify buy, otherwise node uses sell units!
             root.leftoverEnabled,
             root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""

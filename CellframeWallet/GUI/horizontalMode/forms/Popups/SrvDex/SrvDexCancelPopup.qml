@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {
@@ -20,7 +21,10 @@ BasePopupTransaction
     property string orderSide: ""
     property string baseToken: ""
     property string quoteToken: ""
-    property string fee: "0.0"
+    property string networkFee: "0.0"
+    property string networkFeeToken: ""
+    property string validatorFee: "0.0"
+    property string validatorFeeToken: ""
     property string network: ""
 
     // Loading state
@@ -32,7 +36,8 @@ BasePopupTransaction
 
     titleText: qsTr("Cancel order")
     widthFrame: 500 * pt
-    heightFrame: 440 * pt
+    readonly property int feeExpandedHeight: 48 * pt
+    heightFrame: 440 * pt + (totalFeeComponent.expanded ? feeExpandedHeight : 0)
 
     verticalScrollMode: ScrollBar.AlwaysOff
 
@@ -54,7 +59,10 @@ BasePopupTransaction
         orderSide   = hasValue(savedData.orderSide)   ? savedData.orderSide   : ""
         baseToken   = hasValue(savedData.baseToken)   ? savedData.baseToken   : ""
         quoteToken  = hasValue(savedData.quoteToken)  ? savedData.quoteToken  : ""
-        fee         = hasValue(savedData.fee)         ? savedData.fee         : "0.0"
+        networkFee  = hasValue(savedData.networkFee)  ? savedData.networkFee  : "0.0"
+        networkFeeToken = hasValue(savedData.networkFeeToken) ? savedData.networkFeeToken : ""
+        validatorFee = hasValue(savedData.validatorFee) ? savedData.validatorFee : "0.0"
+        validatorFeeToken = hasValue(savedData.validatorFeeToken) ? savedData.validatorFeeToken : ""
         network     = hasValue(savedData.network)     ? savedData.network     : ""
     }
 
@@ -72,17 +80,21 @@ BasePopupTransaction
         orderSide = ""
         baseToken = ""
         quoteToken = ""
-        fee = "0.0"
+        networkFee = "0.0"
+        networkFeeToken = ""
+        validatorFee = "0.0"
+        validatorFeeToken = ""
         network = ""
         isLoading = false
     }
 
-    // Network fee ticker (passed via parameters or from module as fallback)
-    property string networkFeeTicker:
-    {
-        if (dexModule && dexModule.pairsWorker)
-            return dexModule.pairsWorker.feeTicker || ""
-        return ""
+    // Total fee for transaction
+    readonly property string totalFee: {
+        var nf = networkFee || "0"
+        var vf = validatorFee || "0"
+        if (nf.indexOf(".") === -1) nf = nf + ".0"
+        if (vf.indexOf(".") === -1) vf = vf + ".0"
+        return coinCalculator.add(nf, vf)
     }
 
     // Display token based on side
@@ -99,10 +111,14 @@ BasePopupTransaction
                 root.isLoading = false
                 root.confirmed()
                 root.hide()
+                var inQueue = result.toQueue === true
                 mainWindow.srvDexDonePopup.show({
                     status: true,
                     operationType: "cancel",
-                    txHash: result.tx_hash || result.hash || ""
+                    txHash: result.tx_hash || result.hash || result.idQueue || "",
+                    isQueue: inQueue,
+                    mainMessage: inQueue ? qsTr("Cancel\nQueued!") : "",
+                    secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
                 })
             }
         }
@@ -329,39 +345,16 @@ BasePopupTransaction
                     }
                 }
 
-                // Fee row
-                RowLayout
-                {
+                // Total fee with expandable details
+                DexTotalFee {
+                    id: totalFeeComponent
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 24 * pt
-
-                    Text
-                    {
-                        text: qsTr("Cancellation fee")
-                        font: mainFont.dapFont.semiBold15
-                        color: currTheme.lightGray
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    RowLayout
-                    {
-                        spacing: 4 * pt
-
-                        Text
-                        {
-                            text: root.fee || "0"
-                            font: mainFont.dapFont.semiBold15
-                            color: currTheme.white
-                        }
-
-                        Text
-                        {
-                            text: root.networkFeeTicker || ""
-                            font: mainFont.dapFont.semiBold15
-                            color: currTheme.lightGray
-                        }
-                    }
+                    networkFee: root.networkFee
+                    networkFeeToken: root.networkFeeToken
+                    validatorFee: root.validatorFee
+                    validatorFeeToken: root.validatorFeeToken
+                    serviceFee: ""
+                    serviceFeeToken: ""
                 }
 
                 // Availability row
@@ -493,7 +486,7 @@ BasePopupTransaction
                     {
                         root.isLoading = true
                         var wallet = walletModule.currentWalletName || ""
-                        srvDexModule.removeOrder(wallet, root.orderHash, root.fee)
+                        srvDexModule.removeOrder(wallet, root.orderHash, root.totalFee)
                     }
                 }
             }

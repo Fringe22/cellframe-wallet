@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {
@@ -18,12 +19,17 @@ BasePopupTransaction
     property string tokenBuy: ""
     property string amountSell: ""
     property string amountBuy: ""
-    property string fee: "0.0"
-    property string networkFeeTicker: ""
+    property string networkFee: "0.0"
+    property string networkFeeToken: ""
+    property string validatorFee: "0.0"
+    property string validatorFeeToken: ""
+    property string serviceFee: "0"
+    property string serviceFeeToken: ""
     
     // Pair info
     property string baseToken: ""
     property string quoteToken: ""
+    property string rate: ""
 
     // Leftover settings
     property bool leftoverEnabled: false
@@ -36,9 +42,10 @@ BasePopupTransaction
     signal confirmed(var result)
     signal cancelled()
 
-    // Popup size (dynamic based on leftover)
+    // Popup size (dynamic based on leftover and fee expansion)
     widthFrame: 500 * pt
-    heightFrame: root.leftoverEnabled ? 440 * pt : 340 * pt
+    readonly property int feeExpandedHeight: 64 * pt
+    heightFrame: (root.leftoverEnabled ? 472 * pt : 372 * pt) + (totalFeeComponent.expanded ? feeExpandedHeight : 0)
 
     titleText: qsTr("Order confirm")
     verticalScrollMode: ScrollBar.AlwaysOff
@@ -55,10 +62,15 @@ BasePopupTransaction
         tokenBuy = hasValue(savedData.tokenBuy) ? savedData.tokenBuy : ""
         amountSell = hasValue(savedData.amountSell) ? savedData.amountSell : ""
         amountBuy = hasValue(savedData.amountBuy) ? savedData.amountBuy : ""
-        fee = hasValue(savedData.fee) ? savedData.fee : "0.0"
-        networkFeeTicker = hasValue(savedData.networkFeeTicker) ? savedData.networkFeeTicker : ""
+        networkFee = hasValue(savedData.networkFee) ? savedData.networkFee : "0.0"
+        networkFeeToken = hasValue(savedData.networkFeeToken) ? savedData.networkFeeToken : ""
+        validatorFee = hasValue(savedData.validatorFee) ? savedData.validatorFee : "0.0"
+        validatorFeeToken = hasValue(savedData.validatorFeeToken) ? savedData.validatorFeeToken : ""
+        serviceFee = hasValue(savedData.serviceFee) ? savedData.serviceFee : "0"
+        serviceFeeToken = hasValue(savedData.serviceFeeToken) ? savedData.serviceFeeToken : ""
         baseToken = hasValue(savedData.baseToken) ? savedData.baseToken : ""
         quoteToken = hasValue(savedData.quoteToken) ? savedData.quoteToken : ""
+        rate = hasValue(savedData.rate) ? savedData.rate : ""
         leftoverEnabled = savedData.leftoverEnabled === true
         leftoverRate = hasValue(savedData.leftoverRate) ? savedData.leftoverRate : ""
     }
@@ -73,10 +85,15 @@ BasePopupTransaction
         tokenBuy = ""
         amountSell = ""
         amountBuy = ""
-        fee = "0.0"
-        networkFeeTicker = ""
+        networkFee = "0.0"
+        networkFeeToken = ""
+        validatorFee = "0.0"
+        validatorFeeToken = ""
+        serviceFee = "0"
+        serviceFeeToken = ""
         baseToken = ""
         quoteToken = ""
+        rate = ""
         leftoverEnabled = false
         leftoverRate = ""
         isLoading = false
@@ -174,56 +191,42 @@ BasePopupTransaction
             Layout.fillWidth: true
             spacing: 8 * pt
 
-            // Network fee row
+            // Rate row
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 4 * pt
 
                 Text {
-                    text: qsTr("Network fee")
+                    text: qsTr("Rate per %1").arg(root.baseToken)
                     font: mainFont.dapFont.semiBold15
-                    color: "#B4B2C2"
+                    color: currTheme.lightGray
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: root.fee
+                    text: root.rate || "0"
                     font: mainFont.dapFont.semiBold15
                     color: currTheme.white
                 }
 
                 Text {
-                    text: root.networkFeeTicker
+                    text: root.quoteToken
                     font: mainFont.dapFont.semiBold15
-                    color: "#B4B2C2"
+                    color: currTheme.lightGray
                 }
             }
 
-            // Total fee row
-            RowLayout {
+            // Total fee with expandable details
+            DexTotalFee {
+                id: totalFeeComponent
                 Layout.fillWidth: true
-                spacing: 4 * pt
-
-                Text {
-                    text: qsTr("Total fee")
-                    font: mainFont.dapFont.semiBold15
-                    color: "#B4B2C2"
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    text: root.fee
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.white
-                }
-
-                Text {
-                    text: root.networkFeeTicker
-                    font: mainFont.dapFont.semiBold15
-                    color: "#B4B2C2"
-                }
+                networkFee: root.networkFee
+                networkFeeToken: root.networkFeeToken
+                validatorFee: root.validatorFee
+                validatorFeeToken: root.validatorFeeToken
+                serviceFee: root.serviceFee
+                serviceFeeToken: root.serviceFeeToken
             }
         }
 
@@ -257,7 +260,7 @@ BasePopupTransaction
                 }
 
                 Text {
-                    text: root.networkFeeTicker
+                    text: root.quoteToken
                     font: mainFont.dapFont.semiBold15
                     color: "#B4B2C2"
                 }
@@ -376,7 +379,7 @@ BasePopupTransaction
             root.tokenSell,
             root.tokenBuy,
             root.normalizeValue(root.amountSell),
-            root.normalizeValue(root.fee),
+            root.normalizeValue(root.validatorFee),
             "sell",
             "",  // minRate
             root.leftoverEnabled,

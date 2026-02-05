@@ -132,6 +132,7 @@ public:
                                    const QString &rate, const QString &fee);
     Q_INVOKABLE void cancelXchangeOrder(const QString &wallet, const QString &orderHash,
                                          const QString &fee);
+    Q_INVOKABLE void findMatches(const QString &orderHash, const QString &walletAddress);
 
     // Current pair management
     Q_INVOKABLE void setCurrentPair(const QString &baseToken, 
@@ -209,6 +210,7 @@ signals:
     void migrateOrderError(const QString &error);
     void cancelXchangeOrderCompleted(const QVariantMap &result);
     void cancelXchangeOrderError(const QString &error);
+    void findMatchesCompleted(const QString &orderHash, const QVariantList &matches);
     
     // Order details signal
     void orderDetailsReceived(const QString &orderHash, const QVariantList &events);
@@ -240,6 +242,7 @@ protected slots:
     void onCancelAllResponse(const QVariant &rcvData);
     void onMigrateOrderResponse(const QVariant &rcvData);
     void onCancelXchangeOrderResponse(const QVariant &rcvData);
+    void onFindMatchesResponse(const QVariant &rcvData);
 
 private slots:
     void slotUpdateData() override;
@@ -254,6 +257,7 @@ private:
     void setLoading(bool loading);
     void setHasData(bool hasData);
     QByteArray extractResultJson(const QVariant &data);
+    CommonWallet::WalletInfo getWalletInfo(const QString &walletName);
 
 private:
     // Workers
@@ -279,6 +283,7 @@ private:
     QString m_currentMyOrdersAddress;  // Track current address for My orders requests
     QString m_currentMigrationAddress; // Track current address for migration orders
     QString m_pendingOrderDetailsHash; // Track order hash for details request
+    QString m_pendingFindMatchesHash;  // Track order hash for find_matches request
     bool m_isLoading;
     bool m_hasData;
     

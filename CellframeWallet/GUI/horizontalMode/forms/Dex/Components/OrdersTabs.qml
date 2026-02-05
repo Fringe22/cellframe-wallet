@@ -735,13 +735,13 @@ Rectangle {
                             var pairName = srvDexModule ? (srvDexModule.baseToken + "/" + srvDexModule.quoteToken) : ""
                             var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
                             var feeInfo = walletModule.getFee(network)
-                            var feeAmount = feeInfo.validator_fee || "0.05"
-                            var feeTicker = feeInfo.fee_ticker || ""
                             mainWindow.srvDexCancelAllPopup.show({
                                 ordersCount: root.myOrdersCount,
                                 pairName: pairName,
-                                fee: feeAmount,
-                                feeTicker: feeTicker
+                                networkFee: feeInfo.network_fee || "0.0",
+                                networkFeeToken: feeInfo.fee_ticker || "",
+                                validatorFee: feeInfo.validator_fee || "0.0",
+                                validatorFeeToken: feeInfo.fee_ticker || ""
                             })
                         }
                     }
@@ -1305,7 +1305,6 @@ Rectangle {
                                         console.log("Cancel order:", model.hash)
                                         var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
                                         var feeInfo = walletModule.getFee(network)
-                                        var feeAmount = feeInfo.validator_fee || "0.05"
                                         mainWindow.srvDexCancelPopup.show({
                                             orderHash: model.hash,
                                             orderPrice: model.price,
@@ -1313,7 +1312,11 @@ Rectangle {
                                             orderSide: model.side,
                                             baseToken: model.baseToken,
                                             quoteToken: model.quoteToken,
-                                            fee: feeAmount
+                                            networkFee: feeInfo.network_fee || "0.0",
+                                            networkFeeToken: feeInfo.fee_ticker || "",
+                                            validatorFee: feeInfo.validator_fee || "0.0",
+                                            validatorFeeToken: feeInfo.fee_ticker || "",
+                                            network: network
                                         })
                                     }
                                 }
@@ -1348,15 +1351,19 @@ Rectangle {
                                         console.log("Open cancel legacy popup for:", model.hash)
                                         var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
                                         var feeInfo = walletModule.getFee(network)
-                                        var feeAmount = feeInfo.validator_fee || "0.05"
                                         mainWindow.srvDexLegacyCancelPopup.show({
                                             orderHash: model.hash,
                                             pair: model.baseToken + "/" + model.quoteToken,
                                             tokenSell: model.baseToken,
                                             tokenBuy: model.quoteToken,
+                                            baseToken: model.baseToken,
                                             rate: model.price || model.rate || "",
                                             amount: model.amount || "",
-                                            fee: feeAmount
+                                            networkFee: feeInfo.network_fee || "0.0",
+                                            networkFeeToken: feeInfo.fee_ticker || "",
+                                            validatorFee: feeInfo.validator_fee || "0.0",
+                                            validatorFeeToken: feeInfo.fee_ticker || "",
+                                            network: network
                                         })
                                     }
                                 }
@@ -1475,15 +1482,26 @@ Rectangle {
                                                 console.log("Open migrate popup for:", model.hash)
                                                 var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
                                                 var feeInfo = walletModule.getFee(network)
-                                                var feeAmount = feeInfo.validator_fee || "0.05"
+                                                // side determines token direction for migration
+                                                // ASK (sell base): tokenSell = base, tokenBuy = quote
+                                                // BID (buy base): tokenSell = quote, tokenBuy = base
+                                                var isAsk = (model.side === "ask" || model.side === "ASK")
                                                 mainWindow.srvDexMigratePopup.show({
                                                     orderHash: model.hash || "",
                                                     pair: model.baseToken + "/" + model.quoteToken,
-                                                    tokenSell: model.baseToken,
-                                                    tokenBuy: model.quoteToken,
+                                                    tokenSell: isAsk ? model.baseToken : model.quoteToken,
+                                                    tokenBuy: isAsk ? model.quoteToken : model.baseToken,
+                                                    baseToken: model.baseToken,
+                                                    quoteToken: model.quoteToken,
                                                     rate: model.rate || model.price || "",
                                                     amount: model.amount || "",
-                                                    fee: feeAmount
+                                                    amountLocked: model.valueSell || model.amount || "",
+                                                    networkFee: feeInfo.network_fee || "0.0",
+                                                    networkFeeToken: feeInfo.fee_ticker || "",
+                                                    validatorFee: feeInfo.validator_fee || "0.0",
+                                                    validatorFeeToken: feeInfo.fee_ticker || "",
+                                                    network: network,
+                                                    side: model.side || "ask"
                                                 })
                                             }
                                         }
@@ -1515,15 +1533,19 @@ Rectangle {
                                                 console.log("Open cancel legacy popup for:", model.hash)
                                                 var network = srvDexModule ? (srvDexModule.networkFilter || srvDexModule.network || "") : ""
                                                 var feeInfo = walletModule.getFee(network)
-                                                var feeAmount = feeInfo.validator_fee || "0.05"
                                                 mainWindow.srvDexLegacyCancelPopup.show({
                                                     orderHash: model.hash || "",
                                                     pair: model.baseToken + "/" + model.quoteToken,
                                                     tokenSell: model.baseToken,
                                                     tokenBuy: model.quoteToken,
+                                                    baseToken: model.baseToken,
                                                     rate: model.rate || model.price || "",
                                                     amount: model.amount || "",
-                                                    fee: feeAmount
+                                                    networkFee: feeInfo.network_fee || "0.0",
+                                                    networkFeeToken: feeInfo.fee_ticker || "",
+                                                    validatorFee: feeInfo.validator_fee || "0.0",
+                                                    validatorFeeToken: feeInfo.fee_ticker || "",
+                                                    network: network
                                                 })
                                             }
                                         }

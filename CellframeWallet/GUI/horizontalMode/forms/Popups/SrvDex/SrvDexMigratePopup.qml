@@ -6,6 +6,7 @@ import qmlclipboard 1.0
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {
@@ -24,23 +25,34 @@ BasePopupTransaction
     property string pair: ""
     property string tokenSell: ""
     property string tokenBuy: ""
+    property string baseToken: ""
+    property string quoteToken: ""
     property string rate: ""
     property string amountLocked: ""
     property string amountReceive: ""
-    property string fee: "0.0"
-    property string networkFeeTicker: ""
+    property string networkFee: "0.0"
+    property string networkFeeToken: ""
+    property string validatorFee: "0.0"
+    property string validatorFeeToken: ""
     property string network: ""
+    property string side: "ask"  // "ask" or "bid"
 
     // Loading state
     property bool isLoading: false
+
+    // Smart migration state
+    property bool pendingFindMatches: false
+    property bool pendingCancelForPurchase: false
+    property bool hasMatches: false
 
     // Signals
     signal confirmed()
     signal cancelled()
 
-    // Popup size
+    // Popup size (dynamic based on fee expansion)
     widthFrame: 500 * pt
-    heightFrame: 432 * pt
+    readonly property int feeExpandedHeight: 48 * pt
+    heightFrame: 464 * pt + (totalFeeComponent.expanded ? feeExpandedHeight : 0)
 
     titleText: qsTr("Migration")
     verticalScrollMode: ScrollBar.AlwaysOff
@@ -58,6 +70,21 @@ BasePopupTransaction
         return hash.substring(0, 8) + "..." + hash.substring(hash.length - 8)
     }
 
+    // Get wallet address for current wallet
+    function getWalletAddress()
+    {
+        var walletName = walletRef ? walletRef.currentWalletName : ""
+        if (!walletName || !network) return ""
+        return walletModule.getAddressWallet(network, walletName) || ""
+    }
+
+    // Get unit for purchaseAuto
+    // Always "sell" because we pass valueSell (amount in tokenSell)
+    function getPurchaseUnit()
+    {
+        return "sell"
+    }
+
     onShowSignal:
     {
         resetData();
@@ -67,12 +94,17 @@ BasePopupTransaction
         pair = hasValue(savedData.pair) ? savedData.pair : ""
         tokenSell = hasValue(savedData.tokenSell) ? savedData.tokenSell : ""
         tokenBuy = hasValue(savedData.tokenBuy) ? savedData.tokenBuy : ""
+        baseToken = hasValue(savedData.baseToken) ? savedData.baseToken : ""
+        quoteToken = hasValue(savedData.quoteToken) ? savedData.quoteToken : ""
         rate = hasValue(savedData.rate) ? savedData.rate : ""
         amountLocked = hasValue(savedData.amountLocked) ? savedData.amountLocked : (hasValue(savedData.amount) ? savedData.amount : "")
         amountReceive = hasValue(savedData.amountReceive) ? savedData.amountReceive : ""
-        fee = hasValue(savedData.fee) ? savedData.fee : "0.0"
-        networkFeeTicker = hasValue(savedData.networkFeeTicker) ? savedData.networkFeeTicker : ""
+        networkFee = hasValue(savedData.networkFee) ? savedData.networkFee : "0.0"
+        networkFeeToken = hasValue(savedData.networkFeeToken) ? savedData.networkFeeToken : ""
+        validatorFee = hasValue(savedData.validatorFee) ? savedData.validatorFee : "0.0"
+        validatorFeeToken = hasValue(savedData.validatorFeeToken) ? savedData.validatorFeeToken : ""
         network = hasValue(savedData.network) ? savedData.network : ""
+        side = hasValue(savedData.side) ? savedData.side : "ask"
     }
 
     onHideSignal:
@@ -87,45 +119,219 @@ BasePopupTransaction
         pair = ""
         tokenSell = ""
         tokenBuy = ""
+        baseToken = ""
+        quoteToken = ""
         rate = ""
         amountLocked = ""
         amountReceive = ""
-        fee = "0.0"
-        networkFeeTicker = ""
+        networkFee = "0.0"
+        networkFeeToken = ""
+        validatorFee = "0.0"
+        validatorFeeToken = ""
         network = ""
+        side = "ask"
         isLoading = false
+        pendingFindMatches = false
+        pendingCancelForPurchase = false
+        hasMatches = false
+    }
+
+    // Total fee for transaction
+    readonly property string totalFee: {
+        var nf = networkFee || "0"
+        var vf = validatorFee || "0"
+        if (nf.indexOf(".") === -1) nf = nf + ".0"
+        if (vf.indexOf(".") === -1) vf = vf + ".0"
+        return coinCalculator.add(nf, vf)
+    }
+
+    // Start smart migration: first check for matches
+    function startSmartMigration()
+    {
+        var wallet = walletRef ? walletRef.currentWalletName : ""
+        var walletAddr = getWalletAddress()
+
+        console.log("[SrvDexMigratePopup] Starting smart migration for order:", orderHash,
+                    "wallet:", wallet, "address:", walletAddr)
+
+        if (!walletAddr)
+        {
+            // Fallback to simple migration if no address
+            console.log("[SrvDexMigratePopup] No wallet address, using simple migration")
+            srvDexModule.migrateOrder(wallet, orderHash, rate, validatorFee)
+            return
+        }
+
+        // Step 1: Check for matches
+        pendingFindMatches = true
+        srvDexModule.findMatches(orderHash, walletAddr)
+    }
+
+    // Execute matched migration: cancel old order + purchaseAuto with leftover
+    function executeMatchedMigration()
+    {
+        var wallet = walletRef ? walletRef.currentWalletName : ""
+
+        console.log("[SrvDexMigratePopup] Executing matched migration - canceling old order")
+
+        // Step 2: Cancel old xchange order
+        pendingCancelForPurchase = true
+        srvDexModule.cancelXchangeOrder(wallet, orderHash, validatorFee)
+    }
+
+    // Execute purchaseAuto after cancel completed
+    function executePurchaseAuto()
+    {
+        var wallet = walletRef ? walletRef.currentWalletName : ""
+        var unit = getPurchaseUnit()
+
+        console.log("[SrvDexMigratePopup] Executing purchaseAuto with leftover:",
+                    "tokenSell:", tokenSell, "tokenBuy:", tokenBuy,
+                    "amount:", amountLocked, "unit:", unit, "rate:", rate)
+
+        // Step 3: Purchase auto with leftover enabled
+        srvDexModule.purchaseAuto(wallet, tokenSell, tokenBuy,
+                                   amountLocked, validatorFee, unit,
+                                   "", true, rate)
     }
 
     // Handle responses from srvDexModule
     Connections
     {
         target: srvDexModule
-        function onMigrateOrderCompleted(result)
+
+        // Handle find_matches response
+        function onFindMatchesCompleted(orderHashResult, matches)
         {
-            if (root.visible && root.isLoading)
+            if (!root.visible || !root.pendingFindMatches) return
+            if (orderHashResult !== root.orderHash) return
+
+            root.pendingFindMatches = false
+            root.hasMatches = matches && matches.length > 0
+
+            console.log("[SrvDexMigratePopup] findMatches completed, hasMatches:", root.hasMatches,
+                        "count:", matches ? matches.length : 0)
+
+            if (root.hasMatches)
             {
-                root.isLoading = false
-                root.confirmed()
-                root.hide()
-                mainWindow.srvDexDonePopup.show({
-                    status: true,
-                    operationType: "migrate",
-                    txHash: result.tx_hash || result.hash || ""
-                })
+                // Has matches - execute complex migration
+                root.executeMatchedMigration()
+            }
+            else
+            {
+                // No matches - simple migration
+                var wallet = walletRef ? walletRef.currentWalletName : ""
+                srvDexModule.migrateOrder(wallet, root.orderHash, root.rate, root.validatorFee)
             }
         }
+
+        // Handle cancel order response (for matched migration)
+        function onCancelXchangeOrderCompleted(result)
+        {
+            if (!root.visible || !root.pendingCancelForPurchase) return
+
+            root.pendingCancelForPurchase = false
+
+            console.log("[SrvDexMigratePopup] Cancel completed, starting purchaseAuto")
+
+            // After cancel, execute purchaseAuto
+            root.executePurchaseAuto()
+        }
+
+        function onCancelXchangeOrderError(errorMessage)
+        {
+            if (!root.visible || !root.pendingCancelForPurchase) return
+
+            root.pendingCancelForPurchase = false
+            root.isLoading = false
+            root.hide()
+
+            console.log("[SrvDexMigratePopup] Cancel failed:", errorMessage)
+
+            mainWindow.srvDexDonePopup.show({
+                status: false,
+                operationType: "migrate",
+                errorMessage: errorMessage
+            })
+        }
+
+        // Handle purchaseAuto response (final step of matched migration)
+        function onPurchaseCompleted(result)
+        {
+            // Only handle if we were doing matched migration
+            if (!root.visible || !root.isLoading || !root.hasMatches) return
+
+            root.isLoading = false
+            root.confirmed()
+            root.hide()
+
+            console.log("[SrvDexMigratePopup] Purchase completed (matched migration)")
+
+            var inQueue = result.toQueue === true
+            mainWindow.srvDexDonePopup.show({
+                status: true,
+                operationType: "migrate",
+                txHash: result.tx_hash || result.hash || result.idQueue || "",
+                isQueue: inQueue,
+                mainMessage: inQueue ? qsTr("Migration\nQueued!") : qsTr("Migration\nCompleted!"),
+                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
+            })
+        }
+
+        // Handle simple migration response
+        function onMigrateOrderCompleted(result)
+        {
+            if (!root.visible || !root.isLoading) return
+            // Skip if we did matched migration (handled by purchaseCompleted)
+            if (root.hasMatches) return
+
+            root.isLoading = false
+            root.confirmed()
+            root.hide()
+
+            var inQueue = result.toQueue === true
+            mainWindow.srvDexDonePopup.show({
+                status: true,
+                operationType: "migrate",
+                txHash: result.tx_hash || result.hash || result.idQueue || "",
+                isQueue: inQueue,
+                mainMessage: inQueue ? qsTr("Migration\nQueued!") : "",
+                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
+            })
+        }
+
         function onMigrateOrderError(errorMessage)
         {
-            if (root.visible && root.isLoading)
-            {
-                root.isLoading = false
-                root.hide()
-                mainWindow.srvDexDonePopup.show({
-                    status: false,
-                    operationType: "migrate",
-                    errorMessage: errorMessage
-                })
-            }
+            if (!root.visible || !root.isLoading) return
+            // Skip if we did matched migration
+            if (root.hasMatches) return
+
+            root.isLoading = false
+            root.hide()
+
+            mainWindow.srvDexDonePopup.show({
+                status: false,
+                operationType: "migrate",
+                errorMessage: errorMessage
+            })
+        }
+
+        function onTransactionError(operation, errorMessage)
+        {
+            // Handle purchaseAuto error during matched migration
+            if (!root.visible || !root.isLoading || !root.hasMatches) return
+            if (operation !== "purchaseAuto") return
+
+            root.isLoading = false
+            root.hide()
+
+            console.log("[SrvDexMigratePopup] PurchaseAuto failed:", errorMessage)
+
+            mainWindow.srvDexDonePopup.show({
+                status: false,
+                operationType: "migrate",
+                errorMessage: errorMessage
+            })
         }
     }
 
@@ -228,36 +434,6 @@ BasePopupTransaction
             Layout.fillWidth: true
             spacing: 8 * pt
 
-            // Network fee row
-            RowLayout
-            {
-                Layout.fillWidth: true
-                spacing: 4 * pt
-
-                Text
-                {
-                    text: qsTr("Network fee")
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text
-                {
-                    text: root.fee
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.white
-                }
-
-                Text
-                {
-                    text: root.networkFeeTicker
-                    font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
-                }
-            }
-
             // Hash row
             RowLayout
             {
@@ -329,34 +505,42 @@ BasePopupTransaction
                 }
             }
 
-            // Total fee row
-            RowLayout
-            {
+            // Rate row
+            RowLayout {
                 Layout.fillWidth: true
                 spacing: 4 * pt
 
-                Text
-                {
-                    text: qsTr("Total fee")
+                Text {
+                    text: qsTr("Rate per %1").arg(root.baseToken)
                     font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
+                    color: currTheme.lightGray
                 }
 
                 Item { Layout.fillWidth: true }
 
-                Text
-                {
-                    text: root.fee
+                Text {
+                    text: root.rate || "0"
                     font: mainFont.dapFont.semiBold15
                     color: currTheme.white
                 }
 
-                Text
-                {
-                    text: root.networkFeeTicker
+                Text {
+                    text: root.tokenBuy
                     font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
+                    color: currTheme.lightGray
                 }
+            }
+
+            // Total fee with expandable details
+            DexTotalFee {
+                id: totalFeeComponent
+                Layout.fillWidth: true
+                networkFee: root.networkFee
+                networkFeeToken: root.networkFeeToken
+                validatorFee: root.validatorFee
+                validatorFeeToken: root.validatorFeeToken
+                serviceFee: ""
+                serviceFeeToken: ""
             }
         }
 
@@ -451,8 +635,7 @@ BasePopupTransaction
                     onClicked:
                     {
                         root.isLoading = true
-                        var wallet = walletRef ? walletRef.currentWalletName : ""
-                        srvDexModule.migrateOrder(wallet, root.orderHash, root.rate, root.fee)
+                        root.startSmartMigration()
                     }
                 }
             }

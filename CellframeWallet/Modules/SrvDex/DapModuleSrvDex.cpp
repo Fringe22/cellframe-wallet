@@ -6,6 +6,7 @@
 #include <QRegularExpression>
 
 #include "handlers/Factory/DapTaskRunner.h"
+#include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "Helpers/CommandKeys.h"
 
 namespace
@@ -622,8 +623,9 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
 
     qDebug() << "[DapModuleSrvDex] createOrder:" << request;
 
-    DapTaskRunner::run("DapSrvDexOrderCreateTempCommand", request,
-                       this, &DapModuleSrvDex::onCreateOrderResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexOrderCreateTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onCreateOrderResponse);
 }
 
 void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHash,
@@ -644,8 +646,9 @@ void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHas
 
     qDebug() << "[DapModuleSrvDex] removeOrder:" << request;
 
-    DapTaskRunner::run("DapSrvDexOrderRemoveTempCommand", request,
-                       this, &DapModuleSrvDex::onRemoveOrderResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexOrderRemoveTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onRemoveOrderResponse);
 }
 
 void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHash,
@@ -667,8 +670,9 @@ void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHas
 
     qDebug() << "[DapModuleSrvDex] updateOrder:" << request;
 
-    DapTaskRunner::run("DapSrvDexOrderUpdateTempCommand", request,
-                       this, &DapModuleSrvDex::onUpdateOrderResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexOrderUpdateTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onUpdateOrderResponse);
 }
 
 void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderHash,
@@ -705,8 +709,9 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
 
     qDebug() << "[DapModuleSrvDex] purchaseOrder:" << request;
 
-    DapTaskRunner::run("DapSrvDexPurchaseTempCommand", request,
-                       this, &DapModuleSrvDex::onPurchaseResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexPurchaseTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onPurchaseResponse);
 }
 
 void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderHashes,
@@ -743,8 +748,9 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
 
     qDebug() << "[DapModuleSrvDex] purchaseMulti:" << request;
 
-    DapTaskRunner::run("DapSrvDexPurchaseMultiTempCommand", request,
-                       this, &DapModuleSrvDex::onPurchaseMultiResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexPurchaseMultiTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onPurchaseMultiResponse);
 }
 
 void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSell,
@@ -790,8 +796,9 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
 
     qDebug() << "[DapModuleSrvDex] purchaseAuto:" << request;
 
-    DapTaskRunner::run("DapSrvDexPurchaseAutoTempCommand", request,
-                       this, &DapModuleSrvDex::onPurchaseAutoResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexPurchaseAutoTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onPurchaseAutoResponse);
 }
 
 void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &seller,
@@ -817,8 +824,9 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
 
     qDebug() << "[DapModuleSrvDex] cancelAllBySeller:" << request;
 
-    DapTaskRunner::run("DapSrvDexCancelAllBySellerTempCommand", request,
-                       this, &DapModuleSrvDex::onCancelAllResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexCancelAllBySellerTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onCancelAllResponse);
 }
 
 void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHash,
@@ -840,8 +848,9 @@ void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHa
 
     qDebug() << "[DapModuleSrvDex] migrateOrder:" << request;
 
-    DapTaskRunner::run("DapSrvDexMigrateTempCommand", request,
-                       this, &DapModuleSrvDex::onMigrateOrderResponse);
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapSrvDexMigrateTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onMigrateOrderResponse);
 }
 
 void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &orderHash,
@@ -862,9 +871,32 @@ void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &o
 
     qDebug() << "[DapModuleSrvDex] cancelXchangeOrder:" << request;
 
-    // Use the xchange order remove request directly since there's no temp command
-    DapTaskRunner::run("DapXchangeOrderRemoveTempCommand", request,
-                       this, &DapModuleSrvDex::onCancelXchangeOrderResponse);
+    // Use the xchange order remove request directly
+    auto walletInfo = getWalletInfo(wallet);
+    DapQueueTransactionChooser::sendTx("DapXchangeOrderRemoveTempCommand", request, walletInfo,
+                                        this, &DapModuleSrvDex::onCancelXchangeOrderResponse);
+}
+
+void DapModuleSrvDex::findMatches(const QString &orderHash, const QString &walletAddress)
+{
+    if (orderHash.isEmpty() || walletAddress.isEmpty())
+    {
+        emit findMatchesCompleted(orderHash, QVariantList());
+        return;
+    }
+
+    m_pendingFindMatchesHash = orderHash;
+
+    QVariantMap request;
+    request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
+    request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
+    request[Dap::KeysParam::ORDER_HASH] = orderHash;
+    request[Dap::KeysParam::WALLET_ADDRESS] = walletAddress;
+
+    qDebug() << "[DapModuleSrvDex] findMatches:" << request;
+
+    DapTaskRunner::run("DapGetSrvDexFindMatchesCommand", request,
+                       this, &DapModuleSrvDex::onFindMatchesResponse);
 }
 
 void DapModuleSrvDex::setCurrentPair(const QString &baseToken,
@@ -1374,8 +1406,7 @@ void DapModuleSrvDex::onCreateOrderResponse(const QVariant &rcvData)
     }
     else if (resultValue.isObject())
     {
-        QJsonObject resultObj = resultValue.toObject();
-        result = resultObj.value("value").toObject().toVariantMap();
+        result = resultValue.toObject().toVariantMap();
     }
     emit orderCreated(result);
 
@@ -1444,9 +1475,9 @@ void DapModuleSrvDex::onUpdateOrderResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    // Result structure: { "result": { ... } } or { "result": { "toQueue": true, ... } }
     QJsonObject resultObj = rootObj.value("result").toObject();
-    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    QVariantMap result = resultObj.toVariantMap();
     emit orderUpdated(result);
 
     // Refresh orders list
@@ -1515,9 +1546,9 @@ void DapModuleSrvDex::onPurchaseMultiResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": { "key": "result", "value": { ... } } }
+    // Result structure: { "result": { ... } } or { "result": { "toQueue": true, ... } }
     QJsonObject resultObj = rootObj.value("result").toObject();
-    QVariantMap result = resultObj.value("value").toObject().toVariantMap();
+    QVariantMap result = resultObj.toVariantMap();
     emit purchaseCompleted(result);
 
     // Refresh data
@@ -1547,7 +1578,7 @@ void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": [ { "tx_hash": "...", ... } ] }
+    // Result structure: { "result": [ { "tx_hash": "...", ... } ] } or { "result": { "toQueue": true, ... } }
     QVariantMap result;
     QJsonValue resultValue = rootObj.value("result");
     if (resultValue.isArray())
@@ -1560,8 +1591,7 @@ void DapModuleSrvDex::onPurchaseAutoResponse(const QVariant &rcvData)
     }
     else if (resultValue.isObject())
     {
-        QJsonObject resultObj = resultValue.toObject();
-        result = resultObj.value("value").toObject().toVariantMap();
+        result = resultValue.toObject().toVariantMap();
     }
     emit purchaseCompleted(result);
 
@@ -1722,6 +1752,55 @@ void DapModuleSrvDex::onCancelXchangeOrderResponse(const QVariant &rcvData)
     requestMigrationOrders(m_currentMigrationAddress);
 }
 
+void DapModuleSrvDex::onFindMatchesResponse(const QVariant &rcvData)
+{
+    qDebug() << "[DapModuleSrvDex] onFindMatchesResponse:" << rcvData;
+
+    QString orderHash = m_pendingFindMatchesHash;
+    m_pendingFindMatchesHash.clear();
+
+    QByteArray json = extractResultJson(rcvData);
+    if (json.isEmpty())
+    {
+        qWarning() << "[DapModuleSrvDex] Empty find_matches response";
+        emit findMatchesCompleted(orderHash, QVariantList());
+        return;
+    }
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QJsonObject rootObj = doc.object();
+
+    // Parse result - format is: { "result": [ { "matches": [...], ... } ] }
+    QVariantList matches;
+    if (rootObj.contains("result"))
+    {
+        QJsonValue resultVal = rootObj.value("result");
+        if (resultVal.isArray())
+        {
+            QJsonArray resultArray = resultVal.toArray();
+            if (!resultArray.isEmpty())
+            {
+                QJsonObject firstResult = resultArray.first().toObject();
+                if (firstResult.contains("matches"))
+                {
+                    matches = firstResult.value("matches").toArray().toVariantList();
+                }
+            }
+        }
+        else if (resultVal.isObject())
+        {
+            QJsonObject resultObj = resultVal.toObject();
+            if (resultObj.contains("matches"))
+            {
+                matches = resultObj.value("matches").toArray().toVariantList();
+            }
+        }
+    }
+
+    qDebug() << "[DapModuleSrvDex] findMatches completed, matches count:" << matches.count();
+    emit findMatchesCompleted(orderHash, matches);
+}
+
 // Property getters
 
 QString DapModuleSrvDex::baseToken() const
@@ -1866,6 +1945,24 @@ QByteArray DapModuleSrvDex::extractResultJson(const QVariant &data)
     }
     
     return json;
+}
+
+CommonWallet::WalletInfo DapModuleSrvDex::getWalletInfo(const QString &walletName)
+{
+    if (!s_serviceCtrl || !s_serviceCtrl->getDataManager())
+    {
+        qWarning() << "[DapModuleSrvDex] getWalletInfo: service controller or data manager not available";
+        return CommonWallet::WalletInfo();
+    }
+    
+    auto walletManager = s_serviceCtrl->getDataManager()->getWalletManager();
+    if (!walletManager)
+    {
+        qWarning() << "[DapModuleSrvDex] getWalletInfo: wallet manager not available";
+        return CommonWallet::WalletInfo();
+    }
+    
+    return walletManager->getWalletInfo(walletName);
 }
 
 

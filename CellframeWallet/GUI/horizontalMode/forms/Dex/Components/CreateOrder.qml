@@ -815,6 +815,7 @@ Rectangle {
             // Hide both popups (only one is visible at a time)
             mainWindow.srvDexConfirmPopup.hide()
             mainWindow.srvDexLimitConfirmPopup.hide()
+            var inQueue = result.toQueue === true
             mainWindow.srvDexDonePopup.show({
                 status: true,
                 operationType: "limit",
@@ -822,7 +823,10 @@ Rectangle {
                 tokenBuy: root.receiveToken,
                 amountSell: root.payAmount,
                 amountBuy: root.receiveAmount,
-                txHash: result.tx_hash || result.hash || ""
+                txHash: result.tx_hash || result.hash || result.idQueue || "",
+                isQueue: inQueue,
+                mainMessage: inQueue ? qsTr("Order\nQueued!") : "",
+                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
             })
             root.clearForm(true) // keep price for limit orders
         }
@@ -847,6 +851,7 @@ Rectangle {
             mainWindow.srvDexMarketConfirmPopup.hide()
             mainWindow.srvDexByHashConfirmPopup.hide()
             var opType = root.orderType === 2 ? "byHash" : "market"
+            var inQueue = result.toQueue === true
             mainWindow.srvDexDonePopup.show({
                 status: true,
                 operationType: opType,
@@ -854,7 +859,10 @@ Rectangle {
                 tokenBuy: root.orderType === 2 ? root.loadedOrderReceiveToken : root.receiveToken,
                 amountSell: root.payAmount,
                 amountBuy: root.receiveAmount,
-                txHash: result.tx_hash || result.hash || ""
+                txHash: result.tx_hash || result.hash || result.idQueue || "",
+                isQueue: inQueue,
+                mainMessage: inQueue ? qsTr("Purchase\nQueued!") : "",
+                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
             })
             // For by hash mode - keep order data, only clear amounts
             if (root.orderType === 2)
@@ -2575,6 +2583,14 @@ Rectangle {
                     var sellToken = root.orderType === 2 ? root.loadedOrderPayToken : root.payToken
                     var buyToken = root.orderType === 2 ? root.loadedOrderReceiveToken : root.receiveToken
 
+                    // Get fee values from totalPayValue component (already calculated)
+                    var networkFee = totalPayValue.networkFee
+                    var networkFeeToken = totalPayValue.networkFeeToken
+                    var validatorFee = totalPayValue.validatorFee
+                    var validatorFeeToken = totalPayValue.validatorFeeToken
+                    var serviceFee = totalPayValue.calculatedServiceFee
+                    var serviceFeeToken = totalPayValue.effectiveServiceFeeToken
+
                     // Show confirmation popup based on order type
                     if (root.orderType === 0) {
                         // Market order
@@ -2583,8 +2599,13 @@ Rectangle {
                             tokenBuy: buyToken,
                             amountSell: root.payAmount,
                             amountBuy: root.receiveAmount,
-                            fee: fee,
-                            networkFeeTicker: feeInfo.fee_ticker || "",
+                            rate: root.normalizeValue(root.effectiveRate),
+                            networkFee: networkFee,
+                            networkFeeToken: networkFeeToken,
+                            validatorFee: validatorFee,
+                            validatorFeeToken: validatorFeeToken,
+                            serviceFee: serviceFee,
+                            serviceFeeToken: serviceFeeToken,
                             baseToken: root.baseToken,
                             quoteToken: root.quoteToken,
                             leftoverEnabled: root.leftoverEnabled,
@@ -2598,8 +2619,12 @@ Rectangle {
                             amountSell: root.payAmount,
                             amountBuy: root.receiveAmount,
                             rate: cliRate,
-                            fee: fee,
-                            networkFeeTicker: feeInfo.fee_ticker || "",
+                            networkFee: networkFee,
+                            networkFeeToken: networkFeeToken,
+                            validatorFee: validatorFee,
+                            validatorFeeToken: validatorFeeToken,
+                            serviceFee: serviceFee,
+                            serviceFeeToken: serviceFeeToken,
                             baseToken: root.baseToken,
                             quoteToken: root.quoteToken,
                             fillPolicy: root.fillPolicy,
@@ -2614,8 +2639,12 @@ Rectangle {
                             amountBuy: root.receiveAmount,
                             rate: cliRate,
                             orderHash: root.orderHash,
-                            fee: fee,
-                            networkFeeTicker: feeInfo.fee_ticker || "",
+                            networkFee: networkFee,
+                            networkFeeToken: networkFeeToken,
+                            validatorFee: validatorFee,
+                            validatorFeeToken: validatorFeeToken,
+                            serviceFee: serviceFee,
+                            serviceFeeToken: serviceFeeToken,
                             baseToken: root.baseToken,
                             quoteToken: root.quoteToken,
                             leftoverEnabled: root.leftoverEnabled,

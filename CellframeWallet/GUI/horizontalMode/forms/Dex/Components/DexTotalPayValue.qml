@@ -302,10 +302,8 @@ Item
             // Token for service fee: amountToken for percentage, serviceFeeToken for native
             readonly property string displayToken: root.serviceFeeType === "input_pct" ? root.amountToken : root.serviceFeeToken
 
-            // Display value with ≤ prefix for percentage type
-            readonly property string displayValue: root.serviceFeeType === "input_pct" 
-                ? "≤ " + root.normalizeNumber(calculatedServiceFee) 
-                : root.normalizeNumber(calculatedServiceFee)
+            // Display value with ≤ prefix
+            readonly property string displayValue: "≤ " + root.normalizeNumber(calculatedServiceFee)
 
             Text
             {
@@ -374,6 +372,7 @@ Item
     {
         anchors.fill: parent
         z: -1
+        cursorShape: Qt.PointingHandCursor
         onClicked: root.expanded = !root.expanded
     }
 }

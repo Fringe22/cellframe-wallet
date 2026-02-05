@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {
@@ -19,8 +20,12 @@ BasePopupTransaction
     property string amountSell: ""
     property string amountBuy: ""
     property string rate: ""
-    property string fee: "0.0"
-    property string networkFeeTicker: ""
+    property string networkFee: "0.0"
+    property string networkFeeToken: ""
+    property string validatorFee: "0.0"
+    property string validatorFeeToken: ""
+    property string serviceFee: "0"
+    property string serviceFeeToken: ""
     
     // Pair info
     property string baseToken: ""
@@ -37,9 +42,10 @@ BasePopupTransaction
     signal confirmed(var result)
     signal cancelled()
 
-    // Popup size
+    // Popup size (dynamic based on fee expansion)
     widthFrame: 500 * pt
-    heightFrame: 368 * pt
+    readonly property int feeExpandedHeight: 64 * pt
+    heightFrame: 400 * pt + (totalFeeComponent.expanded ? feeExpandedHeight : 0)
 
     titleText: qsTr("Limit order")
     verticalScrollMode: ScrollBar.AlwaysOff
@@ -57,8 +63,12 @@ BasePopupTransaction
             root.amountSell = savedData.amountSell || ""
             root.amountBuy = savedData.amountBuy || ""
             root.rate = savedData.rate || ""
-            root.fee = savedData.fee || "0.0"
-            root.networkFeeTicker = savedData.networkFeeTicker || ""
+            root.networkFee = savedData.networkFee || "0.0"
+            root.networkFeeToken = savedData.networkFeeToken || ""
+            root.validatorFee = savedData.validatorFee || "0.0"
+            root.validatorFeeToken = savedData.validatorFeeToken || ""
+            root.serviceFee = savedData.serviceFee || "0"
+            root.serviceFeeToken = savedData.serviceFeeToken || ""
             root.baseToken = savedData.baseToken || ""
             root.quoteToken = savedData.quoteToken || ""
             root.fillPolicy = savedData.fillPolicy || "any"
@@ -73,8 +83,12 @@ BasePopupTransaction
         root.amountSell = ""
         root.amountBuy = ""
         root.rate = ""
-        root.fee = "0.0"
-        root.networkFeeTicker = ""
+        root.networkFee = "0.0"
+        root.networkFeeToken = ""
+        root.validatorFee = "0.0"
+        root.validatorFeeToken = ""
+        root.serviceFee = "0"
+        root.serviceFeeToken = ""
         root.baseToken = ""
         root.quoteToken = ""
         root.fillPolicy = "any"
@@ -204,30 +218,42 @@ BasePopupTransaction
                 }
             }
 
-            // Fee row
+            // Rate row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8 * pt
+                spacing: 4 * pt
 
                 Text {
-                    text: qsTr("Fee")
+                    text: qsTr("Rate per %1").arg(root.baseToken)
                     font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
+                    color: currTheme.lightGray
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: root.fee
+                    text: root.rate || "0"
                     font: mainFont.dapFont.semiBold15
                     color: currTheme.white
                 }
 
                 Text {
-                    text: root.networkFeeTicker
+                    text: root.quoteToken
                     font: mainFont.dapFont.semiBold15
-                    color: currTheme.gray
+                    color: currTheme.lightGray
                 }
+            }
+
+            // Total fee with expandable details
+            DexTotalFee {
+                id: totalFeeComponent
+                Layout.fillWidth: true
+                networkFee: root.networkFee
+                networkFeeToken: root.networkFeeToken
+                validatorFee: root.validatorFee
+                validatorFeeToken: root.validatorFeeToken
+                serviceFee: root.serviceFee
+                serviceFeeToken: root.serviceFeeToken
             }
 
             // Fill Policy row (if not "any")
@@ -353,7 +379,7 @@ BasePopupTransaction
             root.tokenBuy,
             root.normalizeValue(root.amountSell),
             root.normalizeValue(root.rate),
-            root.normalizeValue(root.fee),
+            root.normalizeValue(root.validatorFee),
             root.fillPolicy,
             root.minFillValue ? root.normalizeValue(root.minFillValue) : ""
         )

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
 import "../Transactions"
+import "../../Dex/Components"
 
 BasePopupTransaction
 {
@@ -16,8 +17,12 @@ BasePopupTransaction
     // Order data
     property int ordersCount: 0
     property string pairName: ""
-    property string fee: "0.0"
-    property string feeTicker: ""
+    
+    // Fee properties
+    property string networkFee: ""
+    property string networkFeeToken: ""
+    property string validatorFee: ""
+    property string validatorFeeToken: ""
 
     // Loading state
     property bool isLoading: false
@@ -26,14 +31,14 @@ BasePopupTransaction
     signal confirmed()
     signal cancelled()
 
+    // Expanded height for DexTotalFee
+    readonly property int feeExpandedHeight: 48 * pt
+
     titleText: qsTr("Cancel All Orders")
     widthFrame: 500 * pt
-    heightFrame: 440 * pt
+    heightFrame: 440 * pt + (totalFeeComponent.expanded ? feeExpandedHeight : 0)
 
     verticalScrollMode: ScrollBar.AlwaysOff
-
-    // Total fee calculation
-    property string totalFee: (parseFloat(fee) * ordersCount).toFixed(9)
 
     function hasValue(v)
     {
@@ -47,10 +52,12 @@ BasePopupTransaction
         if (!savedData)
             return;
 
-        ordersCount = hasValue(savedData.ordersCount) ? savedData.ordersCount : 0
-        pairName    = hasValue(savedData.pairName)    ? savedData.pairName    : ""
-        fee         = hasValue(savedData.fee)         ? savedData.fee         : "0.0"
-        feeTicker   = hasValue(savedData.feeTicker)   ? savedData.feeTicker   : ""
+        ordersCount       = hasValue(savedData.ordersCount)       ? savedData.ordersCount       : 0
+        pairName          = hasValue(savedData.pairName)          ? savedData.pairName          : ""
+        networkFee        = hasValue(savedData.networkFee)        ? savedData.networkFee        : ""
+        networkFeeToken   = hasValue(savedData.networkFeeToken)   ? savedData.networkFeeToken   : ""
+        validatorFee      = hasValue(savedData.validatorFee)      ? savedData.validatorFee      : ""
+        validatorFeeToken = hasValue(savedData.validatorFeeToken) ? savedData.validatorFeeToken : ""
     }
 
     onHideSignal:
@@ -63,8 +70,10 @@ BasePopupTransaction
         forceActiveFocus();
         ordersCount = 0
         pairName = ""
-        fee = "0.0"
-        feeTicker = ""
+        networkFee = ""
+        networkFeeToken = ""
+        validatorFee = ""
+        validatorFeeToken = ""
         isLoading = false
     }
 
@@ -79,10 +88,14 @@ BasePopupTransaction
                 root.isLoading = false
                 root.confirmed()
                 root.hide()
+                var inQueue = result.toQueue === true
                 mainWindow.srvDexDonePopup.show({
                     status: true,
                     operationType: "cancelAll",
-                    txHash: result.tx_hash || result.hash || ""
+                    txHash: result.tx_hash || result.hash || result.idQueue || "",
+                    isQueue: inQueue,
+                    mainMessage: inQueue ? qsTr("Cancel All\nQueued!") : "",
+                    secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
                 })
                 // Refresh my orders
                 if (srvDexModule)
@@ -223,74 +236,17 @@ BasePopupTransaction
                     }
                 }
 
-                // Fee per order row
-                RowLayout
+                // Total fee component
+                DexTotalFee
                 {
+                    id: totalFeeComponent
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 24 * pt
-
-                    Text
-                    {
-                        text: qsTr("Fee per order")
-                        font: mainFont.dapFont.semiBold15
-                        color: currTheme.lightGray
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    RowLayout
-                    {
-                        spacing: 4 * pt
-
-                        Text
-                        {
-                            text: root.fee
-                            font: mainFont.dapFont.semiBold15
-                            color: currTheme.white
-                        }
-
-                        Text
-                        {
-                            text: root.feeTicker
-                            font: mainFont.dapFont.semiBold15
-                            color: currTheme.lightGray
-                        }
-                    }
-                }
-
-                // Total fee row
-                RowLayout
-                {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 24 * pt
-
-                    Text
-                    {
-                        text: qsTr("Total fee")
-                        font: mainFont.dapFont.semiBold15
-                        color: currTheme.lightGray
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    RowLayout
-                    {
-                        spacing: 4 * pt
-
-                        Text
-                        {
-                            text: root.totalFee
-                            font: mainFont.dapFont.semiBold15
-                            color: currTheme.white
-                        }
-
-                        Text
-                        {
-                            text: root.feeTicker
-                            font: mainFont.dapFont.semiBold15
-                            color: currTheme.lightGray
-                        }
-                    }
+                    networkFee: root.networkFee
+                    networkFeeToken: root.networkFeeToken
+                    validatorFee: root.validatorFee
+                    validatorFeeToken: root.validatorFeeToken
+                    serviceFee: ""
+                    serviceFeeToken: ""
                 }
             }
         }
@@ -401,7 +357,7 @@ BasePopupTransaction
                         var wallet = walletModule.getCurrentWalletName() || ""
                         var network = srvDexModule.network || ""
                         var seller = walletModule.getAddressWallet(network, wallet) || ""
-                        srvDexModule.cancelAllBySeller(wallet, seller, root.pairName, root.fee, 100)
+                        srvDexModule.cancelAllBySeller(wallet, seller, root.pairName, root.validatorFee, 100)
                     }
                 }
             }
