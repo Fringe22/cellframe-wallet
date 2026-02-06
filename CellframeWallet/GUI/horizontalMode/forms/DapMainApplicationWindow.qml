@@ -564,7 +564,7 @@ Rectangle {
                 tag: "DEX-2",
                 name: qsTr("DEX Beta"),
                 bttnIco: "icon_exchange.svg",
-                showTab: app.nodeMode === 0,  // Only in local mode
+                showTab: true,
                 page: dexScreenPath
             });
 
@@ -1082,12 +1082,12 @@ Rectangle {
                 continue;
             }
 
-            // DEX-2 - only in local mode
-            if (tabTag === "DEX-2")
-            {
-                modelMenuTab.setProperty(j, "showTab", app.nodeMode === 0);
-                continue;
-            }
+            // // DEX-2 - only in local mode
+            // if (tabTag === "DEX-2")
+            // {
+            //     modelMenuTab.setProperty(j, "showTab", app.nodeMode === 0);
+            //     continue;
+            // }
 
             if(app.nodeMode !== 0) 
             {

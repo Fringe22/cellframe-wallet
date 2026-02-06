@@ -115,7 +115,7 @@ public:
     Q_INVOKABLE void requestStatus();
     Q_INVOKABLE void requestOrderDetails(const QString &orderHash);
 
-    // Transaction methods (using temporary CLI-based commands)
+    // Transaction methods (using DapTxSrvDex* commands with -unsigned CLI)
     Q_INVOKABLE void createOrder(const QString &wallet, const QString &tokenSell, 
                                   const QString &tokenBuy, const QString &value, 
                                   const QString &rate, const QString &fee,

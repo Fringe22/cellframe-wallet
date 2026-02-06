@@ -9,6 +9,7 @@
 #include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 #include "Helpers/CommandKeys.h"
+#include "DapWalletPathDefines.h"
 
 namespace
 {
@@ -77,11 +78,39 @@ namespace
     // Returns error message if found, empty string otherwise
     QString checkResponseErrors(const QJsonObject &rootObj)
     {
-        // Format 1: { "error": "message" }
+        // Format 1: { "error": "message" } or { "error": { "message": "..." } }
         if (rootObj.contains("error") && !rootObj.value("error").isNull())
         {
-            QString rawError = rootObj.value("error").toString();
-            return humanizeErrorMessage(0, rawError);
+            QJsonValue errorValue = rootObj.value("error");
+            QString rawError;
+            int errorCode = 0;
+
+            if (errorValue.isString())
+            {
+                rawError = errorValue.toString();
+            }
+            else if (errorValue.isObject())
+            {
+                QJsonObject errorObj = errorValue.toObject();
+                rawError = errorObj.value("message").toString();
+                errorCode = errorObj.value("code").toInt(0);
+            }
+
+            if (!rawError.isEmpty())
+            {
+                // Try to extract error code from message if not available (format: "error N: ...")
+                if (errorCode == 0)
+                {
+                    static QRegularExpression codeRe(R"(error\s+(\d+)\s*:)",
+                                                     QRegularExpression::CaseInsensitiveOption);
+                    auto match = codeRe.match(rawError);
+                    if (match.hasMatch())
+                    {
+                        errorCode = match.captured(1).toInt();
+                    }
+                }
+                return humanizeErrorMessage(errorCode, rawError);
+            }
         }
 
         // Format 2: { "result": [ { "errors": [ { "message": "..." } ] } ] }
@@ -596,7 +625,7 @@ void DapModuleSrvDex::requestOrderDetails(const QString &orderHash)
                        this, &DapModuleSrvDex::onOrderDetailsResponse);
 }
 
-// ========== Transaction methods (using temporary CLI-based commands) ==========
+// ========== Transaction methods (using DapTxSrvDex* commands with -unsigned CLI) ==========
 
 void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSell,
                                    const QString &tokenBuy, const QString &value,
@@ -631,10 +660,12 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
         }
     }
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] createOrder:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexOrderCreateTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderCreate", request, walletInfo,
                                         this, &DapModuleSrvDex::onCreateOrderResponse);
 }
 
@@ -654,10 +685,12 @@ void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHas
     request[Dap::KeysParam::ORDER_HASH] = orderHash;
     request[Dap::KeysParam::FEE] = fee;
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] removeOrder:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexOrderRemoveTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderRemove", request, walletInfo,
                                         this, &DapModuleSrvDex::onRemoveOrderResponse);
 }
 
@@ -678,10 +711,12 @@ void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHas
     request[Dap::KeysParam::VALUE] = value;
     request[Dap::KeysParam::FEE] = fee;
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] updateOrder:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexOrderUpdateTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderUpdate", request, walletInfo,
                                         this, &DapModuleSrvDex::onUpdateOrderResponse);
 }
 
@@ -717,10 +752,12 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
         }
     }
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] purchaseOrder:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexPurchaseTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchase", request, walletInfo,
                                         this, &DapModuleSrvDex::onPurchaseResponse);
 }
 
@@ -756,10 +793,12 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
         }
     }
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] purchaseMulti:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexPurchaseMultiTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchaseMulti", request, walletInfo,
                                         this, &DapModuleSrvDex::onPurchaseMultiResponse);
 }
 
@@ -804,10 +843,12 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
         }
     }
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] purchaseAuto:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexPurchaseAutoTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchaseAuto", request, walletInfo,
                                         this, &DapModuleSrvDex::onPurchaseAutoResponse);
 }
 
@@ -832,10 +873,12 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
         request[Dap::KeysParam::LIMIT] = QString::number(limit);
     }
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] cancelAllBySeller:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexCancelAllBySellerTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexCancelAll", request, walletInfo,
                                         this, &DapModuleSrvDex::onCancelAllResponse);
 }
 
@@ -856,10 +899,12 @@ void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHa
     request[Dap::KeysParam::RATE] = rate;
     request[Dap::KeysParam::FEE] = fee;
 
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
+
     qDebug() << "[DapModuleSrvDex] migrateOrder:" << request;
 
     auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapSrvDexMigrateTempCommand", request, walletInfo,
+    DapQueueTransactionChooser::sendTx("DapTxSrvDexMigrate", request, walletInfo,
                                         this, &DapModuleSrvDex::onMigrateOrderResponse);
 }
 
@@ -878,6 +923,8 @@ void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &o
     request[Dap::KeysParam::WALLET_NAME] = wallet;
     request[Dap::KeysParam::TX_HASH] = orderHash;
     request[Dap::KeysParam::FEE] = fee;
+
+    request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
 
     qDebug() << "[DapModuleSrvDex] cancelXchangeOrder:" << request;
 
@@ -1632,22 +1679,31 @@ void DapModuleSrvDex::onCancelAllResponse(const QVariant &rcvData)
         return;
     }
 
-    // Result structure: { "result": [ { "command": "...", "count": N, "result": [ { "tx": "..." } ] } ] }
-    QJsonArray resultArray = rootObj.value("result").toArray();
+    // SDK format: { "result": { "success": true, "tx_hash": "0x..." } }
+    // Legacy format: { "result": [ { "command": "...", "count": N, "result": [ { "tx": "..." } ] } ] }
     QVariantMap result;
-    if (!resultArray.isEmpty())
+    QJsonValue resultValue = rootObj.value("result");
+    if (resultValue.isArray())
     {
-        QJsonObject cmdResult = resultArray.first().toObject();
-        result["count"] = cmdResult.value("count").toInt();
-        result["command"] = cmdResult.value("command").toString();
-        
-        // Get first tx hash from result array
-        QJsonArray txArray = cmdResult.value("result").toArray();
-        if (!txArray.isEmpty())
+        QJsonArray resultArray = resultValue.toArray();
+        if (!resultArray.isEmpty())
         {
-            QJsonObject txObj = txArray.first().toObject();
-            result["tx_hash"] = txObj.value("tx").toString();
+            QJsonObject cmdResult = resultArray.first().toObject();
+            result["count"] = cmdResult.value("count").toInt();
+            result["command"] = cmdResult.value("command").toString();
+
+            // Get first tx hash from result array
+            QJsonArray txArray = cmdResult.value("result").toArray();
+            if (!txArray.isEmpty())
+            {
+                QJsonObject txObj = txArray.first().toObject();
+                result["tx_hash"] = txObj.value("tx").toString();
+            }
         }
+    }
+    else if (resultValue.isObject())
+    {
+        result = resultValue.toObject().toVariantMap();
     }
     emit cancelAllCompleted(result);
 
@@ -2220,6 +2276,7 @@ bool DapModuleSrvDex::hasPendingOrders() const
 {
     return !m_pendingOrders.isEmpty();
 }
+
 
 
 
