@@ -21,6 +21,13 @@ Popup
     {
         color: currTheme.mainBackground
         opacity: 0.4
+        
+        // Block wheel events from propagating to background
+        MouseArea
+        {
+            anchors.fill: parent
+            onWheel: function(wheel) { wheel.accepted = true }
+        }
     }
 
     // External dependencies (coinCalculator and clipboard passed from parent)

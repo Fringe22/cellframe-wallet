@@ -2451,13 +2451,13 @@ Rectangle {
                         return
                     }
 
-                    if (!root.payAmount || root.payAmount === "" || root.payAmount === "0")
+                    if (!root.payAmount || root.payAmount === "" || !coinCalculator.isGreater(root.payAmount, "0") || !coinCalculator.isGreater(root.payAmount, "0.0"))
                     {
                         showInfoNotification(qsTr("Enter pay amount"), "no_icon.png")
                         return
                     }
                     
-                    if (!root.receiveAmount || root.receiveAmount === "" || root.receiveAmount === "0")
+                    if (!root.receiveAmount || root.receiveAmount === "" || !coinCalculator.isGreater(root.receiveAmount, "0") || !coinCalculator.isGreater(root.payAmount, "0.0"))
                     {
                         showInfoNotification(qsTr("Enter receive amount"), "no_icon.png")
                         return

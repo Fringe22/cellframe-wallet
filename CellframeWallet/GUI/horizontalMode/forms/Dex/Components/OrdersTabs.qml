@@ -64,6 +64,9 @@ Rectangle {
             // Reset wallet-specific data (my orders + trade history) to force full refresh
             srvDexModule.resetWalletData()
             
+            // Update active state for the NEW wallet (not the old one!)
+            root.walletIsActive = checkWalletIsActive()
+            
             // Don't load wallet data if wallet is not active
             if (!root.walletIsActive)
             {

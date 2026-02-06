@@ -1082,11 +1082,14 @@ QVariantMap SrvDexChartWorker::getVisibleRange(int startIndex, int count) const
     // Add 5% padding to price range
     double padding = (maxPrice - minPrice) * 0.05;
     
+    double finalMin = minPrice - padding;
+    double finalMax = maxPrice + padding;
+    double finalVol = maxVolume > 0 ? maxVolume : 1.0;
     
     result["candles"] = candles;
-    result["priceMin"] = minPrice - padding;
-    result["priceMax"] = maxPrice + padding;
-    result["volumeMax"] = maxVolume > 0 ? maxVolume : 1.0;
+    result["priceMin"] = finalMin;
+    result["priceMax"] = finalMax;
+    result["volumeMax"] = finalVol;
     result["startIndex"] = startIndex;
     result["count"] = candles.size();
     

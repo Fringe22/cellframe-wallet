@@ -153,7 +153,17 @@ Item {
             ctx.reset()
             
             var hasData = candlesModel && candlesModel.count > 0
-            if (!hasData || !chartWorker) return
+            if (!hasData || !chartWorker) {
+                // Draw "Loading..." message instead of leaving black
+                var cw = chartRoot.chartWidth
+                var pch = chartRoot.priceChartHeight
+                ctx.fillStyle = currTheme.lightGray
+                ctx.font = "500 " + (14 * pt) + "px Quicksand"
+                ctx.textAlign = "center"
+                ctx.textBaseline = "middle"
+                ctx.fillText(qsTr("Loading..."), chartLeftPadding + cw / 2, chartTopPadding + pch / 2)
+                return
+            }
             
             var cw = chartRoot.chartWidth
             var pch = chartRoot.priceChartHeight
@@ -162,7 +172,9 @@ Item {
             
             // Get visible data from C++
             visibleData = chartWorker.getVisibleRange(startIdx, requestCount)
-            if (!visibleData || !visibleData.candles || visibleData.candles.length === 0) return
+            if (!visibleData || !visibleData.candles || visibleData.candles.length === 0) {
+                return
+            }
             
             var candles = visibleData.candles
             var visibleCount = candles.length

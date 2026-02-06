@@ -48,6 +48,8 @@ Item {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
+            // Block wheel events from propagating to background
+            onWheel: function(wheel) { wheel.accepted = true }
         }
 
         Behavior on opacity {

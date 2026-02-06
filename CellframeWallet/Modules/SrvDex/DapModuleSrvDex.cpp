@@ -422,6 +422,9 @@ void DapModuleSrvDex::requestTrades()
 {
     if (m_pairsWorker->baseToken().isEmpty())
     {
+        // FIX: Clear pair tracking when pair is empty, so next valid pair request does full reload
+        m_currentTradesPair.clear();
+        m_newestTradeTimestamp = 0;
         return;
     }
 
@@ -972,14 +975,32 @@ void DapModuleSrvDex::setNetworkFilter(const QString &network)
 {
     if (m_networkFilter != network)
     {
+        // Clear old data first when switching networks
+        if (!m_networkFilter.isEmpty())
+        {
+            clearAllData();
+        }
+        
         m_networkFilter = network;
         emit networkFilterChanged();
-        requestPairs();
+        
+        // When network changes, reload ALL data for the new network
+        if (!network.isEmpty())
+        {
+            refreshAllData();
+        }
     }
 }
 
 void DapModuleSrvDex::refreshAllData()
 {
+    // Don't request data without a network filter set
+    if (m_networkFilter.isEmpty())
+    {
+        qDebug() << "[DapModuleSrvDex] refreshAllData skipped - no network filter set";
+        return;
+    }
+    
     requestPairs();
     requestOrderBook();
     requestAllOrders();

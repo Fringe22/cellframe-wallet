@@ -363,9 +363,9 @@ Rectangle {
         if (root.network === "") return
         
         var resFee = walletModule.getFee(root.network)
-        if (resFee.validator_fee !== "" && resFee.network_fee !== "" && 
-            resFee.fee_ticker !== "" && resFee.min_validator_fee !== "" && 
-            resFee.max_validator_fee !== "") {
+        if (resFee && resFee.validator_fee && resFee.network_fee && 
+            resFee.fee_ticker && resFee.min_validator_fee && 
+            resFee.max_validator_fee) {
             root.valueName = resFee.fee_ticker
             root.minimalValue = resFee.min_validator_fee
             root.maximumValue = resFee.max_validator_fee
