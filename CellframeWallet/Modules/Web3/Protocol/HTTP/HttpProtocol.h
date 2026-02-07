@@ -21,14 +21,28 @@ class DapWebServerController;
 namespace Web3 {
 
 /**
- * @brief Legacy request structure for parsing old HTTP API format
+ * @brief HTTP method type
+ */
+enum class HttpMethod {
+    Unknown,
+    GET,
+    POST
+};
+
+/**
+ * @brief Request structure for parsing HTTP API format
  * 
- * Old format: GET /?method=GetWallets&id=abc123&param1=value1
+ * Supports both formats:
+ * - GET: /?method=GetWallets&id=abc123&param1=value1
+ * - POST: JSON body with method, id, and params
  */
 struct HttpRequest {
+    HttpMethod httpMethod = HttpMethod::Unknown;  // GET or POST
     QString method;           // Method name (e.g., "GetWallets")
     QString sessionToken;     // Session ID from "id" parameter
     QString origin;           // Origin header (e.g., "http://localhost:3000")
+    QString signature;        // Request signature: from POST body "sign" field or X-Signature header
+    QString signedData;       // Original data that the client signed (query string without sign)
     int socketId = -1;        // TCP socket descriptor
     QJsonObject params;       // All other parameters as JSON
 };
@@ -39,11 +53,14 @@ struct HttpRequest {
 struct ConnectionProposal {
     QString proposalId;
     QString site;
-    QString dappName;        // Human-readable dApp name from Connect request
-    QString dappUrl;         // dApp URL (may differ from origin)
-    QString dappDescription; // dApp description
-    QStringList dappIcons;   // dApp icon URLs
-    int socketId;
+    QString dappName;           // Human-readable dApp name from Connect request
+    QString dappUrl;            // dApp URL (may differ from origin)
+    QString dappDescription;    // dApp description
+    QStringList dappIcons;      // dApp icon URLs
+    QString pKeyHashCert;       // Public key hash of certificate for authentication
+    QStringList allowedMethods; // List of allowed methods (empty = all allowed)
+    int lifetimeDays = 30;      // Session lifetime in days
+    int socketId = -1;          // TCP socket descriptor
     QDateTime timestamp;
 };
 
@@ -193,6 +210,7 @@ private:
     HttpRequest parseHttpRequest(const QString& rawRequest, int socketId);
     QJsonObject parseQueryParams(const QString& queryString);
     QString extractOrigin(const QString& rawRequest);
+    QString extractSignature(const QString& rawRequest);
     
     // ==================== Session Management ====================
     

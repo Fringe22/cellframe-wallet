@@ -54,6 +54,31 @@ public:
     QStringList connectedWallets() const override { return m_connectedWallets; }
     
     /**
+     * @brief Set public key hash of certificate for session authentication
+     */
+    void setPKeyHashCert(const QString& pKeyHash) { m_pKeyHashCert = pKeyHash; }
+    QString pKeyHashCert() const { return m_pKeyHashCert; }
+    
+    /**
+     * @brief Set allowed methods for this session
+     */
+    void setAllowedMethods(const QStringList& methods) { m_allowedMethods = methods; }
+    QStringList allowedMethods() const { return m_allowedMethods; }
+    
+    /**
+     * @brief Check if method is allowed for this session
+     * @param method Method name to check
+     * @return true if method is allowed (or no restrictions set)
+     */
+    bool isMethodAllowed(const QString& method) const;
+    
+    /**
+     * @brief Set session lifetime in days (calculates expiresAt from now)
+     */
+    void setLifetimeDays(int days);
+    int lifetimeDays() const { return m_lifetimeDays; }
+    
+    /**
      * @brief Touch session to extend expiry
      */
     void touch();
@@ -62,6 +87,14 @@ public:
      * @brief Check if session has expired
      */
     bool isExpired() const override { return QDateTime::currentDateTime() > m_expiresAt; }
+    
+    /**
+     * @brief Check if session should be persisted to disk
+     * 
+     * Only sessions with pKeyHashCert are persistent.
+     * Sessions without certificate are memory-only and forgotten on app restart.
+     */
+    bool isPersistent() const { return !m_pKeyHashCert.isEmpty(); }
     
     // ==================== Serialization ====================
     
@@ -88,6 +121,9 @@ private:
     QString m_peerName;
     QString m_peerUrl;
     QStringList m_connectedWallets;
+    QString m_pKeyHashCert;           // Public key hash of certificate
+    QStringList m_allowedMethods;     // Allowed methods for this session (empty = all allowed)
+    int m_lifetimeDays = 30;          // Session lifetime in days
     bool m_active = true;
     QDateTime m_connectedAt;
     QDateTime m_expiresAt;

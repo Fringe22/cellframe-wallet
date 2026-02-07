@@ -44,6 +44,12 @@ public:
                 .description("dApp URL"),
             Param::Optional("icons", ParamType::Array)
                 .description("dApp icon URLs"),
+            Param::Optional("pKeyHashCert", ParamType::String)
+                .description("Public key hash of certificate for session authentication"),
+            Param::Optional("methods", ParamType::Array)
+                .description("List of allowed methods for this session (empty = all allowed)"),
+            Param::Optional("lifetimeDays", ParamType::Number)
+                .description("Session lifetime in days (default: 30)"),
         };
     }
     
@@ -61,14 +67,33 @@ public:
         result["message"] = "Connection request received";
         
         // Extract metadata if provided
-        if (params.contains("name")) {
+        if(params.contains("name"))
+        {
             result["name"] = params["name"];
         }
-        if (params.contains("url")) {
+        if(params.contains("url"))
+        {
             result["url"] = params["url"];
         }
+        if(params.contains("description"))
+        {
+            result["description"] = params["description"];
+        }
+        if(params.contains("pKeyHashCert"))
+        {
+            result["pKeyHashCert"] = params["pKeyHashCert"];
+        }
+        if(params.contains("methods"))
+        {
+            result["methods"] = params["methods"];
+        }
+        if(params.contains("lifetimeDays"))
+        {
+            result["lifetimeDays"] = params["lifetimeDays"];
+        }
         
-        if (onResult) {
+        if(onResult)
+        {
             onResult(result);
         }
     }

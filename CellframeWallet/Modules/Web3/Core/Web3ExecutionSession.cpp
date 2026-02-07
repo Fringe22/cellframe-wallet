@@ -6,6 +6,7 @@
 
 #include "Web3ExecutionSession.h"
 #include "handlers/Core/ICommandDescriptor.h"
+#include "../Protocol/HTTP/HttpSession.h"
 
 #include <QDebug>
 #include <QRegularExpression>
@@ -15,8 +16,6 @@
 namespace Web3 {
 
 using namespace CommandExecution;
-
-// ==================== Web3ExecutionSession ====================
 
 Web3ExecutionSession::Web3ExecutionSession(IWeb3Session* web3Session, QObject* parent)
     : ExecutionSessionBase(web3Session->sessionId(), parent)
@@ -31,10 +30,8 @@ Web3ExecutionSession::Web3ExecutionSession(IWeb3Session* web3Session, QObject* p
 }
 
 void Web3ExecutionSession::setupFromWeb3Session() {
-    // Set display name from peer
     setDisplayName(m_web3Session->peerName());
     
-    // Set state
     if (m_web3Session->isExpired()) {
         setState(SessionState::Terminated);
     } else if (m_web3Session->isActive()) {
@@ -43,10 +40,7 @@ void Web3ExecutionSession::setupFromWeb3Session() {
         setState(SessionState::Suspended);
     }
     
-    // Set allowed wallets from connected wallets
     setAllowedWallets(m_web3Session->connectedWallets());
-    
-    // Extract networks from connected chains
     setAllowedNetworks(extractNetworksFromChains(m_web3Session->connectedChains()));
     
     qDebug() << LOG_TAG << "Setup session:" << sessionId()
@@ -88,9 +82,6 @@ QStringList Web3ExecutionSession::allowedWallets() const {
 }
 
 bool Web3ExecutionSession::canExecuteCommand(const ICommandDescriptor* descriptor) const {
-    // Use base class implementation
-    // TODO: When AllowedMethodsQuota is implemented, method restrictions 
-    // will be handled through checkQuotas() with Deny result
     return ExecutionSessionBase::canExecuteCommand(descriptor);
 }
 
@@ -107,6 +98,12 @@ QVariantMap Web3ExecutionSession::executionContext() const {
     ctx["peerName"] = m_web3Session->peerName();
     ctx["connectedChains"] = m_web3Session->connectedChains();
     ctx["connectedWallets"] = m_web3Session->connectedWallets();
+    
+    if(auto* httpSession = qobject_cast<HttpSession*>(m_web3Session))
+    {
+        ctx["pKeyHashCert"] = httpSession->pKeyHashCert();
+        ctx["allowedMethods"] = httpSession->allowedMethods();
+    }
     
     return ctx;
 }
@@ -139,4 +136,3 @@ QStringList Web3ExecutionSession::extractNetworksFromChains(const QStringList& c
 }
 
 } // namespace Web3
-

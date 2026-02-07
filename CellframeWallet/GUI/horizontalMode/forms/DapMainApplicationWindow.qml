@@ -273,6 +273,18 @@ Rectangle {
             if (proposalInfo.peerDescription && proposalInfo.peerDescription !== "") {
                 bodyItems.push({ name: qsTr("Description:"), info: proposalInfo.peerDescription })
             }
+            // Add certificate hash if present
+            if (proposalInfo.pKeyHashCert && proposalInfo.pKeyHashCert !== "") {
+                bodyItems.push({ name: qsTr("Certificate:"), info: proposalInfo.pKeyHashCert, copyButton: true })
+            }
+            // Add allowed methods if present
+            if (proposalInfo.allowedMethods && proposalInfo.allowedMethods.length > 0) {
+                bodyItems.push({ name: qsTr("Methods:"), info: proposalInfo.allowedMethods.join(", ") })
+            }
+            // Add session lifetime
+            if (proposalInfo.lifetimeDays && proposalInfo.lifetimeDays > 0) {
+                bodyItems.push({ name: qsTr("Session lifetime:"), info: qsTr("%1 days").arg(proposalInfo.lifetimeDays) })
+            }
             var data = {
                 head: qsTr("Connection Request"),
                 body: bodyItems,

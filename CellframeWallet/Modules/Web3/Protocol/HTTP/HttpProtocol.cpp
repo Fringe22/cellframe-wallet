@@ -27,28 +27,23 @@ static const char* LOG_TAG = "[HttpProtocol]";
 
 namespace Web3 {
 
-// Register protocol in factory
-REGISTER_WEB3_PROTOCOL(HttpProtocol, "http")
+    REGISTER_WEB3_PROTOCOL(HttpProtocol, "http")
 
 // ==================== Constructors ====================
 
 HttpProtocol::HttpProtocol(const QVariantMap& config, QObject* parent)
     : HttpProtocol(parent)
 {
-    // Store config for later access
     m_protocolConfig = config;
     
-    // Apply port from config
     if (config.contains("port")) {
         m_port = config.value("port").toInt();
     }
     
-    // Apply blocklist if present
     if (config.contains("blockList")) {
         setBlockListString(config.value("blockList").toString());
     }
     
-    // Apply disabled commands if present
     if (config.contains("disabledCommands")) {
         QStringList cmdList = config.value("disabledCommands").toStringList();
         setDisabledCommands(QSet<QString>(cmdList.begin(), cmdList.end()));
@@ -60,7 +55,6 @@ HttpProtocol::HttpProtocol(const QVariantMap& config, QObject* parent)
 HttpProtocol::HttpProtocol(QObject* parent)
     : IWeb3Protocol(parent)
 {
-    // Store default config
     m_protocolConfig["port"] = m_port;
     
     qInfo() << LOG_TAG << "Created";
@@ -75,13 +69,10 @@ HttpProtocol::~HttpProtocol() {
 void HttpProtocol::start() {
     if (m_running) return;
     
-    // Load persisted sessions first
     loadSessions();
     
-    // Create TCP server
     m_tcpServer = new DapWebServerController();
     
-    // Connect signals
     connect(m_tcpServer, &DapWebServerController::rcvClientRequest,
             this, &HttpProtocol::onTcpClientRequest);
     connect(m_tcpServer, &DapWebServerController::web3ServerStartError,
@@ -101,7 +92,6 @@ void HttpProtocol::start() {
 void HttpProtocol::stop() {
     if (!m_running) return;
     
-    // Disconnect all sessions
     for (auto* session : m_sessions) {
         QString id = session->sessionId();
         emit sessionClosed(id, "Server stopped");
@@ -111,7 +101,6 @@ void HttpProtocol::stop() {
     m_validTokens.clear();
     m_pendingProposals.clear();
     
-    // Stop TCP server
     if (m_tcpServer) {
         m_tcpServer->deleteLater();
         m_tcpServer = nullptr;
@@ -163,9 +152,7 @@ void HttpProtocol::disconnectSession(const QString& sessionId) {
         HttpSession* session = m_sessions.take(sessionId);
         m_validTokens.remove(sessionId);
         
-        // Save sessions after removal
         saveSessions();
-        
         emit sessionClosed(sessionId, "Disconnected");
         session->deleteLater();
     }
@@ -198,66 +185,91 @@ QVariantList HttpProtocol::pendingProposals() const {
     return list;
 }
 
-void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap& params) {
-    if (!m_pendingProposals.contains(proposalId)) {
+void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap& params)
+{
+    if(!m_pendingProposals.contains(proposalId))
+    {
         qWarning() << LOG_TAG << "Unknown proposal:" << proposalId;
         return;
     }
     
     ConnectionProposal proposal = m_pendingProposals.take(proposalId);
     
-    // Check if session already exists for this site (double-check after handleConnectCommand)
     HttpSession* existingSession = findSessionBySite(proposal.site);
-    if (existingSession) {
+    if(existingSession)
+    {
         QString existingToken = existingSession->sessionId();
         
-        // Refresh session
+        existingSession->setLifetimeDays(proposal.lifetimeDays);
         existingSession->touch();
         
-        // Update wallets if provided
         QStringList wallets = params.value("wallets").toStringList();
-        if (!wallets.isEmpty()) {
+        if(!wallets.isEmpty())
+        {
             existingSession->setConnectedWallets(wallets);
+        }
+        
+        if(!proposal.pKeyHashCert.isEmpty())
+        {
+            existingSession->setPKeyHashCert(proposal.pKeyHashCert);
+        }
+        
+        if(!proposal.allowedMethods.isEmpty())
+        {
+            existingSession->setAllowedMethods(proposal.allowedMethods);
         }
         
         saveSessions();
         
-        // Return existing token
         QJsonObject responseData;
         responseData["id"] = existingToken;
         sendHttpSuccess(proposal.socketId, responseData);
-        
         qInfo() << LOG_TAG << "Reused existing session for" << proposal.site;
         return;
     }
     
-    // Generate session token
     QString token = generateSessionToken();
     m_validTokens.insert(token);
     
-    // Create session
     HttpSession* session = new HttpSession(this, token);
     session->setPeerName(proposal.dappName.isEmpty() ? proposal.site : proposal.dappName);
     session->setPeerUrl(proposal.site);
     
-    // Store connected wallets (unified with WalletConnect)
     QStringList wallets = params.value("wallets").toStringList();
     session->setConnectedWallets(wallets);
     
+    if(!proposal.pKeyHashCert.isEmpty())
+    {
+        session->setPKeyHashCert(proposal.pKeyHashCert);
+    }
+    
+    if(!proposal.allowedMethods.isEmpty())
+    {
+        session->setAllowedMethods(proposal.allowedMethods);
+    }
+    
+    session->setLifetimeDays(proposal.lifetimeDays);
+    
     m_sessions[token] = session;
     
-    // Send success response with token
     QJsonObject responseData;
     responseData["id"] = token;
+    responseData["expiresAt"] = session->expiresAt().toSecsSinceEpoch();
+    responseData["lifetimeDays"] = proposal.lifetimeDays;
+    responseData["persistent"] = session->isPersistent();
     sendHttpSuccess(proposal.socketId, responseData);
     
-    // Save sessions to persist across restarts
     saveSessions();
     
     emit sessionEstablished(session);
     
+    QString sessionType = session->isPersistent() ? "persistent" : "memory-only";
     qInfo() << LOG_TAG << "Connection approved for" << proposal.site 
-            << "with" << wallets.size() << "wallets";
+            << "type:" << sessionType
+            << "wallets:" << wallets.size()
+            << "methods:" << proposal.allowedMethods.size()
+            << "lifetime:" << proposal.lifetimeDays << "days"
+            << "expires:" << session->expiresAt().toString(Qt::ISODate);
 }
 
 void HttpProtocol::rejectProposal(const QString& proposalId, const QString& reason) {
@@ -286,11 +298,17 @@ void HttpProtocol::onTcpServerError(const QString& errorMessage) {
 
 // ==================== Legacy Request Handling ====================
 
-void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId) {
+void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId)
+{
     HttpRequest req = parseHttpRequest(rawRequest, socketId);
     
-    // Check blocklist first
-    if (isBlocked(req.origin)) {
+    if(req.httpMethod == HttpMethod::Unknown)
+    {
+        sendHttpError(socketId, "Unsupported HTTP method. Use GET or POST.");
+        return;
+    }
+    
+    if(isBlocked(req.origin)) {
         qDebug() << LOG_TAG << "Request from" << req.origin << "was blocked";
         if (m_tcpServer) {
             m_tcpServer->ignoreIt(socketId);
@@ -298,7 +316,6 @@ void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId) {
         return;
     }
     
-    // Empty request - just respond OK
     if (req.method.isEmpty()) {
         QStringList lines = rawRequest.split("\n", Qt::SkipEmptyParts);
         QString firstLine = lines.isEmpty() ? "" : lines.first();
@@ -318,23 +335,21 @@ void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId) {
         return;
     }
     
-    // Log request
-    qDebug() << LOG_TAG << "Request:" << req.method << "from" << req.origin;
+    QString httpMethodStr = (req.httpMethod == HttpMethod::GET) ? "GET" : 
+                            (req.httpMethod == HttpMethod::POST) ? "POST" : "UNKNOWN";
+    qDebug() << LOG_TAG << httpMethodStr << "Request:" << req.method << "from" << req.origin;
     
-    // Handle Connect command (creates session)
     if (req.method == "Connect") {
         handleConnectCommand(req);
         return;
     }
     
-    // Check if command is disabled
     if (isCommandDisabled(req.method)) {
         QString message = QString("Command '%1' is not supported").arg(req.method);
         sendHttpError(socketId, message);
         return;
     }
     
-    // Validate session token (except for commands that don't need it)
     if (!m_commandsWithoutId.contains(req.method)) {
         if (!isValidSessionToken(req.sessionToken)) {
             qWarning() << LOG_TAG << "Invalid session token";
@@ -343,90 +358,203 @@ void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId) {
         }
     }
     
-    // Route to Web3 dispatcher
     handleMethodCommand(req);
 }
 
-HttpRequest HttpProtocol::parseHttpRequest(const QString& rawRequest, int socketId) {
+HttpRequest HttpProtocol::parseHttpRequest(const QString& rawRequest, int socketId)
+{
     HttpRequest req;
     req.socketId = socketId;
     
-    // Split by CRLF to get request line (first line) separate from headers
-    // This is the proper way to parse HTTP - headers come after \r\n
     int lineEnd = rawRequest.indexOf("\r\n");
     QString requestLine = (lineEnd > 0) ? rawRequest.left(lineEnd) : rawRequest;
     
-    // Check HTTP method - only GET supported
-    // Request line format: "GET /path?query HTTP/1.1"
-    if (!requestLine.startsWith("GET ")) {
-        qWarning() << LOG_TAG << "Unsupported HTTP method";
+    int pathStart = 0;
+    if(requestLine.startsWith("GET "))
+    {
+        req.httpMethod = HttpMethod::GET;
+        pathStart = 4;
+    }
+    else if(requestLine.startsWith("POST "))
+    {
+        req.httpMethod = HttpMethod::POST;
+        pathStart = 5;
+    }
+    else
+    {
+        qWarning() << LOG_TAG << "Unsupported HTTP method:" << requestLine.left(10);
         return req;
     }
     
-    // Find the path+query portion between "GET " and " HTTP"
-    int pathStart = 4;  // Length of "GET "
     int pathEnd = requestLine.lastIndexOf(" HTTP");
-    if (pathEnd < pathStart) {
+    if(pathEnd < pathStart)
+    {
         qWarning() << LOG_TAG << "Can't parse request line:" << requestLine.left(100);
         return req;
     }
     
     QString pathWithQuery = requestLine.mid(pathStart, pathEnd - pathStart);
-    
-    // Check for query string
-    int queryStart = pathWithQuery.indexOf('?');
-    if (queryStart < 0) {
-        qWarning() << LOG_TAG << "No query string in request";
-        return req;
-    }
-    
-    // Parse using QUrl for proper URL decoding
-    // Prepend scheme+host so QUrl parses it correctly
-    QUrl url("http://localhost" + pathWithQuery);
-    QUrlQuery query(url);
-    
-    req.method = query.queryItemValue("method", QUrl::FullyDecoded);
-    req.sessionToken = query.queryItemValue("id", QUrl::FullyDecoded);
     req.origin = extractOrigin(rawRequest);
     
-    // Convert remaining params to JSON with proper URL decoding
-    for (const auto& item : query.queryItems(QUrl::FullyDecoded)) {
-        if (item.first != "method" && item.first != "id") {
-            req.params[item.first] = item.second;
+    if(req.httpMethod == HttpMethod::GET)
+    {
+        int queryStart = pathWithQuery.indexOf('?');
+        if(queryStart < 0)
+        {
+            qWarning() << LOG_TAG << "No query string in GET request";
+            return req;
         }
+        
+        QUrl url("http://localhost" + pathWithQuery);
+        QUrlQuery query(url);
+        
+        req.method       = query.queryItemValue("method", QUrl::FullyDecoded);
+        req.sessionToken = query.queryItemValue("id", QUrl::FullyDecoded);
+        req.signature    = query.queryItemValue("sign", QUrl::FullyDecoded);
+        
+        // Build signedData: original query string without "sign" parameter
+        QUrlQuery signQuery(query);
+        signQuery.removeAllQueryItems("sign");
+        req.signedData = signQuery.toString(QUrl::FullyEncoded);
+        
+        for(const auto& item : query.queryItems(QUrl::FullyDecoded))
+        {
+            if(item.first != "method" && item.first != "id" && item.first != "sign")
+            {
+                req.params[item.first] = item.second;
+            }
+        }
+    }
+    else if(req.httpMethod == HttpMethod::POST)
+    {
+        int bodyStart = rawRequest.indexOf("\r\n\r\n");
+        if(bodyStart < 0)
+        {
+            qWarning() << LOG_TAG << "No body in POST request";
+            return req;
+        }
+        bodyStart += 4;
+        
+        QString body = rawRequest.mid(bodyStart).trimmed();
+        if(body.isEmpty())
+        {
+            qWarning() << LOG_TAG << "Empty body in POST request";
+            return req;
+        }
+        
+        QJsonParseError parseError;
+        QJsonDocument doc = QJsonDocument::fromJson(body.toUtf8(), &parseError);
+        if(parseError.error != QJsonParseError::NoError)
+        {
+            qWarning() << LOG_TAG << "Invalid JSON in POST body:" << parseError.errorString();
+            return req;
+        }
+        
+        if(!doc.isObject())
+        {
+            qWarning() << LOG_TAG << "POST body must be a JSON object";
+            return req;
+        }
+        
+        QJsonObject jsonBody = doc.object();
+        
+        req.method       = jsonBody.value("method").toString();
+        req.sessionToken = jsonBody.value("id").toString();
+        req.signature    = jsonBody.value("sign").toString();
+        
+        // Build signedData: reconstruct query string from JSON body
+        // Format: method=X&id=Y&param1=V1&param2=V2... (sorted by key via QMap)
+        QMap<QString, QString> sortedParams;
+        for(auto it = jsonBody.begin(); it != jsonBody.end(); ++it)
+        {
+            if(it.key() != "method" && it.key() != "id" && it.key() != "sign")
+            {
+                sortedParams[it.key()] = it.value().toVariant().toString();
+            }
+        }
+        QUrlQuery signQuery;
+        signQuery.addQueryItem("method", req.method);
+        signQuery.addQueryItem("id", req.sessionToken);
+        for(auto it = sortedParams.begin(); it != sortedParams.end(); ++it)
+        {
+            signQuery.addQueryItem(it.key(), it.value());
+        }
+        req.signedData = signQuery.toString(QUrl::FullyEncoded);
+        
+        for(auto it = jsonBody.begin(); it != jsonBody.end(); ++it)
+        {
+            if(it.key() != "method" && it.key() != "id" && it.key() != "sign")
+            {
+                req.params[it.key()] = it.value();
+            }
+        }
+        
+        // Fallback: check URL query for method/id (hybrid requests)
+        if(req.method.isEmpty() || req.sessionToken.isEmpty())
+        {
+            int queryStart = pathWithQuery.indexOf('?');
+            if(queryStart >= 0)
+            {
+                QUrl url("http://localhost" + pathWithQuery);
+                QUrlQuery query(url);
+                
+                if(req.method.isEmpty())
+                {
+                    req.method = query.queryItemValue("method", QUrl::FullyDecoded);
+                }
+                if(req.sessionToken.isEmpty())
+                {
+                    req.sessionToken = query.queryItemValue("id", QUrl::FullyDecoded);
+                }
+            }
+        }
+    }
+    
+    // Fallback: if signature not found in body/query, check X-Signature header
+    if(req.signature.isEmpty())
+    {
+        req.signature = extractSignature(rawRequest);
     }
     
     return req;
 }
 
-QString HttpProtocol::extractOrigin(const QString& rawRequest) {
+QString HttpProtocol::extractOrigin(const QString& rawRequest)
+{
     QRegularExpression regex(R"(Origin: ([a-zA-Z\:\/\-\.0-9]+))");
     QRegularExpressionMatch match = regex.match(rawRequest);
     
-    if (match.hasMatch()) {
+    if(match.hasMatch())
+    {
         return match.captured(1);
     }
     
-    // Check if localhost
-    if (m_tcpServer && m_tcpServer->isContainsId(0)) {
-        // Can't determine, assume localhost for local requests
+    if(m_tcpServer && m_tcpServer->isContainsId(0))
+    {
         return "localhost";
     }
     
     return "undefined";
 }
 
+QString HttpProtocol::extractSignature(const QString& rawRequest)
+{
+    QRegularExpression regex(R"(X-Signature:\s*([^\r\n]+))");
+    QRegularExpressionMatch match = regex.match(rawRequest);
+    return match.hasMatch() ? match.captured(1).trimmed() : QString();
+}
+
 // ==================== Command Handlers ====================
 
-void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
+void HttpProtocol::handleConnectCommand(const HttpRequest& req)
+{
     qDebug() << LOG_TAG << "handleConnectCommand from" << req.origin 
              << "sessions count:" << m_sessions.size()
              << "pending proposals:" << m_pendingProposals.size();
     
-    // Check if session already exists for this site
-    // If so, just return existing token (auto-reconnect)
     HttpSession* existingSession = findSessionBySite(req.origin);
-    if (existingSession) {
+    if(existingSession)
+    {
         QString existingToken = existingSession->sessionId();
         
         qInfo() << LOG_TAG << "Found existing session for" << req.origin 
@@ -434,38 +562,45 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
                 << "isActive:" << existingSession->isActive()
                 << "isExpired:" << existingSession->isExpired();
         
-        // Refresh session expiry (touch)
-        existingSession->touch();
-        saveSessions();
-        
-        // Return existing token
-        QJsonObject responseData;
-        responseData["id"] = existingToken;
-        sendHttpSuccess(req.socketId, responseData);
-        
-        qInfo() << LOG_TAG << "Reconnected to existing session for" << req.origin;
-        return;
+        // Check if session has expired
+        if(existingSession->isExpired())
+        {
+            qInfo() << LOG_TAG << "Session expired for" << req.origin << "- removing and creating new proposal";
+            
+            // Remove expired session
+            m_sessions.remove(existingToken);
+            m_validTokens.remove(existingToken);
+            existingSession->deleteLater();
+            existingSession = nullptr;
+            
+        }
+        else
+        {
+            existingSession->touch();
+            saveSessions();
+            
+            QJsonObject responseData;
+            responseData["id"] = existingToken;
+            responseData["expiresAt"] = existingSession->expiresAt().toSecsSinceEpoch();
+            sendHttpSuccess(req.socketId, responseData);
+            qInfo() << LOG_TAG << "Reconnected to existing session for" << req.origin;
+            return;
+        }
     }
     
-    // Also check if there's already a pending proposal for this site
     for (auto it = m_pendingProposals.begin(); it != m_pendingProposals.end(); ++it) {
         if (it->site == req.origin) {
-            // Update existing proposal with new socketId (new connection attempt)
             it->socketId = req.socketId;
             it->timestamp = QDateTime::currentDateTime();
             
             qInfo() << LOG_TAG << "Updated pending proposal for" << req.origin;
-            return;  // Don't emit proposalReceived again - UI already has it
+            return;
         }
     }
     
-    qDebug() << LOG_TAG << "No existing session or proposal found, creating new proposal";
-    
-    // Create new proposal
     QString proposalId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     
-    // Extract dApp metadata from request params
-    // Support both "name" (ConnectMethod standard) and "dappName" (legacy)
+    // Support both "name" (ConnectMethod) and "dappName" (legacy)
     QString dappName = req.params.value("name").toString();
     if (dappName.isEmpty()) {
         dappName = req.params.value("dappName").toString();
@@ -476,29 +611,82 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
         dappName = url.host().isEmpty() ? req.origin : url.host();
     }
     
-    // Extract URL from params or use origin
     QString dappUrl = req.params.value("url").toString();
     if (dappUrl.isEmpty()) {
         dappUrl = req.origin;
     }
     
-    // Extract description
     QString dappDescription = req.params.value("description").toString();
     
-    // Extract icons array
     QStringList iconsList;
     QString iconsParam = req.params.value("icons").toString();
-    if (!iconsParam.isEmpty()) {
+    if(!iconsParam.isEmpty())
+    {
         // Icons can be JSON array or comma-separated string
-        if (iconsParam.startsWith("[")) {
+        if(iconsParam.startsWith("["))
+        {
             QJsonDocument iconsDoc = QJsonDocument::fromJson(iconsParam.toUtf8());
-            if (iconsDoc.isArray()) {
-                for (const auto& icon : iconsDoc.array()) {
+            if(iconsDoc.isArray())
+            {
+                for(const auto& icon : iconsDoc.array())
+                {
                     iconsList.append(icon.toString());
                 }
             }
-        } else {
+        }
+        else
+        {
             iconsList = iconsParam.split(",", Qt::SkipEmptyParts);
+        }
+    }
+    
+    QString pKeyHashCert = req.params.value("pKeyHashCert").toString();
+    
+    QStringList allowedMethods;
+    QJsonValue methodsValue = req.params.value("methods");
+    if(methodsValue.isArray())
+    {
+        for(const auto& method : methodsValue.toArray())
+        {
+            allowedMethods.append(method.toString());
+        }
+    }
+    else if(methodsValue.isString())
+    {
+        QString methodsParam = methodsValue.toString();
+        if(!methodsParam.isEmpty())
+        {
+            if(methodsParam.startsWith("["))
+            {
+                QJsonDocument methodsDoc = QJsonDocument::fromJson(methodsParam.toUtf8());
+                if(methodsDoc.isArray())
+                {
+                    for(const auto& method : methodsDoc.array())
+                    {
+                        allowedMethods.append(method.toString());
+                    }
+                }
+            }
+            else
+            {
+                allowedMethods = methodsParam.split(",", Qt::SkipEmptyParts);
+            }
+        }
+    }
+    
+    int lifetimeDays = 30;
+    QJsonValue lifetimeValue = req.params.value("lifetimeDays");
+    if(lifetimeValue.isDouble())
+    {
+        lifetimeDays = lifetimeValue.toInt(30);
+    }
+    else if(lifetimeValue.isString())
+    {
+        bool ok = false;
+        int parsedDays = lifetimeValue.toString().toInt(&ok);
+        if(ok && parsedDays > 0)
+        {
+            lifetimeDays = parsedDays;
         }
     }
     
@@ -509,15 +697,17 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
     proposal.dappUrl = dappUrl;
     proposal.dappDescription = dappDescription;
     proposal.dappIcons = iconsList;
+    proposal.pKeyHashCert = pKeyHashCert;
+    proposal.allowedMethods = allowedMethods;
+    proposal.lifetimeDays = lifetimeDays;
     proposal.socketId = req.socketId;
     proposal.timestamp = QDateTime::currentDateTime();
     
     m_pendingProposals[proposalId] = proposal;
     
-    // Notify UI - use same format as WalletConnect for unified handling
     QVariantMap proposalInfo;
-    proposalInfo["id"] = proposalId;           // Use "id" like WC for unified handling
-    proposalInfo["proposalId"] = proposalId;   // Keep for backward compat
+    proposalInfo["id"] = proposalId;
+    proposalInfo["proposalId"] = proposalId;
     proposalInfo["peerName"] = dappName;
     proposalInfo["peerUrl"] = dappUrl;
     proposalInfo["peerDescription"] = dappDescription;
@@ -525,37 +715,57 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req) {
     proposalInfo["peerIcons"] = iconsList;
     proposalInfo["site"] = req.origin;
     proposalInfo["protocol"] = "http";
+    proposalInfo["pKeyHashCert"] = pKeyHashCert;
+    proposalInfo["allowedMethods"] = allowedMethods;
+    proposalInfo["lifetimeDays"] = lifetimeDays;
     
     emit proposalReceived(proposalInfo);
     
-    qInfo() << LOG_TAG << "Connect request from" << req.origin << "name:" << dappName << "url:" << dappUrl;
+    qInfo() << LOG_TAG << "Connect request from" << req.origin 
+            << "name:" << dappName 
+            << "pKeyHashCert:" << (pKeyHashCert.isEmpty() ? "none" : pKeyHashCert.left(16) + "...")
+            << "methods:" << allowedMethods.size()
+            << "lifetime:" << lifetimeDays << "days";
 }
 
-
-void HttpProtocol::handleMethodCommand(const HttpRequest& req) {
-    // Find or create session for this token
+void HttpProtocol::handleMethodCommand(const HttpRequest& req)
+{
     HttpSession* session = m_sessions.value(req.sessionToken, nullptr);
-    if (!session) {
-        if (m_commandsWithoutId.contains(req.method)) {
-            // For commands without session, use anonymous session
+    if(!session)
+    {
+        if(m_commandsWithoutId.contains(req.method))
+        {
             session = qobject_cast<HttpSession*>(anonymousSession());
-        } else {
-            // Create temporary session for commands that require ID
+        }
+        else
+        {
             session = getOrCreateSession(req.sessionToken);
         }
     }
     
-    // Generate request ID
-    QString requestId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    if(session && session->isExpired())
+    {
+        qWarning() << LOG_TAG << "Session expired for token" << req.sessionToken.left(16) << "...";
+        m_sessions.remove(req.sessionToken);
+        m_validTokens.remove(req.sessionToken);
+        session->deleteLater();
+        
+        sendHttpError(req.socketId, "Session expired. Please reconnect.");
+        return;
+    }
     
-    // Store pending response info
+    QString requestId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     m_pendingResponses[requestId] = {req.socketId, req.sessionToken};
     
-    // Add node configuration to params
     QJsonObject params = req.params;
     params["nodeMode"] = m_nodeMode;
     
-    // Emit request for processing by dispatcher
+    if(!req.signature.isEmpty())
+    {
+        params["_signature"]  = req.signature;
+        params["_signedData"] = req.signedData;
+    }
+    
     emit requestReceived(session, requestId, req.method, params);
 }
 
@@ -563,7 +773,6 @@ void HttpProtocol::handleMethodCommand(const HttpRequest& req) {
 
 void HttpProtocol::sendHttpResponse(int socketId, const QString& status, 
                                        const QJsonValue& data, const QString& errorMsg) {
-    // Check if this is an iOS bridge request
     if (isBridgeRequest(socketId)) {
         qDebug() << LOG_TAG << "Routing response through iOS bridge, socketId:" << socketId;
         sendBridgeResponse(socketId, data, status, errorMsg);
@@ -612,7 +821,6 @@ HttpSession* HttpProtocol::getOrCreateSession(const QString& clientId) {
 }
 
 QString HttpProtocol::generateSessionToken() {
-    // Generate token using hash (same algorithm as old code)
     QString randomStr;
     const QString chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     
@@ -636,7 +844,6 @@ bool HttpProtocol::isValidSessionToken(const QString& token) const {
 
 HttpSession* HttpProtocol::findSessionBySite(const QString& site) const {
     for (auto* session : m_sessions) {
-        // Match by peerUrl (site/origin)
         if (session->peerUrl() == site && session->isActive()) {
             return session;
         }
@@ -662,7 +869,6 @@ void HttpProtocol::cleanupExpiredSessions() {
             }
         }
         
-        // Save after cleanup
         saveSessions();
         
         qInfo() << LOG_TAG << "Cleaned up" << toRemove.size() << "expired sessions";
@@ -699,7 +905,6 @@ bool HttpProtocol::isCommandDisabled(const QString& command) const {
 // ==================== Public Slots ====================
 
 void HttpProtocol::respondToConnect(bool accept, int socketId) {
-    // Find proposal by socketId
     QString proposalId;
     for (auto it = m_pendingProposals.begin(); it != m_pendingProposals.end(); ++it) {
         if (it->socketId == socketId) {
@@ -720,7 +925,6 @@ void HttpProtocol::respondToConnect(bool accept, int socketId) {
     }
 }
 
-
 // ==================== New Format Handler ====================
 
 void HttpProtocol::handleRequest(const QString& clientId, const QString& method, 
@@ -730,7 +934,6 @@ void HttpProtocol::handleRequest(const QString& clientId, const QString& method,
     bool isNewSession = !m_sessions.contains(clientId);
     HttpSession* session = getOrCreateSession(clientId);
     
-    // Notify about new session
     if (isNewSession) {
         qInfo() << LOG_TAG << "New HTTP session:" << clientId.left(16);
         emit sessionEstablished(session);
@@ -738,11 +941,6 @@ void HttpProtocol::handleRequest(const QString& clientId, const QString& method,
     
     QString requestId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     
-    // For new format, we need to store callbacks differently
-    // This is a simplified version - full implementation would need 
-    // separate callback storage
-    
-    // Emit request for processing
     emit requestReceived(session, requestId, method, params);
 }
 
@@ -751,20 +949,25 @@ void HttpProtocol::handleRequest(const QString& clientId, const QString& method,
 void HttpProtocol::saveSessions()
 {
     QJsonArray sessionsArray;
+    QJsonArray tokensArray;
+    int memoryOnlyCount = 0;
     
     for(auto* session : m_sessions)
     {
-        if(!session->isExpired())
+        if(session->isExpired())
+        {
+            continue;
+        }
+        
+        if(session->isPersistent())
         {
             sessionsArray.append(session->toJson());
+            tokensArray.append(session->sessionId());
         }
-    }
-    
-    // Also save valid tokens
-    QJsonArray tokensArray;
-    for(const QString& token : m_validTokens)
-    {
-        tokensArray.append(token);
+        else
+        {
+            memoryOnlyCount++;
+        }
     }
     
     ConfigDataManger configMgr;
@@ -772,7 +975,8 @@ void HttpProtocol::saveSessions()
     settings->setValue("web3/http_sessions", QJsonDocument(sessionsArray).toJson(QJsonDocument::Compact));
     settings->setValue("web3/http_tokens", QJsonDocument(tokensArray).toJson(QJsonDocument::Compact));
     
-    qDebug() << LOG_TAG << "Saved" << sessionsArray.size() << "sessions";
+    qDebug() << LOG_TAG << "Saved" << sessionsArray.size() << "persistent sessions," 
+             << memoryOnlyCount << "memory-only sessions (not saved)";
 }
 
 void HttpProtocol::loadSessions()
@@ -780,7 +984,6 @@ void HttpProtocol::loadSessions()
     ConfigDataManger configMgr;
     auto* settings = configMgr.getSettings();
     
-    // Load valid tokens
     QByteArray tokensData = settings->value("web3/http_tokens").toByteArray();
     if(!tokensData.isEmpty())
     {
@@ -791,7 +994,6 @@ void HttpProtocol::loadSessions()
         }
     }
     
-    // Load sessions
     QByteArray sessionsData = settings->value("web3/http_sessions").toByteArray();
     if(sessionsData.isEmpty())
     {
@@ -819,15 +1021,13 @@ void HttpProtocol::loadSessions()
                 m_sessions[session->sessionId()] = session;
                 loadedCount++;
                 
-                // Notify about restored session
                 emit sessionEstablished(session);
             }
         }
     }
     
-    qInfo() << LOG_TAG << "Loaded" << loadedCount << "sessions," << expiredCount << "expired";
+    qInfo() << LOG_TAG << "Loaded" << loadedCount << "persistent sessions," << expiredCount << "expired";
     
-    // Save to remove expired sessions
     if(expiredCount > 0)
     {
         saveSessions();
