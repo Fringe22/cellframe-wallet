@@ -49,7 +49,7 @@ public:
             Param::Optional("methods", ParamType::Array)
                 .description("List of allowed methods for this session (empty = all allowed)"),
             Param::Optional("lifetimeDays", ParamType::Number)
-                .description("Session lifetime in days (default: 30)"),
+                .description("Session lifetime in days (0 or omitted = app lifetime, requires pKeyHashCert for persistent sessions)"),
         };
     }
     

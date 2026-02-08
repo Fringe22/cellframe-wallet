@@ -8,6 +8,7 @@
 
 | Документ | Описание |
 |----------|----------|
+| [HTTP_API.md](./HTTP_API.md) | Client documentation: HTTP API, sessions, signed requests |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Полная архитектурная схема модуля с ASCII диаграммами |
 | [DATA_FLOWS.md](./DATA_FLOWS.md) | Детальные потоки данных (pairing, execution, approval) |
 | [COMPONENTS.md](./COMPONENTS.md) | Краткий справочник всех компонентов |

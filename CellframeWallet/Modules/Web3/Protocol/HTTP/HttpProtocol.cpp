@@ -195,39 +195,6 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     
     ConnectionProposal proposal = m_pendingProposals.take(proposalId);
     
-    HttpSession* existingSession = findSessionBySite(proposal.site);
-    if(existingSession)
-    {
-        QString existingToken = existingSession->sessionId();
-        
-        existingSession->setLifetimeDays(proposal.lifetimeDays);
-        existingSession->touch();
-        
-        QStringList wallets = params.value("wallets").toStringList();
-        if(!wallets.isEmpty())
-        {
-            existingSession->setConnectedWallets(wallets);
-        }
-        
-        if(!proposal.pKeyHashCert.isEmpty())
-        {
-            existingSession->setPKeyHashCert(proposal.pKeyHashCert);
-        }
-        
-        if(!proposal.allowedMethods.isEmpty())
-        {
-            existingSession->setAllowedMethods(proposal.allowedMethods);
-        }
-        
-        saveSessions();
-        
-        QJsonObject responseData;
-        responseData["id"] = existingToken;
-        sendHttpSuccess(proposal.socketId, responseData);
-        qInfo() << LOG_TAG << "Reused existing session for" << proposal.site;
-        return;
-    }
-    
     QString token = generateSessionToken();
     m_validTokens.insert(token);
     
@@ -254,9 +221,12 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     
     QJsonObject responseData;
     responseData["id"] = token;
-    responseData["expiresAt"] = session->expiresAt().toSecsSinceEpoch();
-    responseData["lifetimeDays"] = proposal.lifetimeDays;
     responseData["persistent"] = session->isPersistent();
+    if(proposal.lifetimeDays > 0)
+    {
+        responseData["expiresAt"] = session->expiresAt().toSecsSinceEpoch();
+        responseData["lifetimeDays"] = proposal.lifetimeDays;
+    }
     sendHttpSuccess(proposal.socketId, responseData);
     
     saveSessions();
@@ -264,12 +234,14 @@ void HttpProtocol::approveProposal(const QString& proposalId, const QVariantMap&
     emit sessionEstablished(session);
     
     QString sessionType = session->isPersistent() ? "persistent" : "memory-only";
-    qInfo() << LOG_TAG << "Connection approved for" << proposal.site 
+    QString lifetimeStr = proposal.lifetimeDays > 0
+        ? QString("%1 days, expires: %2").arg(proposal.lifetimeDays).arg(session->expiresAt().toString(Qt::ISODate))
+        : "app lifetime";
+    qInfo() << LOG_TAG << "Connection approved for" << proposal.site
             << "type:" << sessionType
             << "wallets:" << wallets.size()
             << "methods:" << proposal.allowedMethods.size()
-            << "lifetime:" << proposal.lifetimeDays << "days"
-            << "expires:" << session->expiresAt().toString(Qt::ISODate);
+            << "lifetime:" << lifetimeStr;
 }
 
 void HttpProtocol::rejectProposal(const QString& proposalId, const QString& reason) {
@@ -552,52 +524,6 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req)
              << "sessions count:" << m_sessions.size()
              << "pending proposals:" << m_pendingProposals.size();
     
-    HttpSession* existingSession = findSessionBySite(req.origin);
-    if(existingSession)
-    {
-        QString existingToken = existingSession->sessionId();
-        
-        qInfo() << LOG_TAG << "Found existing session for" << req.origin 
-                << "token:" << existingToken.left(16) << "..."
-                << "isActive:" << existingSession->isActive()
-                << "isExpired:" << existingSession->isExpired();
-        
-        // Check if session has expired
-        if(existingSession->isExpired())
-        {
-            qInfo() << LOG_TAG << "Session expired for" << req.origin << "- removing and creating new proposal";
-            
-            // Remove expired session
-            m_sessions.remove(existingToken);
-            m_validTokens.remove(existingToken);
-            existingSession->deleteLater();
-            existingSession = nullptr;
-            
-        }
-        else
-        {
-            existingSession->touch();
-            saveSessions();
-            
-            QJsonObject responseData;
-            responseData["id"] = existingToken;
-            responseData["expiresAt"] = existingSession->expiresAt().toSecsSinceEpoch();
-            sendHttpSuccess(req.socketId, responseData);
-            qInfo() << LOG_TAG << "Reconnected to existing session for" << req.origin;
-            return;
-        }
-    }
-    
-    for (auto it = m_pendingProposals.begin(); it != m_pendingProposals.end(); ++it) {
-        if (it->site == req.origin) {
-            it->socketId = req.socketId;
-            it->timestamp = QDateTime::currentDateTime();
-            
-            qInfo() << LOG_TAG << "Updated pending proposal for" << req.origin;
-            return;
-        }
-    }
-    
     QString proposalId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     
     // Support both "name" (ConnectMethod) and "dappName" (legacy)
@@ -642,6 +568,44 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req)
     
     QString pKeyHashCert = req.params.value("pKeyHashCert").toString();
     
+    // If pKeyHashCert is provided, check for existing session with this certificate
+    if(!pKeyHashCert.isEmpty())
+    {
+        for(auto it = m_sessions.begin(); it != m_sessions.end(); ++it)
+        {
+            HttpSession* session = it.value();
+            if(session->pKeyHashCert() == pKeyHashCert)
+            {
+                if(session->isExpired())
+                {
+                    qInfo() << LOG_TAG << "Found expired session for pKeyHashCert"
+                            << pKeyHashCert.left(16) << "... - removing";
+                    m_validTokens.remove(it.key());
+                    session->deleteLater();
+                    m_sessions.erase(it);
+                    break;
+                }
+                
+                session->touch();
+                
+                QJsonObject responseData;
+                responseData["id"] = session->sessionId();
+                responseData["persistent"] = session->isPersistent();
+                if(session->lifetimeDays() > 0)
+                {
+                    responseData["expiresAt"] = session->expiresAt().toSecsSinceEpoch();
+                    responseData["lifetimeDays"] = session->lifetimeDays();
+                }
+                sendHttpSuccess(req.socketId, responseData);
+                
+                qInfo() << LOG_TAG << "Reusing existing session for pKeyHashCert"
+                        << pKeyHashCert.left(16) << "..."
+                        << "token:" << session->sessionId().left(16) << "...";
+                return;
+            }
+        }
+    }
+    
     QStringList allowedMethods;
     QJsonValue methodsValue = req.params.value("methods");
     if(methodsValue.isArray())
@@ -674,19 +638,28 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req)
         }
     }
     
-    int lifetimeDays = 30;
+    // lifetimeDays: 0 = app lifetime (default), >0 = specific days
+    // If pKeyHashCert is empty, force app lifetime regardless of requested value
+    int lifetimeDays = 0;
     QJsonValue lifetimeValue = req.params.value("lifetimeDays");
-    if(lifetimeValue.isDouble())
+    if(!pKeyHashCert.isEmpty())
     {
-        lifetimeDays = lifetimeValue.toInt(30);
-    }
-    else if(lifetimeValue.isString())
-    {
-        bool ok = false;
-        int parsedDays = lifetimeValue.toString().toInt(&ok);
-        if(ok && parsedDays > 0)
+        if(lifetimeValue.isDouble())
         {
-            lifetimeDays = parsedDays;
+            int val = lifetimeValue.toInt(0);
+            if(val > 0)
+            {
+                lifetimeDays = val;
+            }
+        }
+        else if(lifetimeValue.isString())
+        {
+            bool ok = false;
+            int parsedDays = lifetimeValue.toString().toInt(&ok);
+            if(ok && parsedDays > 0)
+            {
+                lifetimeDays = parsedDays;
+            }
         }
     }
     
@@ -717,7 +690,10 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req)
     proposalInfo["protocol"] = "http";
     proposalInfo["pKeyHashCert"] = pKeyHashCert;
     proposalInfo["allowedMethods"] = allowedMethods;
-    proposalInfo["lifetimeDays"] = lifetimeDays;
+    if(lifetimeDays > 0)
+    {
+        proposalInfo["lifetimeDays"] = lifetimeDays;
+    }
     
     emit proposalReceived(proposalInfo);
     
@@ -725,7 +701,7 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req)
             << "name:" << dappName 
             << "pKeyHashCert:" << (pKeyHashCert.isEmpty() ? "none" : pKeyHashCert.left(16) + "...")
             << "methods:" << allowedMethods.size()
-            << "lifetime:" << lifetimeDays << "days";
+            << "lifetime:" << (lifetimeDays > 0 ? QString("%1 days").arg(lifetimeDays) : "app lifetime");
 }
 
 void HttpProtocol::handleMethodCommand(const HttpRequest& req)
@@ -842,14 +818,6 @@ bool HttpProtocol::isValidSessionToken(const QString& token) const {
     return m_validTokens.contains(token) || m_commandsWithoutId.contains(token);
 }
 
-HttpSession* HttpProtocol::findSessionBySite(const QString& site) const {
-    for (auto* session : m_sessions) {
-        if (session->peerUrl() == site && session->isActive()) {
-            return session;
-        }
-    }
-    return nullptr;
-}
 
 void HttpProtocol::cleanupExpiredSessions() {
     QStringList toRemove;

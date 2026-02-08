@@ -59,7 +59,7 @@ struct ConnectionProposal {
     QStringList dappIcons;      // dApp icon URLs
     QString pKeyHashCert;       // Public key hash of certificate for authentication
     QStringList allowedMethods; // List of allowed methods (empty = all allowed)
-    int lifetimeDays = 30;      // Session lifetime in days
+    int lifetimeDays = 0;       // Session lifetime in days (0 = app lifetime)
     int socketId = -1;          // TCP socket descriptor
     QDateTime timestamp;
 };
@@ -218,13 +218,6 @@ private:
     void cleanupExpiredSessions();
     QString generateSessionToken();
     bool isValidSessionToken(const QString& token) const;
-    
-    /**
-     * @brief Find existing session by site (peerUrl)
-     * @param site Origin/URL of the dApp
-     * @return Session pointer or nullptr if not found
-     */
-    HttpSession* findSessionBySite(const QString& site) const;
     
     // ==================== Session Persistence ====================
     

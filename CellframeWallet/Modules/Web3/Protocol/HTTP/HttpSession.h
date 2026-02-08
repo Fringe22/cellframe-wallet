@@ -86,7 +86,7 @@ public:
     /**
      * @brief Check if session has expired
      */
-    bool isExpired() const override { return QDateTime::currentDateTime() > m_expiresAt; }
+    bool isExpired() const override { return m_expiresAt.isValid() && QDateTime::currentDateTime() > m_expiresAt; }
     
     /**
      * @brief Check if session should be persisted to disk
@@ -123,7 +123,7 @@ private:
     QStringList m_connectedWallets;
     QString m_pKeyHashCert;           // Public key hash of certificate
     QStringList m_allowedMethods;     // Allowed methods for this session (empty = all allowed)
-    int m_lifetimeDays = 30;          // Session lifetime in days
+    int m_lifetimeDays = 0;           // Session lifetime in days (0 = app lifetime)
     bool m_active = true;
     QDateTime m_connectedAt;
     QDateTime m_expiresAt;

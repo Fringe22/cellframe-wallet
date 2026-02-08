@@ -21,22 +21,34 @@ HttpSession::HttpSession(IWeb3Protocol* owner, const QString& clientId)
     , m_connectedWallets()
     , m_pKeyHashCert()
     , m_allowedMethods()
-    , m_lifetimeDays(30)
+    , m_lifetimeDays(0)
     , m_active(true)
 {
     m_connectedAt = QDateTime::currentDateTime();
-    m_expiresAt = m_connectedAt.addDays(m_lifetimeDays);
+    // lifetimeDays == 0 means session lives until app closes (no expiry)
+    m_expiresAt = QDateTime();
 }
 
 void HttpSession::touch()
 {
-    m_expiresAt = QDateTime::currentDateTime().addDays(m_lifetimeDays);
+    if(m_lifetimeDays > 0)
+    {
+        m_expiresAt = QDateTime::currentDateTime().addDays(m_lifetimeDays);
+    }
 }
 
 void HttpSession::setLifetimeDays(int days)
 {
-    m_lifetimeDays = (days > 0) ? days : 30;  // Minimum 1 day, default 30
-    m_expiresAt = m_connectedAt.addDays(m_lifetimeDays);
+    m_lifetimeDays = qMax(days, 0);
+    if(m_lifetimeDays > 0)
+    {
+        m_expiresAt = m_connectedAt.addDays(m_lifetimeDays);
+    }
+    else
+    {
+        // Session lives until app closes
+        m_expiresAt = QDateTime();
+    }
 }
 
 bool HttpSession::isMethodAllowed(const QString& method) const
@@ -81,8 +93,11 @@ QJsonObject HttpSession::toJson() const
     json["peerUrl"] = m_peerUrl;
     json["active"] = m_active;
     json["connectedAt"] = m_connectedAt.toSecsSinceEpoch();
-    json["expiresAt"] = m_expiresAt.toSecsSinceEpoch();
     json["lifetimeDays"] = m_lifetimeDays;
+    if(m_expiresAt.isValid())
+    {
+        json["expiresAt"] = m_expiresAt.toSecsSinceEpoch();
+    }
     
     // Save connected wallets
     if(!m_connectedWallets.isEmpty())
@@ -117,8 +132,19 @@ bool HttpSession::fromJson(const QJsonObject& json)
     m_peerUrl = json["peerUrl"].toString();
     m_active = json["active"].toBool(true);
     m_connectedAt = QDateTime::fromSecsSinceEpoch(json["connectedAt"].toVariant().toLongLong());
-    m_expiresAt = QDateTime::fromSecsSinceEpoch(json["expiresAt"].toVariant().toLongLong());
-    m_lifetimeDays = json["lifetimeDays"].toInt(30);
+    m_lifetimeDays = json["lifetimeDays"].toInt(0);
+    if(json.contains("expiresAt"))
+    {
+        m_expiresAt = QDateTime::fromSecsSinceEpoch(json["expiresAt"].toVariant().toLongLong());
+    }
+    else if(m_lifetimeDays > 0)
+    {
+        m_expiresAt = m_connectedAt.addDays(m_lifetimeDays);
+    }
+    else
+    {
+        m_expiresAt = QDateTime();
+    }
     
     // Restore connected wallets
     if(json.contains("connectedWallets"))
