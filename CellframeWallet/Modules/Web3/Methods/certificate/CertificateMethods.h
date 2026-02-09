@@ -53,7 +53,7 @@ public:
                 .description("Certificate name"),
             Param::Optional("certType", ParamType::String)
                 .aliases({"type"})
-                .internalKey(Dap::KeysParam::CERT_TYPE)
+                .internalKey(Dap::KeysParam::SIGN_CERT)
                 .description("Certificate type (sig_dil, sig_bliss, sig_picnic)"),
             Param::Optional("category", ParamType::String)
                 .aliases({"categoryCert"})
