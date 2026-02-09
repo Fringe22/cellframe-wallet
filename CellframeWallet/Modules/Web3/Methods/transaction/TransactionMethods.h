@@ -199,9 +199,9 @@ public:
                 .aliases({"hashTx", "tx_hash", "tx"})
                 .internalKey(Dap::KeysParam::TX_HASH)
                 .description("Conditional transaction hash to refill"),
-            Param::Required("fee", ParamType::String)
+            Param::Optional("fee", ParamType::String)
                 .internalKey(Dap::KeysParam::FEE)
-                .description("Transaction fee in datoshi"),
+                .description("Transaction fee (optional, uses median if not set)"),
         };
     }
     
@@ -231,9 +231,9 @@ public:
                 .aliases({"hashTx", "tx_hash", "hashes"})
                 .internalKey(Dap::KeysParam::TX_HASH)
                 .description("Conditional transaction hash(es) to remove"),
-            Param::Required("fee", ParamType::String)
+            Param::Optional("fee", ParamType::String)
                 .internalKey(Dap::KeysParam::FEE)
-                .description("Transaction fee in datoshi"),
+                .description("Transaction fee (optional, uses median if not set)"),
             Param::Required("srv_uid", ParamType::String)
                 .internalKey(Dap::KeysParam::SRV_UID)
                 .description("Service UID (e.g., 1 for VPN)"),

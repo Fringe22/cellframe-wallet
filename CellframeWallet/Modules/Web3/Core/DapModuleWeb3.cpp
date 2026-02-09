@@ -493,16 +493,13 @@ void DapModuleWeb3::approveProposal(const QString& proposalId, const QVariantMap
     QString protocolId = proposal.value("protocol").toString();
     
     // Build approval params - merge user params with system data
+    // If "wallets" not specified - session has no restrictions (access to all wallets)
+    // If "wallets" specified - session is restricted to listed wallets only
     QVariantMap params = userParams;
     
-    // Add available wallets if not specified by user
-    if(!params.contains("wallets")) 
-    {
-        params["wallets"] = getAvailableWallets();
-    }
-    
     qInfo() << LOG_TAG << "Approving proposal:" << proposalId 
-            << "protocol:" << protocolId;
+            << "protocol:" << protocolId
+            << "restricted wallets:" << params.contains("wallets");
     
     // Route to protocol - it will create/update session with these params
     if(auto* proto = m_protocolsMap.value(protocolId))
