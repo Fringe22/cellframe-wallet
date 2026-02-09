@@ -1,6 +1,10 @@
 #!/bin/bash
 set -e
 
+# Ensure TMPDIR exists (required for Java-based tools like iTMSTransporter)
+export TMPDIR="${TMPDIR:-/tmp}"
+mkdir -p "$TMPDIR" 2>/dev/null || true
+
 # TestFlight Publishing Script for Cellframe Wallet
 # Usage: ./publish.sh <ipa_file> <sign_config>
 # Example: ./publish.sh build_ios_release/cellframe-wallet_4.1-7_universal.ipa /opt/buildtools/sign/demlabs_appstore.sh
@@ -129,9 +133,17 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
     exit 1
 fi
 
-# Find upload tool (iTMSTransporter or altool)
+# Find upload tool (altool preferred, iTMSTransporter as fallback)
 # Sets UPLOAD_TOOL and UPLOAD_TOOL_TYPE global variables
 find_upload_tool() {
+    # Prefer altool - it's more reliable and doesn't have TMPDIR issues
+    if xcrun altool --version &> /dev/null 2>&1; then
+        UPLOAD_TOOL="xcrun altool"
+        UPLOAD_TOOL_TYPE="altool"
+        return 0
+    fi
+    
+    # Fallback to iTMSTransporter (may have TMPDIR issues)
     # Check common locations for iTMSTransporter
     local ITMS_PATHS=(
         "/Applications/Transporter.app/Contents/itms/bin/iTMSTransporter"
@@ -143,6 +155,9 @@ find_upload_tool() {
         if [ -x "$path" ]; then
             UPLOAD_TOOL="$path"
             UPLOAD_TOOL_TYPE="itms"
+            # Ensure TMPDIR exists for iTMSTransporter
+            export TMPDIR="${TMPDIR:-/tmp}"
+            mkdir -p "$TMPDIR" 2>/dev/null || true
             return 0
         fi
     done
@@ -151,13 +166,9 @@ find_upload_tool() {
     if xcrun --find iTMSTransporter &> /dev/null; then
         UPLOAD_TOOL=$(xcrun --find iTMSTransporter)
         UPLOAD_TOOL_TYPE="itms"
-        return 0
-    fi
-    
-    # Fallback to altool (deprecated but still works)
-    if xcrun altool --version &> /dev/null; then
-        UPLOAD_TOOL="xcrun altool"
-        UPLOAD_TOOL_TYPE="altool"
+        # Ensure TMPDIR exists for iTMSTransporter
+        export TMPDIR="${TMPDIR:-/tmp}"
+        mkdir -p "$TMPDIR" 2>/dev/null || true
         return 0
     fi
     
@@ -181,11 +192,11 @@ check_required_tools() {
         exit 1
     fi
     
-    if [ "$UPLOAD_TOOL_TYPE" = "itms" ]; then
-        log_info "Found iTMSTransporter at: $UPLOAD_TOOL"
+    if [ "$UPLOAD_TOOL_TYPE" = "altool" ]; then
+        log_info "Using altool for upload (recommended)"
     else
-        log_info "Using altool (deprecated, but available)"
-        log_warning "Consider installing Transporter for better reliability"
+        log_info "Found iTMSTransporter at: $UPLOAD_TOOL"
+        log_warning "Using iTMSTransporter (may have TMPDIR issues on some systems)"
     fi
     
     if ! command -v security &> /dev/null; then

@@ -34,6 +34,34 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     auto walletManager = getWalletManager();
     connect(walletManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleTxExplorer::cleareData);
     connect(m_historyProxyModel, &DapHistoryProxyModel::sigUpdatedFiltrNetwork, this, &DapModuleTxExplorer::slotFiltrNetworkAccept);
+    
+    // Handle wallet list changes (e.g., when last wallet is deleted)
+    connect(walletManager, &DapWalletsManager::walletListChanged, this, [this]()
+    {
+        auto* walletManager = getWalletManager();
+        if (walletManager && walletManager->getWalletsInfo().isEmpty())
+        {
+            qDebug() << "[DapModuleTxExplorer] All wallets deleted - hiding spinner";
+            m_cacheManager->stopAllUpdates();
+            m_historyModel->clear();
+            setIsUpdating(false);
+            setDataIsLoad(true); // Hide spinner when no wallets exist
+        }
+    });
+    
+    // Connect to walletInfoChanged to update history when wallet addresses become available
+    connect(walletManager, &DapWalletsManager::walletInfoChanged, this, [this](const QString& wallet, const QString& network)
+    {
+        Q_UNUSED(network)
+        QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+        if (!currentWallet.isEmpty() && wallet == currentWallet)
+        {
+            // Wallet info updated for current wallet - try to update history again
+            // This handles the case when wallet addresses weren't available during initial updateHistory()
+            updateWalletAddresses();
+            m_cacheManager->requestUpdate();
+        }
+    });
 
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this]()
     {
@@ -95,7 +123,16 @@ void DapModuleTxExplorer::initConnect()
             {
                 if(!m_modulesCtrl->isNodeWorking())
                 {
-                    this->cleareData();
+                    // Node stopped working - stop updates and show cached data (or empty state)
+                    m_cacheManager->stopAllUpdates();
+                    m_historyModel->clear();
+                    setIsUpdating(false);
+                    setDataIsLoad(true); // Hide spinner - show whatever we have (cached or empty)
+                }
+                else
+                {
+                    // Node started working again - reload data
+                    cleareData();
                 }
             });
 
@@ -459,6 +496,23 @@ void DapModuleTxExplorer::cleareData()
 
     // Reset last addresses to force update on wallet change
     m_lastAddresses.clear();
+
+    // Check if wallet is available before trying to load
+    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+    if (walletName.isEmpty())
+    {
+        m_historyModel->clear();
+        // Only hide loader if we know there are no wallets available (not just during transition)
+        // Check if wallet model is empty - this indicates no wallets exist
+        auto* walletManager = getWalletManager();
+        if (walletManager && walletManager->getWalletsInfo().isEmpty())
+        {
+            setDataIsLoad(true);
+        }
+        setIsUpdating(false);
+        return;
+    }
+
     updateWalletAddresses();
 
     // Try to load from cache first - if cached data exists, show it immediately
@@ -476,8 +530,24 @@ void DapModuleTxExplorer::cleareData()
 
 void DapModuleTxExplorer::slotDataIsLoadReset()
 {
+    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
     const auto& walletInfo = getWalletManager()->getCurrentWalletInfo();
     bool isLoad = walletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY;
+
+    // If no wallet is selected, only hide loader if we know there are no wallets available
+    if (walletName.isEmpty())
+    {
+        auto* walletManager = getWalletManager();
+        if (walletManager && walletManager->getWalletsInfo().isEmpty())
+        {
+            isLoad = true;  // No wallets at all - hide loader
+        }
+        else
+        {
+            isLoad = false;  // Wallets exist but not selected yet - keep loader
+        }
+    }
+
     setDataIsLoad(isLoad);
 }
 
@@ -494,6 +564,23 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
 
 void DapModuleTxExplorer::updateHistory()
 {
+    QString walletName = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
+
+    // If no wallet available, check if we should hide loader
+    if (walletName.isEmpty())
+    {
+        // Only hide loader if we know there are no wallets available (not just during transition)
+        auto* walletManager = getWalletManager();
+        if (walletManager && walletManager->getWalletsInfo().isEmpty())
+        {
+            setDataIsLoad(true);
+        }
+        setIsUpdating(false);
+        return;
+    }
+
+    // Show loader while loading data
+    setDataIsLoad(false);
     setIsUpdating(true);
     updateWalletAddresses();
     m_cacheManager->requestUpdate();

@@ -112,19 +112,24 @@ bool DapCertificatesProxyModel::filterAcceptsRow(int source_row, const QModelInd
         return true;
     }
 
-    // Handle "all" filter - show everything
-    if(m_filterType == FILTER_ALL)
-    {
-        return true;
-    }
-
-    // Get certificate item
+    // Get certificate item - need it for both type and name filtering
     if(source_row >= model->size())
     {
         return false;
     }
     
     const DapCertificateItem& item = model->getItem(source_row);
+
+    // Handle "all" filter - show everything but still apply name filter
+    if(m_filterType == FILTER_ALL)
+    {
+        // Apply name filter even for "all" type filter
+        if(!m_nameFilter.isEmpty())
+        {
+            return item.completeBaseName.contains(m_nameFilter, Qt::CaseInsensitive);
+        }
+        return true;
+    }
     
     // Check if item matches current filter (type + name)
     bool matches = matchesFilter(item.privacy, item.ownership, item.completeBaseName);

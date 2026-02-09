@@ -54,26 +54,24 @@ Drawer {
             Layout.fillWidth: true
             Layout.preferredHeight: 50 * guiApp.scaleFactor
 
-            RowLayout
-            {
-                anchors.fill: parent
-                anchors.rightMargin: 16 * guiApp.scaleFactor
-                Item {
-                    Layout.fillWidth: true
-                }
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 40 * guiApp.scaleFactor
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Networks")
+                color: currTheme.white
+                font: mainFont.dapFont.medium18
+                scale: guiApp.scaleFactor
+            }
 
-                Text {
-                    Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-                    Layout.rightMargin: 108 * guiApp.scaleFactor
-                    text: qsTr("Networks")
-                    color: currTheme.white
-                    font: mainFont.dapFont.medium18
-                    scale: guiApp.scaleFactor
-                }
-                DapImageRender {
-                    source: pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
-                    sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
-                }
+            DapImageRender {
+                anchors.right: parent.right
+                anchors.rightMargin: 16 * guiApp.scaleFactor
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.topMargin: 13 * guiApp.scaleFactor
+                anchors.bottomMargin: 13 * guiApp.scaleFactor
+                source: pathResources + pathTheme + "/icons/new/icon_networkHover.svg"
+                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
             }
 
             MouseArea {
