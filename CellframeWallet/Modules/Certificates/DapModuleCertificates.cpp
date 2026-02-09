@@ -279,7 +279,7 @@ bool DapModuleCertificates::dataCheck(const QVariantMap &params)
     });
     if(found != items.end())
     {
-        emit errorMessageSignal(tr("A certificate with that name already exists."));
+        emit errorMessageSignal(tr("Certificate name already exists"));
         return false;
     }
     return true;
