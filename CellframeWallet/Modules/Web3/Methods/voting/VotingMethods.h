@@ -53,7 +53,7 @@ public:
                 .description("Network name"),
             Param::Required("hash", ParamType::String)
                 .aliases({"hashTx"})
-                .internalKey(Dap::KeysParam::HASH)
+                .internalKey(Dap::KeysParam::TX_HASH)
                 .description("Voting transaction hash"),
         };
     }
@@ -82,7 +82,7 @@ public:
             Param::Required("question", ParamType::String)
                 .internalKey(Dap::KeysParam::QUESTION)
                 .description("Voting topic/question"),
-            Param::Required("voteOptions", ParamType::Array)
+            Param::Required("voteOptions", ParamType::String)
                 .internalKey(Dap::KeysParam::VOTE_OPTIONS)
                 .description("Answer options"),
             Param::Optional("expire", ParamType::String)
@@ -123,9 +123,9 @@ public:
                 .description("Wallet name for fee payment"),
             Param::Required("hash", ParamType::String)
                 .aliases({"hashTx"})
-                .internalKey(Dap::KeysParam::HASH)
+                .internalKey(Dap::KeysParam::TX_HASH)
                 .description("Voting transaction hash"),
-            Param::Required("optionIdx", ParamType::Number)
+            Param::Required("optionIdx", ParamType::String)
                 .internalKey(Dap::KeysParam::OPTION_IDX)
                 .description("Answer option index (0-based)"),
             Param::Optional("certName", ParamType::String)
