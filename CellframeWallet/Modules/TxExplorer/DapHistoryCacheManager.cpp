@@ -67,8 +67,18 @@ void DapHistoryCacheManager::setPaginationParams(int limit, int offset)
 
 void DapHistoryCacheManager::onNodeModeChanged()
 {
+    // Clear all cached data
     m_addressCache.clear();
     clearCache();
+
+    // Clear current wallet data to prevent stale requests
+    m_currentWalletName.clear();
+    m_currentAddresses.clear();
+    m_currentAddressIndex = 0;
+    m_isRequestInProgress = false;
+
+    // Don't emit dataLoadStateChanged(true) here - let DapModuleTxExplorer decide
+    // when to hide loader based on actual wallet/network availability
 }
 
 void DapHistoryCacheManager::requestUpdate()
@@ -80,13 +90,19 @@ void DapHistoryCacheManager::requestUpdate()
 
     if(m_currentWalletName.isEmpty())
     {
-        qDebug() << "[DapHistoryCacheManager] requestUpdate: no wallet set";
+        qDebug() << "[DapHistoryCacheManager] requestUpdate: no wallet set - keeping loader";
+        // Don't emit dataLoadStateChanged(true) - keep loader visible
+        // Loader will be hidden when wallets are confirmed unavailable
+        emit historyUpdateCompleted();
         return;
     }
 
     if(m_currentAddresses.isEmpty())
     {
-        qDebug() << "[DapHistoryCacheManager] requestUpdate: no addresses set";
+        qDebug() << "[DapHistoryCacheManager] requestUpdate: no addresses set - keeping loader";
+        // Don't emit dataLoadStateChanged(true) - addresses may appear later
+        // when wallet info is loaded
+        emit historyUpdateCompleted();
         return;
     }
 
@@ -109,6 +125,8 @@ void DapHistoryCacheManager::requestMoreHistory()
     if(m_currentWalletName.isEmpty() || m_currentAddresses.isEmpty())
     {
         qDebug() << "[DapHistoryCacheManager] requestMoreHistory: no wallet or addresses set";
+        emit dataLoadStateChanged(true);
+        emit historyUpdateCompleted();
         return;
     }
 
@@ -162,6 +180,7 @@ void DapHistoryCacheManager::requestMoreHistory()
         qDebug() << "[DapHistoryCacheManager] requestMoreHistory: all history already loaded";
         m_isMoreUpdateMode = false;
         startUpdateTimer();
+        emit dataLoadStateChanged(true);
         emit historyUpdateCompleted();
         return;
     }
@@ -184,6 +203,7 @@ void DapHistoryCacheManager::requestNextAddress()
                         .arg(m_currentWalletName)
                         .arg(m_currentAddresses.size());
         m_currentAddressIndex = 0;
+        emit dataLoadStateChanged(true);
         emit historyUpdateCompleted();
         return;
     }
@@ -563,4 +583,11 @@ void DapHistoryCacheManager::stopUpdateTimer()
     m_timerHistoryUpdate->stop();
 }
 
+void DapHistoryCacheManager::stopAllUpdates()
+{
+    qDebug() << "[DapHistoryCacheManager] Stopping all updates";
+    m_timerHistoryUpdate->stop();
+    m_alarmHistoryRequest->stop();
+    m_isRequestInProgress = false;
+}
 

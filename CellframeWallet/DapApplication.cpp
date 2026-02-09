@@ -88,7 +88,9 @@ void DapApplication::createPaths()
     QDir dirDappsDownload(WalletStorage::DAPPS_DOWNLOAD_PATH);
     QDir dirData(WalletStorage::DATA_PATH);
     QDir dirDataWallet(WalletStorage::WALLET_PATH);
+#if !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
     QDir dirDataWalletNode(WalletStorage::WALLET_NODE_PATH);
+#endif
 
     if(!dirApp.exists())dirApp.mkpath(".");
     if(!dirLogs.exists()) dirLogs.mkpath(".");
@@ -96,14 +98,18 @@ void DapApplication::createPaths()
     if(!dirDappsDownload.exists()) dirDappsDownload.mkpath(".");
     if(!dirData.exists()) dirData.mkpath(".");
     if(!dirDataWallet.exists()) dirDataWallet.mkpath(".");
+#if !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
     if(!dirDataWalletNode.exists()) dirDataWalletNode.mkpath(".");
+#endif
 
     qDebug()<<"App Data Dirs";
     qDebug()<<"Logs       - " << dirLogs.path();
     qDebug()<<"Dapps      - " << dirDapps.path();
     qDebug()<<"Data       - " << dirData.path();
     qDebug()<<"Wallet     - " << dirDataWallet.path();
+#if !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
     qDebug()<<"WalletNode - " << dirDataWalletNode.path();
+#endif
 }
 
 void DapApplication::setRPCAddress(const QString& address)

@@ -43,20 +43,20 @@ Item {
             "bttnIcoHover": "transactions_hover.svg",
             "url": txExplorerPage
         },
-        {
-            "name": qsTr("DEX"),
-            "systemName": "DEX",
-            "bttnIco": "dex.svg",
-            "bttnIcoHover": "dex_hover.svg",
-            "url": dexPage
-        },
-        {
-            "name": qsTr("dApps"),
-            "systemName": "dApps",
-            "bttnIco": "daps.svg",
-            "bttnIcoHover": "daps_hover.svg",
-            "url": dAppsPage
-        },
+        // {
+        //     "name": qsTr("DEX"),
+        //     "systemName": "DEX",
+        //     "bttnIco": "dex.svg",
+        //     "bttnIcoHover": "dex_hover.svg",
+        //     "url": dexPage
+        // },
+        // {
+        //     "name": qsTr("dApps"),
+        //     "systemName": "dApps",
+        //     "bttnIco": "daps.svg",
+        //     "bttnIcoHover": "daps_hover.svg",
+        //     "url": dAppsPage
+        // },
         {
             "name": qsTr("Settings"),
             "systemName": "Settings",
@@ -230,61 +230,61 @@ Item {
             }
         }
 
-        // Static button 2 - DEX
-        Item {
-            id: button2
-            property bool isPushed: pushedPage === 2
+        // // Static button 2 - DEX
+        // Item {
+        //     id: button2
+        //     property bool isPushed: pushedPage === 2
 
-            width: buttonRow.width / mainButtonsModel.length
-            height: 50 * guiApp.scaleFactor
+        //     width: buttonRow.width / mainButtonsModel.length
+        //     height: 50 * guiApp.scaleFactor
 
-            ColumnLayout{
-                anchors.fill: parent
-                anchors.topMargin: 7 * guiApp.scaleFactor
-                spacing: 3 * guiApp.scaleFactor
+        //     ColumnLayout{
+        //         anchors.fill: parent
+        //         anchors.topMargin: 7 * guiApp.scaleFactor
+        //         spacing: 3 * guiApp.scaleFactor
 
-                Image {
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
-                    source: button2.isPushed? pathResources + pathTheme + "/icons/navigation/dex_hover.svg":
-                                              pathResources + pathTheme + "/icons/navigation/dex.svg"
-                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
-                }
+        //         Image {
+        //             Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
+        //             source: button2.isPushed? pathResources + pathTheme + "/icons/navigation/dex_hover.svg":
+        //                                       pathResources + pathTheme + "/icons/navigation/dex.svg"
+        //             sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+        //         }
 
-                Text {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Qt.AlignHCenter
-                    text: qsTr("DEX")
-                    color: button2.isPushed ? currTheme.lime : currTheme.white
-                    font: mainFont.dapFont.medium10
-                }
-                Item{Layout.fillHeight: true}
-            }
+        //         Text {
+        //             Layout.fillWidth: true
+        //             horizontalAlignment: Qt.AlignHCenter
+        //             text: qsTr("DEX")
+        //             color: button2.isPushed ? currTheme.lime : currTheme.white
+        //             font: mainFont.dapFont.medium10
+        //         }
+        //         Item{Layout.fillHeight: true}
+        //     }
 
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    if(pushedPage !== 2) {
-                        pushedPage = 2;
-                        stackView.setInitialItem(dexPage)
-                        stackView.isDappLoad = false
-                    }
-                }
-            }
-        }
+        //     MouseArea {
+        //         anchors.fill: parent
+        //         hoverEnabled: true
+        //         onClicked: {
+        //             if(pushedPage !== 2) {
+        //                 pushedPage = 2;
+        //                 stackView.setInitialItem(dexPage)
+        //                 stackView.isDappLoad = false
+        //             }
+        //         }
+        //     }
+        // }
 
-        // Static button 3 - dApps
-        Item {
-            id: button3
-            property bool isPushed: pushedPage === 3
+        // // Static button 3 - dApps
+        // Item {
+        //     id: button3
+        //     property bool isPushed: pushedPage === 3
 
-            width: buttonRow.width / mainButtonsModel.length
-            height: 50 * guiApp.scaleFactor
+        //     width: buttonRow.width / mainButtonsModel.length
+        //     height: 50 * guiApp.scaleFactor
 
-            ColumnLayout{
-                anchors.fill: parent
-                anchors.topMargin: 7 * guiApp.scaleFactor
-                spacing: 3 * guiApp.scaleFactor
+        //     ColumnLayout{
+        //         anchors.fill: parent
+        //         anchors.topMargin: 7 * guiApp.scaleFactor
+        //         spacing: 3 * guiApp.scaleFactor
 
                 Item {
                     Layout.alignment: Qt.AlignHCenter
@@ -320,28 +320,28 @@ Item {
                     }
                 }
 
-                Text {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Qt.AlignHCenter
-                    text: qsTr("dApps")
-                    color: button3.isPushed ? currTheme.lime : currTheme.white
-                    font: mainFont.dapFont.medium10
-                }
-                Item{Layout.fillHeight: true}
-            }
+        //         Text {
+        //             Layout.fillWidth: true
+        //             horizontalAlignment: Qt.AlignHCenter
+        //             text: qsTr("dApps")
+        //             color: button3.isPushed ? currTheme.lime : currTheme.white
+        //             font: mainFont.dapFont.medium10
+        //         }
+        //         Item{Layout.fillHeight: true}
+        //     }
 
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    if(pushedPage !== 3) {
-                        pushedPage = 3;
-                        stackView.setInitialItem(dAppsPage)
-                        stackView.isDappLoad = false
-                    }
-                }
-            }
-        }
+        //     MouseArea {
+        //         anchors.fill: parent
+        //         hoverEnabled: true
+        //         onClicked: {
+        //             if(pushedPage !== 3) {
+        //                 pushedPage = 3;
+        //                 stackView.setInitialItem(dAppsPage)
+        //                 stackView.isDappLoad = false
+        //             }
+        //         }
+        //     }
+        // }
 
         // Static button 4 - Settings
         Item {

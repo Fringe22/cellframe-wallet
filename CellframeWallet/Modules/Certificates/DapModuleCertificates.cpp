@@ -190,15 +190,20 @@ void DapModuleCertificates::exportCertificateToDirectory(const QString& certFile
         return;
     }
 
-    // Build minimal success result JSON
+    // Build success result JSON matching createSuccessResult format
     QJsonObject data;
     data.insert("filePath", destPath);
     data.insert("fileName", srcInfo.fileName());
-    data.insert("status", "OK");
-    QJsonObject result;
-    result.insert("result", data);
-    QJsonDocument doc(result);
-    emit copyCertificateResult(doc.toJson());
+    
+    QJsonObject resultData;
+    resultData.insert("status", "OK");
+    resultData.insert("errorMessage", QString());
+    resultData.insert("data", data);
+    
+    QJsonObject resultObj;
+    resultObj.insert("result", resultData);
+    QJsonDocument doc(resultObj);
+    emit exportCertificateResult(QVariant(doc.toJson()));
 }
 
 

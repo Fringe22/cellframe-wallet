@@ -771,7 +771,7 @@ Rectangle {
                         id: menuButton
                         pathScreen: page
                         onPushPage: function (pageUrl) {
-                            if (pageUrl !== mainScreenStack.currentActivePage)
+                            if (pageUrl !== currentActivePage)
                             {
                                 mainScreenStack.setInitialItem(pageUrl);
                             }
@@ -1035,7 +1035,7 @@ Rectangle {
 
             if(app.nodeMode !== 0) 
             {
-                if((tabTag === "Console" || tabTag === "DEX") && app.nodeMode === 2) 
+                if(tabTag === "Console" && app.nodeMode === 2) 
                 {
                     modelMenuTab.setProperty(j, "showTab", false);
                 }

@@ -231,7 +231,7 @@ DapLogsModel::Item DapModuleLog::parseLine(const QString &line)
 
     DapLogsModel::Item item;
     item.type = match.captured(3);
-    item.info = match.captured(5);
+    item.info = match.captured(5).trimmed();
     item.file = match.captured(4);
     item.time = match.captured(2);
     item.isFilled = true;

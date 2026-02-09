@@ -53,6 +53,18 @@ public:
 
     Q_INVOKABLE void requestOrderDelete(const QString& network, const QString& hash, const QString &fee, const QString &tokenName, const QString &amount);
 
+    Q_INVOKABLE void startTxListTimer();
+    Q_INVOKABLE void stopTxListTimer();
+
+    Q_INVOKABLE void manualRefreshOrders();
+    Q_INVOKABLE virtual void manualRefreshMain();
+
+    Q_PROPERTY(QString ordersLastUpdateTime READ getOrdersLastUpdateTime NOTIFY ordersLastUpdateTimeChanged)
+    QString getOrdersLastUpdateTime() const { return m_ordersLastUpdateTime; }
+
+    Q_PROPERTY(QString mainLastUpdateTime READ getMainLastUpdateTime NOTIFY mainLastUpdateTimeChanged)
+    QString getMainLastUpdateTime() const { return m_mainLastUpdateTime; }
+
     Q_PROPERTY(QString networkFilter READ getNetworkFilterText WRITE setNetworkFilterText NOTIFY networkFilterChanged)
     Q_INVOKABLE QString getNetworkFilterText() const { return m_networkFilter; }
 
@@ -101,6 +113,10 @@ public:
     bool getWalletInfoIsLoad(){return m_walletInfoIsLoad;}
     void setWalletInfoIsLoad(bool isLoad);
 
+    Q_PROPERTY(bool orderBookIsLoad READ getOrderBookIsLoad NOTIFY orderBookIsLoadChanged)
+    bool getOrderBookIsLoad() const { return m_orderBookIsLoad; }
+    void setOrderBookIsLoad(bool isLoad);
+
     Q_PROPERTY(QString balance        READ getBalance   NOTIFY currentBalanceChanged)
     Q_INVOKABLE QString getBalance(const QString& tokenName = "") const;
     Q_INVOKABLE void updateBalance();
@@ -129,9 +145,13 @@ signals:
     void currentBalanceChanged();
 
     void walletInfoIsLoadChanged();
+    void orderBookIsLoadChanged();
     void rcvXchangeOrderPurchase(const QVariant& rcvData);
     void rcvXchangeCreate(const QVariant& rcvData);
     void rcvXchangeRemove(const QVariant& rcvData);
+    void initRequestCompleted();
+    void ordersLastUpdateTimeChanged();
+    void mainLastUpdateTimeChanged();
 protected slots:
     void startInitData();
 
@@ -188,6 +208,8 @@ protected:
     QTimer* m_allTakenPairsUpdateTimer = nullptr;
     QTimer* m_curentTokenPairUpdateTimer = nullptr;
     QTimer* m_ordersHistoryUpdateTimer = nullptr;
+    QTimer* m_txListUpdateTimer = nullptr;
+    int m_txListTimerRefCount = 0;
 
     QByteArray m_tokenPairsCash;
     QByteArray m_ordersHistoryCash;
@@ -210,11 +232,15 @@ protected:
 
     int m_stepChartIndex = 0;
 
-    const int ALL_TOKEN_UPDATE_TIMEOUT = 60000;
-    const int CURRENT_TOKEN_UPDATE_TIMEOUT = 3000;
-    const int ORDERS_HISTORY_UPDATE_TIMEOUT = 40000;
+    const int ALL_TOKEN_UPDATE_TIMEOUT = 1200000; // 20 minutes
+    const int CURRENT_TOKEN_UPDATE_TIMEOUT = 120000; // 2 minutes
+    const int ORDERS_HISTORY_UPDATE_TIMEOUT = 120000; // 2 minutes
+    const int TX_LIST_UPDATE_TIMEOUT = 1200000; // 20 minutes
 
     const QRegularExpression REGULAR_VALID_VALUE = QRegularExpression(R"((?=.*[0-9])(?:\d+|\d*\.\d+)$)");
+
+    // Reset order book readiness flags
+    void resetOrderBookFlags();
 
 private:
     // ==================== Internal implementation (with session) ====================
@@ -225,6 +251,13 @@ private:
     void executeRequestTXList(CommandExecution::IExecutionSession* session);
 
     bool m_walletInfoIsLoad{false};
+    bool m_orderBookIsLoad{false};
+    bool m_ordersReady{false};
+    bool m_rateReady{false};
+    QString m_ordersLastUpdateTime;
+    QString m_mainLastUpdateTime;
+
+    void updateOrderBookLoadStatus();
 };
 
 #endif // DAPMODULEDEX_H

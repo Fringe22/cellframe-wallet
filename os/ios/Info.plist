@@ -43,19 +43,28 @@
     <string>iphoneos</string>
 
     <key>DTPlatformVersion</key>
-    <string>18.5</string>
+    <string>26.2</string>
 
     <key>DTSDKName</key>
-    <string>iphoneos18.5</string>
+    <string>iphoneos26.2</string>
 
     <key>DTSDKBuild</key>
-    <string>22F76</string>
+    <string>23C53</string>
 
     <key>DTXcode</key>
-    <string>1640</string>
+    <string>2620</string>
 
     <key>DTXcodeBuild</key>
-    <string>16F6</string>
+    <string>17C52</string>
+
+    <key>DTPlatformBuild</key>
+    <string>23C53</string>
+
+    <key>DTCompiler</key>
+    <string>com.apple.compilers.llvm.clang.1_0</string>
+
+    <key>BuildMachineOSBuild</key>
+    <string>25C56</string>
 
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>

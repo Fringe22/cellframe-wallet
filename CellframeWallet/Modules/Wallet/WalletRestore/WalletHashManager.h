@@ -23,12 +23,21 @@ public:
     void setContext(QQmlContext *cont);
 
     Q_INVOKABLE bool pasteClipboardWords();
+    
+#ifdef Q_OS_IOS
+    // iOS callback handlers
+    void handleIOSBackupSaveResult(const QString& fileUrl);
+    void handleIOSBackupOpenResult(const QByteArray& data, const QString& fileUrl);
+#endif
+
 signals:
     void setHashString(const QString &hash);
     void clipboardError();
     void fileError();
     void setFileName(const QString &fileName);
     void walletVersionChanged();
+    void fileSaved();
+    void fileOpened();
 
 // 24 words
 public slots:
@@ -47,6 +56,10 @@ public slots:
     void getHashForFile(QString password);
     void saveFile(const QString &fileName);
     void openFile(const QString &fileName, QString password);
+    
+    // iOS-specific methods that use native document picker
+    Q_INVOKABLE void saveFileIOS(QString walletName);
+    Q_INVOKABLE void openFileIOS(QString password);
 
 private:
     void updateWordsModelAndHash();
@@ -57,6 +70,7 @@ private:
     QString m_currentHash;
 
     QByteArray m_currentData;
+    QString m_pendingPassword; // For iOS async open operation
 
     int m_walletVersion{2}; // Default to version 2
     int words_number{24};

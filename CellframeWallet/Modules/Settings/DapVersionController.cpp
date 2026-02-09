@@ -19,7 +19,16 @@ DapVersionController::DapVersionController(QObject *parent) : QObject()
     m_latest_url = "latest.amd64";
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     os_name = "linux";
-    m_latest_url = "latest.amd64";
+    // Determine architecture based on CPU
+    QString cpuArch = QSysInfo::currentCpuArchitecture();
+    if (cpuArch == "x86_64")
+        m_latest_url = "latest.amd64";
+    else if (cpuArch == "arm64" || cpuArch == "aarch64")
+        m_latest_url = "latest.arm64";
+    else if (cpuArch == "arm" || cpuArch == "armv7l")
+        m_latest_url = "latest.armhf";
+    else
+        m_latest_url = "latest." + cpuArch;
 #elif defined Q_OS_MACOS
     os_name = "macos";
     m_latest_url = "latest.universal";
@@ -70,6 +79,12 @@ void DapVersionController::lastVersionRespond(const QVariant &rcvData)
                         .toObject()
                         .value(Dap::JsonKeys::MESSAGE)
                         .toString();
+        
+        // Emit error response to reset m_guiVersionRequest flag in DapModuleSettings
+        QJsonObject errorData;
+        errorData.insert(MESSAGE, replyObj.value(Dap::JsonKeys::ERROR_KEY).toObject().value(Dap::JsonKeys::MESSAGE).toString());
+        errorData.insert(HAS_UPDATE, false);
+        emit sigVersionInfo(QJsonDocument(errorData).toJson());
         return;
     }
     if (replyObj.contains(Dap::JsonKeys::RESULT_KEY))

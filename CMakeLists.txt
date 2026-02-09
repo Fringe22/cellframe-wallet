@@ -81,6 +81,44 @@ if(ANDROID OR IOS)
     find_package(Qt6 REQUIRED COMPONENTS Multimedia WebView)
 endif()
 
+# Fix for macOS SDK 26.0+: AGL framework was removed by Apple
+# Remove -framework AGL from all Qt6 and WrapOpenGL targets
+if(APPLE AND NOT IOS)
+    # Function to strip AGL from a target's INTERFACE_LINK_LIBRARIES
+    function(strip_agl_from_target target_name)
+        if(TARGET ${target_name})
+            get_property(_libs TARGET ${target_name} PROPERTY INTERFACE_LINK_LIBRARIES)
+            if(_libs)
+                # Handle both "-framework AGL" and full paths to AGL.framework
+                string(REPLACE "-framework AGL" "" _libs_fixed "${_libs}")
+                string(REGEX REPLACE "[^;]*/AGL\\.framework[^;]*" "" _libs_fixed "${_libs_fixed}")
+                # Clean up any empty list items
+                string(REGEX REPLACE ";+" ";" _libs_fixed "${_libs_fixed}")
+                string(REGEX REPLACE "^;" "" _libs_fixed "${_libs_fixed}")
+                string(REGEX REPLACE ";$" "" _libs_fixed "${_libs_fixed}")
+                if(NOT "${_libs}" STREQUAL "${_libs_fixed}")
+                    set_property(TARGET ${target_name} PROPERTY INTERFACE_LINK_LIBRARIES "${_libs_fixed}")
+                    message(STATUS "Removed deprecated AGL framework from ${target_name}")
+                endif()
+            endif()
+        endif()
+    endfunction()
+
+    # Qt6 targets that might reference AGL
+    set(_targets_to_fix
+        Qt6::Gui
+        Qt6::Widgets
+        Qt6::OpenGL
+        Qt6::OpenGLWidgets
+        Qt6::Quick
+        Qt6::QuickWidgets
+        WrapOpenGL::WrapOpenGL
+    )
+    foreach(_target ${_targets_to_fix})
+        strip_agl_from_target(${_target})
+    endforeach()
+endif()
+
 set(BRAND_BASE "Cellframe")
 set(BRAND_BASE_LO "cellframe")
 set(BRAND "Cellframe-Wallet")

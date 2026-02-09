@@ -13,6 +13,9 @@ DapModuleDexLightPanel::DapModuleDexLightPanel(DapModulesController *parent)
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelTokensList", m_tokenProxyModel);
     m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty("modelTokenPairRegular", m_regTokenPairsModel);
     m_proxyModel->setIsRegularType(isRegularTypePanel());
+
+    // Connect init chain signal
+    connect(this, &DapModuleDex::initRequestCompleted, this, &DapModuleDexLightPanel::processNextInitStage);
 }
 
 DapModuleDexLightPanel::~DapModuleDexLightPanel()
@@ -174,6 +177,19 @@ void DapModuleDexLightPanel::setTypePanel(const QString& type)
                     break;
                 }
             }
+        }
+        // Switched to Advanced mode - start timer if DEX is active
+        if(statusProcessing() && !m_ordersHistoryUpdateTimer->isActive())
+        {
+            m_ordersHistoryUpdateTimer->start(ORDERS_HISTORY_UPDATE_TIMEOUT);
+        }
+    }
+    else
+    {
+        // Switched to Regular mode - stop timer if no subscribers
+        if(m_ordersHistoryTimerRefCount == 0)
+        {
+            m_ordersHistoryUpdateTimer->stop();
         }
     }
 
@@ -418,4 +434,116 @@ QString DapModuleDexLightPanel::getDeltaRatePercent(const QString& rateValue)
         }
     }
     return percent;
+}
+
+void DapModuleDexLightPanel::setStatusProcessing(bool status)
+{
+    DapAbstractModule::setStatusProcessing(status);
+    if(status)
+    {
+        // Start chain of requests - first request only
+        m_initStage = InitStage::HistoryTokenPairs;
+        requestHistoryTokenPairs();
+    }
+    else
+    {
+        // Stop chain and all timers
+        m_initStage = InitStage::None;
+        m_allTakenPairsUpdateTimer->stop();
+        m_curentTokenPairUpdateTimer->stop();
+        m_ordersHistoryUpdateTimer->stop();
+        m_txListUpdateTimer->stop();
+        m_txListTimerRefCount = 0;
+        m_ordersHistoryTimerRefCount = 0;
+
+        setDataIsLoad(false);
+        resetOrderBookFlags();
+    }
+}
+
+void DapModuleDexLightPanel::startOrdersHistoryTimer()
+{
+    ++m_ordersHistoryTimerRefCount;
+    if(m_ordersHistoryTimerRefCount == 1 && isRegularTypePanel())
+    {
+        // First subscriber in Regular mode - request data and start timer
+        requestHistoryOrders();
+        m_ordersHistoryUpdateTimer->start(ORDERS_HISTORY_UPDATE_TIMEOUT);
+    }
+}
+
+void DapModuleDexLightPanel::stopOrdersHistoryTimer()
+{
+    if(m_ordersHistoryTimerRefCount > 0)
+    {
+        --m_ordersHistoryTimerRefCount;
+    }
+    if(m_ordersHistoryTimerRefCount == 0 && isRegularTypePanel())
+    {
+        // No more subscribers in Regular mode - stop timer
+        m_ordersHistoryUpdateTimer->stop();
+    }
+}
+
+void DapModuleDexLightPanel::processNextInitStage()
+{
+    // Check if DEX is still active before proceeding
+    if(!statusProcessing())
+    {
+        m_initStage = InitStage::None;
+        return;
+    }
+
+    switch(m_initStage)
+    {
+    case InitStage::HistoryTokenPairs:
+        m_initStage = InitStage::TokenPairs;
+        requestTokenPairs();
+        break;
+    case InitStage::TokenPairs:
+        m_initStage = InitStage::CurrentTokenPairs;
+        requestCurrentTokenPairs();
+        break;
+    case InitStage::CurrentTokenPairs:
+        m_initStage = InitStage::HistoryOrders;
+        requestHistoryOrders();
+        break;
+    case InitStage::HistoryOrders:
+        m_initStage = InitStage::Completed;
+        // Start timers after all requests completed
+        m_allTakenPairsUpdateTimer->start(ALL_TOKEN_UPDATE_TIMEOUT);
+        m_curentTokenPairUpdateTimer->start(CURRENT_TOKEN_UPDATE_TIMEOUT);
+        // Start orders history timer only in Advanced mode
+        if(!isRegularTypePanel())
+        {
+            m_ordersHistoryUpdateTimer->start(ORDERS_HISTORY_UPDATE_TIMEOUT);
+        }
+        break;
+    // Manual refresh stages
+    case InitStage::ManualHistoryTokenPairs:
+        m_initStage = InitStage::ManualTokenPairs;
+        requestTokenPairs();
+        break;
+    case InitStage::ManualTokenPairs:
+        m_initStage = InitStage::ManualCurrentTokenPairs;
+        requestCurrentTokenPairs();
+        break;
+    case InitStage::ManualCurrentTokenPairs:
+        m_initStage = InitStage::ManualHistoryOrders;
+        requestHistoryOrders();
+        break;
+    case InitStage::ManualHistoryOrders:
+        m_initStage = InitStage::Completed;
+        // Manual refresh completed, no need to restart timers
+        break;
+    default:
+        break;
+    }
+}
+
+void DapModuleDexLightPanel::manualRefreshMain()
+{
+    // Start sequential chain of requests for manual refresh
+    m_initStage = InitStage::ManualHistoryTokenPairs;
+    requestHistoryTokenPairs();
 }

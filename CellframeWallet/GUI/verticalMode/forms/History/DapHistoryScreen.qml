@@ -79,8 +79,8 @@ Page
 
             font: mainFont.dapFont.regular14
 
-            backgroundColorNormal: "transparent"
-            backgroundColorShow: currTheme.secondaryBackground
+            backgroundColorShow: "transparent"
+            backgroundColorNormal: currTheme.secondaryBackground
             indicatorSource: pathResources + pathTheme + "/icons/other/icon_arrowDown.svg"
 
             rightMarginIndicator: 4 * guiApp.scaleFactor

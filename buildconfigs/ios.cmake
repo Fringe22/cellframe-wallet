@@ -12,35 +12,19 @@ if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "iOS")
     message(STATUS "Detected iOS SDK version: ${SDK_VERSION}")
     
 
-    # Only include stable release SDK versions supported by App Store Connect
-    # Based on Apple's official releases as of January 2025
-    # iOS 18.2 and 18.3 are from BETA Xcode versions and NOT supported by App Store
-    set(COMPATIBLE_SDK_VERSIONS "18.0;18.1;18.4;18.5;18.6")
-    
-    set(SDK_COMPATIBLE FALSE)
-    foreach(compatible_version ${COMPATIBLE_SDK_VERSIONS})
-        if(SDK_VERSION STREQUAL compatible_version)
-            set(SDK_COMPATIBLE TRUE)
-            break()
-        endif()
-    endforeach()
-    
-    if(NOT SDK_COMPATIBLE)
+    # App Store requires iOS SDK 18+ (Xcode 16+) or iOS SDK 26+ (Xcode 26+)
+    # Check that we have a supported SDK version
+    if(SDK_VERSION VERSION_LESS "18.0")
         message(FATAL_ERROR "
-❌ ERROR: iOS SDK version ${SDK_VERSION} is NOT compatible with TestFlight submission
+❌ ERROR: iOS SDK version ${SDK_VERSION} is too old for App Store submission
 
-   TestFlight requires Release Candidate (RC) SDK versions, not beta versions
-   Your SDK version ${SDK_VERSION} is from Xcode 16.2 (beta) which is NOT supported
+   App Store requires iOS SDK 18+ (Xcode 16+) or later.
+   Current SDK: ${SDK_VERSION}
    
-   SUPPORTED VERSIONS:
-   - Xcode 16.4 with iOS SDK 18.x (Recommended)
-   - Xcode 16.3 with iOS SDK 18.x
-   
-   SOLUTION: Install Xcode 16.4 from:
-   https://developer.apple.com/download/all/?q=Xcode%2016.4
+   SOLUTION: Update to Xcode 16+ or Xcode 26+
 ")
     else()
-        message(STATUS "✅ iOS SDK version ${SDK_VERSION} is compatible with TestFlight submission")
+        message(STATUS "✅ iOS SDK version ${SDK_VERSION} is compatible with App Store submission")
     endif()
     if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator")
         set(QT_UIKIT_SDK "iphonesimulator")
@@ -50,40 +34,13 @@ if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "iOS")
             OUTPUT_STRIP_TRAILING_WHITESPACE
         )
     else()
-            # Force use of iOS SDK 18.x for App Store compatibility (REQUIRED since April 2025)
-    # Try to find a compatible SDK version - Apple requires iOS 18.x SDK
-    execute_process(
-        COMMAND xcrun --sdk iphoneos --show-sdk-path
-        OUTPUT_VARIABLE SDK_PATH
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    
-    # CRITICAL: Force use of iOS SDK 18.x for TestFlight compatibility (Apple requirement)
-    # Check if we have Xcode 16+ with iOS SDK 18.x
-    if(EXISTS "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk")
-        set(SDK_PATH "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk")
-        message(STATUS "✅ Using iOS SDK 18.5 for TestFlight compatibility")
-    elseif(EXISTS "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.4.sdk")
-        set(SDK_PATH "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.4.sdk")
-        message(STATUS "✅ Using iOS SDK 18.4 for TestFlight compatibility")
-    elseif(EXISTS "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.3.sdk")
-        set(SDK_PATH "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.3.sdk")
-        message(STATUS "✅ Using iOS SDK 18.3 for TestFlight compatibility")
-    elseif(EXISTS "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.2.sdk")
-        set(SDK_PATH "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.2.sdk")
-        message(STATUS "✅ Using iOS SDK 18.2 for TestFlight compatibility")
-    elseif(EXISTS "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.1.sdk")
-        set(SDK_PATH "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.1.sdk")
-        message(STATUS "✅ Using iOS SDK 18.1 for TestFlight compatibility")
-    elseif(EXISTS "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk")
-        set(SDK_PATH "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk")
-        message(STATUS "✅ Using iOS SDK 18.0 for TestFlight compatibility")
-    else()
-        message(FATAL_ERROR "❌ No iOS SDK 18.x found. Apple requires iOS 18 SDK (Xcode 16+) for TestFlight submissions since April 2025.")
-    endif()
-        
-        # Add additional flags to help with SDK compatibility
-        add_definitions(-DIOS_SDK_COMPATIBILITY_MODE)
+        # Use the current iOS SDK from xcrun (supports SDK 18+ and 26+)
+        execute_process(
+            COMMAND xcrun --sdk iphoneos --show-sdk-path
+            OUTPUT_VARIABLE SDK_PATH
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        message(STATUS "✅ Using iOS SDK from: ${SDK_PATH}")
     endif()
     set(CMAKE_OSX_SYSROOT "${SDK_PATH}" CACHE STRING "iOS SDK path" FORCE)
 endif()
@@ -150,6 +107,13 @@ set(ASSET_CATALOG_PATH "${CMAKE_SOURCE_DIR}/os/ios/Images.xcassets")
 set(APP_BUNDLE_PATH "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.app")
 set(SOURCE_ICON "${ASSET_CATALOG_PATH}/AppIcon.appiconset/icon-1024.png")
 
+# Find ImageMagick with full path (Xcode doesn't inherit Homebrew PATH)
+find_program(MAGICK_EXECUTABLE magick
+    HINTS /opt/homebrew/bin /usr/local/bin
+    REQUIRED
+)
+message(STATUS "Found ImageMagick: ${MAGICK_EXECUTABLE}")
+
 # Create the EXACT icon files Apple expects with correct naming
 add_custom_command(
     OUTPUT 
@@ -159,13 +123,13 @@ add_custom_command(
         "${APP_BUNDLE_PATH}/Icon-1024.png"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${APP_BUNDLE_PATH}"
     # Create 120x120 icon for iPhone using Apple's exact naming convention
-    COMMAND magick "${SOURCE_ICON}" -resize 120x120 "${APP_BUNDLE_PATH}/Icon-60@2x.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 120x120 "${APP_BUNDLE_PATH}/Icon-60@2x.png"
     # Create 167x167 icon for iPad Pro using Apple's exact naming convention  
-    COMMAND magick "${SOURCE_ICON}" -resize 167x167 "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 167x167 "${APP_BUNDLE_PATH}/Icon-83.5@2x~ipad.png"
     # Create 152x152 icon for iPad using Apple's exact naming convention
-    COMMAND magick "${SOURCE_ICON}" -resize 152x152 "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 152x152 "${APP_BUNDLE_PATH}/Icon-76@2x~ipad.png"
     # Create 1024x1024 icon for App Store using Apple's exact naming convention
-    COMMAND magick "${SOURCE_ICON}" -resize 1024x1024 "${APP_BUNDLE_PATH}/Icon-1024.png"
+    COMMAND "${MAGICK_EXECUTABLE}" "${SOURCE_ICON}" -resize 1024x1024 "${APP_BUNDLE_PATH}/Icon-1024.png"
     DEPENDS "${SOURCE_ICON}"
     COMMENT "Creating iOS icons with Apple's exact legacy naming conventions for TestFlight compatibility"
     VERBATIM

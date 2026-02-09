@@ -525,6 +525,7 @@
         <file>horizontalMode/forms/Stock/parts/DapPairComboBox/DapPairComboBox.qml</file>
         <file>horizontalMode/forms/Stock/parts/DapPairComboBox/SearchElement.qml</file>
         <file>horizontalMode/forms/Stock/parts/MyOrders/logic/LogicMyOrders.qml</file>
+        <file>horizontalMode/forms/Stock/parts/MyOrders/parts/DapRefreshButton.qml</file>
         <file>horizontalMode/forms/Stock/parts/MyOrders/parts/DetailsText.qml</file>
         <file>horizontalMode/forms/Stock/parts/MyOrders/parts/HeaderBigLabel.qml</file>
         <file>horizontalMode/forms/Stock/parts/MyOrders/parts/HeaderLabel.qml</file>

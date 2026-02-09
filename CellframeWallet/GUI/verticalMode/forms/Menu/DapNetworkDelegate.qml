@@ -129,7 +129,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 font: mainFont.dapFont.regular12
-                text: networkState
+                text: displayNetworkState
                 Layout.alignment: Qt.AlignHCenter
                 color: currTheme.white
             }
@@ -148,7 +148,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: targetState
+                text: displayTargetState
                 font: mainFont.dapFont.regular12
                 Layout.alignment: Qt.AlignHCenter
                 color: currTheme.white

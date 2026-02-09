@@ -58,13 +58,20 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         checkCurrentNetwork();
     });
 
-    // Connect to node mode change signal to reset outdated popup flag
+    // Connect to node mode change signal to reset outdated popup flag and clear wallet data
     connect(m_modulesCtrl, &DapModulesController::sigNodeModeChagned, this, [this] ()
     {
-        qDebug() << "[DapModuleWallet] Node mode changed, resetting outdated popup flag";
-        if (m_outdatedChecker) {
+        qDebug() << "[DapModuleWallet] Node mode changed, clearing wallet data";
+        if (m_outdatedChecker)
+        {
             m_outdatedChecker->resetPopupShownFlag();
         }
+        // Clear wallet models to remove stale data from previous mode
+        m_walletModel->clear();
+        m_infoWallet->clear();
+        m_tokenModel->updateAllToken({});
+        // Reset dataIsLoad to show loader while new data loads
+        setDataIsLoad(false);
     });
     connect(dataManager->getFeeManager(), &DapFeeManagerBase::feeUpdated,
             this, &DapModuleWallet::slotFeeUpdated);
@@ -125,6 +132,20 @@ void DapModuleWallet::slotFeeUpdated()
 void DapModuleWallet::walletListChangedSlot()
 {
     auto &walletsInfo = getWalletsInfo();
+
+    // If no networks available, clear wallet list and hide loader
+    // This handles Remote mode without node connection
+    if (getNetworkList().isEmpty())
+    {
+        m_walletModel->clear();
+        m_infoWallet->clear();
+        m_tokenModel->updateAllToken({});
+        setCurrentWallet(-1);
+        setDataIsLoad(true);
+        emit listWalletChanged();
+        return;
+    }
+
     m_walletModel->updateWallets(walletsInfo);
     int index = getIndexWallet(getCurrentWallet().second);
     if (!m_isFirstUpdate)
@@ -145,12 +166,16 @@ void DapModuleWallet::walletListChangedSlot()
         else
         {
             setCurrentWallet(-1);
+            // No wallets - stop showing loader
+            setDataIsLoad(true);
         }
         m_isFirstUpdate = true;
     }
     else if (walletsInfo.isEmpty())
     {
         setCurrentWallet(-1);
+        // No wallets - stop showing loader
+        setDataIsLoad(true);
     }
     else if (index == -1)
     {
@@ -192,7 +217,8 @@ void DapModuleWallet::walletInfoChangedSlot(const QString &walletName, const QSt
         m_infoWallet->updateModel(walletInfo);
         emit walletsModelChanged(walletName);
 
-        setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
+        bool isLoad = walletInfo[getCurrentNetworkName()].isLoad;
+        setDataIsLoad(isLoad);
 
         setWalletTokenModel(getCurrentNetworkName());
     }

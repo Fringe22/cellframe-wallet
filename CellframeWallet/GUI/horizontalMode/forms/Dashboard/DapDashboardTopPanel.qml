@@ -226,7 +226,7 @@ Controls.DapTopPanel {
             color: currTheme.gray
             Layout.leftMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignLeft
-            visible: !isLoading
+            visible: !isLoading && statusProtected !== "non-Active"
         }
 
         Text {
@@ -238,7 +238,7 @@ Controls.DapTopPanel {
             Layout.leftMargin: 4 * guiApp.scaleFactor
             Layout.maximumWidth: 300 * guiApp.scaleFactor
             elide: Qt.ElideMiddle
-            visible: !isLoading
+            visible: !isLoading && statusProtected !== "non-Active"
 
             Widgets.DapCustomToolTip{
                 visible: addrArea.containsMouse || addrImgArea.containsMouse
