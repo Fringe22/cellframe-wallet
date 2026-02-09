@@ -39,7 +39,6 @@ Rectangle {
 
     property string currentActivePage: dashboardScreenPath
 
-
     property alias tryCreatePasswordWalletPopup: tryCreatePasswordWalletPopup
     property alias createPasswordWalletPopup: createPasswordWalletPopup
     property alias walletActivatePopup: walletActivatePopup

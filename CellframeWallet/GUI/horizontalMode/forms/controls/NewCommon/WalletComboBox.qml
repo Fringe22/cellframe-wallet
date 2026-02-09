@@ -112,7 +112,7 @@ ComboBox
         required property var model
 
         property bool isSelected: control.currentIndex === delegateItem.index
-        property bool useActiveStyle: delegateItem.hovered || delegateItem.isSelected
+        property bool isHovered: delegateItem.hovered
 
         contentItem: RowLayout
         {
@@ -131,9 +131,7 @@ ComboBox
                 verticalAlignment: Text.AlignVCenter
                 text: delegateItem.model.walletName || ""
                 font: control.font
-                color: delegateItem.useActiveStyle
-                       ? currTheme.mainBackground 
-                       : control.textColor
+                color: control.textColor
                 elide: Text.ElideRight
             }
 
@@ -145,9 +143,7 @@ ComboBox
                 Layout.preferredHeight: 20 * pt
                 Layout.rightMargin: statusIcon.visible ? 0 : 8 * pt
                 visible: delegateItem.model.isSignatureOutdated || false
-                source: delegateItem.useActiveStyle
-                        ? pathResources + pathTheme + "/icons/other/warning_black.svg"
-                        : pathResources + pathTheme + "/icons/other/warning.svg"
+                source: pathResources + pathTheme + "/icons/other/warning.svg"
                 sourceSize: Qt.size(20 * pt, 20 * pt)
                 mipmap: true
             }
@@ -163,10 +159,7 @@ ComboBox
                 visible: (delegateItem.model.statusProtected || "") !== ""
                 source: {
                     var isActive = delegateItem.model.statusProtected === "Active"
-                    if (delegateItem.useActiveStyle)
-                        return isActive ? control.enabledIconBlack : control.disabledIconBlack
-                    else
-                        return isActive ? control.enabledIcon : control.disabledIcon
+                    return isActive ? control.enabledIcon : control.disabledIcon
                 }
                 sourceSize: Qt.size(20 * pt, 20 * pt)
                 mipmap: true
@@ -175,8 +168,8 @@ ComboBox
 
         background: Rectangle
         {
-            color: delegateItem.useActiveStyle
-                   ? currTheme.lime 
+            color: delegateItem.isHovered || delegateItem.isSelected
+                   ? currTheme.thirdBackground
                    : currTheme.secondaryBackground
         }
 

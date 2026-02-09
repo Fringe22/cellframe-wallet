@@ -716,7 +716,9 @@ Rectangle {
             root.receiveToken = base
             root.isSwapped = false
             root.isPairComplete = true
-            console.log("[CreateOrder] Initialized tokens: pay=" + quote + " receive=" + base)
+            
+            // Update balances immediately after setting tokens
+            root.updateBalances()
         }
     }
 
@@ -733,16 +735,25 @@ Rectangle {
         }
     }
 
-    // Get balance from walletTokensModel (same approach as wallet transaction form)
+    // Get balance directly from wallet data for DEX network (not from global model)
     function getTokenBalance(tokenName)
     {
         if (!tokenName || tokenName === "") return "0.0"
-        var tokenData = walletTokensModel.get(tokenName)
-        if (tokenData && tokenData.value !== undefined && tokenData.value !== "")
+        
+        // Search in walletTokensModel directly - it uses DapInfoWalletModel which syncs faster
+        // than DapWalletsManager used by walletModule.getTokenBalance()
+        // Roles: tokenName=256 (Qt::UserRole), value=257, valueDatoshi=258, tiker=259
+        var result = "0.0"
+        for (var i = 0; i < walletTokensModel.rowCount(); i++)
         {
-            return tokenData.value
+            var ticker = walletTokensModel.data(walletTokensModel.index(i, 0), 259) // tiker role = 259
+            if (ticker === tokenName)
+            {
+                result = walletTokensModel.data(walletTokensModel.index(i, 0), 257) || "0.0" // value role = 257
+                break
+            }
         }
-        return "0.0"
+        return result
     }
 
     // Function to update balances from model
@@ -780,6 +791,19 @@ Rectangle {
         function onCurrentWalletChanged()
         {
             root.updateTokenModel()
+        }
+        function onTokenModelChanged()
+        {
+            // Auto-update balances when token model changes
+            root.updateBalances()
+        }
+        function onWalletsModelChanged(walletName)
+        {
+            // Update balances when wallet data changes (regardless of global network)
+            if (walletName === walletModule.getCurrentWalletName())
+            {
+                root.updateBalances()
+            }
         }
     }
 
@@ -826,17 +850,11 @@ Rectangle {
             mainWindow.srvDexConfirmPopup.hide()
             mainWindow.srvDexLimitConfirmPopup.hide()
             var inQueue = result.toQueue === true
+            // Use new popup for DEX
             mainWindow.srvDexDonePopup.show({
-                status: true,
-                operationType: "limit",
-                tokenSell: root.payToken,
-                tokenBuy: root.receiveToken,
-                amountSell: root.payAmount,
-                amountBuy: root.receiveAmount,
+                scenario: inQueue ? "orderQueued" : "orderCreated",
                 txHash: result.tx_hash || result.hash || result.idQueue || "",
-                isQueue: inQueue,
-                mainMessage: inQueue ? qsTr("Order\nQueued!") : "",
-                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
+                isSuccess: true
             })
             root.clearForm(true) // keep price for limit orders
         }
@@ -860,19 +878,12 @@ Rectangle {
             mainWindow.srvDexConfirmPopup.hide()
             mainWindow.srvDexMarketConfirmPopup.hide()
             mainWindow.srvDexByHashConfirmPopup.hide()
-            var opType = root.orderType === 2 ? "byHash" : "market"
             var inQueue = result.toQueue === true
+            // Use new popup for DEX - trade executed
             mainWindow.srvDexDonePopup.show({
-                status: true,
-                operationType: opType,
-                tokenSell: root.orderType === 2 ? root.loadedOrderPayToken : root.payToken,
-                tokenBuy: root.orderType === 2 ? root.loadedOrderReceiveToken : root.receiveToken,
-                amountSell: root.payAmount,
-                amountBuy: root.receiveAmount,
+                scenario: inQueue ? "orderQueued" : "tradeExecuted",
                 txHash: result.tx_hash || result.hash || result.idQueue || "",
-                isQueue: inQueue,
-                mainMessage: inQueue ? qsTr("Purchase\nQueued!") : "",
-                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
+                isSuccess: true
             })
             // For by hash mode - keep order data, only clear amounts
             if (root.orderType === 2)
@@ -2389,8 +2400,8 @@ Rectangle {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 textButton: ""
-                // For By Hash (type 2): require loaded order
-                enabled: !root.isLoading && (root.orderType !== 2 || root.loadedOrder !== null)
+                // For By Hash (type 2): require loaded order and valid fill policy
+                enabled: !root.isLoading && (root.orderType !== 2 || (root.loadedOrder !== null && !root.hasValidationError))
 
                 onClicked:
                 {

@@ -237,20 +237,25 @@ Rectangle {
     // Current active model based on tab and subtab
     property var currentModel:
     {
+        var model = null
         switch (currentTab)
         {
         case 0:
-            return allOrdersModel
+            model = allOrdersModel
+            break
         case 1:
             // My orders subtabs: 0 = Active, 1 = History, 2 = Migration
-            if (myOrdersSubTab === 0) return myOrdersModel
-            if (myOrdersSubTab === 1) return orderHistoryModel
-            return srvXchangeMigrationOrdersModel // Migration - legacy xchange orders
+            if (myOrdersSubTab === 0) model = myOrdersModel
+            else if (myOrdersSubTab === 1) model = orderHistoryModel
+            else model = srvXchangeMigrationOrdersModel // Migration - legacy xchange orders
+            break
         case 2:
-            return tradeHistoryModel
+            model = tradeHistoryModel
+            break
         default:
-            return allOrdersModel
+            model = allOrdersModel
         }
+        return model
     }
 
     // Order counts for tabs
@@ -315,6 +320,29 @@ Rectangle {
         root.walletIsActive = checkWalletIsActive()
         
         loadAllData()
+    }
+
+    // Navigate from done popup
+    Connections
+    {
+        target: mainWindow.srvDexDonePopup
+        function onGoToMyOrders()
+        {
+            root.currentTab = 1
+            root.myOrdersSubTab = 0
+            scrollToOrders()
+        }
+        function onGoToTradeHistory()
+        {
+            root.currentTab = 2
+            scrollToOrders()
+        }
+    }
+
+    function scrollToOrders()
+    {
+        if (parentFlickable)
+            parentFlickable.contentY = root.mapToItem(parentFlickable.contentItem, 0, 0).y
     }
 
     // Listen for pair changes

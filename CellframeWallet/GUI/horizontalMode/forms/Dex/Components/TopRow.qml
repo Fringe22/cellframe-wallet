@@ -19,7 +19,7 @@ RowLayout {
         id: networkSelector
         model: networkModel
         textRole: "networkName"
-        showBorder: true
+        showBorder: false
         showIndicator: true
         placeholderText: qsTr("Network")
         

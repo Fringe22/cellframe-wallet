@@ -14,6 +14,7 @@ Item {
     property int widthFrame: 540 * guiApp.scaleFactor
     property int heightFrame: 766 * guiApp.scaleFactor
     property int popupMargin: 20 * guiApp.scaleFactor
+    property bool showHeader: true
 
     // Expose default content slot for children
     property alias titleItem: title
@@ -82,10 +83,11 @@ Item {
             // Header
             Item {
                 Layout.fillWidth: true
-                Layout.topMargin: popupMargin
+                Layout.topMargin: showHeader ? popupMargin : 0
                 Layout.leftMargin: popupMargin
                 Layout.rightMargin: popupMargin
-                height: 32 * guiApp.scaleFactor
+                height: showHeader ? 32 * guiApp.scaleFactor : 0
+                visible: showHeader
 
                 Text {
                     id: title
@@ -128,8 +130,8 @@ Item {
             // Body (scrollable)
             ScrollView {
                 id: scroll
-                Layout.topMargin: 16 * guiApp.scaleFactor
-                Layout.bottomMargin: popupMargin
+                Layout.topMargin: showHeader ? 16 * guiApp.scaleFactor : 0
+                Layout.bottomMargin: showHeader ? popupMargin : 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 contentWidth: width

@@ -15,6 +15,7 @@ ComboBox
 
     // Style properties
     property color backgroundColor: currTheme.secondaryBackground
+    property color backgroundColorHover: currTheme.thirdBackground
     property color borderColor: currTheme.gray
     property color textColor: currTheme.white
     property color arrowColor: currTheme.gray
@@ -36,10 +37,17 @@ ComboBox
     // Background with optional border
     background: Rectangle
     {
-        color: control.backgroundColor
+        color: control.hovered || control.popup.visible
+               ? control.backgroundColorHover
+               : control.backgroundColor
         radius: 12 * pt
         border.width: control.showBorder ? 1 * pt : 0
         border.color: control.borderColor
+
+        Behavior on color
+        {
+            ColorAnimation { duration: 150 }
+        }
     }
 
     // Content: indicator circle + text

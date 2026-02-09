@@ -227,10 +227,8 @@ void SrvDexOrdersWorker::updateAllOrders(const QByteArray &json)
         }
     }
 
-    qDebug() << "[SrvDexOrdersWorker] All orders:" << m_allOrdersRaw.size()
-             << "asks:" << m_asksCount << "bids:" << m_bidsCount;
-
     applyFiltersToModel(m_allOrdersRaw, m_allOrdersModel);
+    
     emit allOrdersUpdated();
 }
 
@@ -357,7 +355,8 @@ void SrvDexOrdersWorker::applyFiltersToModel(const QList<SrvDexOrderItem> &sourc
         filtered.append(item);
     }
 
-    model->updateModel(filtered);
+    // Use softUpdate for smooth updates without UI flickering
+    model->softUpdate(filtered);
 }
 
 QVariantMap SrvDexOrdersWorker::getOrder(const QString &hash) const
