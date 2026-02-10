@@ -101,6 +101,14 @@ void DapModuleCertificates::copyCertificate(const QString& path, const QString& 
         {
             destinationPath = Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR;
         }
+        // Check if a certificate with the same name already exists in ANY directory (not just destination)
+        QVariantMap checkParams;
+        checkParams.insert(Dap::KeysParam::CERT_NAME, cert.first);
+        if(!dataCheck(checkParams))
+        {
+            return; // dataCheck already emitted errorMessageSignal
+        }
+
         qDebug() << "[DapModuleCertificates][copy] Copy certificate request";
         QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
                                ,{Dap::KeysParam::PATH_CERT, cert.second}
