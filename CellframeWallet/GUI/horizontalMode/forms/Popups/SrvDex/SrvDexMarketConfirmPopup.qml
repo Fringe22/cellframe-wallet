@@ -369,17 +369,29 @@ BasePopupTransaction
             return
         }
 
+        // Fee balance validation
+        var feeNetwork = dexModule ? (dexModule.networkFilter || dexModule.network || "") : ""
+        var feeTicker = root.validatorFeeToken || root.networkFeeToken || ""
+        if (!checkFeeBalance(feeNetwork, feeTicker, root.networkFee, root.validatorFee, walletName))
+        {
+            root.isLoading = false
+            return
+        }
+
         console.log("[SrvDexMarketConfirmPopup] Executing market order:",
                     "tokenSell:", root.tokenSell,
                     "tokenBuy:", root.tokenBuy,
                     "amountSell:", root.amountSell)
 
+        var side = (root.tokenSell === root.baseToken) ? "ask" : "bid"
         dexModule.purchaseAuto(
             walletName,
             root.tokenSell,
             root.tokenBuy,
             root.normalizeValue(root.amountSell),
             root.normalizeValue(root.validatorFee),
+            side,
+            root.rate ? root.normalizeValue(root.rate) : "",  // rate (market estimate)
             "sell",
             "",  // minRate
             root.leftoverEnabled,

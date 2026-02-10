@@ -134,6 +134,7 @@ private:
     void parseTradeEvents(const QByteArray &json, QList<SrvDexTradeHistoryItem> &outList);
     void parseMigrationOrders(const QByteArray &json, QList<SrvXchangeOrderItem> &outList);
     void updateOrderHistoryModel();
+    void updateTradeHistoryModel();
     QString formatDate(qint64 timestamp) const;
 
 private:
@@ -152,6 +153,7 @@ private:
     QList<SrvDexOrderItem> m_myOrdersRaw;
     QList<SrvDexOrderItem> m_historyRaw;
     QList<SrvDexOrderHistoryItem> m_sellerSummaryRaw;  // Summary from -view summary -seller
+    QList<SrvDexTradeHistoryItem> m_tradeHistoryRaw;   // Trade history from -view events -buyer
     QList<SrvDexOrderItem> m_pendingOrdersRaw;         // Pending orders from transaction queue
     QList<SrvXchangeOrderItem> m_migrationOrdersRaw;   // Migration orders raw data
 

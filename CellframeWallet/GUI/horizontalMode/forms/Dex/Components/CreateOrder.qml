@@ -850,8 +850,6 @@ Rectangle {
         {
             console.log("[CreateOrder] Order created successfully:", JSON.stringify(result))
             root.isLoading = false
-            // Hide both popups (only one is visible at a time)
-            mainWindow.srvDexConfirmPopup.hide()
             mainWindow.srvDexLimitConfirmPopup.hide()
             var inQueue = result.toQueue === true
             // Use new popup for DEX
@@ -879,7 +877,6 @@ Rectangle {
             console.log("[CreateOrder] Purchase completed:", JSON.stringify(result))
             root.isLoading = false
             // Hide all popups (only one is visible at a time)
-            mainWindow.srvDexConfirmPopup.hide()
             mainWindow.srvDexMarketConfirmPopup.hide()
             mainWindow.srvDexByHashConfirmPopup.hide()
             var inQueue = result.toQueue === true
@@ -913,7 +910,6 @@ Rectangle {
             console.log("[CreateOrder] Transaction error:", operation, error)
             root.isLoading = false
             // Hide all popups (only one is visible at a time)
-            mainWindow.srvDexConfirmPopup.hide()
             mainWindow.srvDexMarketConfirmPopup.hide()
             mainWindow.srvDexLimitConfirmPopup.hide()
             mainWindow.srvDexByHashConfirmPopup.hide()
@@ -1649,7 +1645,7 @@ Rectangle {
                 spacing: 12 * pt
 
                 Text {
-                    text: qsTr("Amount")
+                    text: qsTr("Available to buy")
                     font: mainFont.dapFont.semiBold12
                     color: isLoaded ? currTheme.lightGray : disabledText
                 }
@@ -2486,7 +2482,8 @@ Rectangle {
                     var network = srvDexModule.networkFilter || srvDexModule.network || ""
                     var feeInfo = walletModule.getFee(network)
                     var feeTicker = feeInfo.fee_ticker || ""
-                    var validatorFee = feeInfo.validator_fee || "0.05"
+                    var validatorFee = root.selectedFee || feeInfo.validator_fee || "0.05"
+                    var networkFee = feeInfo.network_fee || "0"
                     
                     // Normalize values for proper comparison (add decimal point if missing)
                     var normalizedPayAmount = root.normalizeNumber(String(root.payAmount))
@@ -2494,18 +2491,43 @@ Rectangle {
                     if (normalizedPayAmount.indexOf(".") === -1) normalizedPayAmount += ".0"
                     if (normalizedPayBalance.indexOf(".") === -1) normalizedPayBalance += ".0"
                     
-                    // Calculate required amount: payAmount + validatorFee for native token
+                    // Calculate required amount: payAmount + fees for native token
                     var requiredAmount = normalizedPayAmount
                     if (currentPayToken === feeTicker && feeTicker !== "")
                     {
-                        requiredAmount = coinCalculator.add(normalizedPayAmount, validatorFee)
+                        var totalFee = coinCalculator.add(validatorFee, networkFee)
+                        requiredAmount = coinCalculator.add(normalizedPayAmount, totalFee)
                     }
                     
-                    // Check balance
+                    // Check pay token balance
                     if (coinCalculator.isGreater(requiredAmount, normalizedPayBalance))
                     {
                         showInfoNotification(qsTr("Insufficient balance"), "no_icon.png")
                         return
+                    }
+
+                    // Check fee token balance separately when pay token is different from fee token
+                    if (currentPayToken !== feeTicker && feeTicker !== "")
+                    {
+                        var walletName = walletModule.currentWalletName || ""
+                        var feeBalance = walletModule.getTokenBalance(network, feeTicker, walletName)
+                        if (!feeBalance || feeBalance === "") feeBalance = "0.0"
+                        if (feeBalance.indexOf(".") === -1) feeBalance += ".0"
+
+                        var nf = networkFee
+                        var vf = validatorFee
+                        if (nf.indexOf(".") === -1) nf += ".0"
+                        if (vf.indexOf(".") === -1) vf += ".0"
+
+                        var totalFeeNeeded = coinCalculator.add(nf, vf)
+
+                        if (coinCalculator.isGreater(totalFeeNeeded, feeBalance))
+                        {
+                            showInfoNotification(
+                                qsTr("Insufficient %1 balance to pay commission").arg(feeTicker),
+                                "no_icon.png")
+                            return
+                        }
                     }
 
                     // Prepare data for confirmation popup

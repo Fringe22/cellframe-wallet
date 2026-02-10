@@ -306,6 +306,7 @@ void SrvDexOrdersWorker::updateHistory(const QByteArray &json)
 void SrvDexOrdersWorker::clearTradeHistory()
 {
     m_sellerSummaryRaw.clear();
+    m_tradeHistoryRaw.clear();
     m_orderHistoryModel->clear();
     m_tradeHistoryModel->clear();
     emit orderHistoryUpdated();
@@ -337,16 +338,18 @@ void SrvDexOrdersWorker::applyFiltersToModel(const QList<SrvDexOrderItem> &sourc
 {
     QList<SrvDexOrderItem> filtered;
 
+    QString filter = m_sideFilter.toLower();
     for (const SrvDexOrderItem &item : source)
     {
-        // Filter by side
-        if (m_sideFilter != "both")
+        // Filter by side (case-insensitive)
+        if (filter != "both")
         {
-            if (m_sideFilter == "buy" && item.side != "BID")
+            QString side = item.side.toLower();
+            if (filter == "buy" && side != "bid")
             {
                 continue;
             }
-            if (m_sideFilter == "sell" && item.side != "ASK")
+            if (filter == "sell" && side != "ask")
             {
                 continue;
             }
@@ -388,6 +391,7 @@ void SrvDexOrdersWorker::clear()
     m_myOrdersRaw.clear();
     m_historyRaw.clear();
     m_sellerSummaryRaw.clear();
+    m_tradeHistoryRaw.clear();
     
     m_allOrdersModel->clear();
     m_myOrdersModel->clear();
@@ -438,6 +442,7 @@ void SrvDexOrdersWorker::setSideFilter(const QString &side)
         emit myOrdersUpdated();
         emit historyUpdated();
         updateOrderHistoryModel();
+        updateTradeHistoryModel();
     }
 }
 
@@ -602,15 +607,48 @@ void SrvDexOrdersWorker::updateSellerSummary(const QByteArray &json)
 
 void SrvDexOrdersWorker::updateTradeHistory(const QByteArray &json)
 {
-    QList<SrvDexTradeHistoryItem> trades;
-    parseTradeEvents(json, trades);
+    parseTradeEvents(json, m_tradeHistoryRaw);
     
     // Sort by timestamp descending (most recent first)
-    std::sort(trades.begin(), trades.end(), [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b) {
+    std::sort(m_tradeHistoryRaw.begin(), m_tradeHistoryRaw.end(),
+              [](const SrvDexTradeHistoryItem &a, const SrvDexTradeHistoryItem &b)
+    {
         return a.ts > b.ts;
     });
     
-    m_tradeHistoryModel->updateModel(trades);
+    updateTradeHistoryModel();
+}
+
+void SrvDexOrdersWorker::updateTradeHistoryModel()
+{
+    QString filter = m_sideFilter.toLower();
+
+    if (filter == "both")
+    {
+        m_tradeHistoryModel->updateModel(m_tradeHistoryRaw);
+    }
+    else
+    {
+        QList<SrvDexTradeHistoryItem> filtered;
+        filtered.reserve(m_tradeHistoryRaw.size());
+
+        for (const SrvDexTradeHistoryItem &item : m_tradeHistoryRaw)
+        {
+            QString side = item.side.toLower();
+            if (filter == "buy" && side != "bid")
+            {
+                continue;
+            }
+            if (filter == "sell" && side != "ask")
+            {
+                continue;
+            }
+            filtered.append(item);
+        }
+
+        m_tradeHistoryModel->updateModel(filtered);
+    }
+
     emit tradeHistoryUpdated();
 }
 
@@ -627,6 +665,7 @@ void SrvDexOrdersWorker::updateOrderHistoryModel()
     QList<SrvDexOrderHistoryItem> filtered;
     filtered.reserve(m_sellerSummaryRaw.size());
 
+    QString filter = m_sideFilter.toLower();
     for (const SrvDexOrderHistoryItem &item : m_sellerSummaryRaw)
     {
         // Skip if order is still active (exists in My Orders)
@@ -635,14 +674,18 @@ void SrvDexOrdersWorker::updateOrderHistoryModel()
             continue;
         }
 
-        // Apply side filter if set
-        if (m_sideFilter == "buy" && item.side != "bid")
+        // Apply side filter if set (case-insensitive)
+        if (filter != "both")
         {
-            continue;
-        }
-        if (m_sideFilter == "sell" && item.side != "ask")
-        {
-            continue;
+            QString side = item.side.toLower();
+            if (filter == "buy" && side != "bid")
+            {
+                continue;
+            }
+            if (filter == "sell" && side != "ask")
+            {
+                continue;
+            }
         }
 
         filtered.append(item);
@@ -882,26 +925,85 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
         item.queueHash = pending.queueHash;
         item.pendingStatus = pending.status;
         item.isPending = true;
-        item.side = pending.side;
         
-        // Set tokens based on side
-        // ASK (sell base): tokenSell = base, tokenBuy = quote
-        // BID (buy base): tokenSell = quote, tokenBuy = base
-        if (pending.side == "ask")
+        // Derive side from tokenSell/tokenBuy vs current pair if not provided
+        // ASK = selling base token, BID = selling quote token (buying base)
+        QString side = pending.side;
+        if (side.isEmpty() && !pending.tokenSell.isEmpty())
         {
-            item.baseToken = pending.tokenSell;
-            item.quoteToken = pending.tokenBuy;
+            if (pending.tokenSell == m_currentBaseToken)
+            {
+                side = "ask";
+            }
+            else
+            {
+                side = "bid";
+            }
+        }
+        item.side = side;
+        
+        // Set base/quote tokens from current pair (most reliable source)
+        item.baseToken = m_currentBaseToken;
+        item.quoteToken = m_currentQuoteToken;
+        
+        item.price = pending.rate;
+        
+        // Determine valueSell and amount based on unit and side
+        // unit="buy" means pending.amount is the RECEIVE amount (buy-token units)
+        // unit="sell" or empty means pending.amount is the SELL amount (sell-token units)
+        if (pending.unit.toLower() == "buy")
+        {
+            // pending.amount = what user RECEIVES (buy amount)
+            item.amount = pending.amount;
+            // Calculate sell amount from receive amount and rate
+            if (!pending.rate.isEmpty() && pending.rate != "0")
+            {
+                DapCoinCalculator calc;
+                if (side == "bid")
+                {
+                    // BID: receiving base, selling quote
+                    // valueSell = amount * rate
+                    item.valueSell = calc.multiply(pending.amount, pending.rate);
+                }
+                else
+                {
+                    // ASK: receiving quote, selling base
+                    // valueSell = amount / rate
+                    item.valueSell = calc.divide(pending.amount, pending.rate);
+                }
+            }
+            else
+            {
+                item.valueSell = "";
+            }
         }
         else
         {
-            // BID: paying quote (tokenSell), getting base (tokenBuy)
-            item.baseToken = pending.tokenBuy;
-            item.quoteToken = pending.tokenSell;
+            // Default: pending.amount = what user is SELLING (sell amount)
+            item.valueSell = pending.amount;
+            // Calculate receive amount if rate is available
+            if (!pending.rate.isEmpty() && pending.rate != "0")
+            {
+                DapCoinCalculator calc;
+                if (side == "bid")
+                {
+                    // BID: selling quote (valueSell in quote), receiving base
+                    // receive = valueSell / rate
+                    item.amount = calc.divide(item.valueSell, pending.rate);
+                }
+                else
+                {
+                    // ASK: selling base (valueSell in base), receiving quote
+                    // receive = valueSell * rate
+                    item.amount = calc.multiply(item.valueSell, pending.rate);
+                }
+            }
+            else
+            {
+                // No rate (market order like PurchaseAuto) — receive unknown
+                item.amount = "";
+            }
         }
-        
-        item.amount = pending.amount;
-        item.valueSell = pending.amount;  // For Available column (locked amount)
-        item.price = pending.rate;
         item.timestamp = pending.timestamp;
         item.date = formatDate(pending.timestamp);
         item.network = pending.targetTab;  // Store targetTab in network field
@@ -911,7 +1013,6 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
         {
             item.pair = item.baseToken + "/" + item.quoteToken;
         }
-        
         m_pendingOrdersRaw.append(item);
     }
     

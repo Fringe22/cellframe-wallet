@@ -151,6 +151,15 @@ BasePopupTransaction
         var wallet = walletRef ? walletRef.currentWalletName : ""
         var walletAddr = getWalletAddress()
 
+        // Fee balance validation
+        var feeNetwork = root.network || srvDexModule.network || ""
+        var feeTicker = root.validatorFeeToken || root.networkFeeToken || ""
+        if (!checkFeeBalance(feeNetwork, feeTicker, root.networkFee, root.validatorFee, wallet))
+        {
+            root.isLoading = false
+            return
+        }
+
         console.log("[SrvDexMigratePopup] Starting smart migration for order:", orderHash,
                     "wallet:", wallet, "address:", walletAddr)
 
@@ -158,7 +167,8 @@ BasePopupTransaction
         {
             // Fallback to simple migration if no address
             console.log("[SrvDexMigratePopup] No wallet address, using simple migration")
-            srvDexModule.migrateOrder(wallet, orderHash, rate, validatorFee)
+            srvDexModule.migrateOrder(wallet, orderHash, rate, validatorFee,
+                                       tokenSell, tokenBuy, side)
             return
         }
 
@@ -176,7 +186,8 @@ BasePopupTransaction
 
         // Step 2: Cancel old xchange order
         pendingCancelForPurchase = true
-        srvDexModule.cancelXchangeOrder(wallet, orderHash, validatorFee)
+        srvDexModule.cancelXchangeOrder(wallet, orderHash, validatorFee,
+                                         tokenSell, tokenBuy, rate, side)
     }
 
     // Execute purchaseAuto after cancel completed
@@ -191,7 +202,8 @@ BasePopupTransaction
 
         // Step 3: Purchase auto with leftover enabled
         srvDexModule.purchaseAuto(wallet, tokenSell, tokenBuy,
-                                   amountLocked, validatorFee, unit,
+                                   amountLocked, validatorFee, side,
+                                   rate, unit,
                                    "", true, rate)
     }
 
@@ -221,7 +233,8 @@ BasePopupTransaction
             {
                 // No matches - simple migration
                 var wallet = walletRef ? walletRef.currentWalletName : ""
-                srvDexModule.migrateOrder(wallet, root.orderHash, root.rate, root.validatorFee)
+                srvDexModule.migrateOrder(wallet, root.orderHash, root.rate, root.validatorFee,
+                                           root.tokenSell, root.tokenBuy, root.side)
             }
         }
 

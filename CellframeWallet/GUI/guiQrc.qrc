@@ -758,7 +758,6 @@
         <file>horizontalMode/forms/Dashboard/Components/KeyValueRow.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
-        <file>horizontalMode/forms/Popups/SrvDex/SrvDexConfirmPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexMarketConfirmPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexLimitConfirmPopup.qml</file>
         <file>horizontalMode/forms/Popups/SrvDex/SrvDexByHashConfirmPopup.qml</file>

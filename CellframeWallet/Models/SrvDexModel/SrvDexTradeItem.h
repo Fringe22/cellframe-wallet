@@ -26,7 +26,8 @@ struct SrvDexTradeItem
 {
     qint64 ts = 0;           // Unix timestamp
     QString tsStr;           // "Mon, 08 Dec 2025 19:21:36 +0700"
-    double price = 0.0;      // Trade price
+    double price = 0.0;      // Trade price (numeric)
+    QString priceStr;        // Trade price (original string from JSON for Dap::Coin)
     double base = 0.0;       // Volume in base token (CELL)
     double quote = 0.0;      // Volume in quote token (tCELL)
     QString txHash;          // Transaction hash (key for QHash)

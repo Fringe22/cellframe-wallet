@@ -484,9 +484,20 @@ BasePopupTransaction
                     enabled: !root.isLoading
                     onClicked:
                     {
-                        root.isLoading = true
                         var wallet = walletModule.currentWalletName || ""
-                        srvDexModule.removeOrder(wallet, root.orderHash, root.totalFee)
+                        var feeNetwork = root.network || srvDexModule.network || ""
+                        var feeTicker = root.validatorFeeToken || root.networkFeeToken || ""
+                        if (!checkFeeBalance(feeNetwork, feeTicker, root.networkFee, root.validatorFee, wallet))
+                        {
+                            return
+                        }
+
+                        root.isLoading = true
+                        var side = root.orderSide.toLowerCase()
+                        var tSell = (side === "ask") ? root.baseToken : root.quoteToken
+                        var tBuy  = (side === "ask") ? root.quoteToken : root.baseToken
+                        srvDexModule.removeOrder(wallet, root.orderHash, root.totalFee,
+                                                  tSell, tBuy, root.orderPrice, side)
                     }
                 }
             }

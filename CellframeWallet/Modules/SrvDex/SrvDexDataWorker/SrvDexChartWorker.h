@@ -48,6 +48,11 @@ class SrvDexChartWorker : public QObject
     Q_PROPERTY(QString low24h READ low24h NOTIFY statsUpdated)
     Q_PROPERTY(QString volumeBase READ volumeBase NOTIFY statsUpdated)
     Q_PROPERTY(QString volumeQuote READ volumeQuote NOTIFY statsUpdated)
+    // Full precision values for tooltips (no rounding/abbreviation)
+    Q_PROPERTY(QString high24hFull READ high24hFull NOTIFY statsUpdated)
+    Q_PROPERTY(QString low24hFull READ low24hFull NOTIFY statsUpdated)
+    Q_PROPERTY(QString volumeBaseFull READ volumeBaseFull NOTIFY statsUpdated)
+    Q_PROPERTY(QString volumeQuoteFull READ volumeQuoteFull NOTIFY statsUpdated)
     Q_PROPERTY(int tradesCount READ tradesCount NOTIFY statsUpdated)
     Q_PROPERTY(bool isPriceUp READ isPriceUp NOTIFY statsUpdated)
 
@@ -125,6 +130,10 @@ public:
     QString low24h() const { return m_low24h; }
     QString volumeBase() const { return m_volumeBase; }
     QString volumeQuote() const { return m_volumeQuote; }
+    QString high24hFull() const { return m_high24hFull; }
+    QString low24hFull() const { return m_low24hFull; }
+    QString volumeBaseFull() const { return m_volumeBaseFull; }
+    QString volumeQuoteFull() const { return m_volumeQuoteFull; }
     int tradesCount() const { return m_rawTrades.size(); }
     bool isPriceUp() const { return m_isPriceUp; }
 
@@ -152,6 +161,15 @@ signals:
 private:
     // Recalculate all stats from accumulated trades
     void recalculateStats();
+    
+    // Format value to max 6 characters with smart rounding
+    static QString formatCompact6(double value);
+    
+    // Format volume: >= 10K shows as "10.1234K", otherwise compact 6
+    static QString formatVolume(double value);
+    
+    // Full precision double to string (trailing zeros stripped)
+    static QString formatFullPrecision(double value);
     
     // Build candles from raw trades for current timeframe
     void buildCandlesFromTrades();
@@ -212,6 +230,11 @@ private:
     QString m_low24h;
     QString m_volumeBase;
     QString m_volumeQuote;
+    // Full precision strings for tooltips
+    QString m_high24hFull;
+    QString m_low24hFull;
+    QString m_volumeBaseFull;
+    QString m_volumeQuoteFull;
     bool m_isPriceUp = true;
     double m_previousPrice = 0.0;
 

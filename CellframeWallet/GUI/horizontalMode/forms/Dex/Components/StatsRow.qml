@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-import "../../controls/NewCommon"
 import "qrc:/widgets"
 
 RowLayout {
@@ -103,9 +102,9 @@ RowLayout {
                 sourceSize: Qt.size(width, height)
                 source: "qrc:/otherQrc/otherQrc/gui_icons/switch_chart_dex_icon.svg"
                 mipmap: true
-                rotation: pairMouseArea.containsMouse ? -90 : 90
-
-                Behavior on rotation { NumberAnimation { duration: 200 } }
+                    rotation: pairMouseArea.containsMouse ? -90 : 90
+                    
+                    Behavior on rotation { NumberAnimation { duration: 200 } }
             }
         }
         
@@ -144,31 +143,41 @@ RowLayout {
                                  : "---"
         property string volume24h: hasPair ? (srvDexModule.volumeBase || "---") : "---"
         property string volumeToken: srvDexModule.quoteToken || ""
+        // Full precision values for tooltips
+        property string high24hFull: srvDexModule.chartWorker ? (srvDexModule.chartWorker.high24hFull || "") : ""
+        property string low24hFull: srvDexModule.chartWorker ? (srvDexModule.chartWorker.low24hFull || "") : ""
+        property string volumeBaseFull: srvDexModule.chartWorker ? (srvDexModule.chartWorker.volumeBaseFull || "") : ""
         // Sync with order book center - use chartWorker.isPriceUp for price direction
         property bool isPriceUp: srvDexModule.chartWorker ? srvDexModule.chartWorker.isPriceUp : true
 
+        // Fills available space but won't grow beyond content width
         Layout.fillWidth: true
+        Layout.maximumWidth: statsInner.implicitWidth + 24 * pt
         Layout.preferredHeight: 48 * pt
         color: currTheme.secondaryBackground
         radius: 12 * pt
+        clip: true
 
         RowLayout {
-            anchors.fill: parent
+            id: statsInner
+            anchors.left: parent.left
             anchors.leftMargin: 12 * pt
+            anchors.right: parent.right
             anchors.rightMargin: 12 * pt
-            spacing: 0
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 12 * pt
 
-            // Current price block
+            // Rate section (flexible width based on content)
             RowLayout {
-                Layout.preferredWidth: 72 * pt
+                Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 4 * pt
 
-                // Price direction arrow - hidden when no pair
+                // Price direction arrow
                 Canvas {
                     id: priceArrow
-                    width: 12 * pt
-                    height: 12 * pt
+                    Layout.preferredWidth: 12 * pt
+                    Layout.preferredHeight: 12 * pt
                     rotation: stats.isPriceUp ? 0 : 180
                     visible: stats.hasPair
 
@@ -197,24 +206,24 @@ RowLayout {
                     }
                 }
 
-                ColumnLayout {
+                Text {
+                    id: rateText
                     Layout.fillWidth: true
-                    spacing: 0
+                    Layout.alignment: Qt.AlignVCenter
+                    text: stats.currentPrice
+                    font: mainFont.dapFont.semiBold18
+                    color: stats.hasPair ? (stats.isPriceUp ? currTheme.green : currTheme.red) : currTheme.gray
+                    elide: Text.ElideRight
 
-                    DapBigText {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 20 * pt
-                        fullText: stats.currentPrice
-                        textFont: mainFont.dapFont.bold18
-                        textColor: stats.hasPair ? (stats.isPriceUp ? currTheme.green : currTheme.red) : currTheme.gray
-                    }
-
-                    DapBigText {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 14 * pt
-                        fullText: stats.hasPair ? ("$" + stats.priceUsd) : "---"
-                        textFont: mainFont.dapFont.regular10
-                        textColor: currTheme.lightGray
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        DapCustomToolTip {
+                            parent: parent
+                            visible: parent.containsMouse && rateText.implicitWidth > rateText.width
+                            contentText: stats.currentPrice
+                            onVisibleChanged: updatePos()
+                        }
                     }
                 }
             }
@@ -223,32 +232,25 @@ RowLayout {
             Rectangle {
                 Layout.preferredWidth: 1 * pt
                 Layout.preferredHeight: 28 * pt
-                Layout.leftMargin: 12 * pt
-                color: currTheme.thirdBackground
+                color: currTheme.input
                 radius: 8 * pt
             }
 
             // 24h Change
             ColumnLayout {
-                Layout.preferredWidth: 70 * pt
-                Layout.leftMargin: 12 * pt
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 2 * pt
+                spacing: 0
 
                 Text {
-                    Layout.fillWidth: true
                     text: qsTr("24h Change")
-                    font: mainFont.dapFont.regular10
+                    font: mainFont.dapFont.semiBold10
                     color: currTheme.lightGray
-                    elide: Text.ElideRight
                 }
 
-                DapBigText {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 16 * pt
-                    fullText: stats.change24h
-                    textFont: mainFont.dapFont.medium12
-                    textColor: stats.hasPair 
+                Text {
+                    text: stats.change24h
+                    font: mainFont.dapFont.semiBold12
+                    color: stats.hasPair
                                ? (stats.change24h.indexOf("-") === 0 ? currTheme.red : currTheme.green)
                                : currTheme.gray
                 }
@@ -258,32 +260,37 @@ RowLayout {
             Rectangle {
                 Layout.preferredWidth: 1 * pt
                 Layout.preferredHeight: 28 * pt
-                Layout.leftMargin: 12 * pt
-                color: currTheme.thirdBackground
+                color: currTheme.input
                 radius: 8 * pt
             }
 
             // 24h Max
             ColumnLayout {
-                Layout.preferredWidth: 60 * pt
-                Layout.leftMargin: 12 * pt
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 2 * pt
+                spacing: 0
 
                 Text {
-                    Layout.fillWidth: true
                     text: qsTr("24h Max")
-                    font: mainFont.dapFont.regular10
+                    font: mainFont.dapFont.semiBold10
                     color: currTheme.lightGray
-                    elide: Text.ElideRight
                 }
 
-                DapBigText {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 16 * pt
-                    fullText: stats.high24h
-                    textFont: mainFont.dapFont.medium12
-                    textColor: currTheme.white
+                Text {
+                    id: highText
+                    text: stats.high24h
+                    font: mainFont.dapFont.semiBold12
+                    color: currTheme.white
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        DapCustomToolTip {
+                            parent: parent
+                            visible: parent.containsMouse && stats.high24hFull.length > 0
+                            contentText: stats.high24hFull
+                            onVisibleChanged: updatePos()
+                        }
+                    }
                 }
             }
 
@@ -291,32 +298,37 @@ RowLayout {
             Rectangle {
                 Layout.preferredWidth: 1 * pt
                 Layout.preferredHeight: 28 * pt
-                Layout.leftMargin: 12 * pt
-                color: currTheme.thirdBackground
+                color: currTheme.input
                 radius: 8 * pt
             }
 
             // 24h Min
             ColumnLayout {
-                Layout.preferredWidth: 60 * pt
-                Layout.leftMargin: 12 * pt
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 2 * pt
+                spacing: 0
 
                 Text {
-                    Layout.fillWidth: true
                     text: qsTr("24h Min")
-                    font: mainFont.dapFont.regular10
+                    font: mainFont.dapFont.semiBold10
                     color: currTheme.lightGray
-                    elide: Text.ElideRight
                 }
 
-                DapBigText {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 16 * pt
-                    fullText: stats.low24h
-                    textFont: mainFont.dapFont.medium12
-                    textColor: currTheme.white
+                Text {
+                    id: lowText
+                    text: stats.low24h
+                    font: mainFont.dapFont.semiBold12
+                    color: currTheme.white
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        DapCustomToolTip {
+                            parent: parent
+                            visible: parent.containsMouse && stats.low24hFull.length > 0
+                            contentText: stats.low24hFull
+                            onVisibleChanged: updatePos()
+                        }
+                    }
                 }
             }
 
@@ -324,37 +336,38 @@ RowLayout {
             Rectangle {
                 Layout.preferredWidth: 1 * pt
                 Layout.preferredHeight: 28 * pt
-                Layout.leftMargin: 12 * pt
-                color: currTheme.thirdBackground
+                color: currTheme.input
                 radius: 8 * pt
             }
 
             // 24h Volume
             ColumnLayout {
-                Layout.preferredWidth: 100 * pt
-                Layout.leftMargin: 12 * pt
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 2 * pt
+                spacing: 0
 
                 Text {
-                    Layout.fillWidth: true
-                    text: qsTr("24h Volume") + " (" + stats.volumeToken + ")"
-                    font: mainFont.dapFont.regular10
+                    text: qsTr("24h Vol") + " (" + stats.volumeToken + ")"
+                    font: mainFont.dapFont.semiBold10
                     color: currTheme.lightGray
-                    elide: Text.ElideRight
                 }
 
-                DapBigText {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 16 * pt
-                    fullText: stats.volume24h
-                    textFont: mainFont.dapFont.medium12
-                    textColor: currTheme.white
-                }
-            }
+                Text {
+                    id: volumeText
+                    text: stats.volume24h
+                    font: mainFont.dapFont.semiBold12
+                    color: currTheme.white
 
-            Item {
-                Layout.fillWidth: true
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        DapCustomToolTip {
+                            parent: parent
+                            visible: parent.containsMouse && stats.volumeBaseFull.length > 0
+                            contentText: stats.volumeBaseFull
+                            onVisibleChanged: updatePos()
+                        }
+                    }
+                }
             }
         }
     }

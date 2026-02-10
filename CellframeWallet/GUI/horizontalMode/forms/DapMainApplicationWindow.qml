@@ -57,7 +57,6 @@ Rectangle {
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
     property alias refillSharedFundsPopup: refillSharedFundsPopup
     property alias doneCreateTxPopup: doneCreateTxPopup
-    property alias srvDexConfirmPopup: srvDexConfirmPopup
     property alias srvDexMarketConfirmPopup: srvDexMarketConfirmPopup
     property alias srvDexLimitConfirmPopup: srvDexLimitConfirmPopup
     property alias srvDexByHashConfirmPopup: srvDexByHashConfirmPopup
@@ -303,15 +302,6 @@ Rectangle {
         anchors.fill: parent
         visible: false
         z: 20
-    }
-
-    SrvDexConfirmPopup {
-        id: srvDexConfirmPopup
-        anchors.fill: parent
-        visible: false
-        z: 20
-        dexModule: srvDexModule
-        walletRef: walletModule
     }
 
     SrvDexMarketConfirmPopup {

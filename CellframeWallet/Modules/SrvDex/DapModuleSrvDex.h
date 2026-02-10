@@ -29,9 +29,10 @@ struct PendingOrderInfo
     QString status;         // creating, removing, migrating
     QString tokenSell;      // Token being sold
     QString tokenBuy;       // Token being bought
-    QString amount;         // Order amount
+    QString amount;         // Order amount (value from queue)
     QString rate;           // Order rate/price
     QString side;           // ask or bid
+    QString unit;           // "buy" or "sell" — how amount is denominated
     qint64 timestamp = 0;   // When added to queue
     QString targetTab;      // Where to show: "active", "migration", "both"
 };
@@ -117,17 +118,27 @@ public:
     Q_INVOKABLE void requestOrderDetails(const QString &orderHash);
 
     // Transaction methods (using DapTxSrvDex* commands with -unsigned CLI)
+    // side and rate are informational params stored in queue for pending order display
     Q_INVOKABLE void createOrder(const QString &wallet, const QString &tokenSell, 
                                   const QString &tokenBuy, const QString &value, 
                                   const QString &rate, const QString &fee,
+                                  const QString &side = QString(),
                                   const QString &fillPolicy = "any",
                                   const QString &minFillValue = "");
     Q_INVOKABLE void removeOrder(const QString &wallet, const QString &orderHash, 
-                                  const QString &fee);
+                                  const QString &fee,
+                                  const QString &tokenSell = QString(),
+                                  const QString &tokenBuy = QString(),
+                                  const QString &rate = QString(),
+                                  const QString &side = QString());
     Q_INVOKABLE void updateOrder(const QString &wallet, const QString &orderHash, 
                                   const QString &value, const QString &fee);
     Q_INVOKABLE void purchaseOrder(const QString &wallet, const QString &orderHash, 
                                     const QString &value, const QString &fee,
+                                    const QString &tokenSell = QString(),
+                                    const QString &tokenBuy = QString(),
+                                    const QString &rate = QString(),
+                                    const QString &side = QString(),
                                     const QString &unit = QString(),
                                     bool leftoverEnabled = false,
                                     const QString &leftoverRate = QString());
@@ -138,7 +149,9 @@ public:
                                     const QString &leftoverRate = QString());
     Q_INVOKABLE void purchaseAuto(const QString &wallet, const QString &tokenSell, 
                                    const QString &tokenBuy, const QString &value,
-                                   const QString &fee, const QString &unit = QString(),
+                                   const QString &fee, const QString &side = QString(),
+                                   const QString &rate = QString(),
+                                   const QString &unit = QString(),
                                    const QString &minRate = QString(),
                                    bool leftoverEnabled = false,
                                    const QString &leftoverRate = QString());
@@ -147,9 +160,16 @@ public:
     
     // Migration commands for legacy xchange orders
     Q_INVOKABLE void migrateOrder(const QString &wallet, const QString &orderHash,
-                                   const QString &rate, const QString &fee);
+                                   const QString &rate, const QString &fee,
+                                   const QString &tokenSell = QString(),
+                                   const QString &tokenBuy = QString(),
+                                   const QString &side = QString());
     Q_INVOKABLE void cancelXchangeOrder(const QString &wallet, const QString &orderHash,
-                                         const QString &fee);
+                                         const QString &fee,
+                                         const QString &tokenSell = QString(),
+                                         const QString &tokenBuy = QString(),
+                                         const QString &rate = QString(),
+                                         const QString &side = QString());
     Q_INVOKABLE void findMatches(const QString &orderHash, const QString &walletAddress);
     
     // Pending orders management

@@ -1010,8 +1010,13 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer events): Pay = quote (what buyer pays)
-                                return model && model.quote ? model.quote : "0.00"
+                                // For trade history (buyer perspective): Pay depends on order side
+                                // ASK order: buyer pays quote, BID order: buyer pays base
+                                if (isSell)
+                                {
+                                    return model && model.quote ? model.quote : "0.00"
+                                }
+                                return model && model.base ? model.base : "0.00"
                             }
                             if (root.isOrderHistory)
                             {
@@ -1031,8 +1036,13 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer events): Pay token = quoteToken
-                                return model && model.quoteToken ? model.quoteToken : ""
+                                // For trade history (buyer perspective): Pay token depends on order side
+                                // ASK order: buyer pays quoteToken, BID order: buyer pays baseToken
+                                if (isSell)
+                                {
+                                    return model && model.quoteToken ? model.quoteToken : ""
+                                }
+                                return model && model.baseToken ? model.baseToken : ""
                             }
                             return getAvailableToken(
                             model ? model.baseToken : "",
@@ -1158,25 +1168,43 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer events): Receive = base (what buyer receives)
-                                return model && model.base ? model.base : "0.00"
+                                // For trade history (buyer perspective): Receive depends on order side
+                                // ASK order: buyer receives base, BID order: buyer receives quote
+                                if (isSell)
+                                {
+                                    return model && model.base ? model.base : "0.00"
+                                }
+                                return model && model.quote ? model.quote : "0.00"
                             }
                             if (root.isOrderHistory)
                             {
                                 // For order history, show filledAmount
                                 return model && model.filledAmount ? model.filledAmount : "0.00"
                             }
-                            // For active orders: model.amount is already in receive token (calculated in C++)
-                            // BID: amount = remaining CELL to receive
-                            // ASK: amount = remaining tCELL to receive
-                            return model && model.amount ? model.amount : "0.00"
+                            // For active/pending orders: model.amount is receive token amount
+                            // Empty amount means market order (rate unknown)
+                            if (model && model.amount)
+                            {
+                                return model.amount
+                            }
+                            // Pending market orders: receive amount unknown
+                            if (isPending)
+                            {
+                                return "~"
+                            }
+                            return "0.00"
                         }
                         property string receiveToken:
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer events): Receive token = baseToken
-                                return model && model.baseToken ? model.baseToken : ""
+                                // For trade history (buyer perspective): Receive token depends on order side
+                                // ASK order: buyer receives baseToken, BID order: buyer receives quoteToken
+                                if (isSell)
+                                {
+                                    return model && model.baseToken ? model.baseToken : ""
+                                }
+                                return model && model.quoteToken ? model.quoteToken : ""
                             }
                             return getReceiveToken(
                             model ? model.baseToken : "",
@@ -1733,10 +1761,15 @@ Rectangle {
                     }
 
                     // Settings icon
-Item {
+                    Item {
                         id: settingsItem
                         Layout.preferredWidth: 28 * pt
                         Layout.fillHeight: true
+
+                        // Disable gear icon for orders in queue (not mempool)
+                        property bool isInQueue: isPending && pendingStatus.endsWith("_queued")
+                        enabled: !isInQueue
+                        opacity: isInQueue ? 0.35 : 1.0
 
                         property bool popupOpen: settingsPopup.visible
                         property bool skipNextClick: false
@@ -1774,7 +1807,7 @@ Item {
                                 id: settingsArea
                                 hoverEnabled: true
                                 anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
+                                cursorShape: settingsItem.isInQueue ? Qt.ArrowCursor : Qt.PointingHandCursor
                                 onClicked: settingsItem.togglePopup()
                             }
                         }

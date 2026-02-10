@@ -636,6 +636,7 @@ void DapModuleSrvDex::requestOrderDetails(const QString &orderHash)
 void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSell,
                                    const QString &tokenBuy, const QString &value,
                                    const QString &rate, const QString &fee,
+                                   const QString &side,
                                    const QString &fillPolicy,
                                    const QString &minFillValue)
 {
@@ -655,6 +656,10 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
     request[Dap::KeysParam::VALUE] = value;
     request[Dap::KeysParam::RATE] = rate;
     request[Dap::KeysParam::FEE] = fee;
+    if (!side.isEmpty())
+    {
+        request[Dap::KeysParam::SIDE] = side;
+    }
     
     // Advanced settings (fill policy)
     if (!fillPolicy.isEmpty() && fillPolicy != "any")
@@ -676,7 +681,11 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
 }
 
 void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHash,
-                                   const QString &fee)
+                                   const QString &fee,
+                                   const QString &tokenSell,
+                                   const QString &tokenBuy,
+                                   const QString &rate,
+                                   const QString &side)
 {
     if (wallet.isEmpty() || orderHash.isEmpty() || fee.isEmpty())
     {
@@ -690,6 +699,15 @@ void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHas
     request[Dap::KeysParam::WALLET_NAME] = wallet;
     request[Dap::KeysParam::ORDER_HASH] = orderHash;
     request[Dap::KeysParam::FEE] = fee;
+    // Informational params for pending order display
+    if (!tokenSell.isEmpty())
+        request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
+    if (!tokenBuy.isEmpty())
+        request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
+    if (!rate.isEmpty())
+        request[Dap::KeysParam::RATE] = rate;
+    if (!side.isEmpty())
+        request[Dap::KeysParam::SIDE] = side;
 
     request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
 
@@ -728,6 +746,10 @@ void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHas
 
 void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderHash,
                                      const QString &value, const QString &fee,
+                                     const QString &tokenSell,
+                                     const QString &tokenBuy,
+                                     const QString &rate,
+                                     const QString &side,
                                      const QString &unit,
                                      bool leftoverEnabled,
                                      const QString &leftoverRate)
@@ -745,6 +767,23 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
     request[Dap::KeysParam::ORDER_HASH] = orderHash;
     request[Dap::KeysParam::VALUE] = value;
     request[Dap::KeysParam::FEE] = fee;
+    // Informational params for pending order display
+    if (!tokenSell.isEmpty())
+    {
+        request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
+    }
+    if (!tokenBuy.isEmpty())
+    {
+        request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
+    }
+    if (!rate.isEmpty())
+    {
+        request[Dap::KeysParam::RATE] = rate;
+    }
+    if (!side.isEmpty())
+    {
+        request[Dap::KeysParam::SIDE] = side;
+    }
     if (!unit.isEmpty())
     {
         request[Dap::KeysParam::UNIT] = unit;
@@ -810,7 +849,9 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
 
 void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSell,
                                     const QString &tokenBuy, const QString &value,
-                                    const QString &fee, const QString &unit,
+                                    const QString &fee, const QString &side,
+                                    const QString &rate,
+                                    const QString &unit,
                                     const QString &minRate,
                                     bool leftoverEnabled,
                                     const QString &leftoverRate)
@@ -828,6 +869,15 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
     request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
     request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
     request[Dap::KeysParam::VALUE] = value;
+    // Informational params for pending order display
+    if (!side.isEmpty())
+    {
+        request[Dap::KeysParam::SIDE] = side;
+    }
+    if (!rate.isEmpty())
+    {
+        request[Dap::KeysParam::RATE] = rate;
+    }
     if (!fee.isEmpty())
     {
         request[Dap::KeysParam::FEE] = fee;
@@ -889,7 +939,10 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
 }
 
 void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHash,
-                                    const QString &rate, const QString &fee)
+                                    const QString &rate, const QString &fee,
+                                    const QString &tokenSell,
+                                    const QString &tokenBuy,
+                                    const QString &side)
 {
     if (wallet.isEmpty() || orderHash.isEmpty() || rate.isEmpty() || fee.isEmpty())
     {
@@ -904,6 +957,13 @@ void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHa
     request[Dap::KeysParam::FROM] = orderHash;
     request[Dap::KeysParam::RATE] = rate;
     request[Dap::KeysParam::FEE] = fee;
+    // Informational params for pending order display
+    if (!tokenSell.isEmpty())
+        request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
+    if (!tokenBuy.isEmpty())
+        request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
+    if (!side.isEmpty())
+        request[Dap::KeysParam::SIDE] = side;
 
     request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
 
@@ -915,7 +975,11 @@ void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHa
 }
 
 void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &orderHash,
-                                          const QString &fee)
+                                          const QString &fee,
+                                          const QString &tokenSell,
+                                          const QString &tokenBuy,
+                                          const QString &rate,
+                                          const QString &side)
 {
     if (wallet.isEmpty() || orderHash.isEmpty() || fee.isEmpty())
     {
@@ -929,6 +993,15 @@ void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &o
     request[Dap::KeysParam::WALLET_NAME] = wallet;
     request[Dap::KeysParam::TX_HASH] = orderHash;
     request[Dap::KeysParam::FEE] = fee;
+    // Informational params for pending order display
+    if (!tokenSell.isEmpty())
+        request[Dap::KeysParam::TOKEN_SELL] = tokenSell;
+    if (!tokenBuy.isEmpty())
+        request[Dap::KeysParam::TOKEN_BUY] = tokenBuy;
+    if (!rate.isEmpty())
+        request[Dap::KeysParam::RATE] = rate;
+    if (!side.isEmpty())
+        request[Dap::KeysParam::SIDE] = side;
 
     request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
 
@@ -2137,11 +2210,11 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                     info.amount = tx.paramCommand.value(Dap::KeysParam::VALUE).toString();
                     info.rate = tx.paramCommand.value(Dap::KeysParam::RATE).toString();
                     info.side = tx.paramCommand.value(Dap::KeysParam::SIDE).toString();
+                    info.unit = tx.paramCommand.value(Dap::KeysParam::UNIT).toString();
                     info.timestamp = tx.time;
                     info.targetTab = targetTab;
                     
                     m_pendingOrders.insert(tx.queueHash, info);
-                    
                     qDebug() << "[DapModuleSrvDex] Added pending order:" 
                              << "queueHash:" << tx.queueHash
                              << "wallet:" << info.walletAddress

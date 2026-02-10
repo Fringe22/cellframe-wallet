@@ -22,7 +22,7 @@ Item {
     property int priceVolumeGap: 4 * pt
     property int volumeHeight: 120 * pt
     property int timeAxisHeight: 20 * pt
-
+    
     // Candle sizing
     readonly property real baseCandleWidth: 12 * pt
     readonly property real candleSpacing: 2 * pt
@@ -188,7 +188,7 @@ Item {
         if (vol >= 100) return vol.toFixed(0)
         return vol.toFixed(vol === 0 ? 1 : 2)
     }
-
+    
     function formatTimeLabel(date)
     {
         var tf = selectedTimeframe
@@ -239,7 +239,7 @@ Item {
                 ctx.lineTo(chartLeftPadding + cw, y)
             }
             ctx.stroke()
-
+            
             // Vertical line on right edge of chart area (Y-axis border)
             var volumeSectionTop = verticalOffset + pch + priceVolumeGap
             ctx.strokeStyle = currTheme.grid
@@ -268,7 +268,7 @@ Item {
                 ctx.lineTo(chartLeftPadding + cw, volY)
             }
             ctx.stroke()
-
+            
             // Volume bottom line (0-point, structural)
             ctx.strokeStyle = currTheme.grid
             ctx.lineWidth = 1
@@ -330,7 +330,7 @@ Item {
             for (var tv = 0; tv < visibleCount; tv++)
                 tvol += candles[tv].volume
             chartRoot.totalVisibleVolume = tvol
-
+            
             var candleWidth = Math.max(4 * pt, Math.min(slotWidth * 0.7, slotWidth - candleSpacing))
             var volumeSectionTop = verticalOffset + pch + priceVolumeGap
             var volumeBarsTop = volumeSectionTop + volumeHeight - volumeBarsHeight  // bars anchored to bottom
@@ -479,7 +479,7 @@ Item {
                     ctx.fillText(formatVolume(volValue), volLabelX, volY)
                 }
             }
-
+            
             // Time labels
             var timeY = verticalOffset + pch + priceVolumeGap + volumeHeight + 10 * pt
             ctx.fillStyle = currTheme.lightGray
@@ -568,7 +568,7 @@ Item {
         text: {
             var vol = isHoveringCandle ? hoveredVolume : totalVisibleVolume
             return formatVolume(vol)
-        }
+                }
         font.family: "Quicksand"
         font.pixelSize: 14 * pt
         font.weight: Font.DemiBold
@@ -576,7 +576,7 @@ Item {
                ? (hoveredIsGreen ? currTheme.green : currTheme.red)
                : currTheme.white
     }
-
+    
     // Crosshair layer
     Canvas {
         id: crosshairCanvas
@@ -621,8 +621,8 @@ Item {
             }
             else if (inVolumeArea)
             {
-                ctx.moveTo(chartLeftPadding, cursorY)
-                ctx.lineTo(chartLeftPadding + cw, cursorY)
+            ctx.moveTo(chartLeftPadding, cursorY)
+            ctx.lineTo(chartLeftPadding + cw, cursorY)
             }
             
             ctx.stroke()

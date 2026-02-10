@@ -163,4 +163,36 @@ Item {
         showInfoNotification(title, "check_icon.png");
         clipboard.setText(text);
     }
+
+    // Validate that wallet has enough fee tokens for commission
+    // Returns true if balance is sufficient, false otherwise (shows notification)
+    function checkFeeBalance(network, feeTicker, networkFee, validatorFee, walletName)
+    {
+        if (!feeTicker || feeTicker === "" || !network || network === "")
+        {
+            return true
+        }
+
+        var wallet = walletName || ""
+        var feeBalance = walletModule.getTokenBalance(network, feeTicker, wallet)
+
+        var nf = (networkFee && networkFee !== "") ? String(networkFee) : "0"
+        var vf = (validatorFee && validatorFee !== "") ? String(validatorFee) : "0"
+        if (nf.indexOf(".") === -1) nf += ".0"
+        if (vf.indexOf(".") === -1) vf += ".0"
+        if (!feeBalance || feeBalance === "") feeBalance = "0.0"
+        if (feeBalance.indexOf(".") === -1) feeBalance += ".0"
+
+        var totalFeeNeeded = coinCalculator.add(nf, vf)
+
+        if (coinCalculator.isGreater(totalFeeNeeded, feeBalance))
+        {
+            mainWindow.showInfoNotification(
+                qsTr("Insufficient %1 balance to pay commission").arg(feeTicker),
+                "no_icon.png")
+            return false
+        }
+
+        return true
+    }
 }

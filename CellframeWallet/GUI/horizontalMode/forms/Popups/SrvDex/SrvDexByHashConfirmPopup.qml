@@ -435,13 +435,27 @@ BasePopupTransaction
             return
         }
 
+        // Fee balance validation
+        var feeNetwork = root.network || (dexModule ? (dexModule.networkFilter || dexModule.network || "") : "")
+        var feeTicker = root.validatorFeeToken || root.networkFeeToken || ""
+        if (!checkFeeBalance(feeNetwork, feeTicker, root.networkFee, root.validatorFee, walletName))
+        {
+            root.isLoading = false
+            return
+        }
+
         // Pass amountBuy (receive amount) as -value with -unit buy
         // Without -unit buy, node interprets value as sell token (quote), not buy token (base)!
+        var side = (root.tokenSell === root.baseToken) ? "ask" : "bid"
         dexModule.purchaseOrder(
             walletName,
             root.orderHash,
             root.normalizeValue(root.amountBuy),
             root.normalizeValue(root.validatorFee),
+            root.tokenSell,
+            root.tokenBuy,
+            root.rate ? root.normalizeValue(root.rate) : "",
+            side,
             "buy",  // unit - MUST specify buy, otherwise node uses sell units!
             root.leftoverEnabled,
             root.leftoverRate ? root.normalizeValue(root.leftoverRate) : ""

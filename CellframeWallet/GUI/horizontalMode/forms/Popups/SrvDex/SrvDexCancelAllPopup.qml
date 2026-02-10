@@ -353,9 +353,15 @@ BasePopupTransaction
                     enabled: !root.isLoading
                     onClicked:
                     {
-                        root.isLoading = true
                         var wallet = walletModule.getCurrentWalletName() || ""
                         var network = srvDexModule.network || ""
+                        var feeTicker = root.validatorFeeToken || root.networkFeeToken || ""
+                        if (!checkFeeBalance(network, feeTicker, root.networkFee, root.validatorFee, wallet))
+                        {
+                            return
+                        }
+
+                        root.isLoading = true
                         var seller = walletModule.getAddressWallet(network, wallet) || ""
                         srvDexModule.cancelAllBySeller(wallet, seller, root.pairName, root.validatorFee, 100)
                     }

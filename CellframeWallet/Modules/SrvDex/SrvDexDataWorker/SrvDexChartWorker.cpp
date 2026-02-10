@@ -116,6 +116,10 @@ void SrvDexChartWorker::updateTrades(const QByteArray &json)
             QJsonValue baseVal = tradeObj.value("base");
             QJsonValue quoteVal = tradeObj.value("quote");
             
+            // Store original price string for precise Dap::Coin conversion
+            trade.priceStr = priceVal.isString()
+                ? priceVal.toString()
+                : QString::number(priceVal.toDouble(), 'f', 18);
             trade.price = priceVal.isString() 
                 ? priceVal.toString().toDouble() 
                 : priceVal.toDouble();
@@ -174,6 +178,70 @@ void SrvDexChartWorker::updateTrades(const QByteArray &json)
     scheduleNextIntervalTimer();
 }
 
+QString SrvDexChartWorker::formatCompact6(double value)
+{
+    if (value <= 0.0)
+        return QStringLiteral("0.0");
+
+    qint64 intVal = static_cast<qint64>(value);
+    QString intStr = QString::number(intVal);
+    int intLen = intStr.length();
+
+    // More than 6 digits — abbreviate
+    if (intLen > 6)
+    {
+        if (value >= 1e6)
+            return QString("%1M").arg(QString::number(value / 1e6, 'f', 1));
+        return QString("%1K").arg(QString::number(value / 1e3, 'f', 1));
+    }
+
+    // 6 digits — no room for decimals
+    if (intLen >= 6)
+        return intStr;
+
+    // Remaining chars for decimals (minus 1 for dot)
+    int decimals = 6 - intLen - 1;
+    if (decimals <= 0)
+        return intStr;
+
+    QString str = QString::number(value, 'f', decimals);
+
+    // Strip trailing zeros, keep at least ".X"
+    while (str.endsWith('0') && !str.endsWith(".0"))
+        str.chop(1);
+
+    return str;
+}
+
+QString SrvDexChartWorker::formatFullPrecision(double value)
+{
+    if (value <= 0.0)
+        return QStringLiteral("0.0");
+
+    QString str = QString::number(value, 'f', 18);
+    // Strip trailing zeros, keep at least ".X"
+    while (str.endsWith('0') && !str.endsWith(".0"))
+        str.chop(1);
+    return str;
+}
+
+QString SrvDexChartWorker::formatVolume(double value)
+{
+    if (value <= 0.0)
+        return QStringLiteral("0.0");
+
+    if (value >= 10000.0)
+    {
+        QString str = QString::number(value / 1000.0, 'f', 4);
+        // Strip trailing zeros, keep at least ".X"
+        while (str.endsWith('0') && !str.endsWith(".0"))
+            str.chop(1);
+        return str + "K";
+    }
+
+    return formatCompact6(value);
+}
+
 void SrvDexChartWorker::recalculateStats()
 {
     if (m_rawTrades.isEmpty())
@@ -201,6 +269,8 @@ void SrvDexChartWorker::recalculateStats()
     double latestTradePrice = 0.0;
     double high24h = 0.0;
     double low24h = std::numeric_limits<double>::max();
+    QString high24hStr;
+    QString low24hStr;
     double volumeBase24h = 0.0;
     double volumeQuote24h = 0.0;
     double openPrice24h = 0.0;
@@ -224,14 +294,16 @@ void SrvDexChartWorker::recalculateStats()
                 openPrice24h = trade.price;
             }
             
-            // High/Low
+            // High/Low — track original price strings for tooltips
             if (trade.price > high24h)
             {
                 high24h = trade.price;
+                high24hStr = trade.priceStr;
             }
             if (trade.price < low24h)
             {
                 low24h = trade.price;
+                low24hStr = trade.priceStr;
             }
             
             // Volume
@@ -241,7 +313,7 @@ void SrvDexChartWorker::recalculateStats()
     }
     
     // Update stats properties
-    if (latestTradePrice > 0)
+    if (latestTradePrice > 0 && latestTrade)
     {
         // Determine price direction based on comparison with previous price
         if (m_previousPrice > 0)
@@ -250,21 +322,27 @@ void SrvDexChartWorker::recalculateStats()
         }
         m_previousPrice = latestTradePrice;
         
-        m_currentPrice = QString::number(latestTradePrice, 'f', 8);
+        // Rate via Dap::Coin from original JSON string — full precision, no float artifacts
+        m_currentPrice = Dap::Coin(latestTrade->priceStr).toCoinsString();
     }
     
     if (high24h > 0)
     {
-        m_high24h = QString::number(high24h, 'f', 8);
+        m_high24h = formatCompact6(high24h);
+        m_high24hFull = Dap::Coin(high24hStr).toCoinsString();
     }
     
     if (low24h < std::numeric_limits<double>::max())
     {
-        m_low24h = QString::number(low24h, 'f', 8);
+        m_low24h = formatCompact6(low24h);
+        m_low24hFull = Dap::Coin(low24hStr).toCoinsString();
     }
     
-    m_volumeBase = QString::number(volumeBase24h, 'f', 8);
-    m_volumeQuote = QString::number(volumeQuote24h, 'f', 8);
+    m_volumeBase = formatVolume(volumeBase24h);
+    m_volumeQuote = formatVolume(volumeQuote24h);
+    // Full precision volumes — strip trailing zeros from double
+    m_volumeBaseFull = formatFullPrecision(volumeBase24h);
+    m_volumeQuoteFull = formatFullPrecision(volumeQuote24h);
     
     // Calculate price change percentage with sign and % symbol
     if (openPrice24h > 0 && latestTradePrice > 0)

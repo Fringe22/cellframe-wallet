@@ -341,12 +341,22 @@ BasePopupTransaction
             return
         }
 
+        // Fee balance validation
+        var feeNetwork = dexModule ? (dexModule.networkFilter || dexModule.network || "") : ""
+        var feeTicker = root.validatorFeeToken || root.networkFeeToken || ""
+        if (!checkFeeBalance(feeNetwork, feeTicker, root.networkFee, root.validatorFee, walletName))
+        {
+            root.isLoading = false
+            return
+        }
+
         console.log("[SrvDexLimitConfirmPopup] Creating limit order:",
                     "tokenSell:", root.tokenSell,
                     "tokenBuy:", root.tokenBuy,
                     "amountSell:", root.amountSell,
                     "rate:", root.rate)
 
+        var side = (root.tokenSell === root.baseToken) ? "ask" : "bid"
         dexModule.createOrder(
             walletName,
             root.tokenSell,
@@ -354,6 +364,7 @@ BasePopupTransaction
             root.normalizeValue(root.amountSell),
             root.normalizeValue(root.rate),
             root.normalizeValue(root.validatorFee),
+            side,
             root.fillPolicy,
             root.minFillValue ? root.normalizeValue(root.minFillValue) : ""
         )
