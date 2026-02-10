@@ -828,5 +828,10 @@
         <file>otherQrc/gui_icons/wallet_add_pass_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_deactivated_hover_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_deactivated_icon.svg</file>
+        <file>otherQrc/gui_icons/chart_type_candle_icon.svg</file>
+        <file>otherQrc/gui_icons/chart_type_linear_icon.svg</file>
+        <file>otherQrc/gui_icons/switch_chart_dex_icon.svg</file>
+        <file>otherQrc/gui_icons/screengrab_icon.svg</file>
+        <file>otherQrc/gui_icons/expand_icon.svg</file>
     </qresource>
 </RCC>

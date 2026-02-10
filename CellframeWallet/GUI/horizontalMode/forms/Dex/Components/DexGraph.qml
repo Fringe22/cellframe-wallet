@@ -102,275 +102,284 @@ Item {
             // Toolbar with timeframes and chart type
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 28 * pt
-                Layout.leftMargin: 8 * pt
-                Layout.rightMargin: 8 * pt
-                spacing: 4 * pt
+                Layout.preferredHeight: 24 * pt
+                spacing: 0
 
-                Repeater {
-                    model: root.timeframes
+                // Date range (timeframes)
+                RowLayout {
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 4 * pt
 
-                    Rectangle {
-                        Layout.preferredHeight: 24 * pt
-                        implicitWidth: filterText.implicitWidth + 12 * pt
-                        color: root.selectedTimeframe === modelData ? currTheme.thirdBackground : "transparent"
-                        radius: 4 * pt
+                    Repeater {
+                        model: root.timeframes
 
-                        Text {
-                            id: filterText
-                            anchors.centerIn: parent
-                            text: modelData
-                            font: mainFont.dapFont.semiBold12
-                            color: root.selectedTimeframe === modelData ? currTheme.white : currTheme.lightGray
-                        }
+                        Rectangle {
+                            Layout.preferredHeight: 24 * pt
+                            implicitWidth: filterText.implicitWidth + 12 * pt
+                            color: root.selectedTimeframe === modelData || filterMouseArea.containsMouse
+                                   ? currTheme.thirdBackground : "transparent"
+                            radius: 4 * pt
 
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked:
-                            {
-                                root.selectedTimeframe = modelData
-                                root.scrollOffset = 0
-                                root.zoomFactor = 1.0
-                                srvDexModule.requestChartHistory(modelData)
-                                root.timeframeChanged(modelData)
+                            Text {
+                                id: filterText
+                                anchors.centerIn: parent
+                                text: modelData
+                                font: mainFont.dapFont.semiBold14
+                                color: root.selectedTimeframe === modelData
+                                       ? currTheme.white : currTheme.lightGray
+                            }
+
+                            MouseArea {
+                                id: filterMouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked:
+                                {
+                                    root.selectedTimeframe = modelData
+                                    root.scrollOffset = 0
+                                    root.zoomFactor = 1.0
+                                    srvDexModule.requestChartHistory(modelData)
+                                    root.timeframeChanged(modelData)
+                                }
                             }
                         }
                     }
                 }
 
-                // Chart type: Bar chart icon (candles)
-                Item {
-                    Layout.preferredWidth: 24 * pt
-                    Layout.preferredHeight: 24 * pt
-                    Layout.leftMargin: 8 * pt
-                    
-                    Canvas {
-                        id: candleCanvas
-                        anchors.centerIn: parent
-                        width: 20 * pt
-                        height: 20 * pt
-                        
-                        property color iconColor: root.showCandles ? currTheme.primaryPurple : "#EFEFEF"
-                        onIconColorChanged: requestPaint()
-                        
-                        onPaint:
-                        {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.strokeStyle = iconColor
-                            ctx.lineWidth = 2 * pt
-                            ctx.lineCap = "round"
-                            
-                            var bottomY = 17 * pt
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(2 * pt, bottomY)
-                            ctx.lineTo(2 * pt, 3 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(6 * pt, bottomY)
-                            ctx.lineTo(6 * pt, 12 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(10 * pt, bottomY)
-                            ctx.lineTo(10 * pt, 8 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(14 * pt, bottomY)
-                            ctx.lineTo(14 * pt, 5 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(18 * pt, bottomY)
-                            ctx.lineTo(18 * pt, 3 * pt)
-                            ctx.stroke()
+                // Type (candle / linear)
+                RowLayout {
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: 24 * pt
+                    spacing: 0
+
+                    // Candle icon
+                    Rectangle {
+                        Layout.preferredWidth: 24 * pt
+                        Layout.preferredHeight: 24 * pt
+                        color: root.showCandles || candleMouseArea.containsMouse
+                               ? currTheme.thirdBackground : "transparent"
+                        radius: 4 * pt
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 24 * pt
+                            height: 24 * pt
+                            sourceSize: Qt.size(width, height)
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/chart_type_linear_icon.svg"
+                            mipmap: true
                         }
-                        Component.onCompleted: requestPaint()
-                    }
-                    
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked:
-                        {
-                            root.showCandles = true
+
+                        MouseArea {
+                            id: candleMouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked:
+                            {
+                                root.showCandles = true
+                            }
                         }
                     }
-                }
-                
-                // Chart type: Line chart icon
-                Item {
-                    Layout.preferredWidth: 24 * pt
-                    Layout.preferredHeight: 24 * pt
-                    
-                    Canvas {
-                        id: lineCanvas
-                        anchors.centerIn: parent
-                        width: 20 * pt
-                        height: 20 * pt
-                        
-                        property color iconColor: !root.showCandles ? currTheme.primaryPurple : "#EFEFEF"
-                        onIconColorChanged: requestPaint()
-                        
-                        onPaint:
-                        {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.strokeStyle = iconColor
-                            ctx.lineWidth = 2 * pt
-                            ctx.lineCap = "round"
-                            ctx.lineJoin = "round"
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(2 * pt, 2 * pt)
-                            ctx.lineTo(2 * pt, 18 * pt)
-                            ctx.lineTo(18 * pt, 18 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(4 * pt, 14 * pt)
-                            ctx.lineTo(8 * pt, 10 * pt)
-                            ctx.lineTo(12 * pt, 12 * pt)
-                            ctx.lineTo(16 * pt, 6 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(13 * pt, 5 * pt)
-                            ctx.lineTo(17 * pt, 5 * pt)
-                            ctx.lineTo(17 * pt, 9 * pt)
-                            ctx.stroke()
+
+                    // Linear icon
+                    Rectangle {
+                        Layout.preferredWidth: 24 * pt
+                        Layout.preferredHeight: 24 * pt
+                        color: !root.showCandles || lineMouseArea.containsMouse
+                               ? currTheme.thirdBackground : "transparent"
+                        radius: 4 * pt
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 24 * pt
+                            height: 24 * pt
+                            sourceSize: Qt.size(width, height)
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/chart_type_candle_icon.svg"
+                            mipmap: true
                         }
-                        Component.onCompleted: requestPaint()
-                    }
-                    
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked:
-                        {
-                            root.showCandles = false
+
+                        MouseArea {
+                            id: lineMouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked:
+                            {
+                                root.showCandles = false
+                            }
                         }
                     }
                 }
-                
+
                 Item { Layout.fillWidth: true }
-                
-                // Screenshot button
-                Rectangle {
-                    Layout.preferredWidth: 24 * pt
-                    Layout.preferredHeight: 24 * pt
-                    color: "transparent"
-                    
-                    Canvas {
-                        anchors.centerIn: parent
-                        width: 16 * pt
-                        height: 16 * pt
-                        onPaint:
-                        {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.strokeStyle = "#EFEFEF"
-                            ctx.lineWidth = 1.6 * pt
-                            ctx.lineCap = "round"
-                            ctx.lineJoin = "round"
-                            
-                            ctx.beginPath()
-                            ctx.roundedRect(1 * pt, 4 * pt, 14 * pt, 10 * pt, 2 * pt, 2 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.arc(8 * pt, 9 * pt, 3 * pt, 0, 2 * Math.PI)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(5 * pt, 4 * pt)
-                            ctx.lineTo(6 * pt, 2 * pt)
-                            ctx.lineTo(10 * pt, 2 * pt)
-                            ctx.lineTo(11 * pt, 4 * pt)
-                            ctx.stroke()
+
+                // Controls (screengrab + expand)
+                RowLayout {
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 8 * pt
+
+                    // Screenshot button
+                    Rectangle {
+                        Layout.preferredWidth: 24 * pt
+                        Layout.preferredHeight: 24 * pt
+                        color: screenshotMouseArea.containsMouse
+                               ? currTheme.thirdBackground : "transparent"
+                        radius: 4 * pt
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 24 * pt
+                            height: 24 * pt
+                            sourceSize: Qt.size(width, height)
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/screengrab_icon.svg"
+                            mipmap: true
                         }
-                        Component.onCompleted: requestPaint()
-                    }
-                    
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked:
-                        {
-                            screenshotDialog.open()
+
+                        MouseArea {
+                            id: screenshotMouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked:
+                            {
+                                screenshotDialog.open()
+                            }
                         }
                     }
-                }
-                
-                // Fullscreen button
-                Rectangle {
-                    Layout.preferredWidth: 24 * pt
-                    Layout.preferredHeight: 24 * pt
-                    color: "transparent"
-                    
-                    Canvas {
-                        anchors.centerIn: parent
-                        width: 16 * pt
-                        height: 16 * pt
-                        onPaint:
-                        {
-                            var ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.strokeStyle = "#EFEFEF"
-                            ctx.lineWidth = 1.6 * pt
-                            ctx.lineCap = "round"
-                            ctx.lineJoin = "round"
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(5 * pt, 2 * pt)
-                            ctx.lineTo(2 * pt, 2 * pt)
-                            ctx.lineTo(2 * pt, 5 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(11 * pt, 2 * pt)
-                            ctx.lineTo(14 * pt, 2 * pt)
-                            ctx.lineTo(14 * pt, 5 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(2 * pt, 11 * pt)
-                            ctx.lineTo(2 * pt, 14 * pt)
-                            ctx.lineTo(5 * pt, 14 * pt)
-                            ctx.stroke()
-                            
-                            ctx.beginPath()
-                            ctx.moveTo(14 * pt, 11 * pt)
-                            ctx.lineTo(14 * pt, 14 * pt)
-                            ctx.lineTo(11 * pt, 14 * pt)
-                            ctx.stroke()
+
+                    // Fullscreen button
+                    Rectangle {
+                        Layout.preferredWidth: 24 * pt
+                        Layout.preferredHeight: 24 * pt
+                        color: expandMouseArea.containsMouse
+                               ? currTheme.thirdBackground : "transparent"
+                        radius: 4 * pt
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 24 * pt
+                            height: 24 * pt
+                            sourceSize: Qt.size(width, height)
+                            source: "qrc:/otherQrc/otherQrc/gui_icons/expand_icon.svg"
+                            mipmap: true
                         }
-                        Component.onCompleted: requestPaint()
-                    }
-                    
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked:
-                        {
-                            fullscreenPopup.fsScrollOffset = root.scrollOffset
-                            fullscreenPopup.fsZoomFactor = root.zoomFactor
-                            fullscreenPopup.open()
+
+                        MouseArea {
+                            id: expandMouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked:
+                            {
+                                fullscreenPopup.fsScrollOffset = root.scrollOffset
+                                fullscreenPopup.fsZoomFactor = root.zoomFactor
+                                fullscreenPopup.open()
+                            }
                         }
                     }
                 }
             }
             
+            // Separator
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1 * pt
+                Layout.topMargin: 6 * pt
+                color: currTheme.thirdBackground
+            }
+
+            // Market data row (OHLC)
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 24 * pt
+                Layout.topMargin: 6 * pt
+                spacing: 8 * pt
+
+                // Open
+                RowLayout {
+                    spacing: 4 * pt
+
+                    Text {
+                        text: "Open"
+                        font: mainFont.dapFont.semiBold14
+                        color: "#C4C4C4"
+                    }
+                    Text {
+                        text: mainChart.hasHoveredData
+                              ? mainChart.formatPrice(mainChart.hoveredOpen) : "---"
+                        font: mainFont.dapFont.semiBold14
+                        color: mainChart.hasHoveredData
+                               ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
+                               : "#C4C4C4"
+                    }
+                }
+
+                // High
+                RowLayout {
+                    spacing: 4 * pt
+
+                    Text {
+                        text: "High"
+                        font: mainFont.dapFont.semiBold14
+                        color: "#C4C4C4"
+                    }
+                    Text {
+                        text: mainChart.hasHoveredData
+                              ? mainChart.formatPrice(mainChart.hoveredHigh) : "---"
+                        font: mainFont.dapFont.semiBold14
+                        color: mainChart.hasHoveredData
+                               ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
+                               : "#C4C4C4"
+                    }
+                }
+
+                // Low
+                RowLayout {
+                    spacing: 4 * pt
+
+                    Text {
+                        text: "Low"
+                        font: mainFont.dapFont.semiBold14
+                        color: "#C4C4C4"
+                    }
+                    Text {
+                        text: mainChart.hasHoveredData
+                              ? mainChart.formatPrice(mainChart.hoveredLow) : "---"
+                        font: mainFont.dapFont.semiBold14
+                        color: mainChart.hasHoveredData
+                               ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
+                               : "#C4C4C4"
+                    }
+                }
+
+                // Close
+                RowLayout {
+                    spacing: 4 * pt
+
+                    Text {
+                        text: "Close"
+                        font: mainFont.dapFont.semiBold14
+                        color: "#C4C4C4"
+                    }
+                    Text {
+                        text: mainChart.hasHoveredData
+                              ? mainChart.formatPrice(mainChart.hoveredClose) : "---"
+                        font: mainFont.dapFont.semiBold14
+                        color: mainChart.hasHoveredData
+                               ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
+                               : "#C4C4C4"
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+            }
+
             // Main chart using reusable component
             DexChartCanvas {
                 id: mainChart
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.topMargin: 4 * pt
                 
                 showCandles: root.showCandles
                 selectedTimeframe: root.selectedTimeframe
@@ -461,159 +470,119 @@ Item {
                         spacing: 0
                         
                         // Toolbar
+                        // Toolbar
                         RowLayout {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 32 * pt
-                            spacing: 4 * pt
-                            
-                            Repeater {
-                                model: root.timeframes
-                                
-                                Rectangle {
-                                    Layout.preferredHeight: 28 * pt
-                                    implicitWidth: fsFilterText.implicitWidth + 16 * pt
-                                    color: root.selectedTimeframe === modelData ? currTheme.thirdBackground : "transparent"
-                                    radius: 4 * pt
-                                    
-                                    Text {
-                                        id: fsFilterText
-                                        anchors.centerIn: parent
-                                        text: modelData
-                                        font: mainFont.dapFont.semiBold14
-                                        color: root.selectedTimeframe === modelData ? currTheme.white : currTheme.lightGray
+                            Layout.preferredHeight: 28 * pt
+                            spacing: 0
+
+                            // Date range (timeframes)
+                            RowLayout {
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 4 * pt
+
+                                Repeater {
+                                    model: root.timeframes
+
+                                    Rectangle {
+                                        Layout.preferredHeight: 28 * pt
+                                        implicitWidth: fsFilterText.implicitWidth + 16 * pt
+                                        color: root.selectedTimeframe === modelData || fsFilterMouseArea.containsMouse
+                                               ? currTheme.thirdBackground : "transparent"
+                                        radius: 4 * pt
+
+                                        Text {
+                                            id: fsFilterText
+                                            anchors.centerIn: parent
+                                            text: modelData
+                                            font: mainFont.dapFont.semiBold14
+                                            color: root.selectedTimeframe === modelData
+                                                   ? currTheme.white : currTheme.lightGray
+                                        }
+
+                                        MouseArea {
+                                            id: fsFilterMouseArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked:
+                                            {
+                                                root.selectedTimeframe = modelData
+                                                fullscreenPopup.fsScrollOffset = 0
+                                                fullscreenPopup.fsZoomFactor = 1.0
+                                                srvDexModule.requestChartHistory(modelData)
+                                                root.timeframeChanged(modelData)
+                                            }
+                                        }
                                     }
-                                    
+                                }
+                            }
+
+                            // Type (candle / linear)
+                            RowLayout {
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.leftMargin: 24 * pt
+                                spacing: 0
+
+                                // Candle icon
+                                Rectangle {
+                                    Layout.preferredWidth: 28 * pt
+                                    Layout.preferredHeight: 28 * pt
+                                    color: root.showCandles || fsCandleMouseArea.containsMouse
+                                           ? currTheme.thirdBackground : "transparent"
+                                    radius: 4 * pt
+
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: 24 * pt
+                                        height: 24 * pt
+                                        sourceSize: Qt.size(width, height)
+                                        source: "qrc:/otherQrc/otherQrc/gui_icons/chart_type_linear_icon.svg"
+                                        mipmap: true
+                                    }
+
                                     MouseArea {
+                                        id: fsCandleMouseArea
                                         anchors.fill: parent
+                                        hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked:
                                         {
-                                            root.selectedTimeframe = modelData
-                                            fullscreenPopup.fsScrollOffset = 0
-                                            fullscreenPopup.fsZoomFactor = 1.0
-                                            srvDexModule.requestChartHistory(modelData)
-                                            root.timeframeChanged(modelData)
+                                            root.showCandles = true
                                         }
                                     }
                                 }
-                            }
-                            
-                            // Chart type icons - Candles
-                            Item {
-                                Layout.preferredWidth: 24 * pt
-                                Layout.preferredHeight: 24 * pt
-                                Layout.leftMargin: 8 * pt
-                                
-                                Canvas {
-                                    id: fsCandleCanvas
-                                    anchors.fill: parent
-                                    
-                                    Connections {
-                                        target: root
-                                        function onShowCandlesChanged() { fsCandleCanvas.requestPaint() }
+
+                                // Linear icon
+                                Rectangle {
+                                    Layout.preferredWidth: 28 * pt
+                                    Layout.preferredHeight: 28 * pt
+                                    color: !root.showCandles || fsLineMouseArea.containsMouse
+                                           ? currTheme.thirdBackground : "transparent"
+                                    radius: 4 * pt
+
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: 24 * pt
+                                        height: 24 * pt
+                                        sourceSize: Qt.size(width, height)
+                                        source: "qrc:/otherQrc/otherQrc/gui_icons/chart_type_candle_icon.svg"
+                                        mipmap: true
                                     }
-                                    
-                                    onPaint:
-                                    {
-                                        var ctx = getContext("2d")
-                                        ctx.reset()
-                                        var iconColor = root.showCandles ? currTheme.primaryPurple : "#EFEFEF"
-                                        ctx.strokeStyle = iconColor
-                                        ctx.lineWidth = 1.6 * pt
-                                        ctx.lineCap = "round"
-                                        
-                                        var barWidth = 3 * pt
-                                        var startX = 4 * pt
-                                        var spacing = 4.5 * pt
-                                        var heights = [8, 12, 6, 10]
-                                        var bottom = 18 * pt
-                                        
-                                        ctx.fillStyle = iconColor
-                                        for (var i = 0; i < 4; i++)
+
+                                    MouseArea {
+                                        id: fsLineMouseArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked:
                                         {
-                                            var bx = startX + i * spacing
-                                            var bh = heights[i] * pt
-                                            ctx.fillRect(bx, bottom - bh, barWidth, bh)
+                                            root.showCandles = false
                                         }
-                                        
-                                        ctx.beginPath()
-                                        ctx.moveTo(4 * pt, 19 * pt)
-                                        ctx.lineTo(20 * pt, 19 * pt)
-                                        ctx.stroke()
-                                    }
-                                    Component.onCompleted: requestPaint()
-                                }
-                                
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked:
-                                    {
-                                        root.showCandles = true
                                     }
                                 }
                             }
-                            
-                            // Chart type icons - Line
-                            Item {
-                                Layout.preferredWidth: 24 * pt
-                                Layout.preferredHeight: 24 * pt
-                                Layout.leftMargin: 4 * pt
-                                
-                                Canvas {
-                                    id: fsLineCanvas
-                                    anchors.fill: parent
-                                    
-                                    Connections {
-                                        target: root
-                                        function onShowCandlesChanged() { fsLineCanvas.requestPaint() }
-                                    }
-                                    
-                                    onPaint:
-                                    {
-                                        var ctx = getContext("2d")
-                                        ctx.reset()
-                                        var iconColor = !root.showCandles ? currTheme.primaryPurple : "#EFEFEF"
-                                        ctx.strokeStyle = iconColor
-                                        ctx.lineWidth = 1.6 * pt
-                                        ctx.lineCap = "round"
-                                        ctx.lineJoin = "round"
-                                        
-                                        ctx.beginPath()
-                                        ctx.moveTo(4 * pt, 4 * pt)
-                                        ctx.lineTo(4 * pt, 19 * pt)
-                                        ctx.lineTo(20 * pt, 19 * pt)
-                                        ctx.stroke()
-                                        
-                                        ctx.beginPath()
-                                        ctx.moveTo(6 * pt, 16 * pt)
-                                        ctx.lineTo(10 * pt, 12 * pt)
-                                        ctx.lineTo(14 * pt, 14 * pt)
-                                        ctx.lineTo(18 * pt, 6 * pt)
-                                        ctx.stroke()
-                                        
-                                        ctx.beginPath()
-                                        ctx.moveTo(18 * pt, 6 * pt)
-                                        ctx.lineTo(15 * pt, 7 * pt)
-                                        ctx.stroke()
-                                        ctx.beginPath()
-                                        ctx.moveTo(18 * pt, 6 * pt)
-                                        ctx.lineTo(17 * pt, 9 * pt)
-                                        ctx.stroke()
-                                    }
-                                    Component.onCompleted: requestPaint()
-                                }
-                                
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked:
-                                    {
-                                        root.showCandles = false
-                                    }
-                                }
-                            }
-                            
+
                             Item { Layout.fillWidth: true }
                         }
                         

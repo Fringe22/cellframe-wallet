@@ -1082,7 +1082,7 @@ QVariantMap SrvDexChartWorker::getVisibleRange(int startIndex, int count) const
     // Add 5% padding to price range
     double padding = (maxPrice - minPrice) * 0.05;
     
-    double finalMin = minPrice - padding;
+    double finalMin = qMax(0.0, minPrice - padding);
     double finalMax = maxPrice + padding;
     double finalVol = maxVolume > 0 ? maxVolume : 1.0;
     

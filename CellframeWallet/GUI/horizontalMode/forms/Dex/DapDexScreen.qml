@@ -145,7 +145,8 @@ Flickable
                 DexGraph {
                     Layout.topMargin: 12 * pt
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 320 * pt
+                    Layout.preferredHeight: 440 * pt
+                    Layout.minimumHeight: 420 * pt
                 }
 
                 // Orders tabs (All orders / My orders / Order history)

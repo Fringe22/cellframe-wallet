@@ -97,38 +97,15 @@ RowLayout {
             }
             
             // Swap icon (arrows)
-            Item {
+            Image {
                 Layout.preferredWidth: 20 * pt
                 Layout.preferredHeight: 20 * pt
-                
-                Canvas {
-                    anchors.fill: parent
-                    rotation: pairMouseArea.containsMouse ? -90 : 90
-                    
-                    Behavior on rotation { NumberAnimation { duration: 200 } }
-                    
-                    onPaint: {
-                        var ctx = getContext("2d")
-                        ctx.reset()
-                        ctx.strokeStyle = currTheme.white
-                        ctx.lineWidth = 1.6 * pt
-                        ctx.lineCap = "round"
-                        
-                        // Left arrow
-                        ctx.beginPath()
-                        ctx.moveTo(width * 0.3, height * 0.2)
-                        ctx.lineTo(width * 0.15, height * 0.5)
-                        ctx.lineTo(width * 0.3, height * 0.8)
-                        ctx.stroke()
-                        
-                        // Right arrow
-                        ctx.beginPath()
-                        ctx.moveTo(width * 0.7, height * 0.2)
-                        ctx.lineTo(width * 0.85, height * 0.5)
-                        ctx.lineTo(width * 0.7, height * 0.8)
-                        ctx.stroke()
-                    }
-                }
+                sourceSize: Qt.size(width, height)
+                source: "qrc:/otherQrc/otherQrc/gui_icons/switch_chart_dex_icon.svg"
+                mipmap: true
+                rotation: pairMouseArea.containsMouse ? -90 : 90
+
+                Behavior on rotation { NumberAnimation { duration: 200 } }
             }
         }
         
