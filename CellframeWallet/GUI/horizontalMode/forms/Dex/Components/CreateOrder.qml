@@ -601,6 +601,10 @@ Rectangle {
         if (feeWidget) {
             feeWidget.expanded = false
         }
+        // Reset Total pay value
+        if (totalPayValue) {
+            totalPayValue.expanded = false
+        }
     }
 
     // Order side: true = Buy, false = Sell
@@ -852,9 +856,9 @@ Rectangle {
             var inQueue = result.toQueue === true
             // Use new popup for DEX
             mainWindow.srvDexDonePopup.show({
-                scenario: inQueue ? "orderQueued" : "orderCreated",
+                scenario: "orderCreated",
                 txHash: result.tx_hash || result.hash || result.idQueue || "",
-                isSuccess: true
+                isQueue: inQueue
             })
             root.clearForm(true) // keep price for limit orders
         }
@@ -881,9 +885,9 @@ Rectangle {
             var inQueue = result.toQueue === true
             // Use new popup for DEX - trade executed
             mainWindow.srvDexDonePopup.show({
-                scenario: inQueue ? "orderQueued" : "tradeExecuted",
+                scenario: "tradeExecuted",
                 txHash: result.tx_hash || result.hash || result.idQueue || "",
-                isSuccess: true
+                isQueue: inQueue
             })
             // For by hash mode - keep order data, only clear amounts
             if (root.orderType === 2)
@@ -2400,8 +2404,11 @@ Rectangle {
                 horizontalAligmentText: Text.AlignHCenter
                 indentTextRight: 0
                 textButton: ""
-                // For By Hash (type 2): require loaded order and valid fill policy
-                enabled: !root.isLoading && (root.orderType !== 2 || (root.loadedOrder !== null && !root.hasValidationError))
+                // Require non-zero amounts for all types; By Hash also needs loaded order and valid fill policy
+                enabled: !root.isLoading
+                    && root.payAmount !== "" && root.receiveAmount !== ""
+                    && parseFloat(root.payAmount) > 0 && parseFloat(root.receiveAmount) > 0
+                    && (root.orderType !== 2 || (root.loadedOrder !== null && !root.hasValidationError))
 
                 onClicked:
                 {

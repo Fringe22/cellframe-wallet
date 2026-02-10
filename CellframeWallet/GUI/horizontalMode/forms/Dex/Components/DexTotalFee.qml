@@ -16,6 +16,12 @@ Item
 
     property bool expanded: false
 
+    onVisibleChanged:
+    {
+        if (!visible)
+            expanded = false
+    }
+
     implicitWidth: parent ? parent.width : 468 * pt
     implicitHeight: expanded ? (24 * pt + 8 * pt + detailsColumn.height) : 24 * pt
 

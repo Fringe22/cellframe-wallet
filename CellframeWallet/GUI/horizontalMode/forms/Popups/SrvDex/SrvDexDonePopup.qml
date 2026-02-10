@@ -16,11 +16,14 @@ BasePopupTransaction
     property string errorIconSrc: "qrc:/otherQrc/otherQrc/gui_icons/no_verify_icon_88.svg"
 
     // Scenario types:
-    // "orderCreated" - limit order created successfully
-    // "orderQueued" - order queued
+    // "orderCreated" - order created
     // "tradeExecuted" - trade executed
+    // "cancelled" - order cancelled
+    // "cancelledAll" - all orders cancelled
+    // "migrated" - order migrated
     // "error" - operation failed
     property string scenario: "orderCreated"
+    property bool isQueue: false
     property string txHash: ""
     property string errorMessage: ""
     property string customTitle: ""
@@ -41,6 +44,7 @@ BasePopupTransaction
 
         errorMessage = ""
         customTitle = ""
+        isQueue = savedData.isQueue === true
 
         // Error state
         if (savedData.status === false)
@@ -51,17 +55,35 @@ BasePopupTransaction
             return
         }
 
+        txHash = savedData.txHash || savedData.hash || savedData.idQueue || ""
+
         // New pattern: explicit scenario
         if (savedData.scenario)
         {
             scenario = savedData.scenario
-            txHash = savedData.txHash || savedData.hash || ""
+            if (savedData.mainMessage)
+                customTitle = savedData.mainMessage
             return
         }
 
-        // Legacy pattern: status + operationType
-        scenario = savedData.isQueue ? "orderQueued" : "orderCreated"
-        txHash = savedData.txHash || savedData.hash || savedData.idQueue || ""
+        // Legacy pattern: map operationType to scenario
+        var op = savedData.operationType || ""
+        switch (op)
+        {
+            case "cancel":
+            case "cancelLegacy":
+                scenario = "cancelled"
+                break
+            case "cancelAll":
+                scenario = "cancelledAll"
+                break
+            case "migrate":
+                scenario = "migrated"
+                break
+            default:
+                scenario = "orderCreated"
+                break
+        }
 
         if (savedData.mainMessage)
             customTitle = savedData.mainMessage
@@ -70,6 +92,7 @@ BasePopupTransaction
     onHideSignal:
     {
         scenario = "orderCreated"
+        isQueue = false
         txHash = ""
         errorMessage = ""
         customTitle = ""
@@ -80,9 +103,7 @@ BasePopupTransaction
         implicitWidth: 370 * guiApp.scaleFactor
         implicitHeight: scenario === "error"
             ? mainColumnLayout.implicitHeight + 32 * guiApp.scaleFactor
-            : scenario === "orderQueued"
-                ? 292 * guiApp.scaleFactor
-                : 324 * guiApp.scaleFactor
+            : (txHash === "" ? 292 * guiApp.scaleFactor : 324 * guiApp.scaleFactor)
 
         ColumnLayout
         {
@@ -108,7 +129,7 @@ BasePopupTransaction
                     source:
                     {
                         if (scenario === "error") return errorIconSrc
-                        if (scenario === "orderQueued") return queueIconSrc
+                        if (isQueue) return queueIconSrc
                         return verifyIconSrc
                     }
                 }
@@ -128,14 +149,34 @@ BasePopupTransaction
                         if (customTitle !== "")
                             return customTitle
 
+                        if (scenario === "error")
+                            return qsTr("Error")
+
+                        var action = ""
                         switch(scenario)
                         {
-                            case "orderCreated": return qsTr("Order created\nsuccessfully!")
-                            case "orderQueued": return qsTr("Order queued\nsuccessfully!")
-                            case "tradeExecuted": return qsTr("Trade executed\nsuccessfully!")
-                            case "error": return qsTr("Error")
-                            default: return qsTr("Success!")
+                            case "orderCreated": action = qsTr("Order Created"); break
+                            case "tradeExecuted": action = qsTr("Trade Executed"); break
+                            case "cancelled": action = qsTr("Order Cancelled"); break
+                            case "cancelledAll": action = qsTr("Orders Cancelled"); break
+                            case "migrated": action = qsTr("Order Migrated"); break
+                            default: action = qsTr("Success"); break
                         }
+
+                        if (isQueue)
+                        {
+                            switch(scenario)
+                            {
+                                case "orderCreated": return qsTr("Order Creation\nQueued!")
+                                case "tradeExecuted": return qsTr("Trade\nQueued!")
+                                case "cancelled": return qsTr("Cancellation\nQueued!")
+                                case "cancelledAll": return qsTr("Cancelled All\nQueued!")
+                                case "migrated": return qsTr("Migration\nQueued!")
+                                default: return action + "\n" + qsTr("Queued!")
+                            }
+                        }
+
+                        return action + "\n" + qsTr("Successfully!")
                     }
                 }
 

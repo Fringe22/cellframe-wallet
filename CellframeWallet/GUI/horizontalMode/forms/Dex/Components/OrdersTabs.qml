@@ -1375,6 +1375,8 @@ Rectangle {
                             }
                             
                             DapCustomToolTip {
+                                bottomRect.visible: false
+                                onVisibleChanged: updatePos()
                                 visible: purchaseButton.isMyOrder && purchaseArea.containsMouse
                                 contentText: qsTr("This is my order")
                             }
