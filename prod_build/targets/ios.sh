@@ -35,52 +35,26 @@ echo "Using Qt iOS from ${QT_ROOT}"
 if [ -f "${QT_ROOT}/bin/qt-cmake" ]; then
     echo "Found qt-cmake in QT_ROOT: $QT_ROOT"
     
-    # Use Xcode 16.4 for App Store compatibility (if available)
-    # Fallback to current Xcode if 16.4 is not installed
-    if [ -d "/Applications/Xcode 16.4.app" ]; then
-        echo "Using Xcode 16.4 for App Store compatibility"
-        export DEVELOPER_DIR="/Applications/Xcode 16.4.app/Contents/Developer"
-        IOS_SDK_PATH="/Applications/Xcode 16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
-        XCODE_VERSION="16.4"
-    else
-        echo "Xcode 16.4 not found, using current Xcode"
-        IOS_SDK_PATH="/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
-        XCODE_VERSION="16.1"
-    fi
+    # Use current Xcode installation
+    IOS_SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+    XCODE_VERSION=$(xcodebuild -version | head -1 | awk '{print $2}')
+    SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version)
     
-    # Check SDK version compatibility with TestFlight requirements
-    echo "Checking SDK version compatibility..."
-    SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || echo "unknown")
-    echo "Detected iOS SDK version: $SDK_VERSION"
+    echo "Using Xcode ${XCODE_VERSION} with iOS SDK ${SDK_VERSION}"
+    echo "SDK Path: ${IOS_SDK_PATH}"
     
-    # TestFlight compatible SDK versions (Release Candidate versions only)
-    COMPATIBLE_SDK_VERSIONS=("18.0" "18.1" "18.2" "18.3" "18.4" "18.5" "18.6")
-    
-    SDK_COMPATIBLE=false
-    for compatible_version in "${COMPATIBLE_SDK_VERSIONS[@]}"; do
-        if [[ "$SDK_VERSION" == "$compatible_version" ]]; then
-            SDK_COMPATIBLE=true
-            break
-        fi
-    done
-    
-    if [[ "$SDK_COMPATIBLE" == false ]]; then
-        echo "❌ ERROR: iOS SDK version $SDK_VERSION is NOT compatible with TestFlight submission"
-        echo "   TestFlight requires Release Candidate (RC) SDK versions, not beta versions"
-        echo "   Compatible SDK versions: ${COMPATIBLE_SDK_VERSIONS[*]}"
-        echo "   Current Xcode version: $XCODE_VERSION"
-        echo ""
-        echo "   SOLUTION: Install Xcode 16.4 or 15.4 which includes iOS SDK 17.x"
-        echo "   Download from: https://developer.apple.com/download/all/?q=Xcode%2016.4"
-        echo ""
+    # Verify SDK version is 18+ (required for App Store since April 2025)
+    SDK_MAJOR=$(echo "$SDK_VERSION" | cut -d. -f1)
+    if [[ "$SDK_MAJOR" -lt 18 ]]; then
+        echo "❌ ERROR: iOS SDK version $SDK_VERSION is too old"
+        echo "   App Store requires iOS SDK 18+ (Xcode 16+) or later"
         exit 1
-    else
-        echo "✅ iOS SDK version $SDK_VERSION is compatible with TestFlight submission"
     fi
+    echo "✅ iOS SDK version $SDK_VERSION is compatible with App Store submission"
     
-    # Set environment variables to help with SDK compatibility
+    # Set environment variables
     export IPHONEOS_DEPLOYMENT_TARGET=15.0
-export IOS_SDK_VERSION=18.0
+    export IOS_SDK_VERSION=${SDK_VERSION}
     
     CMAKE=("${QT_ROOT}/bin/qt-cmake" \
     -DCMAKE_PREFIX_PATH=${QT_ROOT} \

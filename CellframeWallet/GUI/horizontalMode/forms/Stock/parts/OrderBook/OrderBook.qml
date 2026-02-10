@@ -127,7 +127,7 @@ Page
     {
         anchors.topMargin: rowHeader.height
         fillEmptyItems: true
-        visible: !dexModule.dataIsLoad
+        visible: !dexModule.orderBookIsLoad
     }
 
     ColumnLayout

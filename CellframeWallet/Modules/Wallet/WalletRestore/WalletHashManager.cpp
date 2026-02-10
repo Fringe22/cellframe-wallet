@@ -8,15 +8,63 @@
 #include <QRegularExpression>
 #include "DapCommonInterface.h"
 
+#ifdef Q_OS_IOS
+#include "../../../../os/ios/IOSDocumentPicker.h"
+
+// Static instance for iOS callbacks
+static WalletHashManager* s_iosHashManagerInstance = nullptr;
+
+// iOS callback implementations
+extern "C" void handleIOSBackupSaveCallback(const char* fileUrl)
+{
+    qDebug() << "[WalletHashManager] handleIOSBackupSaveCallback:" << (fileUrl ? fileUrl : "null");
+    if (s_iosHashManagerInstance)
+    {
+        QString url = fileUrl ? QString::fromUtf8(fileUrl) : QString();
+        QMetaObject::invokeMethod(s_iosHashManagerInstance, [=]()
+        {
+            s_iosHashManagerInstance->handleIOSBackupSaveResult(url);
+        }, Qt::QueuedConnection);
+    }
+}
+
+extern "C" void handleIOSBackupOpenCallback(const char* data, int dataSize, const char* fileUrl)
+{
+    qDebug() << "[WalletHashManager] handleIOSBackupOpenCallback: dataSize=" << dataSize;
+    if (s_iosHashManagerInstance)
+    {
+        QByteArray byteData;
+        if (data && dataSize > 0)
+        {
+            byteData = QByteArray(data, dataSize);
+        }
+        QString url = fileUrl ? QString::fromUtf8(fileUrl) : QString();
+        QMetaObject::invokeMethod(s_iosHashManagerInstance, [=]()
+        {
+            s_iosHashManagerInstance->handleIOSBackupOpenResult(byteData, url);
+        }, Qt::QueuedConnection);
+    }
+}
+#endif
+
 WalletHashManager::WalletHashManager(QObject *parent)
     : DapHashManager(parent),
     m_cryptographicHash(QCryptographicHash::Sha256)
 {
     setMaxWardsCount(words_number);
+#ifdef Q_OS_IOS
+    s_iosHashManagerInstance = this;
+#endif
 }
 
 WalletHashManager::~WalletHashManager()
 {
+#ifdef Q_OS_IOS
+    if (s_iosHashManagerInstance == this)
+    {
+        s_iosHashManagerInstance = nullptr;
+    }
+#endif
 }
 
 void WalletHashManager::setContext(QQmlContext *cont)
@@ -159,3 +207,62 @@ void WalletHashManager::updateWordsModelAndHash()
     forceWordsModelUpdate();
     emit setHashString(m_currentHash);
 }
+
+void WalletHashManager::saveFileIOS(QString walletName)
+{
+#ifdef Q_OS_IOS
+    qDebug() << "[WalletHashManager::saveFileIOS] Starting iOS save, data size:" << m_currentData.size() << "walletName:" << walletName;
+    if (m_currentData.isEmpty())
+    {
+        qDebug() << "[WalletHashManager::saveFileIOS] ERROR: No data to save";
+        emit fileError();
+        return;
+    }
+    QByteArray nameBytes = walletName.toUtf8();
+    showIOSDocumentPickerForBackupSave(m_currentData.constData(), m_currentData.size(), nameBytes.constData());
+#else
+    Q_UNUSED(walletName)
+    qDebug() << "[WalletHashManager::saveFileIOS] Not iOS platform, ignoring";
+#endif
+}
+
+void WalletHashManager::openFileIOS(QString password)
+{
+#ifdef Q_OS_IOS
+    qDebug() << "[WalletHashManager::openFileIOS] Starting iOS open";
+    m_pendingPassword = password;
+    showIOSDocumentPickerForBackupOpen();
+#else
+    qDebug() << "[WalletHashManager::openFileIOS] Not iOS platform, ignoring";
+#endif
+}
+
+#ifdef Q_OS_IOS
+void WalletHashManager::handleIOSBackupSaveResult(const QString& fileUrl)
+{
+    qDebug() << "[WalletHashManager::handleIOSBackupSaveResult] fileUrl:" << fileUrl;
+    if (fileUrl.isEmpty())
+    {
+        // User cancelled or error
+        qDebug() << "[WalletHashManager::handleIOSBackupSaveResult] Cancelled or error";
+        return;
+    }
+    emit setFileName(fileUrl);
+    emit fileSaved();
+}
+
+void WalletHashManager::handleIOSBackupOpenResult(const QByteArray& data, const QString& fileUrl)
+{
+    qDebug() << "[WalletHashManager::handleIOSBackupOpenResult] dataSize:" << data.size() << "fileUrl:" << fileUrl;
+    if (data.isEmpty() || fileUrl.isEmpty())
+    {
+        qDebug() << "[WalletHashManager::handleIOSBackupOpenResult] Cancelled or error";
+        emit fileError();
+        return;
+    }
+    
+    m_currentData = data;
+    emit setFileName(fileUrl);
+    emit fileOpened();
+}
+#endif

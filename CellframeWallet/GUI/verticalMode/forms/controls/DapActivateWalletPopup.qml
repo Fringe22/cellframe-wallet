@@ -275,7 +275,6 @@ DapBottomScreen{
             onClicked:
             {
                 walletModule.activateOrDeactivateWallet(nameWallet, "activate", textInputPasswordWallet.text, ttl)
-                walletModule.updateWalletList()
             }
         }
     }
@@ -313,6 +312,7 @@ DapBottomScreen{
                 textError.visible = false
                 activatingSignal(nameWallet, true)
                 mainWindow.showInfoNotification("Wallet activated", "icon_walletUnlocked.svg")
+                walletModule.updateWalletList()
                 pop()
             }
             else

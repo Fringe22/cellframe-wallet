@@ -47,6 +47,14 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     initModules();
 
     isNodeInastalledUpdate();
+
+    // If no networks available, emit initDone immediately
+    // Keep m_firstDataLoad = false so readyReceiveData() can emit initDone again when networks appear
+    if (s_serviceCtrl->getDataManager()->getNetworkList().isEmpty())
+    {
+        qDebug() << "[DapModulesController] No networks available - emitting initDone (will re-emit when networks appear)";
+        emit initDone();
+    }
 }
 
 DapModulesController::~DapModulesController()
@@ -83,6 +91,17 @@ void DapModulesController::slotNodeModeChange()
     emit sigNodeModeChagned();
 
     isNodeInastalledUpdate();
+
+    // Reset first data load flag to allow re-initialization when networks appear
+    m_firstDataLoad = false;
+
+    // If no networks available after mode change, emit initDone to update UI
+    // Keep m_firstDataLoad = false so that readyReceiveData() can emit initDone again when networks appear
+    if (s_serviceCtrl->getDataManager()->getNetworkList().isEmpty())
+    {
+        qDebug() << "[DapModulesController] Mode changed, no networks - emitting initDone (will re-emit when networks appear)";
+        emit initDone();
+    }
 }
 
 void DapModulesController::readyReceiveData()

@@ -812,7 +812,7 @@ Rectangle {
                         id: menuButton
                         pathScreen: page
                         onPushPage: function (pageUrl) {
-                            if (pageUrl !== mainScreenStack.currentActivePage)
+                            if (pageUrl !== currentActivePage)
                             {
                                 mainScreenStack.setInitialItem(pageUrl);
                             }

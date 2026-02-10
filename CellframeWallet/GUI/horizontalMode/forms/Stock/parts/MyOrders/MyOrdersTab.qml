@@ -77,6 +77,13 @@ RowLayout
         logic.changeRightPanel(emptyRightPanel)
         initCompleted()
         isInitCompleted = true
+        dexModule.startTxListTimer()
+        dexModule.startOrdersHistoryTimer()
+    }
+
+    Component.onDestruction: {
+        dexModule.stopTxListTimer()
+        dexModule.stopOrdersHistoryTimer()
     }
 
     Connections
@@ -140,7 +147,6 @@ RowLayout
         logic.filtrResults()
     }
 
-    anchors.fill: parent
     spacing: 20 * guiApp.scaleFactor
 
     ColumnLayout

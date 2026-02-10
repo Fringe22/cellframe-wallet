@@ -100,22 +100,21 @@ int main(int argc, char *argv[])
     // Set global pointer for signal handling
     g_guiApp = guiApp.get();
 
-    // Connect to QApplication::aboutToQuit signal
+    // Connect to QApplication::aboutToQuit signal with re-entrancy guard
     QObject::connect(guiApp.get(), &QApplication::aboutToQuit, []() {
         static bool alreadyCalled = false;
         if (alreadyCalled)
         {
             return; // Prevent recursive calls
         }
-        alreadyCalled = true;
-
+        alreadyCalled = true;      
         qInfo() << "[SignalHandler] QApplication::aboutToQuit received";
-        if (g_guiApp) {
+        if (g_guiApp)
+        {
             emit g_guiApp->closeApp();
-            QThread::msleep(500);
-            QCoreApplication::processEvents();
+            // Give time for cleanup without processEvents() to avoid recursion
+            QThread::msleep(300);
         }
-
     });
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)

@@ -1,6 +1,7 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
+import QtQuick.Window 2.12
 import Qt5Compat.GraphicalEffects
 import "qrc:/widgets"
 
@@ -362,6 +363,34 @@ Item
 //            color: "#524D64"
 //            source: popupBackground
 //        }
+    }
+
+    // Overlay to close popup on tap outside (iOS fix)
+    MouseArea
+    {
+        id: closeOverlay
+        parent: mainItem.Window.contentItem ? mainItem.Window.contentItem : mainItem
+        anchors.fill: parent
+        visible: popupVisible
+        z: 9999
+        onPressed: function(mouse)
+        {
+            var pMain = mainItem.mapFromItem(closeOverlay, mouse.x, mouse.y)
+            var insideMain = pMain.x >= 0 && pMain.y >= 0 && pMain.x <= mainItem.width && pMain.y <= mainItem.height
+
+            var pPopup = popup.mapFromItem(closeOverlay, mouse.x, mouse.y)
+            var insidePopup = pPopup.x >= 0 && pPopup.y >= 0 && pPopup.x <= popup.width && pPopup.y <= popup.height
+
+            if (!insideMain && !insidePopup)
+            {
+                closePopup()
+                mouse.accepted = true
+            }
+            else
+            {
+                mouse.accepted = false
+            }
+        }
     }
 
     onPopupVisibleChanged: {
