@@ -364,6 +364,9 @@ void DapModuleSrvDex::requestMyOrders(const QString &seller)
     // Track current address to validate responses
     m_currentMyOrdersAddress = seller;
 
+    // Re-sync pending orders filtered by new wallet address
+    syncPendingOrdersToWorker();
+
     QVariantMap request;
     request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
@@ -2122,6 +2125,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 {
                     PendingOrderInfo info;
                     info.queueHash = tx.queueHash;
+                    info.walletAddress = it.key();  // Queue key is wallet address
                     info.orderHash = tx.paramCommand.value(Dap::KeysParam::ORDER_HASH).toString();
                     if (info.orderHash.isEmpty())
                     {
@@ -2140,6 +2144,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                     
                     qDebug() << "[DapModuleSrvDex] Added pending order:" 
                              << "queueHash:" << tx.queueHash
+                             << "wallet:" << info.walletAddress
                              << "status:" << info.status
                              << "orderHash:" << info.orderHash
                              << "targetTab:" << targetTab
@@ -2256,8 +2261,18 @@ void DapModuleSrvDex::syncPendingOrdersToWorker()
         return;
     }
     
-    // Convert pending orders to list and sync with worker
-    QList<PendingOrderInfo> pendingList = m_pendingOrders.values();
+    // Filter pending orders by current wallet address
+    QList<PendingOrderInfo> pendingList;
+    if (!m_currentMyOrdersAddress.isEmpty())
+    {
+        for (const auto &info : m_pendingOrders)
+        {
+            if (info.walletAddress == m_currentMyOrdersAddress)
+            {
+                pendingList.append(info);
+            }
+        }
+    }
     m_ordersWorker->updatePendingOrders(pendingList);
 }
 
