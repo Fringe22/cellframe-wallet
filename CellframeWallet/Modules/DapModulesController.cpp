@@ -28,6 +28,7 @@
 
 #include "Models/DapWalletListModel.h"
 #include "CommandRouter.h"
+#include "DapCommandRegistrar.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 #include "Web3/Core/Web3Method.h"
 
@@ -74,7 +75,10 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     // Initialize command router (registers handlers with AppCommandDispatcher,
     // enables enrichment for write commands)
     CommandRouter::instance()->initialize(s_serviceCtrl->getDataManager());
-    
+
+    // Explicitly register all commands to guarantee deterministic registration
+    DapCommandRegistrar::registerAllCommands();
+
     // Validate Web3 methods reference registered commands (asserts on mismatch)
     Web3::Web3MethodRegistry::instance()->validateCommandReferences();
 

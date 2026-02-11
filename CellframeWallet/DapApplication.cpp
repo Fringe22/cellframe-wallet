@@ -216,10 +216,10 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     
     dateWorker = new DateWorker(this);
     m_nodeWrapper = new CellframeNodeQmlWrapper(qmlEngine());
+    // DapModulesController initializes CommandRouter and calls DapCommandRegistrar::registerAllCommands()
     m_modulesController = new DapModulesController(qmlEngine(), m_serviceController, this, m_countRestart);
     connect(this, &DapApplication::nodeModeChanged, m_modulesController, &DapModulesController::slotNodeModeChange);
-    
-    // Must be called AFTER DapModulesController - it initializes AppCommandDispatcher
+
     initMigrateWallets();
 
     registerQmlTypes();
