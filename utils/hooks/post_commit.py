@@ -52,35 +52,28 @@ class PostCommitRunner:
     
     def run_post_actions(self):
         """Run post-commit actions."""
-        print("🎉 Post-commit actions...")
+        print("[post-commit] Running post-commit actions...")
         
         commit_hash, branch_name, commit_msg = self.get_commit_info()
         
-        print(f"✅ Commit {commit_hash} completed on branch: {branch_name}")
+        print(f"  Commit {commit_hash} on branch: {branch_name}")
         
         # Check for special commit messages
         if "[version]" in commit_msg.lower():
-            print("📝 Version-related commit detected")
+            print("  Version-related commit detected")
             
         if "[docs]" in commit_msg.lower():
-            print("📚 Documentation commit detected")
+            print("  Documentation commit detected")
             
         if "[test]" in commit_msg.lower():
-            print("🧪 Test-related commit detected")
+            print("  Test-related commit detected")
         
-        # Optional: Run quick tests if build directory exists
-        build_dir = self.project_root / "build"
-        if build_dir.exists() and (self.project_root / "CMakeLists.txt").exists():
-            print("🏗️  Build directory found - could run quick tests here")
-            # Uncomment to actually run tests:
-            # self.run_quick_tests()
-        
-        print("✅ Post-commit actions completed!")
+        print("[post-commit] Done")
         
     def run_quick_tests(self):
         """Run quick tests after commit (optional)."""
         try:
-            print("🧪 Running quick tests...")
+            print("  Running quick tests...")
             result = subprocess.run(
                 ["make", "-j4", "test"],
                 cwd=self.project_root / "build",
@@ -88,14 +81,14 @@ class PostCommitRunner:
             )
             
             if result.returncode == 0:
-                print("✅ Quick tests passed")
+                print("  Tests passed")
             else:
-                print("⚠️  Quick tests failed (not blocking)")
+                print("  WARN Tests failed (not blocking)")
                 
         except subprocess.TimeoutExpired:
-            print("⚠️  Quick tests timed out")
+            print("  WARN Tests timed out")
         except Exception as e:
-            print(f"⚠️  Could not run quick tests: {e}")
+            print(f"  WARN Could not run tests: {e}")
 
 def main():
     """Main entry point."""
@@ -106,8 +99,8 @@ def main():
         return 0
         
     except Exception as e:
-        print(f"❌ Post-commit error: {e}")
+        print(f"  Post-commit error: {e}")
         return 0  # Don't fail the commit for post-commit errors
 
 if __name__ == "__main__":
-    sys.exit(main()) 
+    sys.exit(main())

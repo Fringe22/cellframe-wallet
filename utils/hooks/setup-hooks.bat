@@ -20,13 +20,13 @@ echo #                    Cellframe Wallet - Git Hooks Setup                    
 echo ################################################################################
 echo.
 
-echo 🚀 This script will install Git hooks for code quality control
+echo This script will install Git hooks for code quality control
 echo.
 echo What will be installed:
-echo   ✅ Pre-commit hooks (C++ formatting, brace style, English comments)
-echo   ✅ Post-commit hooks (commit info and optional tests)
-echo   ✅ File size and whitespace checks
-echo   ✅ CMake syntax validation
+echo   - Pre-commit hooks (C++ formatting, brace style, English comments)
+echo   - Post-commit hooks (commit info and optional tests)
+echo   - File size and whitespace checks
+echo   - CMake syntax validation
 echo.
 
 pause
@@ -34,12 +34,12 @@ pause
 REM Navigate to project root (go up 2 levels from utils\hooks\)
 cd /d "%~dp0..\.."
 
-echo 📂 Project root: %CD%
+echo Project root: %CD%
 echo.
 
 REM Check if we're in the right directory
 if not exist "utils\hooks\install.py" (
-    echo ❌ Error: utils\hooks\install.py not found!
+    echo FAIL: utils\hooks\install.py not found!
     echo.
     echo This script should be run from the Cellframe Wallet project.
     echo Current directory: %CD%
@@ -49,19 +49,19 @@ if not exist "utils\hooks\install.py" (
 )
 
 REM Check Python
-echo 🔍 Checking Python...
+echo Checking Python...
 python --version >nul 2>&1
 if !errorlevel! equ 0 (
     for /f "tokens=2" %%i in ('python --version 2^>^&1') do set PYTHON_VERSION=%%i
-    echo ✅ Python found: !PYTHON_VERSION!
+    echo   OK Python found: !PYTHON_VERSION!
 ) else (
     python3 --version >nul 2>&1
     if !errorlevel! equ 0 (
         for /f "tokens=2" %%i in ('python3 --version 2^>^&1') do set PYTHON_VERSION=%%i
-        echo ✅ Python 3 found: !PYTHON_VERSION!
+        echo   OK Python 3 found: !PYTHON_VERSION!
         set PYTHON_CMD=python3
     ) else (
-        echo ❌ Python not found!
+        echo   FAIL Python not found!
         echo.
         echo Please install Python 3.6+ to continue:
         echo   Download from: https://www.python.org/downloads/
@@ -78,13 +78,13 @@ if not defined PYTHON_CMD (
 )
 
 REM Check Git
-echo 🔍 Checking Git...
+echo Checking Git...
 git --version >nul 2>&1
 if !errorlevel! equ 0 (
     for /f "tokens=1,2,3" %%i in ('git --version 2^>^&1') do set GIT_VERSION=%%i %%j %%k
-    echo ✅ Git found: !GIT_VERSION!
+    echo   OK Git found: !GIT_VERSION!
 ) else (
-    echo ❌ Git not found!
+    echo   FAIL Git not found!
     echo.
     echo Please install Git to continue:
     echo   Download from: https://git-scm.com/download/win
@@ -95,7 +95,7 @@ if !errorlevel! equ 0 (
 
 REM Check if in Git repository
 if not exist ".git" (
-    echo ❌ Not in a Git repository!
+    echo   FAIL Not in a Git repository!
     echo.
     echo Please ensure you're in the Cellframe Wallet project root.
     echo.
@@ -104,14 +104,14 @@ if not exist ".git" (
 )
 
 echo.
-echo 🔧 Installing Git hooks system...
+echo Installing Git hooks system...
 echo.
 
 REM Run the Python installer
 %PYTHON_CMD% utils\hooks\install.py
 if !errorlevel! equ 0 (
     echo.
-    echo 🎉 Installation completed successfully!
+    echo Installation completed successfully!
     echo.
     echo What's next:
     echo   1. Git hooks are now active for all commits
@@ -123,13 +123,13 @@ if !errorlevel! equ 0 (
     echo   • cppcheck: Install from https://cppcheck.sourceforge.io/
     echo.
     echo Hook groups installed:
-    echo   📁 cpp\     - C++ code quality checks
-    echo   📁 cmake\   - CMake file validation
-    echo   📁 general\ - File size and whitespace checks
+    echo   cpp\     - C++ code quality checks
+    echo   cmake\   - CMake file validation
+    echo   general\ - File size and whitespace checks
     echo.
 ) else (
     echo.
-    echo ❌ Installation failed!
+    echo   FAIL Installation failed!
     echo.
     echo Please check the error messages above and try again.
     echo.
@@ -142,12 +142,12 @@ set SUBMODULES=cpp-cellframe cellframe-ui-sdk dap-ui-sdk
 
 for %%S in (%SUBMODULES%) do (
     if exist "%%S" (
-        echo 🔧 Installing Git hooks in submodule: %%S
+        echo Installing Git hooks in submodule: %%S
         pushd %%S
         %PYTHON_CMD% ..\utils\hooks\install.py
         popd
     ) else (
-        echo ⚠️  Skipping %%S: directory not found
+        echo   Skipping %%S: directory not found
     )
 )
 
