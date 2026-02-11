@@ -3,6 +3,7 @@ import QtQuick.Controls 2.15
 import Qt5Compat.GraphicalEffects
 
 import "qrc:/widgets"
+import "../../controls/NewCommon"
 
 Popup
 {
@@ -86,91 +87,60 @@ Popup
             {
                 root.events = eventsList
 
-                // Update Amount, Receive, Remaining from first event for accuracy
+                // Update amounts from events data (direct from node, no recalculation)
+                // Event fields from CLI:
+                //   amount    = current remaining locked in order
+                //   remaining = remaining to receive
+                // First event (new order): amount = initial locked, remaining = total expected to receive
+                // Last event: amount = current locked, remaining = still to receive
                 if (eventsList && eventsList.length > 0)
                 {
                     var firstEvent = eventsList[0]
-                    var eventType = (firstEvent.type || "").toLowerCase()
+                    var lastEvent = eventsList[eventsList.length - 1]
+                    var firstType = (firstEvent.type || "").toLowerCase()
 
-                    // Check if this is order creation event
-                    if (eventType === "new order" || eventType === "order")
+                    if (firstType === "new order" || firstType === "order")
                     {
-                        var side = (root.orderData.side || "").toLowerCase()
-                        var isBid = side === "bid"
-                        var price = root.orderData.price || "0"
-                        var pct = root.orderData.filledPercent || 0
+                        // Initial locked amount from first event
+                        var initialLocked = firstEvent.amount || "0"
+                        // Initial expected to receive from first event
+                        var initialRemaining = firstEvent.remaining || "0"
 
-                        // Skip if price is invalid
-                        if (price === "0" || price === "")
-                        {
-                            console.warn("OrderDetails: invalid price, skipping recalculation")
-                            return
-                        }
+                        // Current values from last event
+                        var currentLocked = lastEvent.amount || "0"
+                        var currentRemaining = lastEvent.remaining || "0"
 
-                        // Initial locked amount:
-                        // BID: user locks quote (tCELL) to buy base (CELL)
-                        // ASK: user locks base (CELL) to sell for quote (tCELL)
-                        var initialLocked = isBid 
-                            ? (firstEvent.quote || "0") 
-                            : (firstEvent.base || "0")
-
-                        // Total expected to receive:
-                        // BID: locked_quote / price = expected_base (CELL)
-                        // ASK: locked_base * price = expected_quote (tCELL)
-                        var totalExpected = isBid 
-                            ? coinCalculator.divide(initialLocked, price)
-                            : coinCalculator.multiply(initialLocked, price)
-
-                        // Receive = totalExpected * (pct / 100)
-                        var received = "0"
-                        if (pct > 0)
-                        {
-                            if (pct >= 100)
-                            {
-                                // 100% filled - received = totalExpected
-                                received = totalExpected
-                            }
-                            else
-                            {
-                                var pctFraction = String(pct / 100.0)
-                                received = coinCalculator.multiply(totalExpected, pctFraction)
-                            }
-                        }
-
-                        // Remaining = totalExpected * ((100 - pct) / 100)
-                        // If order was cancelled, remaining = 0 (we don't expect to receive anything)
-                        var remaining = totalExpected
+                        // Check if order was cancelled
                         var hasCancelEvent = false
-                        for (var i = 0; i < root.events.length; i++) {
-                            var evtType = (root.events[i].type || "").toLowerCase()
-                            if (evtType.indexOf("cancel") !== -1) {
+                        for (var i = 0; i < eventsList.length; i++)
+                        {
+                            var evtType = (eventsList[i].type || "").toLowerCase()
+                            if (evtType.indexOf("cancel") !== -1)
+                            {
                                 hasCancelEvent = true
                                 break
                             }
                         }
-                        
+
+                        // Filled (received) = initial expected - current remaining
+                        var received = coinCalculator.subtract(initialRemaining, currentRemaining)
+
+                        // If cancelled, remaining to receive = 0
                         if (hasCancelEvent)
                         {
-                            remaining = "0"
-                        }
-                        else if (pct > 0 && pct < 100)
-                        {
-                            var remainFraction = String((100 - pct) / 100.0)
-                            remaining = coinCalculator.multiply(totalExpected, remainFraction)
-                        }
-                        else if (pct >= 100)
-                        {
-                            remaining = "0"
+                            currentRemaining = "0"
+                            currentLocked = "0"
                         }
 
-                        // Update orderData
-                        // Keep filledAmount from summary if available (more accurate than % calculation)
+                        // Update orderData with direct node values
                         var updatedData = root.orderData
                         updatedData.totalAmount = initialLocked
-                        if (!updatedData.filledAmount || updatedData.filledAmount === "0" || updatedData.filledAmount === "") {
+                        updatedData.currentLockedAmount = currentLocked
+                        if (!updatedData.filledAmount || updatedData.filledAmount === "0" || updatedData.filledAmount === "")
+                        {
                             updatedData.filledAmount = received
                         }
-                        updatedData.remainingAmount = remaining
+                        updatedData.remainingAmount = currentRemaining
                         root.orderData = updatedData
                     }
                 }
@@ -426,35 +396,66 @@ Popup
                                     }
                                 }
 
-                                Image
+                                CFCopyButton
                                 {
-                                    width: 16 * pt
-                                    height: 16 * pt
-                                    source: hashCopyArea.containsMouse
-                                        ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
-                                        : pathResources + pathTheme + "/icons/other/copy_small.svg"
-                                    sourceSize: Qt.size(16 * pt, 16 * pt)
-
-                                    MouseArea
-                                    {
-                                        id: hashCopyArea
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked:
-                                        {
-                                            root.clipboard.setText(root.orderRoot)
-                                            mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
-                                        }
-                                    }
+                                    small: true
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    textToCopy: root.orderRoot
+                                    notificationText: qsTr("Hash copied")
                                 }
                             }
                         }
 
-                        // Amount row (initial locked amount)
+                        // Initial Amount row (total locked at creation)
                         // BID: locked quote (tCELL), ASK: locked base (CELL)
                         Item
                         {
+                            id: initialAmountItem
+                            width: parent.width
+                            height: 24 * pt
+
+                            property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
+                            property string lockedToken: isBid ? (root.orderData.quoteToken || "") : (root.orderData.baseToken || "")
+
+                            Text
+                            {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTr("Initial Amount")
+                                font: mainFont.dapFont.semiBold15
+                                color: currTheme.lightGray
+                            }
+
+                            Row
+                            {
+                                id: initialAmountRow
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4 * pt
+
+                                property string initialAmount: root.orderData.totalAmount || "0"
+
+                                Text
+                                {
+                                    text: root.isLoading ? "-" : initialAmountRow.initialAmount
+                                    font: mainFont.dapFont.semiBold15
+                                    color: root.isLoading ? currTheme.gray : currTheme.white
+                                }
+
+                                Text
+                                {
+                                    text: root.isLoading ? "" : initialAmountItem.lockedToken
+                                    font: mainFont.dapFont.semiBold15
+                                    color: root.isLoading ? currTheme.gray : currTheme.lightGray
+                                }
+                            }
+                        }
+
+                        // Amount row (current remaining locked amount)
+                        // BID: locked quote (tCELL), ASK: locked base (CELL)
+                        Item
+                        {
+                            id: currentAmountItem
                             width: parent.width
                             height: 24 * pt
 
@@ -477,19 +478,18 @@ Popup
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 4 * pt
 
-                                // totalAmount = initial locked amount
-                                property string initialAmount: root.orderData.totalAmount || "0"
+                                property string currentAmount: root.orderData.currentLockedAmount || "0"
 
                                 Text
                                 {
-                                    text: root.isLoading ? "-" : amountRow.initialAmount
+                                    text: root.isLoading ? "-" : amountRow.currentAmount
                                     font: mainFont.dapFont.semiBold15
                                     color: root.isLoading ? currTheme.gray : currTheme.white
                                 }
 
                                 Text
                                 {
-                                    text: root.isLoading ? "" : parent.parent.lockedToken
+                                    text: root.isLoading ? "" : currentAmountItem.lockedToken
                                     font: mainFont.dapFont.semiBold15
                                     color: root.isLoading ? currTheme.gray : currTheme.lightGray
                                 }
@@ -806,34 +806,35 @@ Popup
                             height: eventCard.height
                             clip: false
 
-                            // Dot (always visible)
-                            Rectangle
-                            {
-                                id: roadmapDot
-                                width: 12 * pt
-                                height: 12 * pt
-                                radius: 6 * pt
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: 18 * pt
-                                color: "#B3A3FF"  // accent-brand
-                                border.width: 2 * pt
-                                border.color: "#CCC2FF"  // accent-brand-light
-                            }
-
                             // Connecting line up (from previous event through spacing gap)
                             Rectangle
                             {
+                                z: 0
                                 width: 3 * pt
                                 anchors.horizontalCenter: roadmapDot.horizontalCenter
                                 y: -(16 + 18) * pt  // extend up through spacing gap + bottom margin
-                                height: 18 * pt + 16 * pt + 18 * pt  // to dot + spacing + bottom margin
+                                height: roadmapDot.y - y  // stop exactly at icon top edge
                                 color: "#5B5576"  // accent-action-light
                                 visible: !isFirstEvent
+                            }
+
+                            // Step icon (always visible, rendered above lines)
+                            Image
+                            {
+                                id: roadmapDot
+                                z: 1
+                                width: 16 * pt
+                                height: 16 * pt
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 16 * pt
+                                source: "qrc:/otherQrc/otherQrc/gui_icons/order_step_icon.svg"
+                                sourceSize: Qt.size(16 * pt, 16 * pt)
                             }
 
                             // Connecting line down (not shown on last event of closed order)
                             Rectangle
                             {
+                                z: 0
                                 width: 3 * pt
                                 anchors.horizontalCenter: roadmapDot.horizontalCenter
                                 anchors.top: roadmapDot.bottom
@@ -964,20 +965,8 @@ Popup
 
                                         Text
                                         {
-                                            // Remaining = totalExpected * (100 - filled_pct) / 100
-                                            // totalExpected = totalAmount / price (BID) or * price (ASK)
-                                            property string orderTotal: root.orderData.totalAmount || "0"
-                                            property string price: root.orderData.price || "1"
-                                            property int filledPct: parseInt(modelData.filled_pct) || 0
-                                            property bool isBid: (root.orderData.side || "").toLowerCase() === "bid"
-
-                                            property string totalExpected: isBid
-                                                ? root.coinCalculator.divide(orderTotal, price)
-                                                : root.coinCalculator.multiply(orderTotal, price)
-
-                                            text: filledPct < 100
-                                                ? root.coinCalculator.multiply(totalExpected, String((100 - filledPct) / 100.0))
-                                                : "0"
+                                            // Direct from node event data
+                                            text: modelData.remaining || "0"
                                             font: mainFont.dapFont.semiBold15
                                             color: currTheme.darkYellow
                                         }
@@ -1101,27 +1090,12 @@ Popup
                                             }
                                         }
 
-                                        Image
+                                        CFCopyButton
                                         {
-                                            width: 16 * pt
-                                            height: 16 * pt
-                                            source: txCopyArea.containsMouse
-                                                ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
-                                                : pathResources + pathTheme + "/icons/other/copy_small.svg"
-                                            sourceSize: Qt.size(16 * pt, 16 * pt)
-
-                                            MouseArea
-                                            {
-                                                id: txCopyArea
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked:
-                                                {
-                                                    root.clipboard.setText(txHashText.fullHash)
-                                                    mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
-                                                }
-                                            }
+                                            small: true
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            textToCopy: txHashText.fullHash
+                                            notificationText: qsTr("Hash copied")
                                         }
                                     }
                                 }

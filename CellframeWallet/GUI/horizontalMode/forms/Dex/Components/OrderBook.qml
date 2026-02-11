@@ -23,6 +23,7 @@ Rectangle {
     readonly property int maxItemsBoth: 9
     readonly property int maxItemsSingle: 18
     readonly property int rowHeight: 24
+    readonly property int columnSpacing: 8 * pt
 
     ColumnLayout {
         anchors.fill: parent
@@ -285,16 +286,17 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 16 * pt
             Layout.topMargin: 8 * pt
+            spacing: root.columnSpacing
 
             Text {
-                width: parent.width / 3
+                width: (parent.width - 2 * root.columnSpacing) / 3
                 text: qsTr("Price(%1)").arg(srvDexModule.quoteToken || "USDT")
                 font: mainFont.dapFont.medium12
                 color: currTheme.lightGray
             }
 
             Text {
-                width: parent.width / 3
+                width: (parent.width - 2 * root.columnSpacing) / 3
                 text: qsTr("Amount(%1)").arg(srvDexModule.baseToken || "CELL")
                 font: mainFont.dapFont.medium12
                 color: currTheme.lightGray
@@ -302,7 +304,7 @@ Rectangle {
             }
 
             Text {
-                width: parent.width / 3
+                width: (parent.width - 2 * root.columnSpacing) / 3
                 text: qsTr("Total(%1)").arg(srvDexModule.quoteToken || "USDT")
                 font: mainFont.dapFont.medium12
                 color: currTheme.lightGray
@@ -355,9 +357,10 @@ Rectangle {
 
                             Row {
                                 anchors.fill: parent
+                                spacing: root.columnSpacing
 
                                 DapBigText {
-                                    width: parent.width / 3
+                                    width: (parent.width - 2 * root.columnSpacing) / 3
                                     height: parent.height
                                     fullText: model && model.price !== undefined ? model.price : ""
                                     textFont: mainFont.dapFont.regular12
@@ -365,7 +368,7 @@ Rectangle {
                                 }
 
                                 DapBigText {
-                                    width: parent.width / 3
+                                    width: (parent.width - 2 * root.columnSpacing) / 3
                                     height: parent.height
                                     fullText: model && model.amount !== undefined ? model.amount : ""
                                     textFont: mainFont.dapFont.regular12
@@ -374,7 +377,7 @@ Rectangle {
                                 }
 
                                 DapBigText {
-                                    width: parent.width / 3
+                                    width: (parent.width - 2 * root.columnSpacing) / 3
                                     height: parent.height
                                     fullText: model && model.total !== undefined ? model.total : ""
                                     textFont: mainFont.dapFont.regular12
@@ -474,9 +477,10 @@ Rectangle {
 
                             Row {
                                 anchors.fill: parent
+                                spacing: root.columnSpacing
 
                                 DapBigText {
-                                    width: parent.width / 3
+                                    width: (parent.width - 2 * root.columnSpacing) / 3
                                     height: parent.height
                                     fullText: model && model.price !== undefined ? model.price : ""
                                     textFont: mainFont.dapFont.regular12
@@ -484,7 +488,7 @@ Rectangle {
                                 }
 
                                 DapBigText {
-                                    width: parent.width / 3
+                                    width: (parent.width - 2 * root.columnSpacing) / 3
                                     height: parent.height
                                     fullText: model && model.amount !== undefined ? model.amount : ""
                                     textFont: mainFont.dapFont.regular12
@@ -493,7 +497,7 @@ Rectangle {
                                 }
 
                                 DapBigText {
-                                    width: parent.width / 3
+                                    width: (parent.width - 2 * root.columnSpacing) / 3
                                     height: parent.height
                                     fullText: model && model.total !== undefined ? model.total : ""
                                     textFont: mainFont.dapFont.regular12

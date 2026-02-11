@@ -35,6 +35,8 @@ QtObject {
     readonly property color mainButtonColorHover0: "#7930DE"     // Brand hover start
     readonly property color mainButtonColorHover1: "#7F65FF"     // Brand hover end
     readonly property color secondaryButtonColor: "#374151"     // Secondary buttons
+    readonly property color chipDefault: "#313D4D"              // Chip/filter default background
+    readonly property color chipActive: "#414D5D"               // Chip/filter active/hovered background
 
     //=== ADDITIONAL COLORS (for horizontal mode) ===//
     readonly property color darkGreen: "#065F46"     // Dark green

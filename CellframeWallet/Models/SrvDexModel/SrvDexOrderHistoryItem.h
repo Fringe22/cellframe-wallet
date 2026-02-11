@@ -31,7 +31,8 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
     QString quoteToken;
     QString side;           // "ask" (sell) | "bid" (buy)
     QString price;          // Initial order price
-    QString totalAmount;    // Initial order amount (base)
+    QString totalAmount;    // Initial locked amount (locked_initial / spent+remained)
+    QString lockedCurrent;  // Current remaining locked amount (remained from CLI / value_sell)
     QString filledAmount;   // Sum of executed fills
     QString remainingAmount;// totalAmount - filledAmount
     QString unlockedAmount; // Amount returned on cancellation (in locked token)
@@ -58,6 +59,7 @@ struct SrvDexOrderHistoryItem : public DapGenericItem
             std::make_pair("side", &SrvDexOrderHistoryItem::side),
             std::make_pair("price", &SrvDexOrderHistoryItem::price),
             std::make_pair("totalAmount", &SrvDexOrderHistoryItem::totalAmount),
+            std::make_pair("lockedCurrent", &SrvDexOrderHistoryItem::lockedCurrent),
             std::make_pair("filledAmount", &SrvDexOrderHistoryItem::filledAmount),
             std::make_pair("remainingAmount", &SrvDexOrderHistoryItem::remainingAmount),
             std::make_pair("unlockedAmount", &SrvDexOrderHistoryItem::unlockedAmount),

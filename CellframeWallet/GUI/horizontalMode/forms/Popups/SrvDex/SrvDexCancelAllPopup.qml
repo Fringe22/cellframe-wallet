@@ -27,6 +27,15 @@ BasePopupTransaction
     // Loading state
     property bool isLoading: false
 
+    // Track pending cancel requests (ask then bid)
+    property int pendingResponses: 0
+    property bool hasSuccess: false
+    property var lastSuccessResult: null
+    property string lastErrorMessage: ""
+    property bool bidSent: false
+    property string _wallet: ""
+    property string _seller: ""
+
     // Signals
     signal confirmed()
     signal cancelled()
@@ -68,6 +77,7 @@ BasePopupTransaction
     function resetData()
     {
         forceActiveFocus();
+        bidDelayTimer.stop()
         ordersCount = 0
         pairName = ""
         networkFee = ""
@@ -75,6 +85,82 @@ BasePopupTransaction
         validatorFee = ""
         validatorFeeToken = ""
         isLoading = false
+        pendingResponses = 0
+        hasSuccess = false
+        lastSuccessResult = null
+        lastErrorMessage = ""
+        bidSent = false
+        _wallet = ""
+        _seller = ""
+    }
+
+    // Finalize when all pending responses received
+    function finalizeCancelAll()
+    {
+        if (pendingResponses > 0)
+            return
+
+        // Guard against re-entrant call after hide/resetData
+        if (!root.visible || !root.isLoading)
+            return
+
+        root.isLoading = false
+
+        if (root.hasSuccess)
+        {
+            root.confirmed()
+            root.hide()
+            var result = root.lastSuccessResult || {}
+            var inQueue = result.toQueue === true
+            mainWindow.srvDexDonePopup.show({
+                status: true,
+                operationType: "cancelAll",
+                txHash: result.tx_hash || result.hash || result.idQueue || "",
+                isQueue: inQueue,
+                mainMessage: inQueue ? qsTr("Cancel All\nQueued!") : "",
+                secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
+            })
+            // Refresh my orders
+            if (srvDexModule)
+            {
+                var walletName = walletModule.getCurrentWalletName() || ""
+                var network = srvDexModule.network || ""
+                var myAddress = walletModule.getAddressWallet(network, walletName) || ""
+                srvDexModule.requestMyOrders(myAddress)
+            }
+        }
+        else
+        {
+            root.hide()
+            mainWindow.srvDexDonePopup.show({
+                status: false,
+                operationType: "cancelAll",
+                errorMessage: root.lastErrorMessage
+            })
+        }
+    }
+
+    // Delay timer for bid request after ask response
+    Timer
+    {
+        id: bidDelayTimer
+        interval: 1000
+        repeat: false
+        onTriggered:
+        {
+            srvDexModule.cancelAllBySeller(root._wallet, root._seller,
+                root.pairName, root.validatorFee, "bid", 100)
+        }
+    }
+
+    // Send bid after ask response with delay
+    function sendBidIfNeeded()
+    {
+        if (!root.bidSent)
+        {
+            root.bidSent = true
+            bidDelayTimer.start()
+        }
     }
 
     // Handle responses from srvDexModule
@@ -85,39 +171,21 @@ BasePopupTransaction
         {
             if (root.visible && root.isLoading)
             {
-                root.isLoading = false
-                root.confirmed()
-                root.hide()
-                var inQueue = result.toQueue === true
-                mainWindow.srvDexDonePopup.show({
-                    status: true,
-                    operationType: "cancelAll",
-                    txHash: result.tx_hash || result.hash || result.idQueue || "",
-                    isQueue: inQueue,
-                    mainMessage: inQueue ? qsTr("Cancel All\nQueued!") : "",
-                    secondMessage: inQueue ? qsTr("Queue ID:\n") : ""
-                })
-                // Refresh my orders
-                if (srvDexModule)
-                {
-                    var walletName = walletModule.getCurrentWalletName() || ""
-                var network = srvDexModule.network || ""
-                var myAddress = walletModule.getAddressWallet(network, walletName) || ""
-                srvDexModule.requestMyOrders(myAddress)
-                }
+                root.hasSuccess = true
+                root.lastSuccessResult = result
+                root.pendingResponses--
+                root.sendBidIfNeeded()
+                root.finalizeCancelAll()
             }
         }
         function onTransactionError(operation, errorMessage)
         {
             if (root.visible && root.isLoading && (operation === "cancelAll" || operation === "cancelAllBySeller"))
             {
-                root.isLoading = false
-                root.hide()
-                mainWindow.srvDexDonePopup.show({
-                    status: false,
-                    operationType: "cancelAll",
-                    errorMessage: errorMessage
-                })
+                root.lastErrorMessage = errorMessage
+                root.pendingResponses--
+                root.sendBidIfNeeded()
+                root.finalizeCancelAll()
             }
         }
     }
@@ -362,8 +430,16 @@ BasePopupTransaction
                         }
 
                         root.isLoading = true
+                        root.pendingResponses = 2
+                        root.hasSuccess = false
+                        root.lastSuccessResult = null
+                        root.lastErrorMessage = ""
+                        root.bidSent = false
                         var seller = walletModule.getAddressWallet(network, wallet) || ""
-                        srvDexModule.cancelAllBySeller(wallet, seller, root.pairName, root.validatorFee, 100)
+                        root._wallet = wallet
+                        root._seller = seller
+                        // Send ask first; bid will be sent from the response handler
+                        srvDexModule.cancelAllBySeller(wallet, seller, root.pairName, root.validatorFee, "ask", 100)
                     }
                 }
             }

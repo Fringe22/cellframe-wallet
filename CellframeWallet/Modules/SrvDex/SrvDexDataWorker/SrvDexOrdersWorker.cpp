@@ -84,50 +84,28 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         
         // Set amount fields for active orders
         // value_sell = REMAINING locked amount (not initial!)
+        // locked_initial = INITIAL locked amount (from node)
         // 
         // BID (buy CELL for tCELL):
         //   - Locked: tCELL (quote) - value_sell is in tCELL
         //   - Receives: CELL (base)
-        //   - Amount = initial locked tCELL
-        //   - Receive = CELL already received
-        //   - Remaining = CELL still to receive
         //
         // ASK (sell CELL for tCELL):
         //   - Locked: CELL (base) - value_sell is in CELL
         //   - Receives: tCELL (quote)
-        //   - Amount = initial locked CELL
-        //   - Receive = tCELL already received
-        //   - Remaining = tCELL still to receive
         
         // Filled percentage (0-100) - read FIRST before calculations!
         item.filledPct = orderObj.value("filled_pct").toDouble();
         
-        DapCoinCalculator calc;
-        double filledPct = item.filledPct;
-        QString side = item.side.toLower();
-        
-        // Amount = initial LOCKED tokens (in locked token)
-        // Receive = already RECEIVED tokens (in receive token)
-        // Remaining = still to RECEIVE tokens (in receive token)
-        //
-        // BID: locked=quote(tCELL), receives=base(CELL)
-        // ASK: locked=base(CELL), receives=quote(tCELL)
-        
-        // Calculate initial locked: value_sell / (1 - pct/100)
-        // value_sell is remaining locked amount
-        if (filledPct > 0 && filledPct < 100) {
-            // Partially filled: calculate initial from remaining
-            QString divisor = QString::number((100.0 - filledPct) / 100.0, 'f', 18);
-            item.amountTotal = calc.divide(item.valueSell, divisor);
-        } else if (filledPct <= 0) {
-            // 0% filled - all still locked, value_sell = initial
+        // Initial locked amount directly from node
+        item.amountTotal = orderObj.value("locked_initial").toString();
+        if (item.amountTotal.isEmpty()) {
+            // Fallback: if node doesn't return locked_initial, calculate from value_sell
             item.amountTotal = item.valueSell;
-        } else {
-            // 100% filled - value_sell should be 0, but we need initial
-            // This case is rare for active orders (they get closed)
-            // Use value_sell as fallback (will be 0 or near 0)
-        item.amountTotal = item.valueSell;
         }
+        
+        DapCoinCalculator calc;
+        QString side = item.side.toLower();
         
         // Calculate spent locked amount
         QString spentLocked = calc.subtract(item.amountTotal, item.valueSell);
@@ -172,9 +150,12 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
         item.quoteToken = m_currentQuoteToken;
 
         // Parse min fill policy and value
-        // Node returns: min_fill_pct (0-100), min_fill_from_origin (bool)
+        // Node returns: min_fill_pct (0-100), min_fill_from_origin (bool), min_fill_value (absolute amount in sell token)
         int minFillPct = orderObj.value("min_fill_pct").toInt();
         bool fromOrigin = orderObj.value("min_fill_from_origin").toBool();
+        QString minFillValue = orderObj.value("min_fill_value").toString();
+        
+        item.minFillPct = minFillPct;
         
         if (minFillPct == 100)
         {
@@ -191,7 +172,7 @@ void SrvDexOrdersWorker::parseOrders(const QByteArray &json, QList<SrvDexOrderIt
             {
                 item.minFillPolicy = "min_percent";
             }
-            item.minFillValue = QString::number(minFillPct);
+            item.minFillValue = minFillValue;  // Absolute amount in sell token from node
         }
         else
         {
@@ -591,6 +572,8 @@ void SrvDexOrdersWorker::parseSummary(const QByteArray &json, QList<SrvDexOrderH
             item.remainingAmount = remainedNum;
         }
         
+        // Store current remaining locked amount (from CLI "remained" field)
+        item.lockedCurrent = remainedNum;
         // Store unlocked amount (returned on cancellation, in locked token)
         item.unlockedAmount = unlockedNum;
         item.eventsCount = 0;
@@ -753,7 +736,9 @@ void SrvDexOrdersWorker::parseTradeEvents(const QByteArray &json, QList<SrvDexTr
         item.txHash = obj.value("tx_hash").toString();
         item.prevTail = obj.value("prev_tail").toString();
         item.orderRoot = obj.value("order_root").toString();
-        item.side = obj.value("side").toString().toLower();  // normalize to lowercase
+        // Invert order side for buyer perspective (user is always buyer in -buyer query)
+        QString orderSide = obj.value("side").toString().toLower();
+        item.side = (orderSide == "ask") ? "bid" : "ask";
         item.seller = obj.value("seller").toString();
         item.buyer = obj.value("buyer").toString();
         item.type = obj.value("type").toString();
@@ -1018,13 +1003,6 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
     
     qDebug() << "[SrvDexOrdersWorker] updatePendingOrders: pending=" << m_pendingOrdersRaw.size()
              << "myOrdersRaw=" << m_myOrdersRaw.size();
-    
-    // If no real orders loaded yet, just store pending and wait
-    if (m_myOrdersRaw.isEmpty())
-    {
-        qDebug() << "[SrvDexOrdersWorker] No myOrdersRaw yet, storing pending for later";
-        return;
-    }
     
     // Build map of pending statuses by orderHash (for Active tab only)
     QMap<QString, QString> pendingStatusByHash;

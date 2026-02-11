@@ -6,6 +6,7 @@ import DapCoinCalculator
 import qmlclipboard 1.0
 
 import "qrc:/widgets"
+import "../../controls/NewCommon"
 
 Rectangle {
     id: root
@@ -580,73 +581,85 @@ Rectangle {
         // Subtabs for My orders (chips) - separate row below main tabs
         Row {
             Layout.fillWidth: true
-            Layout.preferredHeight: root.currentTab === 1 ? 34 * pt : 0
+            Layout.preferredHeight: root.currentTab === 1 ? 24 * pt : 0
             Layout.topMargin: root.currentTab === 1 ? 8 * pt : 0
             visible: root.currentTab === 1
             spacing: 8 * pt
             
             // Chip: Active
             Rectangle {
-                width: activeChipText.implicitWidth + 20 * pt
-                height: 28 * pt
-                radius: 14 * pt
-                color: root.myOrdersSubTab === 0 ? currTheme.green : currTheme.thirdBackground
-                
+                width: activeChipText.implicitWidth + 16 * pt
+                height: 24 * pt
+                radius: 12 * pt
+                color: root.myOrdersSubTab === 0 || activeChipMa.containsMouse
+                       ? currTheme.chipActive : currTheme.chipDefault
+
                 Text {
                     id: activeChipText
                     anchors.centerIn: parent
                     text: qsTr("Active") + " (" + root.myOrdersCount + ")"
-                    font: mainFont.dapFont.semiBold12
-                    color: root.myOrdersSubTab === 0 ? currTheme.white : currTheme.lightGray
+                    font: mainFont.dapFont.semiBold14
+                    color: root.myOrdersSubTab === 0 || activeChipMa.containsMouse
+                           ? currTheme.white : currTheme.lightGray
                 }
-                
+
                 MouseArea {
+                    id: activeChipMa
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
+                    hoverEnabled: true
                     onClicked: root.myOrdersSubTab = 0
                 }
             }
             
             // Chip: History
             Rectangle {
-                width: historyChipText.implicitWidth + 20 * pt
-                height: 28 * pt
-                radius: 14 * pt
-                color: root.myOrdersSubTab === 1 ? currTheme.green : currTheme.thirdBackground
-                
+                width: historyChipText.implicitWidth + 16 * pt
+                height: 24 * pt
+                radius: 12 * pt
+                color: root.myOrdersSubTab === 1 || historyChipMa.containsMouse
+                       ? currTheme.chipActive : currTheme.chipDefault
+
                 Text {
                     id: historyChipText
                     anchors.centerIn: parent
                     text: qsTr("History") + " (" + root.orderHistoryCount + ")"
-                    font: mainFont.dapFont.semiBold12
-                    color: root.myOrdersSubTab === 1 ? currTheme.white : currTheme.lightGray
+                    font: mainFont.dapFont.semiBold14
+                    color: root.myOrdersSubTab === 1 || historyChipMa.containsMouse
+                           ? currTheme.white : currTheme.lightGray
                 }
-                
+
                 MouseArea {
+                    id: historyChipMa
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
+                    hoverEnabled: true
                     onClicked: root.myOrdersSubTab = 1
                 }
             }
             
             // Chip: Migration
             Rectangle {
-                width: migrationChipText.implicitWidth + 20 * pt
-                height: 28 * pt
-                radius: 14 * pt
-                color: root.myOrdersSubTab === 2 ? currTheme.green : currTheme.thirdBackground
-                
+                width: migrationChipText.implicitWidth + 16 * pt
+                height: 24 * pt
+                radius: 12 * pt
+                color: root.myOrdersSubTab === 2 || migrationChipMa.containsMouse
+                       ? currTheme.chipActive : currTheme.chipDefault
+
                 Text {
                     id: migrationChipText
                     anchors.centerIn: parent
                     text: qsTr("Migration") + " (" + root.migrationOrdersCount + ")"
-                    font: mainFont.dapFont.semiBold12
-                    color: root.myOrdersSubTab === 2 ? currTheme.white : currTheme.lightGray
+                    font: mainFont.dapFont.semiBold14
+                    color: root.myOrdersSubTab === 2 || migrationChipMa.containsMouse
+                           ? currTheme.white : currTheme.lightGray
                 }
-                
+
                 MouseArea {
+                    id: migrationChipMa
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
+                    hoverEnabled: true
                     onClicked: root.myOrdersSubTab = 2
                 }
             }
@@ -864,7 +877,7 @@ Rectangle {
                             
                             // Check if in mempool (no "_queued" suffix) or in queue
                             property bool isInMempool: pendingStatus && !pendingStatus.endsWith("_queued")
-                            property string baseStatus: pendingStatus ? pendingStatus.replace("_queued", "") : ""
+                            property string baseStatus: pendingStatus ? pendingStatus.replace("_queued", "").replace("_done", "") : ""
 
                             Text {
                                 text: {
@@ -897,7 +910,7 @@ Rectangle {
                             spacing: 0
                             
                             property bool isInMempool: pendingStatus && !pendingStatus.endsWith("_queued")
-                            property string baseStatus: pendingStatus ? pendingStatus.replace("_queued", "") : ""
+                            property string baseStatus: pendingStatus ? pendingStatus.replace("_queued", "").replace("_done", "") : ""
 
                             Text {
                                 text: {
@@ -1010,13 +1023,13 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer perspective): Pay depends on order side
-                                // ASK order: buyer pays quote, BID order: buyer pays base
+                                // For trade history: Pay (side already inverted in C++)
+                                // Sell: user pays base, Buy: user pays quote
                                 if (isSell)
                                 {
-                                    return model && model.quote ? model.quote : "0.00"
+                                    return model && model.base ? model.base : "0.00"
                                 }
-                                return model && model.base ? model.base : "0.00"
+                                return model && model.quote ? model.quote : "0.00"
                             }
                             if (root.isOrderHistory)
                             {
@@ -1036,13 +1049,12 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer perspective): Pay token depends on order side
-                                // ASK order: buyer pays quoteToken, BID order: buyer pays baseToken
+                                // For trade history: Pay token (side already inverted in C++)
                                 if (isSell)
                                 {
-                                    return model && model.quoteToken ? model.quoteToken : ""
+                                    return model && model.baseToken ? model.baseToken : ""
                                 }
-                                return model && model.baseToken ? model.baseToken : ""
+                                return model && model.quoteToken ? model.quoteToken : ""
                             }
                             return getAvailableToken(
                             model ? model.baseToken : "",
@@ -1168,13 +1180,13 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer perspective): Receive depends on order side
-                                // ASK order: buyer receives base, BID order: buyer receives quote
+                                // For trade history: Receive (side already inverted in C++)
+                                // Sell: user receives quote, Buy: user receives base
                                 if (isSell)
                                 {
-                                    return model && model.base ? model.base : "0.00"
+                                    return model && model.quote ? model.quote : "0.00"
                                 }
-                                return model && model.quote ? model.quote : "0.00"
+                                return model && model.base ? model.base : "0.00"
                             }
                             if (root.isOrderHistory)
                             {
@@ -1198,13 +1210,12 @@ Rectangle {
                         {
                             if (root.isTradeHistory)
                             {
-                                // For trade history (buyer perspective): Receive token depends on order side
-                                // ASK order: buyer receives baseToken, BID order: buyer receives quoteToken
+                                // For trade history: Receive token (side already inverted in C++)
                                 if (isSell)
                                 {
-                                    return model && model.baseToken ? model.baseToken : ""
+                                    return model && model.quoteToken ? model.quoteToken : ""
                                 }
-                                return model && model.quoteToken ? model.quoteToken : ""
+                                return model && model.baseToken ? model.baseToken : ""
                             }
                             return getReceiveToken(
                             model ? model.baseToken : "",
@@ -1392,6 +1403,7 @@ Rectangle {
                                             price: model.price,
                                             amount: model.amount,
                                             valueSell: model.valueSell,
+                                            filled: model.filled || "0",
                                             side: model.side,
                                             baseToken: model.baseToken,
                                             quoteToken: model.quoteToken,
@@ -1919,6 +1931,9 @@ Rectangle {
                                                 side: root.isMyOrdersHistory ? (model.side || "") : (model.side || ""),
                                                 price: model.price || "0",
                                                 totalAmount: root.isMyOrdersHistory ? (model.totalAmount || "0") : (model.amountTotal || "0"),
+                                                currentLockedAmount: root.isMyOrdersHistory
+                                                    ? (model.lockedCurrent || "0")
+                                                    : (model.valueSell || "0"),
                                                 filledAmount: root.isMyOrdersHistory ? (model.filledAmount || "0") : (model.filled || "0"),
                                                 remainingAmount: root.isMyOrdersHistory ? (model.remainingAmount || "0") : (model.amount || "0"),
                                                 unlockedAmount: root.isMyOrdersHistory ? (model.unlockedAmount || "0") : "0",
@@ -1960,11 +1975,11 @@ Rectangle {
                                         horizontalAlignment: Text.AlignRight
                                         text: {
                                             var policy = model ? (model.minFillPolicy || "any") : "any"
-                                            var value = model ? (model.minFillValue || "") : ""
+                                            var pct = model ? (model.minFillPct || 0) : 0
                                             switch (policy) {
                                                 case "aon": return "AON"
-                                                case "min_percent": return "Min " + value + "%"
-                                                case "min_from_origin": return "Min " + value + "% from origin"
+                                                case "min_percent": return "Min " + pct + "%"
+                                                case "min_from_origin": return "Min " + pct + "% from origin"
                                                 case "any":
                                                 default: return "Any"
                                             }
@@ -2034,34 +2049,15 @@ Rectangle {
                                         }
 
                                     // Copy icon - click to copy hash
-                                    Image {
+                                    CFCopyButton {
                                         id: copyIcon
+                                        small: true
+                                        textToCopy: cfScanRow.hashValue || ""
+                                        notificationText: qsTr("Hash copied")
                                         anchors.right: parent.right
                                         anchors.rightMargin: 12 * pt
                                         anchors.verticalCenter: parent.verticalCenter
-                                        width: 16 * pt
-                                        height: 16 * pt
-                                        source: copyMouseArea.containsMouse
-                                            ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg"
-                                            : pathResources + pathTheme + "/icons/other/copy_small.svg"
-                                        sourceSize: Qt.size(16 * pt, 16 * pt)
-                                        fillMode: Image.PreserveAspectFit
-
-                                        MouseArea {
-                                            id: copyMouseArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked:
-                                            {
-                                                if (cfScanRow.hashValue)
-                                                {
-                                                    clipboard.setText(cfScanRow.hashValue)
-                                                    mainWindow.showInfoNotification(qsTr("Hash copied"), "check_icon.png")
-                                                }
-                                                settingsPopup.close()
-                                            }
-                                        }
+                                        onCopied: settingsPopup.close()
                                     }
                                 }
                             }

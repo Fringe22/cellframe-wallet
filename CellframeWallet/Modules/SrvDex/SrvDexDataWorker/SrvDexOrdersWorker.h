@@ -89,6 +89,9 @@ public:
      */
     Q_INVOKABLE QVariantMap getOrder(const QString &hash) const;
 
+    // Raw data access (for cancel_all pending expansion)
+    const QList<SrvDexOrderItem>& myOrdersRaw() const { return m_myOrdersRaw; }
+
     // Models for QML
     SrvDexOrderModel* allOrdersModel() const { return m_allOrdersModel; }
     SrvDexOrderModel* myOrdersModel() const { return m_myOrdersModel; }

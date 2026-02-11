@@ -57,6 +57,9 @@ Item {
     readonly property int volumeBarsHeight: 80 * pt     // actual bars area
     // volumeHeight = 120pt total = volumeHeaderHeight(32) + 8pt gap + volumeBarsHeight(80)
     
+    // Canvas ready flag: prevents black rectangle flash on tab switch
+    property bool canvasReady: false
+
     // Signals
     signal scrollOffsetUpdated(int newOffset)
     signal zoomFactorUpdated(real newZoom)
@@ -214,7 +217,7 @@ Item {
     Canvas {
         id: gridCanvas
         anchors.fill: parent
-        renderStrategy: Canvas.Cooperative
+        renderStrategy: Canvas.Immediate
         
         onPaint:
         {
@@ -283,7 +286,7 @@ Item {
     Canvas {
         id: chartCanvas
         anchors.fill: parent
-        renderStrategy: Canvas.Cooperative
+        renderStrategy: Canvas.Immediate
         
         property var visibleData: null
         
@@ -293,15 +296,8 @@ Item {
             ctx.reset()
             
             var hasData = candlesModel && candlesModel.count > 0
-            if (!hasData || !chartWorker) {
-                // Draw "Loading..." message instead of leaving black
-                var cw = chartRoot.chartWidth
-                var pch = chartRoot.priceChartHeight
-                ctx.fillStyle = currTheme.lightGray
-                ctx.font = "500 " + (14 * pt) + "px Quicksand"
-                ctx.textAlign = "center"
-                ctx.textBaseline = "middle"
-                ctx.fillText(qsTr("Loading..."), chartLeftPadding + cw / 2, verticalOffset + (pch + priceVolumeGap + volumeHeight) / 2)
+            if (!hasData || !chartWorker)
+            {
                 return
             }
             
@@ -541,9 +537,36 @@ Item {
                     ctx.fillText(badgeText, badgeX + badgeW / 2, currentPriceY)
                 }
             }
+
+            // Mark canvas as ready on NEXT frame (Qt.callLater) so that
+            // the cover Rectangle is guaranteed to render at least 1 frame
+            // before being hidden — prevents black FBO flash
+            if (!chartRoot.canvasReady)
+            {
+                Qt.callLater(function() { chartRoot.canvasReady = true })
+            }
         }
     }
     
+    // Cover to prevent black Canvas FBO flash on tab switch
+    // Sits on top of canvases, hides them until first successful paint
+    Rectangle {
+        id: canvasCover
+        anchors.fill: parent
+        color: currTheme.mainBackground
+        visible: !chartRoot.canvasReady
+        z: 50
+
+        Text {
+            anchors.centerIn: parent
+            text: qsTr("Loading...")
+            font.family: "Quicksand"
+            font.pixelSize: 14 * pt
+            font.weight: Font.Medium
+            color: currTheme.lightGray
+        }
+    }
+
     // Volume header overlay (QML Text for instant hover reactivity)
     Text {
         id: volumeLabelText
@@ -581,7 +604,7 @@ Item {
     Canvas {
         id: crosshairCanvas
         anchors.fill: parent
-        renderStrategy: Canvas.Cooperative
+        renderStrategy: Canvas.Immediate
         
         onPaint:
         {

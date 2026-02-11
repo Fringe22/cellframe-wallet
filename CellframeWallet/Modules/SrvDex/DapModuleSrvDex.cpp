@@ -678,6 +678,7 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderCreate", request, walletInfo,
                                         this, &DapModuleSrvDex::onCreateOrderResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHash,
@@ -716,6 +717,7 @@ void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHas
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderRemove", request, walletInfo,
                                         this, &DapModuleSrvDex::onRemoveOrderResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHash,
@@ -742,6 +744,7 @@ void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHas
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderUpdate", request, walletInfo,
                                         this, &DapModuleSrvDex::onUpdateOrderResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderHash,
@@ -804,6 +807,7 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchase", request, walletInfo,
                                         this, &DapModuleSrvDex::onPurchaseResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderHashes,
@@ -845,6 +849,7 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchaseMulti", request, walletInfo,
                                         this, &DapModuleSrvDex::onPurchaseMultiResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSell,
@@ -906,12 +911,14 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchaseAuto", request, walletInfo,
                                         this, &DapModuleSrvDex::onPurchaseAutoResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &seller,
-                                         const QString &pair, const QString &fee, int limit)
+                                         const QString &pair, const QString &fee,
+                                         const QString &side, int limit)
 {
-    if (wallet.isEmpty() || seller.isEmpty() || pair.isEmpty() || fee.isEmpty())
+    if (wallet.isEmpty() || seller.isEmpty() || pair.isEmpty() || fee.isEmpty() || side.isEmpty())
     {
         emit transactionError("cancelAllBySeller", "Missing required parameters");
         return;
@@ -924,6 +931,7 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
     request[Dap::KeysParam::SELLER] = seller;
     request[Dap::KeysParam::PAIR] = pair;
     request[Dap::KeysParam::FEE] = fee;
+    request[Dap::KeysParam::SIDE] = side;
     if (limit > 0)
     {
         request[Dap::KeysParam::LIMIT] = QString::number(limit);
@@ -931,11 +939,15 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
 
     request[Dap::KeysParam::DATA_PATH] = Dap::WalletDefines::WalletStorage::DATA_PATH;
 
-    qDebug() << "[DapModuleSrvDex] cancelAllBySeller:" << request;
+    qDebug() << "[DapModuleSrvDex] cancelAllBySeller: side=" << side << request;
 
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexCancelAll", request, walletInfo,
                                         this, &DapModuleSrvDex::onCancelAllResponse);
+
+    // Force immediate pending orders scan — queueUpdated signal is not emitted
+    // when queue was empty (isReady=true), so we must trigger it manually
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHash,
@@ -972,6 +984,7 @@ void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHa
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapTxSrvDexMigrate", request, walletInfo,
                                         this, &DapModuleSrvDex::onMigrateOrderResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &orderHash,
@@ -1011,6 +1024,7 @@ void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &o
     auto walletInfo = getWalletInfo(wallet);
     DapQueueTransactionChooser::sendTx("DapXchangeOrderRemoveTempCommand", request, walletInfo,
                                         this, &DapModuleSrvDex::onCancelXchangeOrderResponse);
+    updatePendingOrdersFromQueue();
 }
 
 void DapModuleSrvDex::findMatches(const QString &orderHash, const QString &walletAddress)
@@ -1234,6 +1248,13 @@ void DapModuleSrvDex::onMyOrdersResponse(const QVariant &rcvData)
     }
 
     m_ordersWorker->updateMyOrders(json);
+
+    // Rescan transaction queue for pending orders (needed on app restart
+    // when queue already has entries but queueUpdated was never emitted)
+    updatePendingOrdersFromQueue();
+
+    // Clean up "removing_done" pending entries whose orders are no longer in fresh data
+    cleanupConfirmedPendingOrders();
 }
 
 void DapModuleSrvDex::onOrderHistoryResponse(const QVariant &rcvData)
@@ -2193,6 +2214,56 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 // Position 0 means it's being processed (in mempool)
                 bool isInMempool = (i == 0);
                 
+                // CancelAll: expand single queue entry into per-order pending entries
+                if (cmd.contains("CancelAll", Qt::CaseInsensitive) && m_ordersWorker)
+                {
+                    QString cancelPair = tx.paramCommand.value(Dap::KeysParam::PAIR).toString();
+                    QString cancelSide = tx.paramCommand.value(Dap::KeysParam::SIDE).toString();
+                    const auto &myOrders = m_ordersWorker->myOrdersRaw();
+
+                    for (const auto &order : myOrders)
+                    {
+                        if (order.pair.compare(cancelPair, Qt::CaseInsensitive) != 0)
+                            continue;
+                        if (!cancelSide.isEmpty() &&
+                            order.side.compare(cancelSide, Qt::CaseInsensitive) != 0)
+                            continue;
+
+                        // Synthetic key: base queueHash + order hash
+                        QString syntheticKey = tx.queueHash + "_" + order.hash;
+                        currentQueueHashes.insert(syntheticKey);
+
+                        if (!m_pendingOrders.contains(syntheticKey))
+                        {
+                            PendingOrderInfo info;
+                            info.queueHash = syntheticKey;
+                            info.walletAddress = it.key();
+                            info.orderHash = order.hash;
+                            info.status = isInMempool ? operationType : (operationType + "_queued");
+                            info.side = order.side;
+                            info.targetTab = targetTab;
+                            info.timestamp = tx.time;
+
+                            m_pendingOrders.insert(syntheticKey, info);
+                            qDebug() << "[DapModuleSrvDex] Added cancel_all pending:"
+                                     << "key:" << syntheticKey
+                                     << "orderHash:" << order.hash
+                                     << "side:" << cancelSide
+                                     << "inMempool:" << isInMempool;
+                        }
+                        else
+                        {
+                            QString newStatus = isInMempool ? operationType : (operationType + "_queued");
+                            if (m_pendingOrders[syntheticKey].status != newStatus)
+                            {
+                                m_pendingOrders[syntheticKey].status = newStatus;
+                            }
+                        }
+                    }
+                    // Skip normal single-entry handling for CancelAll
+                    continue;
+                }
+                
                 // Add or update pending order
                 if (!m_pendingOrders.contains(tx.queueHash))
                 {
@@ -2239,22 +2310,47 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
         }
     }
     
-    // Remove orders that are no longer in queue
+    // Process orders that are no longer in queue
     QStringList toRemove;
     bool needRefreshActiveOrders = false;
     bool needRefreshMigrationOrders = false;
+    bool pendingChanged = false;
     
     for (auto it = m_pendingOrders.begin(); it != m_pendingOrders.end(); ++it)
     {
         if (!currentQueueHashes.contains(it.key()))
         {
-            // Check if completed order needs data refresh
             QString status = it.value().status;
             QString targetTab = it.value().targetTab;
             
-            // If removing/migrating completed, refresh relevant data
-            if (status.startsWith("removing") || status.startsWith("migrating") || 
-                status.startsWith("creating"))
+            // For "removing" entries: keep them alive until fresh order data confirms
+            // the order is actually gone from the chain. This prevents the brief
+            // flash of "active" state when local node responds instantly.
+            if (status.startsWith("removing"))
+            {
+                // Mark as completed but keep in pending list
+                if (!status.endsWith("_done"))
+                {
+                    it.value().status = "removing_done";
+                    it.value().timestamp = QDateTime::currentSecsSinceEpoch();
+                    pendingChanged = true;
+                    qDebug() << "[DapModuleSrvDex] Pending order completed, keeping until confirmed:"
+                             << it.key() << "orderHash:" << it.value().orderHash;
+                }
+                
+                if (targetTab == "active" || targetTab == "both")
+                {
+                    needRefreshActiveOrders = true;
+                }
+                if (targetTab == "migration" || targetTab == "both")
+                {
+                    needRefreshMigrationOrders = true;
+                }
+                continue;  // Don't remove — will be cleaned up by cleanupConfirmedPendingOrders
+            }
+            
+            // For creating/migrating: refresh and remove as before
+            if (status.startsWith("migrating") || status.startsWith("creating"))
             {
                 if (targetTab == "active" || targetTab == "both")
                 {
@@ -2276,7 +2372,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
         m_pendingOrders.remove(hash);
     }
     
-    if (!toRemove.isEmpty() || !currentQueueHashes.isEmpty())
+    if (!toRemove.isEmpty() || !currentQueueHashes.isEmpty() || pendingChanged)
     {
         syncPendingOrdersToWorker();
         emit pendingOrdersChanged();
@@ -2322,6 +2418,58 @@ void DapModuleSrvDex::removePendingOrder(const QString &queueHash)
 {
     if (m_pendingOrders.remove(queueHash) > 0)
     {
+        syncPendingOrdersToWorker();
+        emit pendingOrdersChanged();
+    }
+}
+
+void DapModuleSrvDex::cleanupConfirmedPendingOrders()
+{
+    if (!m_ordersWorker)
+    {
+        return;
+    }
+
+    // Build set of current order hashes from fresh data
+    const auto &freshOrders = m_ordersWorker->myOrdersRaw();
+    QSet<QString> currentOrderHashes;
+    for (const auto &order : freshOrders)
+    {
+        currentOrderHashes.insert(order.hash);
+    }
+
+    // Remove "removing_done" entries whose orders are no longer in the order list
+    // or that have been stuck for too long (safety timeout)
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    constexpr qint64 SAFETY_TIMEOUT_SEC = 120;
+
+    QStringList toRemove;
+    for (auto it = m_pendingOrders.begin(); it != m_pendingOrders.end(); ++it)
+    {
+        if (it.value().status != "removing_done")
+        {
+            continue;
+        }
+
+        bool orderGone = !it.value().orderHash.isEmpty() &&
+                         !currentOrderHashes.contains(it.value().orderHash);
+        bool timedOut  = (now - it.value().timestamp) > SAFETY_TIMEOUT_SEC;
+
+        if (orderGone || timedOut)
+        {
+            qDebug() << "[DapModuleSrvDex] Cleaning up pending:"
+                     << it.key() << "orderHash:" << it.value().orderHash
+                     << (orderGone ? "confirmed_removed" : "timed_out");
+            toRemove.append(it.key());
+        }
+    }
+
+    if (!toRemove.isEmpty())
+    {
+        for (const QString &key : toRemove)
+        {
+            m_pendingOrders.remove(key);
+        }
         syncPendingOrdersToWorker();
         emit pendingOrdersChanged();
     }

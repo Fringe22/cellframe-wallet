@@ -27,8 +27,9 @@ struct SrvDexOrderItem : public DapGenericItem
     QString pair;
     QString baseToken;
     QString quoteToken;
-    QString minFillPolicy;  // any, aon, abs_sum, percent, percent_origin
-    QString minFillValue;   // value for abs_sum/percent/percent_origin
+    QString minFillPolicy;  // any, aon, min_percent, min_from_origin
+    QString minFillValue;   // absolute min fill amount in sell token (from node)
+    int minFillPct = 0;     // min fill percentage (0-100, from node)
     double filledPct = 0.0; // Filled percentage (0-100)
     
     // Pending order status: none, creating, removing, migrating
@@ -57,6 +58,7 @@ struct SrvDexOrderItem : public DapGenericItem
             std::make_pair("quoteToken", &SrvDexOrderItem::quoteToken),
             std::make_pair("minFillPolicy", &SrvDexOrderItem::minFillPolicy),
             std::make_pair("minFillValue", &SrvDexOrderItem::minFillValue),
+            std::make_pair("minFillPct", &SrvDexOrderItem::minFillPct),
             std::make_pair("filledPct", &SrvDexOrderItem::filledPct),
             std::make_pair("pendingStatus", &SrvDexOrderItem::pendingStatus),
             std::make_pair("queueHash", &SrvDexOrderItem::queueHash),

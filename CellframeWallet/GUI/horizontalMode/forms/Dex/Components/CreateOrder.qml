@@ -238,14 +238,14 @@ Rectangle {
         // Normalize values: add ".0" if no decimal point (required for Dap::Coin comparison)
         var rawReceive = root.receiveAmount || "0"
         var rawOrder = root.loadedOrderAmount || "0"
-        var rawTotal = root.loadedOrderAmountTotal || rawOrder
         var receiveAmount = String(rawReceive).indexOf(".") === -1 ? rawReceive + ".0" : rawReceive
         var orderAmount = String(rawOrder).indexOf(".") === -1 ? rawOrder + ".0" : rawOrder
-        var amountTotal = String(rawTotal).indexOf(".") === -1 ? rawTotal + ".0" : rawTotal  // Original amount for min_from_origin
         var policy = root.loadedOrderMinFillPolicy
-        var minPercent = root.loadedOrderMinFillValue || "0"
         var token = root.loadedOrderReceiveToken || ""
         
+        // min_fill_value from node is absolute amount in sell token
+        var minFillAbs = root.loadedOrderMinFillValue || "0"
+        if (String(minFillAbs).indexOf(".") === -1) minFillAbs = minFillAbs + ".0"
         
         // Check maximum available (skip if leftover is enabled - allows buying more than available)
         if (!root.leftoverEnabled && coinCalculator.isGreater(receiveAmount, orderAmount))
@@ -265,25 +265,12 @@ Rectangle {
                 return false
             }
         }
-        // Min percent from origin (original order amount)
-        else if (policy === "min_from_origin")
+        // Min from origin or min percent: use absolute value from node directly
+        else if (policy === "min_from_origin" || policy === "min_percent")
         {
-            // Calculate minimum as percentage of ORIGINAL order amount
-            var minFromOrigin = coinCalculator.multiply(amountTotal, coinCalculator.divide(minPercent, "100"))
-            if (coinCalculator.isLess(receiveAmount, minFromOrigin))
+            if (coinCalculator.isLess(receiveAmount, minFillAbs))
             {
-                root.fillPolicyError = qsTr("Minimum from origin required: ") + minFromOrigin + " " + token + " (" + minPercent + "%)"
-                return false
-            }
-        }
-        // Min percent (from current remaining)
-        else if (policy === "min_percent")
-        {
-            // Calculate minimum as percentage of REMAINING order amount
-            var minFromRemaining = coinCalculator.multiply(orderAmount, coinCalculator.divide(minPercent, "100"))
-            if (coinCalculator.isLess(receiveAmount, minFromRemaining))
-            {
-                root.fillPolicyError = qsTr("Minimum required: ") + minFromRemaining + " " + token + " (" + minPercent + "%)"
+                root.fillPolicyError = qsTr("Minimum required: ") + minFillAbs + " " + token
                 return false
             }
         }
@@ -1677,13 +1664,13 @@ Rectangle {
                     text: {
                         if (!isLoaded) return "-"
                         var policy = root.loadedOrderMinFillPolicy || "any"
-                        var value = root.loadedOrderMinFillValue || ""
+                        var pct = root.loadedOrder ? (root.loadedOrder.minFillPct || 0) : 0
                         var token = root.loadedOrderReceiveToken || ""
                         switch (policy) {
                             case "aon": return "AON"
-                            case "min": return qsTr("Min") + " " + value + " " + token
-                            case "min_percent": return qsTr("Min") + " " + value + "%"
-                            case "min_from_origin": return qsTr("Min") + " " + value + "% " + qsTr("from origin")
+                            case "min": return qsTr("Min") + " " + root.loadedOrderMinFillValue + " " + token
+                            case "min_percent": return qsTr("Min") + " " + pct + "%"
+                            case "min_from_origin": return qsTr("Min") + " " + pct + "% " + qsTr("from origin")
                             case "any":
                             default: return qsTr("Any")
                         }
@@ -1770,19 +1757,9 @@ Rectangle {
                                     var rate = root.loadedOrderRate
                                     var orderSide = root.loadedOrder ? (root.loadedOrder.side || "").toLowerCase() : ""
                                     var isAsk = (orderSide === "ask")
-                                    var minPercent = root.loadedOrderMinFillValue || "0"
-                                    var policy = root.loadedOrderMinFillPolicy
-                                    var minReceive
                                     
-                                    if (policy === "min_from_origin") {
-                                        // Calculate from ORIGINAL order amount
-                                        var amountTotal = root.loadedOrderAmountTotal || root.loadedOrderAmount || "0"
-                                        minReceive = coinCalculator.multiply(amountTotal, coinCalculator.divide(minPercent, "100"))
-                                    } else {
-                                        // min_percent: Calculate from REMAINING order amount
-                                        var orderAmount = root.loadedOrderAmount || "0"
-                                        minReceive = coinCalculator.multiply(orderAmount, coinCalculator.divide(minPercent, "100"))
-                                    }
+                                    // min_fill_value from node is absolute amount in sell token (= receive for buyer)
+                                    var minReceive = root.loadedOrderMinFillValue || "0"
                                     
                                     var minPay = root.calculate(minReceive, rate, isAsk)
                                     byHashPayBlock.text = minPay
