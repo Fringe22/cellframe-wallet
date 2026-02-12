@@ -5,6 +5,17 @@ Item {
     id: chartRoot
     clip: true
 
+    Component.onCompleted:
+    {
+        // Data may have arrived before QML loaded — repaint immediately if model has data
+        if (candlesModel && candlesModel.count > 0)
+        {
+            gridCanvas.requestPaint()
+            chartCanvas.requestPaint()
+            updateLastCandleData()
+        }
+    }
+
     // External configuration
     property bool showCandles: true
     property string selectedTimeframe: "1D"
@@ -776,10 +787,22 @@ Item {
         }
     }
     
-    // Connections for updates
+    // Repaint on worker signal (covers ALL updates: new data + in-place modifications)
     Connections {
         target: chartWorker
         function onHistoryUpdated()
+        {
+            gridCanvas.requestPaint()
+            chartCanvas.requestPaint()
+            if (!mouseInChart)
+                updateLastCandleData()
+        }
+    }
+
+    // Repaint when model count changes (fallback: data arrived before chartWorker was bound)
+    Connections {
+        target: candlesModel
+        function onSizeChanged()
         {
             gridCanvas.requestPaint()
             chartCanvas.requestPaint()

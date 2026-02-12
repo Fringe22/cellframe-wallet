@@ -86,7 +86,8 @@ void DapServiceController::run()
     m_managerController =  new DapDataManager();
     m_managerController->setNotifyController(m_dapNotifyController);
     m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
-    configureService();
+    // configureService() is NOT called here - it will be called once
+    // from DapApplication::setNodeMode() after the real node mode is set from config.
 
     m_web3Controll = new DapWebControllerForService(this);
     m_web3Controll->rcvFrontendConnectStatus(true);

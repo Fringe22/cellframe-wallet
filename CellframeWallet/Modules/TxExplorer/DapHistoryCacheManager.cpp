@@ -233,12 +233,16 @@ void DapHistoryCacheManager::requestNextAddress()
         addressOffset = (cache.lastOffset == -1) ? 0 : cache.lastOffset;
     }
 
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
+                           ? Dap::NodeMode::LOCAL_MODE
+                           : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request =
     {
         {Dap::KeysParam::NETWORK_NAME, addrInfo.network},
         {Dap::KeysParam::WALLET_ADDRESS, addrInfo.address},
         {Dap::KeysParam::WALLET_NAME, addrInfo.walletName},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
+        {Dap::KeysParam::NODE_MODE_KEY, nodeMode},
         {Dap::KeysParam::LIMIT, m_limit},
         {Dap::KeysParam::OFFSET, addressOffset}
     };

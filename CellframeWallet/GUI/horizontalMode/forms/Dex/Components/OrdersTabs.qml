@@ -265,7 +265,7 @@ Rectangle {
     property int orderHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.orderHistoryCount : 0
     property int tradeHistoryCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.tradeHistoryCount : 0
     property int migrationOrdersCount: srvDexModule.ordersWorker ? srvDexModule.ordersWorker.migrationOrdersCount : 0
-    
+
     // Subtab for My orders: 0 = Active, 1 = History, 2 = Migration
     property int myOrdersSubTab: 0
 
