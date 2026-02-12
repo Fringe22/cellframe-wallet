@@ -61,7 +61,6 @@ DapBottomScreen{
         }
         TextDetailsTx {
             visible: model && 
-                     (model.status === "Sent" || model.status === "Queued") &&
                      model.fee !== undefined &&
                      model.fee !== "" && 
                      model.fee !== "0.0" &&

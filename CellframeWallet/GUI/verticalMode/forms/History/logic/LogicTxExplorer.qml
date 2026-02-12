@@ -135,18 +135,20 @@ QtObject {
         if (tx_status !== "ACCEPTED" && tx_status !== "PROCESSING")
             return currTheme.red
 
-        var color = status === "Sent"      ? currTheme.orange :
-                    status === "Pending"   ? currTheme.darkYellow :
-                    status === "Error"     ||
-                    status === "Declined"  ? currTheme.red :
-                    status === "Received"  ? currTheme.lightGreen :
-                    status === "Queued"    ? currTheme.textColorLightBlue :
-                    status === "Exchange"  ? currTheme.coral :
-                    status === "Poll Create" ? currTheme.yellowHistoryStatus :
-                    status === "Poll Vote" ? currTheme.yellowHistoryStatus :
-                    status === "Vote"      ? currTheme.crayola :
-                    status === "Unknown"   ? currTheme.mainButtonColorNormal0 :
-                                             currTheme.white
+        var color = status === "Sent"         ? currTheme.orange :
+                    status === "Pending"      ? currTheme.darkYellow :
+                    status === "Error"        ||
+                    status === "Declined"     ? currTheme.red :
+                    status === "Received"     ? currTheme.lightGreen :
+                    status === "Queued"       ? currTheme.textColorLightBlue :
+                    status === "Exchange"     ? currTheme.coral :
+                    status === "Order create" ? currTheme.coral :
+                    status === "Order cancel" ? currTheme.coral :
+                    status === "Poll Create"  ? currTheme.yellowHistoryStatus :
+                    status === "Poll Vote"    ? currTheme.yellowHistoryStatus :
+                    status === "Vote"         ? currTheme.crayola :
+                    status === "Unknown"      ? currTheme.mainButtonColorNormal0 :
+                                                currTheme.white
 
         return color
     }

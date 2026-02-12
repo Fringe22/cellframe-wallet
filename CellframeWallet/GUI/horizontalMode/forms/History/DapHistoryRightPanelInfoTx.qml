@@ -110,15 +110,17 @@ DapRectangleLitAndShaded {
                     title.text: qsTr("Status")
                     content.text: detailsModel.get(0).status
                     title.color: currTheme.gray
-                    content.color: detailsModel.get(0).status === "Sent"        ? currTheme.orange :
-                                   detailsModel.get(0).status === "Pending"     ? currTheme.darkYellow :
-                                   detailsModel.get(0).status === "Queued"      ? currTheme.textColorLightBlue :
-                                   detailsModel.get(0).status === "Error"       ? currTheme.red :
-                                   detailsModel.get(0).status === "Exchange"    ? currTheme.coral :
-                                   detailsModel.get(0).status === "Poll Create" ? currTheme.yellowHistoryStatus :
-                                   detailsModel.get(0).status === "Poll Vote"   ? currTheme.yellowHistoryStatus :
-                                   detailsModel.get(0).status === "Received"    ? currTheme.lightGreen :
-                                                                         currTheme.white
+                    content.color: detailsModel.get(0).status === "Sent"         ? currTheme.orange :
+                                   detailsModel.get(0).status === "Pending"      ? currTheme.darkYellow :
+                                   detailsModel.get(0).status === "Queued"       ? currTheme.textColorLightBlue :
+                                   detailsModel.get(0).status === "Error"        ? currTheme.red :
+                                   detailsModel.get(0).status === "Exchange"     ? currTheme.coral :
+                                   detailsModel.get(0).status === "Order create" ? currTheme.coral :
+                                   detailsModel.get(0).status === "Order cancel" ? currTheme.coral :
+                                   detailsModel.get(0).status === "Poll Create"  ? currTheme.yellowHistoryStatus :
+                                   detailsModel.get(0).status === "Poll Vote"    ? currTheme.yellowHistoryStatus :
+                                   detailsModel.get(0).status === "Received"     ? currTheme.lightGreen :
+                                                                          currTheme.white
                 }
                 TextDetailsTx {
                     title.text: qsTr("From")
@@ -172,7 +174,6 @@ DapRectangleLitAndShaded {
                     content.text: detailsModel.get(0).fee + " " + detailsModel.get(0).fee_token
                     title.color: currTheme.gray
                     visible: detailsModel.count > 0 &&
-                             (detailsModel.get(0).status === "Sent" || detailsModel.get(0).status === "Queued") &&
                              detailsModel.get(0).fee !== undefined &&
                              detailsModel.get(0).fee !== "" &&
                              detailsModel.get(0).fee !== "0.0" &&

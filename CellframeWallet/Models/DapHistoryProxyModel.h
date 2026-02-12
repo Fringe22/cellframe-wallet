@@ -25,6 +25,9 @@ public:
 
     QString getNetworkFiltr();
 
+    // Force re-filter with reset of internal counters
+    void forceInvalidate();
+
 signals:
     void countChanged(int &count);
     void sigUpdatedFiltrNetwork();

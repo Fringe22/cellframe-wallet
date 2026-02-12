@@ -296,6 +296,14 @@ void DapHistoryProxyModel::resetCountOnModelReset()
     m_passInitialized = false;
 }
 
+void DapHistoryProxyModel::forceInvalidate()
+{
+    // Reset pass state to ensure counters are recalculated
+    m_passInitialized = false;
+    invalidateFilter();
+    scheduleCountUpdate();
+}
+
 void DapHistoryProxyModel::initializeDaysSet()
 {
     m_daysSet.clear();

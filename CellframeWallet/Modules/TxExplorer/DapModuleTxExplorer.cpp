@@ -383,6 +383,12 @@ void DapModuleTxExplorer::updateModel(const QString& walletName)
         m_historyModel->updateModel(txList);
     }
 
+    // Force proxy model to re-filter after source model update
+    // This fixes the issue where proxy shows 0 rows even when source has data
+    // because setLastActions(true) doesn't call invalidateFilter() when flag hasn't changed
+    // Use forceInvalidate() to also reset m_passInitialized so counters are recalculated
+    m_historyProxyModel->forceInvalidate();
+
     QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
     if(m_cacheManager->hasCachedData(walletName) ||
         m_historyProxyModel->getNetworkFiltr() == "All")
