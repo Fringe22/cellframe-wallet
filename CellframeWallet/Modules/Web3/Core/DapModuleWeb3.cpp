@@ -58,8 +58,6 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     connect(m_dispatcher, &Web3Dispatcher::directMethodApprovalRequired,
             this, &DapModuleWeb3::directMethodApprovalRequired);
     
-    qInfo() << LOG_TAG << "Module created";
-    
     // Connect notifier signals
     connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::approvalNotificationClicked,
             this, [this](const QString& requestId)
@@ -90,7 +88,7 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
                         this, &DapModuleWeb3::onWalletListChanged);
             }
             
-            qInfo() << LOG_TAG << "Subscribed to data changes";
+            
         }
         
         // Update wallets and networks for all protocols
@@ -117,7 +115,7 @@ DapModuleWeb3::~DapModuleWeb3()
     if(s_instance == this) 
     {
         s_instance = nullptr;
-        qInfo() << LOG_TAG << "Static instance cleared";
+        
     }
 #endif
     
@@ -152,7 +150,7 @@ void DapModuleWeb3::initializeProtocols()
         setupProtocol(http);
     }
     
-    qInfo() << LOG_TAG << "Protocols initialized:" << m_protocolsMap.keys();
+    
 }
 
 void DapModuleWeb3::setupProtocol(IWeb3Protocol* protocol)
@@ -316,9 +314,6 @@ void DapModuleWeb3::disconnectSession(const QString& sessionId)
 
 void DapModuleWeb3::onSessionEstablished(IWeb3Session* session) 
 {
-    qInfo() << LOG_TAG << "Session established:" << session->peerName() 
-            << "protocol:" << session->protocolId();
-    
     // Register session in SessionRegistry so queue can find it on restore
     // This creates Web3ExecutionSession adapter and registers it
     m_dispatcher->registerSessionInRegistry(session);
@@ -376,7 +371,7 @@ void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requ
     
     if(!session) 
     {
-        qCritical() << LOG_TAG << "Received request without session - this is a bug!";
+        qCritical() << LOG_TAG << "Session is null, requestId:" << requestId << "method:" << method;
         return;
     }
     
@@ -401,7 +396,7 @@ void DapModuleWeb3::onRequestReceived(IWeb3Session* session, const QString& requ
     
     if(!owningProtocol) 
     {
-        qCritical() << LOG_TAG << "Session has no owner protocol:" << sessionId;
+        qCritical() << LOG_TAG << "Owner protocol is null, requestId:" << requestId << "method:" << method;
         return;
     }
     

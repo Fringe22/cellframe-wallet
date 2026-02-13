@@ -116,9 +116,14 @@ void HttpProtocol::sendResponse(const QString& sessionId, const QString& request
                                  const QJsonValue& result) {
     Q_UNUSED(sessionId)
     
-    if (m_pendingResponses.contains(requestId)) {
+    if(m_pendingResponses.contains(requestId)) {
         auto pending = m_pendingResponses.take(requestId);
         sendHttpSuccess(pending.socketId, result);
+    }
+    else
+    {
+        qWarning() << LOG_TAG << "NO_RESPONSE_ORPHAN sendResponse requestId:" << requestId
+                   << "not found in m_pendingResponses (size:" << m_pendingResponses.size() << ")";
     }
 }
 
@@ -127,9 +132,15 @@ void HttpProtocol::sendError(const QString& sessionId, const QString& requestId,
     Q_UNUSED(sessionId)
     Q_UNUSED(code)
     
-    if (m_pendingResponses.contains(requestId)) {
+    if(m_pendingResponses.contains(requestId)) {
         auto pending = m_pendingResponses.take(requestId);
         sendHttpError(pending.socketId, message);
+    }
+    else
+    {
+        qWarning() << LOG_TAG << "NO_RESPONSE_ORPHAN sendError requestId:" << requestId
+                   << "code:" << code << "msg:" << message
+                   << "not found in m_pendingResponses (size:" << m_pendingResponses.size() << ")";
     }
 }
 
@@ -281,8 +292,10 @@ void HttpProtocol::handleHttpRequest(const QString& rawRequest, int socketId)
     }
     
     if(isBlocked(req.origin)) {
-        qDebug() << LOG_TAG << "Request from" << req.origin << "was blocked";
-        if (m_tcpServer) {
+        qWarning() << LOG_TAG << "NO_RESPONSE_BLOCKED origin:" << req.origin
+                   << "socketId:" << socketId
+                   << "(connection aborted without HTTP reply)";
+        if(m_tcpServer) {
             m_tcpServer->ignoreIt(socketId);
         }
         return;
@@ -697,11 +710,14 @@ void HttpProtocol::handleConnectCommand(const HttpRequest& req)
     
     emit proposalReceived(proposalInfo);
     
-    qInfo() << LOG_TAG << "Connect request from" << req.origin 
+    qInfo() << LOG_TAG << "PENDING_APPROVAL Connect from" << req.origin 
             << "name:" << dappName 
             << "pKeyHashCert:" << (pKeyHashCert.isEmpty() ? "none" : pKeyHashCert.left(16) + "...")
             << "methods:" << allowedMethods.size()
-            << "lifetime:" << (lifetimeDays > 0 ? QString("%1 days").arg(lifetimeDays) : "app lifetime");
+            << "lifetime:" << (lifetimeDays > 0 ? QString("%1 days").arg(lifetimeDays) : "app lifetime")
+            << "socketId:" << req.socketId
+            << "pendingProposals:" << m_pendingProposals.size()
+            << "(NO response until user approves/rejects)";
 }
 
 void HttpProtocol::handleMethodCommand(const HttpRequest& req)
@@ -755,7 +771,12 @@ void HttpProtocol::sendHttpResponse(int socketId, const QString& status,
         return;
     }
     
-    if (!m_tcpServer) return;
+    if(!m_tcpServer) {
+        qWarning() << LOG_TAG << "NO_RESPONSE_NO_SERVER socketId:" << socketId
+                   << "status:" << status
+                   << "(m_tcpServer is null, likely shutdown)";
+        return;
+    }
     
     QJsonObject response;
     response["status"] = status;
@@ -899,15 +920,24 @@ void HttpProtocol::handleRequest(const QString& clientId, const QString& method,
                                   const QJsonObject& params,
                                   std::function<void(const QJsonValue&)> onResponse,
                                   std::function<void(int, const QString&)> onError) {
+    Q_UNUSED(onResponse)
+    Q_UNUSED(onError)
+
     bool isNewSession = !m_sessions.contains(clientId);
     HttpSession* session = getOrCreateSession(clientId);
     
-    if (isNewSession) {
+    if(isNewSession) {
         qInfo() << LOG_TAG << "New HTTP session:" << clientId.left(16);
         emit sessionEstablished(session);
     }
     
     QString requestId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    
+    // BUG: requestId is NOT added to m_pendingResponses, so sendResponse/sendError will
+    // silently drop the response. Also onResponse/onError callbacks are ignored.
+    qWarning() << LOG_TAG << "NO_RESPONSE_BUG handleRequest called for method:" << method
+               << "requestId:" << requestId
+               << "(requestId not registered in m_pendingResponses - response will be lost)";
     
     emit requestReceived(session, requestId, method, params);
 }
