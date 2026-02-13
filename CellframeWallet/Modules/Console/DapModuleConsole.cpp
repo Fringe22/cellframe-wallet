@@ -1,7 +1,7 @@
 #include "NodeGlobals.h"
 #include "DapModuleConsole.h"
 
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "consoleitem.h"
 #include "qqmlcontext.h"
 #include "models/generic/DapGenericModelImpl.h"
@@ -67,7 +67,7 @@ void DapModuleConsole::runCommand(const QString &command)
       {Dap::KeysParam::NODE_MODE_KEY, nodeMode},
       {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-  RUN_UI_COMMAND("DapRunCmdCommand", request, getAnswer);
+  AppCommandRunner::runUI("DapRunCmdCommand", request, this, &DapModuleConsole::getAnswer);
 
   const QString sanitized = sanitizeSensitive(command);
   const QString timeStr = QDateTime::currentDateTime().toString("dd.MM.yy - hh:mm:ss");
@@ -95,7 +95,7 @@ void DapModuleConsole::runCommand(const QString &command)
   QVariantMap historyRequest = request;
   historyRequest.insert(Dap::KeysParam::COMMAND_KEY, sanitized);
   historyRequest.insert(Dap::KeysParam::PATH, Dap::WalletDefines::WalletStorage::DATA_PATH + HISTORY_FILE_NAME);
-  RUN_UI_COMMAND_NO_CALLBACK("DapSaveHistoryExecutedCmdCommand", historyRequest);
+  AppCommandRunner::runUI("DapSaveHistoryExecutedCmdCommand", historyRequest);
 }
 
 void DapModuleConsole::getAnswer(const QVariant &answer)
@@ -152,7 +152,7 @@ void DapModuleConsole::getHistoryCommand(int historySize)
                          {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
                          {Dap::KeysParam::AMOUNT, historySize},
                          {Dap::KeysParam::PATH, Dap::WalletDefines::WalletStorage::DATA_PATH + HISTORY_FILE_NAME}};
-  RUN_UI_COMMAND("DapGetHistoryExecutedCmdCommand", request, slotHistoryExecutedCmdReceived);
+  AppCommandRunner::runUI("DapGetHistoryExecutedCmdCommand", request, this, &DapModuleConsole::slotHistoryExecutedCmdReceived);
 }
 
 void DapModuleConsole::slotHistoryExecutedCmdReceived(const QVariant &commandData)

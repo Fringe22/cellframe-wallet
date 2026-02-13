@@ -8,7 +8,7 @@
 #include "Web3ExecutionSession.h"
 #include "Web3Method.h"
 #include "IWeb3Session.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/CommandRegistry.h"
 #include "handlers/Core/SessionRegistry.h"
 
@@ -209,7 +209,7 @@ void Web3Dispatcher::dispatchCommandMethod(const RequestContext& ctx, Web3Method
         emit requestCompleted(ctx.requestId, false);
     };
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(request);
+    AppCommandRunner::dispatch(request);
 }
 
 // ==================== Session Management ====================

@@ -10,9 +10,8 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QUrl>
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "DWalletController.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
 #include "handlers/Core/SessionRegistry.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
@@ -310,9 +309,7 @@ void DapModuleWallet::createTx(const QVariantMap &args)
 {
     // Pass only user-provided bootstrap params
     // dataPath is a contextual param (filled by CommandRouter from current settings)
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxCreate", args,
-            [this](const QVariant& result) { rcvCreateTx(result); }));
+    AppCommandRunner::runUI("DapTxCreate", args, this, &DapModuleWallet::rcvCreateTx);
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)
@@ -344,11 +341,11 @@ void DapModuleWallet::createWallet(const QStringList &args)
     }
     if (isNode)
     {
-        RUN_UI_COMMAND("DapCreateWalletNodeCommand", request, rcvCreateWallet);
+        AppCommandRunner::runUI("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
     else
     {
-        RUN_UI_COMMAND("DapCreateWalletCommand", request, rcvCreateWallet);
+        AppCommandRunner::runUI("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
 }
 
@@ -384,7 +381,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         walletsList.insert(wallet, path);
     }
     request.insert("walletList", walletsList);
-    RUN_UI_COMMAND("DapRemoveWalletCommand", request, rcvRemoveWallet);
+    AppCommandRunner::runUI("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
 }
 
 void DapModuleWallet::createPassword(QStringList args)
@@ -403,7 +400,7 @@ void DapModuleWallet::createPassword(QStringList args)
     QString nodeMade = DapNodeMode::getNodeModeString();
     request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    RUN_UI_COMMAND("DapCreatePassForWallet", request, rcvPasswordCreated);
+    AppCommandRunner::runUI("DapCreatePassForWallet", request, this, &DapModuleWallet::rcvPasswordCreated);
 }
 
 void DapModuleWallet::activateOrDeactivateWallet(const QString &walletName,
@@ -426,7 +423,7 @@ void DapModuleWallet::activateOrDeactivateWallet(const QString &walletName,
         request.insert(Dap::KeysParam::WALLET_PATH, walletPath);
     }
 
-    RUN_UI_COMMAND("DapWalletActivateOrDeactivateCommand", request, rcvActivateOrDeActivateNode);
+    AppCommandRunner::runUI("DapWalletActivateOrDeactivateCommand", request, this, &DapModuleWallet::rcvActivateOrDeActivateNode);
 }
 
 void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)

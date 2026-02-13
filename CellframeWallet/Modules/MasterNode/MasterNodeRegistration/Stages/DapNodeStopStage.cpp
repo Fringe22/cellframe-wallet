@@ -1,5 +1,5 @@
 #include "DapNodeStopStage.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include "CellframeNodeQmlWrapper.h"
@@ -61,7 +61,7 @@ void DapNodeStopStage::stopNodeAndWait(DapModulesController* modulesCtrl)
     connect(m_modulesCtrl, &DapModulesController::nodeWorkingChanged, this, &DapNodeStopStage::onNodeRunningStatusChanged);
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     qInfo() << "[MasterNode] [DapNodeStopStage] Sending node restart command";
-    RUN_COMMAND_WITH_SESSION_NO_CALLBACK("DapNodeRestart", request, CommandExecution::SessionRegistry::instance()->systemSession());   
+    AppCommandRunner::runWithSession("DapNodeRestart", request, CommandExecution::SessionRegistry::instance()->systemSession());
     startWaitingTimer();
 }
 

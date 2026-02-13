@@ -9,7 +9,7 @@
 #include "Stages/DapNodeStopStage.h"
 #include "Stages/DapNodeStartStage.h"
 #include "DapCommonMethods.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include <QDebug>
 #include <QJsonDocument>
@@ -341,14 +341,14 @@ void DapMasterNodeRegistration::createCertificate()
                            ,{Dap::KeysParam::SIGN_CERT, currentStartMaster[MasterNode::CERT_SIGN_KEY].toString()}
                            ,{Dap::KeysParam::CATEGORY_CERT, Dap::CategoryCert::PUBLIC}};
 
-    RUN_COMMAND_WITH_SESSION("CreateCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondCreateCertificate);
+    AppCommandRunner::runWithSession("CreateCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondCreateCertificate);
 }
 
 void DapMasterNodeRegistration::getHashCertificate(const QString& certName)
 {
     QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_dataMasterNode->getCurrentStartMaster().value(MasterNode::CERT_NAME_KEY).toString()}};
 
-    RUN_COMMAND_WITH_SESSION("PkeyShowCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondPkeyShow);
+    AppCommandRunner::runWithSession("PkeyShowCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondPkeyShow);
 }
 
 // Individual certificate command slots - separated logic from old respondCreateCertificate
@@ -574,7 +574,7 @@ void DapMasterNodeRegistration::addNode()
                            ,{Dap::KeysParam::NETWORK_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString()}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    RUN_COMMAND_WITH_SESSION("DapAddNodeCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), addedNode);
+    AppCommandRunner::runWithSession("DapAddNodeCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::addedNode);
 }
 
 void DapMasterNodeRegistration::createStakeOrder()
@@ -591,7 +591,7 @@ void DapMasterNodeRegistration::createStakeOrder()
                             ,{Dap::KeysParam::CERT_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::CERT_NAME_KEY).toString()}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    RUN_UI_COMMAND("DapCreateStakeOrder", request, respondCreatedStakeOrder);
+    AppCommandRunner::runUI("DapCreateStakeOrder", request, this, &DapMasterNodeRegistration::respondCreatedStakeOrder);
 }
 
 void DapMasterNodeRegistration::createStakeOrderForMasterNode(const QString& fee, const QString& certName)
@@ -604,7 +604,7 @@ void DapMasterNodeRegistration::createStakeOrderForMasterNode(const QString& fee
                             ,{Dap::KeysParam::FROM, MasterNode::MASTER_NODE_KEY}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    RUN_UI_COMMAND("DapCreateStakeOrder", request, respondCreatedStakeOrder);
+    AppCommandRunner::runUI("DapCreateStakeOrder", request, this, &DapMasterNodeRegistration::respondCreatedStakeOrder);
 }
 
 void DapMasterNodeRegistration::getInfoNode()
@@ -615,7 +615,7 @@ void DapMasterNodeRegistration::getInfoNode()
         QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString()}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-        RUN_COMMAND_WITH_SESSION("DapGetNetworkStatusCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondNetworkStatus);
+        AppCommandRunner::runWithSession("DapGetNetworkStatusCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondNetworkStatus);
     }
 }
 
@@ -629,7 +629,7 @@ void DapMasterNodeRegistration::getNodeLIst()
                            ,{Dap::KeysParam::NETWORK_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString()}
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-        RUN_COMMAND_WITH_SESSION("DapNodeListCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondNodeListCommand);
+        AppCommandRunner::runWithSession("DapNodeListCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondNodeListCommand);
     }
 }
 
@@ -637,7 +637,7 @@ void DapMasterNodeRegistration::getInfoCertificate()
 {
     QVariantMap request;
 
-    RUN_COMMAND_WITH_SESSION("GetCertificateListCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondGetCertificateList);
+    AppCommandRunner::runWithSession("GetCertificateListCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondGetCertificateList);
 }
 
 void DapMasterNodeRegistration::moveCertificate(const QString& path)
@@ -646,7 +646,7 @@ void DapMasterNodeRegistration::moveCertificate(const QString& path)
     {
         QVariantMap request = {{Dap::KeysParam::CERT_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::CERT_NAME_KEY).toString()}
                                ,{Dap::KeysParam::PATH_CERT, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::CERT_PATH_KEY).toString()}};
-        RUN_COMMAND_WITH_SESSION("MoveCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondMoveCertificate);
+        AppCommandRunner::runWithSession("MoveCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondMoveCertificate);
     }
     else
     {
@@ -657,7 +657,7 @@ void DapMasterNodeRegistration::moveCertificate(const QString& path)
             m_certMovedKeyRequest = true;
             QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
                                    ,{Dap::KeysParam::PATH_CERT, cert.second}};
-            RUN_COMMAND_WITH_SESSION("MoveCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondMoveCertificate);
+            AppCommandRunner::runWithSession("MoveCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondMoveCertificate);
         }
         else
         {
@@ -678,7 +678,7 @@ void DapMasterNodeRegistration::moveWallet(const QString& path)
         QVariantMap moveWalletParams;
         moveWalletParams[Dap::KeysParam::WALLET_NAME] = wallet.first;
         moveWalletParams[Dap::KeysParam::WALLET_PATH] = wallet.second;
-        RUN_COMMAND_WITH_SESSION("DapMoveWalletCommand", moveWalletParams, CommandExecution::SessionRegistry::instance()->systemSession(), respondMoveWalletCommand);
+        AppCommandRunner::runWithSession("DapMoveWalletCommand", moveWalletParams, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondMoveWalletCommand);
     }
     else
     {
@@ -693,7 +693,7 @@ void DapMasterNodeRegistration::dumpCertificate(const QString& type)
                            ,{Dap::KeysParam::PATH_CERT, m_certPath}
                            ,{Dap::KeysParam::CATEGORY_CERT, type}};
 
-    RUN_COMMAND_WITH_SESSION("DumpCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondDumpCertificate);
+    AppCommandRunner::runWithSession("DumpCertificateCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapMasterNodeRegistration::respondDumpCertificate);
 }
 
 bool DapMasterNodeRegistration::tryGetInfoCertificate(const QString& filePath, const QString& type)
@@ -724,7 +724,7 @@ void DapMasterNodeRegistration::tryRestartNode()
 
     QVariantMap request = {{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    RUN_COMMAND_WITH_SESSION_NO_CALLBACK("DapNodeRestart", request, CommandExecution::SessionRegistry::instance()->systemSession());
+    AppCommandRunner::runWithSession("DapNodeRestart", request, CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapMasterNodeRegistration::respondCreatedStakeOrder(const QVariant &rcvData)

@@ -1,5 +1,5 @@
 #include "DapStakeListCommand.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
@@ -22,7 +22,7 @@ void DapStakeListCommand::getListKeys(const QString &network, const QString &nod
                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     m_requiredNode = nodeAddr;
     m_networkName = network;
-    RUN_COMMAND_WITH_SESSION("DapGetListKeysCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondListKeys);
+    AppCommandRunner::runWithSession("DapGetListKeysCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapStakeListCommand::respondListKeys);
 }
 
 void DapStakeListCommand::respondListKeys(const QVariant &rcvData)

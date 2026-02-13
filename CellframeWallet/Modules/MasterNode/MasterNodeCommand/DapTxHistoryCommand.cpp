@@ -1,5 +1,5 @@
 #include "DapTxHistoryCommand.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
@@ -23,7 +23,7 @@ void DapTxHistoryCommand::getTxHistory(const QString &network, const QString &tx
                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     m_requiredTxHash = txHash;
     m_networkName = network;
-    RUN_COMMAND_WITH_SESSION("DapGetTxHistoryByTx", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondTxHistory);
+    AppCommandRunner::runWithSession("DapGetTxHistoryByTx", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapTxHistoryCommand::respondTxHistory);
 }
 
 void DapTxHistoryCommand::respondTxHistory(const QVariant &rcvData)

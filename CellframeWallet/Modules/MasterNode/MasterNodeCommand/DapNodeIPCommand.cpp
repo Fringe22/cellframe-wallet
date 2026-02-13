@@ -1,5 +1,5 @@
 #include "DapNodeIPCommand.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
@@ -28,7 +28,7 @@ void DapNodeIPCommand::getNodeIP(const QString &network, const QString &nodeAddr
     qInfo() << QString("[DapNodeIPCommand] Requesting node IP for network: %1, address: %2")
                .arg(network, nodeAddr);
     
-    RUN_COMMAND_WITH_SESSION("DapGetNodeIPCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondNodeIP);
+    AppCommandRunner::runWithSession("DapGetNodeIPCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapNodeIPCommand::respondNodeIP);
 }
 
 void DapNodeIPCommand::respondNodeIP(const QVariant &rcvData)

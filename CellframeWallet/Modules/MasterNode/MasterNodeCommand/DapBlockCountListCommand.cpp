@@ -1,5 +1,5 @@
 #include "DapBlockCountListCommand.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
@@ -22,7 +22,7 @@ void DapBlockCountListCommand::getBlockCount(const QString &network, const QStri
                           ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
     m_requiredNode = nodeAddr;
     m_networkName = network;
-    RUN_COMMAND_WITH_SESSION("DapBlockCountCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), respondBlockCount);
+    AppCommandRunner::runWithSession("DapBlockCountCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapBlockCountListCommand::respondBlockCount);
 }
 
 void DapBlockCountListCommand::respondBlockCount(const QVariant &rcvData)

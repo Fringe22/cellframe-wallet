@@ -6,7 +6,7 @@
 #include "DataManager/DapDataManager.h"
 #include "DataManager/NodeConfig.h"
 #include "NodeGlobals.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "TransactionModule/CommandRouter.h"
 
@@ -133,18 +133,18 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
     QPointer<DapServiceController> self = this;
     QString commandName = asServiceName;
     
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI(asServiceName, params,
-            [self, commandName](const QVariant& result) {
-                if (!self) return;
-                
-                // Find and emit the registered signal for this command
-                DapAbstractCommand* transceiver = self->m_transceivers.value(commandName, nullptr);
-                if (transceiver) {
-                    // Emit dataGetedSignal which triggers the connected signal (e.g., rcvDictionary)
-                    emit transceiver->dataGetedSignal(result);
-                }
-            }));
+    AppCommandRunner::runUI(asServiceName, params,
+        [self, commandName](const QVariant& result) {
+            if(!self) return;
+
+            // Find and emit the registered signal for this command
+            DapAbstractCommand* transceiver = self->m_transceivers.value(commandName, nullptr);
+            if(transceiver)
+            {
+                // Emit dataGetedSignal which triggers the connected signal (e.g., rcvDictionary)
+                emit transceiver->dataGetedSignal(result);
+            }
+        });
 }
 
 void DapServiceController::updateModulesData()

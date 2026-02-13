@@ -10,8 +10,7 @@
 #include <QQmlContext>
 
 #include <QDebug>
-#include "Helpers/DapCommandInvocationHelper.h"
-#include "handlers/Core/SessionRegistry.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 #include "Helpers/CommandKeys.h"
 
@@ -325,7 +324,7 @@ void DapModuleTxExplorer::slotUpdateData()
     m_cacheManager->clearCache();
     setStatusInit(false);
     isSendReqeust = false;
-    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
+    executeUpdateHistory();
 }
 
 void DapModuleTxExplorer::onHistoryDataChanged(const QString& walletName, const HistoryList& history)
@@ -623,7 +622,7 @@ void DapModuleTxExplorer::slotFiltrNetworkAccept()
 
 void DapModuleTxExplorer::slotHistoryUpdate()
 {
-    executeUpdateHistory(CommandExecution::SessionRegistry::instance()->systemSession());
+    executeUpdateHistory();
 }
 
 void DapModuleTxExplorer::updateHistory()
@@ -650,7 +649,7 @@ void DapModuleTxExplorer::updateHistory()
     m_cacheManager->requestUpdate();
 }
 
-void DapModuleTxExplorer::executeUpdateHistory(CommandExecution::IExecutionSession* session)
+void DapModuleTxExplorer::executeUpdateHistory()
 {
     if (isSendReqeust)
     {
@@ -699,7 +698,7 @@ void DapModuleTxExplorer::executeUpdateHistory(CommandExecution::IExecutionSessi
                            {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
 
-    RUN_COMMAND_WITH_SESSION("DapGetWalletHistoryCommand", request, session, setHistoryModel);
+    AppCommandRunner::runSystem("DapGetWalletHistoryCommand", request, this, &DapModuleTxExplorer::setHistoryModel);
     m_timerHistoryUpdate->stop();
     m_alarmHistoryRequest->start(TIME_OUT_ALARM_HISTORY);
     isSendReqeust = true;
@@ -758,8 +757,8 @@ void DapModuleTxExplorer::tryRemoveTransactions(const QVariant& transaction)
     QVariantMap request = transaction.toMap();
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
     QPointer<DapModuleTxExplorer> self = this;
-    RUN_UI_COMMAND_LAMBDA("DapRemoveTransactionsQueueCommand", request,
-        [self](const QVariant &rcvData) { if (self) emit self->transactionRemoved(rcvData); });
+    AppCommandRunner::runUI("DapRemoveTransactionsQueueCommand", request,
+        [self](const QVariant &rcvData) { if(self) emit self->transactionRemoved(rcvData); });
 }
 
 void DapModuleTxExplorer::walletInfoChangedSlot(const QString& walletName, const QString& networkName)

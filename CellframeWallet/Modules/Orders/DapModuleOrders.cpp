@@ -1,7 +1,7 @@
 #include "NodeGlobals.h"
 #include "DapModuleOrders.h"
 #include "DataManager/DapDataManager.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
@@ -56,9 +56,9 @@ void DapModuleOrders::executeGetOrdersList(CommandExecution::IExecutionSession* 
     QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL ? Dap::NodeMode::LOCAL_MODE : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request = {
         {Dap::KeysParam::NODE_MODE_KEY, nodeMode}, {Dap::KeysParam::NETWORK_LIST, netList}, {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
-    RUN_COMMAND_WITH_SESSION("DapGetListOrdersCommand", request, session, rcvOrdersList);
+    AppCommandRunner::runWithSession("DapGetListOrdersCommand", request, session, this, &DapModuleOrders::rcvOrdersList);
 
-    RUN_COMMAND_WITH_SESSION("DapGetXchangeOrdersList", request, session, rcvXchangeOrderList);
+    AppCommandRunner::runWithSession("DapGetXchangeOrdersList", request, session, this, &DapModuleOrders::rcvXchangeOrderList);
 }
 
 void DapModuleOrders::rcvXchangeOrderList(const QVariant &rcvData)
@@ -126,7 +126,7 @@ void DapModuleOrders::createStakeOrder(const QString &net, const QString &fee, c
 {
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}, {Dap::KeysParam::FEE, fee}, {Dap::KeysParam::CERT_NAME, certName}, {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    RUN_UI_COMMAND("DapCreateStakeOrder", request, rcvCreateStakeOrder);
+    AppCommandRunner::runUI("DapCreateStakeOrder", request, this, &DapModuleOrders::rcvCreateStakeOrder);
 }
 
 void DapModuleOrders::createVPNOrder(QStringList args)
@@ -144,7 +144,7 @@ void DapModuleOrders::createVPNOrder(QStringList args)
                            {Dap::KeysParam::CONTINENT, args[10]},
                            {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    RUN_UI_COMMAND("DapCreateVPNOrder", request, rcvCreateVPNOrder);
+    AppCommandRunner::runUI("DapCreateVPNOrder", request, this, &DapModuleOrders::rcvCreateVPNOrder);
 }
 
 void DapModuleOrders::slotUpdateOrders()

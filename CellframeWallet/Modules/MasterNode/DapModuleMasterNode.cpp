@@ -5,7 +5,7 @@
 #include <QQmlContext>
 #include "DataManager/DapDataManager.h"
 #include "MasterNodeRegistration/MasterNodeTypes.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 
 Q_DECLARE_METATYPE(QList<int>)
 
@@ -567,7 +567,7 @@ void DapModuleMasterNode::createStakeOrderForMasterNode(const QString& fee, cons
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     QPointer<DapModuleMasterNode> self = this;
-    RUN_UI_COMMAND_LAMBDA("DapCreateStakeOrder", request, [self](const QVariant &rcvData){
+    AppCommandRunner::runUI("DapCreateStakeOrder", request, [self](const QVariant &rcvData){
         if (!self) return;
         auto byteArrayData = DapCommonMethods::convertJsonResult(rcvData.toByteArray());
 

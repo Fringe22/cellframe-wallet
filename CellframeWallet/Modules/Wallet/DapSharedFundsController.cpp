@@ -1,7 +1,6 @@
 #include "DapSharedFundsController.h"
 #include "DapModuleWallet.h"
-#include "Helpers/DapCommandInvocationHelper.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "Helpers/CommandKeys.h"
 #include "NodeGlobals.h"
@@ -85,9 +84,7 @@ void DapSharedFundsController::sharedHold(const QVariantMap &args)
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxSharedHold", request,
-            [this](const QVariant& result) { rcvSharedHold(result); }));
+    AppCommandRunner::runUI("DapTxSharedHold", request, this, &DapSharedFundsController::rcvSharedHold);
 }
 
 void DapSharedFundsController::sharedRefill(const QVariantMap &args)
@@ -124,9 +121,7 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxSharedRefill", request,
-            [this](const QVariant& result) { rcvSharedRefill(result); }));
+    AppCommandRunner::runUI("DapTxSharedRefill", request, this, &DapSharedFundsController::rcvSharedRefill);
 }
 
 void DapSharedFundsController::sharedTake(const QVariantMap &args)
@@ -161,9 +156,7 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxSharedTake", request,
-            [this](const QVariant& result) { rcvSharedTake(result); }));
+    AppCommandRunner::runUI("DapTxSharedTake", request, this, &DapSharedFundsController::rcvSharedTake);
 }
 
 void DapSharedFundsController::sharedSign(const QVariantMap &args)
@@ -207,9 +200,7 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
     }
 
     // Note: isNoQueue=true was passed before - this should be handled via command descriptor
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxSharedSign", request,
-            [this](const QVariant& result) { rcvSharedSign(result); }));
+    AppCommandRunner::runUI("DapTxSharedSign", request, this, &DapSharedFundsController::rcvSharedSign);
 }
 
 void DapSharedFundsController::sharedList(const QVariantMap &args)
@@ -223,7 +214,7 @@ void DapSharedFundsController::executeSharedList(const QVariantMap &args, Comman
     QVariantMap request = args;
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
 
-    RUN_COMMAND_WITH_SESSION("DapWalletSharedListCommand", request, session, rcvSharedList);
+    AppCommandRunner::runWithSession("DapWalletSharedListCommand", request, session, this, &DapSharedFundsController::rcvSharedList);
 }
 
 void DapSharedFundsController::rcvSharedHold(const QVariant &rcvData)
@@ -572,7 +563,7 @@ void DapSharedFundsController::executeSharedInfo(const QVariantMap &args, Comman
     QVariantMap request = args;
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
 
-    RUN_COMMAND_WITH_SESSION("DapWalletSharedInfoCommand", request, session, rcvSharedInfo);
+    AppCommandRunner::runWithSession("DapWalletSharedInfoCommand", request, session, this, &DapSharedFundsController::rcvSharedInfo);
 }
 
 void DapSharedFundsController::smartUpdateWalletsSharedFunds()
@@ -1294,8 +1285,8 @@ void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString 
 
         const QString opHash = item.operationHash;
         QPointer<DapSharedFundsController> self = this;
-        RUN_UI_COMMAND_LAMBDA("MempoolCheckCommand", request, [self, opHash, network](const QVariant &rcv)
-                           { if (self) self->onMempoolCheckReceived(opHash, network, rcv); });
+        AppCommandRunner::runUI("MempoolCheckCommand", request, [self, opHash, network](const QVariant &rcv)
+                           { if(self) self->onMempoolCheckReceived(opHash, network, rcv); });
     }
     emit pendingCountForSelectedChanged();
 }
@@ -1396,8 +1387,8 @@ void DapSharedFundsController::requestOperationDetails(const QString &operationH
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
     QPointer<DapSharedFundsController> self = this;
-    RUN_UI_COMMAND_LAMBDA("MempoolCheckCommand", request, [self, operationHash, network](const QVariant &rcv)
-                       { if (self) self->onMempoolCheckReceived(operationHash, network, rcv); });
+    AppCommandRunner::runUI("MempoolCheckCommand", request, [self, operationHash, network](const QVariant &rcv)
+                       { if(self) self->onMempoolCheckReceived(operationHash, network, rcv); });
 }
 
 void DapSharedFundsController::sendWalletRequest()

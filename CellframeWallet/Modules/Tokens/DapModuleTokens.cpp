@@ -1,6 +1,6 @@
 #include "NodeGlobals.h"
 #include "DapModuleTokens.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 
 DapModuleTokens::DapModuleTokens(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -15,7 +15,7 @@ void DapModuleTokens::updateListTokens()
          {Dap::KeysParam::NODE_MODE_KEY, nodeMode}
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
-    RUN_UI_COMMAND("DapGetListTokensCommand", request, rcvTokenListSlot);
+    AppCommandRunner::runUI("DapGetListTokensCommand", request, this, &DapModuleTokens::rcvTokenListSlot);
 }
 
 void DapModuleTokens::rcvTokenListSlot(const QVariant &rcvData)

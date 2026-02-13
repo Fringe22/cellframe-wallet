@@ -63,7 +63,7 @@ private slots:
     void slotHistoryUpdate();
 
 private:
-    void executeUpdateHistory(CommandExecution::IExecutionSession* session);
+    void executeUpdateHistory();
     void updateModel(const QString& walletName);
     void initConnect();
     void initCacheManager();

@@ -6,9 +6,8 @@
 #include <QDateTime>
 #include "../DapTypes/DapCoin.h"
 #include "DapDataManager.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "DapWalletPathDefines.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
 #include "handlers/Core/SessionRegistry.h"
 
 DapModuleDex::DapModuleDex(DapModulesController *parent)
@@ -992,7 +991,7 @@ void DapModuleDex::executeRequestTokenPairs(CommandExecution::IExecutionSession*
         };
 
         m_isSandDapGetXchangeTokenPair = true;
-        RUN_COMMAND_WITH_SESSION("DapGetXchangeTokenPair", request, session, respondTokenPairs);
+        AppCommandRunner::runWithSession("DapGetXchangeTokenPair", request, session, this, &DapModuleDex::respondTokenPairs);
     }
     else
     {
@@ -1022,7 +1021,7 @@ void DapModuleDex::executeRequestCurrentTokenPairs(CommandExecution::IExecutionS
             };
 
             m_isSandXchangeTokenPriceAverage = true;
-            RUN_COMMAND_WITH_SESSION("DapGetXchangeTokenPriceAverage", request, session, respondCurrentTokenPairs);
+            AppCommandRunner::runWithSession("DapGetXchangeTokenPriceAverage", request, session, this, &DapModuleDex::respondCurrentTokenPairs);
         }
         else
         {
@@ -1090,7 +1089,7 @@ void DapModuleDex::executeRequestHistoryTokenPairs(CommandExecution::IExecutionS
             ,{Dap::KeysParam::TOKEN_TO, m_currentPair.token2}
             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
         };
-        RUN_COMMAND_WITH_SESSION("DapGetXchangeTokenPriceHistory", request, session, respondTokenPairsHistory);
+        AppCommandRunner::runWithSession("DapGetXchangeTokenPriceHistory", request, session, this, &DapModuleDex::respondTokenPairsHistory);
     }
     else
     {
@@ -1148,7 +1147,7 @@ void DapModuleDex::executeRequestHistoryOrders(CommandExecution::IExecutionSessi
         ,{Dap::KeysParam::NETWORK_LIST, netList}
         ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
     };
-    RUN_COMMAND_WITH_SESSION("DapGetXchangeOrdersList", request, session, respondOrdersHistory);
+    AppCommandRunner::runWithSession("DapGetXchangeOrdersList", request, session, this, &DapModuleDex::respondOrdersHistory);
 }
 
 void DapModuleDex::requestTXList()
@@ -1193,7 +1192,7 @@ void DapModuleDex::executeRequestTXList(CommandExecution::IExecutionSession* ses
                             ,{Dap::KeysParam::WALLET_NAME, getWalletManager()->getCurrentWallet().second}
                             ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                             };
-    RUN_COMMAND_WITH_SESSION("DapGetXchangeTxList", request, session, respondTxList);
+    AppCommandRunner::runWithSession("DapGetXchangeTxList", request, session, this, &DapModuleDex::respondTxList);
 }
 
 void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
@@ -1214,9 +1213,7 @@ void DapModuleDex::requestOrderPurchase(const QVariantMap& params)
         paramsMap.insert(Dap::KeysParam::RATE, order->price);
     }
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxDexPurchase", paramsMap,
-            [this](const QVariant& result) { xchangeOrderPurchaseSlot(result); }));
+    AppCommandRunner::runUI("DapTxDexPurchase", paramsMap, this, &DapModuleDex::xchangeOrderPurchaseSlot);
 }
 
 void DapModuleDex::xchangeOrderPurchaseSlot(const QVariant &rcvData)
@@ -1229,9 +1226,7 @@ void DapModuleDex::requestOrderCreate(const QVariantMap& params)
     QString walletName = params.value(Dap::KeysParam::WALLET_NAME).toString();
     auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxDexOrderCreate", params,
-            [this](const QVariant& result) { xchangeOrderCreateSlot(result); }));
+    AppCommandRunner::runUI("DapTxDexOrderCreate", params, this, &DapModuleDex::xchangeOrderCreateSlot);
 }
 
 void DapModuleDex::xchangeOrderCreateSlot(const QVariant &rcvData)
@@ -1266,9 +1261,7 @@ void DapModuleDex::requestOrderDelete(const QString& network, const QString& has
         request.insert(Dap::KeysParam::AMOUNT, order->amount);
     }
 
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forUI("DapTxDexOrderRemove", request,
-            [this](const QVariant& result) { orderRemovedSlot(result); }));
+    AppCommandRunner::runUI("DapTxDexOrderRemove", request, this, &DapModuleDex::orderRemovedSlot);
 }
 
 void DapModuleDex::orderRemovedSlot(const QVariant &rcvData)

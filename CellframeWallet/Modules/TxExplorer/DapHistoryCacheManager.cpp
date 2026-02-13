@@ -11,7 +11,7 @@
 #include "NodeGlobals.h"
 #include "Helpers/CommandKeys.h"
 #include "handlers/Core/SessionRegistry.h"
-#include "handlers/Dispatcher/AppCommandDispatcher.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 
 DapHistoryCacheManager::DapHistoryCacheManager(QObject* parent)
     : QObject(parent)
@@ -246,13 +246,11 @@ void DapHistoryCacheManager::requestNextAddress()
     };
 
     QPointer<DapHistoryCacheManager> self = this;
-    CommandExecution::AppCommandDispatcher::instance()->dispatch(
-        CommandExecution::CommandRequest::forSession(
-            "DapGetWalletHistoryCommand", request,
-            CommandExecution::SessionRegistry::instance()->systemSession(),
-            [self](const QVariant& result) {
-                if (self) self->processHistoryResponse(result);
-            }));
+    AppCommandRunner::runWithSession("DapGetWalletHistoryCommand", request,
+        CommandExecution::SessionRegistry::instance()->systemSession(),
+        [self](const QVariant& result) {
+            if(self) self->processHistoryResponse(result);
+        });
 
     stopUpdateTimer();
     m_alarmHistoryRequest->start(TIME_OUT_ALARM_HISTORY);

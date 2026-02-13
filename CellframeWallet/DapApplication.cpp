@@ -2,7 +2,7 @@
 #include "DapApplication.h"
 #include "ConfigData/ConfigDataManger.h"
 #include "DapWalletPathDefines.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "Helpers/DapCoinCalculator.h"
 #include <QThreadPool>
 #include "ConfigWorker/configworker.h"
@@ -253,7 +253,7 @@ void DapApplication::initMigrateWallets()
         QVariantMap request = {{Dap::KeysParam::PATH_WALLETS_FROM, Dap::CommonKeys::DEFAULT}
                               ,{Dap::KeysParam::PATH_WALLETS_TO, Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH}};
         // System command - no UI approval needed, runs at startup
-        RUN_SYSTEM_COMMAND_NO_CALLBACK("DapMigrateWalletsCommand", request);
+        AppCommandRunner::runSystem("DapMigrateWalletsCommand", request);
     }
 #endif
 }

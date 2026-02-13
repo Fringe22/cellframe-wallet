@@ -1,6 +1,6 @@
 #include "DapNodeDelStage.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
-#include "Helpers/DapCommandInvocationHelper.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
 #include "CommandKeys.h"
 #include "NodeGlobals.h"
@@ -17,7 +17,7 @@ void DapNodeDelStage::tryDeleteNode(const QVariantMap& masterNodeInfo)
                            ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                            ,{Dap::KeysParam::ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}};
 
-    RUN_COMMAND_WITH_SESSION("DapNodeDel", request, CommandExecution::SessionRegistry::instance()->systemSession(), deletedNode);
+    AppCommandRunner::runWithSession("DapNodeDel", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapNodeDelStage::deletedNode);
 }
 
 void DapNodeDelStage::deletedNode(const QVariant &rcvData)
