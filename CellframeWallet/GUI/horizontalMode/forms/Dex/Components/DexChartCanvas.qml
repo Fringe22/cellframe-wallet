@@ -125,22 +125,42 @@ Item {
     // Set OHLC to the last candle (default when not hovering)
     function updateLastCandleData()
     {
-        var data = chartCanvas.visibleData
-        if (!data || !data.candles || data.candles.length === 0)
+        // Try to get last candle directly from chartWorker (most reliable)
+        if (chartWorker && candlesModel && candlesModel.count > 0)
         {
-            hasHoveredData = false
+            var lastIdx = candlesModel.count - 1
+            var last = chartWorker.getCandleAt(lastIdx)
+            if (last)
+            {
+                hoveredOpen = last.open
+                hoveredHigh = last.high
+                hoveredLow = last.low
+                hoveredClose = last.close
+                hoveredVolume = last.volume !== undefined ? last.volume : 0
+                hoveredIsGreen = last.isGreen
+                hasHoveredData = true
+                isHoveringCandle = false
+                return
+            }
+        }
+
+        // Fallback to visibleData if available
+        var data = chartCanvas.visibleData
+        if (data && data.candles && data.candles.length > 0)
+        {
+            var lastVisible = data.candles[data.candles.length - 1]
+            hoveredOpen = lastVisible.open
+            hoveredHigh = lastVisible.high
+            hoveredLow = lastVisible.low
+            hoveredClose = lastVisible.close
+            hoveredVolume = lastVisible.volume !== undefined ? lastVisible.volume : 0
+            hoveredIsGreen = lastVisible.isGreen
+            hasHoveredData = true
+            isHoveringCandle = false
             return
         }
 
-        var last = data.candles[data.candles.length - 1]
-        hoveredOpen = last.open
-        hoveredHigh = last.high
-        hoveredLow = last.low
-        hoveredClose = last.close
-        hoveredVolume = last.volume !== undefined ? last.volume : 0
-        hoveredIsGreen = last.isGreen
-        hasHoveredData = true
-        isHoveringCandle = false
+        hasHoveredData = false
     }
     
     function getVisibleCandleCount()
