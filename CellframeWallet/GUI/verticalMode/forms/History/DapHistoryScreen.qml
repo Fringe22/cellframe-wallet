@@ -365,21 +365,14 @@ Page
                         }
                         DapBigText
                         {
-                            visible: (direction !== "from" || 
-                                     status === "Order create" || 
-                                     status === "Order cancel" || 
-                                     status === "Exchange") && 
-                                     fee !== undefined &&
-                                     fee !== "" &&
-                                     (fee !== "0.0" || status === "Order create" || 
-                                      status === "Order cancel" || status === "Exchange") &&
-                                     address !== "Reward"
+                            property string feeValue: fee !== undefined && fee !== "" ? fee : "0.0"
+                            visible: true
                             Layout.fillWidth: true
                             height: 15 * guiApp.scaleFactor
                             textColor: currTheme.gray
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
-                            fullText: qsTr("fee: ") + fee + " " + fee_token
+                            fullText: qsTr("fee: ") + feeValue + " " + fee_token
                             textFont: mainFont.dapFont.regular12
 
                             width: 160 * guiApp.scaleFactor

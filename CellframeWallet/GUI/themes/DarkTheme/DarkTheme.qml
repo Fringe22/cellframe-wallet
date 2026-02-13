@@ -63,6 +63,11 @@ QtObject {
     readonly property color yellowHistoryStatus: "#FBBF24"     // Yellow for history status
     readonly property color textColorLightBlue: "#22D3EE"     // Light blue text
 
+    //=== DEX HISTORY STATUS COLORS ===//
+    readonly property color statusExchange: "#DFFF7E"         // Exchange status (lime-yellow)
+    readonly property color statusOrderCreate: "#79D9FF"      // Order create status (sky blue)
+    readonly property color statusOrderCancel: "#FFC17E"      // Order cancel status (peach)
+
     //=== TEXT COLORS (for horizontal mode) ===//
     readonly property color textColor: "#F9FAFB"     // Main text
     readonly property color textColorGray: "#D1D5DB"     // Gray text

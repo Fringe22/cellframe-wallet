@@ -339,8 +339,8 @@ void SrvDexOrdersWorker::applyFiltersToModel(const QList<SrvDexOrderItem> &sourc
         filtered.append(item);
     }
 
-    // Use softUpdate for smooth updates without UI flickering
-    model->softUpdate(filtered);
+    // Use updateModel for incremental updates that preserve scroll position
+    model->updateModel(filtered);
 }
 
 QVariantMap SrvDexOrdersWorker::getOrder(const QString &hash) const

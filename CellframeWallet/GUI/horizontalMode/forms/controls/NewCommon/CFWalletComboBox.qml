@@ -197,16 +197,10 @@ ComboBox
             model: control.popup.visible ? control.delegateModel : null
             currentIndex: control.currentIndex
 
-            ScrollBar.vertical: ScrollBar
+            ScrollBar.vertical: CFScrollBar
             {
-                policy: ScrollBar.AsNeeded
-                width: 6 * pt
-                contentItem: Rectangle
-                {
-                    implicitWidth: 4 * pt
-                    radius: 2 * pt
-                    color: currTheme.gray
-                }
+                policy: popupListView.contentHeight > popupListView.height 
+                        ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
             }
         }
 

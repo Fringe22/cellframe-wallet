@@ -218,15 +218,17 @@ Popup
     contentItem: Item
     {
         anchors.fill: parent
-        anchors.margins: 16 * pt
 
         // Header
         Item
         {
             id: popupHeader
             anchors.top: parent.top
+            anchors.topMargin: 16 * pt
             anchors.left: parent.left
+            anchors.leftMargin: 16 * pt
             anchors.right: parent.right
+            anchors.rightMargin: 16 * pt
             height: 32 * pt
 
             // Title centered
@@ -314,22 +316,26 @@ Popup
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16 * pt
             contentHeight: contentColumn.height
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            ScrollBar.vertical: ScrollBar
+            ScrollBar.vertical: CFScrollBar
             {
                 policy: contentFlickable.contentHeight > contentFlickable.height
                     ? ScrollBar.AlwaysOn
                     : ScrollBar.AlwaysOff
-                width: 6 * pt
+                anchors.right: parent.right
+                anchors.rightMargin: 2 * pt
             }
 
             Column
             {
                 id: contentColumn
-                width: contentFlickable.width - 12 * pt
+                anchors.left: parent.left
+                anchors.leftMargin: 16 * pt
+                width: contentFlickable.width - 32 * pt  // 16px left + 16px right
                 spacing: 16 * pt
 
                 // Order Summary block

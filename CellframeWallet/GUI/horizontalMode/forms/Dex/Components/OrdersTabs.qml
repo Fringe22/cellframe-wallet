@@ -343,7 +343,12 @@ Rectangle {
     function scrollToOrders()
     {
         if (parentFlickable)
-            parentFlickable.contentY = root.mapToItem(parentFlickable.contentItem, 0, 0).y
+        {
+            var targetY = root.mapToItem(parentFlickable.contentItem, 0, 0).y
+            var maxY = Math.max(0, parentFlickable.contentHeight - parentFlickable.height)
+            // Clamp contentY to valid range [0, maxY]
+            parentFlickable.contentY = Math.min(Math.max(0, targetY), maxY)
+        }
     }
 
     // Listen for pair changes
@@ -833,7 +838,7 @@ Rectangle {
             clip: true
             spacing: 0
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {
+            ScrollBar.vertical: CFScrollBar {
                 policy: ScrollBar.AsNeeded
             }
             
@@ -1115,10 +1120,11 @@ Rectangle {
                         DapCustomToolTip {
                             visible: availableMouse.containsMouse && (availableColumn.fullValue.length + availableColumn.availableToken.length + 2) > 16
                             contentText: "-" + availableColumn.fullValue + " " + availableColumn.availableToken
-                                    x: availableTextRow.width / 2 - width / 2
+                            x: availableTextRow.width / 2 - width / 2
+                            y: -height - 4 * pt
                             onVisibleChanged: updatePos()
                             bottomRect.visible: false
-                                }
+                        }
                             }
 
                             // Filled percentage progress bar
@@ -1159,6 +1165,7 @@ Rectangle {
                                     visible: progressMouse.containsMouse
                                     contentText: availableColumn.fullValue + " " + availableColumn.availableToken + " " + qsTr("left")
                                     x: progressBarContainer.width / 2 - width / 2
+                                    y: -height - 4 * pt
                                     onVisibleChanged: updatePos()
                                     bottomRect.visible: false
                                 }
@@ -1263,6 +1270,7 @@ Rectangle {
                             visible: receiveMouse.containsMouse && (receiveColumn.fullValue.length + receiveColumn.receiveToken.length + 2) > 16
                             contentText: "+" + receiveColumn.fullValue + " " + receiveColumn.receiveToken
                             x: receiveTextRow.x + receiveTextRow.width / 2 - width / 2
+                            y: receiveTextRow.y - height - 4 * pt
                             onVisibleChanged: updatePos()
                             bottomRect.visible: false
                         }
@@ -1278,6 +1286,7 @@ Rectangle {
                         property string rateToken: model && model.quoteToken ? model.quoteToken : ""
 
                         Row {
+                            id: rateTextRow
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -1309,6 +1318,7 @@ Rectangle {
                         DapCustomToolTip {
                             visible: rateMouse.containsMouse && (rateColumn.fullValue.length + rateColumn.rateToken.length + 1) > 14
                             contentText: rateColumn.fullValue + " " + rateColumn.rateToken
+                            y: rateTextRow.y - height - 4 * pt
                             onVisibleChanged: updatePos()
                             bottomRect.visible: false
                         }
@@ -1324,6 +1334,7 @@ Rectangle {
                         property string fullDateValue: model && model.fullDate ? model.fullDate : ""
 
                         Text {
+                            id: dateText
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -1346,6 +1357,7 @@ Rectangle {
                         DapCustomToolTip {
                             visible: dateMouse.containsMouse && dateColumn.fullDateValue.length > 0
                             contentText: dateColumn.fullDateValue
+                            y: dateText.y - height - 4 * pt
                             onVisibleChanged: updatePos()
                             bottomRect.visible: false
                         }
@@ -1415,6 +1427,7 @@ Rectangle {
                             }
                             
                             DapCustomToolTip {
+                                y: -height - 4 * pt
                                 bottomRect.visible: false
                                 onVisibleChanged: updatePos()
                                 visible: purchaseButton.isMyOrder && purchaseArea.containsMouse

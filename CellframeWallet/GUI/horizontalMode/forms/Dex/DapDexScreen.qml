@@ -2,6 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.3
 import "Components"
+import "../controls/NewCommon"
 
 Flickable
 {
@@ -9,7 +10,7 @@ Flickable
 
     id: dexScreen
     contentWidth: width
-    contentHeight: content.implicitHeight
+    contentHeight: content.implicitHeight + 20 * pt
     clip: true
 
     // ========== GLOBAL DEX STATUS PROPERTIES ==========
@@ -89,22 +90,10 @@ Flickable
         srvDexModule.setStatusProcessing(false)
     }
 
-    ScrollBar.vertical: ScrollBar {
+    ScrollBar.vertical: CFScrollBar {
         policy: scrollBarPolicy
-        // Respect policy explicitly
-        visible: scrollBarPolicy === ScrollBar.AlwaysOn
-                 ? true
-                 : (scrollBarPolicy === ScrollBar.AlwaysOff
-                    ? false
-                    : (dexScreen.contentHeight > dexScreen.height))
-        interactive: visible
-        implicitWidth: visible ? 10 * pt : 0
-        contentItem: Rectangle {
-            implicitWidth: 5 * pt
-            radius: 8 * pt
-            color: currTheme.border
-            visible: parent && parent.visible
-        }
+        anchors.right: parent.right
+        anchors.rightMargin: 4 * pt
     }
 
     ColumnLayout
@@ -162,7 +151,7 @@ Flickable
             // Right column
             ColumnLayout
             {
-                Layout.preferredWidth: 380 * pt
+                Layout.preferredWidth: 370 * pt
                 Layout.fillHeight: true
                 spacing: 20 * pt
 

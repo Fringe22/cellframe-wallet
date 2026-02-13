@@ -977,9 +977,8 @@ Rectangle {
         return currTheme.mainBackground
     }
 
-    // Function to calculate max pay amount considering validator fee for native token
+    // Function to calculate max pay amount considering all fees for native token
     // tokenOverride - optional, used for by hash mode where pay token differs
-    // Note: network_fee is deducted separately by the system, only validator_fee needs to be subtracted from order amount
     function getMaxPayAmount(tokenOverride)
     {
         var network = srvDexModule.networkFilter || srvDexModule.network || ""
@@ -987,28 +986,53 @@ Rectangle {
         var feeTicker = feeInfo.fee_ticker || ""
         var checkToken = tokenOverride || root.payToken
         
+        // Get service fee info
+        var serviceFee = srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeAmount : "0"
+        var serviceFeeType = srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeType : "native"
+        var serviceFeeTicker = srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeTicker : ""
+        
+        var maxAmount = root.payBalance
+        
         // Check if pay token is native (same as fee ticker)
         if (checkToken === feeTicker && feeTicker !== "")
         {
+            var networkFee = feeInfo.network_fee || "0"
             var validatorFee = feeInfo.validator_fee || "0.05"
             
-            // Subtract only validator fee from balance (network fee is deducted separately)
-            var maxAmount = coinCalculator.subtract(root.payBalance, validatorFee)
+            // Subtract network fee
+            maxAmount = coinCalculator.subtract(maxAmount, networkFee)
+            // Subtract validator fee
+            maxAmount = coinCalculator.subtract(maxAmount, validatorFee)
             
-            // Ensure non-negative
-            if (coinCalculator.isLess(maxAmount, "0"))
+            // Subtract service fee if it's native type and in the same token
+            if (serviceFeeType === "native" && serviceFeeTicker === feeTicker)
             {
-                maxAmount = "0"
+                maxAmount = coinCalculator.subtract(maxAmount, serviceFee || "0")
             }
-            
-            console.log("[CreateOrder] MAX: payToken is native, balance:", root.payBalance, 
-                        "validatorFee:", validatorFee, "maxAmount:", maxAmount)
-            
-            return maxAmount
         }
         
-        // Non-native token: use full balance
-        return root.payBalance
+        // For input_pct service fee type, we need to account for percentage
+        // maxAmount * (1 + pct/100) must fit in balance, so maxAmount = balance / (1 + pct/100)
+        if (serviceFeeType === "input_pct" && checkToken === root.payToken)
+        {
+            var pct = parseFloat(serviceFee) || 0
+            if (pct > 0)
+            {
+                var divisor = coinCalculator.add("1.0", coinCalculator.divide(String(pct), "100"))
+                maxAmount = coinCalculator.divide(maxAmount, divisor)
+            }
+        }
+        
+        // Ensure non-negative
+        if (coinCalculator.isLess(maxAmount, "0"))
+        {
+            maxAmount = "0"
+        }
+        
+        console.log("[CreateOrder] MAX: checkToken:", checkToken, "balance:", root.payBalance, 
+                    "maxAmount:", maxAmount)
+        
+        return maxAmount
     }
     
     // Alias for by hash mode
@@ -2454,7 +2478,7 @@ Rectangle {
                         return
                     }
 
-                    // Check if user has enough balance (considering fees for native token)
+                    // Check if user has enough balance (considering fees)
                     var currentPayToken = root.orderType === 2 ? root.loadedOrderPayToken : root.payToken
                     var network = srvDexModule.networkFilter || srvDexModule.network || ""
                     var feeInfo = walletModule.getFee(network)
@@ -2462,18 +2486,41 @@ Rectangle {
                     var validatorFee = root.selectedFee || feeInfo.validator_fee || "0.05"
                     var networkFee = feeInfo.network_fee || "0"
                     
+                    // Get service fee info
+                    var serviceFee = srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeAmount : "0"
+                    var serviceFeeType = srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeType : "native"
+                    var serviceFeeTicker = srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeTicker : ""
+                    
                     // Normalize values for proper comparison (add decimal point if missing)
                     var normalizedPayAmount = root.normalizeNumber(String(root.payAmount))
                     var normalizedPayBalance = root.normalizeNumber(String(root.payBalance))
                     if (normalizedPayAmount.indexOf(".") === -1) normalizedPayAmount += ".0"
                     if (normalizedPayBalance.indexOf(".") === -1) normalizedPayBalance += ".0"
                     
-                    // Calculate required amount: payAmount + fees for native token
+                    // Calculate required amount for pay token
                     var requiredAmount = normalizedPayAmount
+                    
+                    // Add network/validator fees if pay token is fee token
                     if (currentPayToken === feeTicker && feeTicker !== "")
                     {
                         var totalFee = coinCalculator.add(validatorFee, networkFee)
-                        requiredAmount = coinCalculator.add(normalizedPayAmount, totalFee)
+                        requiredAmount = coinCalculator.add(requiredAmount, totalFee)
+                    }
+                    
+                    // Add service fee if it's in pay token
+                    if (serviceFeeType === "native" && serviceFeeTicker === currentPayToken)
+                    {
+                        requiredAmount = coinCalculator.add(requiredAmount, serviceFee || "0")
+                    }
+                    else if (serviceFeeType === "input_pct")
+                    {
+                        // For percentage type, service fee is calculated from payAmount and added to it
+                        var pct = parseFloat(serviceFee) || 0
+                        if (pct > 0)
+                        {
+                            var pctFee = coinCalculator.multiply(normalizedPayAmount, coinCalculator.divide(String(pct), "100"))
+                            requiredAmount = coinCalculator.add(requiredAmount, pctFee)
+                        }
                     }
                     
                     // Check pay token balance
@@ -2497,11 +2544,38 @@ Rectangle {
                         if (vf.indexOf(".") === -1) vf += ".0"
 
                         var totalFeeNeeded = coinCalculator.add(nf, vf)
+                        
+                        // Add service fee if it's in fee token (native type)
+                        if (serviceFeeType === "native" && serviceFeeTicker === feeTicker)
+                        {
+                            totalFeeNeeded = coinCalculator.add(totalFeeNeeded, serviceFee || "0")
+                        }
 
                         if (coinCalculator.isGreater(totalFeeNeeded, feeBalance))
                         {
                             showInfoNotification(
                                 qsTr("Insufficient %1 balance to pay commission").arg(feeTicker),
+                                "no_icon.png")
+                            return
+                        }
+                    }
+                    
+                    // Check service fee token balance if it's different from both pay and fee tokens
+                    if (serviceFeeType === "native" && serviceFeeTicker !== "" && 
+                        serviceFeeTicker !== currentPayToken && serviceFeeTicker !== feeTicker)
+                    {
+                        var walletNameSvc = walletModule.currentWalletName || ""
+                        var svcFeeBalance = walletModule.getTokenBalance(network, serviceFeeTicker, walletNameSvc)
+                        if (!svcFeeBalance || svcFeeBalance === "") svcFeeBalance = "0.0"
+                        if (svcFeeBalance.indexOf(".") === -1) svcFeeBalance += ".0"
+                        
+                        var sf = serviceFee || "0"
+                        if (sf.indexOf(".") === -1) sf += ".0"
+                        
+                        if (coinCalculator.isGreater(sf, svcFeeBalance))
+                        {
+                            showInfoNotification(
+                                qsTr("Insufficient %1 balance to pay service fee").arg(serviceFeeTicker),
                                 "no_icon.png")
                             return
                         }

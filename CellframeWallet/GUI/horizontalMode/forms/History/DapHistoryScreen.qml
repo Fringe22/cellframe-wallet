@@ -253,9 +253,9 @@ Page
                            text === "Declined"     ?  currTheme.red :
                            text === "Received"     ?  currTheme.lightGreen :
                            text === "Queued"       ?  currTheme.textColorLightBlue :
-                           text === "Exchange"     ?  currTheme.coral :
-                           text === "Order create" ?  currTheme.coral :
-                           text === "Order cancel" ?  currTheme.coral :
+                           text === "Exchange"     ?  currTheme.statusExchange :
+                           text === "Order create" ?  currTheme.statusOrderCreate :
+                           text === "Order cancel" ?  currTheme.statusOrderCancel :
                            text === "Poll Create"  ?  currTheme.yellowHistoryStatus :
                            text === "Poll Vote"    ?  currTheme.yellowHistoryStatus :
                            text === "Vote"         ?  currTheme.crayola :
@@ -340,19 +340,12 @@ Page
                     DapBigText
                     {
                         id: lblFee
-                        visible: (direction !== "from" || 
-                                 status === "Order create" || 
-                                 status === "Order cancel" || 
-                                 status === "Exchange") && 
-                                 fee !== undefined &&
-                                 fee !== "" &&
-                                 (fee !== "0.0" || status === "Order create" || 
-                                  status === "Order cancel" || status === "Exchange") &&
-                                 address !== "Reward"
+                        property string feeValue: fee !== undefined && fee !== "" ? fee : "0.0"
+                        visible: true
                         anchors.fill: parent
                         textFont: mainFont.dapFont.regular12
                         textColor: currTheme.gray
-                        fullText: qsTr("fee: ") + fee + " " + fee_token
+                        fullText: qsTr("fee: ") + feeValue + " " + fee_token
                         horizontalAlign: Text.AlignRight
                     }
                 }

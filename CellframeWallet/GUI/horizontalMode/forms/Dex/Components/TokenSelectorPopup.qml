@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../controls"
+import "../../controls/NewCommon"
 
 /**
  * @brief Token selector popup for DEX-2 order creation
@@ -38,40 +39,18 @@ Item {
     visible: false
     z: 1000
 
-    // Block clicks to background
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        onClicked: popup.hide()
-    }
-
-    // Background overlay
-    Rectangle {
-        id: overlay
-        anchors.fill: parent
-        color: currTheme.mainBackground
-        opacity: 0.4
-        visible: popup.visible
-
-        Behavior on opacity
-        {
-            NumberAnimation { duration: 100 }
-        }
-    }
-
-    // Popup container
+    // Popup container - fills entire CreateOrder
     Rectangle {
         id: popupFrame
-        width: popupWidth
-        height: popupHeight
-        anchors.centerIn: parent
+        anchors.fill: parent
         radius: 12 * guiApp.scaleFactor
         color: currTheme.secondaryBackground
 
-        // Block clicks inside popup
+        // Block clicks and wheel events from propagating to parent
         MouseArea {
             anchors.fill: parent
             onClicked: {}
+            onWheel: function(wheel) { wheel.accepted = true }
         }
 
         ColumnLayout {
@@ -241,9 +220,16 @@ Item {
                 clip: true
                 model: popup.filteredTokensList
                 spacing: 2 * guiApp.scaleFactor
+                boundsBehavior: Flickable.StopAtBounds
 
-                ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
+                // Block wheel events from propagating to parent
+                WheelHandler {
+                    onWheel: function(event) { event.accepted = true }
+                }
+
+                ScrollBar.vertical: CFScrollBar {
+                    policy: tokenListView.contentHeight > tokenListView.height
+                            ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
                 }
 
                 delegate: Rectangle {

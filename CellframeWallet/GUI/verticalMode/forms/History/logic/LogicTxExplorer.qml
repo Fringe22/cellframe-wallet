@@ -141,9 +141,9 @@ QtObject {
                     status === "Declined"     ? currTheme.red :
                     status === "Received"     ? currTheme.lightGreen :
                     status === "Queued"       ? currTheme.textColorLightBlue :
-                    status === "Exchange"     ? currTheme.coral :
-                    status === "Order create" ? currTheme.coral :
-                    status === "Order cancel" ? currTheme.coral :
+                    status === "Exchange"     ? currTheme.statusExchange :
+                    status === "Order create" ? currTheme.statusOrderCreate :
+                    status === "Order cancel" ? currTheme.statusOrderCancel :
                     status === "Poll Create"  ? currTheme.yellowHistoryStatus :
                     status === "Poll Vote"    ? currTheme.yellowHistoryStatus :
                     status === "Vote"         ? currTheme.crayola :
