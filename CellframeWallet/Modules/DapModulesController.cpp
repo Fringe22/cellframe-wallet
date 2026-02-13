@@ -7,6 +7,7 @@
 #include "DapApplication.h"
 #include "Wallet/DapModuleWallet.h"
 #include "Dex/DapModuleDexLightPanel.h"
+#include "SrvDex/DapModuleSrvDex.h"
 #include "TxExplorer/DapModuleTxExplorer.h"
 #include "Certificates/DapModuleCertificates.h"
 #include "Tokens/DapModuleTokens.h"
@@ -116,6 +117,7 @@ void DapModulesController::initModules()
 {
     addModule("walletModule", new DapModuleWallet(this));
     addModule("dexModule", new DapModuleDexLightPanel(this));
+    addModule("srvDexModule", new DapModuleSrvDex(this));
     addModule("txExplorerModule", new DapModuleTxExplorer(this));
     addModule("settingsModule", new DapModuleSettings(this));
     addModule("networksModule", new DapModuleNetworks(this));

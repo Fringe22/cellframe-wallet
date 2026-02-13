@@ -60,14 +60,9 @@ DapBottomScreen{
             title.color: currTheme.gray
         }
         TextDetailsTx {
-            visible: model && 
-                     (model.status === "Sent" || model.status === "Queued") &&
-                     model.fee !== undefined &&
-                     model.fee !== "" && 
-                     model.fee !== "0.0" &&
-                     model.address !== "Reward"
+            visible: model
             title.text: qsTr("Fee")
-            content.text: model ? (model.fee + " " + model.fee_token) : ""
+            content.text: model ? ((model.fee || "0.0") + " " + model.fee_token) : ""
             title.color: currTheme.gray
         }
 

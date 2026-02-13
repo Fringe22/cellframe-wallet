@@ -302,7 +302,7 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         if(resultObject["lastVersion"].toString().contains("cellframe-node version"))
         {
             QJsonObject objRes = QJsonDocument::fromJson(resultObject["lastVersion"].toVariant().toByteArray()).object();
-            QString dirtVersion = objRes["result"].toArray().first().toObject()["status"].toString();
+            QString dirtVersion = objRes["result"].toArray().at(0).toObject()["status"].toString();
             ver = dirtVersion.remove("cellframe-node version").simplified();
         }
 

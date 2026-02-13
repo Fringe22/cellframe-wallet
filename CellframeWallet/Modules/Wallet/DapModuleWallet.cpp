@@ -456,7 +456,7 @@ void DapModuleWallet::rcvDefatultTxReply(const QVariant &rcvData)
     // TODO add queue processing
 
     QJsonObject rcvObj = QJsonDocument::fromJson(rcvData.toByteArray()).object();
-    QJsonObject objResult = rcvObj["result"].toArray().first().toObject();
+    QJsonObject objResult = rcvObj["result"].toArray().at(0).toObject();
 
     QJsonObject reply;
 
@@ -549,6 +549,22 @@ void DapModuleWallet::sendTx(QVariantMap data)
 
 void DapModuleWallet::setWalletTokenModel(const QString &network)
 {
+    // Check if current wallet is active - if not, clear token model
+    auto &walletsInfo = getWalletsInfo();
+    QString currentWalletName = getCurrentWallet().second;
+    if (walletsInfo.contains(currentWalletName))
+    {
+        QString status = walletsInfo.value(currentWalletName).status;
+        // Only clear if explicitly non-Active (empty status means not yet loaded)
+        if (status == "non-Active")
+        {
+            // Wallet is deactivated - clear token model by passing empty list
+            m_tokenModel->setDataFromOtherModel({});
+            emit tokenModelChanged();
+            return;
+        }
+    }
+
     auto model = m_infoWallet->getModel(network);
 
     m_tokenModel->setDataFromOtherModel(model->getData());

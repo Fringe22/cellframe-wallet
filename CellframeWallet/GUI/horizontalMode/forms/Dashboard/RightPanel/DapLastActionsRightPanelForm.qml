@@ -127,7 +127,7 @@ DapRectangleLitAndShaded {
                         Text {
                             id: statusText
                             text: tx_status === "ACCEPTED" || tx_status === "PROCESSING" ? status : "Declined"
-                            color: text === "Sent" ? currTheme.orange : text === "Pending" ? currTheme.darkYellow : text === "Error" || text === "Declined" ? currTheme.red : text === "Received" ? currTheme.lightGreen : text === "Queued" ? currTheme.textColorLightBlue : text === "Exchange" ? currTheme.coral : text === "Poll Create" ? currTheme.yellowHistoryStatus : text === "Poll Vote" ? currTheme.yellowHistoryStatus : text === "Vote" ? currTheme.crayola : text === "Unknown" ? currTheme.mainButtonColorNormal0 : currTheme.white
+                            color: text === "Sent" ? currTheme.orange : text === "Pending" ? currTheme.darkYellow : text === "Error" || text === "Declined" ? currTheme.red : text === "Received" ? currTheme.lightGreen : text === "Queued" ? currTheme.textColorLightBlue : text === "Exchange" ? currTheme.statusExchange : text === "Order create" ? currTheme.statusOrderCreate : text === "Order cancel" ? currTheme.statusOrderCancel : text === "Poll Create" ? currTheme.yellowHistoryStatus : text === "Poll Vote" ? currTheme.yellowHistoryStatus : text === "Vote" ? currTheme.crayola : text === "Unknown" ? currTheme.mainButtonColorNormal0 : currTheme.white
 
                             font: mainFont.dapFont.regular12
                             anchors.left: parent.left
@@ -212,7 +212,9 @@ DapRectangleLitAndShaded {
                             ListModel {
                                 id: model_tooltip
                                 Component.onCompleted: {
-                                    if ((status === "Sent" || status === "Queued") && address !== "Reward") {
+                                    if ((status === "Sent" || status === "Queued" || 
+                                         status === "Order create" || status === "Order cancel" || 
+                                         status === "Exchange") && address !== "Reward") {
                                         append({
                                             name: qsTr("Network fee: "),
                                             number: fee_net,
@@ -311,7 +313,11 @@ DapRectangleLitAndShaded {
         modelHistory.setCurrentPeriod(["All time", false]);
         modelHistory.setNetworkFilter("All");
         modelHistory.setLastActions(true);
-        txExplorerModule.updateHistory();
+        // Only request update if data is not already loaded
+        if (!txExplorerModule.dataIsLoad)
+        {
+            txExplorerModule.updateHistory();
+        }
     }
 
     function getStatusName(tx_status, status) {

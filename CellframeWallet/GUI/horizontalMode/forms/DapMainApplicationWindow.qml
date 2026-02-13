@@ -13,6 +13,7 @@ import "controls"
 import "Dashboard/Components"
 import "MasterNode"
 import "Popups/Transactions"
+import "Popups/SrvDex"
 
 Rectangle {
     id: mainWindow
@@ -33,10 +34,10 @@ Rectangle {
     readonly property string ordersScreenPath: pathForms + "/Orders/DapOrdersTab.qml"
     readonly property string masterNodeScreenPath: pathForms + "/MasterNode/DapMasterNodeTab.qml"
     readonly property string diagnosticScreenPath: pathForms + "/Diagnostic/DapDiagnosticTab.qml"
+    readonly property string dexScreenPath: pathForms + "/Dex/DapDexTab.qml"
     readonly property string underConstructionsScreenPath: pathForms + "/UnderConstructions.qml"
 
     property string currentActivePage: dashboardScreenPath
-
 
     property alias tryCreatePasswordWalletPopup: tryCreatePasswordWalletPopup
     property alias createPasswordWalletPopup: createPasswordWalletPopup
@@ -56,6 +57,14 @@ Rectangle {
     property alias withdrawalSharedFundsPopup: withdrawalSharedFundsPopup
     property alias refillSharedFundsPopup: refillSharedFundsPopup
     property alias doneCreateTxPopup: doneCreateTxPopup
+    property alias srvDexMarketConfirmPopup: srvDexMarketConfirmPopup
+    property alias srvDexLimitConfirmPopup: srvDexLimitConfirmPopup
+    property alias srvDexByHashConfirmPopup: srvDexByHashConfirmPopup
+    property alias srvDexDonePopup: srvDexDonePopup
+    property alias srvDexCancelPopup: srvDexCancelPopup
+    property alias srvDexMigratePopup: srvDexMigratePopup
+    property alias srvDexLegacyCancelPopup: srvDexLegacyCancelPopup
+    property alias srvDexCancelAllPopup: srvDexCancelAllPopup
 
     property var vpnClientTokenModel: []
     property bool showWeb3ErrorPopup: true
@@ -295,6 +304,76 @@ Rectangle {
         z: 20
     }
 
+    SrvDexMarketConfirmPopup {
+        id: srvDexMarketConfirmPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexLimitConfirmPopup {
+        id: srvDexLimitConfirmPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexByHashConfirmPopup {
+        id: srvDexByHashConfirmPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexDonePopup {
+        id: srvDexDonePopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+    }
+
+    SrvDexCancelPopup {
+        id: srvDexCancelPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexMigratePopup {
+        id: srvDexMigratePopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexLegacyCancelPopup {
+        id: srvDexLegacyCancelPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
+    SrvDexCancelAllPopup {
+        id: srvDexCancelAllPopup
+        anchors.fill: parent
+        visible: false
+        z: 20
+        dexModule: srvDexModule
+        walletRef: walletModule
+    }
+
     property alias infoItem: popupInfo
 
     signal menuTabChanged
@@ -413,8 +492,13 @@ Rectangle {
             name: qsTr("Console")
             show: true
         }
+        // ListElement {
+        //     tag: "DEX"
+        //     name: qsTr("DEX")
+        //     show: true
+        // }
         ListElement {
-            tag: "DEX"
+            tag: "DEX-2"
             name: qsTr("DEX")
             show: true
         }
@@ -461,8 +545,16 @@ Rectangle {
                 tag: "DEX",
                 name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
-                showTab: true,
+                showTab: false,  // Hidden - old DEX
                 page: stockScreenPath
+            });
+
+            append({
+                tag: "DEX-2",
+                name: qsTr("DEX Beta"),
+                bttnIco: "icon_exchange.svg",
+                showTab: true,
+                page: dexScreenPath
             });
 
             append({
@@ -972,6 +1064,20 @@ Rectangle {
         {
             var tabTag = modelMenuTab.get(j).tag;
 
+            // DEX (old) - always hidden
+            if (tabTag === "DEX")
+            {
+                modelMenuTab.setProperty(j, "showTab", false);
+                continue;
+            }
+
+            // // DEX-2 - only in local mode
+            // if (tabTag === "DEX-2")
+            // {
+            //     modelMenuTab.setProperty(j, "showTab", app.nodeMode === 0);
+            //     continue;
+            // }
+
             if(app.nodeMode !== 0) 
             {
                 if(tabTag === "Console" && app.nodeMode === 2) 
@@ -1175,3 +1281,4 @@ Rectangle {
         openWalletScreen()
     }
 }
+

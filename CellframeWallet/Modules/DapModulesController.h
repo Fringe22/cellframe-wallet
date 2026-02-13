@@ -43,6 +43,7 @@ public:
     void addWorker(const QString &key, QObject *p_worker);
     QObject* getWorker(const QString &key);
     QQmlApplicationEngine* getAppEngine() {return s_appEngine;}
+    QQmlContext* getQmlContext() {return s_appEngine ? s_appEngine->rootContext() : nullptr;}
 
     DapServiceController *s_serviceCtrl;
 

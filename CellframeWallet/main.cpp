@@ -25,7 +25,10 @@
 #include "ShutdownManager.h"
 #include <signal.h>
 
+extern "C" {
 #include "dap_events.h"
+#include "dap_proc_thread.h"
+}
 #include "DapLogger.h"
 #include "DapLogHandler.h"
 #include "DapWalletPathDefines.h"
@@ -104,8 +107,7 @@ int main(int argc, char *argv[])
         {
             return; // Prevent recursive calls
         }
-        alreadyCalled = true;
-        
+        alreadyCalled = true;      
         qInfo() << "[SignalHandler] QApplication::aboutToQuit received";
         if (g_guiApp)
         {
@@ -150,22 +152,23 @@ int main(int argc, char *argv[])
     shutdownManager->registerShutdownHandler(
         ShutdownManager::ShutdownPhase::STOPPING_SERVICES,
         "Stop Application Services",
-        [&mainApp, &guiApp]() {
-            // Stop all background operations
-            if (mainApp) {
-                // dap_events_deinit(); // TODO: bug - doon't work
+        [&mainApp, &guiApp]()
+        {
+            // Stop DAP SDK event system FIRST - abort all pending HTTP requests
+            qInfo() << "[Shutdown] Calling dap_events_stop_all()...";
+            dap_events_stop_all();
+            qInfo() << "[Shutdown] DAP events stopped, stopping proc threads...";
+            dap_proc_thread_deinit();
+            qInfo() << "[Shutdown] Proc threads stopped";
+
+            // Stop HTTP client operations
+            if (mainApp)
+            {
                 mainApp->stopServices();
-                mainApp->clearData();
             }
 
-            // Controlled cleanup to avoid PCRE2 segfault
-            try {
-                mainApp.reset();
-                guiApp.reset();
-            } catch (...) {
-                // Ignore cleanup exceptions - we're exiting anyway
-            }
-
+            // Exit immediately - skip Qt object cleanup to avoid hanging in destructors
+            // All process memory will be freed by the OS on exit anyway
             qInfo() << "[Shutdown] Application stopped successfully";
             std::exit(0);
         },
