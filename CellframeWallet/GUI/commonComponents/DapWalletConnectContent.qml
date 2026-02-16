@@ -271,7 +271,7 @@ Item {
                                     // Use camera if available (any platform), otherwise file picker
                                     var hasCamera = typeof qrScannerModule !== "undefined" && qrScannerModule.cameraAvailable
                                     if (hasCamera) {
-                                        qrScannerPopup.open()
+                                        openQrScanner()
                                     } else {
                                         qrFileDialog.open()
                                     }
@@ -574,27 +574,41 @@ Item {
         }
     }
     
-    // QR Camera Scanner Popup (available when camera is present)
-    DapQrScannerPopup {
-        id: qrScannerPopup
-        parent: Overlay.overlay
+    // QR Camera Scanner Popup (loaded only when camera is available)
+    // Using Loader to avoid parsing QtMultimedia import on platforms without it
+    Loader {
+        id: qrScannerLoader
+        active: false
+        source: "DapQrScannerPopup.qml"
         
-        onQrCodeScanned: function(uri) {
-            console.log("[WalletConnect] QR scanned:", uri.substring(0, 50) + "...")
-            
-            if (uri.startsWith("wc:")) {
-                if (web3Module && web3Module.initiatePairing("walletconnect", uri)) {
-                    isConnecting = true
+        onLoaded: {
+            item.parent = Overlay.overlay
+            item.qrCodeScanned.connect(function(uri) {
+                console.log("[WalletConnect] QR scanned:", uri.substring(0, 50) + "...")
+                
+                if (uri.startsWith("wc:")) {
+                    if (web3Module && web3Module.initiatePairing("walletconnect", uri)) {
+                        isConnecting = true
+                    }
+                } else if (uri.startsWith("http://") || uri.startsWith("https://")) {
+                    if (!browserModule.browserVisible || browserModule.currentUrl !== uri) {
+                        browserModule.openUrl(uri)
+                    }
+                    if (typeof mainMenu !== "undefined") {
+                        mainMenu.setCurrentTab(3)
+                    }
+                    root.closeRequested()
                 }
-            } else if (uri.startsWith("http://") || uri.startsWith("https://")) {
-                if (!browserModule.browserVisible || browserModule.currentUrl !== uri) {
-                    browserModule.openUrl(uri)
-                }
-                if (typeof mainMenu !== "undefined") {
-                    mainMenu.setCurrentTab(3)
-                }
-                root.closeRequested()
-            }
+            })
+            item.open()
+        }
+    }
+    
+    function openQrScanner() {
+        if (qrScannerLoader.active && qrScannerLoader.item) {
+            qrScannerLoader.item.open()
+        } else {
+            qrScannerLoader.active = true
         }
     }
 
