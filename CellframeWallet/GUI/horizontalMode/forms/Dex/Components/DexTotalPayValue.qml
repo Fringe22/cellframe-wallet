@@ -185,11 +185,14 @@ Item
             Image
             {
                 anchors.centerIn: parent
-                width: 10 * pt
-                height: 6 * pt
-                source: pathResources + pathTheme + "/icons/other/arrow_down.svg"
-                rotation: root.expanded ? 180 : 0
-                opacity: 0.6
+                width: 12 * pt
+                height: 12 * pt
+                source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
+                rotation: root.expanded ? 0 : 180
+
+                Behavior on rotation {
+                    NumberAnimation { duration: 150 }
+                }
             }
 
             MouseArea

@@ -30,8 +30,10 @@ DapMessagePopup {
         interval: 60000
         running: isCheckLayout && !settingsModule.isNodeUrlUpdated
         onTriggered: {
-            console.error("[DapNodeVersionPopup] URL check timeout (60s) - forcing popup close");
-            settingsModule.isNodeUrlUpdated = true;
+            console.warn("[DapNodeVersionPopup] URL check timeout (60s) - closing popup");
+            if (isCheckLayout)
+                rotateAnimation.stop();
+            root.close();
             signalAccept(false);
         }
     }

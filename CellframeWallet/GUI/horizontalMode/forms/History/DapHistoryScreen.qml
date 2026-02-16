@@ -341,11 +341,19 @@ Page
                     {
                         id: lblFee
                         property string feeValue: fee !== undefined && fee !== "" ? fee : "0.0"
+                        property string serviceFeeValue: service_fee !== undefined && service_fee !== "" ? service_fee : "0.0"
+                        property string serviceFeeToken: service_fee_token !== undefined && service_fee_token !== "" ? service_fee_token : fee_token
                         visible: true
                         anchors.fill: parent
                         textFont: mainFont.dapFont.regular12
                         textColor: currTheme.gray
-                        fullText: qsTr("fee: ") + feeValue + " " + fee_token
+                        fullText: {
+                            // If service fee exists and has different token, show both
+                            if (serviceFeeValue !== "0.0" && serviceFeeToken !== fee_token) {
+                                return qsTr("fee: ") + feeValue + " " + fee_token + " + " + serviceFeeValue + " " + serviceFeeToken
+                            }
+                            return qsTr("fee: ") + feeValue + " " + fee_token
+                        }
                         horizontalAlign: Text.AlignRight
                     }
                 }

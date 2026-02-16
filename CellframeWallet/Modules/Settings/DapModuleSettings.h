@@ -50,6 +50,15 @@ public:
     int getNodeUpdateType(){return static_cast<int>(m_nodeUpdateType);}
     void setNodeUpdateType(int type);
 
+    // Popup notification settings
+    Q_PROPERTY(bool showWalletUpdatePopup READ showWalletUpdatePopup WRITE setShowWalletUpdatePopup NOTIFY showWalletUpdatePopupChanged)
+    bool showWalletUpdatePopup() const { return m_showWalletUpdatePopup; }
+    void setShowWalletUpdatePopup(bool show);
+
+    Q_PROPERTY(bool showNodeUpdatePopup READ showNodeUpdatePopup WRITE setShowNodeUpdatePopup NOTIFY showNodeUpdatePopupChanged)
+    bool showNodeUpdatePopup() const { return m_showNodeUpdatePopup; }
+    void setShowNodeUpdatePopup(bool show);
+
     Q_INVOKABLE void checkNodeVersion(bool isManual = false);
     Q_INVOKABLE void checkGuiVersion(bool isManual = false);
 
@@ -79,6 +88,8 @@ signals:
     void isNodeStartedChanged();
     void isNodeAutorunChanged();
     void nodeUpdateTypeChanged();
+    void showWalletUpdatePopupChanged();
+    void showNodeUpdatePopupChanged();
 
     void resultNodeRequest(QString);
     void errorNodeRequest(QString);
@@ -129,10 +140,16 @@ private:
     QString m_urlUpdateNode;
 
     const QString SETTINGS_NODE_ENABLE_KEY = "nodeEnable";
+    const QString SETTINGS_SHOW_WALLET_UPDATE_POPUP_KEY = "showWalletUpdatePopup";
+    const QString SETTINGS_SHOW_NODE_UPDATE_POPUP_KEY = "showNodeUpdatePopup";
 
     bool m_isManualCheck{false};
     bool m_isManualNodeCheck{false};
     bool m_guiVersionAutoChecked{false};
+    
+    bool m_showWalletUpdatePopup{true};
+    bool m_showNodeUpdatePopup{true};
+    bool m_checkedUrlSignalConnected{false};
 };
 
 #endif // DAPMODULESETTINGS_H

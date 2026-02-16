@@ -166,8 +166,27 @@ DapRectangleLitAndShaded {
                     title.color: currTheme.gray
                 }
                 TextDetailsTx {
+                    title.text: qsTr("Service fee")
+                    content.text: (detailsModel.get(0).service_fee || "0.0") + " " + (detailsModel.get(0).service_fee_token || detailsModel.get(0).fee_token)
+                    title.color: currTheme.gray
+                    visible: detailsModel.get(0).service_fee !== "0.0" && detailsModel.get(0).service_fee !== ""
+                }
+                TextDetailsTx {
                     title.text: qsTr("Total fee")
-                    content.text: (detailsModel.get(0).fee || "0.0") + " " + detailsModel.get(0).fee_token
+                    content.text: {
+                        var validatorFee = detailsModel.get(0).fee_validator || "0.0"
+                        var networkFee = detailsModel.get(0).fee_net || "0.0"
+                        var serviceFee = detailsModel.get(0).service_fee || "0.0"
+                        var feeToken = detailsModel.get(0).fee_token
+                        var serviceFeeToken = detailsModel.get(0).service_fee_token || feeToken
+                        
+                        // If service fee exists and has different token
+                        if (serviceFee !== "0.0" && serviceFee !== "" && serviceFeeToken !== feeToken) {
+                            var mainFee = detailsModel.get(0).fee || "0.0"
+                            return mainFee + " " + feeToken + " + " + serviceFee + " " + serviceFeeToken
+                        }
+                        return (detailsModel.get(0).fee || "0.0") + " " + feeToken
+                    }
                     title.color: currTheme.gray
                 }
                 TextDetailsTx {

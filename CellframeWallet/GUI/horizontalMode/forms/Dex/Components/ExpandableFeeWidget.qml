@@ -81,29 +81,15 @@ Rectangle {
             }
 
             // Arrow icon
-            Canvas {
+            Image {
                 id: arrowIcon
                 width: 12 * pt
                 height: 12 * pt
+                source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
                 rotation: root.expanded ? 0 : 180
 
                 Behavior on rotation {
-                    NumberAnimation { duration: 200 }
-                }
-
-                onPaint: {
-                    var ctx = getContext("2d")
-                    ctx.reset()
-                    ctx.fillStyle = currTheme.gray
-                    ctx.beginPath()
-                    ctx.moveTo(1, 3)
-                    ctx.lineTo(6, 8)
-                    ctx.lineTo(11, 3)
-                    ctx.lineTo(11, 5)
-                    ctx.lineTo(6, 10)
-                    ctx.lineTo(1, 5)
-                    ctx.closePath()
-                    ctx.fill()
+                    NumberAnimation { duration: 150 }
                 }
             }
         }

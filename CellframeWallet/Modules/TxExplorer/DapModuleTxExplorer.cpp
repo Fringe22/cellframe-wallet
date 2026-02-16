@@ -481,11 +481,14 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList& txList, const QStrin
             historyItem.fee_token = item.value("fee_token").toString();
             historyItem.fee_net = item.value("fee_net").toString();
             historyItem.fee_validator = item.value("fee").toString();
+            historyItem.service_fee = item.value("service_fee").toString();
+            historyItem.service_fee_token = item.value("service_fee_token").toString();
             historyItem.wallet_addr = item.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
 
             Dap::Coin validatorFee(historyItem.fee_validator);
             Dap::Coin networkFee(historyItem.fee_net);
-            Dap::Coin sumFee = validatorFee + networkFee;
+            Dap::Coin serviceFee(historyItem.service_fee);
+            Dap::Coin sumFee = validatorFee + networkFee + serviceFee;
             historyItem.fee = sumFee.toCoinsString();
 
             QDateTime time = QDateTime::fromSecsSinceEpoch(historyItem.date_to_secs);

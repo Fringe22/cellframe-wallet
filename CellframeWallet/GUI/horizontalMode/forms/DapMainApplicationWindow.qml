@@ -93,24 +93,15 @@ Rectangle {
         property string currentWalletName: logicMainApp.currentWalletName
         property int currentLanguageIndex: logicMainApp.currentLanguageIndex
         property string currentLanguageName: logicMainApp.currentLanguageName
-        property bool showUpdatePopup
-        property bool showNodeUpdatePopup
         //property string currentWalletIndex: logicMainApp.currentWalletIndex
 
         Component.onCompleted: {
-            //            translator.setLanguage(
-            //                        modelLanguages.get(currentLanguageIndex).tag)
-
             console.log("Settings", "currentWalletName", currentWalletName);
             console.log("Settings", "currentLanguageIndex", currentLanguageIndex);
             console.log("Settings", "currentLanguageName", currentLanguageName);
-            console.log("Settings", "showUpdatePopup", showUpdatePopup);
-            console.log("Settings", "showNodeUpdatePopup", showNodeUpdatePopup);
 
             logicMainApp.currentWalletName = currentWalletName;
             logicMainApp.currentLanguageIndex = currentLanguageIndex;
-            //            logicMainApp.currentWalletIndex = currentWalletIndex
-
         }
     }
     Timer {
@@ -1191,11 +1182,11 @@ Rectangle {
     function openPopupUpdateNode(checkShowPopup = true) {
         var type = settingsModule.nodeUpdateType;
         
-        console.log("[DapMainApplicationWindow] openPopupUpdateNode called! type:", type, "checkShowPopup:", checkShowPopup, "showNodeUpdatePopup:", settingsWallet.showNodeUpdatePopup);
+        console.log("[DapMainApplicationWindow] openPopupUpdateNode called! type:", type, "checkShowPopup:", checkShowPopup, "showNodeUpdatePopup:", settingsModule.showNodeUpdatePopup);
 
-        var isCriticalType = (type === 2 || type === 3);
-        if (!settingsWallet.showNodeUpdatePopup && checkShowPopup && !isCriticalType) {
-            console.log("[DapMainApplicationWindow] Node update popup disabled, skipping");
+        // Respect the user's notification settings - if disabled and not a forced show, skip
+        if (!settingsModule.showNodeUpdatePopup && checkShowPopup) {
+            console.log("[DapMainApplicationWindow] Node update popup disabled by user, skipping");
             return;
         }
 

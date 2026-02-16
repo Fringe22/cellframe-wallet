@@ -133,29 +133,15 @@ Rectangle {
             Item { Layout.fillWidth: true }
 
             // Arrow icon
-            Canvas {
+            Image {
                 id: arrowIcon
                 width: 12 * pt
                 height: 12 * pt
+                source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
                 rotation: root.expanded ? 0 : 180
 
                 Behavior on rotation {
-                    NumberAnimation { duration: 200 }
-                }
-
-                onPaint: {
-                    var ctx = getContext("2d")
-                    ctx.reset()
-                    ctx.fillStyle = currTheme.gray
-                    ctx.beginPath()
-                    ctx.moveTo(1, 3)
-                    ctx.lineTo(6, 8)
-                    ctx.lineTo(11, 3)
-                    ctx.lineTo(11, 5)
-                    ctx.lineTo(6, 10)
-                    ctx.lineTo(1, 5)
-                    ctx.closePath()
-                    ctx.fill()
+                    NumberAnimation { duration: 150 }
                 }
             }
         }
@@ -191,129 +177,19 @@ Rectangle {
                     Item { Layout.fillWidth: true }
 
                     // Fill Policy Dropdown
-                    Rectangle {
+                    DexAdvancedCombobox {
                         id: fillPolicyDropdown
                         Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
-                        color: currTheme.mainBackground
-                        radius: 4 * pt
-
-                        property bool dropdownOpen: fillPolicyPopup.visible
-                        property bool skipNextClick: false
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12 * pt
-                            anchors.rightMargin: 12 * pt
-                            spacing: 8 * pt
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: getFillPolicyText(root.fillPolicy)
-                                font: mainFont.dapFont.semiBold12
-                                color: currTheme.white
-                                elide: Text.ElideRight
-                            }
-
-                            Canvas {
-                                width: 12 * pt
-                                height: 12 * pt
-                                rotation: fillPolicyDropdown.dropdownOpen ? 0 : 180
-
-                                Behavior on rotation {
-                                    NumberAnimation { duration: 200 }
-                                }
-
-                                onPaint: {
-                                    var ctx = getContext("2d")
-                                    ctx.reset()
-                                    ctx.fillStyle = currTheme.gray
-                                    ctx.beginPath()
-                                    ctx.moveTo(1, 3)
-                                    ctx.lineTo(6, 8)
-                                    ctx.lineTo(11, 3)
-                                    ctx.lineTo(11, 5)
-                                    ctx.lineTo(6, 10)
-                                    ctx.lineTo(1, 5)
-                                    ctx.closePath()
-                                    ctx.fill()
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: fillPolicyMouseArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (fillPolicyDropdown.skipNextClick) {
-                                    fillPolicyDropdown.skipNextClick = false
-                                    return
-                                }
-                                if (fillPolicyPopup.visible) {
-                                    fillPolicyPopup.close()
-                                } else {
-                                    fillPolicyPopup.open()
-                                }
-                            }
-                        }
-
-                        Popup {
-                            id: fillPolicyPopup
-                            y: parent.height + 4 * pt
-                            width: parent.width
-                            padding: 4 * pt
-
-                            onClosed: {
-                                if (fillPolicyMouseArea.containsMouse) {
-                                    fillPolicyDropdown.skipNextClick = true
-                                }
-                            }
-
-                            background: Rectangle {
-                                color: currTheme.mainBackground
-                                radius: 4 * pt
-                                border.width: 1 * pt
-                                border.color: currTheme.thirdBackground
-                            }
-
-                            contentItem: Column {
-                                spacing: 2 * pt
-
-                                Repeater {
-                                    model: fillPolicyModel
-
-                                    Rectangle {
-                                        width: fillPolicyPopup.width - 8 * pt
-                                        height: 28 * pt
-                                        color: itemMouseArea.containsMouse ? currTheme.thirdBackground : "transparent"
-                                        radius: 2 * pt
-
-                                        Text {
-                                            anchors.left: parent.left
-                                            anchors.leftMargin: 8 * pt
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: model.text
-                                            font: mainFont.dapFont.semiBold12
-                                            color: root.fillPolicy === model.value ? (currTheme.primary || "#B3A3FF") : currTheme.white
-                                        }
-
-                                        MouseArea {
-                                            id: itemMouseArea
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                root.fillPolicy = model.value
-                                                root.minFillValue = ""
-                                                fillPolicyPopup.close()
-                                                root.settingsChanged()
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        
+                        model: fillPolicyModel
+                        currentValue: root.fillPolicy
+                        displayText: getFillPolicyText(root.fillPolicy)
+                        
+                        onValueSelected: function(value) {
+                            root.fillPolicy = value
+                            root.minFillValue = ""
+                            root.settingsChanged()
                         }
                     }
                 }
@@ -384,55 +260,20 @@ Rectangle {
 
                     Item { Layout.fillWidth: true }
 
-                    // Expiration Dropdown (disabled for now - only GTC)
-                    Rectangle {
+                    // Expiration Dropdown
+                    DexAdvancedCombobox {
+                        id: expirationDropdown
                         Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
-                        color: currTheme.mainBackground
-                        radius: 4 * pt
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12 * pt
-                            anchors.rightMargin: 12 * pt
-                            spacing: 8 * pt
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: qsTr("GTC (Good Till Cancel)")
-                                font: mainFont.dapFont.semiBold12
-                                color: currTheme.white
-                                elide: Text.ElideRight
-                            }
-
-                            Canvas {
-                                width: 12 * pt
-                                height: 12 * pt
-                                rotation: 180
-
-                                onPaint: {
-                                    var ctx = getContext("2d")
-                                    ctx.reset()
-                                    ctx.fillStyle = currTheme.gray
-                                    ctx.beginPath()
-                                    ctx.moveTo(1, 3)
-                                    ctx.lineTo(6, 8)
-                                    ctx.lineTo(11, 3)
-                                    ctx.lineTo(11, 5)
-                                    ctx.lineTo(6, 10)
-                                    ctx.lineTo(1, 5)
-                                    ctx.closePath()
-                                    ctx.fill()
-                                }
-                            }
+                        
+                        model: expirationModel
+                        currentValue: root.expiration
+                        displayText: getExpirationText(root.expiration)
+                        
+                        onValueSelected: function(value) {
+                            root.expiration = value
+                            root.settingsChanged()
                         }
-
-                        // Disabled for now
-                        // MouseArea {
-                        //     anchors.fill: parent
-                        //     cursorShape: Qt.PointingHandCursor
-                        //     onClicked: { }
-                        // }
                     }
                 }
 
@@ -574,46 +415,18 @@ Rectangle {
                     Item { Layout.fillWidth: true }
 
                     // Expiration Dropdown
-                    Rectangle {
+                    DexAdvancedCombobox {
+                        id: expirationDropdown2
                         Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
-                        color: currTheme.mainBackground
-                        radius: 4 * pt
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12 * pt
-                            anchors.rightMargin: 12 * pt
-                            spacing: 8 * pt
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: qsTr("GTC (Good Till Cancel)")
-                                font: mainFont.dapFont.semiBold12
-                                color: currTheme.white
-                                elide: Text.ElideRight
-                            }
-
-                            Canvas {
-                                width: 12 * pt
-                                height: 12 * pt
-                                rotation: 180
-
-                                onPaint: {
-                                    var ctx = getContext("2d")
-                                    ctx.reset()
-                                    ctx.fillStyle = currTheme.gray
-                                    ctx.beginPath()
-                                    ctx.moveTo(1, 3)
-                                    ctx.lineTo(6, 8)
-                                    ctx.lineTo(11, 3)
-                                    ctx.lineTo(11, 5)
-                                    ctx.lineTo(6, 10)
-                                    ctx.lineTo(1, 5)
-                                    ctx.closePath()
-                                    ctx.fill()
-                                }
-                            }
+                        
+                        model: expirationModel
+                        currentValue: root.expiration
+                        displayText: getExpirationText(root.expiration)
+                        
+                        onValueSelected: function(value) {
+                            root.expiration = value
+                            root.settingsChanged()
                         }
                     }
                 }
@@ -692,6 +505,15 @@ Rectangle {
             }
         }
         return "Any"
+    }
+
+    function getExpirationText(exp) {
+        for (var i = 0; i < expirationModel.count; i++) {
+            if (expirationModel.get(i).value === exp) {
+                return expirationModel.get(i).text
+            }
+        }
+        return "GTC (Good Till Cancel)"
     }
 
     // Reset to defaults

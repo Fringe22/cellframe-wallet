@@ -24,6 +24,13 @@ ComboBox
     property color popupBackgroundColor: currTheme.secondaryBackground
     property color popupBorderColor: currTheme.mainBackground
     property color popupItemHoverColor: currTheme.thirdBackground
+    
+    // Shape properties
+    property real radius: 12 * pt
+    property real minPopupWidth: 0
+    property real popupTopPadding: 12 * pt
+    property real popupBottomPadding: 12 * pt
+    property real popupBorderWidth: 1 * pt
 
     implicitWidth: 131 * pt
     implicitHeight: 48 * pt
@@ -40,7 +47,7 @@ ComboBox
         color: control.hovered || control.popup.visible
                ? control.backgroundColorHover
                : control.backgroundColor
-        radius: 12 * pt
+        radius: control.radius
         border.width: control.showBorder ? 1 * pt : 0
         border.color: control.borderColor
 
@@ -78,46 +85,19 @@ ComboBox
     }
 
     // Arrow indicator
-    indicator: Canvas
+    indicator: Image
     {
-        id: arrowCanvas
+        id: arrowIcon
         x: control.width - width - 16 * pt
         y: (control.height - height) / 2
         width: 12 * pt
         height: 12 * pt
+        source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
         rotation: control.popup.visible ? 0 : 180
 
         Behavior on rotation
         {
-            NumberAnimation { duration: 200 }
-        }
-
-        onPaint:
-        {
-            var ctx = getContext("2d")
-            ctx.reset()
-            ctx.fillStyle = control.arrowColor
-
-            // Arrow triangle 10x6 centered in 12x12
-            var arrowW = 10 * pt
-            var arrowH = 6 * pt
-            var offsetX = (width - arrowW) / 2
-            var offsetY = (height - arrowH) / 2
-
-            ctx.beginPath()
-            ctx.moveTo(offsetX, offsetY)
-            ctx.lineTo(offsetX + arrowW / 2, offsetY + arrowH)
-            ctx.lineTo(offsetX + arrowW, offsetY)
-            ctx.closePath()
-            ctx.fill()
-        }
-
-        Component.onCompleted: requestPaint()
-
-        Connections
-        {
-            target: control.popup
-            function onVisibleChanged() { arrowCanvas.requestPaint() }
+            NumberAnimation { duration: 150 }
         }
     }
 
@@ -170,6 +150,7 @@ ComboBox
         onClicked:
         {
             control.currentIndex = delegateItem.index
+            control.activated(delegateItem.index)
             control.popup.close()
         }
     }
@@ -177,15 +158,28 @@ ComboBox
     // Popup
     popup: Popup
     {
+        id: controlPopup
         y: control.height + 4 * pt
-        x: 0
-        width: control.width + 4 * pt
+        
+        // Smart X positioning - shift if popup doesn't fit in window
+        x: {
+            var popupWidth = Math.max(control.width + 4 * pt, control.minPopupWidth)
+            var controlPos = control.mapToItem(mainWindow, 0, 0)
+            
+            // Check if popup exceeds right edge
+            if (controlPos.x + popupWidth > mainWindow.width) {
+                return control.width - popupWidth // Shift left
+            }
+            return 0 // Default position
+        }
+        
+        width: Math.max(control.width + 4 * pt, control.minPopupWidth)
         implicitHeight: Math.min(
             contentItem.implicitHeight + topPadding + bottomPadding,
             240 * pt
         )
-        topPadding: 12 * pt
-        bottomPadding: 12 * pt
+        topPadding: control.popupTopPadding
+        bottomPadding: control.popupBottomPadding
         leftPadding: 0
         rightPadding: 0
 
@@ -207,8 +201,8 @@ ComboBox
         background: Rectangle
         {
             color: control.popupBackgroundColor
-            radius: 12 * pt
-            border.width: 1 * pt
+            radius: control.radius
+            border.width: control.popupBorderWidth
             border.color: control.popupBorderColor
 
             layer.enabled: true

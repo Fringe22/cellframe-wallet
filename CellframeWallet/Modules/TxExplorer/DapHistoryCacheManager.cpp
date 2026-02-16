@@ -423,11 +423,14 @@ HistoryItem DapHistoryCacheManager::parseHistoryItem(const QJsonObject& value)
     item.fee_token = value.value("fee_token").toString();
     item.fee_net = value.value("fee_net").toString();
     item.fee_validator = value.value("fee").toString();
+    item.service_fee = value.value("service_fee").toString();
+    item.service_fee_token = value.value("service_fee_token").toString();
     item.wallet_addr = value.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
 
     Dap::Coin validatorFee(item.fee_validator);
     Dap::Coin networkFee(item.fee_net);
-    Dap::Coin sumFee = validatorFee + networkFee;
+    Dap::Coin serviceFee(item.service_fee);
+    Dap::Coin sumFee = validatorFee + networkFee + serviceFee;
 
     item.fee = sumFee.toCoinsString();
 

@@ -839,7 +839,8 @@ Rectangle {
             spacing: 0
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: CFScrollBar {
-                policy: ScrollBar.AsNeeded
+                policy: ordersList.contentHeight > ordersList.height 
+                        ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
             }
             
             // Track active popup to close on scroll

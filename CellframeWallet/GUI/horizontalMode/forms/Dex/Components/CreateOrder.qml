@@ -441,11 +441,11 @@ Rectangle {
             id: swapArrowImg
             anchors.centerIn: parent
             sourceSize: Qt.size(16 * pt, 16 * pt)
-            source: pathResources + pathTheme + "/icons/other/arrow_down_16.svg"
-            rotation: 0
+            source: "qrc:/otherQrc/otherQrc/gui_icons/narrow_up_icon.svg"
+            rotation: 180
 
             Behavior on rotation {
-                NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+                NumberAnimation { duration: 150; easing.type: Easing.InOutQuad }
             }
         }
 

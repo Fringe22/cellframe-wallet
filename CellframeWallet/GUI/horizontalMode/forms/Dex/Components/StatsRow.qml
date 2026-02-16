@@ -104,7 +104,7 @@ RowLayout {
                 mipmap: true
                     rotation: pairMouseArea.containsMouse ? -90 : 90
                     
-                    Behavior on rotation { NumberAnimation { duration: 200 } }
+                    Behavior on rotation { NumberAnimation { duration: 150 } }
             }
         }
         
