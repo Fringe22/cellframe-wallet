@@ -157,13 +157,13 @@ Item
             }
         }
 
-        // Service Fee row (hidden when serviceFee is empty)
+        // Service Fee row (hidden when serviceFee is empty or zero)
         RowLayout
         {
             width: parent.width
             height: 16 * pt
             spacing: 8 * pt
-            visible: root.serviceFee && root.serviceFee !== ""
+            visible: root.serviceFee && root.serviceFee !== "" && root.serviceFee !== "0" && root.serviceFee !== "0.0"
 
             Text
             {
