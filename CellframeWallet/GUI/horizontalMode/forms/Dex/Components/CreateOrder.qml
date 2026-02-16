@@ -79,6 +79,46 @@ Rectangle {
         if (result.endsWith(".")) result += "0"
         return result
     }
+    
+    // String-based divide by 100 (shift decimal point 2 places left)
+    // "0.05" -> "0.0005", "1.0" -> "0.01", "10.5" -> "0.105"
+    function stringDivideBy100(numStr)
+    {
+        if (!numStr || numStr === "0" || numStr === "0.0") return "0.0"
+        
+        var str = String(numStr)
+        var negative = str.charAt(0) === '-'
+        if (negative) str = str.substring(1)
+        
+        // Ensure decimal point exists
+        if (str.indexOf(".") === -1) str += ".0"
+        
+        var parts = str.split(".")
+        var intPart = parts[0]
+        var decPart = parts[1] || ""
+        
+        // Combine into single string of digits
+        var allDigits = intPart + decPart
+        var decimalPos = intPart.length // position from left where decimal was
+        
+        // New decimal position is 2 places to the left
+        var newDecimalPos = decimalPos - 2
+        
+        // Pad with leading zeros if needed
+        while (newDecimalPos < 1) {
+            allDigits = "0" + allDigits
+            newDecimalPos++
+        }
+        
+        // Insert decimal point
+        var result = allDigits.substring(0, newDecimalPos) + "." + allDigits.substring(newDecimalPos)
+        
+        // Clean up: remove leading zeros except one before decimal
+        result = result.replace(/^0+(\d)/, "$1")
+        if (result.charAt(0) === '.') result = "0" + result
+        
+        return (negative ? "-" : "") + normalizeNumber(result)
+    }
 
     // Calculate with validation: multiply if true, divide if false
     function calculate(value, rate, multiply)
@@ -2497,6 +2537,7 @@ Rectangle {
                     if (normalizedPayAmount.indexOf(".") === -1) normalizedPayAmount += ".0"
                     if (normalizedPayBalance.indexOf(".") === -1) normalizedPayBalance += ".0"
                     
+                    
                     // Calculate required amount for pay token
                     var requiredAmount = normalizedPayAmount
                     
@@ -2514,11 +2555,18 @@ Rectangle {
                     }
                     else if (serviceFeeType === "input_pct")
                     {
-                        // For percentage type, service fee is calculated from payAmount and added to it
-                        var pct = parseFloat(serviceFee) || 0
-                        if (pct > 0)
+                        // For percentage type, service fee is calculated from payAmount
+                        // serviceFee is percentage (0.05 = 0.05%, 10.0 = 10%)
+                        // pctFee = payAmount * serviceFee / 100
+                        var sfNormalized = serviceFee || "0"
+                        if (sfNormalized.indexOf(".") === -1) sfNormalized += ".0"
+                        
+                        if (coinCalculator.isGreater(sfNormalized, "0"))
                         {
-                            var pctFee = coinCalculator.multiply(normalizedPayAmount, coinCalculator.divide(String(pct), "100"))
+                            // Multiply first, then divide by 100 using string manipulation
+                            var multiplied = coinCalculator.multiply(normalizedPayAmount, sfNormalized)
+                            var pctFee = root.stringDivideBy100(multiplied)
+                            
                             requiredAmount = coinCalculator.add(requiredAmount, pctFee)
                         }
                     }
