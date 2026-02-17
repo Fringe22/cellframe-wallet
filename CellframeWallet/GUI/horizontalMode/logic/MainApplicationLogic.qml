@@ -370,60 +370,10 @@ QtObject {
 
     function rcvWebConnectRequest(site, index)
     {
-        console.log("[rcvWebConnectRequest] Received a signal from Web3")
-        var isEqual = false
-        //filtering equeal sites requests
-        for(var i = 0; i < dapMessageBuffer.count; i++)
-        {
-            if(dapMessageBuffer.get(i).site === site){
-                isEqual = true
-                break;
-            }
-        }
-
-        var isContains = false;
-        for(var j = 0; j < dapWebSites.count; j++)
-        {
-            if(dapWebSites.get(j).site === site)
-            {
-                isContains = true
-                if(!dapWebSites.get(j).enabled)
-                {
-                    dapServiceController.webConnectRespond(false, index)
-                    dapMessageLogBuffer.append({infoText: "The site " + site + " requests permission to work with your wallet",
-                                                date: logicMainApp.getDate("yyyy-MM-dd, hh:mm ap"),
-                                                reply: "Denied"})
-                    return
-                }
-            }
-        }
-
-        if(!isContains)
-            dapWebSites.append({site:site,
-                                enabled: true})
-
-        if(!isEqual)
-        {
-            requestsMessageCounter++
-            dapMessageBuffer.append({indexRequest: index,
-                                     site: site,
-                                     date: getDate("yyyy-MM-dd, hh:mm ap")})
-
-            if(!isOpenRequests)
-            {
-                var isSingle
-                if(requestsMessageCounter > 1)
-                {
-                    isSingle = false
-                    webPopup.setDisplayText(isSingle, requestsMessageCounter, -1)
-                }else{
-                    isSingle = true
-                    webPopup.setDisplayText(isSingle, site, index)
-                }
-                if(!webPopup.isOpen)
-                    webPopup.open()
-            }
-        }
+        // Legacy HTTP connect popup removed
+        // HTTP connections now go through Web3 module proposal flow (same as WalletConnect)
+        // The proposal popup is shown via web3Module.proposalReceived signal
+        console.log("[rcvWebConnectRequest] Legacy handler - HTTP now uses Web3 proposal flow")
     }
 
     function rcvNewVersion(currVer, data)

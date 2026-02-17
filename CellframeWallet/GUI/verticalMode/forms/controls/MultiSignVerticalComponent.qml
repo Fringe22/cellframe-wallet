@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import "qrc:/widgets"
 import "../../../"
 
-// Multi signature vertical component for mobile/compact interface
+// Multi signature vertical component for vertical mode (compact interface)
 ColumnLayout {
     id: root
 

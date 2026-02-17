@@ -1,7 +1,7 @@
 #include "CommandHelperController.h"
 #include <QJsonDocument>
 #include <QJsonObject>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 
 CommandHelperController::CommandHelperController(DapServiceController* serviceController, QObject *parent)
     : QObject{parent}
@@ -58,17 +58,20 @@ void CommandHelperController::rcvDictionarySlot(const QVariant &rcvData)
 
 void CommandHelperController::loadNewDictionary()
 {
-    DapTaskRunner::run("DapDictionaryCommand", "getNewDictionary", this, &CommandHelperController::rcvDictionarySlot);
+    QVariantMap request = {{"action", "getNewDictionary"}};
+    AppCommandRunner::runSystem("DapDictionaryCommand", request, this, &CommandHelperController::rcvDictionarySlot);
 }
 
 void CommandHelperController::loadDictionary()
 {
-    DapTaskRunner::run("DapDictionaryCommand", "getDictionary", this, &CommandHelperController::rcvDictionarySlot);
+    QVariantMap request = {{"action", "getDictionary"}};
+    AppCommandRunner::runSystem("DapDictionaryCommand", request, this, &CommandHelperController::rcvDictionarySlot);
 }
 
 void CommandHelperController::loadData()
 {
-    DapTaskRunner::run("DapDictionaryCommand", "getData", this, &CommandHelperController::rcvDictionarySlot);
+    QVariantMap request = {{"action", "getData"}};
+    AppCommandRunner::runSystem("DapDictionaryCommand", request, this, &CommandHelperController::rcvDictionarySlot);
 }
 
 CommandHelperController::~CommandHelperController()

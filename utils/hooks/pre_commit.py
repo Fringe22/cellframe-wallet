@@ -80,7 +80,7 @@ class PreCommitRunner:
                 file_types[ext] = []
             file_types[ext].append(file_path)
         
-        print("📋 Staged files by type:")
+        print("Staged files by type:")
         for ext, files in sorted(file_types.items()):
             status_info = []
             for file_path in files:
@@ -127,13 +127,13 @@ class PreCommitRunner:
                 elif hasattr(module, 'run'):
                     result = module.run(staged_files)
                 else:
-                    print(f"⚠️  {group}/{script_name}: No main() or run() function found")
+                    print(f"  WARN {group}/{script_name}: No main() or run() function found")
                     return True
                 
                 return result == 0 or result is True
             
         except Exception as e:
-            print(f"❌ {group}/{script_name}: Failed to run - {e}")
+            print(f"  FAIL {group}/{script_name}: Failed to run - {e}")
             return False
         
         # Fallback: run as external script
@@ -153,46 +153,46 @@ class PreCommitRunner:
             return result.returncode == 0
             
         except Exception as e:
-            print(f"❌ {group}/{script_name}: Failed to execute - {e}")
+            print(f"  FAIL {group}/{script_name}: Failed to execute - {e}")
             return False
     
     def run_all_hooks(self) -> bool:
         """Run all discovered hook scripts."""
-        print("🔍 Running pre-commit hooks on staged files...")
+        print("[pre-commit] Running hooks on staged files...")
         print("=" * 60)
         
         staged_files = self.get_staged_files()
         if not staged_files:
-            print("ℹ️  No files staged for commit")
-            print("   Use 'git add <files>' to stage files before committing")
+            print("  No files staged for commit")
+            print("  Use 'git add <files>' to stage files before committing")
             return True
         
-        print(f"📁 Found {len(staged_files)} staged files for commit")
+        print(f"  Found {len(staged_files)} staged files for commit")
         self.print_files_info(staged_files)
         
         hook_scripts = self.discover_hook_scripts()
         if not hook_scripts:
-            print("⚠️  No hook scripts found in group directories")
-            print("   Run 'python3 utils/hooks/install.py' to set up hooks")
+            print("  WARN No hook scripts found in group directories")
+            print("  Run 'python utils/hooks/install.py' to set up hooks")
             return True
             
-        print(f"🔧 Running {len(hook_scripts)} hook scripts...")
+        print(f"  Running {len(hook_scripts)} hook scripts...")
         print("")
         
         all_passed = True
         
         for group, script_path in hook_scripts:
             script_name = script_path.stem
-            print(f"⚡ Running {group}/{script_name}...")
+            print(f"  >> {group}/{script_name}...")
             
             success = self.run_hook_script(group, script_path, staged_files)
             
             if success:
                 self.passed_hooks.append(f"{group}/{script_name}")
-                print(f"✅ {group}/{script_name} - PASSED")
+                print(f"  OK {group}/{script_name} - PASSED")
             else:
                 self.failed_hooks.append(f"{group}/{script_name}")
-                print(f"❌ {group}/{script_name} - FAILED")
+                print(f"  FAIL {group}/{script_name} - FAILED")
                 all_passed = False
             
             print("")
@@ -204,24 +204,23 @@ class PreCommitRunner:
         print("=" * 60)
         
         if success:
-            print("✅ All pre-commit hooks PASSED")
-            print(f"📊 {len(self.passed_hooks)} checks completed successfully")
-            print("🚀 Commit is ready to proceed!")
+            print("[pre-commit] All hooks PASSED")
+            print(f"  {len(self.passed_hooks)} checks completed successfully")
         else:
-            print("❌ Some pre-commit hooks FAILED")
-            print(f"📊 Passed: {len(self.passed_hooks)}, Failed: {len(self.failed_hooks)}")
+            print("[pre-commit] Some hooks FAILED")
+            print(f"  Passed: {len(self.passed_hooks)}, Failed: {len(self.failed_hooks)}")
             
             if self.failed_hooks:
-                print("\n💥 Failed hooks:")
+                print("\n  Failed hooks:")
                 for hook in self.failed_hooks:
-                    print(f"  • {hook}")
+                    print(f"    - {hook}")
                     
-                print("\n🔧 How to fix:")
-                print("  1. Review the error messages above")
-                print("  2. Fix the issues in your staged files")
-                print("  3. Run 'git add <fixed-files>' to stage the fixes")
-                print("  4. Try committing again")
-                print("\n⚠️  Or use 'git commit --no-verify' to bypass hooks (not recommended)")
+                print("\n  How to fix:")
+                print("    1. Review the error messages above")
+                print("    2. Fix the issues in your staged files")
+                print("    3. Run 'git add <fixed-files>' to stage the fixes")
+                print("    4. Try committing again")
+                print("\n  Or use 'git commit --no-verify' to bypass hooks (not recommended)")
         
         print("")
 
@@ -235,11 +234,11 @@ def main():
         return 0 if success else 1
         
     except KeyboardInterrupt:
-        print("\n⚠️  Pre-commit hooks interrupted by user")
+        print("\n  Pre-commit hooks interrupted by user")
         return 1
     except Exception as e:
-        print(f"\n❌ Unexpected error: {e}")
+        print(f"\n  Unexpected error: {e}")
         return 1
 
 if __name__ == "__main__":
-    sys.exit(main()) 
+    sys.exit(main())

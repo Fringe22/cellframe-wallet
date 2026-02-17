@@ -1,7 +1,7 @@
 #include "DapSharedFundsController.h"
 #include "DapModuleWallet.h"
-#include "handlers/Factory/DapTaskRunner.h"
-#include "DapTransactionRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
+#include "handlers/Core/SessionRegistry.h"
 #include "Helpers/CommandKeys.h"
 #include "NodeGlobals.h"
 #include "DapWalletPathDefines.h"
@@ -84,7 +84,7 @@ void DapSharedFundsController::sharedHold(const QVariantMap &args)
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH},
         {Dap::KeysParam::NODE_MODE_KEY, DapNodeMode::getNodeModeString()}};
 
-    DapTransactionRunner::run("DapTxSharedHold", request, this, &DapSharedFundsController::rcvSharedHold);
+    AppCommandRunner::runUI("DapTxSharedHold", request, this, &DapSharedFundsController::rcvSharedHold);
 }
 
 void DapSharedFundsController::sharedRefill(const QVariantMap &args)
@@ -121,7 +121,7 @@ void DapSharedFundsController::sharedRefill(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    DapTransactionRunner::run("DapTxSharedRefill", request, this, &DapSharedFundsController::rcvSharedRefill);
+    AppCommandRunner::runUI("DapTxSharedRefill", request, this, &DapSharedFundsController::rcvSharedRefill);
 }
 
 void DapSharedFundsController::sharedTake(const QVariantMap &args)
@@ -156,7 +156,7 @@ void DapSharedFundsController::sharedTake(const QVariantMap &args)
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
         {Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}};
 
-    DapTransactionRunner::run("DapTxSharedTake", request, this, &DapSharedFundsController::rcvSharedTake);
+    AppCommandRunner::runUI("DapTxSharedTake", request, this, &DapSharedFundsController::rcvSharedTake);
 }
 
 void DapSharedFundsController::sharedSign(const QVariantMap &args)
@@ -199,15 +199,22 @@ void DapSharedFundsController::sharedSign(const QVariantMap &args)
         request.insert(Dap::KeysParam::CERT_NAME, certName);
     }
 
-    DapTransactionRunner::run("DapTxSharedSign", request, this, &DapSharedFundsController::rcvSharedSign, true);
+    // Note: isNoQueue=true was passed before - this should be handled via command descriptor
+    AppCommandRunner::runUI("DapTxSharedSign", request, this, &DapSharedFundsController::rcvSharedSign);
 }
 
 void DapSharedFundsController::sharedList(const QVariantMap &args)
 {
+    // Q_INVOKABLE - called from UI
+    executeSharedList(args, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapSharedFundsController::executeSharedList(const QVariantMap &args, CommandExecution::IExecutionSession* session)
+{
     QVariantMap request = args;
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
 
-    DapTaskRunner::run("DapWalletSharedListCommand", request, this, &DapSharedFundsController::rcvSharedList);
+    AppCommandRunner::runWithSession("DapWalletSharedListCommand", request, session, this, &DapSharedFundsController::rcvSharedList);
 }
 
 void DapSharedFundsController::rcvSharedHold(const QVariant &rcvData)
@@ -547,10 +554,16 @@ void DapSharedFundsController::rcvSharedList(const QVariant &rcvData)
 
 void DapSharedFundsController::sharedInfo(const QVariantMap &args)
 {
+    // Q_INVOKABLE - called from UI
+    executeSharedInfo(args, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapSharedFundsController::executeSharedInfo(const QVariantMap &args, CommandExecution::IExecutionSession* session)
+{
     QVariantMap request = args;
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
 
-    DapTaskRunner::run("DapWalletSharedInfoCommand", request, this, &DapSharedFundsController::rcvSharedInfo);
+    AppCommandRunner::runWithSession("DapWalletSharedInfoCommand", request, session, this, &DapSharedFundsController::rcvSharedInfo);
 }
 
 void DapSharedFundsController::smartUpdateWalletsSharedFunds()
@@ -1271,8 +1284,9 @@ void DapSharedFundsController::loadWaitingOperationDetailsForUser(const QString 
             {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
         const QString opHash = item.operationHash;
-        DapTaskRunner::run("MempoolCheckCommand", request, [this, opHash, network](const QVariant &rcv)
-                           { onMempoolCheckReceived(opHash, network, rcv); });
+        QPointer<DapSharedFundsController> self = this;
+        AppCommandRunner::runUI("MempoolCheckCommand", request, [self, opHash, network](const QVariant &rcv)
+                           { if(self) self->onMempoolCheckReceived(opHash, network, rcv); });
     }
     emit pendingCountForSelectedChanged();
 }
@@ -1372,8 +1386,9 @@ void DapSharedFundsController::requestOperationDetails(const QString &operationH
         {Dap::KeysParam::TX_HASH, operationHash},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}};
 
-    DapTaskRunner::run("MempoolCheckCommand", request, [this, operationHash, network](const QVariant &rcv)
-                       { onMempoolCheckReceived(operationHash, network, rcv); });
+    QPointer<DapSharedFundsController> self = this;
+    AppCommandRunner::runUI("MempoolCheckCommand", request, [self, operationHash, network](const QVariant &rcv)
+                       { if(self) self->onMempoolCheckReceived(operationHash, network, rcv); });
 }
 
 void DapSharedFundsController::sendWalletRequest()
@@ -1386,7 +1401,8 @@ void DapSharedFundsController::sendWalletRequest()
 
     QVariantMap listArgs;
     listArgs.insert(Dap::KeysParam::PKEY_HASH, m_walletRequestConteiner.head());
-    sharedList(listArgs);
+    // Background operation - use systemSession
+    executeSharedList(listArgs, CommandExecution::SessionRegistry::instance()->systemSession());
     m_isRequestWallet = true;
 }
 
@@ -1403,7 +1419,8 @@ void DapSharedFundsController::sendInfoRequest()
     request.insert(Dap::KeysParam::NETWORK_NAME, item.network);
     request.insert(Dap::KeysParam::TX_HASH, item.hash);
     request.insert(Dap::KeysParam::HASH_FORMAT, "hex");
-    sharedInfo(request);
+    // Background operation - use systemSession
+    executeSharedInfo(request, CommandExecution::SessionRegistry::instance()->systemSession());
     m_isRequestInfo = true;
 }
 

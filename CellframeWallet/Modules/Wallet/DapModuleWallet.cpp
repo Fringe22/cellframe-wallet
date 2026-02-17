@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleWallet.h"
 #include "DapWalletPathDefines.h"
 #include "ConfigData/ConfigDataManger.h"
@@ -9,11 +10,9 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QUrl>
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "DWalletController.h"
-
-#include "Factory/DapTaskRunner.h"
-#include "DapTransactionRunner.h"
+#include "handlers/Core/SessionRegistry.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -308,16 +307,9 @@ int DapModuleWallet::getIndexWallet(const QString &walletName) const
 
 void DapModuleWallet::createTx(const QVariantMap &args)
 {
-    QVariantMap request = args;
-    QString walletName = request.value(Dap::KeysParam::WALLET_NAME).toString();
-    auto walletInfo = s_serviceCtrl->getDataManager()->getWalletManager()->getWalletInfo(walletName);
-    request.insert(Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH);
-
-    DapTransactionRunner::run(
-        "DapTxCreate",
-        request,
-        this,
-        &DapModuleWallet::rcvCreateTx);
+    // Pass only user-provided bootstrap params
+    // dataPath is a contextual param (filled by CommandRouter from current settings)
+    AppCommandRunner::runUI("DapTxCreate", args, this, &DapModuleWallet::rcvCreateTx);
 }
 
 void DapModuleWallet::requestWalletTokenInfo(QStringList args)
@@ -349,11 +341,11 @@ void DapModuleWallet::createWallet(const QStringList &args)
     }
     if (isNode)
     {
-        DapTaskRunner::run("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvCreateWallet);
+        AppCommandRunner::runUI("DapCreateWalletNodeCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
     else
     {
-        DapTaskRunner::run("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvCreateWallet);
+        AppCommandRunner::runUI("DapCreateWalletCommand", request, this, &DapModuleWallet::rcvCreateWallet);
     }
 }
 
@@ -389,7 +381,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         walletsList.insert(wallet, path);
     }
     request.insert("walletList", walletsList);
-    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
+    AppCommandRunner::runUI("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
 }
 
 void DapModuleWallet::createPassword(QStringList args)
@@ -408,7 +400,7 @@ void DapModuleWallet::createPassword(QStringList args)
     QString nodeMade = DapNodeMode::getNodeModeString();
     request.insert(Dap::KeysParam::IS_NODE_WALLET, walletsInfo.value(walletName).isNodeWallet);
     request.insert(Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl());
-    DapTaskRunner::run("DapCreatePassForWallet", request, this, &DapModuleWallet::rcvPasswordCreated);
+    AppCommandRunner::runUI("DapCreatePassForWallet", request, this, &DapModuleWallet::rcvPasswordCreated);
 }
 
 void DapModuleWallet::activateOrDeactivateWallet(const QString &walletName,
@@ -431,7 +423,7 @@ void DapModuleWallet::activateOrDeactivateWallet(const QString &walletName,
         request.insert(Dap::KeysParam::WALLET_PATH, walletPath);
     }
 
-    DapTaskRunner::run("DapWalletActivateOrDeactivateCommand", request, this, &DapModuleWallet::rcvActivateOrDeActivateNode);
+    AppCommandRunner::runUI("DapWalletActivateOrDeactivateCommand", request, this, &DapModuleWallet::rcvActivateOrDeActivateNode);
 }
 
 void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)
@@ -540,10 +532,16 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString validatorFee = userFee.isEmpty() || userFee == "0.0" ? fee : userFee;
     QString validatorFeeDatoshi = mathWorker.coinsToBalance(validatorFee).toString();
 
-    // auto &wallets = getWalletsInfo();
-    QString nodeMode = DapNodeMode::getNodeModeString();
-    QString url = DapNodeMode::getNodeUrl();
-    QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, net}, {Dap::KeysParam::WALLET_NAME, walletName}, {Dap::KeysParam::ADDR, addrTo}, {Dap::KeysParam::TOKEN_NAME, sendTicker}, {Dap::KeysParam::AMOUNT, amount}, {Dap::KeysParam::FEE, validatorFeeDatoshi}, {Dap::KeysParam::NODE_URL, url}, {Dap::KeysParam::NODE_MODE_KEY, nodeMode}};
+    // Bootstrap params - only user-provided transaction data
+    // nodeUrl/nodeMode are contextual (filled by CommandRouter from current settings)
+    QVariantMap request = {
+        {Dap::KeysParam::NETWORK_NAME, net},
+        {Dap::KeysParam::WALLET_NAME, walletName},
+        {Dap::KeysParam::ADDR, addrTo},
+        {Dap::KeysParam::TOKEN_NAME, sendTicker},
+        {Dap::KeysParam::AMOUNT, amount},
+        {Dap::KeysParam::FEE, validatorFeeDatoshi}
+    };
     createTx(request);
 }
 

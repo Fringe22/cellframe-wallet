@@ -5,7 +5,7 @@
 #include "loginfo.h"
 #include "qqmlcontext.h"
 #include "DapWalletPathDefines.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #if defined (Q_OS_MACOS)
 #include "dap_common.h"
 #endif
@@ -112,11 +112,14 @@ void DapModuleLog::exportLog(QString newPath, QString typeStr, QString period)
 #endif
 //    qDebug()<< newPath << type << period;
     QString originPath = getLogPath(convertStringToType(typeStr));
-    DapTaskRunner::run("DapExportLogCommand", QStringList()
-                                                  <<QString(originPath)
-                                                  <<QString(newPath)
-                                                  <<QString(period)
-                       , [this](const QVariant& rcvData) {emit logsExported(rcvData.toBool());});
+    QVariantMap exportRequest = {
+        {"origin_path", originPath},
+        {"new_path", newPath},
+        {"period", period}
+    };
+    QPointer<DapModuleLog> self = this;
+    AppCommandRunner::runUI("DapExportLogCommand", exportRequest,
+        [self](const QVariant& rcvData) { if(self) emit self->logsExported(rcvData.toBool()); });
     s_serviceCtrl->requestToService("DapExportLogCommand",QStringList()
                                     <<QString(originPath)
                                     <<QString(newPath)

@@ -10,6 +10,23 @@ Item {
     property bool blurBackground: false
 
     property int pushedPage: 0
+    
+    // Pending Web3 approval indicator (green dot on Wallet button)
+    property bool pendingApproval: false
+    
+    // Function to programmatically switch tabs
+    function setCurrentTab(index) {
+        if (index >= 0 && index < mainButtonsModel.length && pushedPage !== index) {
+            pushedPage = index
+            var pageUrl = mainButtonsModel[index].url
+            stackView.setInitialItem(pageUrl)
+            stackView.isDappLoad = false
+            console.log("[MainMenu] Switched to tab:", index)
+        }
+    }
+    
+    // Check if dApp is active in browser
+    property bool dAppActive: typeof browserModule !== "undefined" && browserModule && browserModule.browserVisible
 
     property var mainButtonsModel: [
         {
@@ -112,11 +129,38 @@ Item {
                 anchors.topMargin: 7 * guiApp.scaleFactor
                 spacing: 3 * guiApp.scaleFactor
 
-                Image {
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
-                    source: button0.isPushed? pathResources + pathTheme + "/icons/navigation/wallet_hover.svg":
-                                              pathResources + pathTheme + "/icons/navigation/wallet.svg"
-                    sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 24 * guiApp.scaleFactor
+                    Layout.preferredHeight: 24 * guiApp.scaleFactor
+                    
+                    Image {
+                        anchors.centerIn: parent
+                        source: button0.isPushed? pathResources + pathTheme + "/icons/navigation/wallet_hover.svg":
+                                                  pathResources + pathTheme + "/icons/navigation/wallet.svg"
+                        sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                    }
+                    
+                    // Green indicator when pending approval
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.topMargin: -2 * guiApp.scaleFactor
+                        anchors.rightMargin: -2 * guiApp.scaleFactor
+                        width: 10 * guiApp.scaleFactor
+                        height: 10 * guiApp.scaleFactor
+                        radius: 5 * guiApp.scaleFactor
+                        color: currTheme.lime
+                        visible: pendingApproval
+                        
+                        // Pulsing animation
+                        SequentialAnimation on opacity {
+                            running: pendingApproval
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0.5; duration: 600 }
+                            NumberAnimation { to: 1.0; duration: 600 }
+                        }
+                    }
                 }
 
                 Text {
@@ -242,12 +286,39 @@ Item {
         //         anchors.topMargin: 7 * guiApp.scaleFactor
         //         spacing: 3 * guiApp.scaleFactor
 
-        //         Image {
-        //             Layout.alignment: Qt.AlignHCenter | Qt.AlignvCenter
-        //             source: button3.isPushed? pathResources + pathTheme + "/icons/navigation/daps_hover.svg":
-        //                                       pathResources + pathTheme + "/icons/navigation/daps.svg"
-        //             sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
-        //         }
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 24 * guiApp.scaleFactor
+                    Layout.preferredHeight: 24 * guiApp.scaleFactor
+                    
+                    Image {
+                        anchors.centerIn: parent
+                        source: button3.isPushed? pathResources + pathTheme + "/icons/navigation/daps_hover.svg":
+                                                  pathResources + pathTheme + "/icons/navigation/daps.svg"
+                        sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+                    }
+                    
+                    // Green indicator when dApp is active
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.topMargin: -2 * guiApp.scaleFactor
+                        anchors.rightMargin: -2 * guiApp.scaleFactor
+                        width: 10 * guiApp.scaleFactor
+                        height: 10 * guiApp.scaleFactor
+                        radius: 5 * guiApp.scaleFactor
+                        color: "#4ade80"
+                        visible: dAppActive
+                        
+                        // Pulsing animation
+                        SequentialAnimation on opacity {
+                            running: dAppActive
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0.5; duration: 800 }
+                            NumberAnimation { to: 1.0; duration: 800 }
+                        }
+                    }
+                }
 
         //         Text {
         //             Layout.fillWidth: true

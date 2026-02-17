@@ -14,6 +14,7 @@ import "Dashboard/Components"
 import "MasterNode"
 import "Popups/Transactions"
 import "Popups/SrvDex"
+import "qrc:/commonComponents"
 
 Rectangle {
     id: mainWindow
@@ -144,10 +145,6 @@ Rectangle {
         }
     }
 
-    DapWebMessagePopup {
-        id: webPopup
-    }
-
     DapWeb3ErrorPopup {
         id: web3ErrorPopup
         // anchors.fill: parent
@@ -245,6 +242,68 @@ Rectangle {
         z: 10
     }
 
+    // Web3 Right Panel Overlay (slides inside right panel area)
+    // Must be declared here but positioned later after mainRowLayout
+    DapWeb3RightPanelOverlay {
+        id: web3Overlay
+        anchors.fill: parent
+        z: 100  // Above all content
+    }
+    
+    // Compatibility object for walletConnectPopup API
+    QtObject {
+        id: walletConnectPopupCompat
+        function open() { web3Overlay.openConnectPanel() }
+        function close() { web3Overlay.closeConnectPanel() }
+    }
+    property alias walletConnectPopup: walletConnectPopupCompat
+    
+    // Web3 module connections - use unified confirmation popup
+    Connections {
+        target: typeof web3Module !== "undefined" ? web3Module : null
+        enabled: typeof web3Module !== "undefined"
+        
+        function onProposalReceived(proposalInfo) {
+            console.log("[MainWindow] Session proposal received")
+            var bodyItems = [
+                { name: qsTr("dApp:"), info: proposalInfo.peerName || "Unknown" },
+                { name: qsTr("URL:"), info: proposalInfo.peerUrl || "", copyButton: true }
+            ]
+            // Add description if present
+            if (proposalInfo.peerDescription && proposalInfo.peerDescription !== "") {
+                bodyItems.push({ name: qsTr("Description:"), info: proposalInfo.peerDescription })
+            }
+            // Add certificate hash if present
+            if (proposalInfo.pKeyHashCert && proposalInfo.pKeyHashCert !== "") {
+                bodyItems.push({ name: qsTr("Certificate:"), info: proposalInfo.pKeyHashCert, copyButton: true })
+            }
+            // Add allowed methods if present
+            if (proposalInfo.allowedMethods && proposalInfo.allowedMethods.length > 0) {
+                bodyItems.push({ name: qsTr("Methods:"), info: proposalInfo.allowedMethods.join(", ") })
+            }
+            // Add session lifetime
+            if (proposalInfo.lifetimeDays && proposalInfo.lifetimeDays > 0) {
+                bodyItems.push({ name: qsTr("Session lifetime:"), info: qsTr("%1 days").arg(proposalInfo.lifetimeDays) })
+            }
+            var data = {
+                head: qsTr("Connection Request"),
+                body: bodyItems,
+                rawParams: proposalInfo,
+                confirmText: qsTr("Approve"),
+                cancelText: qsTr("Reject")
+            }
+            userConfirmationPopup.show(data, function() {
+                web3Module.approveProposal(proposalInfo.id)
+            }, function() {
+                web3Module.rejectProposal(proposalInfo.id)
+            })
+        }
+        
+        // NOTE: onApprovalRequired removed - all write commands now go through
+        // the unified flow: TransactionDispatcherIntegration → DapOperationUIManager 
+        // → onSendOperationDataToUI. This provides proper enrichment (fee, etc.)
+    }
+
     DapRemoveWalletPopup {
         id: removeWalletPopup
         anchors.fill: parent
@@ -263,9 +322,15 @@ Rectangle {
         id: awareSeedPhrasePopup
     }
 
-    DapTransactionInfoPopup {
-        id: transactionInfoPopup
+    // Unified User Confirmation Popup (for both UI transactions and Web3 requests)
+    // z: 200 - above web3Overlay (z: 100)
+    DapUserConfirmationPopup {
+        id: userConfirmationPopup
+        z: 200
     }
+    
+    // Legacy alias for compatibility
+    property alias transactionInfoPopup: userConfirmationPopup
 
     DapOutdatedWalletsPopup {
         id: outdatedWalletsPopup
@@ -429,12 +494,6 @@ Rectangle {
     }
     ListModel {
         id: dapModelTokens
-    }
-    ListModel {
-        id: dapMessageBuffer
-    }
-    ListModel {
-        id: dapMessageLogBuffer
     }
     ListModel {
         id: dapModelXchangeOrders
@@ -611,6 +670,8 @@ Rectangle {
                 showTab: true,
                 page: dAppsScreenPath
             });
+
+            // WalletConnect moved to Dashboard header button + Settings
 
             append({
                 tag: "Diagnostics",
@@ -1049,7 +1110,7 @@ Rectangle {
     }
 
     function updateTabsForNodeMode() {
-        var tabsHiddenInNodeMode = ["Orders", "Master Node", "dApps", "Diagnostics"];
+        var tabsHiddenInNodeMode = ["Orders", "Master Node", "Diagnostics"];
 
         for(var j = 0; j < modelMenuTab.count; ++j) 
         {
@@ -1112,9 +1173,6 @@ Rectangle {
 
     Connections {
         target: dapServiceController
-        function onRcvWebConenctRequest(site, index) {
-            logicMainApp.rcvWebConnectRequest(site, index);
-        }
         function onWebTransactionSuccessSignal(isSuccess) {
             if (isSuccess) {
                 showInfoNotification("Success", "check_icon.png");
@@ -1169,9 +1227,9 @@ Rectangle {
 
     Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data) {
-            transactionInfoPopup.transactionData = data;
-            transactionInfoPopup.visible = true;
+        function onSendOperationDataToUI(data) {
+            console.log("[MainWindow] Transaction data received, showing unified popup")
+            userConfirmationPopup.openWithData(data)
         }
     }
 

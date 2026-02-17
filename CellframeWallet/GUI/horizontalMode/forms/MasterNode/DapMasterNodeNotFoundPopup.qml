@@ -118,7 +118,7 @@ Item {
                 Text {
                     anchors.fill: parent
                     anchors.margins: 12 * guiApp.scaleFactor
-                    text: qsTr("⚠️ Your master node was not found in the list of master nodes. This may indicate that the node is inactive or has been removed from the network.\n\nIf you did not request this action, please contact technical support.")
+                    text: qsTr("Your master node was not found in the list of master nodes. This may indicate that the node is inactive or has been removed from the network.\n\nIf you did not request this action, please contact technical support.")
                     font: mainFont.dapFont.regular12
                     color: currTheme.orange
                     wrapMode: Text.WordWrap

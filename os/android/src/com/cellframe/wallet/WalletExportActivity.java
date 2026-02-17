@@ -1,14 +1,19 @@
 package com.cellframe.wallet;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.media.MediaScannerConnection;
 import android.content.ContentResolver;
 import android.database.Cursor;
 import android.provider.OpenableColumns;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import java.io.InputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -18,11 +23,183 @@ public class WalletExportActivity extends org.qtproject.qt.android.bindings.QtAc
     private static final String TAG = "WalletExportActivity";
     private static final int EXPORT_WALLET_REQUEST_CODE = 12345;
     private static final int IMPORT_WALLET_REQUEST_CODE = 12346;
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
+    
+    // Singleton instance for access from other classes
+    private static WalletExportActivity sInstance = null;
+    
+    public static WalletExportActivity getInstance() {
+        return sInstance;
+    }
     
     // Native methods
     public static native void handleExportResult(String walletName, String contentUri);
     public static native void handleImportResult(String tempFilePath, String originalUri);
     public static native void handleImportError(String error);
+    public static native void handleWalletConnectUri(String wcUri);
+    public static native void handleBrowserDeepLink(String action, String url);
+    
+    // Store pending URIs until Qt is ready
+    private static String pendingWcUri = null;
+    private static String pendingBrowserAction = null;
+    private static String pendingBrowserUrl = null;
+    private static boolean qtReady = false;
+    
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        sInstance = this;
+        
+        // Request notification permission on Android 13+
+        requestNotificationPermission();
+        
+        // Check if launched with deep link
+        Intent intent = getIntent();
+        handleDeepLink(intent);
+    }
+    
+    /**
+     * Request POST_NOTIFICATIONS permission on Android 13+
+     * This is required for showing notifications
+     */
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                Log.i(TAG, "Requesting POST_NOTIFICATIONS permission");
+                ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATION_PERMISSION);
+            } else {
+                Log.i(TAG, "POST_NOTIFICATIONS permission already granted");
+            }
+        }
+    }
+    
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        
+        if (requestCode == REQUEST_NOTIFICATION_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Log.i(TAG, "POST_NOTIFICATIONS permission granted");
+            } else {
+                Log.w(TAG, "POST_NOTIFICATIONS permission denied");
+            }
+        }
+    }
+    
+    @Override
+    public void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        
+        // Handle deep link when activity already exists
+        handleDeepLink(intent);
+    }
+    
+    private void handleDeepLink(Intent intent) {
+        if (intent == null) return;
+        
+        String action = intent.getAction();
+        Uri data = intent.getData();
+        
+        if (Intent.ACTION_VIEW.equals(action) && data != null) {
+            String scheme = data.getScheme();
+            
+            if ("wc".equals(scheme)) {
+                // WalletConnect URI: wc:topic@version?relay-protocol=irn&symKey=xxx
+                String wcUri = data.toString();
+                Log.i(TAG, "Received WalletConnect deep link: " + wcUri.substring(0, Math.min(50, wcUri.length())) + "...");
+                
+                if (qtReady) {
+                    // Qt is ready, call native method directly
+                    handleWalletConnectUri(wcUri);
+                } else {
+                    // Qt not ready yet, store for later
+                    pendingWcUri = wcUri;
+                    Log.i(TAG, "Qt not ready, storing WalletConnect URI for later");
+                }
+            } else if ("cellframewallet".equals(scheme)) {
+                // Cellframe Wallet deep link
+                // cellframewallet://browser?url=https://example.com
+                // cellframewallet://browser/open?url=https://example.com
+                // cellframewallet://connect?wc=xxx
+                String host = data.getHost();
+                String browserUrl = data.getQueryParameter("url");
+                
+                Log.i(TAG, "Received Cellframe deep link - host: " + host);
+                
+                if ("browser".equals(host)) {
+                    // Open URL in browser
+                    if (browserUrl != null && !browserUrl.isEmpty()) {
+                        if (qtReady) {
+                            handleBrowserDeepLink("open", browserUrl);
+                        } else {
+                            pendingBrowserAction = "open";
+                            pendingBrowserUrl = browserUrl;
+                            Log.i(TAG, "Qt not ready, storing browser URL for later");
+                        }
+                    } else {
+                        // Open browser home
+                        if (qtReady) {
+                            handleBrowserDeepLink("home", "");
+                        } else {
+                            pendingBrowserAction = "home";
+                            pendingBrowserUrl = "";
+                        }
+                    }
+                } else if ("connect".equals(host)) {
+                    // Connect to WalletConnect
+                    String wcParam = data.getQueryParameter("wc");
+                    if (wcParam != null && !wcParam.isEmpty()) {
+                        if (qtReady) {
+                            handleWalletConnectUri(wcParam);
+                        } else {
+                            pendingWcUri = wcParam;
+                        }
+                    }
+                }
+            } else if ("https".equals(scheme)) {
+                // App Link from cellframe.net
+                String host = data.getHost();
+                if ("cellframe.net".equals(host)) {
+                    String path = data.getPath();
+                    if (path != null && path.startsWith("/wallet")) {
+                        // Open dApp in browser
+                        String dappUrl = data.toString();
+                        if (qtReady) {
+                            handleBrowserDeepLink("open", dappUrl);
+                        } else {
+                            pendingBrowserAction = "open";
+                            pendingBrowserUrl = dappUrl;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // Called from Qt when ready to receive deep links
+    public static void setQtReady() {
+        qtReady = true;
+        Log.i(TAG, "Qt is ready to receive deep links");
+        
+        // Process pending WalletConnect URI if any
+        if (pendingWcUri != null) {
+            Log.i(TAG, "Processing pending WalletConnect URI");
+            handleWalletConnectUri(pendingWcUri);
+            pendingWcUri = null;
+        }
+        
+        // Process pending browser action if any
+        if (pendingBrowserAction != null) {
+            Log.i(TAG, "Processing pending browser action: " + pendingBrowserAction);
+            handleBrowserDeepLink(pendingBrowserAction, pendingBrowserUrl != null ? pendingBrowserUrl : "");
+            pendingBrowserAction = null;
+            pendingBrowserUrl = null;
+        }
+    }
     
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {

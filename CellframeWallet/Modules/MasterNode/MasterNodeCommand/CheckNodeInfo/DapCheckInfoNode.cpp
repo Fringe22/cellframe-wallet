@@ -1,4 +1,5 @@
 #include "DapCheckInfoNode.h"
+#include "DataManager/DapDataManager.h"
 #include "DapGetConfigData.h"
 #include "DapStakeListInfo.h"
 #include "DapWalletUpdateInfo.h"

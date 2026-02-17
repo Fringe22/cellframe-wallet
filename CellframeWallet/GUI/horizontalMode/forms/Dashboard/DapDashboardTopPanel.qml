@@ -7,6 +7,7 @@ import "../../"
 import "../"
 import "../controls" as Controls
 import "qrc:/widgets" as Widgets
+import "qrc:/widgets"
 import "Components"
 
 
@@ -150,6 +151,70 @@ Controls.DapTopPanel {
                 onClicked: {
                     if (walletSettingsPopup) {
                         walletSettingsPopup.show(isModel, statusProtected !== "");
+                    }
+                }
+            }
+        }
+
+        // WalletConnect button
+        Rectangle {
+            id: buttonWalletConnect
+            Layout.leftMargin: 8 * guiApp.scaleFactor
+            width: 32 * guiApp.scaleFactor
+            height: 32 * guiApp.scaleFactor
+            radius: 4
+            color: wcArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
+            visible: isNodeWorking && typeof web3Module !== "undefined"
+
+            // WalletConnect status indicator
+            // Unified API properties for WC status
+            property var wcStatus: (typeof web3Module !== "undefined" && web3Module) ? web3Module.protocolsStatus["walletconnect"] : null
+            property bool wcConnected: wcStatus ? wcStatus.connected : false
+            property bool hasActiveSessions: (typeof web3Module !== "undefined" && web3Module) ? web3Module.activeSessions.length > 0 : false
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.topMargin: 2 * guiApp.scaleFactor
+                anchors.rightMargin: 2 * guiApp.scaleFactor
+                width: 8 * guiApp.scaleFactor
+                height: 8 * guiApp.scaleFactor
+                radius: 4 * guiApp.scaleFactor
+                color: parent.hasActiveSessions ? "#22c55e" : (parent.wcConnected ? "#f59e0b" : "#6b7280")
+                visible: parent.wcConnected || parent.hasActiveSessions
+            }
+
+            DapImageRender {
+                anchors.centerIn: parent
+                width: 18 * guiApp.scaleFactor
+                height: 18 * guiApp.scaleFactor
+                source: pathResources + pathTheme + "/icons/web3/icon_link.svg"
+                sourceSize: Qt.size(18 * guiApp.scaleFactor, 18 * guiApp.scaleFactor)
+            }
+
+            Widgets.DapCustomToolTip {
+                visible: wcArea.containsMouse
+                contentText: {
+                    if (typeof web3Module === "undefined") return qsTr("Web3 Connect");
+                    if (parent.parent.hasActiveSessions) {
+                        return qsTr("Web3: %1 active session(s)").arg(web3Module.activeSessions.length);
+                    }
+                    return parent.parent.wcConnected ? 
+                        qsTr("Web3: Ready") : qsTr("Web3: Connect to dApp");
+                }
+                onVisibleChanged: {
+                    updatePos();
+                }
+            }
+
+            MouseArea {
+                id: wcArea
+                hoverEnabled: true
+                anchors.fill: parent
+
+                onClicked: {
+                    if (mainWindow.walletConnectPopup) {
+                        mainWindow.walletConnectPopup.open()
                     }
                 }
             }

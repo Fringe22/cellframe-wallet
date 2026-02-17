@@ -1,5 +1,6 @@
 #include "DapSrvStakeRewardCommand.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
+#include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -24,7 +25,7 @@ void DapSrvStakeRewardCommand::getReward(const QString &network, const QString &
     m_networkName = network;
     m_nodeAddr = nodeAddr;
     
-    DapTaskRunner::run("DapGetRewardCommand", request, this, &DapSrvStakeRewardCommand::respondReward);
+    AppCommandRunner::runWithSession("DapGetRewardCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapSrvStakeRewardCommand::respondReward);
 }
 
 void DapSrvStakeRewardCommand::respondReward(const QVariant &rcvData)

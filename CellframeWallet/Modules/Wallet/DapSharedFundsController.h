@@ -14,6 +14,10 @@
 
 class DapModuleWallet;
 
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class DapSharedFundsController : public QObject
 {
     Q_OBJECT
@@ -121,6 +125,10 @@ private:
 
     void sendWalletRequest();
     void sendInfoRequest();
+
+    // Session-aware command execution
+    void executeSharedList(const QVariantMap &args, CommandExecution::IExecutionSession* session);
+    void executeSharedInfo(const QVariantMap &args, CommandExecution::IExecutionSession* session);
 private:
     DapServiceController *s_serviceCtrl = nullptr;
     DapSharedFundsModel *m_sharedFundsModel = nullptr;

@@ -27,7 +27,8 @@ def should_ignore_file(filepath):
         return True
     
     # Check if file is in ignored directory
-    path_parts = filepath.split(os.sep)
+    # Git always uses forward slashes, normalize for cross-platform
+    path_parts = filepath.replace('\\', '/').split('/')
     for ignored_dir in IGNORED_DIRECTORIES:
         if ignored_dir in path_parts:
             return True
@@ -70,7 +71,7 @@ def file_has_cyrillic(filepath):
                             if char in '"\'':
                                 if not in_quotes:
                                     in_quotes = True
-                                    quote_char = char
+                                    quote_char = cha
                                 elif char == quote_char:
                                     in_quotes = False
                                     quote_char = None

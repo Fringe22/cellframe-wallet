@@ -1,10 +1,11 @@
+#include "NodeGlobals.h"
 #include "DapSrvStakeInvalidateStage.h"
 #include "../DapTypes/DapCoin.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "DapDataManager.h"
-#include "Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "DapWalletPathDefines.h"
-#include "DapTransactionRunner.h"
+#include "handlers/Core/SessionRegistry.h"
 
 DapSrvStakeInvalidateStage::DapSrvStakeInvalidateStage()
     :DapAbstractMasterNodeCommand()
@@ -56,12 +57,7 @@ void DapSrvStakeInvalidateStage::stakeInvalidate(const QVariantMap& masterNodeIn
                             ,{Dap::KeysParam::DATA_PATH, Dap::WalletDefines::WalletStorage::DATA_PATH}
                         };
     
-    DapTransactionRunner::run(
-        "DapTxStakeInvalidate",
-        request,
-        this,
-        &DapSrvStakeInvalidateStage::respondStakeInvalidate
-    );
+    AppCommandRunner::runUI("DapTxStakeInvalidate", request, this, &DapSrvStakeInvalidateStage::respondStakeInvalidate);
 }
 
 void DapSrvStakeInvalidateStage::checkStakeInvalidate(const QVariantMap& masterNodeInfo)
@@ -86,7 +82,7 @@ void DapSrvStakeInvalidateStage::checkStake()
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
 
-        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapSrvStakeInvalidateStage::respondCheckStakeDelegate);
+        AppCommandRunner::runWithSession("DapCheckQueueTransactionCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapSrvStakeInvalidateStage::respondCheckStakeDelegate);
     }
     else
     {
@@ -164,7 +160,7 @@ void DapSrvStakeInvalidateStage::mempoolCheck()
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                                ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_INVALIDATE_HASH_KEY).toString()}};
 
-        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapSrvStakeInvalidateStage::respondMempoolCheck);
+        AppCommandRunner::runWithSession("MempoolCheckCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapSrvStakeInvalidateStage::respondMempoolCheck);
     }
     else
     {

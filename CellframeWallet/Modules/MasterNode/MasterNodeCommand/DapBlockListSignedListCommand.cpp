@@ -1,5 +1,6 @@
 #include "DapBlockListSignedListCommand.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
+#include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -18,7 +19,7 @@ void DapBlockListSignedListCommand::getBlockListSigned(const QString& network, c
                           {Dap::KeysParam::PKEY_HASH, pKeyHash}};
     m_networkName = network;
     m_pKeyHash = pKeyHash;
-    DapTaskRunner::run("DapBlockListSignedCommand", request, this, &DapBlockListSignedListCommand::respondBlockListSigned);
+    AppCommandRunner::runWithSession("DapBlockListSignedCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapBlockListSignedListCommand::respondBlockListSigned);
 }
 
 void DapBlockListSignedListCommand::respondBlockListSigned(const QVariant& rcvData)

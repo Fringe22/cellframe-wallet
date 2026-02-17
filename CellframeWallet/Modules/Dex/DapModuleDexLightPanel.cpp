@@ -1,3 +1,4 @@
+#include "NodeGlobals.h"
 #include "DapModuleDexLightPanel.h"
 #include "DataManager/DapDataManager.h"
 #include <QJsonValue>

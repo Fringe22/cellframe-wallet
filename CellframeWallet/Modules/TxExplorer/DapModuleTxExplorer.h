@@ -12,6 +12,10 @@
 #include "DapHistoryCacheManager.h"
 #include <QMutableListIterator>
 
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class DapModuleTxExplorer : public DapAbstractModule
 {
     Q_OBJECT
@@ -44,6 +48,7 @@ protected slots:
     virtual void cleareData();
     void slotDataIsLoadReset();
     void slotFiltrNetworkAccept();
+    virtual void setHistoryModel(const QVariant &rcvData);
 
 protected:
     bool updateModelBySaves();
@@ -55,8 +60,10 @@ private slots:
     void onNewTransactionsFound(const QString& walletName, const QString& address, int newCount);
     void walletInfoChangedSlot(const QString& walletName, const QString& networkName);
     void deleteNetworksSlot(const QStringList& list);
+    void slotHistoryUpdate();
 
 private:
+    void executeUpdateHistory();
     void updateModel(const QString& walletName);
     void initConnect();
     void initCacheManager();
@@ -65,6 +72,9 @@ private:
     bool isHorizontalMode() const;
     QStringList getCurrentNetworks() const;
     DapWalletsManager *getWalletManager() const;
+    HistoryItem getItemFromValue(const QJsonObject &value);
+    HistoryList getFullList(const QString &walletName);
+    QString getNewLastNetwork();
 
 protected:
     DapHistoryCacheManager* m_cacheManager = nullptr;
@@ -75,6 +85,23 @@ protected:
 
     // Cache for last known addresses to avoid redundant updates
     QList<DapHistoryCacheManager::WalletAddressInfo> m_lastAddresses;
+
+    // Timer-based history update members
+    QTimer *m_timerHistoryUpdate = new QTimer(this);
+    QTimer *m_alarmHistoryRequest = new QTimer(this);
+    QString m_lastWalletName;
+    QStringList m_lastNetworkName;
+    bool isSendReqeust = false;
+    
+    // Storage for wallet history data
+    struct HistorySaves {
+        QMap<QString, QByteArray> testCash;  // network -> cached raw response
+        QMap<QString, HistoryList> history;  // network -> history items
+    };
+    QMap<QString, HistorySaves> m_listsWallets;
+
+    static const int TIME_OUT_HISTORY_UPDATE = 30000;
+    static const int TIME_OUT_ALARM_HISTORY = 60000;
 };
 
 #endif // DAPMODULETXEXPLORER_H

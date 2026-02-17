@@ -12,6 +12,11 @@
 
 class DapModulesController;
 
+// Forward declaration for session support
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class DapModuleCertificates : public DapAbstractModule
 {
     Q_OBJECT
@@ -20,6 +25,7 @@ public:
     explicit DapModuleCertificates(DapModulesController *parent);
     ~DapModuleCertificates();
 
+    // ==================== QML API (uses UI session) ====================
     Q_INVOKABLE void createCertificate(const QVariantMap& data);
     Q_INVOKABLE void copyCertificate(const QString& path, const QString& distPath);
     Q_INVOKABLE void removeCertificate(const QString& path);
@@ -33,6 +39,15 @@ public:
     Q_INVOKABLE void signCsr();
 
     Q_INVOKABLE bool dataCheck(const QVariantMap& params);
+
+    // ==================== Programmatic API (explicit session) ====================
+    // For Web3, background tasks, or other modules that need to specify session
+    void createCertificate(const QVariantMap& data, CommandExecution::IExecutionSession* session);
+    void copyCertificate(const QString& path, const QString& distPath, CommandExecution::IExecutionSession* session);
+    void removeCertificate(const QString& path, CommandExecution::IExecutionSession* session);
+    void exportCertificate(const QString& path, CommandExecution::IExecutionSession* session);
+    void getCertificateList(CommandExecution::IExecutionSession* session);
+    void dumpCertificate(const QVariantMap& params, CommandExecution::IExecutionSession* session);
 
     DapGenericModel<DapCertificateItem>* certificatesModel() const { return m_certificatesModel; }
     DapCertificatesProxyModel* certificatesProxyModel() const { return m_certificatesProxyModel; }
@@ -71,6 +86,16 @@ private slots:
 
     void clearData();
 private:
+    // ==================== Internal implementation (with session) ====================
+    void executeCreateCertificate(const QVariantMap& data, CommandExecution::IExecutionSession* session);
+    void executeCopyCertificate(const QString& path, const QString& distPath, CommandExecution::IExecutionSession* session);
+    void executeRemoveCertificate(const QString& path, CommandExecution::IExecutionSession* session);
+    void executeExportCertificate(const QString& path, CommandExecution::IExecutionSession* session);
+    void executeGetCertificateList(CommandExecution::IExecutionSession* session);
+    void executeDumpCertificate(const QVariantMap& params, CommandExecution::IExecutionSession* session);
+    void executeGenerateCsr(CommandExecution::IExecutionSession* session);
+    void executeSignCsr(CommandExecution::IExecutionSession* session);
+
     void processCertificateListResult(const QVariant& result);
     void updateCertificateDetails(const QVariant& result);
     QString determinePrivacy(const int accessKeyType) const;

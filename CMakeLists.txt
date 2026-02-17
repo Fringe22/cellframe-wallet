@@ -55,35 +55,30 @@ set(CMAKE_AUTOUIC ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Core Qt components
+set(QT_CORE_COMPONENTS
+    Core
+    Gui
+    Widgets
+    Quick
+    Qml
+    Svg
+    Network
+    WebSockets
+    Core5Compat
+    LabsSettings
+    QuickControls2
+)
+
 if(NOT IOS)
-    find_package(Qt6 REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Quick
-        Qml
-        Svg
-        Network
-        Core5Compat
-        LabsSettings
-        QuickControls2
-        Core5Compat
-        Test
-    )
+    find_package(Qt6 REQUIRED COMPONENTS ${QT_CORE_COMPONENTS} Test)
 else()
-    find_package(Qt6 REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Quick
-        Qml
-        Svg
-        Network
-        Core5Compat
-        LabsSettings
-        QuickControls2
-        Core5Compat
-    )
+    find_package(Qt6 REQUIRED COMPONENTS ${QT_CORE_COMPONENTS})
+endif()
+
+# Qt6::Multimedia and QtWebView required on mobile platforms
+if(ANDROID OR IOS)
+    find_package(Qt6 REQUIRED COMPONENTS Multimedia WebView)
 endif()
 
 # Fix for macOS SDK 26.0+: AGL framework was removed by Apple
@@ -154,6 +149,23 @@ file(GLOB_RECURSE SOURCES
     CellframeWallet/*.c
 )
 
+# Add Objective-C++ sources for macOS/iOS
+if(APPLE)
+    file(GLOB_RECURSE OBJ_SOURCES
+        CellframeWallet/*.mm
+        CellframeWallet/*.m
+    )
+    # Exclude platform-specific files that don't belong to current target
+    if(NOT IOS)
+        # Exclude iOS-specific files when building for macOS
+        list(FILTER OBJ_SOURCES EXCLUDE REGEX ".*/os/ios/.*")
+    else()
+        # Exclude macOS-specific files when building for iOS
+        list(FILTER OBJ_SOURCES EXCLUDE REGEX ".*/os/macos/.*")
+    endif()
+    list(APPEND SOURCES ${OBJ_SOURCES})
+endif()
+
 file(GLOB_RECURSE HEADERS
     CellframeWallet/*.h
     CellframeWallet/*.hpp
@@ -161,7 +173,6 @@ file(GLOB_RECURSE HEADERS
 
 # Files with cyclic dependencies must be compiled in main app
 list(APPEND SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/Factory/DapCommandRegistrar.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/DapDictionaryCommand.cpp
 )
 # Exclude test files from main sources (tests are compiled separately)
@@ -198,10 +209,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     message(STATUS "  IOS_PLATFORM: ${IOS_PLATFORM}")
     message(STATUS "  CMAKE_TOOLCHAIN_FILE: ${CMAKE_TOOLCHAIN_FILE}")
     
-    # Check for simulator indicators
-    if(CMAKE_OSX_SYSROOT MATCHES "iPhoneSimulator" OR 
-       CMAKE_OSX_SYSROOT MATCHES "Simulator" OR
-       (DEFINED IOS_PLATFORM AND IOS_PLATFORM STREQUAL "SIMULATOR") OR
+    # Check for simulator indicators (case-insensitive matching)
+    string(TOLOWER "${CMAKE_OSX_SYSROOT}" CMAKE_OSX_SYSROOT_LOWER)
+    string(TOLOWER "${IOS_PLATFORM}" IOS_PLATFORM_LOWER)
+    if(CMAKE_OSX_SYSROOT_LOWER MATCHES "iphonesimulator" OR 
+       CMAKE_OSX_SYSROOT_LOWER MATCHES "simulator" OR
+       IOS_PLATFORM_LOWER STREQUAL "simulator" OR
        (DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "ios_simulator"))
         set(IOS_SIMULATOR TRUE)
         message(STATUS "- Detected iOS Simulator build")
@@ -264,6 +277,12 @@ add_subdirectory(cpp-cellframe/node_globals)
 add_subdirectory(cpp-cellframe/NodeQmlWrapper)
 add_subdirectory(cellframe-ui-sdk)
 
+# WalletConnect Project ID (uses OpenSSL for cryptography - no additional dependencies)
+if(NOT DEFINED WC_PROJECT_ID)
+    set(WC_PROJECT_ID "e78dd2a157a84183ab788e65b473193c" CACHE STRING "WalletConnect Cloud Project ID")
+endif()
+message(STATUS "WalletConnect Project ID: ${WC_PROJECT_ID}")
+
 target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Core
     Qt6::Gui
@@ -272,6 +291,7 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     Qt6::Qml
     Qt6::Svg
     Qt6::Network
+    Qt6::WebSockets
     Qt6::Core5Compat
     Qt6::QuickControls2
     cellframe-sdk
@@ -281,11 +301,17 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     dap-ui-fs
     dap-ui-zip
     sdk-interface
+    dap-qrscanner
     dap-node-globals
     dap-node-qml-wrapper
     dap-wallet-autocomplete
     ${OPENSSL_LIBRARIES}
 )
+
+# Camera QR scanner support is configured in buildconfigs/android.cmake and buildconfigs/ios.cmake
+
+# WalletConnect compile definitions
+target_compile_definitions(Cellframe-Wallet PRIVATE WC_PROJECT_ID="${WC_PROJECT_ID}")
 
 # Add a custom target to run the tests at the very end of the build
 # add_custom_target(run_all_tests ALL
@@ -361,4 +387,55 @@ if(NOT IOS)
     else()
         message(STATUS "No tests enabled. Set BUILD_*_TESTS=ON to enable tests.")
     endif()
+endif()
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FORCE LOAD FOR STATIC COMMAND REGISTRATION
+# 
+# Handler libraries use REGISTER_COMMAND_* macros for auto-registration.
+# Static libraries strip unreferenced object files, so we need to force
+# the linker to include all objects from these libraries.
+# 
+# This must be at the end of CMakeLists after all targets are defined.
+# ═══════════════════════════════════════════════════════════════════════════════
+set(HANDLER_LIBS_WITH_REGISTRATION
+    dap-handlers-certificate
+    dap-handlers-certificate-manager
+    dap-handlers-history
+    dap-handlers-mempool
+    dap-handlers-misc
+    dap-handlers-net
+    dap-handlers-netsrv
+    dap-handlers-node
+    dap-handlers-poll
+    dap-handlers-queue
+    dap-handlers-remove
+    dap-handlers-srvstake
+    dap-handlers-transactions
+    dap-handlers-txcond
+    dap-handlers-vpn
+    dap-handlers-wallet
+    dap-handlers-web3
+    dap-handlers-xchange
+)
+
+if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    foreach(LIB ${HANDLER_LIBS_WITH_REGISTRATION})
+        if(TARGET ${LIB})
+            target_link_options(Cellframe-Wallet PRIVATE
+                "SHELL:-Wl,-force_load,$<TARGET_FILE:${LIB}>"
+            )
+        endif()
+    endforeach()
+    message(STATUS "Applied -force_load for macOS handler libraries")
+elseif(UNIX AND NOT APPLE)
+    # Linux: wrap with --whole-archive
+    foreach(LIB ${HANDLER_LIBS_WITH_REGISTRATION})
+        if(TARGET ${LIB})
+            target_link_options(Cellframe-Wallet PRIVATE
+                "SHELL:-Wl,--whole-archive,$<TARGET_FILE:${LIB}>,--no-whole-archive"
+            )
+        endif()
+    endforeach()
+    message(STATUS "Applied --whole-archive for Linux handler libraries")
 endif()

@@ -101,11 +101,21 @@ private:
 class DapModuledApps : public DapAbstractModule
 {
     Q_OBJECT
+    
+    // Web dApps list (Bridge, Stake, etc.)
+    Q_PROPERTY(QVariantList webDapps READ webDapps CONSTANT)
+    
 public:
     explicit DapModuledApps(DapModulesController *parent = nullptr);
     ~DapModuledApps();
 
     Q_INVOKABLE void updateListdApps();
+    
+    /**
+     * @brief Get list of web dApps (hardcoded for now)
+     * @return List of {name, description, url, icon} objects
+     */
+    QVariantList webDapps() const;
 
 public slots:
     void addLocalPlugin(QVariant path);

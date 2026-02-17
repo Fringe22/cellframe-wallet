@@ -9,7 +9,7 @@
 	<key>CFBundleIconFile</key>
 	<string>icon_macos.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.demlabs.Cellframe-Wallet</string>
+	<string>net.cellframe.wallet</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleSignature</key>

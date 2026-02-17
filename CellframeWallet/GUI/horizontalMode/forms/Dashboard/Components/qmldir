@@ -1,0 +1,10 @@
+module Dashboard.Components
+DapExportWalletPopup 1.0 DapExportWalletPopup.qml
+DapRemoveWalletPopup 1.0 DapRemoveWalletPopup.qml
+DapWalletsControllerPopup 1.0 DapWalletsControllerPopup.qml
+DapWalletSettingsPopup 1.0 DapWalletSettingsPopup.qml
+AddHashComponent 1.0 AddHashComponent.qml
+KeyValueRow 1.0 KeyValueRow.qml
+SharedFundsScreen 1.0 SharedFundsScreen.qml
+TokensScreen 1.0 TokensScreen.qml
+

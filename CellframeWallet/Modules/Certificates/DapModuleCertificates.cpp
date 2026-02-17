@@ -1,9 +1,11 @@
+#include "NodeGlobals.h"
 #include "DapModuleCertificates.h"
 #include "DapWalletPathDefines.h"
 #include "Modules/DapModulesController.h"
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "CellframeNodeConfig.h"
 #include "Helpers/CommandKeys.h"
+#include "handlers/Core/SessionRegistry.h"
 #include <QFile>
 #include <QDebug>
 #include <QSet>
@@ -59,7 +61,8 @@ void DapModuleCertificates::setStatusProcessing(bool status)
         if(!wasProcessing)
         {
             qDebug() << "[DapModuleCertificates] Trigger initial getCertificateList on start";
-            getCertificateList();
+            // Startup initialization - use System session (not user-initiated)
+            executeGetCertificateList(CommandExecution::SessionRegistry::instance()->systemSession());
         }
         m_certListTimer->start(TIMEOUT_CHECK_CERT_LIST);
     }
@@ -71,23 +74,49 @@ void DapModuleCertificates::setStatusProcessing(bool status)
     }
 }
 
+// ==================== QML API (UI Session) ====================
+
 void DapModuleCertificates::createCertificate(const QVariantMap& data)
+{
+    executeCreateCertificate(data, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+// ==================== Programmatic API (Explicit Session) ====================
+
+void DapModuleCertificates::createCertificate(const QVariantMap& data, CommandExecution::IExecutionSession* session)
+{
+    executeCreateCertificate(data, session);
+}
+
+// ==================== Internal Implementation ====================
+
+void DapModuleCertificates::executeCreateCertificate(const QVariantMap& data, CommandExecution::IExecutionSession* session)
 {
     QVariantMap params = data;
     QString storage = params.value("storage").toString();
     params.remove("storage");
     if(storage == "Node")
     {
-        DapTaskRunner::run("CreateCertificateCommand", params, this, &DapModuleCertificates::createCertificateSlot);
+        AppCommandRunner::runWithSession("CreateCertificateCommand", params, session, this, &DapModuleCertificates::createCertificateSlot);
     }
     else
     {
         params.insert(Dap::KeysParam::PATH_CERT, Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
-        DapTaskRunner::run("CreateCertificateDirectCommand", params, this, &DapModuleCertificates::createCertificateSlot);
+        AppCommandRunner::runWithSession("CreateCertificateDirectCommand", params, session, this, &DapModuleCertificates::createCertificateSlot);
     }
 }
 
 void DapModuleCertificates::copyCertificate(const QString& path, const QString& distPath)
+{
+    executeCopyCertificate(path, distPath, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::copyCertificate(const QString& path, const QString& distPath, CommandExecution::IExecutionSession* session)
+{
+    executeCopyCertificate(path, distPath, session);
+}
+
+void DapModuleCertificates::executeCopyCertificate(const QString& path, const QString& distPath, CommandExecution::IExecutionSession* session)
 {
     auto cert = parsePath(path);
     if(!cert.first.isEmpty() && !cert.second.isEmpty())
@@ -105,7 +134,7 @@ void DapModuleCertificates::copyCertificate(const QString& path, const QString& 
         QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
                                ,{Dap::KeysParam::PATH_CERT, cert.second}
                                ,{Dap::KeysParam::PATH_CERT_DIST, destinationPath}};
-        DapTaskRunner::run("CopyCertificateCommand", request, this, &DapModuleCertificates::copyCertificateSlot);
+        AppCommandRunner::runWithSession("CopyCertificateCommand", request, session, this, &DapModuleCertificates::copyCertificateSlot);
     }
     else
     {
@@ -180,6 +209,16 @@ void DapModuleCertificates::exportCertificateToDirectory(const QString& certFile
 
 void DapModuleCertificates::removeCertificate(const QString& path)
 {
+    executeRemoveCertificate(path, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::removeCertificate(const QString& path, CommandExecution::IExecutionSession* session)
+{
+    executeRemoveCertificate(path, session);
+}
+
+void DapModuleCertificates::executeRemoveCertificate(const QString& path, CommandExecution::IExecutionSession* session)
+{
     auto cert = parsePath(path);
     if(!cert.first.isEmpty() && !cert.second.isEmpty())
     {
@@ -187,7 +226,7 @@ void DapModuleCertificates::removeCertificate(const QString& path)
         QVariantMap params;
         params.insert(Dap::KeysParam::CERT_NAME, cert.first);
         params.insert(Dap::KeysParam::PATH_CERT, cert.second);
-        DapTaskRunner::run("DeleteCertificateCommand", params, this, &DapModuleCertificates::removeCertificateSlot);
+        AppCommandRunner::runWithSession("DeleteCertificateCommand", params, session, this, &DapModuleCertificates::removeCertificateSlot);
     }
     else
     {
@@ -197,6 +236,16 @@ void DapModuleCertificates::removeCertificate(const QString& path)
 }
 
 void DapModuleCertificates::exportCertificate(const QString& path)
+{
+    executeExportCertificate(path, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::exportCertificate(const QString& path, CommandExecution::IExecutionSession* session)
+{
+    executeExportCertificate(path, session);
+}
+
+void DapModuleCertificates::executeExportCertificate(const QString& path, CommandExecution::IExecutionSession* session)
 {
     auto cert = parsePath(path);
     if(!cert.first.isEmpty() && !cert.second.isEmpty())
@@ -215,12 +264,12 @@ void DapModuleCertificates::exportCertificate(const QString& path)
 
         if(inside)
         {
-            DapTaskRunner::run("ExportPublicCertificateToFileCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+            AppCommandRunner::runWithSession("ExportPublicCertificateToFileCommand", params, session, this, &DapModuleCertificates::exportCertificateSlot);
         }
         else
         {
             params.insert(Dap::KeysParam::PATH_CERT_DIST, Dap::WalletDefines::WalletStorage::SHARE_CA_DIR);
-            DapTaskRunner::run("ExportPublicCertificateToFileDirectCommand", params, this, &DapModuleCertificates::exportCertificateSlot);
+            AppCommandRunner::runWithSession("ExportPublicCertificateToFileDirectCommand", params, session, this, &DapModuleCertificates::exportCertificateSlot);
         }
     }
     else
@@ -232,26 +281,56 @@ void DapModuleCertificates::exportCertificate(const QString& path)
 
 void DapModuleCertificates::getCertificateList()
 {
+    executeGetCertificateList(CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::getCertificateList(CommandExecution::IExecutionSession* session)
+{
+    executeGetCertificateList(session);
+}
+
+void DapModuleCertificates::executeGetCertificateList(CommandExecution::IExecutionSession* session)
+{
     QVariantMap params;
     params.insert(Dap::KeysParam::CUSTOM_PATHS, certificateDirectories());
-    DapTaskRunner::run("GetCertificateListCommand", params, this, &DapModuleCertificates::getCertificateListSlot);
+    AppCommandRunner::runWithSession("GetCertificateListCommand", params, session, this, &DapModuleCertificates::getCertificateListSlot);
 }
 
 void DapModuleCertificates::dumpCertificate(const QVariantMap& params)
 {
-    DapTaskRunner::run("DumpCertificateCommand", params, this, &DapModuleCertificates::dumpCertificateSlot);
+    executeDumpCertificate(params, CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::dumpCertificate(const QVariantMap& params, CommandExecution::IExecutionSession* session)
+{
+    executeDumpCertificate(params, session);
+}
+
+void DapModuleCertificates::executeDumpCertificate(const QVariantMap& params, CommandExecution::IExecutionSession* session)
+{
+    AppCommandRunner::runWithSession("DumpCertificateCommand", params, session, this, &DapModuleCertificates::dumpCertificateSlot);
 }
 
 void DapModuleCertificates::generateCsr()
 {
+    executeGenerateCsr(CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::executeGenerateCsr(CommandExecution::IExecutionSession* session)
+{
     QVariantMap params;
-    DapTaskRunner::run("GenerateCsrCommand", params, this, &DapModuleCertificates::generateCsrSlot);
+    AppCommandRunner::runWithSession("GenerateCsrCommand", params, session, this, &DapModuleCertificates::generateCsrSlot);
 }
 
 void DapModuleCertificates::signCsr()
 {
+    executeSignCsr(CommandExecution::SessionRegistry::instance()->uiSession());
+}
+
+void DapModuleCertificates::executeSignCsr(CommandExecution::IExecutionSession* session)
+{
     QVariantMap params;
-    DapTaskRunner::run("SignCsrCommand", params, this, &DapModuleCertificates::signCsrSlot);
+    AppCommandRunner::runWithSession("SignCsrCommand", params, session, this, &DapModuleCertificates::signCsrSlot);
 }
 
 bool DapModuleCertificates::dataCheck(const QVariantMap &params)
@@ -395,7 +474,8 @@ void DapModuleCertificates::onWatchedDirectoryChanged(const QString& path)
     Q_UNUSED(path)
     m_lastChange = QDateTime::currentDateTime();
     qDebug() << "[DapModuleCertificates] Filesystem change detected, refreshing certificates";
-    getCertificateList();
+    // System event - use System session (not user-initiated)
+    executeGetCertificateList(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleCertificates::onTimerCheckCertList()
@@ -404,7 +484,8 @@ void DapModuleCertificates::onTimerCheckCertList()
         return;
 
     qDebug() << "[DapModuleCertificates] [onTimerCheckCertList] refreshing certificates";
-    getCertificateList();
+    // Timer event - use System session (background task)
+    executeGetCertificateList(CommandExecution::SessionRegistry::instance()->systemSession());
 }
 
 void DapModuleCertificates::clearData()

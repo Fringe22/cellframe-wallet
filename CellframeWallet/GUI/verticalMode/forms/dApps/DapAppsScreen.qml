@@ -5,15 +5,12 @@ import Qt.labs.platform 1.0
 import QtQuick.Controls 2.2
 import "qrc:/widgets"
 import "../../"
+import "../controls"
 import "RightPanel"
 
 Page
 {
-//    property alias dapFrameApps: frameApps
     property alias dapListViewApps: listViewDapps
-//    property alias dapDownloadPanel: downloadRightPanel
-//    property alias dapDefaultRightPanel: defaultRightPanel
-
     property string currentPlugin:""
     property string currentFiltr:qsTr("Both")
 
@@ -24,98 +21,272 @@ Page
 
     background: Rectangle{color: currTheme.mainBackground}
 
-    ColumnLayout{
+    Flickable {
         anchors.fill: parent
-        spacing: 0
-
-        DapDappsTopPanel{
-            Layout.fillWidth: true
-            Layout.topMargin: 20 * guiApp.scaleFactor
-            Layout.leftMargin: 16 * guiApp.scaleFactor
-            Layout.rightMargin: 16 * guiApp.scaleFactor
-            height: 32 * guiApp.scaleFactor
-
-            itemWidthEnabled: true
-            itemWidth: 90 * guiApp.scaleFactor
-
-            onSelected:
-            {
-                currentFiltr = status
-                updateFiltr(status)
-            }            
+        contentHeight: mainColumn.height
+        clip: true
+        
+        ScrollBar.vertical: ScrollBar {
+            active: true
+            interactive: true
         }
 
-        ListView{
-            id: listViewDapps
-            Layout.topMargin: 20 * guiApp.scaleFactor
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            model: dapAppsModel
-            clip: true
-            spacing: 20 * guiApp.scaleFactor
+        ColumnLayout {
+            id: mainColumn
+            width: parent.width
+            spacing: 0
 
-            ScrollBar.vertical: ScrollBar{
-                active: true
-                interactive: true
-            }
-
-            delegate: delegateDapps
-
-        }
-
-        DapButton
-        {
-            visible: false //todo
-            Layout.margins: 16 * guiApp.scaleFactor
-            Layout.fillWidth: true
-
-            Layout.minimumHeight: 36 * guiApp.scaleFactor
-            Layout.maximumHeight: 36 * guiApp.scaleFactor
-
-            textButton: qsTr("Add dApp")
-
-            implicitHeight: 36 * guiApp.scaleFactor
-            fontButton: mainFont.dapFont.medium14
-            horizontalAligmentText: Text.AlignHCenter
-
-            FileDialog {
-                id: dialogSelectPlug
-                title: qsTr("Please choose a *.zip file")
-                folder: "~"
-                visible: false
-                nameFilters: [qsTr("Zip files (*.zip)"), "All files (*.*)"]
-                defaultSuffix: "qml"
-                onAccepted:
-                {
-                    // var test = decodeURIComponent(dialogSelectPlug.files[0])
-                    dAppsModule.addLocalPlugin(dialogSelectPlug.files[0]);
+            // ==================== WEB DAPPS SECTION ====================
+            Item {
+                id: webDappsHeader
+                Layout.fillWidth: true
+                Layout.topMargin: 20 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                height: 24 * guiApp.scaleFactor
+                visible: webDappsModel.count > 0
+                
+                Text {
+                    anchors.fill: parent
+                    font: mainFont.dapFont.bold14
+                    color: currTheme.white
+                    verticalAlignment: Qt.AlignVCenter
+                    text: qsTr("Web dApps")
                 }
             }
-            onClicked:
-            {
-                dialogSelectPlug.open()
+
+            // Web dApps list
+            ColumnLayout {
+                id: webDappsList
+                Layout.fillWidth: true
+                Layout.topMargin: 12 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                visible: webDappsModel.count > 0
+                spacing: 12 * guiApp.scaleFactor
+
+                Repeater {
+                    model: webDappsModel
+                    
+                    delegate: Item {
+                        Layout.fillWidth: true
+                        height: 80 * guiApp.scaleFactor
+
+                        Rectangle {
+                            id: webDappRect
+                            anchors.fill: parent
+                            color: webDappArea.pressed ? currTheme.mainButtonColorNormal0 : currTheme.secondaryBackground
+                            radius: 12 * guiApp.scaleFactor
+                        }
+
+                        InnerShadow {
+                            anchors.fill: webDappRect
+                            radius: 3
+                            samples: 10
+                            horizontalOffset: 2
+                            verticalOffset: 2
+                            color: currTheme.reflection
+                            opacity: 0.51
+                            source: webDappRect
+                            cached: true
+                            fast: true
+                        }
+                        
+                        DropShadow {
+                            anchors.fill: webDappRect
+                            radius: 10
+                            samples: 10
+                            horizontalOffset: 4
+                            verticalOffset: 4
+                            color: currTheme.shadowMain
+                            opacity: 0.18
+                            source: webDappRect
+                            cached: true
+                            fast: true
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 12 * guiApp.scaleFactor
+                            spacing: 12 * guiApp.scaleFactor
+
+                            // Icon
+                            Rectangle {
+                                Layout.preferredWidth: 48 * guiApp.scaleFactor
+                                Layout.preferredHeight: 48 * guiApp.scaleFactor
+                                radius: 8 * guiApp.scaleFactor
+                                color: "#3b82f6"
+                                
+                                // Show icon if available, otherwise show first letter
+                                DapImageRender {
+                                    anchors.centerIn: parent
+                                    width: 28 * guiApp.scaleFactor
+                                    height: 28 * guiApp.scaleFactor
+                                    visible: model.icon && model.icon !== ""
+                                    source: model.icon ? pathResources + pathTheme + "/icons/web3/" + model.icon : ""
+                                    sourceSize: Qt.size(28 * guiApp.scaleFactor, 28 * guiApp.scaleFactor)
+                                }
+                                
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: !model.icon || model.icon === ""
+                                    text: model.name.charAt(0).toUpperCase()
+                                    font: mainFont.dapFont.bold18
+                                    color: "white"
+                                }
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                spacing: 2 * guiApp.scaleFactor
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: model.name
+                                    font: mainFont.dapFont.medium16
+                                    color: currTheme.white
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: model.description
+                                    font: mainFont.dapFont.regular12
+                                    color: currTheme.gray
+                                    elide: Text.ElideRight
+                                    maximumLineCount: 1
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: model.url
+                                    font: mainFont.dapFont.light10
+                                    color: "#3b82f6"
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            // External link arrow
+                            DapImageRender {
+                                width: 20 * guiApp.scaleFactor
+                                height: 20 * guiApp.scaleFactor
+                                source: pathResources + pathTheme + "/icons/web3/icon_external_link.svg"
+                                sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
+                            }
+                        }
+
+                        MouseArea {
+                            id: webDappArea
+                            anchors.fill: parent
+                            
+                            onClicked: {
+                                dapAppsTab.openWebDapp(model.url)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ==================== NATIVE DAPPS SECTION ====================
+            // Section header for native dApps
+            Item {
+                id: nativeDappsHeader
+                Layout.fillWidth: true
+                Layout.topMargin: 24 * guiApp.scaleFactor
+                Layout.leftMargin: 16 * guiApp.scaleFactor
+                Layout.rightMargin: 16 * guiApp.scaleFactor
+                height: 24 * guiApp.scaleFactor
+                visible: dapAppsModel.count > 0 || !dAppsModule.dataIsLoad
+                
+                Text {
+                    anchors.fill: parent
+                    font: mainFont.dapFont.bold14
+                    color: currTheme.white
+                    verticalAlignment: Qt.AlignVCenter
+                    text: qsTr("Native dApps")
+                }
+            }
+
+            // Native dApps list
+            ListView {
+                id: listViewDapps
+                Layout.topMargin: 12 * guiApp.scaleFactor
+                Layout.fillWidth: true
+                Layout.preferredHeight: contentHeight
+                model: dapAppsModel
+                clip: true
+                spacing: 12 * guiApp.scaleFactor
+                interactive: false  // Scrolling handled by parent Flickable
+
+                delegate: delegateDapps
+            }
+
+            // Empty state for native dApps
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 80 * guiApp.scaleFactor
+                visible: dAppsModule.dataIsLoad && dapAppsModel.count === 0
+
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("No native dApps installed")
+                    font: mainFont.dapFont.regular14
+                    color: currTheme.gray
+                }
+            }
+
+            // Loading indicator
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 100 * guiApp.scaleFactor
+                visible: !dAppsModule.dataIsLoad
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    spacing: 12 * guiApp.scaleFactor
+
+                    DapLoadIndicator {
+                        Layout.alignment: Qt.AlignHCenter
+                        indicatorSize: 48 * guiApp.scaleFactor
+                        countElements: 8
+                        elementSize: 8 * guiApp.scaleFactor
+                        running: !dAppsModule.dataIsLoad
+                    }
+
+                    Text {
+                        Layout.alignment: Qt.AlignHCenter
+                        font: mainFont.dapFont.regular12
+                        color: currTheme.gray
+                        text: qsTr("Loading dApps...")
+                    }
+                }
+            }
+
+            // Bottom padding
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 20 * guiApp.scaleFactor
             }
         }
     }
 
-    Component{
+    Component {
         id: delegateDapps
 
-        Item{
+        Item {
             width: listViewDapps.width
             height: 64 * guiApp.scaleFactor
 
-            Item
-            {
+            Item {
                 anchors.fill: parent
                 anchors.rightMargin: 16 * guiApp.scaleFactor
                 anchors.leftMargin: 16 * guiApp.scaleFactor
 
-                Rectangle
-                {
+                Rectangle {
                     id: itemRect
                     anchors.fill: parent
-                    color: mouseArea.containsMouse ? currTheme.mainButtonColorNormal0 : currTheme.secondaryBackground
+                    color: mouseArea.pressed ? currTheme.mainButtonColorNormal0 : currTheme.secondaryBackground
                     radius: 12
                 }
 
@@ -145,8 +316,7 @@ Page
                     fast: true
                 }
 
-                RowLayout
-                {
+                RowLayout {
                     anchors.fill: parent
                     anchors.topMargin: 12 * guiApp.scaleFactor
                     anchors.bottomMargin: 12 * guiApp.scaleFactor
@@ -155,7 +325,7 @@ Page
 
                     Text {
                         Layout.fillWidth: true
-                        Layout.alignment:  Qt.AlignLeft | Qt.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
 
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignLeft
@@ -165,55 +335,49 @@ Page
                         elide: Text.ElideRight
                     }
 
-                    ColumnLayout{
-
+                    ColumnLayout {
                         spacing: 7
 
-
                         Text {
-                            Layout.alignment:  Qt.AlignTop | Qt.AlignRight
-                            text: status === "1" ? qsTr("Activated"):qsTr("Inactive")
+                            Layout.alignment: Qt.AlignTop | Qt.AlignRight
+                            text: status === "1" ? qsTr("Activated") : qsTr("Inactive")
                             font: mainFont.dapFont.medium14
                             color: currTheme.white
                         }
 
-                        RowLayout{
-                            Layout.alignment:  Qt.AlignBottom | Qt.AlignRight
-
+                        RowLayout {
+                            Layout.alignment: Qt.AlignBottom | Qt.AlignRight
                             spacing: 4 * guiApp.scaleFactor
 
-                            DapImageRender{
-                                id:indicatorVerified
+                            DapImageRender {
+                                id: indicatorVerified
                                 source: verifed === "0" ? pathResources + pathTheme + "/icons/new/ico_noVerified.svg" :
                                                           pathResources + pathTheme + "/icons/new/icon_verified.svg"
-                                sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
+                                sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                             }
 
                             Text {
-                                text: verifed === "0" ? "Unverified":"Verified"
+                                text: verifed === "0" ? "Unverified" : "Verified"
                                 font: mainFont.dapFont.regular12
                                 color: verifed === "0" ? currTheme.orange : "#C4FF00"
                             }
                         }
                     }
 
-                    DapImageRender{
-                        Layout.alignment:  Qt.AlignRight | Qt.AlignVCenter
+                    DapImageRender {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                         Layout.leftMargin: 16 * guiApp.scaleFactor
                         id: aboutButton
                         source: pathResources + pathTheme + "/icons/new/icon_rightChevron.svg"
-                        sourceSize: Qt.size(24 * guiApp.scaleFactor,24 * guiApp.scaleFactor)
+                        sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
                     }
                 }
 
-                MouseArea
-                {
+                MouseArea {
                     id: mouseArea
                     anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked:
-                    {
-//                        tokenView.tokenIndex = index
+                    onClicked: {
+                        // Always show info popup - user can Open/Activate/Deactivate/Delete from there
                         selectedDapps.clear()
                         selectedDapps.append(dapAppsModel.get(index))
                         dapBottomPopup.show(pathForms + "/dApps/Parts/DappsInfo.qml")
@@ -222,41 +386,4 @@ Page
             }
         }
     }
-
-//    RowLayout
-//    {
-//        id:frameApps
-//        anchors.fill: parent
-
-//        spacing: 24
-
-//        DapAppsDefaultRightPanel
-//        {
-//            id:defaultRightPanel
-//            Layout.fillHeight: true
-//            Layout.minimumWidth: 350
-
-//            Connections
-//            {
-//                target:dapAppsTab
-//                onUpdateButtons:
-//                {
-//                    defaultRightPanel.setEnableButtons()
-//                }
-//            }
-//            onCurrentStatusSelected:
-//            {
-//                currentFiltr = status
-//                updateFiltr(status)
-//            }
-//        }
-
-//        DapAppsDownloadRightPanel
-//        {
-//            id:downloadRightPanel
-//            Layout.fillHeight: true
-//            Layout.minimumWidth: 350
-//            Layout.maximumWidth: 350
-//        }
-//    }
 }

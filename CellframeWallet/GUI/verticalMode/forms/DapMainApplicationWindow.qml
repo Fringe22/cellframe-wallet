@@ -9,6 +9,9 @@ import "qrc:/widgets"
 import "Menu"
 import "controls"
 import "Wallets/Parts"
+import "qrc:/mode/horizontal/horizontalMode/forms/Browser" as Browser
+import "qrc:/commonComponents"
+import "dApps"
 
 Page {
     id: mainWindow
@@ -23,8 +26,7 @@ Page {
     //    readonly property string dexPage:        pathForms + "/DEX/DEXPage.qml"
     readonly property string dexPage: pathForms + "/UnderConstructions.qml"
     readonly property string txExplorerPage: pathForms + "/History/DapHistoryTab.qml"
-    // readonly property string dAppsPage:     pathForms + "/dApps/DapAppsTab.qml"
-    readonly property string dAppsPage: pathForms + "/UnderConstructions.qml"
+    readonly property string dAppsPage: pathForms + "/dApps/DapAppsTab.qml"
     readonly property string settingsPage: pathForms + "/Settings/DapSettingsPage.qml"
 
     property alias infoItem: popupInfo
@@ -33,7 +35,6 @@ Page {
 
     property alias mainViewBottom: shaderBottom
 
-    property alias mainWebPopup: webPopup
 
     property bool blurBackground: false
     property bool showWeb3ErrorPopup: true
@@ -54,9 +55,6 @@ Page {
     }
     ListModel {
         id: selectedDapps
-    }
-    ListModel {
-        id: dapMessageBuffer
     }
     ListModel {
         id: dapWebSites
@@ -98,6 +96,7 @@ Page {
         anchors.top: parent.top
         anchors.topMargin: isMobile ? SAFE_AREA_TOP : 0
         height: stackView.isDappLoad ? 60 * guiApp.scaleFactor : walletModelList.count ? 81 * guiApp.scaleFactor : 60 * guiApp.scaleFactor
+        z: 25  // Above bottomPopup (z:20) to ensure header buttons are clickable
 
         ToolBar {
             id: headerWindow
@@ -130,7 +129,7 @@ Page {
             Item {
                 id: contentItem
                 anchors.fill: parent
-                z: 1
+                z: 2  // Above overlay Rectangle (z:0) reparented to headerWindow
 
                 ColumnLayout {
                     id: contentLayout
@@ -178,10 +177,19 @@ Page {
                         //                     }
                         //                 }
 
-                        Item {
+                        // WalletConnect button
+                        HeaderButtonForRightPanels {
+                            id: buttonWalletConnect
                             Layout.alignment: Qt.AlignTop
                             Layout.preferredHeight: 24 * guiApp.scaleFactor
                             Layout.preferredWidth: 24 * guiApp.scaleFactor
+                            normalImage: pathResources + pathTheme + "/icons/web3/icon_link.svg"
+                            hoverImage: pathResources + pathTheme + "/icons/web3/icon_linkHover.svg"
+                            
+                                onClicked: {
+                                console.log("[WC Button] Clicked! Opening walletConnectDrawer...")
+                                    walletConnectDrawer.open()
+                            }
                         }
 
                         Label {
@@ -300,6 +308,16 @@ Page {
         onClosed: blurBackground = false
     }
 
+    // WalletConnect Drawer (sliding panel from left)
+    DapWalletConnectDrawer {
+        id: walletConnectDrawer
+        width: parent.width * 0.85
+        height: parent.height
+
+        onOpened: blurBackground = true
+        onClosed: blurBackground = false
+    }
+
     MainStackView {
         id: stackView
         anchors.left: parent.left
@@ -354,9 +372,6 @@ Page {
     Component.onCompleted: {
         //        console.log()
         stackView.setInitialItem(walletPage);
-        //        webPopup.openPopup()
-        //        webPopup.setDisplayText(false, 5, -1)
-        //        webPopup.setDisplayText(true, "sdfdsfd", -1)
 
         //pluginsController.getListPlugins();
 
@@ -369,13 +384,6 @@ Page {
         if (walletOutdatedChecker) {
             walletOutdatedChecker.reshowPopupIfNeeded();
         }
-    }
-
-    DapWebMessagePopup {
-        id: webPopup
-
-        onOpened: blurBackground = true
-        onClosed: blurBackground = false
     }
 
     DapWeb3ErrorPopupVertical {
@@ -459,11 +467,6 @@ Page {
 
     Connections {
         target: dapServiceController
-        function onRcvWebConenctRequest(site, index) {
-            var rcvData = [site, index];
-            logicMainApp.rcvWebConnectRequest(rcvData);
-        }
-
         function onWebTransactionSuccessSignal(isSuccess) {
             if (isSuccess) {
                 showInfoNotification("Success", "check_icon.png");
@@ -490,13 +493,37 @@ Page {
             logicMainApp.updateModelAppsTab();
         }
     }
+    
+    // NOTE: Web3 proposal handling moved to unified Connections block below (line ~660)
+    // to avoid duplicate popups. Uses web3ApprovalPopup instead of walletConnectPopupVertical.
 
     Connections {
         target: modulesController
-        function onSendTransactionDataToUI(data) {
-            logicMainApp.transactionData = data;
-            dapBottomPopup.show(pathForms + "/controls/DapTransactionInfoPopup.qml");
+        function onSendOperationDataToUI(data) {
+            console.log("[MainWindow] Transaction data received, showing unified confirmation")
+            logicMainApp.transactionData = data
+            
+            var confirmData = {
+                head: data.head || qsTr("Confirm Transaction"),
+                body: data.body || [],
+                rawParams: data,
+                confirmText: qsTr("Confirm"),
+                cancelText: qsTr("Cancel")
+            }
+            userConfirmationSheet.setData(confirmData, function() {
+                modulesController.userOperationApproved(true)
+            }, function() {
+                modulesController.userOperationApproved(false)
+            })
+            dapBottomPopup.show(userConfirmationSheet)
         }
+    }
+    
+    // Unified User Confirmation Sheet (visible: false - only shown when pushed to dapBottomPopup)
+    DapUserConfirmationBottomSheet {
+        id: userConfirmationSheet
+        anchors.fill: parent
+        visible: false
     }
 
     Connections {
@@ -567,5 +594,137 @@ Page {
     function showInfoNotification(text, icon) {
         var widthWindow = getWidth(mainWindow.infoItem.textComponent.font, text) + 20;
         mainWindow.infoItem.showInfo(widthWindow, 0, text, pathResources + pathTheme + "/icons/other/" + icon);
+    }
+
+    // NOTE: WalletConnect Popup replaced with DapWalletConnectDrawer (sliding panel)
+    // The drawer is defined above after DapNetworkMenu
+    
+    // ==================== PERSISTENT WEBVIEW ====================
+    // Lives at MainWindow level so it survives tab switches (StackView.clear destroys pages)
+    // WebView is NOT destroyed when switching tabs, but hidden when leaving dApps tab
+    // FULLSCREEN: covers header and content area, only bottom menu visible
+    Browser.DapBrowserOverlay {
+        id: browserOverlay
+        
+        // Position and size - y:0 because header handles safe area internally
+        x: 0
+        y: 0
+        width: parent.width
+        height: parent.height - (mainMenu.visible ? mainMenu.height : 0)
+        
+        z: 100  // Above everything except popups
+        
+        // Visible when browser has content AND dApps tab is active
+        // Popup is now shown on Wallet tab, so no need to hide WebView for popup
+        visible: browserModule && browserModule.browserVisible && mainMenu.pushedPage === 3
+        
+        onVisibleChanged: {
+            console.log("[MainWindow] browserOverlay.visible changed to:", visible, 
+                        "browserVisible:", browserModule ? browserModule.browserVisible : "null",
+                        "pushedPage:", mainMenu.pushedPage)
+        }
+    }
+
+    // ==================== NATIVE DAPP OVERLAY ====================
+    // Displays QML-based native dApps in fullscreen overlay
+    DapNativeAppOverlay {
+        id: nativeAppOverlay
+        
+        x: 0
+        y: 0
+        width: parent.width
+        height: parent.height - (mainMenu.visible ? mainMenu.height : 0)
+        
+        z: 100  // Same level as browser overlay
+        
+        // Also switch to dApps tab when native app opens
+        onAppVisibleChanged: {
+            if (appVisible) {
+                mainMenu.setCurrentTab(3)
+                console.log("[MainWindow] Switched to dApps tab for native app")
+            }
+        }
+    }
+
+    // Auto-switch to dApps tab when browser opens from external source
+    Connections {
+        target: browserModule
+        
+        function onBrowserVisibleChanged() {
+            if (browserModule.browserVisible) {
+                // Switch to dApps tab (index 3 in menu) when browser opens
+                mainMenu.setCurrentTab(3)
+                console.log("[MainWindow] Switched to dApps tab for WebView")
+            }
+        }
+    }
+    
+    // Track original tab before showing approval popup
+    property int tabBeforeApproval: 0
+    
+    // Web3 module connections - use unified confirmation popup
+    Connections {
+        target: typeof web3Module !== "undefined" ? web3Module : null
+        enabled: typeof web3Module !== "undefined"
+        
+        function onProposalReceived(proposalInfo) {
+            console.log("[MainWindow] Session proposal received")
+            tabBeforeApproval = mainMenu.pushedPage
+            mainMenu.pendingApproval = true
+            mainMenu.setCurrentTab(0)
+            
+            var bodyItems = [
+                { name: qsTr("dApp:"), info: proposalInfo.peerName || "Unknown" },
+                { name: qsTr("URL:"), info: proposalInfo.peerUrl || "", copyButton: true }
+            ]
+            // Add description if present
+            if (proposalInfo.peerDescription && proposalInfo.peerDescription !== "") {
+                bodyItems.push({ name: qsTr("Description:"), info: proposalInfo.peerDescription })
+            }
+            // Add certificate hash if present
+            if (proposalInfo.pKeyHashCert && proposalInfo.pKeyHashCert !== "") {
+                bodyItems.push({ name: qsTr("Certificate:"), info: proposalInfo.pKeyHashCert, copyButton: true })
+            }
+            // Add allowed methods if present
+            if (proposalInfo.allowedMethods && proposalInfo.allowedMethods.length > 0) {
+                bodyItems.push({ name: qsTr("Methods:"), info: proposalInfo.allowedMethods.join(", ") })
+            }
+            // Add session lifetime
+            if (proposalInfo.lifetimeDays && proposalInfo.lifetimeDays > 0) {
+                bodyItems.push({ name: qsTr("Session lifetime:"), info: qsTr("%1 days").arg(proposalInfo.lifetimeDays) })
+            }
+            var data = {
+                head: qsTr("Connection Request"),
+                body: bodyItems,
+                rawParams: proposalInfo,
+                confirmText: qsTr("Approve"),
+                cancelText: qsTr("Reject")
+            }
+            userConfirmationSheet.setData(data, function() {
+                web3Module.approveProposal(proposalInfo.id)
+            }, function() {
+                web3Module.rejectProposal(proposalInfo.id)
+            })
+            dapBottomPopup.show(userConfirmationSheet)
+        }
+        
+        // NOTE: onApprovalRequired removed - all write commands now go through
+        // the unified flow: TransactionDispatcherIntegration → DapOperationUIManager 
+        // → onSendOperationDataToUI. This provides proper enrichment (fee, etc.)
+    }
+    
+    // Return to original tab when unified sheet closes
+    Connections {
+        target: dapBottomPopup
+        
+        function onClosed() {
+            if (mainMenu.pendingApproval) {
+                console.log("[MainWindow] Unified confirmation closed, returning to tab:", tabBeforeApproval)
+                mainMenu.pendingApproval = false
+                if (tabBeforeApproval === 3) {
+                    mainMenu.setCurrentTab(3)
+                }
+            }
+        }
     }
 }

@@ -353,15 +353,42 @@ DapBottomScreen{
         }
     }
     
-    // Connections
-    // {
-    //     target: walletModule
-    //     function onSigTxCreate(aResult)
-    //     {
-    //         logicMainApp.commandResult = aResult
-    //         dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
-    //     }
-    // }
+    Connections
+    {
+        target: walletModule
+        function onSigTxCreate(aResult)
+        {
+            console.log("[TokenSend] onSigTxCreate received:", JSON.stringify(aResult))
+            
+            // Check if transaction was added to queue
+            if (aResult.toQueue) {
+                console.log("[TokenSend] Transaction added to queue")
+                if (typeof showInfoNotification === "function") {
+                    showInfoNotification(qsTr("Transaction added to queue"), "check_icon.png")
+                }
+                // Close the send form
+                if (typeof dapBottomPopup !== "undefined" && dapBottomPopup) {
+                    dapBottomPopup.pop()
+                }
+                return
+            }
+            
+            // Check for errors
+            if (aResult.error || !aResult.success) {
+                var errorMsg = aResult.error || aResult.message || qsTr("Transaction failed")
+                console.warn("[TokenSend] Transaction error:", errorMsg)
+                if (typeof showInfoNotification === "function") {
+                    showInfoNotification(errorMsg, "no_icon.png")
+                }
+                return
+            }
+            
+            // Transaction success
+            console.log("[TokenSend] Transaction success, hash:", aResult.tx_hash)
+            logicMainApp.commandResult = aResult
+            dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSendDone.qml")
+        }
+    }
 
     // Connections
     // {

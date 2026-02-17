@@ -1,5 +1,7 @@
 #include "DapSrvStakeCheckCommand.h"
 #include "Helpers/CommandKeys.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
+#include "handlers/Core/SessionRegistry.h"
 #include "NodeGlobals.h"
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -37,7 +39,7 @@ void DapSrvStakeCheckCommand::getSrvStakeCheckData(const QString& network, const
 
     m_timeoutTimer->start(TIMEOUT_MS);
     
-    DapTaskRunner::run("DapGetSrvStakeCheck", params, this, &DapSrvStakeCheckCommand::onSrvStakeCheckReceived);
+    AppCommandRunner::runWithSession("DapGetSrvStakeCheck", params, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapSrvStakeCheckCommand::onSrvStakeCheckReceived);
 }
 
 

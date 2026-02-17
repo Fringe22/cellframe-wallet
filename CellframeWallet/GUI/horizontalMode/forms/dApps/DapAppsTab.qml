@@ -6,11 +6,10 @@ import "../controls"
 import "logic"
 
 DapPage {
-    //    property alias dapAppsScreen: dAppsScreen
-
     id: dapAppsTab
 
     property alias dapAppsModel: listModelApps
+    property alias webDappsModel: listModelWebApps
     signal updateButtons
 
     AppsLogic {
@@ -23,6 +22,24 @@ DapPage {
 
     ListModel {
         id: temporaryModel
+    }
+
+    // Web dApps list from C++ module
+    ListModel {
+        id: listModelWebApps
+        
+        Component.onCompleted: {
+            // Load from C++ DapModuledApps
+            var webDapps = dAppsModule.webDapps;
+            for (var i = 0; i < webDapps.length; i++) {
+                append(webDapps[i]);
+            }
+        }
+    }
+
+    // Function to open web dApp - uses centralized browserModule.openDAppUrl
+    function openWebDapp(url) {
+        browserModule.openUrl(url)
     }
 
     dapHeader.initialItem: DapSearchTopPanel {

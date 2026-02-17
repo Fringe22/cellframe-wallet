@@ -22,6 +22,11 @@
 #include "Models/DapTokensWalletModel.h"
 #include "Models/TokenProxyModel.h"
 
+// Forward declaration for session support
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class  DapModuleDex : public DapAbstractModule
 {
     Q_OBJECT
@@ -238,6 +243,13 @@ protected:
     void resetOrderBookFlags();
 
 private:
+    // ==================== Internal implementation (with session) ====================
+    void executeRequestTokenPairs(CommandExecution::IExecutionSession* session);
+    void executeRequestCurrentTokenPairs(CommandExecution::IExecutionSession* session);
+    void executeRequestHistoryTokenPairs(CommandExecution::IExecutionSession* session);
+    void executeRequestHistoryOrders(CommandExecution::IExecutionSession* session);
+    void executeRequestTXList(CommandExecution::IExecutionSession* session);
+
     bool m_walletInfoIsLoad{false};
     bool m_orderBookIsLoad{false};
     bool m_ordersReady{false};

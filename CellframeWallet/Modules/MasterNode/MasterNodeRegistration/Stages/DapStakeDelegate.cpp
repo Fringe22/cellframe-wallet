@@ -1,10 +1,12 @@
+#include "NodeGlobals.h"
 #include "DapStakeDelegate.h"
 #include "../DapTypes/DapCoin.h"
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
-#include "Factory/DapTaskRunner.h"
-#include "DapTransactionRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
+#include "Helpers/CommandKeys.h"
 #include "DapPathDefines.h"
 #include "DapWalletPathDefines.h"
+#include <QJsonDocument>
 
 DapStakeDelegate::DapStakeDelegate()
     :DapAbstractMasterNodeCommand()
@@ -67,12 +69,7 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
                           ,{Dap::KeysParam::NODE_ADDR, m_masterNodeInfo.value(MasterNode::NODE_ADDR_KEY).toString()}
                         };
     
-    DapTransactionRunner::run(
-        "DapTxStakeDelegate",
-        request,
-        this,
-        &DapStakeDelegate::respondStakeDelegate
-    );
+    AppCommandRunner::runUI("DapTxStakeDelegate", request, this, &DapStakeDelegate::respondStakeDelegate);
 }
 
 void DapStakeDelegate::tryCheckStakeDelegate(const QVariantMap& masterNodeInfo)
@@ -97,7 +94,7 @@ void DapStakeDelegate::checkStake()
                                ,{Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()}
                                 };
 
-        DapTaskRunner::run("DapCheckQueueTransactionCommand", request, this, &DapStakeDelegate::respondCheckStakeDelegate);
+        AppCommandRunner::runWithSession("DapCheckQueueTransactionCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapStakeDelegate::respondCheckStakeDelegate);
     }
     else
     {
@@ -174,7 +171,7 @@ void DapStakeDelegate::mempoolCheck()
                                ,{Dap::KeysParam::NETWORK_NAME, m_masterNodeInfo.value(MasterNode::NETWORK_KEY).toString()}
                                ,{Dap::KeysParam::TX_HASH, m_masterNodeInfo.value(MasterNode::STAKE_HASH_KEY).toString()}};
 
-        DapTaskRunner::run("MempoolCheckCommand", request, this, &DapStakeDelegate::respondMempoolCheck);
+        AppCommandRunner::runWithSession("MempoolCheckCommand", request, CommandExecution::SessionRegistry::instance()->systemSession(), this, &DapStakeDelegate::respondMempoolCheck);
     }
     else
     {

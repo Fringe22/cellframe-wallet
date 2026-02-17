@@ -41,12 +41,14 @@ Help()
    echo "cellframe-wallet build"
    echo "Usage: build.sh [--target ${TARGETS}] [--cross-arch arm64|arm32] [${BUILD_TYPES}]  [OPTIONS]"
    echo "options:"
+   echo "   --incremental             Skip cmake, only run build tool (faster rebuilds)"
    echo "   --cross-arch arm64|arm32  Cross-compile for ARM architecture (Linux only)"
    echo "   -DWHATEVER=ANYTHING       will be passed to cmake as defines"
    echo
 }
 
 POSITIONAL_ARGS=()
+INCREMENTAL=0
 
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -59,6 +61,10 @@ while [[ $# -gt 0 ]]; do
       TARGET="$2"
       shift # past argument
       shift # past value
+      ;;
+    --incremental)
+      INCREMENTAL=1
+      shift # past argument
       ;;
     --cross-arch)
       CROSS_ARCH="$2"
@@ -142,11 +148,18 @@ cd ${BUILD_DIR}/build
 
 #this will install all to DIST folder for futher packaging
 export INSTALL_ROOT=${BUILD_DIR}/dist
-echo "$MHERE"
-echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}"
-"${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}
-"${MAKE[@]}" .
-"${MAKE[@]}" . --target install
+
+if [ "$INCREMENTAL" -eq 1 ]; then
+    echo "Incremental build: skipping cmake, running build tool only"
+    "${MAKE[@]}" .
+    "${MAKE[@]}" . --target install
+else
+    echo "$MHERE"
+    echo "${CMAKE[@]} ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}"
+    "${CMAKE[@]}" ../../ ${BUILD_OPTIONS[@]} -DCMAKE_INSTALL_PREFIX=${INSTALL_ROOT}
+    "${MAKE[@]}" .
+    "${MAKE[@]}" . --target install
+fi
 
 # Prepare linux package directory
 if [ "$BUILD_TARGET" = "linux" ]; then

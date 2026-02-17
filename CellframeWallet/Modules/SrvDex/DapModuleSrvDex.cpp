@@ -5,9 +5,10 @@
 #include <QJsonArray>
 #include <QRegularExpression>
 
-#include "handlers/Factory/DapTaskRunner.h"
+#include "handlers/Dispatcher/AppCommandRunner.h"
 #include "TransactionQueue/DapQueueTransactionChooser.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
+#include "DataManager/DapDataManager.h"
 #include "Helpers/CommandKeys.h"
 #include "DapWalletPathDefines.h"
 
@@ -317,7 +318,7 @@ void DapModuleSrvDex::requestPairs()
         request[Dap::KeysParam::NETWORK_NAME] = m_networkFilter;
     }
 
-    DapTaskRunner::run("DapGetSrvDexPairsCommand", request, 
+    AppCommandRunner::runUI("DapGetSrvDexPairsCommand", request, 
                        this, &DapModuleSrvDex::onPairsResponse);
 }
 
@@ -334,7 +335,7 @@ void DapModuleSrvDex::requestOrderBook()
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
     request[Dap::KeysParam::DEPTH] = 30;
 
-    DapTaskRunner::run("DapGetSrvDexOrderBookCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexOrderBookCommand", request,
                        this, &DapModuleSrvDex::onOrderBookResponse);
 }
 
@@ -350,7 +351,7 @@ void DapModuleSrvDex::requestAllOrders()
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
 
-    DapTaskRunner::run("DapGetSrvDexOrdersCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexOrdersCommand", request,
                        this, &DapModuleSrvDex::onAllOrdersResponse);
 }
 
@@ -373,7 +374,7 @@ void DapModuleSrvDex::requestMyOrders(const QString &seller)
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
     request[Dap::KeysParam::SELLER] = seller;
 
-    DapTaskRunner::run("DapGetSrvDexOrdersCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexOrdersCommand", request,
                        this, &DapModuleSrvDex::onMyOrdersResponse);
 }
 
@@ -417,7 +418,7 @@ void DapModuleSrvDex::requestMigrationOrders(const QString &ownerAddr)
     request[Dap::KeysParam::WALLET_ADDRESS] = ownerAddr;
     // Note: new CLI format returns only open orders by default when filtering by address
 
-    DapTaskRunner::run("DapGetXchangeOrdersList", request,
+    AppCommandRunner::runUI("DapGetXchangeOrdersList", request,
                        this, &DapModuleSrvDex::onMigrationOrdersResponse);
 }
 
@@ -454,7 +455,7 @@ void DapModuleSrvDex::requestTrades()
         request[Dap::KeysParam::FROM] = QString::number(m_newestTradeTimestamp + 1);
     }
 
-    DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexHistoryCommand", request,
                        this, &DapModuleSrvDex::onTradesResponse);
 }
 
@@ -499,7 +500,7 @@ void DapModuleSrvDex::refreshTradeHistory()
     requestSeller[Dap::KeysParam::SELLER] = m_currentTradeHistoryAddress;
     requestSeller[Dap::KeysParam::LIMIT] = "1000";
 
-    DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestSeller,
+    AppCommandRunner::runUI("DapGetSrvDexHistoryCommand", requestSeller,
                        this, &DapModuleSrvDex::onOrderSummaryAsSellerResponse);
 
     // Trade history: -view events -buyer (trades where user was buyer)
@@ -511,7 +512,7 @@ void DapModuleSrvDex::refreshTradeHistory()
     requestTrades[Dap::KeysParam::BUYER] = m_currentTradeHistoryAddress;
     requestTrades[Dap::KeysParam::LIMIT] = "1000";
 
-    DapTaskRunner::run("DapGetSrvDexHistoryCommand", requestTrades,
+    AppCommandRunner::runUI("DapGetSrvDexHistoryCommand", requestTrades,
                        this, &DapModuleSrvDex::onTradeHistoryResponse);
 }
 
@@ -546,7 +547,7 @@ void DapModuleSrvDex::requestSlippage(const QString &pair, const QString &value,
     request[Dap::KeysParam::SIDE] = side;
     request[Dap::KeysParam::UNIT] = unit;
 
-    DapTaskRunner::run("DapGetSrvDexSlippageCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexSlippageCommand", request,
                        this, &DapModuleSrvDex::onSlippageResponse);
 }
 
@@ -560,7 +561,7 @@ void DapModuleSrvDex::requestTvl(const QString &token)
         request[Dap::KeysParam::TOKEN] = token;
     }
 
-    DapTaskRunner::run("DapGetSrvDexTvlCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexTvlCommand", request,
                        this, &DapModuleSrvDex::onTvlResponse);
 }
 
@@ -576,7 +577,7 @@ void DapModuleSrvDex::requestSpread()
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
 
-    DapTaskRunner::run("DapGetSrvDexSpreadCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexSpreadCommand", request,
                        this, &DapModuleSrvDex::onSpreadResponse);
 }
 
@@ -592,7 +593,7 @@ void DapModuleSrvDex::requestVolume()
     request[Dap::KeysParam::NETWORK_NAME] = m_pairsWorker->network();
     request[Dap::KeysParam::PAIR] = m_pairsWorker->displayText();
 
-    DapTaskRunner::run("DapGetSrvDexVolumeCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexVolumeCommand", request,
                        this, &DapModuleSrvDex::onVolumeResponse);
 }
 
@@ -602,7 +603,7 @@ void DapModuleSrvDex::requestStatus()
     request[Dap::KeysParam::NODE_URL] = DapNodeMode::getNodeUrl();
     request[Dap::KeysParam::NETWORK_NAME] = m_networkFilter;
 
-    DapTaskRunner::run("DapGetSrvDexStatusCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexStatusCommand", request,
                        this, &DapModuleSrvDex::onStatusResponse);
 }
 
@@ -627,7 +628,7 @@ void DapModuleSrvDex::requestOrderDetails(const QString &orderHash)
     request[Dap::KeysParam::ORDER_HASH] = orderHash;
     request[Dap::KeysParam::VIEW] = "events";
 
-    DapTaskRunner::run("DapGetSrvDexHistoryCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexHistoryCommand", request,
                        this, &DapModuleSrvDex::onOrderDetailsResponse);
 }
 
@@ -675,9 +676,8 @@ void DapModuleSrvDex::createOrder(const QString &wallet, const QString &tokenSel
 
     qDebug() << "[DapModuleSrvDex] createOrder:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderCreate", request, walletInfo,
-                                        this, &DapModuleSrvDex::onCreateOrderResponse);
+    AppCommandRunner::runUI("DapTxSrvDexOrderCreate", request,
+                            this, &DapModuleSrvDex::onCreateOrderResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -714,9 +714,8 @@ void DapModuleSrvDex::removeOrder(const QString &wallet, const QString &orderHas
 
     qDebug() << "[DapModuleSrvDex] removeOrder:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderRemove", request, walletInfo,
-                                        this, &DapModuleSrvDex::onRemoveOrderResponse);
+    AppCommandRunner::runUI("DapTxSrvDexOrderRemove", request,
+                            this, &DapModuleSrvDex::onRemoveOrderResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -741,9 +740,8 @@ void DapModuleSrvDex::updateOrder(const QString &wallet, const QString &orderHas
 
     qDebug() << "[DapModuleSrvDex] updateOrder:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexOrderUpdate", request, walletInfo,
-                                        this, &DapModuleSrvDex::onUpdateOrderResponse);
+    AppCommandRunner::runUI("DapTxSrvDexOrderUpdate", request,
+                            this, &DapModuleSrvDex::onUpdateOrderResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -804,9 +802,8 @@ void DapModuleSrvDex::purchaseOrder(const QString &wallet, const QString &orderH
 
     qDebug() << "[DapModuleSrvDex] purchaseOrder:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchase", request, walletInfo,
-                                        this, &DapModuleSrvDex::onPurchaseResponse);
+    AppCommandRunner::runUI("DapTxSrvDexPurchase", request,
+                            this, &DapModuleSrvDex::onPurchaseResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -846,9 +843,8 @@ void DapModuleSrvDex::purchaseMulti(const QString &wallet, const QString &orderH
 
     qDebug() << "[DapModuleSrvDex] purchaseMulti:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchaseMulti", request, walletInfo,
-                                        this, &DapModuleSrvDex::onPurchaseMultiResponse);
+    AppCommandRunner::runUI("DapTxSrvDexPurchaseMulti", request,
+                            this, &DapModuleSrvDex::onPurchaseMultiResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -908,9 +904,8 @@ void DapModuleSrvDex::purchaseAuto(const QString &wallet, const QString &tokenSe
 
     qDebug() << "[DapModuleSrvDex] purchaseAuto:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexPurchaseAuto", request, walletInfo,
-                                        this, &DapModuleSrvDex::onPurchaseAutoResponse);
+    AppCommandRunner::runUI("DapTxSrvDexPurchaseAuto", request,
+                            this, &DapModuleSrvDex::onPurchaseAutoResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -941,9 +936,8 @@ void DapModuleSrvDex::cancelAllBySeller(const QString &wallet, const QString &se
 
     qDebug() << "[DapModuleSrvDex] cancelAllBySeller: side=" << side << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexCancelAll", request, walletInfo,
-                                        this, &DapModuleSrvDex::onCancelAllResponse);
+    AppCommandRunner::runUI("DapTxSrvDexCancelAll", request,
+                            this, &DapModuleSrvDex::onCancelAllResponse);
 
     // Force immediate pending orders scan — queueUpdated signal is not emitted
     // when queue was empty (isReady=true), so we must trigger it manually
@@ -981,9 +975,8 @@ void DapModuleSrvDex::migrateOrder(const QString &wallet, const QString &orderHa
 
     qDebug() << "[DapModuleSrvDex] migrateOrder:" << request;
 
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapTxSrvDexMigrate", request, walletInfo,
-                                        this, &DapModuleSrvDex::onMigrateOrderResponse);
+    AppCommandRunner::runUI("DapTxSrvDexMigrate", request,
+                            this, &DapModuleSrvDex::onMigrateOrderResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -1021,9 +1014,8 @@ void DapModuleSrvDex::cancelXchangeOrder(const QString &wallet, const QString &o
     qDebug() << "[DapModuleSrvDex] cancelXchangeOrder:" << request;
 
     // Use the xchange order remove request directly
-    auto walletInfo = getWalletInfo(wallet);
-    DapQueueTransactionChooser::sendTx("DapXchangeOrderRemoveTempCommand", request, walletInfo,
-                                        this, &DapModuleSrvDex::onCancelXchangeOrderResponse);
+    AppCommandRunner::runUI("DapXchangeOrderRemoveTempCommand", request,
+                            this, &DapModuleSrvDex::onCancelXchangeOrderResponse);
     updatePendingOrdersFromQueue();
 }
 
@@ -1045,7 +1037,7 @@ void DapModuleSrvDex::findMatches(const QString &orderHash, const QString &walle
 
     qDebug() << "[DapModuleSrvDex] findMatches:" << request;
 
-    DapTaskRunner::run("DapGetSrvDexFindMatchesCommand", request,
+    AppCommandRunner::runUI("DapGetSrvDexFindMatchesCommand", request,
                        this, &DapModuleSrvDex::onFindMatchesResponse);
 }
 
@@ -2178,7 +2170,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
             const auto &tx = transactions[i];
             
             // Check if this is a SrvDex command
-            QString cmd = tx.nameCommand;
+            QString cmd = tx.commandName;
             if (cmd.contains("SrvDex", Qt::CaseInsensitive) ||
                 cmd.contains("Xchange", Qt::CaseInsensitive))
             {
@@ -2217,8 +2209,8 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 // CancelAll: expand single queue entry into per-order pending entries
                 if (cmd.contains("CancelAll", Qt::CaseInsensitive) && m_ordersWorker)
                 {
-                    QString cancelPair = tx.paramCommand.value(Dap::KeysParam::PAIR).toString();
-                    QString cancelSide = tx.paramCommand.value(Dap::KeysParam::SIDE).toString();
+                    QString cancelPair = tx.effectiveParams.value(Dap::KeysParam::PAIR).toString();
+                    QString cancelSide = tx.effectiveParams.value(Dap::KeysParam::SIDE).toString();
                     const auto &myOrders = m_ordersWorker->myOrdersRaw();
 
                     for (const auto &order : myOrders)
@@ -2242,7 +2234,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                             info.status = isInMempool ? operationType : (operationType + "_queued");
                             info.side = order.side;
                             info.targetTab = targetTab;
-                            info.timestamp = tx.time;
+                            info.timestamp = tx.createdAt;
 
                             m_pendingOrders.insert(syntheticKey, info);
                             qDebug() << "[DapModuleSrvDex] Added cancel_all pending:"
@@ -2270,19 +2262,19 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                     PendingOrderInfo info;
                     info.queueHash = tx.queueHash;
                     info.walletAddress = it.key();  // Queue key is wallet address
-                    info.orderHash = tx.paramCommand.value(Dap::KeysParam::ORDER_HASH).toString();
+                    info.orderHash = tx.effectiveParams.value(Dap::KeysParam::ORDER_HASH).toString();
                     if (info.orderHash.isEmpty())
                     {
-                        info.orderHash = tx.paramCommand.value(Dap::KeysParam::TX_HASH).toString();
+                        info.orderHash = tx.effectiveParams.value(Dap::KeysParam::TX_HASH).toString();
                     }
                     info.status = isInMempool ? operationType : (operationType + "_queued");
-                    info.tokenSell = tx.paramCommand.value(Dap::KeysParam::TOKEN_SELL).toString();
-                    info.tokenBuy = tx.paramCommand.value(Dap::KeysParam::TOKEN_BUY).toString();
-                    info.amount = tx.paramCommand.value(Dap::KeysParam::VALUE).toString();
-                    info.rate = tx.paramCommand.value(Dap::KeysParam::RATE).toString();
-                    info.side = tx.paramCommand.value(Dap::KeysParam::SIDE).toString();
-                    info.unit = tx.paramCommand.value(Dap::KeysParam::UNIT).toString();
-                    info.timestamp = tx.time;
+                    info.tokenSell = tx.effectiveParams.value(Dap::KeysParam::TOKEN_SELL).toString();
+                    info.tokenBuy = tx.effectiveParams.value(Dap::KeysParam::TOKEN_BUY).toString();
+                    info.amount = tx.effectiveParams.value(Dap::KeysParam::VALUE).toString();
+                    info.rate = tx.effectiveParams.value(Dap::KeysParam::RATE).toString();
+                    info.side = tx.effectiveParams.value(Dap::KeysParam::SIDE).toString();
+                    info.unit = tx.effectiveParams.value(Dap::KeysParam::UNIT).toString();
+                    info.timestamp = tx.createdAt;
                     info.targetTab = targetTab;
                     
                     m_pendingOrders.insert(tx.queueHash, info);

@@ -10,6 +10,11 @@
 #include "Models/DapOrdersModel.h"
 #include "Models/OrdersProxyModel.h"
 
+// Forward declaration for session support
+namespace CommandExecution {
+    class IExecutionSession;
+}
+
 class DapModuleOrders : public DapAbstractModule
 {
     Q_OBJECT
@@ -81,6 +86,9 @@ public:
     Q_INVOKABLE void createVPNOrder(QStringList args);
 
 private:
+    // Internal implementation with session
+    void executeGetOrdersList(CommandExecution::IExecutionSession* session);
+
     void modelProcessing(const QVariant &rcvData, bool dexFlag);
     void updateOrdersModel();
     bool containsHash(const QString &hash);

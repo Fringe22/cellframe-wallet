@@ -97,7 +97,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     MACOSX_BUNDLE_IDENTIFIER "net.cellframe.wallet"
 )
 
-# Add iOS-specific source files
+# Add iOS-specific source files (WalletConnect is in Web3/Transport/os/ios/)
 set(IOS_SOURCES
     "${CMAKE_SOURCE_DIR}/os/ios/IOSDocumentPicker.mm"
 )
@@ -147,6 +147,21 @@ add_custom_target(ios_legacy_icons ALL
 # Add dependencies
 add_dependencies(${PROJECT_NAME} ios_legacy_icons)
 
+# Copy CellframeBridge.js to app bundle (required for WebView bridge)
+set(BRIDGE_JS_SOURCE "${CMAKE_SOURCE_DIR}/CellframeWallet/Modules/Browser/os/ios/CellframeBridge.js")
+set(BRIDGE_JS_DEST "${APP_BUNDLE_PATH}/CellframeBridge.js")
+
+add_custom_command(
+    OUTPUT "${BRIDGE_JS_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E copy "${BRIDGE_JS_SOURCE}" "${BRIDGE_JS_DEST}"
+    DEPENDS "${BRIDGE_JS_SOURCE}"
+    COMMENT "Copying CellframeBridge.js to iOS app bundle"
+    VERBATIM
+)
+
+add_custom_target(ios_bridge_script ALL DEPENDS "${BRIDGE_JS_DEST}")
+add_dependencies(${PROJECT_NAME} ios_bridge_script)
+
 # Add sources to target
 target_sources(${PROJECT_NAME} PRIVATE ${IOS_SOURCES})
 
@@ -191,6 +206,19 @@ endif()
 set(CMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "74FAM6RATH")
 set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE "NO")
 
+
+# Camera QR scanner support
+target_compile_definitions(${PROJECT_NAME} PRIVATE CAMERA_SCANNER_ENABLED)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Multimedia)
+
+# WebView for in-app browser
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::WebView)
+
+# In-App Browser support (WKWebView)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    "-framework WebKit"
+    "-framework UIKit"
+)
 
 # Output summary
 message(STATUS "Using iOS Device build config — iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, arch: ${CMAKE_OSX_ARCHITECTURES}")

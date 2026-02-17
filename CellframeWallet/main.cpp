@@ -14,8 +14,13 @@
 #ifdef Q_OS_ANDROID
 #include <QtCore>
 #include <android/log.h>
+#include <QtWebView/QtWebView>
 #else
 #include <QSystemSemaphore>
+#endif
+
+#ifdef Q_OS_IOS
+#include <QtWebView/QtWebView>
 #endif
 
 #include "DapLogHandler.h"
@@ -75,6 +80,11 @@ int main(int argc, char *argv[])
 
 #ifdef Q_OS_LINUX
     blocksignal(SIGPIPE);
+#endif
+
+    // Initialize QtWebView before QGuiApplication (required for mobile platforms)
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    QtWebView::initialize();
 #endif
 
     QApplication::setAttribute(Qt::AA_ForceRasterWidgets);

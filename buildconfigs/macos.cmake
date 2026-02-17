@@ -14,6 +14,8 @@ find_library(CARBON_FRAMEWORK Carbon)
 target_link_libraries(Cellframe-Wallet PRIVATE
     "-framework Security"
     "-framework Carbon"
+    "-framework AppKit"
+    "-framework UserNotifications"
     objc
     Qt6::Quick
     Qt6::QuickControls2
@@ -31,7 +33,7 @@ target_sources(Cellframe-Wallet PRIVATE ${app_icon_macos})
 set_target_properties(Cellframe-Wallet PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_ICON_FILE ${MACOSX_BUNDLE_ICON_FILE}
-    MACOSX_BUNDLE_GUI_IDENTIFIER com.cellframe.wallet
+    MACOSX_BUNDLE_GUI_IDENTIFIER net.cellframe.wallet
     MACOSX_BUNDLE_BUNDLE_NAME ${BRAND}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
     MACOSX_BUNDLE_BUNDLE_VERSION ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}

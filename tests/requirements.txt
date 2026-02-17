@@ -1,0 +1,9 @@
+# Cellframe Wallet Web3 API Tests
+# Install: pip install -r requirements.txt
+
+pytest>=7.4.0
+requests>=2.31.0
+pytest-html>=4.1.0
+jsonschema>=4.20.0
+python-dotenv>=1.0.0
+
