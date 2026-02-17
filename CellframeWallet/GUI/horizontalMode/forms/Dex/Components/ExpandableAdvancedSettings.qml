@@ -182,14 +182,14 @@ Rectangle {
                         Layout.preferredWidth: 192 * pt
                         Layout.preferredHeight: 32 * pt
                         
-                        model: fillPolicyModel
+                                    model: fillPolicyModel
                         currentValue: root.fillPolicy
                         displayText: getFillPolicyText(root.fillPolicy)
                         
                         onValueSelected: function(value) {
                             root.fillPolicy = value
-                            root.minFillValue = ""
-                            root.settingsChanged()
+                                                root.minFillValue = ""
+                                                root.settingsChanged()
                         }
                     }
                 }

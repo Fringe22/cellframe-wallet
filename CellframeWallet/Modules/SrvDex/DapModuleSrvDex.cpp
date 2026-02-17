@@ -2095,6 +2095,58 @@ bool DapModuleSrvDex::isValidNumber(const QString &value)
     return regex.match(value).hasMatch();
 }
 
+QString DapModuleSrvDex::stringDivideBy100(const QString &value)
+{
+    if (value.isEmpty() || value == "0" || value == "0.0")
+        return QStringLiteral("0.0");
+
+    QString str = value;
+    bool negative = str.startsWith('-');
+    if (negative)
+        str = str.mid(1);
+
+    // Ensure decimal point exists
+    int dotIdx = str.indexOf('.');
+    if (dotIdx == -1)
+    {
+        str += QStringLiteral(".0");
+        dotIdx = str.indexOf('.');
+    }
+
+    // Combine into single string of digits (remove dot)
+    QString intPart = str.left(dotIdx);
+    QString decPart = str.mid(dotIdx + 1);
+    QString allDigits = intPart + decPart;
+    int decimalPos = intPart.length();
+
+    // New decimal position is 2 places to the left
+    int newDecimalPos = decimalPos - 2;
+
+    // Pad with leading zeros if needed
+    while (newDecimalPos < 1)
+    {
+        allDigits.prepend('0');
+        newDecimalPos++;
+    }
+
+    // Insert decimal point
+    QString result = allDigits.left(newDecimalPos)
+                   + QStringLiteral(".")
+                   + allDigits.mid(newDecimalPos);
+
+    // Remove leading zeros except one before decimal
+    static QRegularExpression leadingZeros(QStringLiteral("^0+(\\d)"));
+    result.replace(leadingZeros, QStringLiteral("\\1"));
+    if (result.startsWith('.'))
+        result.prepend('0');
+
+    // Remove trailing zeros after decimal, keep at least one
+    while (result.endsWith('0') && !result.endsWith(".0"))
+        result.chop(1);
+
+    return (negative ? QStringLiteral("-") : QString()) + result;
+}
+
 // Private helpers
 
 void DapModuleSrvDex::setLoading(bool loading)

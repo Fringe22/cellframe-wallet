@@ -189,6 +189,7 @@ public:
     Q_INVOKABLE QString calculateTotal(const QString &price, const QString &amount);
     Q_INVOKABLE QString calculateAmount(const QString &total, const QString &price);
     Q_INVOKABLE bool isValidNumber(const QString &value);
+    Q_INVOKABLE QString stringDivideBy100(const QString &value);
 
     // Property getters
     QString baseToken() const;
