@@ -584,8 +584,8 @@ void DapMasterNodeRegistration::createStakeOrder()
         tryStopCreationMasterNode(7, "The value of the desired commission was not found.");
         return;
     }
-    Dap::Coin feeCoin(m_dataMasterNode->getCurrentStartMasterValue(MasterNode::FEE_KEY).toString());
-    QString feeDatoshi = feeCoin.toDatoshiString();
+    Dap::Coin feeCoin(m_dataMasterNode->getCurrentStartMasterValue(MasterNode::FEE_KEY).toString().toStdString());
+    QString feeDatoshi = QString::fromStdString(feeCoin.toDatoshiString());
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString()}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::CERT_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::CERT_NAME_KEY).toString()}
@@ -596,8 +596,8 @@ void DapMasterNodeRegistration::createStakeOrder()
 
 void DapMasterNodeRegistration::createStakeOrderForMasterNode(const QString& fee, const QString& certName)
 {
-    Dap::Coin feeCoin(fee);
-    QString feeDatoshi = feeCoin.toDatoshiString();
+    Dap::Coin feeCoin(fee.toStdString());
+    QString feeDatoshi = QString::fromStdString(feeCoin.toDatoshiString());
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_dataMasterNode->getCurrentStartMasterValue(MasterNode::NETWORK_KEY).toString()}
                             ,{Dap::KeysParam::FEE, feeDatoshi}
                             ,{Dap::KeysParam::CERT_NAME, certName}

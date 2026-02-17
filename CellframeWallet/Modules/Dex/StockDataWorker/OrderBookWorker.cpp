@@ -111,11 +111,11 @@ QString OrderBookWorker::invertValue(const QString &price) {
     return "0.0";
   }
   
-  Dap::Coin oneVal = QString("1.0");
-  Dap::Coin priceVal = validatedPrice;
+  Dap::Coin oneVal("1.0");
+  Dap::Coin priceVal(validatedPrice.toStdString());
   Dap::Coin result = oneVal / priceVal;
   
-  return result.toCoinsString();
+  return QString::fromStdString(result.toCoinsString());
 }
 
 QString OrderBookWorker::sumCoins(const QString &val1, const QString &val2) {
@@ -127,11 +127,11 @@ QString OrderBookWorker::sumCoins(const QString &val1, const QString &val2) {
     return "0.0";
   }
   
-  Dap::Coin coin1 = validatedVal1;
-  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin coin1(validatedVal1.toStdString());
+  Dap::Coin coin2(validatedVal2.toStdString());
   Dap::Coin result = coin1 + coin2;
   
-  return result.toCoinsString();
+  return QString::fromStdString(result.toCoinsString());
 }
 
 QString OrderBookWorker::multCoins(const QString &val1, const QString &val2) {
@@ -143,11 +143,11 @@ QString OrderBookWorker::multCoins(const QString &val1, const QString &val2) {
     return "0.0";
   }
   
-  Dap::Coin coin1 = validatedVal1;
-  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin coin1(validatedVal1.toStdString());
+  Dap::Coin coin2(validatedVal2.toStdString());
   Dap::Coin result = coin1 * coin2;
   
-  return result.toCoinsString();
+  return QString::fromStdString(result.toCoinsString());
 }
 
 QString OrderBookWorker::divCoins(const QString &val1, const QString &val2) {
@@ -159,11 +159,11 @@ QString OrderBookWorker::divCoins(const QString &val1, const QString &val2) {
     return "0.0";
   }
   
-  Dap::Coin coin1 = validatedVal1;
-  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin coin1(validatedVal1.toStdString());
+  Dap::Coin coin2(validatedVal2.toStdString());
   Dap::Coin result = coin1 / coin2;
   
-  return result.toCoinsString();
+  return QString::fromStdString(result.toCoinsString());
 }
 
 double OrderBookWorker::roundCoinsToDouble(const QString &value, int round) {
@@ -185,8 +185,8 @@ int OrderBookWorker::compareCoins(const QString &val1, const QString &val2) {
     return 0;
   }
   
-  Dap::Coin coin1 = validatedVal1;
-  Dap::Coin coin2 = validatedVal2;
+  Dap::Coin coin1(validatedVal1.toStdString());
+  Dap::Coin coin2(validatedVal2.toStdString());
   
   if(coin1 < coin2) return -1;
   if(coin1 > coin2) return 1;
@@ -231,20 +231,20 @@ void OrderBookWorker::setBookModel(const QByteArray &json) {
         if (type == OrderType::sell) {
           item.price = invertValue(item.price);
         }
-        item.rateCoin = item.price;
-        if ((type == OrderType::sell && item.rateCoin < m_currentRate) ||
+        item.rateCoin = item.price.toStdString();
+        if((type == OrderType::sell && item.rateCoin < m_currentRate) ||
             ((type == OrderType::buy) && item.rateCoin > m_currentRate)) {
           continue;
         }
         item.amount = orders.at(j)["amount"].toString();
-        if (!DapCommonDexMethods::isCorrectAmount(item.amount)) {
+        if(!DapCommonDexMethods::isCorrectAmount(item.amount)) {
           continue;
         }
 
         item.total = multCoins(item.amount, item.price);
 
-        item.amountCoin = item.amount;
-        item.totalCoin = item.total;
+        item.amountCoin = item.amount.toStdString();
+        item.totalCoin = item.total.toStdString();
 
         m_allOrders.append(std::move(item));
       }
@@ -349,7 +349,7 @@ void OrderBookWorker::setTokenPair(const DEX::InfoTokenPair &info) {
 }
 
 void OrderBookWorker::setCurrentRate(const QString &rate) {
-  m_currentRate = rate;
+  m_currentRate = rate.toStdString();
 }
 
 void OrderBookWorker::updateBookModels() {
@@ -392,31 +392,31 @@ void OrderBookWorker::updateBookModels() {
 void OrderBookWorker::insertBookOrder(const FullOrderInfo &item) {
   QRegularExpression isNullReg(R"(^(0|\.)+$)");
 
-  QString rate = roundDoubleValue(item.rateCoin.toCoinsString());
+  QString rate = roundDoubleValue(QString::fromStdString(item.rateCoin.toCoinsString()));
 
-  if (rate.contains(isNullReg)) {
+  if(rate.contains(isNullReg)) {
     return;
   }
 
-  Dap::Coin rateCoin = rate;
+  Dap::Coin rateCoin(rate.toStdString());
 
   QVector<OrderInfo> &model =
       item.type == OrderType::sell ? sellOrderModel : buyOrderModel;
 
-  for (int index = 0; index < model.size(); index++) {
-    if (rateCoin == model[index].rateCoin) {
+  for(int index = 0; index < model.size(); index++) {
+    if(rateCoin == model[index].rateCoin) {
       model[index].amountCoin = model[index].amountCoin + item.amountCoin;
-      model[index].amount = model[index].amountCoin.toCoinsString();
+      model[index].amount = QString::fromStdString(model[index].amountCoin.toCoinsString());
 
       model[index].totalCoin = model[index].amountCoin * model[index].rateCoin;
-      model[index].total = model[index].totalCoin.toCoinsString();
+      model[index].total = QString::fromStdString(model[index].totalCoin.toCoinsString());
 
       return;
     }
   }
 
   OrderInfo result;
-  result.price = rateCoin.toCoinsString();
+  result.price = QString::fromStdString(rateCoin.toCoinsString());
   result.amount = item.amount;
   result.total = item.total;
   result.totalCoin = item.totalCoin;

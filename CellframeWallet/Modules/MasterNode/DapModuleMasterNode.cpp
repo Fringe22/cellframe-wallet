@@ -559,8 +559,8 @@ void DapModuleMasterNode::checkInfoDataSlot()
 
 void DapModuleMasterNode::createStakeOrderForMasterNode(const QString& fee, const QString& certName)
 {
-    Dap::Coin feeCoin(fee);
-    QString feeDatoshi = feeCoin.toDatoshiString();
+    Dap::Coin feeCoin(fee.toStdString());
+    QString feeDatoshi = QString::fromStdString(feeCoin.toDatoshiString());
     QVariantMap request = {{Dap::KeysParam::NETWORK_NAME, m_currentNetwork}
                            ,{Dap::KeysParam::FEE, feeDatoshi}
                            ,{Dap::KeysParam::CERT_NAME, certName}

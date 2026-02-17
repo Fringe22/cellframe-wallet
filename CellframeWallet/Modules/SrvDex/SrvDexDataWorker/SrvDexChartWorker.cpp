@@ -323,19 +323,19 @@ void SrvDexChartWorker::recalculateStats()
         m_previousPrice = latestTradePrice;
         
         // Rate via Dap::Coin from original JSON string — full precision, no float artifacts
-        m_currentPrice = Dap::Coin(latestTrade->priceStr).toCoinsString();
+        m_currentPrice = QString::fromStdString(Dap::Coin(latestTrade->priceStr.toStdString()).toCoinsString());
     }
     
     if (high24h > 0)
     {
         m_high24h = formatCompact6(high24h);
-        m_high24hFull = Dap::Coin(high24hStr).toCoinsString();
+        m_high24hFull = QString::fromStdString(Dap::Coin(high24hStr.toStdString()).toCoinsString());
     }
     
     if (low24h < std::numeric_limits<double>::max())
     {
         m_low24h = formatCompact6(low24h);
-        m_low24hFull = Dap::Coin(low24hStr).toCoinsString();
+        m_low24hFull = QString::fromStdString(Dap::Coin(low24hStr.toStdString()).toCoinsString());
     }
     
     m_volumeBase = formatVolume(volumeBase24h);
@@ -497,10 +497,10 @@ void SrvDexChartWorker::calculatePriceRange()
     if (m_isInverted && low > 0 && high > 0)
     {
         // When inverted: 1/high becomes low, 1/low becomes high (using Dap::Coin)
-        Dap::Coin coinHigh(toCoinStr(high));
-        Dap::Coin coinLow(toCoinStr(low));
-        m_priceMin = (one / coinHigh).toCoinsString().toDouble();
-        m_priceMax = (one / coinLow).toCoinsString().toDouble();
+        Dap::Coin coinHigh(toCoinStr(high).toStdString());
+        Dap::Coin coinLow(toCoinStr(low).toStdString());
+        m_priceMin = std::stod((one / coinHigh).toCoinsString());
+        m_priceMax = std::stod((one / coinLow).toCoinsString());
     }
     else
     {
@@ -516,10 +516,10 @@ void SrvDexChartWorker::calculatePriceRange()
         if (m_isInverted && candleLow > 0 && candleHigh > 0)
         {
             // When inverted: 1/high becomes low, 1/low becomes high (using Dap::Coin)
-            Dap::Coin coinHigh(toCoinStr(candle.high));
-            Dap::Coin coinLow(toCoinStr(candle.low));
-            candleLow = (one / coinHigh).toCoinsString().toDouble();
-            candleHigh = (one / coinLow).toCoinsString().toDouble();
+            Dap::Coin coinHigh(toCoinStr(candle.high).toStdString());
+            Dap::Coin coinLow(toCoinStr(candle.low).toStdString());
+            candleLow = std::stod((one / coinHigh).toCoinsString());
+            candleHigh = std::stod((one / coinLow).toCoinsString());
         }
         
         if (candleLow < m_priceMin && candleLow > 0)
@@ -1126,16 +1126,16 @@ QVariantMap SrvDexChartWorker::getVisibleRange(int startIndex, int count) const
                 return str;
             };
             
-            Dap::Coin coinOpen(toCoinStr(open));
-            Dap::Coin coinHigh(toCoinStr(high));
-            Dap::Coin coinLow(toCoinStr(low));
-            Dap::Coin coinClose(toCoinStr(close));
+            Dap::Coin coinOpen(toCoinStr(open).toStdString());
+            Dap::Coin coinHigh(toCoinStr(high).toStdString());
+            Dap::Coin coinLow(toCoinStr(low).toStdString());
+            Dap::Coin coinClose(toCoinStr(close).toStdString());
             
             // Invert: new_high = 1/low, new_low = 1/high
-            open = (one / coinOpen).toCoinsString().toDouble();
-            high = (one / coinLow).toCoinsString().toDouble();
-            low = (one / coinHigh).toCoinsString().toDouble();
-            close = (one / coinClose).toCoinsString().toDouble();
+            open = std::stod((one / coinOpen).toCoinsString());
+            high = std::stod((one / coinLow).toCoinsString());
+            low = std::stod((one / coinHigh).toCoinsString());
+            close = std::stod((one / coinClose).toCoinsString());
             // Color is based on inverted values
             isGreen = close >= open;
         }

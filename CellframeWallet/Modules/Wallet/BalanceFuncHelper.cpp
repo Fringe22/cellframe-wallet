@@ -45,11 +45,11 @@ QVariant DapModuleWallet::calculatePrecentAmount(QVariantMap data)
 
     if(balanceInfo.value("error").toInt() == (int)DAP_NO_ERROR || balanceInfo.value("error").toInt() == (int)DAP_NOT_ENOUGHT_TOKENS_FOR_PAY_FEE)
     {
-        Dap::Coin availableBalance(balanceInfo.value("availBalance").toString());
-        Dap::Coin percentValue(data.value("percent").toString());
+        Dap::Coin availableBalance(balanceInfo.value("availBalance").toString().toStdString());
+        Dap::Coin percentValue(data.value("percent").toString().toStdString());
         Dap::Coin result("0.0");
         result = availableBalance * percentValue;
-        resStr = result.toCoinsString();
+        resStr = QString::fromStdString(result.toCoinsString());
         return resStr;
     }
     return resStr;
@@ -89,7 +89,7 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
     CommonWallet::WalletTokensInfo walletTokenInfo = walletNetworkInfo.networkInfo.at(tokenIndex);
 
     Dap::Coin feeSum("0.0");
-    Dap::Coin availableBalance(walletTokenInfo.value);
+    Dap::Coin availableBalance(walletTokenInfo.value.toStdString());
 
     if(walletTokenInfo.value.isEmpty() || walletTokenInfo.value == "0.0")
     {
@@ -101,12 +101,12 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
     QString userFee = data.value("validator_fee").toString();
     QString validatorFee = userFee.isEmpty() || userFee == "0" || userFee == "0.0" ? fee.validatorFee.value("median_fee_coins") : userFee;
 
-    Dap::Coin netFee(fee.netFee.value("fee_coins"));
-    Dap::Coin validatorfee(validatorFee);
+    Dap::Coin netFee(fee.netFee.value("fee_coins").toStdString());
+    Dap::Coin validatorfee(validatorFee.toStdString());
     feeSum = netFee + validatorfee;
-    mapResult.insert("feeSum", feeSum.toCoinsString());
+    mapResult.insert("feeSum", QString::fromStdString(feeSum.toCoinsString()));
 
-    Dap::Coin fullBalance(walletTokenInfo.value);
+    Dap::Coin fullBalance(walletTokenInfo.value.toStdString());
 
     if(feeTicker != sendTicker)
     {
@@ -119,13 +119,13 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
         }
 
         CommonWallet::WalletTokensInfo feeTokenInfo = walletNetworkInfo.networkInfo.at(feeTokenIndex);
-        Dap::Coin feeTokenBalance(feeTokenInfo.value);
+        Dap::Coin feeTokenBalance(feeTokenInfo.value.toStdString());
 
         if(feeTokenBalance < feeSum)
         {
             mapResult.insert("error", (int)DAP_NOT_ENOUGHT_TOKENS_FOR_PAY_FEE);
-            mapResult.insert("availBalance", availableBalance.toCoinsString());
-            mapResult.insert("initialBalance", feeTokenBalance.toCoinsString());
+            mapResult.insert("availBalance", QString::fromStdString(availableBalance.toCoinsString()));
+            mapResult.insert("initialBalance", QString::fromStdString(feeTokenBalance.toCoinsString()));
             return mapResult;
         }
     }
@@ -135,7 +135,8 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
 
         if(fullBalance > feeSum)
         {
-            if(availableBalance.toCoinsString() == "0" || availableBalance.toCoinsString() == "0.0" || availableBalance.toCoinsString() == "0.00" || availableBalance.toCoinsString().isEmpty())
+            std::string availStr = availableBalance.toCoinsString();
+            if(availStr == "0" || availStr == "0.0" || availStr == "0.00" || availStr.empty())
             {
                 mapResult.insert("error", (int)DAP_NOT_ENOUGHT_TOKENS);
                 mapResult.insert("availBalance", "0.00");
@@ -145,13 +146,13 @@ QVariantMap DapModuleWallet::getAvailableBalance(QVariantMap data)
         else
         {
             mapResult.insert("error", (int)DAP_NOT_ENOUGHT_TOKENS_FOR_PAY_FEE);
-            mapResult.insert("availBalance", availableBalance.toCoinsString());
-            mapResult.insert("initialBalance", fullBalance.toCoinsString());
+            mapResult.insert("availBalance", QString::fromStdString(availableBalance.toCoinsString()));
+            mapResult.insert("initialBalance", QString::fromStdString(fullBalance.toCoinsString()));
             return mapResult;
         }
     }
 
-    availBalance = availableBalance.toCoinsString();
+    availBalance = QString::fromStdString(availableBalance.toCoinsString());
 
     mapResult.insert("error", err);
     mapResult.insert("availBalance", availBalance);

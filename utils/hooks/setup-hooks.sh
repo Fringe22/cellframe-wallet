@@ -74,7 +74,7 @@ find_project_root() {
 
 # Main installation function
 main() {
-    clea
+    clear
     
     print_color $CYAN "################################################################################"
     print_color $CYAN "#                    Cellframe Wallet - Git Hooks Setup                       #"
@@ -90,7 +90,7 @@ main() {
     echo "  - CMake syntax validation"
     echo ""
     
-    pause_for_use
+    pause_for_user
     
     # Navigate to project root
     find_project_root
@@ -102,7 +102,7 @@ main() {
         print_color $YELLOW "This script should be run from the Cellframe Wallet project."
         echo "Current directory: $(pwd)"
         echo ""
-        pause_for_use
+        pause_for_user
         exit 1
     fi
     
@@ -126,7 +126,7 @@ main() {
         echo "  macOS: brew install python3"
         echo "  Windows: https://www.python.org/downloads/"
         echo ""
-        pause_for_use
+        pause_for_user
         exit 1
     fi
     
@@ -142,7 +142,7 @@ main() {
         echo "  Ubuntu/Debian: sudo apt install git"
         echo "  macOS: brew install git"
         echo ""
-        pause_for_use
+        pause_for_user
         exit 1
     fi
     
@@ -152,7 +152,7 @@ main() {
         echo ""
         print_color $YELLOW "Please ensure you're in the Cellframe Wallet project root."
         echo ""
-        pause_for_use
+        pause_for_user
         exit 1
     fi
     
@@ -184,7 +184,7 @@ main() {
         echo ""
         print_color $YELLOW "Please check the error messages above and try again."
         echo ""
-        pause_for_use
+        pause_for_user
         exit 1
     fi
     
@@ -201,7 +201,7 @@ main() {
         fi
     done
     
-    pause_for_use
+    pause_for_user
 }
 
 # Entry point

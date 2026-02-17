@@ -79,13 +79,27 @@ class HooksInstaller:
 '''
 
     def _get_find_root_shell(self):
-        """Return shell code that finds project root."""
+        """Return shell code that finds project root (works for both repos and submodules)."""
         return '''# Find project root (where utils/hooks/ lives)
-HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_ROOT="$(cd "$HOOK_DIR/../.." && pwd)"
+# Works for both regular repos (.git/hooks/) and submodules (.git/modules/<name>/hooks/)
+PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
 
-if [ -n "$GIT_WORK_TREE" ] && [ -d "$GIT_WORK_TREE/utils/hooks" ]; then
+# If utils/hooks/ not in current repo, try superproject (we are a submodule)
+if [ ! -d "$PROJECT_ROOT/utils/hooks" ]; then
+    SUPER_ROOT="$(git rev-parse --show-superproject-working-tree 2>/dev/null)"
+    if [ -n "$SUPER_ROOT" ] && [ -d "$SUPER_ROOT/utils/hooks" ]; then
+        PROJECT_ROOT="$SUPER_ROOT"
+    fi
+fi
+
+# Fallback: GIT_WORK_TREE env variable
+if [ ! -d "$PROJECT_ROOT/utils/hooks" ] && [ -n "$GIT_WORK_TREE" ] && [ -d "$GIT_WORK_TREE/utils/hooks" ]; then
     PROJECT_ROOT="$GIT_WORK_TREE"
+fi
+
+if [ ! -d "$PROJECT_ROOT/utils/hooks" ]; then
+    echo "Warning: utils/hooks/ not found, skipping hook."
+    exit 0
 fi
 '''
 

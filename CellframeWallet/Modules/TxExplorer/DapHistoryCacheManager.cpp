@@ -434,12 +434,12 @@ HistoryItem DapHistoryCacheManager::parseHistoryItem(const QJsonObject& value)
     item.service_fee_token = value.value("service_fee_token").toString();
     item.wallet_addr = value.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
 
-    Dap::Coin validatorFee(item.fee_validator);
-    Dap::Coin networkFee(item.fee_net);
-    Dap::Coin serviceFee(item.service_fee);
+    Dap::Coin validatorFee(item.fee_validator.toStdString());
+    Dap::Coin networkFee(item.fee_net.toStdString());
+    Dap::Coin serviceFee(item.service_fee.toStdString());
     Dap::Coin sumFee = validatorFee + networkFee + serviceFee;
 
-    item.fee = sumFee.toCoinsString();
+    item.fee = QString::fromStdString(sumFee.toCoinsString());
 
     QDateTime time = QDateTime::fromSecsSinceEpoch(item.date_to_secs);
     item.time = time.toString("hh:mm:ss");
