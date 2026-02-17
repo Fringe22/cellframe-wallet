@@ -94,7 +94,7 @@ void DapDappsNetworkManager::downloadFile(QString name)
 
     qDebug() << "Connecting to host:" << host << "port:" << port;
 
-    HttpClient cli(host, port);
+    HttpClient cli(host.toStdString(), port);
     cli.setAutoRedirect(false);   // Manual redirect handling
 
     // Track download completion
@@ -103,10 +103,10 @@ void DapDappsNetworkManager::downloadFile(QString name)
     qDebug() << "Starting HttpClient downloadFile with path:" << dAppUrlName << "localPath:" << path << "shouldResume:" << shouldResume;
 
     // Use the new downloadFile method with streaming support
-    cli.downloadFile(dAppUrlName, path, QMap<QString, QString>(),
+    cli.downloadFile(dAppUrlName.toStdString(), path.toStdString(), std::map<std::string, std::string>(),
         // Progress callback - called for each chunk received
         [this, downloadCompleted, path](size_t downloaded, size_t total) {
-            if (m_cancelDownload) {
+            if(m_cancelDownload) {
                 qDebug() << "Download cancelled, ignoring progress";
                 return;
             }
@@ -117,7 +117,7 @@ void DapDappsNetworkManager::downloadFile(QString name)
             emit sigDownloadProgress(downloaded, total, m_fileName, "Connected");
             
             // Check for completion - when we have total size and received all data
-            if (total > 0 && downloaded >= total && !*downloadCompleted) {
+            if(total > 0 && downloaded >= total && !*downloadCompleted) {
                 *downloadCompleted = true;
                 qDebug() << "Download completed, emitting sigDownloadCompleted for:" << path;
                 emit sigDownloadCompleted(path);
@@ -125,8 +125,8 @@ void DapDappsNetworkManager::downloadFile(QString name)
             }
         },
         // Error callback - only for real errors
-        [this](int errorCode, const QString &errorMsg) {
-            qWarning() << "Download error - errorCode:" << errorCode << "errorMsg:" << errorMsg;
+        [this](int errorCode, const std::string &errorMsg) {
+            qWarning() << "Download error - errorCode:" << errorCode << "errorMsg:" << QString::fromStdString(errorMsg);
             
             if (m_reload) {
                 qDebug() << "Reloading after error";
@@ -196,11 +196,11 @@ void DapDappsNetworkManager::fetchPluginsList()
     int port = urlObj.port(80);
 
     // Create HttpClient in heap so it lives until request completes
-    auto* cli = new HttpClient(host, port, this);
+    auto* cli = new HttpClient(host.toStdString(), port);
     cli->setAutoRedirect(true);
 
     // Add proper headers to avoid server blocking and force non-chunked response
-    QMap<QString, QString> headers;
+    std::map<std::string, std::string> headers;
     headers["User-Agent"] = "CellframeWallet/1.0 (Linux; Qt6)";
     headers["Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
     headers["Accept-Language"] = "en-US,en;q=0.5";
@@ -242,9 +242,9 @@ void DapDappsNetworkManager::fetchPluginsList()
     
     cli->Get("/wallet/", headers,
         // Success callback - may not be called in streaming mode
-        [this, cli, accumulatedData, timeoutTimer](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int statusCode) {
+        [this, cli, accumulatedData, timeoutTimer](const void *data, size_t dataSize, const std::map<std::string, std::string> &headers, int statusCode) {
             // Add any direct data to accumulated data
-            if (data && dataSize > 0) {
+            if(data && dataSize > 0) {
                 accumulatedData->append(static_cast<const char*>(data), dataSize);
             }
             
@@ -260,22 +260,22 @@ void DapDappsNetworkManager::fetchPluginsList()
             // Note: Removed QMetaObject::invokeMethod to prevent crashes on deleted objects
             // Timer will be managed by the main thread only
             
-            if (data && chunkSize > 0) {
+            if(data && chunkSize > 0) {
                 accumulatedData->append(static_cast<const char*>(data), chunkSize);
             }
             
             // Check if this might be the last chunk
-            if (totalSize > 0 && accumulatedData->size() >= totalSize) {
+            if(totalSize > 0 && accumulatedData->size() >= totalSize) {
                 // Process complete data now since success callback won't be called
                 processCompleteResponse(*accumulatedData, cli, timeoutTimer);
-            } else if (chunkSize == 0) {
+            } else if(chunkSize == 0) {
                 // Process complete data now since success callback won't be called  
                 processCompleteResponse(*accumulatedData, cli, timeoutTimer);
             }
         },
         // Error callback - called on network/connection errors
-        [this, cli, accumulatedData, timeoutTimer](int errorCode, const QString &errorMsg) {
-            qWarning() << "HTTP request error:" << errorCode << errorMsg;
+        [this, cli, accumulatedData, timeoutTimer](int errorCode, const std::string &errorMsg) {
+            qWarning() << "HTTP request error:" << errorCode << QString::fromStdString(errorMsg);
             
             // Try to process any accumulated data even on error
             processCompleteResponse(*accumulatedData, cli, timeoutTimer);
@@ -285,28 +285,28 @@ void DapDappsNetworkManager::fetchPluginsList()
 
 void DapDappsNetworkManager::processCompleteResponse(const QByteArray &responseData, HttpClient *cli, QTimer *timeoutTimer)
 {
-    if (m_paused.load()) {
+    if(m_paused.load()) {
         qDebug() << "Operations paused - ignoring HTTP response";
         // Still cleanup timer and client
-        if (timeoutTimer) {
+        if(timeoutTimer) {
             QMetaObject::invokeMethod(timeoutTimer, "stop", Qt::QueuedConnection);
             QMetaObject::invokeMethod(timeoutTimer, "deleteLater", Qt::QueuedConnection);
         }
-        if (cli) {
-            QMetaObject::invokeMethod(cli, "deleteLater", Qt::QueuedConnection);
+        if(cli) {
+            delete cli;
         }
         return;
     }
     
     // Use QMetaObject::invokeMethod for thread-safe timer operations
-    if (timeoutTimer) {
+    if(timeoutTimer) {
         QMetaObject::invokeMethod(timeoutTimer, "stop", Qt::QueuedConnection);
         QMetaObject::invokeMethod(timeoutTimer, "deleteLater", Qt::QueuedConnection);
     }
     
-    // Use QMetaObject::invokeMethod for thread-safe cleanup
-    if (cli) {
-        QMetaObject::invokeMethod(cli, "deleteLater", Qt::QueuedConnection);
+    // Cleanup HttpClient
+    if(cli) {
+        delete cli;
     }
     
     if (responseData.size() > 0) {

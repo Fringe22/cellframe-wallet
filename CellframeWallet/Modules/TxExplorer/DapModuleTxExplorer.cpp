@@ -524,11 +524,11 @@ HistoryItem DapModuleTxExplorer::getItemFromValue(const QJsonObject &value)
         value.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
     itemHistory.queue_position = value.value("queue_position").toInt(-1);
 
-    Dap::Coin validatorFee(itemHistory.fee_validator);
-    Dap::Coin networkFee(itemHistory.fee_net);
+    Dap::Coin validatorFee(itemHistory.fee_validator.toStdString());
+    Dap::Coin networkFee(itemHistory.fee_net.toStdString());
     Dap::Coin sumFee = validatorFee + networkFee;
 
-    itemHistory.fee = sumFee.toCoinsString();
+    itemHistory.fee = QString::fromStdString(sumFee.toCoinsString());
 
     QDateTime time = QDateTime::fromSecsSinceEpoch(itemHistory.date_to_secs);
     itemHistory.time = time.toString("hh:mm:ss");

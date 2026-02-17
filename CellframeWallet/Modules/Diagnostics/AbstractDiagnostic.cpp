@@ -219,7 +219,7 @@ void AbstractDiagnostic::send_http_request(QString method)
     }
 
     // Create HttpClient in current worker thread context for thread safety
-    HttpClient httpClient(host, port);
+    HttpClient httpClient(host.toStdString(), port);
     httpClient.setAutoRedirect(true);
 
     // Set up synchronous operation using event loop
@@ -230,18 +230,18 @@ void AbstractDiagnostic::send_http_request(QString method)
     int statusCode = 0;
 
     // Send GET request with thread-safe callbacks
-    httpClient.Get(method, QMap<QString, QString>(),
-        [&](const void *data, size_t dataSize, const QMap<QString, QString> &headers, int status) {
+    httpClient.Get(method.toStdString(), std::map<std::string, std::string>(),
+        [&](const void *data, size_t dataSize, const std::map<std::string, std::string> &headers, int status) {
             Q_UNUSED(headers)
             statusCode = status;
-            if (data && dataSize > 0) {
+            if(data && dataSize > 0) {
                 responseData = QByteArray(static_cast<const char*>(data), dataSize);
             }
             requestCompleted = true;
             eventLoop.quit();
         },
-        [&](int errorCode, const QString &errorMsg) {
-            qWarning() << "HTTP error:" << errorCode << errorMsg;
+        [&](int errorCode, const std::string &errorMsg) {
+            qWarning() << "HTTP error:" << errorCode << QString::fromStdString(errorMsg);
             requestError = true;
             requestCompleted = true;
             eventLoop.quit();

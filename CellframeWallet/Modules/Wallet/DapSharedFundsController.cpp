@@ -1074,11 +1074,11 @@ void DapSharedFundsController::onMempoolCheckReceived(const QString &operationHa
             
             // Use writeoff amount from WALLET_SHARED if available
             if(!writeoffAmount.isEmpty())
-                totalAmount = Dap::Coin(writeoffAmount);
+                totalAmount = Dap::Coin(writeoffAmount.toStdString());
             else if(!outputs.isEmpty())
             {
                 const QVariantMap first = outputs.first().toMap();
-                totalAmount = Dap::Coin(first.value("amount").toString());
+                totalAmount = Dap::Coin(first.value("amount").toString().toStdString());
             }
             
             if(isTakeOperation && (!outputs.isEmpty() || !operationData.isEmpty()))
@@ -1086,7 +1086,7 @@ void DapSharedFundsController::onMempoolCheckReceived(const QString &operationHa
                 if(!outputs.isEmpty())
                 {
                     operationData["outputs"] = outputs;
-                    operationData["amount_total"] = totalAmount.toCoinsString();
+                    operationData["amount_total"] = QString::fromStdString(totalAmount.toCoinsString());
                     operationData["addresses"] = QStringList(uniqueAddrs.begin(), uniqueAddrs.end()).join(",");
                     operationData["token"] = mainToken.isEmpty() ? "CELL" : mainToken;
                 }

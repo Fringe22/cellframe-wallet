@@ -428,11 +428,11 @@ HistoryItem DapHistoryCacheManager::parseHistoryItem(const QJsonObject& value)
     item.fee_validator = value.value("fee").toString();
     item.wallet_addr = value.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
 
-    Dap::Coin validatorFee(item.fee_validator);
-    Dap::Coin networkFee(item.fee_net);
+    Dap::Coin validatorFee(item.fee_validator.toStdString());
+    Dap::Coin networkFee(item.fee_net.toStdString());
     Dap::Coin sumFee = validatorFee + networkFee;
 
-    item.fee = sumFee.toCoinsString();
+    item.fee = QString::fromStdString(sumFee.toCoinsString());
 
     QDateTime time = QDateTime::fromSecsSinceEpoch(item.date_to_secs);
     item.time = time.toString("hh:mm:ss");

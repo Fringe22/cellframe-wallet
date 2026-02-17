@@ -498,9 +498,9 @@ QVariantMap DapModuleWallet::approveTx(QVariantMap data)
     {
         if (availBalance != amount)
         {
-            Dap::Coin availableBalance(availBalance);
-            Dap::Coin amountValue(amount);
-            QString result = (availableBalance - amountValue).toCoinsString();
+            Dap::Coin availableBalance(availBalance.toStdString());
+            Dap::Coin amountValue(amount.toStdString());
+            QString result = QString::fromStdString((availableBalance - amountValue).toCoinsString());
             if (result.isEmpty() || result == "0" || result == "0.0" || result == "0.00")
                 err = DAP_NOT_ENOUGHT_TOKENS;
         }

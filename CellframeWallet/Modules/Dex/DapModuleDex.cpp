@@ -432,8 +432,8 @@ void DapModuleDex::setOrdersHistory(const QByteArray& data)
     m_rightPairListModel->setStringList(std::move(listPairs));
 
     std::sort(m_ordersHistory.begin(), m_ordersHistory.end(), [](const DEX::Order& left, const DEX::Order& right){
-        Dap::Coin first = left.rate;
-        Dap::Coin second = right.rate;
+        Dap::Coin first(left.rate.toStdString());
+        Dap::Coin second(right.rate.toStdString());
         return first > second;
     });
 
@@ -479,9 +479,9 @@ QString DapModuleDex::invertValue()
         m_currantPriceForCreate.append(".0");
     }
 
-    Dap::Coin one = QString("1.0");
-    Dap::Coin price = m_currantPriceForCreate;
-    QString result = (one/price).toCoinsString();
+    Dap::Coin one("1.0");
+    Dap::Coin price(m_currantPriceForCreate.toStdString());
+    QString result = QString::fromStdString((one/price).toCoinsString());
     return result;
 }
 
@@ -509,9 +509,9 @@ QString DapModuleDex::invertValue(const QString& price)
         }
     }
 
-    Dap::Coin oneVal = QString("1.0");
-    Dap::Coin priceVal = resPrice;
-    return roundCoins((oneVal/priceVal).toCoinsString());
+    Dap::Coin oneVal("1.0");
+    Dap::Coin priceVal(resPrice.toStdString());
+    return roundCoins(QString::fromStdString((oneVal/priceVal).toCoinsString()));
 }
 
 QString DapModuleDex::roundCoins(const QString& str)
@@ -580,9 +580,9 @@ QString DapModuleDex::multCoins(const QString& a, const QString& b)
         resB.append("0");
     }
 
-    Dap::Coin oneVal = resA;
-    Dap::Coin twoVal = resB;
-    return roundCoins((oneVal * twoVal).toCoinsString());
+    Dap::Coin oneVal(resA.toStdString());
+    Dap::Coin twoVal(resB.toStdString());
+    return roundCoins(QString::fromStdString((oneVal * twoVal).toCoinsString()));
 }
 
 QString DapModuleDex::divCoins(const QString& a, const QString& b)
@@ -615,9 +615,9 @@ QString DapModuleDex::divCoins(const QString& a, const QString& b)
     {
         resB.append("0");
     }
-    Dap::Coin oneVal = resA;
-    Dap::Coin twoVal = resB;
-    return roundCoins((oneVal / twoVal).toCoinsString());
+    Dap::Coin oneVal(resA.toStdString());
+    Dap::Coin twoVal(resB.toStdString());
+    return roundCoins(QString::fromStdString((oneVal / twoVal).toCoinsString()));
 }
 
 QString DapModuleDex::minusCoins(const QString& a, const QString& b)
@@ -649,9 +649,9 @@ QString DapModuleDex::minusCoins(const QString& a, const QString& b)
     {
         resB.append("0");
     }
-    Dap::Coin oneVal = resA;
-    Dap::Coin twoVal = resB;
-    return roundCoins((oneVal - twoVal).toCoinsString());
+    Dap::Coin oneVal(resA.toStdString());
+    Dap::Coin twoVal(resB.toStdString());
+    return roundCoins(QString::fromStdString((oneVal - twoVal).toCoinsString()));
 }
 
 int DapModuleDex::diffNumber(const QString& a, const QString& b)
@@ -687,8 +687,8 @@ int DapModuleDex::diffNumber(const QString& a, const QString& b)
         resB.append("0");
     }
 
-    Dap::Coin oneVal = resA;
-    Dap::Coin twoVal = resB;
+    Dap::Coin oneVal(resA.toStdString());
+    Dap::Coin twoVal(resB.toStdString());
     if(oneVal > twoVal) return 2;
     else if(oneVal == twoVal) return 1;
     else return 0;
@@ -741,8 +741,8 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
                 return false;
             }
 
-            Dap::Coin itemDatoshi= item.amount;
-            Dap::Coin currantDatoshi= amountOrder;
+            Dap::Coin itemDatoshi(item.amount.toStdString());
+            Dap::Coin currantDatoshi(amountOrder.toStdString());
             if(itemDatoshi >= currantDatoshi)
             {
                 qInfo() << "HASH: " << item.hash;
@@ -752,10 +752,10 @@ QString DapModuleDex::tryCreateOrder(bool isSell, const QString& price, const QS
             return false;
         });
 
-        Dap::Coin amount256 = amountOrder;
-        QString amountDatoshi = amount256.toDatoshiString();
-        Dap::Coin feeInt = feeOrder;
-        QString feeDatoshi = feeInt.toDatoshiString();
+        Dap::Coin amount256(amountOrder.toStdString());
+        QString amountDatoshi = QString::fromStdString(amount256.toDatoshiString());
+        Dap::Coin feeInt(feeOrder.toStdString());
+        QString feeDatoshi = QString::fromStdString(feeInt.toDatoshiString());
         if(isSell)
         {
             priceOrder = invertValue(priceOrder);
@@ -825,11 +825,11 @@ QString DapModuleDex::tryExecuteOrder(const QString& hash, const QString& amount
     QString amountOrder = checkValue(amount);
     QString feeOrder = checkValue(fee);
 
-    Dap::Coin feeInt = feeOrder;
-    QString feeDatoshi = feeInt.toDatoshiString();
+    Dap::Coin feeInt(feeOrder.toStdString());
+    QString feeDatoshi = QString::fromStdString(feeInt.toDatoshiString());
 
-    Dap::Coin amount256 = amountOrder;
-    QString amountDatoshi = amount256.toDatoshiString();
+    Dap::Coin amount256(amountOrder.toStdString());
+    QString amountDatoshi = QString::fromStdString(amount256.toDatoshiString());
 
     QVariantMap request = {
          {Dap::KeysParam::TX_HASH, hash}
@@ -1236,8 +1236,8 @@ void DapModuleDex::xchangeOrderCreateSlot(const QVariant &rcvData)
 
 void DapModuleDex::requestOrderDelete(const QString& network, const QString& hash, const QString& fee, const QString& tokenName, const QString& amount)
 {
-    Dap::Coin feeInt = fee;
-    QString feeDatoshi = feeInt.toDatoshiString();
+    Dap::Coin feeInt(fee.toStdString());
+    QString feeDatoshi = QString::fromStdString(feeInt.toDatoshiString());
         QVariantMap request = {
                              {Dap::KeysParam::NETWORK_NAME, network}
                             ,{Dap::KeysParam::TX_HASH, hash}
@@ -1418,35 +1418,35 @@ QVariantMap DapModuleDex::isCreateOrder(const QString& network, const QString& a
     auto [netFeeTicker, netFee] = extractFeeInfo(feeInfo.netFee, "fee_ticker", "fee_coins");
     auto [valFeeTicker, valFee] = extractFeeInfo(feeInfo.validatorFee, "fee_ticker", "median_fee_coins");
 
-    Dap::Coin result = normalAmount;
+    Dap::Coin result(normalAmount.toStdString());
 
-    if (netFeeTicker != valFeeTicker)
+    if(netFeeTicker != valFeeTicker)
     {
         return resultMap(2, tr("Error. The Network and the Validate fee have different ticker"));
     }
     else
     {
-        Dap::Coin totalFee = Dap::Coin(netFee) + Dap::Coin(valFee);
-        if (netFeeTicker == tokenName)
+        Dap::Coin totalFee = Dap::Coin(netFee.toStdString()) + Dap::Coin(valFee.toStdString());
+        if(netFeeTicker == tokenName)
         {
             result += totalFee;
         }
         else
         {
-            Dap::Coin walletBalance = getCoins(netFeeTicker);
-            if (walletBalance < totalFee)
+            Dap::Coin walletBalance(getCoins(netFeeTicker).toStdString());
+            if(walletBalance < totalFee)
             {
-                return resultMap(3, tr("Error. It is not possible to pay fees"), walletBalance.toCoinsString(), totalFee.toCoinsString(), netFeeTicker);
+                return resultMap(3, tr("Error. It is not possible to pay fees"), QString::fromStdString(walletBalance.toCoinsString()), QString::fromStdString(totalFee.toCoinsString()), netFeeTicker);
             }
         }
     }
 
     QString currentValue = getCoins(tokenName);
-    Dap::Coin value = currentValue;
-    qDebug() << "value = " << value.toCoinsString() << " result = " << result.toCoinsString();
+    Dap::Coin value(currentValue.toStdString());
+    qDebug() << "value = " << QString::fromStdString(value.toCoinsString()) << " result = " << QString::fromStdString(result.toCoinsString());
     if(value < result)
     {
-        return resultMap(4, tr("Error. It is not possible to pay"), value.toCoinsString(), result.toCoinsString(), tokenName);
+        return resultMap(4, tr("Error. It is not possible to pay"), QString::fromStdString(value.toCoinsString()), QString::fromStdString(result.toCoinsString()), tokenName);
     }
 
     return resultMap(0, "OK");

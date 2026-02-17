@@ -335,8 +335,8 @@ QString DapModuleDexLightPanel::tryCreateOrderRegular(const QString& price, cons
                 return false;
             }
 
-            Dap::Coin itemDatoshi= item.amount;
-            Dap::Coin currantDatoshi= amountOrder;
+            Dap::Coin itemDatoshi(item.amount.toStdString());
+            Dap::Coin currantDatoshi(amountOrder.toStdString());
             if(itemDatoshi >= currantDatoshi)
             {
                 qInfo() << "HASH: " << item.hash;
@@ -346,10 +346,10 @@ QString DapModuleDexLightPanel::tryCreateOrderRegular(const QString& price, cons
             return false;
         });
 
-        Dap::Coin amount256 = amountOrder;
-        QString amountDatoshi = amount256.toDatoshiString();
-        Dap::Coin feeInt = feeOrder;
-        QString feeDatoshi = feeInt.toDatoshiString();
+        Dap::Coin amount256(amountOrder.toStdString());
+        QString amountDatoshi = QString::fromStdString(amount256.toDatoshiString());
+        Dap::Coin feeInt(feeOrder.toStdString());
+        QString feeDatoshi = QString::fromStdString(feeInt.toDatoshiString());
 
         if(suitableOrder == model.end())
         {
@@ -399,15 +399,15 @@ QString DapModuleDexLightPanel::getDeltaRatePercent(const QString& rateValue)
     if(m_currentPair.rate.isEmpty() || m_currentPair.rate == "0.0")
         return "0.0";
 
-    Dap::Coin currentRate = m_currentPair.rate.isEmpty() ? QString("0.0") : m_currentPair.rate;
-    Dap::Coin rate = rateValue;
-    Dap::Coin hundred = QString("100.0");
-    Dap::Coin twenty = QString("20.0");
+    Dap::Coin currentRate(m_currentPair.rate.isEmpty() ? "0.0" : m_currentPair.rate.toStdString());
+    Dap::Coin rate(rateValue.toStdString());
+    Dap::Coin hundred("100.0");
+    Dap::Coin twenty("20.0");
     QString percent = "+0.0";
 
-    auto getRealPercent = [](const QString& value) ->QString
+    auto getRealPercent = [](const std::string& value) ->QString
     {
-        auto list = value.split('.');
+        auto list = QString::fromStdString(value).split('.');
         return QString("%1").arg(list[0]);
     };
 
