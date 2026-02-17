@@ -83,16 +83,9 @@ ColumnLayout
                 borderColor: currTheme.reflectionLight
                 shadowColor: currTheme.shadowColor
 
-                checked: settingsWallet.showUpdatePopup
+                checked: settingsModule.showWalletUpdatePopup
                 onToggled: {
-                    settingsWallet.showUpdatePopup = checked
-                }
-
-                Component.onCompleted: {
-                    // If showUpdatePopup is undefined or false, set it to true (default enabled state)
-                    if (typeof settingsWallet.showUpdatePopup === "undefined" || settingsWallet.showUpdatePopup === false) {
-                        settingsWallet.showUpdatePopup = checked
-                    }
+                    settingsModule.showWalletUpdatePopup = checked
                 }
             }
         }
@@ -140,16 +133,9 @@ ColumnLayout
                 borderColor: currTheme.reflectionLight
                 shadowColor: currTheme.shadowColor
 
-                checked: settingsWallet.showNodeUpdatePopup
+                checked: settingsModule.showNodeUpdatePopup
                 onToggled: {
-                    settingsWallet.showNodeUpdatePopup = checked
-                }
-
-                Component.onCompleted: {
-                    // If showNodeUpdatePopup is undefined or false, set it to true (default enabled state)
-                    if (typeof settingsWallet.showNodeUpdatePopup === "undefined" || settingsWallet.showNodeUpdatePopup === false) {
-                        settingsWallet.showNodeUpdatePopup = checked
-                    }
+                    settingsModule.showNodeUpdatePopup = checked
                 }
             }
         }

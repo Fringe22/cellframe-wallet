@@ -117,15 +117,15 @@ DapPage {
                 // Only show popups for manual checks or when there's an actual update
                 var shouldShowPopup = (jsonDocument.isManualCheck || jsonDocument.hasUpdate);
 
-                if (jsonDocument.message === "Service not found" && shouldShowPopup && settingsWallet.showUpdatePopup) {
+                if (jsonDocument.message === "Service not found" && shouldShowPopup && settingsModule.showWalletUpdatePopup) {
                     messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", qsTr("Service not found"));
                 } else if (!jsonDocument.hasUpdate && jsonDocument.message === "Reply version") {
                     if (jsonDocument.isManualCheck) {
                         logicMainApp.rcvReplyVersion();
                     }
-                } else if (jsonDocument.message !== "" && jsonDocument.hasUpdate && settingsWallet.showUpdatePopup) {
+                } else if (jsonDocument.message !== "" && jsonDocument.hasUpdate && settingsModule.showWalletUpdatePopup) {
                     messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), settingsModule.walletVersion, jsonDocument.lastVersion, "");
-                } else if (jsonDocument.message !== "" && shouldShowPopup && settingsWallet.showUpdatePopup)
+                } else if (jsonDocument.message !== "" && shouldShowPopup && settingsModule.showWalletUpdatePopup)
                     messagePopupVersion.smartOpenVersion(qsTr("Wallet update"), "", "", jsonDocument.message);
             }
         }

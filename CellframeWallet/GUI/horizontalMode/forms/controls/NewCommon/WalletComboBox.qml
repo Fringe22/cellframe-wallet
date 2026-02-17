@@ -63,40 +63,19 @@ ComboBox
         }
 
     // Arrow indicator
-    indicator: Canvas
+    indicator: Image
         {
-        id: arrowCanvas
+        id: arrowIcon
         x: control.width - width - 16 * pt
         y: (control.height - height) / 2
             width: 12 * pt
             height: 12 * pt
-                rotation: control.popup.visible ? 180 : 0
+        source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
+        rotation: control.popup.visible ? 0 : 180
 
                 Behavior on rotation
                 {
-                    NumberAnimation { duration: 200 }
-                }
-
-                onPaint:
-                {
-                    var ctx = getContext("2d")
-                    ctx.reset()
-                    ctx.fillStyle = control.iconColor
-                    ctx.beginPath()
-            // Arrow triangle centered in 12x12 canvas
-            ctx.moveTo(2, 4)
-            ctx.lineTo(width / 2, height - 4)
-            ctx.lineTo(width - 2, 4)
-                    ctx.closePath()
-                    ctx.fill()
-                }
-
-                Component.onCompleted: requestPaint()
-
-                Connections
-                {
-                    target: control.popup
-                    function onVisibleChanged() { arrowCanvas.requestPaint() }
+            NumberAnimation { duration: 150 }
                 }
             }
 
@@ -188,8 +167,8 @@ ComboBox
         x: 0
         width: control.width + 110 * pt
         implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 304 * pt)
-        topPadding: 8 * pt
-        bottomPadding: 8 * pt
+        topPadding: 12 * pt
+        bottomPadding: 12 * pt
         leftPadding: 0
         rightPadding: 0
 

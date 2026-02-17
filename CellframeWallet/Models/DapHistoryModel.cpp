@@ -42,6 +42,8 @@ static const QHash<QString, DapHistoryModel::DapHistoryModel::FieldId> s_fieldId
         {"fee_token",     DapHistoryModel::FieldId::fee_token},
         {"fee_net",       DapHistoryModel::FieldId::fee_net},
         {"fee_validator", DapHistoryModel::FieldId::fee_validator},
+        {"service_fee",   DapHistoryModel::FieldId::service_fee},
+        {"service_fee_token", DapHistoryModel::FieldId::service_fee_token},
         {"queue_hash"   , DapHistoryModel::FieldId::queue_hash},
         {"wallet_addr"  , DapHistoryModel::FieldId::wallet_addr},
         };
@@ -355,6 +357,8 @@ QVariant DapHistoryModel::_getValue (const DapHistoryModel::Item &a_item, int a_
     case DapHistoryModel::FieldId::fee_token:     return a_item.fee_token;
     case DapHistoryModel::FieldId::fee_net:       return a_item.fee_net;
     case DapHistoryModel::FieldId::fee_validator: return a_item.fee_validator;
+    case DapHistoryModel::FieldId::service_fee:   return a_item.service_fee;
+    case DapHistoryModel::FieldId::service_fee_token: return a_item.service_fee_token;
     case DapHistoryModel::FieldId::queue_hash:    return a_item.queue_hash;
     case DapHistoryModel::FieldId::wallet_addr:   return a_item.wallet_addr;
     }
@@ -391,6 +395,8 @@ void DapHistoryModel::_setValue (DapHistoryModel::Item &a_item, int a_fieldId, c
     case DapHistoryModel::FieldId::fee_token:     a_item.fee_token     = a_value.toString(); break;
     case DapHistoryModel::FieldId::fee_net:       a_item.fee_net       = a_value.toString(); break;
     case DapHistoryModel::FieldId::fee_validator: a_item.fee_validator = a_value.toString(); break;
+    case DapHistoryModel::FieldId::service_fee:   a_item.service_fee   = a_value.toString(); break;
+    case DapHistoryModel::FieldId::service_fee_token: a_item.service_fee_token = a_value.toString(); break;
     case DapHistoryModel::FieldId::queue_hash:    a_item.queue_hash    = a_value.toString(); break;
     case DapHistoryModel::FieldId::wallet_addr:   a_item.wallet_addr    = a_value.toString(); break;
     }
@@ -484,6 +490,8 @@ ItemHistoryBridge::ItemHistoryBridge (ItemHistoryBridge::Data *a_data)
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::fee_tokenChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::fee_netChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::fee_validatorChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::service_feeChanged);
+    connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::service_fee_tokenChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::queue_hashChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::x_valueChanged);
     connect (d->model, &QAbstractTableModel::dataChanged, this, &ItemHistoryBridge::x_tokenChanged);
@@ -615,6 +623,16 @@ QString ItemHistoryBridge::fee_validator() const
     return (d && d->item) ? d->item->fee_validator : QString();
 }
 
+QString ItemHistoryBridge::service_fee() const
+{
+    return (d && d->item) ? d->item->service_fee : QString();
+}
+
+QString ItemHistoryBridge::service_fee_token() const
+{
+    return (d && d->item) ? d->item->service_fee_token : QString();
+}
+
 QString ItemHistoryBridge::m_direction() const
 {
     return (d && d->item) ? d->item->m_direction : QString();
@@ -693,6 +711,8 @@ QVariant ItemHistoryBridge::operator[] (const QString &a_valueName)
     case DapHistoryModel::FieldId::fee_token:     return fee_token();     break;
     case DapHistoryModel::FieldId::fee_net:       return fee_net();       break;
     case DapHistoryModel::FieldId::fee_validator: return fee_validator(); break;
+    case DapHistoryModel::FieldId::service_fee:   return service_fee();   break;
+    case DapHistoryModel::FieldId::service_fee_token: return service_fee_token(); break;
     case DapHistoryModel::FieldId::queue_hash:    return queue_hash();    break;
     case DapHistoryModel::FieldId::wallet_addr:   return wallet_addr();    break;
 

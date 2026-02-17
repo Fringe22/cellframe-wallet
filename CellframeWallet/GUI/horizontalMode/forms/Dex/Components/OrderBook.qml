@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "qrc:/widgets"
+import "../../controls/NewCommon"
 
 Rectangle {
     id: root
@@ -33,8 +34,8 @@ Rectangle {
         // Header row
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 24 * pt
-            spacing: 4 * pt
+            Layout.preferredHeight: 28 * pt
+            spacing: 8 * pt
 
             Text {
                 text: qsTr("Order book")
@@ -42,9 +43,7 @@ Rectangle {
                 color: currTheme.white
             }
 
-            Item { Layout.fillWidth: true }
-
-            // Filter buttons
+            // Filter buttons (next to title)
             Repeater {
                 model: 3
 
@@ -108,14 +107,38 @@ Rectangle {
                 }
             }
 
+            Item { Layout.fillWidth: true }
+
             // Precision filter ComboBox
-            ComboBox {
+            CFWalletComboBox {
                 id: precisionCombo
-                Layout.preferredWidth: 85 * pt
                 Layout.preferredHeight: 24 * pt
+                
+                // Dynamic width based on text
+                Layout.preferredWidth: precisionTextMetrics.width + leftPadding + rightPadding + 16 * pt
+                Layout.minimumWidth: 70 * pt
+                
                 model: srvDexModule.orderBookWorker ? srvDexModule.orderBookWorker.precisionSteps : []
-                // Don't use binding for currentIndex - it breaks when model changes
-                // Instead, set it explicitly via Connections below
+                
+                // Style - compact square without indicator circle
+                showIndicator: false
+                showBorder: false
+                radius: 4 * pt
+                leftPadding: 10 * pt
+                rightPadding: 24 * pt
+                font: mainFont.dapFont.semiBold14
+                backgroundColor: currTheme.thirdBackground
+                backgroundColorHover: currTheme.mainBackground
+                popupBackgroundColor: currTheme.secondaryBackground
+                popupBorderColor: currTheme.thirdBackground
+                minPopupWidth: 130 * pt
+                popupBorderWidth: 0
+                
+                TextMetrics {
+                    id: precisionTextMetrics
+                    font: precisionCombo.font
+                    text: precisionCombo.currentText
+                }
                 
                 onActivated: function(index) {
                     if (srvDexModule.orderBookWorker && index >= 0)
@@ -131,91 +154,10 @@ Rectangle {
                     }
                 }
                 
-                background: Rectangle {
-                    color: currTheme.thirdBackground
-                    radius: 4 * pt
-                }
-                
-                contentItem: Text {
-                    leftPadding: 8 * pt
-                    text: precisionCombo.displayText
-                    font: mainFont.dapFont.medium12
-                    color: currTheme.white
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                }
-                
-                indicator: Canvas {
-                    id: dropdownArrow
-                    x: precisionCombo.width - width - 6 * pt
-                    y: (precisionCombo.height - height) / 2
-                    width: 12 * pt
-                    height: 12 * pt
-                    
-                    property color arrowColor: currTheme.lightGray
-                    
-                    onArrowColorChanged: requestPaint()
-                    
-                    onPaint: {
-                        var ctx = getContext("2d")
-                        ctx.reset()
-                        ctx.fillStyle = arrowColor
-                        ctx.beginPath()
-                        ctx.moveTo(1 * pt, 3 * pt)
-                        ctx.lineTo(6 * pt, 8 * pt)
-                        ctx.lineTo(11 * pt, 3 * pt)
-                        ctx.closePath()
-                        ctx.fill()
-                    }
-                    
-                    Component.onCompleted: requestPaint()
-                }
-                
-                delegate: ItemDelegate {
-                    width: precisionCombo.width
-                    height: 28 * pt
-                    
-                    contentItem: Text {
-                        text: modelData
-                        font: mainFont.dapFont.medium12
-                        color: currTheme.white
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: 8 * pt
-                    }
-                    
-                    background: Rectangle {
-                        color: highlighted ? currTheme.thirdBackground : currTheme.secondaryBackground
-                    }
-                    
-                    highlighted: precisionCombo.highlightedIndex === index
-                }
-                
-                popup: Popup {
-                    y: precisionCombo.height
-                    width: precisionCombo.width
-                    implicitHeight: contentItem.implicitHeight
-                    padding: 0
-                    
-                    contentItem: ListView {
-                        clip: true
-                        implicitHeight: contentHeight
-                        model: precisionCombo.popup.visible ? precisionCombo.delegateModel : null
-                        currentIndex: precisionCombo.highlightedIndex
-                    }
-                    
-                    background: Rectangle {
-                        color: currTheme.secondaryBackground
-                        radius: 4 * pt
-                        border.color: currTheme.thirdBackground
-                        border.width: 1
-                    }
-                }
-                
                 Connections {
                     target: srvDexModule.orderBookWorker
                     
                     function onPrecisionStepsChanged() {
-                        // Model changed - restore index after model updates
                         Qt.callLater(function() {
                             if (srvDexModule.orderBookWorker)
                             {

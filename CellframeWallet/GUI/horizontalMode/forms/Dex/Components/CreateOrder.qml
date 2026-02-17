@@ -79,6 +79,46 @@ Rectangle {
         if (result.endsWith(".")) result += "0"
         return result
     }
+    
+    // String-based divide by 100 (shift decimal point 2 places left)
+    // "0.05" -> "0.0005", "1.0" -> "0.01", "10.5" -> "0.105"
+    function stringDivideBy100(numStr)
+    {
+        if (!numStr || numStr === "0" || numStr === "0.0") return "0.0"
+        
+        var str = String(numStr)
+        var negative = str.charAt(0) === '-'
+        if (negative) str = str.substring(1)
+        
+        // Ensure decimal point exists
+        if (str.indexOf(".") === -1) str += ".0"
+        
+        var parts = str.split(".")
+        var intPart = parts[0]
+        var decPart = parts[1] || ""
+        
+        // Combine into single string of digits
+        var allDigits = intPart + decPart
+        var decimalPos = intPart.length // position from left where decimal was
+        
+        // New decimal position is 2 places to the left
+        var newDecimalPos = decimalPos - 2
+        
+        // Pad with leading zeros if needed
+        while (newDecimalPos < 1) {
+            allDigits = "0" + allDigits
+            newDecimalPos++
+        }
+        
+        // Insert decimal point
+        var result = allDigits.substring(0, newDecimalPos) + "." + allDigits.substring(newDecimalPos)
+        
+        // Clean up: remove leading zeros except one before decimal
+        result = result.replace(/^0+(\d)/, "$1")
+        if (result.charAt(0) === '.') result = "0" + result
+        
+        return (negative ? "-" : "") + normalizeNumber(result)
+    }
 
     // Calculate with validation: multiply if true, divide if false
     function calculate(value, rate, multiply)
@@ -441,11 +481,11 @@ Rectangle {
             id: swapArrowImg
             anchors.centerIn: parent
             sourceSize: Qt.size(16 * pt, 16 * pt)
-            source: pathResources + pathTheme + "/icons/other/arrow_down_16.svg"
-            rotation: 0
+            source: "qrc:/otherQrc/otherQrc/gui_icons/narrow_up_icon.svg"
+            rotation: 180
 
             Behavior on rotation {
-                NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+                NumberAnimation { duration: 150; easing.type: Easing.InOutQuad }
             }
         }
 
@@ -1004,16 +1044,16 @@ Rectangle {
             // Subtract validator fee
             maxAmount = coinCalculator.subtract(maxAmount, validatorFee)
             
-            // Subtract service fee if it's native type and in the same token
-            if (serviceFeeType === "native" && serviceFeeTicker === feeTicker)
+            // Subtract service fee if it's native type and in the same token (not for limit orders)
+            if (root.orderType !== 1 && serviceFeeType === "native" && serviceFeeTicker === feeTicker)
             {
                 maxAmount = coinCalculator.subtract(maxAmount, serviceFee || "0")
             }
         }
         
-        // For input_pct service fee type, we need to account for percentage
+        // For input_pct service fee type, we need to account for percentage (not for limit orders)
         // maxAmount * (1 + pct/100) must fit in balance, so maxAmount = balance / (1 + pct/100)
-        if (serviceFeeType === "input_pct" && checkToken === root.payToken)
+        if (root.orderType !== 1 && serviceFeeType === "input_pct" && checkToken === root.payToken)
         {
             var pct = parseFloat(serviceFee) || 0
             if (pct > 0)
@@ -2337,10 +2377,10 @@ Rectangle {
             validatorFee: root.selectedFee || feeInfo.validator_fee || "0.05"
             validatorFeeToken: feeToken
             
-            // Service fee from pairs worker
-            serviceFee: srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeAmount : "0"
-            serviceFeeToken: srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeTicker : ""
-            serviceFeeType: srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeType : "native"
+            // Service fee from pairs worker (not for limit orders - type 1)
+            serviceFee: root.orderType !== 1 && srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeAmount : "0"
+            serviceFeeToken: root.orderType !== 1 && srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeTicker : ""
+            serviceFeeType: root.orderType !== 1 && srvDexModule.pairsWorker ? srvDexModule.pairsWorker.feeType : "native"
         }
         
         // Placeholder for empty state
@@ -2497,6 +2537,7 @@ Rectangle {
                     if (normalizedPayAmount.indexOf(".") === -1) normalizedPayAmount += ".0"
                     if (normalizedPayBalance.indexOf(".") === -1) normalizedPayBalance += ".0"
                     
+                    
                     // Calculate required amount for pay token
                     var requiredAmount = normalizedPayAmount
                     
@@ -2507,19 +2548,29 @@ Rectangle {
                         requiredAmount = coinCalculator.add(requiredAmount, totalFee)
                     }
                     
-                    // Add service fee if it's in pay token
-                    if (serviceFeeType === "native" && serviceFeeTicker === currentPayToken)
+                    // Add service fee if it's in pay token (not for limit orders - type 1)
+                    if (root.orderType !== 1)
                     {
-                        requiredAmount = coinCalculator.add(requiredAmount, serviceFee || "0")
-                    }
-                    else if (serviceFeeType === "input_pct")
-                    {
-                        // For percentage type, service fee is calculated from payAmount and added to it
-                        var pct = parseFloat(serviceFee) || 0
-                        if (pct > 0)
+                        if (serviceFeeType === "native" && serviceFeeTicker === currentPayToken)
                         {
-                            var pctFee = coinCalculator.multiply(normalizedPayAmount, coinCalculator.divide(String(pct), "100"))
-                            requiredAmount = coinCalculator.add(requiredAmount, pctFee)
+                            requiredAmount = coinCalculator.add(requiredAmount, serviceFee || "0")
+                        }
+                        else if (serviceFeeType === "input_pct")
+                        {
+                            // For percentage type, service fee is calculated from payAmount
+                            // serviceFee is percentage (0.05 = 0.05%, 10.0 = 10%)
+                            // pctFee = payAmount * serviceFee / 100
+                            var sfNormalized = serviceFee || "0"
+                            if (sfNormalized.indexOf(".") === -1) sfNormalized += ".0"
+                            
+                            if (coinCalculator.isGreater(sfNormalized, "0"))
+                            {
+                                // Multiply first, then divide by 100 using string manipulation
+                                var multiplied = coinCalculator.multiply(normalizedPayAmount, sfNormalized)
+                                var pctFee = root.stringDivideBy100(multiplied)
+                                
+                                requiredAmount = coinCalculator.add(requiredAmount, pctFee)
+                            }
                         }
                     }
                     
@@ -2545,8 +2596,8 @@ Rectangle {
 
                         var totalFeeNeeded = coinCalculator.add(nf, vf)
                         
-                        // Add service fee if it's in fee token (native type)
-                        if (serviceFeeType === "native" && serviceFeeTicker === feeTicker)
+                        // Add service fee if it's in fee token (native type, not for limit orders)
+                        if (root.orderType !== 1 && serviceFeeType === "native" && serviceFeeTicker === feeTicker)
                         {
                             totalFeeNeeded = coinCalculator.add(totalFeeNeeded, serviceFee || "0")
                         }
@@ -2560,8 +2611,8 @@ Rectangle {
                         }
                     }
                     
-                    // Check service fee token balance if it's different from both pay and fee tokens
-                    if (serviceFeeType === "native" && serviceFeeTicker !== "" && 
+                    // Check service fee token balance if it's different from both pay and fee tokens (not for limit orders)
+                    if (root.orderType !== 1 && serviceFeeType === "native" && serviceFeeTicker !== "" && 
                         serviceFeeTicker !== currentPayToken && serviceFeeTicker !== feeTicker)
                     {
                         var walletNameSvc = walletModule.currentWalletName || ""

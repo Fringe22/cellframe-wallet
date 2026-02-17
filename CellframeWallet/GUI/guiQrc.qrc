@@ -785,6 +785,7 @@
         <file>horizontalMode/forms/Dex/Components/TokenSelectorPopup.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableFeeWidget.qml</file>
         <file>horizontalMode/forms/Dex/Components/ExpandableAdvancedSettings.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexAdvancedCombobox.qml</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/settings_icon.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/settings_hover_icon.svg</file>
     </qresource>
@@ -822,7 +823,8 @@
         <file>otherQrc/gui_icons/tick_icon.svg</file>
         <file>otherQrc/gui_icons/lock_icon.svg</file>
         <file>otherQrc/gui_icons/lock_small_icon.svg</file>
-        <file>otherQrc/gui_icons/arrow_icon.svg</file>
+        <file>otherQrc/gui_icons/arrow_up_icon.svg</file>
+        <file>otherQrc/gui_icons/narrow_up_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_activated_hover_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_activated_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_add_pass_hover_icon.svg</file>

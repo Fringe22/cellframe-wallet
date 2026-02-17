@@ -225,10 +225,30 @@ DapRectangleLitAndShaded {
                                             number: fee_validator,
                                             token_name: fee_token
                                         });
+                                        // Add service fee if exists
+                                        if (service_fee !== "0.0" && service_fee !== "" && service_fee !== undefined) {
+                                            var srvFeeToken = service_fee_token || fee_token;
+                                            append({
+                                                name: qsTr("Service fee: "),
+                                                number: service_fee,
+                                                token_name: srvFeeToken
+                                            });
+                                        }
+                                        // Calculate total with different tokens
+                                        var totalFeeText = fee;
+                                        var totalFeeToken = fee_token;
+                                        if (service_fee !== "0.0" && service_fee !== "" && service_fee !== undefined) {
+                                            var srvToken = service_fee_token || fee_token;
+                                            if (srvToken !== fee_token) {
+                                                // Different tokens - show both
+                                                totalFeeText = fee + " " + fee_token + " + " + service_fee;
+                                                totalFeeToken = srvToken;
+                                            }
+                                        }
                                         append({
                                             name: qsTr("Total fee: "),
-                                            number: fee,
-                                            token_name: fee_token
+                                            number: totalFeeText,
+                                            token_name: totalFeeToken
                                         });
                                     }
                                     if (m_value !== "0.0" && m_value !== "") {

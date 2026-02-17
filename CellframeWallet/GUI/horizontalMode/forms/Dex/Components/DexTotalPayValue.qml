@@ -41,6 +41,38 @@ Item
         if (result.indexOf(".") === -1) result += ".0"
         return result
     }
+    
+    // String-based divide by 100 (shift decimal point 2 places left)
+    // coinCalculator.divide doesn't work correctly with small decimals
+    function stringDivideBy100(numStr)
+    {
+        if (!numStr || numStr === "0" || numStr === "0.0") return "0.0"
+        
+        var str = String(numStr)
+        var negative = str.charAt(0) === '-'
+        if (negative) str = str.substring(1)
+        
+        if (str.indexOf(".") === -1) str += ".0"
+        
+        var parts = str.split(".")
+        var intPart = parts[0]
+        var decPart = parts[1] || ""
+        
+        var allDigits = intPart + decPart
+        var decimalPos = intPart.length
+        var newDecimalPos = decimalPos - 2
+        
+        while (newDecimalPos < 1) {
+            allDigits = "0" + allDigits
+            newDecimalPos++
+        }
+        
+        var result = allDigits.substring(0, newDecimalPos) + "." + allDigits.substring(newDecimalPos)
+        result = result.replace(/^0+(\d)/, "$1")
+        if (result.charAt(0) === '.') result = "0" + result
+        
+        return (negative ? "-" : "") + result
+    }
 
     // Dimensions
     implicitWidth: parent ? parent.width : 338 * pt
@@ -56,8 +88,9 @@ Item
     readonly property string calculatedServiceFee: {
         if (root.serviceFeeType === "input_pct" && root.amount && root.serviceFee)
         {
-            var pct = coinCalculator.divide(root.serviceFee, "100")
-            return coinCalculator.multiply(root.amount, pct)
+            // serviceFee is percentage (0.05 = 0.05%), pctFee = amount * serviceFee / 100
+            var multiplied = coinCalculator.multiply(normalizeNumber(root.amount), normalizeNumber(root.serviceFee))
+            return stringDivideBy100(multiplied)
         }
         return root.serviceFee || "0"
     }
@@ -185,11 +218,14 @@ Item
             Image
             {
                 anchors.centerIn: parent
-                width: 10 * pt
-                height: 6 * pt
-                source: pathResources + pathTheme + "/icons/other/arrow_down.svg"
-                rotation: root.expanded ? 180 : 0
-                opacity: 0.6
+                width: 12 * pt
+                height: 12 * pt
+                source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
+                rotation: root.expanded ? 0 : 180
+
+                Behavior on rotation {
+                    NumberAnimation { duration: 150 }
+                }
             }
 
             MouseArea
@@ -280,30 +316,20 @@ Item
             }
         }
 
-        // Service Fee row (16px height)
+        // Service Fee row (16px height, hidden when serviceFee is empty or zero)
         RowLayout
         {
             id: serviceFeeRow
             width: parent.width
             height: 16 * pt
             spacing: 8 * pt
-
-            // Calculate service fee amount for percentage type
-            readonly property string calculatedServiceFee: {
-                if (root.serviceFeeType === "input_pct" && root.amount && root.serviceFee)
-                {
-                    // amount * (serviceFee / 100)
-                    var pct = coinCalculator.divide(root.serviceFee, "100")
-                    return coinCalculator.multiply(root.amount, pct)
-                }
-                return root.serviceFee
-            }
+            visible: root.serviceFee && root.serviceFee !== "" && root.serviceFee !== "0" && root.serviceFee !== "0.0"
 
             // Token for service fee: amountToken for percentage, serviceFeeToken for native
             readonly property string displayToken: root.serviceFeeType === "input_pct" ? root.amountToken : root.serviceFeeToken
 
-            // Display value with ≤ prefix
-            readonly property string displayValue: "≤ " + root.normalizeNumber(calculatedServiceFee)
+            // Display value with ≤ prefix (use root.calculatedServiceFee which is already computed correctly)
+            readonly property string displayValue: "≤ " + root.normalizeNumber(root.calculatedServiceFee)
 
             Text
             {

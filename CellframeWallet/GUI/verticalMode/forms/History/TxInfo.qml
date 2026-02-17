@@ -61,8 +61,35 @@ DapBottomScreen{
         }
         TextDetailsTx {
             visible: model
-            title.text: qsTr("Fee")
-            content.text: model ? ((model.fee || "0.0") + " " + model.fee_token) : ""
+            title.text: qsTr("Network fee")
+            content.text: model ? ((model.fee_net || "0.0") + " " + model.fee_token) : ""
+            title.color: currTheme.gray
+        }
+        TextDetailsTx {
+            visible: model
+            title.text: qsTr("Validator fee")
+            content.text: model ? ((model.fee_validator || "0.0") + " " + model.fee_token) : ""
+            title.color: currTheme.gray
+        }
+        TextDetailsTx {
+            visible: model && model.service_fee !== "0.0" && model.service_fee !== ""
+            title.text: qsTr("Service fee")
+            content.text: model ? ((model.service_fee || "0.0") + " " + (model.service_fee_token || model.fee_token)) : ""
+            title.color: currTheme.gray
+        }
+        TextDetailsTx {
+            visible: model
+            title.text: qsTr("Total fee")
+            content.text: {
+                if (!model) return ""
+                var feeToken = model.fee_token
+                var serviceFee = model.service_fee || "0.0"
+                var serviceFeeToken = model.service_fee_token || feeToken
+                if (serviceFee !== "0.0" && serviceFee !== "" && serviceFeeToken !== feeToken) {
+                    return (model.fee || "0.0") + " " + feeToken + " + " + serviceFee + " " + serviceFeeToken
+                }
+                return (model.fee || "0.0") + " " + feeToken
+            }
             title.color: currTheme.gray
         }
 

@@ -93,11 +93,14 @@ Item
             Image
             {
                 anchors.centerIn: parent
-                width: 10 * pt
-                height: 6 * pt
-                source: pathResources + pathTheme + "/icons/other/arrow_down.svg"
-                rotation: root.expanded ? 180 : 0
-                opacity: 0.6
+                width: 12 * pt
+                height: 12 * pt
+                source: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
+                rotation: root.expanded ? 0 : 180
+
+                Behavior on rotation {
+                    NumberAnimation { duration: 150 }
+                }
             }
 
             MouseArea
@@ -154,13 +157,13 @@ Item
             }
         }
 
-        // Service Fee row (hidden when serviceFee is empty)
+        // Service Fee row (hidden when serviceFee is empty or zero)
         RowLayout
         {
             width: parent.width
             height: 16 * pt
             spacing: 8 * pt
-            visible: root.serviceFee && root.serviceFee !== ""
+            visible: root.serviceFee && root.serviceFee !== "" && root.serviceFee !== "0" && root.serviceFee !== "0.0"
 
             Text
             {
