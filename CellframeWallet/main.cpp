@@ -170,7 +170,11 @@ int main(int argc, char *argv[])
             // Exit immediately - skip Qt object cleanup to avoid hanging in destructors
             // All process memory will be freed by the OS on exit anyway
             qInfo() << "[Shutdown] Application stopped successfully";
-            std::exit(0);
+
+            // Use std::_Exit() instead of std::exit() to skip static destructors.
+            // The static QThreadPool in DapTaskRunner::threadPool() destructor calls
+            // waitForDone(-1) which hangs if tasks are still running.
+            std::_Exit(0);
         },
         3000 // 3 seconds timeout
         );

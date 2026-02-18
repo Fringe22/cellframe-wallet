@@ -46,6 +46,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletConfigSaveRequired, this, &DapModuleWallet::saveWalletConfig);
     connect(walletsManager, &DapWalletsManager::walletModelUpdateRequired, this, &DapModuleWallet::updateWalletModels);
+    connect(walletsManager, &DapWalletsManager::cachedDataStateChanged, this, &DapModuleWallet::isCachedDataChanged);
 
     DapTransactionQueueController *controller =
         DapTransactionQueueController::getTransactionController();
@@ -56,6 +57,14 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
             {
         qDebug() << "[DapModuleWallet] initDone";
         checkCurrentNetwork();
+
+        // initCache() runs before the module is created, so the walletListChanged
+        // signal is missed. If cached data is available, populate the UI now.
+        if (isCachedData() && !getWalletsInfo().isEmpty())
+        {
+            qDebug() << "[DapModuleWallet] Populating UI from cached wallet data";
+            walletListChangedSlot();
+        }
     });
 
     // Connect to node mode change signal to reset outdated popup flag and clear wallet data
@@ -70,8 +79,25 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
         m_walletModel->clear();
         m_infoWallet->clear();
         m_tokenModel->updateAllToken({});
-        // Reset dataIsLoad to show loader while new data loads
-        setDataIsLoad(false);
+
+        // Reset selection state so walletListChangedSlot triggers full wallet selection
+        // (otherwise setCurrentWallet sees same wallet name and skips the update)
+        m_isFirstUpdate = false;
+        setCurrentWallet(-1);
+
+        // configureService() already ran cleareAndUpdate() which loads cache
+        // into m_walletsInfo. Re-populate UI from cached data if available,
+        // so the user sees wallets while waiting for the new node connection.
+        if (isCachedData() && !getWalletsInfo().isEmpty())
+        {
+            qDebug() << "[DapModuleWallet] Mode changed — restoring UI from cache";
+            walletListChangedSlot();
+        }
+        else
+        {
+            // No cached data — show loader while new data loads
+            setDataIsLoad(false);
+        }
     });
     connect(dataManager->getFeeManager(), &DapFeeManagerBase::feeUpdated,
             this, &DapModuleWallet::slotFeeUpdated);
@@ -122,6 +148,23 @@ void DapModuleWallet::slotUpdateData()
 {
     m_walletModel->clear();
     m_infoWallet->clear();
+    m_tokenModel->updateAllToken({});
+
+    // Node URL reset or data refresh — try to fall back to cache
+    // so user sees wallet data while reconnecting.
+    getWalletManager()->fallbackToCache();
+
+    if (isCachedData() && !getWalletsInfo().isEmpty())
+    {
+        qDebug() << "[DapModuleWallet] Data update — restoring UI from cache";
+        m_isFirstUpdate = false;
+        setCurrentWallet(-1);
+        walletListChangedSlot();
+    }
+    else
+    {
+        setDataIsLoad(false);
+    }
 }
 
 void DapModuleWallet::slotFeeUpdated()
@@ -133,9 +176,10 @@ void DapModuleWallet::walletListChangedSlot()
 {
     auto &walletsInfo = getWalletsInfo();
 
-    // If no networks available, clear wallet list and hide loader
+    // If no networks available AND no cached data, clear wallet list and hide loader
     // This handles Remote mode without node connection
-    if (getNetworkList().isEmpty())
+    // When cached data is available, we skip this early return so wallets remain visible
+    if (getNetworkList().isEmpty() && !isCachedData())
     {
         m_walletModel->clear();
         m_infoWallet->clear();
@@ -147,6 +191,13 @@ void DapModuleWallet::walletListChangedSlot()
     }
 
     m_walletModel->updateWallets(walletsInfo);
+
+    // For cached data, mark wallets as loaded so UI doesn't show infinite spinner
+    if (isCachedData() && !walletsInfo.isEmpty())
+    {
+        setDataIsLoad(true);
+    }
+
     int index = getIndexWallet(getCurrentWallet().second);
     if (!m_isFirstUpdate)
     {
@@ -186,6 +237,17 @@ void DapModuleWallet::walletListChangedSlot()
         setCurrentWallet(index);
     }
 
+    // In cached/offline mode, populate detail models directly from cache
+    // (walletInfoChangedSlot won't fire without a node)
+    {
+        QString currentWalletName = getCurrentWallet().second;
+        if (walletsInfo.contains(currentWalletName))
+        {
+            populateCachedDetailModels(walletsInfo[currentWalletName].walletInfo,
+                                       getCurrentNetworkName());
+        }
+    }
+
     emit listWalletChanged();
     auto duplicateWallets = getWalletManager()->getDuplicateWallets();
     if (!m_isSendDoubleWallets && !duplicateWallets.isEmpty())
@@ -217,19 +279,27 @@ void DapModuleWallet::walletInfoChangedSlot(const QString &walletName, const QSt
         m_infoWallet->updateModel(walletInfo);
         emit walletsModelChanged(walletName);
 
-        bool isLoad = walletInfo[getCurrentNetworkName()].isLoad;
-        setDataIsLoad(isLoad);
-
-        setWalletTokenModel(getCurrentNetworkName());
+        QString currentNetwork = getCurrentNetworkName();
+        setDataIsLoad(resolveNetworkLoadState(walletInfo, currentNetwork));
+        setWalletTokenModel(currentNetwork);
     }
 }
 
 void DapModuleWallet::currentWalletChangedSlot()
 {
     auto walletModel = getWalletsInfo();
-    auto walletInfo = walletModel[getCurrentWallet().second].walletInfo;
-    setDataIsLoad(walletInfo[getCurrentNetworkName()].isLoad);
+    QString currentWalletName = getCurrentWallet().second;
+    QString currentNetwork = getCurrentNetworkName();
 
+    bool isLoad = false;
+    if (walletModel.contains(currentWalletName))
+    {
+        auto walletInfo = walletModel[currentWalletName].walletInfo;
+        isLoad = resolveNetworkLoadState(walletInfo, currentNetwork);
+        populateCachedDetailModels(walletInfo, currentNetwork);
+    }
+
+    setDataIsLoad(isLoad);
     emit currentWalletChanged();
 }
 
@@ -248,9 +318,9 @@ void DapModuleWallet::updateWalletModels(const QString &walletName, const QStrin
             auto walletInfo = walletsInfo[walletName].walletInfo;
             m_infoWallet->updateModel(walletInfo);
 
-            setDataIsLoad(walletInfo[networkName.isEmpty() ? getCurrentNetworkName() : networkName].isLoad);
-
-            setWalletTokenModel(networkName.isEmpty() ? getCurrentNetworkName() : networkName);
+            QString net = networkName.isEmpty() ? getCurrentNetworkName() : networkName;
+            setDataIsLoad(resolveNetworkLoadState(walletInfo, net));
+            setWalletTokenModel(net);
         }
     }
     else
@@ -265,6 +335,52 @@ const QMap<QString, CommonWallet::WalletInfo> &DapModuleWallet::getWalletsInfo()
 {
     auto *walletsManager = getWalletManager();
     return walletsManager->getWalletsInfo();
+}
+
+bool DapModuleWallet::isCachedData() const
+{
+    return getWalletManager()->isCachedData();
+}
+
+bool DapModuleWallet::resolveNetworkLoadState(
+    const QMap<QString, CommonWallet::WalletNetworkInfo> &walletInfo,
+    const QString &network) const
+{
+    if (!network.isEmpty() && walletInfo.contains(network))
+    {
+        return walletInfo[network].isLoad;
+    }
+    return isCachedData();
+}
+
+void DapModuleWallet::populateCachedDetailModels(
+    const QMap<QString, CommonWallet::WalletNetworkInfo> &walletInfo,
+    const QString &preferredNetwork)
+{
+    if (!isCachedData() || walletInfo.isEmpty())
+    {
+        return;
+    }
+
+    m_infoWallet->updateModel(walletInfo);
+
+    QString net = preferredNetwork;
+    if ((net.isEmpty() || !walletInfo.contains(net)) && !walletInfo.isEmpty())
+    {
+        net = walletInfo.firstKey();
+    }
+
+    // Set current network so getCurrentAddressWallet() works in cached mode
+    if (getCurrentNetworkName() != net)
+    {
+        setCurrentNetworkName(net);
+    }
+    else
+    {
+        setWalletTokenModel(net);
+    }
+
+    setDataIsLoad(true);
 }
 
 void DapModuleWallet::updateWalletList()

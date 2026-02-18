@@ -41,7 +41,7 @@ Controls.DapTopPanel {
             Layout.leftMargin: 24 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignVCenter
             Layout.bottomMargin: 1 * guiApp.scaleFactor
-            visible: isNodeWorking
+            visible: isNodeWorking || walletModelList.count > 0
         }
 
         DapWalletComboBox {
@@ -54,8 +54,8 @@ Controls.DapTopPanel {
             width: 220 * guiApp.scaleFactor
             displayText: walletModule.currentWalletName
             font: mainFont.dapFont.regular14
-            enabled: isNodeWorking
-            visible: isNodeWorking
+            enabled: isNodeWorking || walletModelList.count > 0
+            visible: isNodeWorking || walletModelList.count > 0
 
             model: walletModelList
 
@@ -78,7 +78,8 @@ Controls.DapTopPanel {
             width: 32 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
             radius: 4
-            visible: isNodeWorking && isModel
+            visible: (isNodeWorking || walletModelList.count > 0) && isModel
+            enabled: isNodeWorking
             color: area.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
 
             Image {
@@ -125,7 +126,7 @@ Controls.DapTopPanel {
             radius: 4
             color: enabled ? settingsArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground : currTheme.input
             enabled: isNodeWorking
-            visible: isNodeWorking
+            visible: isNodeWorking || walletModelList.count > 0
 
 
             Image {
