@@ -218,6 +218,10 @@ Item {
                                 anchors.centerIn: parent
                                 source: {
                                     if (!modelData.signature) return "";
+                                    // Check for multi-signature first (contains comma or sig_multi_chained)
+                                    if (modelData.signature.indexOf(",") >= 0 || modelData.signature.indexOf("sig_multi_chained") >= 0) {
+                                        return pathResources + pathTheme + "/icons/other/sign_m.svg"
+                                    }
                                     switch (modelData.signature) {
                                         case "sig_dil":
                                             return pathResources + pathTheme + "/icons/other/sign_di.svg"
@@ -231,8 +235,6 @@ Item {
                                             return pathResources + pathTheme + "/icons/other/sign_bl.svg"
                                         case "sig_tesla":
                                             return pathResources + pathTheme + "/icons/other/sign_te.svg"
-                                        case "sig_multi_chained":
-                                            return pathResources + pathTheme + "/icons/other/sign_m.svg"
                                         default:
                                             return "";
                                     }
@@ -249,7 +251,14 @@ Item {
                                 DapCustomToolTip {
                                     bottomRect.visible: false
                                     visible: signatureMouseArea.containsMouse && modelData.signature
-                                    contentText: modelData.signature ? (signatureKeyToViewName[modelData.signature] || modelData.signature) : ""
+                                    contentText: {
+                                        if (!modelData.signature) return "";
+                                        // Check for multi-signature (contains comma or sig_multi_chained)
+                                        if (modelData.signature.indexOf(",") >= 0 || modelData.signature.indexOf("sig_multi_chained") >= 0) {
+                                            return "Multi-signature";
+                                        }
+                                        return signatureKeyToViewName[modelData.signature] || modelData.signature;
+                                    }
                                     backgroundToolTip.color: modelData.isOutdated ? currTheme.red : currTheme.mainBackground
                                     scaleFactor: guiApp.scaleFactor
                                 }

@@ -205,12 +205,16 @@ Item{
                     layer.enabled: true
 
                     text: {
-                        qsTr("• Master Node tab is not supported\n") +
-                        qsTr("• Certificates tab is not supported\n") +
-                        qsTr("• dApps tab is not supported\n") +
-                        qsTr("• Orders tab is not supported\n") +
-                        qsTr("• Diagnostics tab is not supported")
+                        var result =
+                            qsTr("• Master Node tab is not supported\n") +
+                            qsTr("• dApps tab is not supported\n") +
+                            qsTr("• Orders tab is not supported\n") +
+                            qsTr("• Diagnostics tab is not supported")
+                        if (nodeSwitch.currentIndex === 2) // Light
+                            result += "\n" + qsTr("• Console tab is not supported")
+                        return result
                     }
+
                 }
             }
 
