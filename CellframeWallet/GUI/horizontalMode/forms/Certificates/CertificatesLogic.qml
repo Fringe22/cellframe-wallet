@@ -59,6 +59,7 @@ Item {
             var jsonDocument = JSON.parse(rcvData)
             var result = jsonDocument.result
             var error = jsonDocument.error
+
             
             if(error)
             {
@@ -80,7 +81,7 @@ Item {
             else
             {
                 console.error("importCertificate failed: %1".arg(result.errorMessage))
-                showResultPopup(false, qsTr("Error import certificate"))
+                showResultPopup(false, result.errorMessage)
             }
         }
 
