@@ -138,7 +138,8 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 ScrollBar.vertical: ScrollBar {
-                    active: true
+                    policy: walletsListView.contentHeight > walletsListView.height 
+                            ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
                 }
                 model: walletModelList
 

@@ -11,6 +11,7 @@
 #include "IPAddressHistoryManager.h"
 #include "handlers/CertificateManager/DapCertificateCommands.h"
 #include "handlers/CertificateManager/DapCertificateType.h"
+#include "Modules/SrvDex/SrvDexDataWorker/SrvDexChartWorker.h"
 
 using namespace Dap::WalletDefines;
 
@@ -56,6 +57,10 @@ void DapApplication::registerQmlTypes()
     //register only enums
         qmlRegisterUncreatableType<DapCertificateType>("DapCertificateManager.Commands", 1, 0, "DapCertificateType"
                                                   , "Error create DapCertificateType");
+
+    // Register SrvDexChartWorker for QML property access
+    qmlRegisterUncreatableType<SrvDexChartWorker>("SrvDex", 1, 0, "SrvDexChartWorker"
+                                                  , "SrvDexChartWorker is not creatable from QML");
 
     //register enums and constant property as singletone
     qmlRegisterSingletonType<DapCertificateCommands>("DapCertificateManager.Commands", 1, 0, "DapCertificateCommands"
@@ -184,13 +189,17 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     m_guiApp = guiApp;
     m_engine = guiApp->qmlEngine();
 
+    // Set RPC addresses BEFORE creating service controller and setting node mode.
+    // configureService() creates network managers that immediately start requesting,
+    // so the URL must be available before that happens.
+    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
+    DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
+
     m_serviceController = new DapServiceController();
     m_serviceController->run();
 
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
     setNodeMode(ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt());
-    DapNodeMode::setRPCAddressLight(ConfigDataManger().getSettings()->value("rpc_address_light", "rpc.cellframe.net").toString().toStdString());
-    DapNodeMode::setRPCAddressRemote(ConfigDataManger().getSettings()->value("rpc_address_remote", "").toString().toStdString());
     setRPCAddress(DapNodeMode::getNodeUrl());
 
     initMigrateWallets();
@@ -320,3 +329,4 @@ void DapApplication::setContextProperties()
         m_engine->rootContext()->setContextProperty("ipHistoryManager", m_ipHistoryManager);
     }
 }
+

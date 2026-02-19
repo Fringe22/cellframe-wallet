@@ -116,18 +116,83 @@ QVariant DapTokensWalletModel::getBy(const QString &a_roleName, const QVariant &
 
 void DapTokensWalletModel::updateAllToken(const QList<CommonWallet::WalletTokensInfo> &tokens)
 {
-    beginResetModel();
-    m_items.clear();
-
-    for (const CommonWallet::WalletTokensInfo &item : tokens)
+    // Fast path: empty tokens -> clear
+    if (tokens.isEmpty())
     {
-        m_items.append(DapTokensWalletModel::Item(item));
+        if (!m_items.isEmpty())
+        {
+            beginResetModel();
+            m_items.clear();
+            endResetModel();
+            emit sizeChanged();
+        }
+        return;
     }
 
-    // Sort tokens by name after population
-    sortTokensByName();
+    // Fast path: empty model -> bulk insert
+    if (m_items.isEmpty())
+    {
+        beginInsertRows(QModelIndex(), 0, tokens.size() - 1);
+        for (const CommonWallet::WalletTokensInfo &item : tokens)
+        {
+            m_items.append(DapTokensWalletModel::Item(item));
+        }
+        sortTokensByName();
+        endInsertRows();
+        emit sizeChanged();
+        return;
+    }
 
-    endResetModel();
+    // Soft update: update existing, add new, remove missing
+    QSet<QString> newTokenNames;
+    for (const auto &token : tokens)
+    {
+        newTokenNames.insert(token.tokenName);
+    }
+
+    // Remove tokens not in new list (from end to preserve indices)
+    for (int i = m_items.size() - 1; i >= 0; --i)
+    {
+        if (!newTokenNames.contains(m_items.at(i).tokenName))
+        {
+            beginRemoveRows(QModelIndex(), i, i);
+            m_items.removeAt(i);
+            endRemoveRows();
+        }
+    }
+
+    // Update existing or add new tokens
+    for (const CommonWallet::WalletTokensInfo &token : tokens)
+    {
+        int existingIdx = -1;
+        for (int i = 0; i < m_items.size(); ++i)
+        {
+            if (m_items.at(i).tokenName == token.tokenName)
+            {
+                existingIdx = i;
+                break;
+            }
+        }
+
+        if (existingIdx >= 0)
+        {
+            // Update in place
+            m_items[existingIdx] = DapTokensWalletModel::Item(token);
+            emit dataChanged(index(existingIdx, 0), index(existingIdx, 0));
+        }
+        else
+        {
+            // Add new token
+            int insertIdx = m_items.size();
+            beginInsertRows(QModelIndex(), insertIdx, insertIdx);
+            m_items.append(DapTokensWalletModel::Item(token));
+            endInsertRows();
+        }
+    }
+
+    // Sort tokens by name after update
+    sortTokensByName();
+    emit sizeChanged();
 }
 
 void DapTokensWalletModel::addToken(const CommonWallet::WalletTokensInfo &token)
@@ -141,15 +206,80 @@ void DapTokensWalletModel::addToken(const CommonWallet::WalletTokensInfo &token)
 
 void DapTokensWalletModel::setDataFromOtherModel(const QList<DapTokensWalletModel::Item> &items)
 {
-    beginResetModel();
-    m_items.clear();
-    m_items.append(items);
+    // Fast path: empty items -> clear
+    if (items.isEmpty())
+    {
+        if (!m_items.isEmpty())
+        {
+            beginResetModel();
+            m_items.clear();
+            endResetModel();
+            emit sizeChanged();
+        }
+        return;
+    }
 
-    // Sort tokens by name after setting data
+    // Fast path: empty model -> bulk insert
+    if (m_items.isEmpty())
+    {
+        beginInsertRows(QModelIndex(), 0, items.size() - 1);
+        m_items.append(items);
+        sortTokensByName();
+        endInsertRows();
+        emit sizeChanged();
+        return;
+    }
+
+    // Soft update: update existing, add new, remove missing
+    QSet<QString> newTokenNames;
+    for (const auto &item : items)
+    {
+        newTokenNames.insert(item.tokenName);
+    }
+
+    // Remove tokens not in new list (from end to preserve indices)
+    for (int i = m_items.size() - 1; i >= 0; --i)
+    {
+        if (!newTokenNames.contains(m_items.at(i).tokenName))
+        {
+            beginRemoveRows(QModelIndex(), i, i);
+            m_items.removeAt(i);
+            endRemoveRows();
+        }
+    }
+
+    // Update existing or add new tokens
+    for (const auto &item : items)
+    {
+        int existingIdx = -1;
+        for (int i = 0; i < m_items.size(); ++i)
+        {
+            if (m_items.at(i).tokenName == item.tokenName)
+            {
+                existingIdx = i;
+                break;
+            }
+        }
+
+        if (existingIdx >= 0)
+        {
+            // Update in place
+            m_items[existingIdx] = item;
+            emit dataChanged(index(existingIdx, 0), index(existingIdx, 0));
+        }
+        else
+        {
+            // Add new token
+            int insertIdx = m_items.size();
+            beginInsertRows(QModelIndex(), insertIdx, insertIdx);
+            m_items.append(item);
+            endInsertRows();
+        }
+    }
+
+    // Sort tokens by name after update
     sortTokensByName();
-
     emit sizeChanged();
-    endResetModel();
 }
 
 int DapTokensWalletModel::indexOf(const DapTokensWalletModel::Item &a_item) const

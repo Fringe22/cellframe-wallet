@@ -384,7 +384,6 @@ DapBottomScreen{
                             // Use iOS native picker on iOS, FileDialog on other platforms
                             if (Qt.platform.os === "ios")
                             {
-                                // #region agent log
                                 walletHashManager.openFileIOS(logicMainApp.walletPass)
                             }
                             else

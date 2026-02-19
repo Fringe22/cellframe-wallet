@@ -365,13 +365,21 @@ Page
                         }
                         DapBigText
                         {
-                            visible: fee !== ""
+                            property string feeValue: fee !== undefined && fee !== "" ? fee : "0.0"
+                            property string serviceFeeValue: service_fee !== undefined && service_fee !== "" ? service_fee : "0.0"
+                            property string serviceFeeToken: service_fee_token !== undefined && service_fee_token !== "" ? service_fee_token : fee_token
+                            visible: true
                             Layout.fillWidth: true
                             height: 15 * guiApp.scaleFactor
                             textColor: currTheme.gray
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
-                            fullText: qsTr("fee: ") + fee + " " + token
+                            fullText: {
+                                if (serviceFeeValue !== "0.0" && serviceFeeToken !== fee_token) {
+                                    return qsTr("fee: ") + feeValue + " " + fee_token + " + " + serviceFeeValue + " " + serviceFeeToken
+                                }
+                                return qsTr("fee: ") + feeValue + " " + fee_token
+                            }
                             textFont: mainFont.dapFont.regular12
 
                             width: 160 * guiApp.scaleFactor

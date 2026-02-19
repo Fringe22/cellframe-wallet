@@ -14,6 +14,7 @@ Item {
     property int widthFrame: 540 * guiApp.scaleFactor
     property int heightFrame: 766 * guiApp.scaleFactor
     property int popupMargin: 20 * guiApp.scaleFactor
+    property bool showHeader: true
 
     // Expose default content slot for children
     property alias titleItem: title
@@ -48,6 +49,8 @@ Item {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
+            // Block wheel events from propagating to background
+            onWheel: function(wheel) { wheel.accepted = true }
         }
 
         Behavior on opacity {
@@ -80,10 +83,11 @@ Item {
             // Header
             Item {
                 Layout.fillWidth: true
-                Layout.topMargin: popupMargin
+                Layout.topMargin: showHeader ? popupMargin : 0
                 Layout.leftMargin: popupMargin
                 Layout.rightMargin: popupMargin
-                height: 32 * guiApp.scaleFactor
+                height: showHeader ? 32 * guiApp.scaleFactor : 0
+                visible: showHeader
 
                 Text {
                     id: title
@@ -126,8 +130,8 @@ Item {
             // Body (scrollable)
             ScrollView {
                 id: scroll
-                Layout.topMargin: 16 * guiApp.scaleFactor
-                Layout.bottomMargin: popupMargin
+                Layout.topMargin: showHeader ? 16 * guiApp.scaleFactor : 0
+                Layout.bottomMargin: showHeader ? popupMargin : 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 contentWidth: width
@@ -158,5 +162,37 @@ Item {
     function copyText(title, text) {
         showInfoNotification(title, "check_icon.png");
         clipboard.setText(text);
+    }
+
+    // Validate that wallet has enough fee tokens for commission
+    // Returns true if balance is sufficient, false otherwise (shows notification)
+    function checkFeeBalance(network, feeTicker, networkFee, validatorFee, walletName)
+    {
+        if (!feeTicker || feeTicker === "" || !network || network === "")
+        {
+            return true
+        }
+
+        var wallet = walletName || ""
+        var feeBalance = walletModule.getTokenBalance(network, feeTicker, wallet)
+
+        var nf = (networkFee && networkFee !== "") ? String(networkFee) : "0"
+        var vf = (validatorFee && validatorFee !== "") ? String(validatorFee) : "0"
+        if (nf.indexOf(".") === -1) nf += ".0"
+        if (vf.indexOf(".") === -1) vf += ".0"
+        if (!feeBalance || feeBalance === "") feeBalance = "0.0"
+        if (feeBalance.indexOf(".") === -1) feeBalance += ".0"
+
+        var totalFeeNeeded = coinCalculator.add(nf, vf)
+
+        if (coinCalculator.isGreater(totalFeeNeeded, feeBalance))
+        {
+            mainWindow.showInfoNotification(
+                qsTr("Insufficient %1 balance to pay commission").arg(feeTicker),
+                "no_icon.png")
+            return false
+        }
+
+        return true
     }
 }

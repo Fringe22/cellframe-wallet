@@ -127,7 +127,7 @@ DapRectangleLitAndShaded {
                         Text {
                             id: statusText
                             text: tx_status === "ACCEPTED" || tx_status === "PROCESSING" ? status : "Declined"
-                            color: text === "Sent" ? currTheme.orange : text === "Pending" ? currTheme.darkYellow : text === "Error" || text === "Declined" ? currTheme.red : text === "Received" ? currTheme.lightGreen : text === "Queued" ? currTheme.textColorLightBlue : text === "Exchange" ? currTheme.coral : text === "Poll Create" ? currTheme.yellowHistoryStatus : text === "Poll Vote" ? currTheme.yellowHistoryStatus : text === "Vote" ? currTheme.crayola : text === "Unknown" ? currTheme.mainButtonColorNormal0 : currTheme.white
+                            color: text === "Sent" ? currTheme.orange : text === "Pending" ? currTheme.darkYellow : text === "Error" || text === "Declined" ? currTheme.red : text === "Received" ? currTheme.lightGreen : text === "Queued" ? currTheme.textColorLightBlue : text === "Exchange" ? currTheme.statusExchange : text === "Order create" ? currTheme.statusOrderCreate : text === "Order cancel" ? currTheme.statusOrderCancel : text === "Poll Create" ? currTheme.yellowHistoryStatus : text === "Poll Vote" ? currTheme.yellowHistoryStatus : text === "Vote" ? currTheme.crayola : text === "Unknown" ? currTheme.mainButtonColorNormal0 : currTheme.white
 
                             font: mainFont.dapFont.regular12
                             anchors.left: parent.left
@@ -212,21 +212,45 @@ DapRectangleLitAndShaded {
                             ListModel {
                                 id: model_tooltip
                                 Component.onCompleted: {
-                                    append({
-                                        name: qsTr("Network fee: "),
-                                        number: fee_net,
-                                        token_name: fee_token
-                                    });
-                                    append({
-                                        name: qsTr("Validator fee: "),
-                                        number: fee_validator,
-                                        token_name: fee_token
-                                    });
-                                    append({
-                                        name: qsTr("Total fee: "),
-                                        number: fee,
-                                        token_name: fee_token
-                                    });
+                                    if ((status === "Sent" || status === "Queued" || 
+                                         status === "Order create" || status === "Order cancel" || 
+                                         status === "Exchange") && address !== "Reward") {
+                                        append({
+                                            name: qsTr("Network fee: "),
+                                            number: fee_net,
+                                            token_name: fee_token
+                                        });
+                                        append({
+                                            name: qsTr("Validator fee: "),
+                                            number: fee_validator,
+                                            token_name: fee_token
+                                        });
+                                        // Add service fee if exists
+                                        if (service_fee !== "0.0" && service_fee !== "" && service_fee !== undefined) {
+                                            var srvFeeToken = service_fee_token || fee_token;
+                                            append({
+                                                name: qsTr("Service fee: "),
+                                                number: service_fee,
+                                                token_name: srvFeeToken
+                                            });
+                                        }
+                                        // Calculate total with different tokens
+                                        var totalFeeText = fee;
+                                        var totalFeeToken = fee_token;
+                                        if (service_fee !== "0.0" && service_fee !== "" && service_fee !== undefined) {
+                                            var srvToken = service_fee_token || fee_token;
+                                            if (srvToken !== fee_token) {
+                                                // Different tokens - show both
+                                                totalFeeText = fee + " " + fee_token + " + " + service_fee;
+                                                totalFeeToken = srvToken;
+                                            }
+                                        }
+                                        append({
+                                            name: qsTr("Total fee: "),
+                                            number: totalFeeText,
+                                            token_name: totalFeeToken
+                                        });
+                                    }
                                     if (m_value !== "0.0" && m_value !== "") {
                                         var str = m_direction === "from" ? "+" : "-";
                                         str += " " + m_value;
@@ -239,10 +263,11 @@ DapRectangleLitAndShaded {
                                 }
                             }
 
-                            alwaysHoverShow: true
+                            alwaysHoverShow: model_tooltip.count > 0
+                            showToolTip: model_tooltip.count > 0
                             height: 15 * guiApp.scaleFactor
-                            textColor: currTheme.lime
-                            textHoverColor: currTheme.orange
+                            textColor: model_tooltip.count > 0 ? currTheme.lime : currTheme.gray
+                            textHoverColor: model_tooltip.count > 0 ? currTheme.orange : currTheme.gray
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
                             fullText: qsTr("Details")
@@ -308,7 +333,11 @@ DapRectangleLitAndShaded {
         modelHistory.setCurrentPeriod(["All time", false]);
         modelHistory.setNetworkFilter("All");
         modelHistory.setLastActions(true);
-        txExplorerModule.updateHistory();
+        // Only request update if data is not already loaded
+        if (!txExplorerModule.dataIsLoad)
+        {
+            txExplorerModule.updateHistory();
+        }
     }
 
     function getStatusName(tx_status, status) {

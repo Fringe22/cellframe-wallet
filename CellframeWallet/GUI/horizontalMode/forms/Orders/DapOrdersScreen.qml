@@ -34,7 +34,7 @@ Page {
         }
         ListElement
         {
-            name: qsTr("DEX")
+            name: qsTr("DEX Legacy")
             techName: "DEX"
         }
         ListElement

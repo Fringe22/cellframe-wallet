@@ -260,16 +260,19 @@ DapRectangleLitAndShaded
                                 id: model_tooltip
                                 Component.onCompleted:
                                 {
-                                    append ({
-                                                name: qsTr("Fee: "),
-                                                number: fee_net ,
-                                                token_name: fee_token
-                                            })
-                                    append ({
-                                                name: qsTr("Validator fee: "),
-                                                number: fee,
-                                                token_name: fee_token
-                                            })
+                                    if((status === "Sent" || status === "Queued") && address !== "Reward")
+                                    {
+                                        append ({
+                                                    name: qsTr("Fee: "),
+                                                    number: fee_net ,
+                                                    token_name: fee_token
+                                                })
+                                        append ({
+                                                    name: qsTr("Validator fee: "),
+                                                    number: fee,
+                                                    token_name: fee_token
+                                                })
+                                    }
                                     if(m_value !== "0.0" && m_value !== "")
                                     {
                                         var str = m_direction === "from" ? "+" : "-"
@@ -283,10 +286,11 @@ DapRectangleLitAndShaded
                                 }
                             }
 
-                            alwaysHoverShow: true
+                            alwaysHoverShow: model_tooltip.count > 0
+                            showToolTip: model_tooltip.count > 0
                             height: 15 * guiApp.scaleFactor
-                            textColor: currTheme.lime
-                            textHoverColor: currTheme.orange
+                            textColor: model_tooltip.count > 0 ? currTheme.lime : currTheme.gray
+                            textHoverColor: model_tooltip.count > 0 ? currTheme.orange : currTheme.gray
                             horizontalAlign: Qt.AlignRight
                             verticalAlign: Qt.AlignVCenter
                             fullText: qsTr("Details")

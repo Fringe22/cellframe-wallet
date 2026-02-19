@@ -3,7 +3,7 @@
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapTransactionRunner.h"
 #include "Helpers/CommandKeys.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 #include "DapWalletPathDefines.h"
 #include "Workers/mathworker.h"
 #include <QJsonDocument>

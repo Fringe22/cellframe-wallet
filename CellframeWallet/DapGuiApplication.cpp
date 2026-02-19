@@ -54,7 +54,7 @@ DapGuiApplication::DapGuiApplication(int &argc, char **argv)
   context->setContextProperty("translator", translator);
   context->setContextProperty("CURRENT_OS", QVariant::fromValue(CURRENT_OS));
   context->setContextProperty("OS_WIN_FLAG", QVariant::fromValue(OS_WIN_FLAG));
-  context->setContextProperty("pt", 1);
+  context->setContextProperty("pt", m_scaleFactor);
 
   // Safe Area margins for mobile devices - top only for header
 #if defined(Q_OS_IOS)
