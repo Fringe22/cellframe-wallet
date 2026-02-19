@@ -100,24 +100,34 @@ void DapModuleConsole::runCommand(const QString &command)
 
 void DapModuleConsole::getAnswer(const QVariant &answer)
 {
-  QVariantList list = answer.toList();
+  QString command;
+  QString response;
 
-  if (list.size() < 2)
+  QByteArray raw = answer.toByteArray();
+  if(!raw.isEmpty())
+  {
+    QJsonDocument doc = QJsonDocument::fromJson(raw);
+    if(doc.isArray())
+    {
+      QJsonArray arr = doc.array();
+      if(arr.size() >= 2)
+      {
+        command = arr.at(0).toString();
+        response = arr.at(1).toString();
+      }
+    }
+  }
+
+  if(command.isEmpty() && response.isEmpty())
   {
     emit sigCommandCompleted();
     return;
   }
 
-  // Store size and do additional checks for safety
-  int listSize = list.size();
-  if (listSize >= 2 && listSize > 1)
-  {
-    model << QVariant::fromValue(
-        ConsoleInfo(list.at(0).toString(), list.at(1).toString()));
+  model << QVariant::fromValue(ConsoleInfo(command, response));
 
-    m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
-        "modelConsoleCommand", model);
-  }
+  m_modulesCtrl->getAppEngine()->rootContext()->setContextProperty(
+      "modelConsoleCommand", model);
 
   emit sigCommandCompleted();
 }

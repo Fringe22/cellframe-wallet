@@ -26,18 +26,10 @@ DapServiceController::~DapServiceController()
         // Disconnect all signals to prevent Qt from trying to deliver signals during destruction
         disconnect();
         
-        // Explicitly delete all commands
-        for (auto it = m_transceivers.begin(); it != m_transceivers.end(); ++it) {
+        for(auto it = m_transceivers.begin(); it != m_transceivers.end(); ++it)
+        {
             DapAbstractCommand* command = it.value();
-            
-            if (command) {
-                // Disconnect the command first
-                command->blockSignals(true);
-                command->disconnect();
-                
-                // Delete the command
-                delete command;
-            }
+            delete command;
         }
         
         // Clear the map
@@ -135,12 +127,17 @@ void DapServiceController::requestToService(const QString &asServiceName, const 
         [self, commandName](const QVariant& result) {
             if(!self) return;
 
-            // Find and emit the registered signal for this command
-            DapAbstractCommand* transceiver = self->m_transceivers.value(commandName, nullptr);
-            if(transceiver)
+            QString signalName = self->m_signalRoutes.value(commandName);
+            if(signalName.isEmpty()) return;
+
+            for(int idx = 0; idx < self->metaObject()->methodCount(); ++idx)
             {
-                // Emit dataGetedSignal which triggers the connected signal (e.g., rcvDictionary)
-                emit transceiver->dataGetedSignal(result);
+                const QMetaMethod method = self->metaObject()->method(idx);
+                if(method.methodType() == QMetaMethod::Signal && method.name() == signalName)
+                {
+                    method.invoke(self, Q_ARG(QVariant, result));
+                    break;
+                }
             }
         });
 }
@@ -158,46 +155,32 @@ void DapServiceController::addService(const QString& name, const QString& signal
 {
     if(m_transceivers.contains(name))
     {
-        qWarning()<<QString("service with name " + name + " already exist");
+        qWarning() << QString("service with name " + name + " already exist");
         return;
     }
 
-    connect(commandService, &DapAbstractCommand::dataGetedSignal, [signalName, this] (const QVariant& reply)
-    {
-        for (int idx = 0; idx < metaObject()->methodCount(); ++idx)
-        {
-            const QMetaMethod method = metaObject()->method(idx);
-            if (method.methodType() == QMetaMethod::Signal && method.name() == signalName)
-            {
-                metaObject()->method(idx).invoke(this, Q_ARG(QVariant, reply));
-            }
-        }
-    });
-
     qDebug() << "Init handler class: " << name;
     m_transceivers.insert(name, commandService);
+    m_signalRoutes.insert(name, signalName);
 }
 
 // getWeb3CommandFilter removed - command filtering now handled by Web3::HttpProtocol
 
 
 template <typename ServiceType, typename... TArgs>
-void DapServiceController::addServiceGeneric(const QString& name, const QString& signalName, TArgs... ctr_args)
+void DapServiceController::addServiceGeneric(const QString& name, const QString& signalName, TArgs...)
 {
     try {
-        addService(name, signalName, new ServiceType(name, ctr_args...));
+        addService(name, signalName, new ServiceType(name.toStdString()));
     }
-    catch (std::runtime_error e) {
-            qWarning() << "Can't instantinate command " << name << ": "<<e.what();
+    catch(std::runtime_error& e) {
+        qWarning() << "Can't instantinate command " << name << ": " << e.what();
     }
 }
 
 /// Register command.
 void DapServiceController::registerCommand()
 {
-    addServiceGeneric<DapDictionaryCommand,                 QObject*>("DapDictionaryCommand",                      "rcvDictionary",                         nullptr);
-
-
 }
 
 void DapServiceController::configureService()

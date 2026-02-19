@@ -63,16 +63,13 @@ void DapApplication::registerQmlTypes()
     qmlRegisterUncreatableType<SrvDexChartWorker>("SrvDex", 1, 0, "SrvDexChartWorker"
                                                   , "SrvDexChartWorker is not creatable from QML");
 
-    //register enums and constant property as singletone
-    qmlRegisterSingletonType<DapCertificateCommands>("DapCertificateManager.Commands", 1, 0, "DapCertificateCommands"
-            , [](QQmlEngine *engine, QJSEngine *scriptEngine) -> QObject * {
+    qmlRegisterSingletonType("DapCertificateManager.Commands", 1, 0, "DapCertificateCommands"
+            , [](QQmlEngine *engine, QJSEngine *scriptEngine) -> QJSValue {
                     Q_UNUSED(engine)
-                    Q_UNUSED(scriptEngine)
-
-                    //qInfo() << "DapCertificateCommands initialize in Qml";
-                    QQmlEngine::setObjectOwnership(DapCertificateCommands::instance()
-                                                   , QQmlEngine::ObjectOwnership::CppOwnership);
-                    return DapCertificateCommands::instance();
+                    QJSValue obj = scriptEngine->newObject();
+                    obj.setProperty("statusOK", QJSValue(QString::fromStdString(DapCertificateCommands::statusOK())));
+                    obj.setProperty("statusFAIL", QJSValue(QString::fromStdString(DapCertificateCommands::statusFAIL())));
+                    return obj;
             });
 
 
@@ -181,7 +178,7 @@ void DapApplication::setNodeMode(const int &mode)
 
         if((DapNodeMode::getNodeMode() == DapNodeMode::LOCAL || DapNodeMode::getNodeMode() == DapNodeMode::REMOTE) && !m_commandHelper)
         {
-            m_commandHelper = new CommandHelperController(m_serviceController);
+            m_commandHelper = new CommandHelperController(m_serviceController->getDataManager(), this);
         }
     }
 

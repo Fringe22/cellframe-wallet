@@ -21,8 +21,6 @@
 #include "serviceClient/DapServiceClient.h"
 #include "DapAbstractCommand.h"
 // DapWebControllerForService removed - HTTP API now handled by Web3::HttpProtocol
-#include "DapDictionaryCommand.h"
-
 #include "DapServiceControllerBase.h"
 #include "CellframeNodeConfig.h"
 #include "Helpers/DapPathDefines.h"
@@ -70,6 +68,7 @@ private:
     // m_web3Controll removed - HTTP API now handled by Web3::HttpProtocol
 
     QMap<QString, DapAbstractCommand*> m_transceivers;
+    QMap<QString, QString> m_signalRoutes;
 
 signals:
     void onServiceStarted();

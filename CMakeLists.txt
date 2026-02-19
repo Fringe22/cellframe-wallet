@@ -172,9 +172,6 @@ file(GLOB_RECURSE HEADERS
 )
 
 # Files with cyclic dependencies must be compiled in main app
-list(APPEND SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/DapDictionaryCommand.cpp
-)
 # Exclude test files from main sources (tests are compiled separately)
 list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
 list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
