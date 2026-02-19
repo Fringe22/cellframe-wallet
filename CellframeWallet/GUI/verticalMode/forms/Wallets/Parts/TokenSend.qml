@@ -122,7 +122,7 @@ DapBottomScreen{
                     Layout.minimumHeight: 40 * guiApp.scaleFactor
                     Layout.maximumHeight: 40 * guiApp.scaleFactor
                     defaultPlaceholderText: qsTr("0.0")
-                    regExpValidator: /[0-9]*\.*\,?[0-9]{0,18}/
+                    regExpValidator: /[0-9]*[.,]?[0-9]{0,18}/
                     inputMethodHints: CURRENT_OS === "ios" ? Qt.ImhNone : Qt.ImhFormattedNumbersOnly
                     font: mainFont.dapFont.regular16
                     horizontalAlignment: Text.AlignLeft
