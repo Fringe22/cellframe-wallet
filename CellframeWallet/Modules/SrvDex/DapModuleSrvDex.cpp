@@ -2168,13 +2168,18 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
         for (int i = 0; i < transactions.size(); ++i)
         {
             const auto &tx = transactions[i];
-            
+            QString qHash = QString::fromStdString(tx.queueHash);
+            auto getParam = [&tx](const std::string &key) {
+                auto it = tx.effectiveParams.find(key);
+                return (it != tx.effectiveParams.end()) ? QString::fromStdString(it->second) : QString();
+            };
+
             // Check if this is a SrvDex command
-            QString cmd = tx.commandName;
+            QString cmd = QString::fromStdString(tx.commandName);
             if (cmd.contains("SrvDex", Qt::CaseInsensitive) ||
                 cmd.contains("Xchange", Qt::CaseInsensitive))
             {
-                currentQueueHashes.insert(tx.queueHash);
+                currentQueueHashes.insert(qHash);
                 
                 // Determine base operation type and target tab
                 QString operationType = "creating";
@@ -2209,8 +2214,8 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 // CancelAll: expand single queue entry into per-order pending entries
                 if (cmd.contains("CancelAll", Qt::CaseInsensitive) && m_ordersWorker)
                 {
-                    QString cancelPair = tx.effectiveParams.value(Dap::KeysParam::PAIR).toString();
-                    QString cancelSide = tx.effectiveParams.value(Dap::KeysParam::SIDE).toString();
+                    QString cancelPair = getParam(Dap::KeysParam::PAIR);
+                    QString cancelSide = getParam(Dap::KeysParam::SIDE);
                     const auto &myOrders = m_ordersWorker->myOrdersRaw();
 
                     for (const auto &order : myOrders)
@@ -2222,7 +2227,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                             continue;
 
                         // Synthetic key: base queueHash + order hash
-                        QString syntheticKey = tx.queueHash + "_" + order.hash;
+                        QString syntheticKey = qHash + "_" + order.hash;
                         currentQueueHashes.insert(syntheticKey);
 
                         if (!m_pendingOrders.contains(syntheticKey))
@@ -2257,29 +2262,29 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 }
                 
                 // Add or update pending order
-                if (!m_pendingOrders.contains(tx.queueHash))
+                if (!m_pendingOrders.contains(qHash))
                 {
                     PendingOrderInfo info;
-                    info.queueHash = tx.queueHash;
+                    info.queueHash = qHash;
                     info.walletAddress = it.key();  // Queue key is wallet address
-                    info.orderHash = tx.effectiveParams.value(Dap::KeysParam::ORDER_HASH).toString();
+                    info.orderHash = getParam(Dap::KeysParam::ORDER_HASH);
                     if (info.orderHash.isEmpty())
                     {
-                        info.orderHash = tx.effectiveParams.value(Dap::KeysParam::TX_HASH).toString();
+                        info.orderHash = getParam(Dap::KeysParam::TX_HASH);
                     }
                     info.status = isInMempool ? operationType : (operationType + "_queued");
-                    info.tokenSell = tx.effectiveParams.value(Dap::KeysParam::TOKEN_SELL).toString();
-                    info.tokenBuy = tx.effectiveParams.value(Dap::KeysParam::TOKEN_BUY).toString();
-                    info.amount = tx.effectiveParams.value(Dap::KeysParam::VALUE).toString();
-                    info.rate = tx.effectiveParams.value(Dap::KeysParam::RATE).toString();
-                    info.side = tx.effectiveParams.value(Dap::KeysParam::SIDE).toString();
-                    info.unit = tx.effectiveParams.value(Dap::KeysParam::UNIT).toString();
+                    info.tokenSell = getParam(Dap::KeysParam::TOKEN_SELL);
+                    info.tokenBuy = getParam(Dap::KeysParam::TOKEN_BUY);
+                    info.amount = getParam(Dap::KeysParam::VALUE);
+                    info.rate = getParam(Dap::KeysParam::RATE);
+                    info.side = getParam(Dap::KeysParam::SIDE);
+                    info.unit = getParam(Dap::KeysParam::UNIT);
                     info.timestamp = tx.createdAt;
                     info.targetTab = targetTab;
-                    
-                    m_pendingOrders.insert(tx.queueHash, info);
-                    qDebug() << "[DapModuleSrvDex] Added pending order:" 
-                             << "queueHash:" << tx.queueHash
+
+                    m_pendingOrders.insert(qHash, info);
+                    qDebug() << "[DapModuleSrvDex] Added pending order:"
+                             << "queueHash:" << qHash
                              << "wallet:" << info.walletAddress
                              << "status:" << info.status
                              << "orderHash:" << info.orderHash
@@ -2290,12 +2295,12 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 {
                     // Update status if changed (e.g., moved from queue to mempool)
                     QString newStatus = isInMempool ? operationType : (operationType + "_queued");
-                    if (m_pendingOrders[tx.queueHash].status != newStatus)
+                    if (m_pendingOrders[qHash].status != newStatus)
                     {
                         qDebug() << "[DapModuleSrvDex] Updated pending order status:"
-                                 << tx.queueHash << "from" << m_pendingOrders[tx.queueHash].status
+                                 << qHash << "from" << m_pendingOrders[qHash].status
                                  << "to" << newStatus;
-                        m_pendingOrders[tx.queueHash].status = newStatus;
+                        m_pendingOrders[qHash].status = newStatus;
                     }
                 }
             }
