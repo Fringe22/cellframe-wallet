@@ -399,6 +399,10 @@ Item
 
     function getSignatureIcon(signature) {
         if (!signature) return "";
+        // Check for multi-signature first (contains comma or sig_multi_chained)
+        if (signature.indexOf(",") >= 0 || signature.indexOf("sig_multi_chained") >= 0) {
+            return pathResources + pathTheme + "/icons/other/sign_m.svg"
+        }
         switch (signature) {
             case "sig_dil":
                 return pathResources + pathTheme + "/icons/other/sign_di.svg"
@@ -412,8 +416,6 @@ Item
                 return pathResources + pathTheme + "/icons/other/sign_bl.svg"
             case "sig_tesla":
                 return pathResources + pathTheme + "/icons/other/sign_te.svg"
-            case "sig_multi_chained":
-                return pathResources + pathTheme + "/icons/other/sign_m.svg"
             default:
                 return "";
         }
