@@ -16,7 +16,6 @@
 #include <QDir>
 #include <QRegularExpression>
 #include <QUrl>
-
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_certificatesModel(new DapGenericModel<DapCertificateItem>(this))
@@ -39,6 +38,25 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
 #else
     m_filePrefix = "file:///";
 #endif
+
+    // Ensure wallet CA directories exist at startup
+    for(const QString& dir : {Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR,
+                               Dap::WalletDefines::WalletStorage::SHARE_CA_DIR})
+    {
+        QDir d(dir);
+        if(!d.exists())
+        {
+            if(d.mkpath("."))
+            {
+                qDebug() << "[DapModuleCertificates] Created certificate directory:" << dir;
+            }
+            else
+            {
+                qWarning() << "[DapModuleCertificates] Failed to create certificate directory:" << dir
+                           << "- certificate operations may fail. Check permissions.";
+            }
+        }
+    }
 
     qDebug() << "[DapModuleCertificates] Module initialized with original model, getCertificateList and dumpCertificate delegated to Certificate Manager";
 }
