@@ -57,6 +57,7 @@ DapBottomScreen {
         }
     }
 
+    backButton.visible: true
     closeButton.sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
     heightForm: {
         var defHeight = 548 * guiApp.scaleFactor;
