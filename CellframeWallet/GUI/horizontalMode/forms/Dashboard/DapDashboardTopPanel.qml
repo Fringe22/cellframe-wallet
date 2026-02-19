@@ -219,6 +219,27 @@ Controls.DapTopPanel {
             Layout.fillHeight: true
         }
 
+        // Cached data indicator — shown only on Wallet page when offline
+        Rectangle {
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            Layout.alignment: Qt.AlignVCenter
+            height: 24 * guiApp.scaleFactor
+            width: cachedDataText.width + 16 * guiApp.scaleFactor
+            radius: 4
+            color: "transparent"
+            border.color: currTheme.orange
+            border.width: 1
+            visible: walletModule.isCachedData && walletModelList.count > 0
+
+            Text {
+                id: cachedDataText
+                anchors.centerIn: parent
+                font: mainFont.dapFont.regular12
+                color: currTheme.orange
+                text: qsTr("Offline — cached data")
+            }
+        }
+
         // Payment button
         Widgets.DapButton {
             id: newPaymentButton

@@ -260,6 +260,7 @@ void DapModuleWallet::walletListChangedSlot()
 void DapModuleWallet::walletInfoChangedSlot(const QString &walletName, const QString &networkName)
 {
     auto &walletsInfo = getWalletsInfo();
+
     if (walletsInfo.contains(walletName))
     {
         m_walletModel->updateWallet(walletsInfo.value(walletName));

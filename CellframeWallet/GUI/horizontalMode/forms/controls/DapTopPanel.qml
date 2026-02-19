@@ -149,26 +149,6 @@ Page {
         }
     }
 
-    // Cached data indicator — shown when wallet data comes from cache (offline)
-    Rectangle {
-        id: cachedDataIndicator
-        height: parent.height
-        width: cachedDataText.width + 48 * guiApp.scaleFactor
-        anchors.right: parent.right
-        anchors.rightMargin: 24 * guiApp.scaleFactor
-        visible: walletModule.isCachedData && walletModelList.count > 0
-        z: 100
-        color: "transparent"
-
-        Text {
-            id: cachedDataText
-            anchors.centerIn: parent
-            font: mainFont.dapFont.regular12
-            color: currTheme.orange
-            text: qsTr("Offline — cached data")
-        }
-    }
-
     // Progress bar at Page level
     Rectangle {
         id: progressBar
