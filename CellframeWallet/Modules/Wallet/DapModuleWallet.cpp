@@ -528,7 +528,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
     QString fee = feeInfo.validatorFee.value("median_fee_coins");
 
     MathWorker mathWorker;
-    amount = mathWorker.balanceToCoins(mathWorker.coinsToBalance(amount)).toString();
+    QString amountDatoshi = mathWorker.coinsToBalance(amount).toString();
     QString validatorFee = userFee.isEmpty() || userFee == "0.0" ? fee : userFee;
     QString validatorFeeDatoshi = mathWorker.coinsToBalance(validatorFee).toString();
 
@@ -539,7 +539,7 @@ void DapModuleWallet::sendTx(QVariantMap data)
         {Dap::KeysParam::WALLET_NAME, walletName},
         {Dap::KeysParam::ADDR, addrTo},
         {Dap::KeysParam::TOKEN_NAME, sendTicker},
-        {Dap::KeysParam::AMOUNT, amount},
+        {Dap::KeysParam::AMOUNT, amountDatoshi},
         {Dap::KeysParam::FEE, validatorFeeDatoshi}
     };
     createTx(request);

@@ -13,6 +13,7 @@
 #include "handlers/CertificateManager/DapCertificateType.h"
 #include "Modules/SrvDex/SrvDexDataWorker/SrvDexChartWorker.h"
 #include "DataManager/DapDataManager.h"
+#include "handlers/Factory/DapTaskRunner.h"
 
 using namespace Dap::WalletDefines;
 
@@ -287,6 +288,9 @@ void DapApplication::stopServices()
         m_commandHelper->setProperty("shuttingDown", true);
     }
     
+    // Shutdown DapTaskRunner thread pool: clear pending, wait for running
+    DapTaskRunner::shutdown(100);
+
     // Clean up Qt resources
     QThreadPool::globalInstance()->clear();
     QThreadPool::globalInstance()->waitForDone(100);

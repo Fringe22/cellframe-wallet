@@ -77,6 +77,7 @@ void DapServiceController::run()
     m_dapNotifyController = new DapNotifyController();
     m_managerController =  new DapDataManager();
     m_managerController->setNotifyController(m_dapNotifyController);
+    m_managerController->setDataPathCallback([]() { return Dap::WalletDefines::WalletStorage::DATA_PATH; });
     // configureService() is NOT called here - it will be called once
     // from DapApplication::setNodeMode() after the real node mode is set from config.
     // Web3 HTTP API is now handled by Web3::HttpProtocol in DapModuleWeb3

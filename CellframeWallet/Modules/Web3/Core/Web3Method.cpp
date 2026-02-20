@@ -301,7 +301,7 @@ QStringList Web3MethodRegistry::validateCommandReferences() const {
                    qPrintable(QString("Web3 method '%1' has empty commandClass() but handlesExecutionDirectly()==false")
                               .arg(name)));
         
-        const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(cmdClass);
+        const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(cmdClass.toStdString());
         
         Q_ASSERT_X(descriptor != nullptr,
                    "Web3MethodRegistry::validateCommandReferences",

@@ -56,7 +56,7 @@ CommandExecution::QuotaCheckResult Web3Dispatcher::checkMethodPermission(
     }
 
     QString commandClass = web3Method->commandClass();
-    const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(commandClass);
+    const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(commandClass.toStdString());
     if(!descriptor)
     {
         return QuotaCheckResult::deny(QString("Command not found: %1").arg(commandClass));

@@ -250,6 +250,7 @@ bool SingleApplicationTest(const QString &appName)
 
 void createDapLogger()
 {
+    //setvbuf(stdout, NULL, _IOLBF, 0);
     dap_log_set_external_output(LOGGER_OUTPUT_STDOUT, nullptr);
     auto *dapLogger = new DapLogger(QApplication::instance(), "GUI", 10, TypeLogCleaning::FULL_FILE_SIZE, Dap::WalletDefines::WalletStorage::LOG_PATH, DAP_BRAND);
     QString logPath = dapLogger->getPathToFile();

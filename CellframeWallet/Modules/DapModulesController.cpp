@@ -30,6 +30,7 @@
 #include "Models/DapWalletListModel.h"
 #include "CommandRouter.h"
 #include "DapCommandRegistrar.h"
+#include "Factory/DapTaskRunner.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 #include "Web3/Core/Web3Method.h"
 
@@ -76,6 +77,12 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     // Initialize command router (registers handlers with AppCommandDispatcher,
     // enables enrichment for write commands)
     CommandRouter::instance()->initialize(s_serviceCtrl->getDataManager());
+
+    // Set up main-thread callback dispatcher for DapTaskRunner
+    DapTaskRunner::setMainThreadPoster([](std::function<void()> fn)
+    {
+        QMetaObject::invokeMethod(QCoreApplication::instance(), std::move(fn), Qt::QueuedConnection);
+    });
 
     // Explicitly register all commands to guarantee deterministic registration
     DapCommandRegistrar::registerAllCommands();
