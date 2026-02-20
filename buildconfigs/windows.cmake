@@ -3,6 +3,13 @@ add_definitions(
     -DHAVE_STRNDUP
 )
 
+# dap_common.h uses POSIX 'uint' type in atomic_uint macro (C++ mode).
+# MinGW lacks this type. Define it globally for C++ files only.
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Duint=unsigned>)
+
+# POSIX timegm() is not available on Windows; use MSVCRT equivalent
+add_compile_definitions(timegm=_mkgmtime)
+
 target_link_libraries(Cellframe-Wallet PRIVATE
     ntdll
     psapi
