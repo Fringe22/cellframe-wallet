@@ -4,8 +4,9 @@ add_definitions(
 )
 
 # dap_common.h uses POSIX 'uint' type in atomic_uint macro (C++ mode).
-# MinGW lacks this type. Define it globally for C++ files only.
-add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Duint=unsigned>)
+# MinGW lacks this type. Force-include a typedef header for C++ files.
+# Using typedef (not -D macro) to avoid conflict with Qt's 'typedef unsigned int uint;'.
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -include ${CMAKE_CURRENT_SOURCE_DIR}/buildconfigs/win_compat.h")
 
 # POSIX timegm() is not available on Windows; use MSVCRT equivalent
 add_compile_definitions(timegm=_mkgmtime)
