@@ -38,6 +38,28 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
 
     connect(dataManager, &DapDataManager::networkListChanged, this, &DapModuleWallet::checkCurrentNetwork);
 
+    // React to actual node state changes (works for all modes: LOCAL, REMOTE, LIGHT)
+    // When node becomes unavailable → enable cache
+    // When node becomes available → cache will be disabled automatically when live data arrives
+    connect(m_modulesCtrl, &DapModulesController::nodeIsConnectedChanged, this, [this]()
+    {
+        bool nodeConnected = m_modulesCtrl->nodeIsConnected();
+
+        // Node became unavailable — fall back to cache
+        if (!nodeConnected && !isCachedData())
+        {
+            qDebug() << "[DapModuleWallet] Node unavailable — falling back to cache";
+            getWalletManager()->fallbackToCache();
+
+            // Re-populate UI from cached data
+            if (isCachedData() && !getWalletsInfo().isEmpty())
+            {
+                walletListChangedSlot();
+            }
+        }
+        // Node became available — live data will arrive and automatically transition from cache
+    });
+
     auto *walletsManager = getWalletManager();
 
     connect(walletsManager, &DapWalletsManager::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
@@ -176,10 +198,8 @@ void DapModuleWallet::walletListChangedSlot()
 {
     auto &walletsInfo = getWalletsInfo();
 
-    // If no networks available AND no cached data, clear wallet list and hide loader
-    // This handles Remote mode without node connection
-    // When cached data is available, we skip this early return so wallets remain visible
-    if (getNetworkList().isEmpty() && !isCachedData())
+    // If no networks available AND no cached data AND no wallets in memory, clear wallet list
+    if (getNetworkList().isEmpty() && !isCachedData() && walletsInfo.isEmpty())
     {
         m_walletModel->clear();
         m_infoWallet->clear();
@@ -317,6 +337,13 @@ void DapModuleWallet::updateWalletModels(const QString &walletName, const QStrin
         if (walletsInfo.contains(walletName))
         {
             auto walletInfo = walletsInfo[walletName].walletInfo;
+
+            // In live mode, if walletInfo is empty, don't clear models — wait for data from node.
+            if (walletInfo.isEmpty() && !isCachedData())
+            {
+                return;
+            }
+
             m_infoWallet->updateModel(walletInfo);
 
             QString net = networkName.isEmpty() ? getCurrentNetworkName() : networkName;
@@ -358,7 +385,10 @@ void DapModuleWallet::populateCachedDetailModels(
     const QMap<QString, CommonWallet::WalletNetworkInfo> &walletInfo,
     const QString &preferredNetwork)
 {
-    if (!isCachedData() || walletInfo.isEmpty())
+    // Populate detail models if we have data — regardless of cached mode.
+    // This ensures UI is updated immediately after transition from cache to live,
+    // before the node sends fresh wallet info.
+    if (walletInfo.isEmpty())
     {
         return;
     }
@@ -371,7 +401,7 @@ void DapModuleWallet::populateCachedDetailModels(
         net = walletInfo.firstKey();
     }
 
-    // Set current network so getCurrentAddressWallet() works in cached mode
+    // Set current network so getCurrentAddressWallet() works
     if (getCurrentNetworkName() != net)
     {
         setCurrentNetworkName(net);

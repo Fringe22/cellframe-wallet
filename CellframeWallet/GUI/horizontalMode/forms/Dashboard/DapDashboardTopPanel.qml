@@ -29,9 +29,16 @@ Controls.DapTopPanel {
         id: clipboard
     }
 
+    // Reserve space on right when "No connection" indicator is visible (in DapTopPanel)
+    property bool connectionIndicatorVisible: !isNodeWorking && walletModelList.count > 0 && !walletModule.isCachedData
+
     RowLayout {
         id: layout
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        anchors.rightMargin: connectionIndicatorVisible ? 320 * guiApp.scaleFactor : 0
         spacing: 0
 
         Text {
@@ -172,7 +179,7 @@ Controls.DapTopPanel {
             color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: 4 * guiApp.scaleFactor
-            Layout.maximumWidth: 300 * guiApp.scaleFactor
+            Layout.maximumWidth: connectionIndicatorVisible ? 150 * guiApp.scaleFactor : 300 * guiApp.scaleFactor
             elide: Qt.ElideMiddle
             visible: !isLoading && statusProtected !== "non-Active"
 
@@ -221,6 +228,7 @@ Controls.DapTopPanel {
 
         // Cached data indicator — shown only on Wallet page when offline
         Rectangle {
+            id: cachedIndicatorRect
             Layout.rightMargin: 16 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignVCenter
             height: 24 * guiApp.scaleFactor
