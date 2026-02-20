@@ -14,11 +14,14 @@
 #include <QJsonObject>
 #include <QUrlQuery>
 #include <vector>
+#include <openssl/opensslv.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
 #include <openssl/err.h>
 #include <openssl/kdf.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
 #include <openssl/core_names.h>
+#endif
 
 namespace Web3 {
 namespace WcCrypto {
@@ -159,44 +162,91 @@ QByteArray deriveSharedSecret(const QByteArray& privateKey, const QByteArray& pe
 QByteArray hkdfSha256(const QByteArray& secret, int length,
                       const QByteArray& salt,
                       const QByteArray& info) {
-    Q_UNUSED(salt)  // WalletConnect uses empty salt
-    Q_UNUSED(info)  // WalletConnect uses empty info
-    
+    Q_UNUSED(salt)
+    Q_UNUSED(info)
+
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
     EVP_KDF* kdf = EVP_KDF_fetch(nullptr, "HKDF", nullptr);
-    if (!kdf) {
+    if(!kdf)
+    {
         qCritical() << "[WcCrypto] Failed to fetch HKDF:" << getOpenSSLError();
         return QByteArray();
     }
-    
+
     EVP_KDF_CTX* ctx = EVP_KDF_CTX_new(kdf);
     EVP_KDF_free(kdf);
-    
-    if (!ctx) {
+
+    if(!ctx)
+    {
         qCritical() << "[WcCrypto] Failed to create HKDF context:" << getOpenSSLError();
         return QByteArray();
     }
-    
-    // Set parameters
+
     OSSL_PARAM params[4];
     int paramIdx = 0;
-    
-    params[paramIdx++] = OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, 
+
+    params[paramIdx++] = OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST,
                                                           const_cast<char*>("SHA256"), 0);
     params[paramIdx++] = OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY,
-                                                           const_cast<char*>(secret.constData()), 
+                                                           const_cast<char*>(secret.constData()),
                                                            secret.size());
     params[paramIdx++] = OSSL_PARAM_construct_end();
-    
+
     QByteArray okm(length, 0);
-    
-    if (EVP_KDF_derive(ctx, reinterpret_cast<unsigned char*>(okm.data()), length, params) != 1) {
+
+    if(EVP_KDF_derive(ctx, reinterpret_cast<unsigned char*>(okm.data()), length, params) != 1)
+    {
         qCritical() << "[WcCrypto] HKDF derivation failed:" << getOpenSSLError();
         EVP_KDF_CTX_free(ctx);
         return QByteArray();
     }
-    
+
     EVP_KDF_CTX_free(ctx);
     return okm;
+#else
+    // OpenSSL 1.1.x: HKDF via EVP_PKEY_CTX
+    EVP_PKEY_CTX* pctx = EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF, nullptr);
+    if(!pctx)
+    {
+        qCritical() << "[WcCrypto] Failed to create HKDF context:" << getOpenSSLError();
+        return QByteArray();
+    }
+
+    if(EVP_PKEY_derive_init(pctx) <= 0)
+    {
+        qCritical() << "[WcCrypto] Failed to init HKDF:" << getOpenSSLError();
+        EVP_PKEY_CTX_free(pctx);
+        return QByteArray();
+    }
+
+    if(EVP_PKEY_CTX_set_hkdf_md(pctx, EVP_sha256()) <= 0)
+    {
+        qCritical() << "[WcCrypto] Failed to set HKDF digest:" << getOpenSSLError();
+        EVP_PKEY_CTX_free(pctx);
+        return QByteArray();
+    }
+
+    if(EVP_PKEY_CTX_set1_hkdf_key(pctx,
+        reinterpret_cast<const unsigned char*>(secret.constData()), secret.size()) <= 0)
+    {
+        qCritical() << "[WcCrypto] Failed to set HKDF key:" << getOpenSSLError();
+        EVP_PKEY_CTX_free(pctx);
+        return QByteArray();
+    }
+
+    size_t outLen = static_cast<size_t>(length);
+    QByteArray okm(length, 0);
+
+    if(EVP_PKEY_derive(pctx, reinterpret_cast<unsigned char*>(okm.data()), &outLen) <= 0)
+    {
+        qCritical() << "[WcCrypto] HKDF derivation failed:" << getOpenSSLError();
+        EVP_PKEY_CTX_free(pctx);
+        return QByteArray();
+    }
+
+    EVP_PKEY_CTX_free(pctx);
+    return okm;
+#endif
 }
 
 QByteArray sha256(const QByteArray& data) {
