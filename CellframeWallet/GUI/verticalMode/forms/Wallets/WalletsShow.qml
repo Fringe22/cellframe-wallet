@@ -49,11 +49,32 @@ Page {
         anchors.fill: parent
         spacing: 16 * guiApp.scaleFactor
 
+        // Cached data indicator banner
+        Rectangle
+        {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 28 * guiApp.scaleFactor
+            color: currTheme.orange
+            radius: 4
+            Layout.leftMargin: 16 * guiApp.scaleFactor
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: 8 * guiApp.scaleFactor
+            visible: walletModule.isCachedData
+
+            Text
+            {
+                anchors.centerIn: parent
+                text: qsTr("Offline — cached data")
+                font: mainFont.dapFont.regular12
+                color: currTheme.mainBackground
+            }
+        }
+
         ListView
         {
             id: networkMenu
 
-            Layout.topMargin: 16 * guiApp.scaleFactor
+            Layout.topMargin: walletModule.isCachedData ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
             Layout.fillWidth: true
             Layout.preferredHeight: 31 * guiApp.scaleFactor
             Layout.leftMargin: 16 * guiApp.scaleFactor

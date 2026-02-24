@@ -96,6 +96,8 @@ DapBottomScreen{
                 Layout.maximumHeight: 36 * guiApp.scaleFactor
 
                 textButton: qsTr("Send")
+                enabled: modulesController.isNodeWorking && !walletModule.isCachedData
+                opacity: enabled ? 1.0 : 0.4
 
                 implicitHeight: 36 * guiApp.scaleFactor
                 fontButton: mainFont.dapFont.medium14
@@ -104,8 +106,6 @@ DapBottomScreen{
                 onClicked:
                 {
                     dapBottomPopup.push(pathForms + "/Wallets/Parts/TokenSend.qml")
-//                    dialog.close()
-//                    signalAccept(true)
                 }
             }
         }

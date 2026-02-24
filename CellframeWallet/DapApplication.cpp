@@ -250,15 +250,21 @@ void DapApplication::stopServices()
         m_commandHelper->setProperty("shuttingDown", true);
     }
     
-    // Clean up Qt resources
+    // Clean up Qt resources — stop BOTH thread pools
     QThreadPool::globalInstance()->clear();
     QThreadPool::globalInstance()->waitForDone(100);
-    
+
+    // CRITICAL: Stop DapTaskRunner's dedicated pool which is a static QThreadPool.
+    // If not stopped, its destructor during std::_Exit/std::exit will call waitForDone(-1) and hang forever.
+    DapTaskRunner::threadPool()->clear();
+    DapTaskRunner::threadPool()->waitForDone(500);
+
     // Process remaining events
     for (int i = 0; i < 5; ++i) {
         QCoreApplication::processEvents();
         QCoreApplication::sendPostedEvents();
     }
+
 }
 
 void DapApplication::clearData()
