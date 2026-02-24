@@ -743,6 +743,11 @@ DapRectangleLitAndShaded {
                     textInputPasswordWallet.text = "";
                     textInputPasswordConfirmWallet.text = "";
 
+                    // Reset signature amount to Single
+                    logicWallet.signatureAmount = "Single";
+                    radioButtonSingle.checked = true;
+                    radioButtonMulti.checked = false;
+
                     // Reset recovery method radio buttons to default (24 words)
                     buttonSelectionWords.checked = true;
                     buttonSelectionWords12.checked = false;

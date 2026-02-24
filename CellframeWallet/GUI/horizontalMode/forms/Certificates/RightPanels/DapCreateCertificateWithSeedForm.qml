@@ -23,6 +23,7 @@ DapRectangleLitAndShaded {
     property string warning1: ""
     property string warning2: ""
 
+
     // Styling
     color: currTheme.secondaryBackground
     radius: currTheme.frameRadius
@@ -172,6 +173,13 @@ DapRectangleLitAndShaded {
                     certSeedManager.updateWord(word, index);
                 }
             }
+
+            onClearAllClicked: {
+                if(createCertRequest.isRecovery)
+                {
+                    certSeedManager.clearData();
+                }
+            }
         }
 
         // Bottom spacing
@@ -212,6 +220,8 @@ DapRectangleLitAndShaded {
             warning1 = qsTr("I'm aware that I need to enter the correct seed phrase to recover my certificate");
             warning2 = qsTr("I'm aware that an incorrect seed phrase will result in a different certificate");
 
+            // Clear any stale seed data from a previous recovery session
+            certSeedManager.clearData();
             // Ensure manager knows fields count for clipboard paste limits
             certSeedManager.maxWordsCount = seedPhraseWidget.fieldsNumber;
         } 

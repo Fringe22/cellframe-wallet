@@ -43,6 +43,7 @@ DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     connect(walletsManager, &DapWalletsManager::walletListChanged, this, &DapModuleWallet::walletListChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletInfoChanged, this, &DapModuleWallet::walletInfoChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletInfoUpdated, this, &DapModuleWallet::walletInfoUpdatedSlot);
+    connect(walletsManager, &DapWalletsManager::walletRemoved, this, &DapModuleWallet::rcvRemoveWallet);
     connect(walletsManager, &DapWalletsManager::currentWalletChanged, this, &DapModuleWallet::currentWalletChangedSlot);
     connect(walletsManager, &DapWalletsManager::walletConfigSaveRequired, this, &DapModuleWallet::saveWalletConfig);
     connect(walletsManager, &DapWalletsManager::walletModelUpdateRequired, this, &DapModuleWallet::updateWalletModels);
@@ -363,7 +364,6 @@ void DapModuleWallet::removeWallet(QStringList args)
     {
         return;
     }
-    QVariantMap request;
     auto walletsInfo = getWalletsInfo();
     QVariantMap walletsList;
     for (const auto &wallet : args)
@@ -388,8 +388,7 @@ void DapModuleWallet::removeWallet(QStringList args)
         }
         walletsList.insert(wallet, path);
     }
-    request.insert("walletList", walletsList);
-    DapTaskRunner::run("DapRemoveWalletCommand", request, this, &DapModuleWallet::rcvRemoveWallet);
+    getWalletManager()->removeWalletFromDisk(walletsList);
 }
 
 void DapModuleWallet::createPassword(QStringList args)
