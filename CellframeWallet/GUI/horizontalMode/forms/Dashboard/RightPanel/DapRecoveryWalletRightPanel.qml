@@ -168,22 +168,6 @@ DapRecoveryWalletRightPanelForm
         walletModule.createWallet(argsRequest);
     }
 
-    dapButtonNext.onClicked:
-    {
-        if (logicWallet.restoreWalletMode) {
-            if (logicWallet.walletRecoveryType === "Words") {
-                walletHashManager.getHashForWords(walletInfo.password)
-            }
-            else {
-                walletHashManager.getHashForFile(walletInfo.password)
-            }
-            createWalletFunc()
-        }
-        else {
-            mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
-        }
-    }
-
     dapButtonAction.onClicked:
     {
         if (logicWallet.walletRecoveryType === "Words")

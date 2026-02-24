@@ -81,6 +81,11 @@ DapBottomScreen {
         logicMainApp.walletName = "";
         logicMainApp.walletRecoveryType = qsTr("24 words");
 
+        // Reset signature amount to Single
+        signatureAmount = "Single";
+        radioButtonSingle.checked = true;
+        radioButtonMulti.checked = false;
+
         // Reset recovery method ComboBox to default (24 words)
         recoveryTypeWallet.currentIndex = 0;
 
