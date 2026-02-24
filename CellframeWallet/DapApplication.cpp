@@ -14,6 +14,7 @@
 #include "Modules/SrvDex/SrvDexDataWorker/SrvDexChartWorker.h"
 #include "DataManager/DapDataManager.h"
 #include "handlers/Factory/DapTaskRunner.h"
+#include "DapCommandRegistrar.h"
 
 using namespace Dap::WalletDefines;
 
@@ -211,6 +212,10 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     m_serviceController = new DapServiceController();
     m_serviceController->run();
+
+    // Register all commands BEFORE setNodeMode(), because configureService()
+    // triggers configureManagers() which immediately dispatches commands
+    DapCommandRegistrar::registerAllCommands();
 
     m_dontShowNodeModeFlag = ConfigDataManger().getSettings()->value("dontShowNodeModeFlag", false).toBool();
     int configNodeMode = ConfigDataManger().getSettings()->value("node_mode", DapNodeMode::LIGHT).toInt();

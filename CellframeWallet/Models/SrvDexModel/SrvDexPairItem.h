@@ -1,7 +1,7 @@
 #ifndef SRVDEXPAIRITEM_H
 #define SRVDEXPAIRITEM_H
 
-#include "generic/DapGenericItem.h"
+#include "DapGenericItem.h"
 #include <QString>
 #include <QMetaType>
 #include <tuple>

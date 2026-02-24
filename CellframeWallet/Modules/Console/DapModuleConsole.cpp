@@ -4,7 +4,7 @@
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "consoleitem.h"
 #include "qqmlcontext.h"
-#include "models/generic/DapGenericModelImpl.h"
+#include "DapGenericModelImpl.h"
 #include <QDateTime>
 #include <QRegularExpression>
 #include <QJsonDocument>

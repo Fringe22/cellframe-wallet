@@ -1,7 +1,7 @@
 #ifndef SRVDEXSTATSITEM_H
 #define SRVDEXSTATSITEM_H
 
-#include "generic/DapGenericItem.h"
+#include "DapGenericItem.h"
 #include <QString>
 #include <QMetaType>
 #include <tuple>

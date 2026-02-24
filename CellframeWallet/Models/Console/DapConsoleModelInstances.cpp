@@ -1,5 +1,5 @@
-#include "generic/DapGenericModel.h"
-#include "generic/DapGenericModelImpl.h"
+#include "DapGenericModel.h"
+#include "DapGenericModelImpl.h"
 #include "Models/Console/DapConsoleHistoryItem.h"
 
 // Explicit template instantiations for linker

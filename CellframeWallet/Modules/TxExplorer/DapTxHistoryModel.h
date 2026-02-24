@@ -1,7 +1,7 @@
 #ifndef DAPTXHISTORYMODEL_H
 #define DAPTXHISTORYMODEL_H
 
-#include "models/generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include "models/transactionHistory/HistoryItemStruct.h"
 
 /**

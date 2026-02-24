@@ -1,7 +1,7 @@
 #ifndef SRVDEXTRADEHISTORYITEM_H
 #define SRVDEXTRADEHISTORYITEM_H
 
-#include "generic/DapGenericItem.h"
+#include "DapGenericItem.h"
 
 #include <QString>
 #include <QMetaType>

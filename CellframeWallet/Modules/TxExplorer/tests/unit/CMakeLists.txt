@@ -30,7 +30,7 @@ foreach(test_src ${UNIT_TEST_SOURCES})
         ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet
         ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/models
         ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/models/transactionHistory
-        ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/models/generic
+        ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/genericModel
         ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers
         ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/DataManager
         ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/wallet/Helpers

@@ -1,6 +1,6 @@
 #include "DapCertificatesProxyModel.h"
 #include "DapCertificateItem.h"
-#include "generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include <QDebug>
 
 // Filter type constants

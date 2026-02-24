@@ -3,7 +3,7 @@
 
 #include "Models/Certificates/DapCertificatesProxyModel.h"
 #include "Models/Certificates/DapCertificateItem.h"
-#include "generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include "Helpers/DapPathDefines.h"
 #include "DapWalletPathDefines.h"
 #include "Modules/DapAbstractModule.h"

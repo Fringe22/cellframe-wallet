@@ -14,7 +14,7 @@
 #include "MasterNodeRegistration/Stages/DapUpdateStakeData.h"
 #include "MasterNodeCommand/CheckNodeInfo/DapCheckInfoNode.h"
 #include "DapMasterNodeKeys.h"
-#include "models/generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include "models/masterNode/MasterNodeItemStruct.h"
 #include "MasterNodeRegistration/DapMasterNodeDataManager.h"
 #include "MasterNodeRegistration/DapMasterNodeRegistration.h"

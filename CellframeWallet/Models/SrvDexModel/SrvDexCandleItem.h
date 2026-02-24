@@ -1,7 +1,7 @@
 #ifndef SRVDEXCANDLEITEM_H
 #define SRVDEXCANDLEITEM_H
 
-#include "generic/DapGenericItem.h"
+#include "DapGenericItem.h"
 #include <QString>
 #include <QMetaType>
 #include <tuple>

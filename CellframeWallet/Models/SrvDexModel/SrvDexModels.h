@@ -1,7 +1,7 @@
 #ifndef SRVDEXMODELS_H
 #define SRVDEXMODELS_H
 
-#include "generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include "SrvDexPairItem.h"
 #include "SrvDexOrderItem.h"
 #include "SrvDexCandleItem.h"

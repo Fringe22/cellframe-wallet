@@ -1,6 +1,6 @@
 #include "DapHistoryProxyModel.h"
 #include "models/transactionHistory/HistoryItemStruct.h"
-#include "models/generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include <QTimer>
 
 DapHistoryProxyModel::DapHistoryProxyModel(QObject *parent)

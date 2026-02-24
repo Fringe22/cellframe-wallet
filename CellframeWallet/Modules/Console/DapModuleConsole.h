@@ -4,7 +4,7 @@
 #include <QObject>
 #include "../DapAbstractModule.h"
 #include "../DapModulesController.h"
-#include "models/generic/DapGenericModel.h"
+#include "DapGenericModel.h"
 #include "Models/Console/DapConsoleHistoryItem.h"
 
 class DapModuleConsole : public DapAbstractModule

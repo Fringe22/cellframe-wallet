@@ -1,7 +1,7 @@
 #ifndef SRVDEXORDERHISTORYITEM_H
 #define SRVDEXORDERHISTORYITEM_H
 
-#include "generic/DapGenericItem.h"
+#include "DapGenericItem.h"
 #include "SrvDexTradeHistoryItem.h"
 
 #include <QString>
