@@ -218,6 +218,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::WebView)
 target_link_libraries(${PROJECT_NAME} PRIVATE
     "-framework WebKit"
     "-framework UIKit"
+    "-framework UserNotifications"
 )
 
 # Output summary

@@ -103,13 +103,20 @@ set(OPENSSL_ROOT_DIR "${ENV_ANDROID_SSL}/ssl_3")
 set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
 include_directories(${OPENSSL_INCLUDE_DIR})
 
-# ABI list
-set(ANDROID_ABIS arm64-v8a armeabi-v7a x86_64)
+# Only deploy OpenSSL libraries for the ABIs that Qt is actually building
+# Deploying libs to extra ABI directories (without matching app .so) causes
+# Gradle packageRelease to fail with IncrementalSplitterRunnable error
+if(QT_ANDROID_ABIS)
+    set(ANDROID_ABIS ${QT_ANDROID_ABIS})
+else()
+    set(ANDROID_ABIS ${CMAKE_ANDROID_ARCH_ABI})
+endif()
+message(STATUS "Android ABIs for OpenSSL deployment: ${ANDROID_ABIS}")
 
 # Directory where Qt places .so files
 set(ANDROID_LIBS_BASE_DIR "${ANDROID_BUILD_DIR}/libs")
 
-# Loop through all ABIs
+# Loop through only the ABIs being built
 foreach(ABI ${ANDROID_ABIS})
     set(ABI_LIB_DIR "${OPENSSL_ROOT_DIR}/${ABI}")
     set(ABI_TARGET_DIR "${ANDROID_LIBS_BASE_DIR}/${ABI}")
@@ -145,10 +152,14 @@ set(OPENSSL_SSL_LIBRARY "${OPENSSL_ROOT_DIR}/${CMAKE_ANDROID_ARCH_ABI}/libssl_3.
 set(OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}")
 link_libraries(${OPENSSL_LIBRARIES})
 
-# Common target to centralize dependency
+# Common target to centralize dependency on all ABI copy targets
+set(OPENSSL_COPY_DEPS "")
+foreach(ABI ${ANDROID_ABIS})
+    list(APPEND OPENSSL_COPY_DEPS copy_openssl_libs_${ABI})
+endforeach()
+
 add_custom_target(copy_openssl_libs ALL
-    DEPENDS
-        copy_openssl_libs_arm64-v8a
+    DEPENDS ${OPENSSL_COPY_DEPS}
 )
 
 add_dependencies(Cellframe-Wallet copy_openssl_libs)
