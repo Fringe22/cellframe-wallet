@@ -971,7 +971,7 @@ Rectangle {
                 nodeInstallationCheckTimer.start();
                 settingsModule.nodeUpdateType = 5;
                 settingsModule.setNeedDownloadNode();
-                openPopupUpdateNode();
+                openPopupUpdateNode(false);
             } else if (app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled) {
                 if (messagePopupUpdateNode.isNeedInstallNode) {
                     nodeInstallationCheckTimer.stop();
@@ -1013,7 +1013,7 @@ Rectangle {
                 nodeInstallationCheckTimer.start();
                 settingsModule.nodeUpdateType = 5;
                 settingsModule.setNeedDownloadNode();
-                openPopupUpdateNode();
+                openPopupUpdateNode(false);
             } else {
                 if (messagePopupUpdateNode.isNeedInstallNode) {
                     nodeInstallationCheckTimer.stop();
