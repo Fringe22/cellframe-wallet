@@ -286,39 +286,39 @@ Item {
         //         anchors.topMargin: 7 * guiApp.scaleFactor
         //         spacing: 3 * guiApp.scaleFactor
 
-                Item {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 24 * guiApp.scaleFactor
-                    Layout.preferredHeight: 24 * guiApp.scaleFactor
-                    
-                    Image {
-                        anchors.centerIn: parent
-                        source: button3.isPushed? pathResources + pathTheme + "/icons/navigation/daps_hover.svg":
-                                                  pathResources + pathTheme + "/icons/navigation/daps.svg"
-                        sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
-                    }
-                    
-                    // Green indicator when dApp is active
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.topMargin: -2 * guiApp.scaleFactor
-                        anchors.rightMargin: -2 * guiApp.scaleFactor
-                        width: 10 * guiApp.scaleFactor
-                        height: 10 * guiApp.scaleFactor
-                        radius: 5 * guiApp.scaleFactor
-                        color: "#4ade80"
-                        visible: dAppActive
-                        
-                        // Pulsing animation
-                        SequentialAnimation on opacity {
-                            running: dAppActive
-                            loops: Animation.Infinite
-                            NumberAnimation { to: 0.5; duration: 800 }
-                            NumberAnimation { to: 1.0; duration: 800 }
-                        }
-                    }
-                }
+        //         Item {
+        //             Layout.alignment: Qt.AlignHCenter
+        //             Layout.preferredWidth: 24 * guiApp.scaleFactor
+        //             Layout.preferredHeight: 24 * guiApp.scaleFactor
+        //
+        //             Image {
+        //                 anchors.centerIn: parent
+        //                 source: button3.isPushed? pathResources + pathTheme + "/icons/navigation/daps_hover.svg":
+        //                                           pathResources + pathTheme + "/icons/navigation/daps.svg"
+        //                 sourceSize: Qt.size(24 * guiApp.scaleFactor, 24 * guiApp.scaleFactor)
+        //             }
+        //
+        //             // Green indicator when dApp is active
+        //             Rectangle {
+        //                 anchors.top: parent.top
+        //                 anchors.right: parent.right
+        //                 anchors.topMargin: -2 * guiApp.scaleFactor
+        //                 anchors.rightMargin: -2 * guiApp.scaleFactor
+        //                 width: 10 * guiApp.scaleFactor
+        //                 height: 10 * guiApp.scaleFactor
+        //                 radius: 5 * guiApp.scaleFactor
+        //                 color: "#4ade80"
+        //                 visible: dAppActive
+        //
+        //                 // Pulsing animation
+        //                 SequentialAnimation on opacity {
+        //                     running: dAppActive
+        //                     loops: Animation.Infinite
+        //                     NumberAnimation { to: 0.5; duration: 800 }
+        //                     NumberAnimation { to: 1.0; duration: 800 }
+        //                 }
+        //             }
+        //         }
 
         //         Text {
         //             Layout.fillWidth: true

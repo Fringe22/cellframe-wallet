@@ -1,7 +1,7 @@
 import QtQuick
 import QtQml
 import QtQuick.Controls
-import Qt.labs.settings
+import QtCore
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 // import VPNOrdersController 1.0

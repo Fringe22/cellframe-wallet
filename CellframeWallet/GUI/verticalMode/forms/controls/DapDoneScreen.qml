@@ -2,7 +2,7 @@ import QtQuick
 import QtQml
 import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
-import Qt.labs.settings
+import QtCore
 import QtQuick.Layouts
 import "qrc:/widgets"
 import qmlclipboard 1.0
