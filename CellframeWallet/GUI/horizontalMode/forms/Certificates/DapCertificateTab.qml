@@ -101,6 +101,10 @@ DapPage
         }
     }
 
+    Component.onCompleted: {
+        certificatesModel.setNameFilter("")
+    }
+
     dapScreen.initialItem: DapCertificateScreen {id: certScreen}
 
     dapRightPanel.initialItem: emptyRightPanel

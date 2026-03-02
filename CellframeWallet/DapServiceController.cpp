@@ -250,6 +250,11 @@ void DapServiceController::configureService()
     {
         m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this, Dap::WalletDefines::WalletStorage::WALLET_PATH,
                                                                                     Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
+        // Initialize wallet cache for offline data recovery
+        if (auto walletManager = m_managerController->getWalletManager())
+        {
+            walletManager->initCache(Dap::WalletDefines::WalletStorage::DATA_PATH);
+        }
     }
     if(m_dapNotifyController)
     {

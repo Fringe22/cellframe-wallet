@@ -297,7 +297,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 color: currTheme.mainBackground
                 height: 30
-                visible: app.nodeMode === 0 && !isRecoveryMode
+                visible: !isRecoveryMode
 
                 Text {
                     color: currTheme.white
@@ -329,7 +329,7 @@ DapRectangleLitAndShaded {
                 Layout.fillWidth: true
                 Layout.leftMargin: 23
                 Layout.topMargin: 13
-                visible: app.nodeMode === 0 && !isRecoveryMode
+                visible: !isRecoveryMode
 
                 ColumnLayout
                 {

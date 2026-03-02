@@ -57,17 +57,18 @@ Page {
         }
     }
 
-    // Loading UI elements at Page level
+    // Loading UI elements at Page level - FULL OVERLAY (only when no wallets loaded)
     Rectangle {
+        id: loadingOverlay
         width: parent.width / 2
         height: parent.height
         anchors.right: parent.right
-        visible: isLoading || (isShowLoadProgress && !isNodeWorking)
+        visible: (isLoading || (isShowLoadProgress && !isNodeWorking)) && walletModelList.count === 0
         z: 100
         color: currTheme.mainBackground
 
         Image {
-            id: loader
+            id: loaderFull
             width: 24 * guiApp.scaleFactor
             height: 24 * guiApp.scaleFactor
             anchors.right: parent.right
@@ -90,7 +91,7 @@ Page {
             }
 
             RotationAnimator {
-                target: loader
+                target: loaderFull
                 from: 0
                 to: 360
                 duration: 1000
@@ -103,24 +104,15 @@ Page {
                 }
 
                 onStopped: {
-                    loader.rotation = 0;
-                }
-            }
-
-            MouseArea {
-                enabled: isLoading && (!isNodeWorking || doneDelay)
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    console.log("Wait loading node.");
+                    loaderFull.rotation = 0;
                 }
             }
         }
 
         Text {
-            id: nodeLoadingText
+            id: nodeLoadingTextFull
             anchors.verticalCenter: parent.verticalCenter
-            anchors.right: loader.left
+            anchors.right: loaderFull.left
             anchors.rightMargin: 8 * guiApp.scaleFactor
             font: mainFont.dapFont.regular14
             color: currTheme.white
@@ -144,6 +136,46 @@ Page {
                     return qsTr("No connection to the node. Trying to connect...");
                 } else
                     return "";
+            }
+        }
+    }
+
+    // Compact connection lost indicator (when wallets ARE loaded - no overlay)
+    // Hide when isCachedData is true - "Offline — cached data" indicator handles that case
+    Row {
+        id: connectionLostIndicator
+        anchors.right: parent.right
+        anchors.rightMargin: 24 * guiApp.scaleFactor
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 8 * guiApp.scaleFactor
+        visible: !isNodeWorking && walletModelList.count > 0 && !walletModule.isCachedData
+        z: 100
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            font: mainFont.dapFont.regular14
+            color: currTheme.white
+            text: qsTr("No connection to the node. Trying to connect...")
+        }
+
+        Image {
+            id: loaderCompact
+            width: 20 * guiApp.scaleFactor
+            height: 20 * guiApp.scaleFactor
+            anchors.verticalCenter: parent.verticalCenter
+            sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
+            smooth: true
+            antialiasing: true
+            fillMode: Image.PreserveAspectFit
+            source: pathResources + pathTheme + "/icons/other/loader_orange.svg"
+
+            RotationAnimator {
+                target: loaderCompact
+                from: 0
+                to: 360
+                duration: 1000
+                loops: Animation.Infinite
+                running: connectionLostIndicator.visible
             }
         }
     }
@@ -188,6 +220,7 @@ Page {
                 delayTimer.start();
             }
         }
+
     }
 
     Timer {
