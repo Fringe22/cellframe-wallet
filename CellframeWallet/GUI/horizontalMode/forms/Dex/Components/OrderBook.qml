@@ -114,9 +114,10 @@ Rectangle {
                 id: precisionCombo
                 Layout.preferredHeight: 24 * pt
                 
-                // Dynamic width based on text
+                // Dynamic width based on text, clamped to max
                 Layout.preferredWidth: precisionTextMetrics.width + leftPadding + rightPadding + 16 * pt
                 Layout.minimumWidth: 70 * pt
+                Layout.maximumWidth: 150 * pt
                 
                 model: srvDexModule.orderBookWorker ? srvDexModule.orderBookWorker.precisionSteps : []
                 
@@ -133,6 +134,8 @@ Rectangle {
                 popupBorderColor: currTheme.thirdBackground
                 minPopupWidth: 130 * pt
                 popupBorderWidth: 0
+                textElideMode: Text.ElideMiddle
+                showTextTooltip: true
                 
                 TextMetrics {
                     id: precisionTextMetrics

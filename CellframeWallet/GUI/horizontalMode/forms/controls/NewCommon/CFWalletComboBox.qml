@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
+import "qrc:/widgets"
 
 ComboBox
 {
@@ -31,6 +32,10 @@ ComboBox
     property real popupTopPadding: 12 * pt
     property real popupBottomPadding: 12 * pt
     property real popupBorderWidth: 1 * pt
+
+    // Text overflow behavior
+    property int textElideMode: Text.ElideRight
+    property bool showTextTooltip: false
 
     implicitWidth: 131 * pt
     implicitHeight: 48 * pt
@@ -75,12 +80,30 @@ ComboBox
         // Text
         Text
         {
+            id: contentText
             Layout.fillWidth: true
             text: control.displayText
             font: control.font
             color: control.textColor
-            elide: Text.ElideRight
+            elide: control.textElideMode
             verticalAlignment: Text.AlignVCenter
+
+            MouseArea
+            {
+                anchors.fill: parent
+                hoverEnabled: control.showTextTooltip
+                acceptedButtons: Qt.NoButton
+                visible: control.showTextTooltip
+
+                DapCustomToolTip
+                {
+                    parent: contentText
+                    visible: parent.children[0].containsMouse
+                             && contentText.implicitWidth > contentText.width
+                    contentText: control.displayText
+                    onVisibleChanged: updatePos()
+                }
+            }
         }
     }
 
@@ -131,13 +154,31 @@ ComboBox
 
         contentItem: Text
         {
+            id: delegateText
             leftPadding: 12 * pt
             rightPadding: 12 * pt
             text: delegateItem.displayText
             font: control.font
             color: control.textColor
-            elide: Text.ElideRight
+            elide: control.textElideMode
             verticalAlignment: Text.AlignVCenter
+
+            MouseArea
+            {
+                anchors.fill: parent
+                hoverEnabled: control.showTextTooltip
+                acceptedButtons: Qt.NoButton
+                visible: control.showTextTooltip
+
+                DapCustomToolTip
+                {
+                    parent: delegateText
+                    visible: parent.children[0].containsMouse
+                             && delegateText.implicitWidth > delegateText.width
+                    contentText: delegateItem.displayText
+                    onVisibleChanged: updatePos()
+                }
+            }
         }
 
         background: Rectangle

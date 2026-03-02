@@ -247,10 +247,13 @@ RowLayout {
                     color: currTheme.lightGray
                 }
 
-                Text {
-                    text: stats.change24h
-                    font: mainFont.dapFont.semiBold12
-                    color: stats.hasPair
+                DapBigText {
+                    Layout.preferredWidth: textElement.implicitWidth
+                    Layout.maximumWidth: 65 * pt
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.change24h
+                    textFont: mainFont.dapFont.semiBold12
+                    textColor: stats.hasPair
                                ? (stats.change24h.indexOf("-") === 0 ? currTheme.red : currTheme.green)
                                : currTheme.gray
                 }
@@ -275,22 +278,16 @@ RowLayout {
                     color: currTheme.lightGray
                 }
 
-                Text {
+                DapBigText {
                     id: highText
-                    text: stats.high24h
-                    font: mainFont.dapFont.semiBold12
-                    color: currTheme.white
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        DapCustomToolTip {
-                            parent: parent
-                            visible: parent.containsMouse && stats.high24hFull.length > 0
-                            contentText: stats.high24hFull
-                            onVisibleChanged: updatePos()
-                        }
-                    }
+                    Layout.preferredWidth: textElement.implicitWidth
+                    Layout.maximumWidth: 105 * pt
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.high24h
+                    textFont: mainFont.dapFont.semiBold12
+                    textColor: currTheme.white
+                    alwaysHoverShow: stats.high24hFull.length > 0
+                    tooltip.contentText: stats.high24hFull.length > 0 ? stats.high24hFull : stats.high24h
                 }
             }
 
@@ -313,22 +310,16 @@ RowLayout {
                     color: currTheme.lightGray
                 }
 
-                Text {
+                DapBigText {
                     id: lowText
-                    text: stats.low24h
-                    font: mainFont.dapFont.semiBold12
-                    color: currTheme.white
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        DapCustomToolTip {
-                            parent: parent
-                            visible: parent.containsMouse && stats.low24hFull.length > 0
-                            contentText: stats.low24hFull
-                            onVisibleChanged: updatePos()
-                        }
-                    }
+                    Layout.preferredWidth: textElement.implicitWidth
+                    Layout.maximumWidth: 105 * pt
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.low24h
+                    textFont: mainFont.dapFont.semiBold12
+                    textColor: currTheme.white
+                    alwaysHoverShow: stats.low24hFull.length > 0
+                    tooltip.contentText: stats.low24hFull.length > 0 ? stats.low24hFull : stats.low24h
                 }
             }
 
@@ -351,22 +342,16 @@ RowLayout {
                     color: currTheme.lightGray
                 }
 
-                Text {
+                DapBigText {
                     id: volumeText
-                    text: stats.volume24h
-                    font: mainFont.dapFont.semiBold12
-                    color: currTheme.white
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        DapCustomToolTip {
-                            parent: parent
-                            visible: parent.containsMouse && stats.volumeBaseFull.length > 0
-                            contentText: stats.volumeBaseFull
-                            onVisibleChanged: updatePos()
-                        }
-                    }
+                    Layout.preferredWidth: textElement.implicitWidth
+                    Layout.maximumWidth: 105 * pt
+                    Layout.preferredHeight: 16 * pt
+                    fullText: stats.volume24h
+                    textFont: mainFont.dapFont.semiBold12
+                    textColor: currTheme.white
+                    alwaysHoverShow: stats.volumeBaseFull.length > 0
+                    tooltip.contentText: stats.volumeBaseFull.length > 0 ? stats.volumeBaseFull : stats.volume24h
                 }
             }
         }
