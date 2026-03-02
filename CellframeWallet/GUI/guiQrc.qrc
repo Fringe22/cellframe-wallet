@@ -602,6 +602,8 @@
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_button.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_button_hover.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_down.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_down_16.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_up_16.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_down_rect.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/arrow_left_right.svg</file>
         <file>horizontalMode/Resources/BlackTheme/icons/other/back.svg</file>
@@ -734,6 +736,12 @@
         <file>horizontalMode/forms/controls/IPAddressInputWithHistory.qml</file>
         <file>horizontalMode/forms/controls/MultiSignRightComponent.qml</file>
         <file>horizontalMode/forms/controls/SelectorItem.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/WalletComboBox.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFWalletButton.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFWalletComboBox.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFMaxButton.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFCopyButton.qml</file>
+        <file>horizontalMode/forms/controls/NewCommon/CFScrollBar.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/TokensScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/SharedFundsScreen.qml</file>
         <file>horizontalMode/forms/Dashboard/Components/Screens/DapDashboardCreateWalletsScreen.qml</file>
@@ -752,6 +760,34 @@
         <file>horizontalMode/forms/Dashboard/Components/KeyValueRow.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupDoneCreateTX.qml</file>
         <file>horizontalMode/forms/Popups/Transactions/PopupRefillSharedFundsTransaction.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexMarketConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexLimitConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexByHashConfirmPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexCancelPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexDonePopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexMigratePopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexLegacyCancelPopup.qml</file>
+        <file>horizontalMode/forms/Popups/SrvDex/SrvDexCancelAllPopup.qml</file>
+        <file>horizontalMode/forms/Dex/DapDexScreen.qml</file>
+        <file>horizontalMode/forms/Dex/DapDexTab.qml</file>
+        <file>horizontalMode/forms/Dex/Components/TopRow.qml</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/theme_icon_16.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/support_icon_16.svg</file>
+        <file>horizontalMode/forms/Dex/Components/StatsRow.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexGraph.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexChartCanvas.qml</file>
+        <file>horizontalMode/forms/Dex/Components/OrderBook.qml</file>
+        <file>horizontalMode/forms/Dex/Components/OrdersTabs.qml</file>
+        <file>horizontalMode/forms/Dex/Components/OrderDetailsPopup.qml</file>
+        <file>horizontalMode/forms/Dex/Components/CreateOrder.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexTotalPayValue.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexTotalFee.qml</file>
+        <file>horizontalMode/forms/Dex/Components/TokenSelectorPopup.qml</file>
+        <file>horizontalMode/forms/Dex/Components/ExpandableFeeWidget.qml</file>
+        <file>horizontalMode/forms/Dex/Components/ExpandableAdvancedSettings.qml</file>
+        <file>horizontalMode/forms/Dex/Components/DexAdvancedCombobox.qml</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/settings_icon.svg</file>
+        <file>horizontalMode/Resources/BlackTheme/icons/other/settings_hover_icon.svg</file>
     </qresource>
     <qresource prefix="/icons">
         <file>appIcons/icon_linux.png</file>
@@ -787,12 +823,25 @@
         <file>otherQrc/gui_icons/tick_icon.svg</file>
         <file>otherQrc/gui_icons/lock_icon.svg</file>
         <file>otherQrc/gui_icons/lock_small_icon.svg</file>
-        <file>otherQrc/gui_icons/arrow_icon.svg</file>
+        <file>otherQrc/gui_icons/arrow_up_icon.svg</file>
+        <file>otherQrc/gui_icons/narrow_up_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_activated_hover_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_activated_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_add_pass_hover_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_add_pass_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_deactivated_hover_icon.svg</file>
         <file>otherQrc/gui_icons/wallet_deactivated_icon.svg</file>
+        <file>otherQrc/gui_icons/chart_type_candle_icon.svg</file>
+        <file>otherQrc/gui_icons/chart_type_linear_icon.svg</file>
+        <file>otherQrc/gui_icons/switch_chart_dex_icon.svg</file>
+        <file>otherQrc/gui_icons/screengrab_icon.svg</file>
+        <file>otherQrc/gui_icons/expand_icon.svg</file>
+        <file>otherQrc/gui_icons/copied_icon.svg</file>
+        <file>otherQrc/gui_icons/copied_hover_icon.svg</file>
+        <file>otherQrc/gui_icons/copied_done_icon.svg</file>
+        <file>otherQrc/gui_icons/copied_small_icon.svg</file>
+        <file>otherQrc/gui_icons/copied_hover_small_icon.svg</file>
+        <file>otherQrc/gui_icons/copied_done_small_icon.svg</file>
+        <file>otherQrc/gui_icons/order_step_icon.svg</file>
     </qresource>
 </RCC>

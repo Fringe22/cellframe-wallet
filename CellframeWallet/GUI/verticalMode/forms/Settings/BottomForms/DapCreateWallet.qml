@@ -57,6 +57,7 @@ DapBottomScreen {
         }
     }
 
+    backButton.visible: true
     closeButton.sourceSize: Qt.size(20 * guiApp.scaleFactor, 20 * guiApp.scaleFactor)
     heightForm: {
         var defHeight = 548 * guiApp.scaleFactor;
@@ -79,6 +80,11 @@ DapBottomScreen {
         logicMainApp.walletSign = "";
         logicMainApp.walletName = "";
         logicMainApp.walletRecoveryType = qsTr("24 words");
+
+        // Reset signature amount to Single
+        signatureAmount = "Single";
+        radioButtonSingle.checked = true;
+        radioButtonMulti.checked = false;
 
         // Reset recovery method ComboBox to default (24 words)
         recoveryTypeWallet.currentIndex = 0;

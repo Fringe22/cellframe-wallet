@@ -47,7 +47,9 @@ MouseArea {
     anchors.fill: parent
     acceptedButtons: Qt.RightButton
     hoverEnabled: true
-    onClicked: {
+    cursorShape: Qt.IBeamCursor
+    onClicked: function(mouse)
+    {
         selectStart = parent.selectionStart;
         selectEnd = parent.selectionEnd;
         curPos = parent.cursorPosition;
@@ -57,8 +59,10 @@ MouseArea {
         parent.cursorPosition = curPos;
         parent.select(selectStart,selectEnd);
     }
-    onPressAndHold: {
-        if (mouse.source === Qt.MouseEventNotSynthesized) {
+    onPressAndHold: function(mouse)
+    {
+        if (mouse.source === Qt.MouseEventNotSynthesized)
+        {
             parent.selectStart = parent.selectionStart;
             parent.selectEnd = parent.selectionEnd;
             parent.curPos = parent.cursorPosition;

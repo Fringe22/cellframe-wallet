@@ -36,6 +36,8 @@ protected:
     Q_PROPERTY (QString fee_token     READ fee_token     NOTIFY fee_tokenChanged)
     Q_PROPERTY (QString fee_net       READ fee_net       NOTIFY fee_netChanged)
     Q_PROPERTY (QString fee_validator READ fee_validator NOTIFY fee_validatorChanged)
+    Q_PROPERTY (QString service_fee   READ service_fee   NOTIFY service_feeChanged)
+    Q_PROPERTY (QString service_fee_token READ service_fee_token NOTIFY service_fee_tokenChanged)
     Q_PROPERTY (QString queue_hash    READ queue_hash    NOTIFY queue_hashChanged)
     Q_PROPERTY (QString x_value       READ x_value       NOTIFY x_valueChanged)
     Q_PROPERTY (QString x_token       READ x_token       NOTIFY x_tokenChanged)
@@ -100,6 +102,10 @@ public:
 
     Q_INVOKABLE QString fee_validator() const;
 
+    Q_INVOKABLE QString service_fee() const;
+
+    Q_INVOKABLE QString service_fee_token() const;
+
     Q_INVOKABLE QString queue_hash() const;
 
     Q_INVOKABLE QString wallet_addr() const;
@@ -132,6 +138,8 @@ signals:
     void fee_tokenChanged();
     void fee_netChanged();
     void fee_validatorChanged();
+    void service_feeChanged();
+    void service_fee_tokenChanged();
     void queue_hashChanged();
     void wallet_addrChanged();
 
@@ -180,6 +188,8 @@ public:
         fee_token,
         fee_net,
         fee_validator,
+        service_fee,
+        service_fee_token,
         queue_hash,
         wallet_addr
     };
@@ -208,6 +218,8 @@ public:
         QString fee_token;
         QString fee_net;
         QString fee_validator;
+        QString service_fee;
+        QString service_fee_token;
         QString queue_hash;
         QString x_value;
         QString x_token;

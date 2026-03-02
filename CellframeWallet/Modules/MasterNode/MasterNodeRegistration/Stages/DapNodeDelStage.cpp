@@ -2,7 +2,7 @@
 #include "Modules/MasterNode/DapMasterNodeKeys.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "CommandKeys.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 DapNodeDelStage::DapNodeDelStage()
     :DapAbstractMasterNodeCommand()

@@ -247,18 +247,20 @@ Page
                     id: textSatus
                     Layout.minimumWidth: 80 * guiApp.scaleFactor
                     text: tx_status === "ACCEPTED" || tx_status === "PROCESSING" ? status : "Declined"
-                    color: text === "Sent"      ?  currTheme.orange :
-                           text === "Pending"   ?  currTheme.darkYellow :
-                           text === "Error"     ||
-                           text === "Declined"  ?  currTheme.red :
-                           text === "Received"  ?  currTheme.lightGreen :
-                           text === "Queued"    ?  currTheme.textColorLightBlue :
-                           text === "Exchange"  ?  currTheme.coral :
-                           text === "Poll Create"  ? currTheme.yellowHistoryStatus :
-                           text === "Poll Vote" ? currTheme.yellowHistoryStatus :
-                           text === "Vote"      ?  currTheme.crayola :
-                           text === "Unknown"   ?  currTheme.mainButtonColorNormal0 :
-                                                   currTheme.white
+                    color: text === "Sent"         ?  currTheme.orange :
+                           text === "Pending"      ?  currTheme.darkYellow :
+                           text === "Error"        ||
+                           text === "Declined"     ?  currTheme.red :
+                           text === "Received"     ?  currTheme.lightGreen :
+                           text === "Queued"       ?  currTheme.textColorLightBlue :
+                           text === "Exchange"     ?  currTheme.statusExchange :
+                           text === "Order create" ?  currTheme.statusOrderCreate :
+                           text === "Order cancel" ?  currTheme.statusOrderCancel :
+                           text === "Poll Create"  ?  currTheme.yellowHistoryStatus :
+                           text === "Poll Vote"    ?  currTheme.yellowHistoryStatus :
+                           text === "Vote"         ?  currTheme.crayola :
+                           text === "Unknown"      ?  currTheme.mainButtonColorNormal0 :
+                                                      currTheme.white
 
                     font:  mainFont.dapFont.regular14
                 }
@@ -338,10 +340,20 @@ Page
                     DapBigText
                     {
                         id: lblFee
+                        property string feeValue: fee !== undefined && fee !== "" ? fee : "0.0"
+                        property string serviceFeeValue: service_fee !== undefined && service_fee !== "" ? service_fee : "0.0"
+                        property string serviceFeeToken: service_fee_token !== undefined && service_fee_token !== "" ? service_fee_token : fee_token
+                        visible: true
                         anchors.fill: parent
                         textFont: mainFont.dapFont.regular12
                         textColor: currTheme.gray
-                        fullText: qsTr("fee: ") + fee + " " + fee_token
+                        fullText: {
+                            // If service fee exists and has different token, show both
+                            if (serviceFeeValue !== "0.0" && serviceFeeToken !== fee_token) {
+                                return qsTr("fee: ") + feeValue + " " + fee_token + " + " + serviceFeeValue + " " + serviceFeeToken
+                            }
+                            return qsTr("fee: ") + feeValue + " " + fee_token
+                        }
                         horizontalAlign: Text.AlignRight
                     }
                 }
@@ -437,6 +449,8 @@ Page
             return currTheme.orange
         if (status === "Received")
             return currTheme.lightGreen
+        if (status === "Exchange" || status === "Order create" || status === "Order cancel")
+            return currTheme.coral
         return currTheme.white
     }
 }

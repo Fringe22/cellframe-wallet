@@ -1,6 +1,6 @@
 #include "DapNodeStopStage.h"
 #include "handlers/Factory/DapTaskRunner.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 #include "CellframeNodeQmlWrapper.h"
 #include "Modules/DapModulesController.h"
 #include "DapApplication.h"

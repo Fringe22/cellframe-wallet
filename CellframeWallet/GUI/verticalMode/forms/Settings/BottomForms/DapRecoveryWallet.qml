@@ -239,21 +239,7 @@ DapBottomScreen{
             }
         }
 
-        Text
-        {
-            id: backupFileNameText
-            visible: false
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-            color: currTheme.gray
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            font.family: "Quicksand"
-            font.pixelSize: 14
-        }
-
+        // Container for "Clear input" button (Words mode only)
         Item {
             Layout.topMargin: 8 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
@@ -296,14 +282,27 @@ DapBottomScreen{
 
         Text
         {
-            id: textBottomMessage
-            visible: !logicMainApp.restoreWalletMode
+            id: backupFileNameText
+            visible: false
             Layout.fillWidth: true
-            Layout.minimumHeight: 40 * guiApp.scaleFactor
+            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+            color: currTheme.gray
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            font: mainFont.dapFont.medium14
+        }
+
+        Text
+        {
+            id: textBottomMessage
+            visible: !logicMainApp.restoreWalletMode || recoveryType !== "Words"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.leftMargin: 32 * guiApp.scaleFactor
             Layout.rightMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: visible ? 8 * guiApp.scaleFactor : 0
             color: currTheme.lightGreen
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
@@ -316,8 +315,7 @@ DapBottomScreen{
             Layout.alignment: Qt.AlignHCenter
             spacing: 14 * guiApp.scaleFactor
             Layout.bottomMargin: 48 * guiApp.scaleFactor
-            // Layout.topMargin: textBottomMessage.visible ? 8 * guiApp.scaleFactor : 16 * guiApp.scaleFactor
-            Layout.topMargin: -8 * guiApp.scaleFactor // 24 - 8 = 16
+            Layout.topMargin: -8 * guiApp.scaleFactor
 
             DapButton
             {
@@ -384,7 +382,6 @@ DapBottomScreen{
                             // Use iOS native picker on iOS, FileDialog on other platforms
                             if (Qt.platform.os === "ios")
                             {
-                                // #region agent log
                                 walletHashManager.openFileIOS(logicMainApp.walletPass)
                             }
                             else
@@ -444,14 +441,13 @@ DapBottomScreen{
         onAccepted:
         {
             var path = saveFileDialog.file.toString();
+            // Don't enable Next button here - wait for successful file save (onSetFileName)
             walletHashManager.saveFile(path)
-            nextButton.enabled = true
         }
         onRejected:
         {
             textBottomMessage.text = ""
             actionButton.enabled = true
-            nextButton.enabled = saveFileDialog.file.toString() !== ""
         }
     }
 
@@ -467,14 +463,13 @@ DapBottomScreen{
         onAccepted:
         {
             var path = openFileDialog.file.toString();
+            // Don't enable Next button here - wait for successful file load (onSetFileName)
             walletHashManager.openFile(path, logicMainApp.walletPass)
-            nextButton.enabled = true
         }
         onRejected:
         {
             textBottomMessage.text = ""
             actionButton.enabled = true
-            nextButton.enabled = openFileDialog.file.toString() !== ""
         }
     }
 
@@ -546,13 +541,16 @@ DapBottomScreen{
 
         function onFileError()
         {
+            backupFileNameText.visible = false
             textBottomMessage.color = currTheme.red
             if (!logicMainApp.restoreWalletMode)
-                textBottomMessage.text =
-                    qsTr("File saving error.")
+            {
+                textBottomMessage.text = qsTr("File saving error.")
+            }
             else
-                textBottomMessage.text =
-                    qsTr("File loading error.")
+            {
+                textBottomMessage.text = qsTr("File loading error.")
+            }
 
             actionButton.enabled = true
             nextButton.enabled = false
@@ -560,16 +558,19 @@ DapBottomScreen{
 
         function onSetFileName(fileName)
         {
+            textBottomMessage.text = ""
+            backupFileNameText.visible = true
+            
             if (!logicMainApp.restoreWalletMode)
             {
-                backupFileNameText.visible = true
                 backupFileNameText.text = qsTr("File saved to:\n") + fileName
             }
             else
             {
-                backupFileNameText.visible = true
                 backupFileNameText.text = qsTr("File loaded from:\n") + fileName
             }
+            // Enable Next button only after successful file load/save
+            nextButton.enabled = true
         }
         
         // iOS-specific signals for native document picker

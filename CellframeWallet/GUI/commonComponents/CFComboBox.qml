@@ -36,7 +36,7 @@ Item {
     property font fontText: mainFont.dapFont.semiBold14
 
     // Icons
-    property string arrowIcon: "qrc:/otherQrc/otherQrc/gui_icons/arrow_icon.svg"
+    property string arrowIcon: "qrc:/otherQrc/otherQrc/gui_icons/arrow_up_icon.svg"
     property string rightIcon: "qrc:/otherQrc/otherQrc/gui_icons/tick_icon.svg"
     property string afterTextIcon: "qrc:/otherQrc/otherQrc/gui_icons/lock_small_icon.svg"
 

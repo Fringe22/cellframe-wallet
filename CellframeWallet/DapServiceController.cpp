@@ -86,7 +86,8 @@ void DapServiceController::run()
     m_managerController =  new DapDataManager();
     m_managerController->setNotifyController(m_dapNotifyController);
     m_managerController->setUrlCallback([this](){return DapNodeMode::getNodeUrl();});
-    configureService();
+    // configureService() is NOT called here - it will be called once
+    // from DapApplication::setNodeMode() after the real node mode is set from config.
 
     m_web3Controll = new DapWebControllerForService(this);
     m_web3Controll->rcvFrontendConnectStatus(true);
@@ -249,6 +250,11 @@ void DapServiceController::configureService()
     {
         m_managerController->configureManagers(DapNodeMode::getNodeModeString(), this, Dap::WalletDefines::WalletStorage::WALLET_PATH,
                                                                                     Dap::WalletDefines::WalletStorage::WALLET_NODE_PATH);
+        // Initialize wallet cache for offline data recovery
+        if (auto walletManager = m_managerController->getWalletManager())
+        {
+            walletManager->initCache(Dap::WalletDefines::WalletStorage::DATA_PATH);
+        }
     }
     if(m_dapNotifyController)
     {

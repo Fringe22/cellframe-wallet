@@ -8,7 +8,7 @@
 
 #include "DapCoin.h"
 #include "handlers/Factory/DapTaskRunner.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 #include "Helpers/CommandKeys.h"
 
 DapHistoryCacheManager::DapHistoryCacheManager(QObject* parent)
@@ -233,12 +233,16 @@ void DapHistoryCacheManager::requestNextAddress()
         addressOffset = (cache.lastOffset == -1) ? 0 : cache.lastOffset;
     }
 
+    QString nodeMode = DapNodeMode::getNodeMode() == DapNodeMode::NodeMode::LOCAL
+                           ? Dap::NodeMode::LOCAL_MODE
+                           : Dap::NodeMode::REMOTE_MODE;
     QVariantMap request =
     {
         {Dap::KeysParam::NETWORK_NAME, addrInfo.network},
         {Dap::KeysParam::WALLET_ADDRESS, addrInfo.address},
         {Dap::KeysParam::WALLET_NAME, addrInfo.walletName},
         {Dap::KeysParam::NODE_URL, DapNodeMode::getNodeUrl()},
+        {Dap::KeysParam::NODE_MODE_KEY, nodeMode},
         {Dap::KeysParam::LIMIT, m_limit},
         {Dap::KeysParam::OFFSET, addressOffset}
     };
@@ -419,11 +423,14 @@ HistoryItem DapHistoryCacheManager::parseHistoryItem(const QJsonObject& value)
     item.fee_token = value.value("fee_token").toString();
     item.fee_net = value.value("fee_net").toString();
     item.fee_validator = value.value("fee").toString();
+    item.service_fee = value.value("service_fee").toString();
+    item.service_fee_token = value.value("service_fee_token").toString();
     item.wallet_addr = value.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
 
     Dap::Coin validatorFee(item.fee_validator);
     Dap::Coin networkFee(item.fee_net);
-    Dap::Coin sumFee = validatorFee + networkFee;
+    Dap::Coin serviceFee(item.service_fee);
+    Dap::Coin sumFee = validatorFee + networkFee + serviceFee;
 
     item.fee = sumFee.toCoinsString();
 
