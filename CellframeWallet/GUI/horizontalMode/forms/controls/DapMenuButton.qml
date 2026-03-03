@@ -19,10 +19,15 @@ Item
     signal pushPage(var pageUrl)
     property string pathScreen
 
+    property real activeBackgroundWidth: 0
+
     Image {
         id: backgroundImage
         mipmap: true
-        anchors.fill: parent
+        height: parent.height
+        width: buttonDelegate.activeBackgroundWidth > 0 ? buttonDelegate.activeBackgroundWidth : implicitWidth
+        anchors.top: parent.top
+        anchors.left: parent.left
         opacity: isPushed? 1: 0
         source: pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
         sourceSize: Qt.size(170 * guiApp.scaleFactor, 52 * guiApp.scaleFactor)
@@ -32,6 +37,12 @@ Item
         smooth: true
 
         Behavior on opacity { NumberAnimation { duration: 150 } }
+
+        onStatusChanged: {
+            if (status === Image.Ready && source.toString().indexOf("bg-menuitem_active") !== -1) {
+                buttonDelegate.activeBackgroundWidth = implicitWidth
+            }
+        }
     }
 
     Item {
