@@ -164,59 +164,59 @@ Controls.DapTopPanel {
             visible: !isLoading && statusProtected !== "non-Active"
         }
 
-        Text {
-            id: walletPkey
-            text: currentWalletPkeyHash
-            font: mainFont.dapFont.regular14
-            color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
-            Layout.alignment: Qt.AlignLeft
-            Layout.leftMargin: 4 * guiApp.scaleFactor
+        RowLayout {
             Layout.fillWidth: true
-            Layout.minimumWidth: 80 * guiApp.scaleFactor
-            elide: Qt.ElideMiddle
+            Layout.leftMargin: 4 * guiApp.scaleFactor
+            Layout.alignment: Qt.AlignLeft
+            spacing: 4 * guiApp.scaleFactor
             visible: !isLoading && statusProtected !== "non-Active"
 
-            Widgets.DapCustomToolTip{
-                visible: addrArea.containsMouse || addrImgArea.containsMouse
-                contentText: currentWalletPkeyHash
-                onVisibleChanged: updatePos()
-            }
-            MouseArea{
-                id: addrArea
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    showInfoNotification("Hash copied", "check_icon.png")
-                    clipboard.setText(currentWalletPkeyHash)
+            Text {
+                id: walletPkey
+                text: currentWalletPkeyHash
+                font: mainFont.dapFont.regular14
+                color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
+                Layout.fillWidth: true
+                Layout.minimumWidth: 60 * guiApp.scaleFactor
+                Layout.maximumWidth: implicitWidth
+                elide: Qt.ElideMiddle
+
+                Widgets.DapCustomToolTip{
+                    visible: addrArea.containsMouse || addrImgArea.containsMouse
+                    contentText: currentWalletPkeyHash
+                    onVisibleChanged: updatePos()
+                }
+                MouseArea{
+                    id: addrArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        showInfoNotification("Hash copied", "check_icon.png")
+                        clipboard.setText(currentWalletPkeyHash)
+                    }
                 }
             }
-        }
 
-        Image
-        {
-            visible: walletPkey.visible
-            Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-            width: 16 * guiApp.scaleFactor
-            height: 16 * guiApp.scaleFactor
-            mipmap: true
-            source: addrArea.containsMouse ||
-                    addrImgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg":
-                                                pathResources + pathTheme + "/icons/other/copy_small.svg"
+            Image
+            {
+                Layout.alignment: Qt.AlignVCenter
+                width: 16 * guiApp.scaleFactor
+                height: 16 * guiApp.scaleFactor
+                mipmap: true
+                source: addrArea.containsMouse ||
+                        addrImgArea.containsMouse ? pathResources + pathTheme + "/icons/other/copy_hover_small.svg":
+                                                    pathResources + pathTheme + "/icons/other/copy_small.svg"
 
-            MouseArea{
-                id: addrImgArea
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    showInfoNotification("Hash copied", "check_icon.png")
-                    clipboard.setText(currentWalletPkeyHash)
+                MouseArea{
+                    id: addrImgArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        showInfoNotification("Hash copied", "check_icon.png")
+                        clipboard.setText(currentWalletPkeyHash)
+                    }
                 }
             }
-        }
-
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
         }
 
         // Payment button
