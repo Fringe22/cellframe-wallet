@@ -242,6 +242,166 @@ QString SrvDexChartWorker::formatVolume(double value)
     return formatCompact6(value);
 }
 
+QString SrvDexChartWorker::expandScientificNotation(const QString &input)
+{
+    int eIdx = input.indexOf('e', 0, Qt::CaseInsensitive);
+    if (eIdx == -1)
+        return input;
+
+    QString mantissaStr = input.left(eIdx);
+    int exponent = input.mid(eIdx + 1).toInt();
+
+    // Handle negative mantissa
+    bool negative = mantissaStr.startsWith('-');
+    if (negative)
+        mantissaStr = mantissaStr.mid(1);
+
+    // Split mantissa at decimal point
+    int dotIdx = mantissaStr.indexOf('.');
+    QString intDigits, decDigits;
+    if (dotIdx >= 0)
+    {
+        intDigits = mantissaStr.left(dotIdx);
+        decDigits = mantissaStr.mid(dotIdx + 1);
+    }
+    else
+    {
+        intDigits = mantissaStr;
+    }
+
+    // All digits without decimal point
+    QString allDigits = intDigits + decDigits;
+
+    // New decimal position after exponent shift
+    int decimalPos = intDigits.length() + exponent;
+
+    QString result;
+    if (decimalPos <= 0)
+    {
+        // Number is 0.000...digits
+        result = QStringLiteral("0.");
+        for (int i = 0; i < -decimalPos; ++i)
+            result.append('0');
+        result.append(allDigits);
+    }
+    else if (decimalPos >= allDigits.length())
+    {
+        // Number is digits000...0.0
+        result = allDigits;
+        for (int i = allDigits.length(); i < decimalPos; ++i)
+            result.append('0');
+        result.append(QStringLiteral(".0"));
+    }
+    else
+    {
+        // Decimal point within the digits
+        result = allDigits.left(decimalPos) + QStringLiteral(".") + allDigits.mid(decimalPos);
+    }
+
+    if (negative)
+        result.prepend('-');
+
+    return result;
+}
+
+QString SrvDexChartWorker::smartElide(const QString &value, int maxLength) const
+{
+    if (value.isEmpty() || maxLength <= 0)
+        return value;
+
+    // Expand scientific notation if present (pure string manipulation)
+    QString input = value;
+    if (input.contains('e', Qt::CaseInsensitive))
+    {
+        input = expandScientificNotation(input);
+    }
+
+    // Truncate to max 18 decimal digits (datoshi precision) before Dap::Coin
+    int dotPos = input.indexOf('.');
+    if (dotPos >= 0 && (input.length() - dotPos - 1) > 18)
+    {
+        input = input.left(dotPos + 1 + 18);
+    }
+
+    // Drop negative values (prices can't be negative)
+    if (input.startsWith('-'))
+    {
+        return QStringLiteral("0.0");
+    }
+
+    // Normalize through Dap::Coin for clean representation
+    Dap::Coin coin(input);
+    QString normalized = coin.toCoinsString();
+
+    // Strip trailing zeros but keep at least "X.0"
+    if (normalized.contains('.'))
+    {
+        while (normalized.endsWith('0') && !normalized.endsWith(QStringLiteral(".0")))
+            normalized.chop(1);
+    }
+
+    // If fits — return as-is
+    if (normalized.length() <= maxLength)
+        return normalized;
+
+    // Split at decimal point
+    int dotIndex = normalized.indexOf('.');
+    if (dotIndex == -1)
+    {
+        // Pure integer, too long — truncate with ellipsis
+        if (normalized.length() > maxLength)
+            return normalized.left(maxLength - 1) + QChar(0x2026);
+        return normalized;
+    }
+
+    QString intPart = normalized.left(dotIndex);
+    QString decPart = normalized.mid(dotIndex + 1);
+
+    // === Number >= 1: significant info is in the integer part, trim decimals ===
+    if (intPart != QStringLiteral("0"))
+    {
+        // If integer part alone exceeds maxLength, truncate with ellipsis
+        if (intPart.length() >= maxLength)
+            return intPart.left(maxLength - 1) + QChar(0x2026);
+
+        // Trim decimal part to fit
+        int remainingForDec = maxLength - intPart.length() - 1; // -1 for '.'
+        if (remainingForDec <= 0)
+            return intPart;
+
+        return intPart + QStringLiteral(".") + decPart.left(remainingForDec);
+    }
+
+    // === Number < 1: significant digits after leading zeros ===
+    int leadingZeros = 0;
+    for (int i = 0; i < decPart.length(); ++i)
+    {
+        if (decPart.at(i) == '0')
+            leadingZeros++;
+        else
+            break;
+    }
+
+    QString significantPart = decPart.mid(leadingZeros);
+
+    // Few leading zeros (3 or less): just truncate from end
+    if (leadingZeros <= 3)
+    {
+        int available = maxLength - 2; // "0." prefix
+        if (available <= 0)
+            return QStringLiteral("0");
+        return QStringLiteral("0.") + decPart.left(available);
+    }
+
+    // Many leading zeros (> 3): compact notation "0.0…" + significant digits
+    static const QString prefix = QStringLiteral("0.0") + QChar(0x2026); // "0.0…"
+    int availForSig = maxLength - prefix.length();
+    if (availForSig <= 0)
+        return prefix;
+
+    return prefix + significantPart.left(availForSig);
+}
+
 void SrvDexChartWorker::recalculateStats()
 {
     if (m_rawTrades.isEmpty())
@@ -1159,11 +1319,19 @@ QVariantMap SrvDexChartWorker::getVisibleRange(int startIndex, int count) const
     
     // Add 5% padding to price range
     double padding = (maxPrice - minPrice) * 0.05;
-    
+
+    // Flat line (all candles same price): ensure meaningful range
+    // Y-axis has 7 grid divisions — each must be >= 1 datoshi (1e-18)
+    // So minimum range = 7 datoshi, minimum padding = 7 datoshi
+    if (padding < 7e-18)
+    {
+        padding = qMax(maxPrice * 0.5, 7e-18);
+    }
+
     double finalMin = qMax(0.0, minPrice - padding);
     double finalMax = maxPrice + padding;
     double finalVol = maxVolume > 0 ? maxVolume : 1.0;
-    
+
     result["candles"] = candles;
     result["priceMin"] = finalMin;
     result["priceMax"] = finalMax;

@@ -41,7 +41,7 @@ Item {
     // Calculated properties
     property real priceMin: 0
     property real priceMax: 1
-    property real priceRange: priceMax - priceMin > 0 ? priceMax - priceMin : 1
+    property real priceRange: priceMax - priceMin > 0 ? priceMax - priceMin : 1e-18
     property real volumeMax: 1
     
     // Mouse interaction
@@ -199,18 +199,13 @@ Item {
         ctx.closePath()
     }
 
-    // Adaptive price formatting: enough decimals for any price magnitude
-    function formatPrice(price)
+    // Smart price formatting via DapCoinCalculator (string operations only, no float arithmetic)
+    // maxLen: max characters for display (default 30 = effectively no elide, used by OHLC)
+    // For Y-axis labels and badges, pass maxLen=8
+    function formatPrice(price, maxLen)
     {
-        var abs = Math.abs(price)
-        if (abs === 0) return "0"
-        if (abs >= 1000) return price.toFixed(2)
-        if (abs >= 1) return price.toFixed(4)
-        if (abs >= 0.001) return price.toFixed(6)
-        // For very small numbers, show 2 significant digits
-        var exp = Math.floor(Math.log10(abs))
-        var decimals = Math.abs(exp) + 2
-        return price.toFixed(Math.min(decimals, 18))
+        if (maxLen === undefined) maxLen = 30
+        return chartWorker.smartElide(String(price), maxLen)
     }
 
     // Format volume: abbreviate only when > 6 digits (>999999)
@@ -378,7 +373,7 @@ Item {
                 ctx.fillRect(tickX, yPos - 0.5, 4 * pt, 1)
                 // Label text
                 ctx.fillStyle = "#EFEFEF"
-                ctx.fillText(formatPrice(price), labelX, yPos)
+                ctx.fillText(formatPrice(price, 8), labelX, yPos)
             }
             
             // Draw candles or line
@@ -553,7 +548,7 @@ Item {
                     
                     // Price badge (spec: height 12px, padding 2px H, radius 2, font 9px 600, text #111111)
                     ctx.font = "600 " + (9 * pt) + "px Quicksand"
-                    var badgeText = formatPrice(currentPrice)
+                    var badgeText = formatPrice(currentPrice, 8)
                     var badgeTextW = ctx.measureText(badgeText).width
                     var badgeW = badgeTextW + 4 * pt  // 2pt padding each side
                     var badgeH = 12 * pt
@@ -694,7 +689,7 @@ Item {
             {
                 // Price at cursor
                 var cursorPrice = priceMax - ((cursorY - verticalOffset) / pch) * priceRange
-                var cpText = formatPrice(cursorPrice)
+                var cpText = formatPrice(cursorPrice, 8)
                 var cpW = ctx.measureText(cpText).width + cbPadH * 2
                 var cpY = cursorY - cbH / 2
                 ctx.fillStyle = Qt.rgba(0.2, 0.2, 0.2, 0.9)
