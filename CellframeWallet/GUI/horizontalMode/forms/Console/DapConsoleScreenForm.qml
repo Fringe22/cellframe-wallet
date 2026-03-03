@@ -85,7 +85,12 @@ Page
             {
                 anchors.fill: parent
                 visible: processing
-                z: 5
+                z: 200
+
+                MouseArea
+                {
+                    anchors.fill: parent
+                }
 
                 Rectangle
                 {
