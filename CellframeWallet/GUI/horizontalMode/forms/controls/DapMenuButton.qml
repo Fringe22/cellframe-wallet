@@ -19,16 +19,19 @@ Item
     signal pushPage(var pageUrl)
     property string pathScreen
 
+
     Image {
         id: backgroundImage
         mipmap: true
-        anchors.fill: parent
+        height: parent.height
+        anchors.top: parent.top
+        anchors.left: parent.left
         opacity: isPushed? 1: 0
         source: pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
         sourceSize: Qt.size(170 * guiApp.scaleFactor, 52 * guiApp.scaleFactor)
 
         layer.enabled: true
-        fillMode: Image.Stretch
+        fillMode: Image.PreserveAspectFit
         smooth: true
 
         Behavior on opacity { NumberAnimation { duration: 150 } }
