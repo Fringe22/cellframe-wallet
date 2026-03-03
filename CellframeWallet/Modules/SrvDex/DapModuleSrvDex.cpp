@@ -2321,6 +2321,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 {
                     PendingOrderInfo info;
                     info.queueHash = tx.queueHash;
+                    info.txHash = tx.hash;  // Real mempool TX hash (may be empty if not yet sent)
                     info.walletAddress = it.key();  // Queue key is wallet address
                     info.orderHash = tx.paramCommand.value(Dap::KeysParam::ORDER_HASH).toString();
                     if (info.orderHash.isEmpty())
@@ -2340,6 +2341,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                     m_pendingOrders.insert(tx.queueHash, info);
                     qDebug() << "[DapModuleSrvDex] Added pending order:" 
                              << "queueHash:" << tx.queueHash
+                             << "txHash:" << tx.hash
                              << "wallet:" << info.walletAddress
                              << "status:" << info.status
                              << "orderHash:" << info.orderHash
@@ -2348,7 +2350,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 }
                 else
                 {
-                    // Update status if changed (e.g., moved from queue to mempool)
+                    // Update status and txHash if changed (e.g., moved from queue to mempool)
                     QString newStatus = isInMempool ? operationType : (operationType + "_queued");
                     if (m_pendingOrders[tx.queueHash].status != newStatus)
                     {
@@ -2356,6 +2358,11 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                                  << tx.queueHash << "from" << m_pendingOrders[tx.queueHash].status
                                  << "to" << newStatus;
                         m_pendingOrders[tx.queueHash].status = newStatus;
+                    }
+                    // Always update txHash — it may arrive after initial creation
+                    if (!tx.hash.isEmpty() && m_pendingOrders[tx.queueHash].txHash != tx.hash)
+                    {
+                        m_pendingOrders[tx.queueHash].txHash = tx.hash;
                     }
                 }
             }

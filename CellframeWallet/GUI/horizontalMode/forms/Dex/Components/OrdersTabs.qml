@@ -1928,9 +1928,12 @@ Rectangle {
                                         onClicked: {
                                             settingsPopup.close()
                                             // For My Orders Active use hash, for My Orders History use orderRoot
+                                            // For pending orders in queue, pass empty hash (queueHash is internal, not for display)
                                             var orderHash = root.isMyOrdersHistory 
                                                 ? (model.orderRoot || "") 
-                                                : (model.hash || "")
+                                                : (model.isPending && model.pendingStatus && model.pendingStatus.endsWith("_queued"))
+                                                    ? ""
+                                                    : (model.hash || "")
                                             
                                             // Open popup immediately with loading state, show real data after events load
                                             orderDetailsPopup.events = []

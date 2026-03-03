@@ -25,6 +25,7 @@ struct PendingOrderInfo
 {
     QString orderHash;      // Order hash (if known) or empty for new orders
     QString queueHash;      // Queue transaction hash
+    QString txHash;         // Real mempool transaction hash (from node response)
     QString walletAddress;  // Wallet address that owns this pending order
     QString status;         // creating, removing, migrating
     QString tokenSell;      // Token being sold

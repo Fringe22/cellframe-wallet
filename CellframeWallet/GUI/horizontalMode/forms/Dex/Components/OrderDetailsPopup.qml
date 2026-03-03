@@ -380,21 +380,24 @@ Popup
                                 {
                                     id: orderHashText
                                     property string fullHash: root.orderRoot || ""
-                                    text: fullHash
+                                    property bool isValidHash: fullHash.length > 0 && fullHash.startsWith("0x")
+                                    text: isValidHash
                                         ? fullHash.substring(0, 8) + "..." + fullHash.substring(fullHash.length - 6)
-                                        : "-"
+                                        : qsTr("Queued")
                                     font: mainFont.dapFont.semiBold15
-                                    color: orderHashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple
+                                    color: isValidHash
+                                        ? (orderHashMouseArea.containsMouse ? currTheme.white : currTheme.primaryPurple)
+                                        : currTheme.darkYellow
 
                                     MouseArea
                                     {
                                         id: orderHashMouseArea
                                         anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
+                                        hoverEnabled: orderHashText.isValidHash
+                                        cursorShape: orderHashText.isValidHash ? Qt.PointingHandCursor : Qt.ArrowCursor
                                         onClicked:
                                         {
-                                            if (orderHashText.fullHash && root.orderData.network)
+                                            if (orderHashText.isValidHash && root.orderData.network)
                                             {
                                                 Qt.openUrlExternally("https://scan.cellframe.net/datum-details/" + orderHashText.fullHash + "?net=" + root.orderData.network)
                                             }
@@ -405,6 +408,7 @@ Popup
                                 CFCopyButton
                                 {
                                     small: true
+                                    visible: orderHashText.isValidHash
                                     anchors.verticalCenter: parent.verticalCenter
                                     textToCopy: root.orderRoot
                                     notificationText: qsTr("Hash copied")
