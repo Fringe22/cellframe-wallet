@@ -114,11 +114,13 @@ BasePopupTransaction {
                 height: 32 * guiApp.scaleFactor
                 radius: 4 * guiApp.scaleFactor
                 border.width: 1
-                border.color: currTheme.secondaryBackground
-                color: currTheme.mainBackground
-
+                border.color: status ? currTheme.secondaryBackground
+                                     : "transparent"
+                color: status ? currTheme.mainBackground
+                              : "transparent"
                 Text
                 {
+                    visible: status // Hide when error (status === false)
                     id: bottomTextItem
                     anchors.fill: parent
                     horizontalAlignment: Text.AlignHCenter

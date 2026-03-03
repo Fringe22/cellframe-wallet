@@ -35,6 +35,8 @@ QtObject {
     readonly property color mainButtonColorHover0: "#7930DE"     // Brand hover start
     readonly property color mainButtonColorHover1: "#7F65FF"     // Brand hover end
     readonly property color secondaryButtonColor: "#374151"     // Secondary buttons
+    readonly property color chipDefault: "#313D4D"              // Chip/filter default background
+    readonly property color chipActive: "#414D5D"               // Chip/filter active/hovered background
 
     //=== ADDITIONAL COLORS (for horizontal mode) ===//
     readonly property color darkGreen: "#065F46"     // Dark green
@@ -60,6 +62,11 @@ QtObject {
     readonly property color buttonLightGray: "#9CA3AF"     // Light gray for buttons
     readonly property color yellowHistoryStatus: "#FBBF24"     // Yellow for history status
     readonly property color textColorLightBlue: "#22D3EE"     // Light blue text
+
+    //=== DEX HISTORY STATUS COLORS ===//
+    readonly property color statusExchange: "#DFFF7E"         // Exchange status (lime-yellow)
+    readonly property color statusOrderCreate: "#79D9FF"      // Order create status (sky blue)
+    readonly property color statusOrderCancel: "#FFC17E"      // Order cancel status (peach)
 
     //=== TEXT COLORS (for horizontal mode) ===//
     readonly property color textColor: "#F9FAFB"     // Main text

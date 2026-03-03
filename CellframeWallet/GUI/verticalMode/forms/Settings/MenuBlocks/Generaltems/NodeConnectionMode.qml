@@ -100,6 +100,7 @@ ColumnLayout
         onItemSelected:
         {
             var nameNode = modeModel.get(currentIndex).name
+
             // console.log("MODE NAME", nameNode)
 
             if(nameNode === "Local")
@@ -113,4 +114,5 @@ ColumnLayout
 
         }
     }
+
 }

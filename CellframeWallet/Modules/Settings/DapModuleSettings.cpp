@@ -34,6 +34,10 @@ DapModuleSettings::DapModuleSettings(DapModulesController *parent)
         setNodeVersion(QString());
     });
     m_isNodeAutoRun = ConfigDataManger().getSettings()->value(SETTINGS_NODE_ENABLE_KEY, true).toBool();
+    
+    // Load popup notification settings (default to true for new users)
+    m_showWalletUpdatePopup = ConfigDataManger().getSettings()->value(SETTINGS_SHOW_WALLET_UPDATE_POPUP_KEY, true).toBool();
+    m_showNodeUpdatePopup = ConfigDataManger().getSettings()->value(SETTINGS_SHOW_NODE_UPDATE_POPUP_KEY, true).toBool();
 }
 
 DapModuleSettings::~DapModuleSettings()
@@ -51,6 +55,10 @@ void DapModuleSettings::slotUpdateData()
 
 void DapModuleSettings::updateUrlUpdateNode()
 {
+    // Prevent multiple connections - only connect once
+    if (!m_checkedUrlSignalConnected)
+    {
+        m_checkedUrlSignalConnected = true;
     connect(this, &DapModuleSettings::checkedUrlSignal, [this](bool isReady)
             {
                 QString maxVer = QString(MAX_NODE_VERSION);
@@ -66,6 +74,7 @@ void DapModuleSettings::updateUrlUpdateNode()
                     qWarning() << "[DapModuleSettings] WARNING: 'latest' version may be ABOVE max version!";
                 }
             });
+    }
 
     tryCheckUrl(getNodeUrl(QString(MAX_NODE_VERSION)));
 }
@@ -252,8 +261,8 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
             
             if(isCriticalType) 
             {
-                qDebug() << "[DapModuleSettings::rcvVersionInfo] Critical type" << type << "- showing popup always";
-                emit needNodeUpdateSignal(false);
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Critical type" << type << "- showing popup, isManual:" << isManual;
+                emit needNodeUpdateSignal(isManual);
             }
             else 
             {
@@ -302,7 +311,7 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
         if(resultObject["lastVersion"].toString().contains("cellframe-node version"))
         {
             QJsonObject objRes = QJsonDocument::fromJson(resultObject["lastVersion"].toVariant().toByteArray()).object();
-            QString dirtVersion = objRes["result"].toArray().first().toObject()["status"].toString();
+            QString dirtVersion = objRes["result"].toArray().at(0).toObject()["status"].toString();
             ver = dirtVersion.remove("cellframe-node version").simplified();
         }
 
@@ -318,6 +327,26 @@ void DapModuleSettings::setNodeUpdateType(int type)
     {
         m_nodeUpdateType = tmpType;
         emit nodeUpdateTypeChanged();
+    }
+}
+
+void DapModuleSettings::setShowWalletUpdatePopup(bool show)
+{
+    if (m_showWalletUpdatePopup != show)
+    {
+        m_showWalletUpdatePopup = show;
+        ConfigDataManger().getSettings()->setValue(SETTINGS_SHOW_WALLET_UPDATE_POPUP_KEY, show);
+        emit showWalletUpdatePopupChanged();
+    }
+}
+
+void DapModuleSettings::setShowNodeUpdatePopup(bool show)
+{
+    if (m_showNodeUpdatePopup != show)
+    {
+        m_showNodeUpdatePopup = show;
+        ConfigDataManger().getSettings()->setValue(SETTINGS_SHOW_NODE_UPDATE_POPUP_KEY, show);
+        emit showNodeUpdatePopupChanged();
     }
 }
 

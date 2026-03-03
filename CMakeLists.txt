@@ -144,8 +144,8 @@ add_definitions(
     -DDAP_BRAND="${BRAND}"
     -DDAP_BRAND_BASE_LO="${BRAND_BASE_LO}"
     -DDAP_BRAND_LO="${BRAND_LO}"
-    -DMIN_NODE_VERSION="5.6-0"
-    -DMAX_NODE_VERSION="5.6-0"
+    -DMIN_NODE_VERSION="5.7-21"
+    -DMAX_NODE_VERSION="5.7-21"
 )
 
 # Recursively find all source files
@@ -159,6 +159,11 @@ file(GLOB_RECURSE HEADERS
     CellframeWallet/*.hpp
 )
 
+# Files with cyclic dependencies must be compiled in main app
+list(APPEND SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/Factory/DapCommandRegistrar.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/DapDictionaryCommand.cpp
+)
 # Exclude test files from main sources (tests are compiled separately)
 list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
 list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
@@ -179,6 +184,8 @@ qt_import_qml_plugins(Cellframe-Wallet)
 
 target_include_directories(Cellframe-Wallet PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/CellframeWallet
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers
+    ${CMAKE_CURRENT_SOURCE_DIR}/cellframe-ui-sdk/wallet/handlers/Factory
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -253,6 +260,8 @@ endif()
 
 add_subdirectory(cellframe-sdk)
 add_subdirectory(cpp-cellframe/SDKInterface)
+add_subdirectory(cpp-cellframe/node_globals)
+add_subdirectory(cpp-cellframe/NodeQmlWrapper)
 add_subdirectory(cellframe-ui-sdk)
 
 target_link_libraries(Cellframe-Wallet PRIVATE
@@ -272,6 +281,9 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     dap-ui-fs
     dap-ui-zip
     sdk-interface
+    dap-node-globals
+    dap-node-qml-wrapper
+    dap-wallet-autocomplete
     ${OPENSSL_LIBRARIES}
 )
 

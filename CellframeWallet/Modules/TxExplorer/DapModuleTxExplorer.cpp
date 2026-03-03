@@ -12,7 +12,7 @@
 #include "handlers/Factory/DapTaskRunner.h"
 #include "TransactionQueue/DapTransactionQueueController.h"
 #include "Helpers/CommandKeys.h"
-#include "node_globals/NodeGlobals.h"
+#include "NodeGlobals.h"
 
 DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -383,6 +383,12 @@ void DapModuleTxExplorer::updateModel(const QString& walletName)
         m_historyModel->updateModel(txList);
     }
 
+    // Force proxy model to re-filter after source model update
+    // This fixes the issue where proxy shows 0 rows even when source has data
+    // because setLastActions(true) doesn't call invalidateFilter() when flag hasn't changed
+    // Use forceInvalidate() to also reset m_passInitialized so counters are recalculated
+    m_historyProxyModel->forceInvalidate();
+
     QString currentNet = s_serviceCtrl->getDataManager()->getCurrentNetwork();
     if(m_cacheManager->hasCachedData(walletName) ||
         m_historyProxyModel->getNetworkFiltr() == "All")
@@ -475,11 +481,14 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList& txList, const QStrin
             historyItem.fee_token = item.value("fee_token").toString();
             historyItem.fee_net = item.value("fee_net").toString();
             historyItem.fee_validator = item.value("fee").toString();
+            historyItem.service_fee = item.value("service_fee").toString();
+            historyItem.service_fee_token = item.value("service_fee_token").toString();
             historyItem.wallet_addr = item.value(Dap::JsonKeys::WALLET_ADDRESS).toString();
 
             Dap::Coin validatorFee(historyItem.fee_validator);
             Dap::Coin networkFee(historyItem.fee_net);
-            Dap::Coin sumFee = validatorFee + networkFee;
+            Dap::Coin serviceFee(historyItem.service_fee);
+            Dap::Coin sumFee = validatorFee + networkFee + serviceFee;
             historyItem.fee = sumFee.toCoinsString();
 
             QDateTime time = QDateTime::fromSecsSinceEpoch(historyItem.date_to_secs);

@@ -154,7 +154,6 @@ QString DapModuleLog::getLogPath(LogType type)
     default:
         break;
     }
-//    qDebug()<<"[DapModuleLog::getLogPath] " << path;
     return path;
 }
 
@@ -217,9 +216,15 @@ QString DapModuleLog::getBrandLogPath()
 
 DapLogsModel::Item DapModuleLog::parseLine(const QString &line)
 {
+    // Fix: replace null bytes with spaces (log format uses null padding)
+    // then trim whitespace/newlines
+    QString cleanedLine = line;
+    cleanedLine.replace(QChar('\0'), ' ');
+    QString trimmedLine = cleanedLine.trimmed();
+    
     QRegularExpression regex(
         R"(^\[(\d{2}[\/\.]\d{2}[\/\.](?:\d{2}|\d{4}))-(\d{2}:\d{2}:\d{2})\]\s+\[\s*(\*|[A-Z]{3})\s*\]\s+\[([^\]]*)\](.*))");
-    QRegularExpressionMatch match = regex.match(line);
+    QRegularExpressionMatch match = regex.match(trimmedLine);
 
     if(!match.hasMatch())
     {
@@ -288,7 +293,6 @@ void DapModuleLog::updateModel()
         else
             s_logModel->set(i,itm);
     }
-
 
     if(m_logReader->getPath().isEmpty())
     {
