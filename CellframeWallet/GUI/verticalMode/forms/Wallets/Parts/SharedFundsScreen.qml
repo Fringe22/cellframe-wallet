@@ -236,10 +236,10 @@ Item {
 
                         DapBigText {
                             id: tagItm
-                            Layout.maximumWidth: 140 * guiApp.scaleFactor
-                            Layout.minimumWidth: 140 * guiApp.scaleFactor
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 80 * guiApp.scaleFactor
+                            Layout.maximumWidth: Math.max(tagItm.textElement.implicitWidth, 140 * guiApp.scaleFactor)
 
-                            width: 140 * guiApp.scaleFactor
                             height: 16 * guiApp.scaleFactor
 
                             tooltip.bottomRect.visible: false
@@ -262,8 +262,9 @@ Item {
                         Text {
                             text: model.txHash
                             Layout.alignment: Qt.AlignLeft
+                            Layout.fillWidth: true
                             Layout.fillHeight: true
-                            Layout.preferredWidth: 80 * guiApp.scaleFactor
+                            Layout.minimumWidth: 80 * guiApp.scaleFactor
                             verticalAlignment: Text.AlignVCenter
                             horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideMiddle

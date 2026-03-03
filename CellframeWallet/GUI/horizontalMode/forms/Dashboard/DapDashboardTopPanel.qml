@@ -171,7 +171,8 @@ Controls.DapTopPanel {
             color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: 4 * guiApp.scaleFactor
-            Layout.maximumWidth: 300 * guiApp.scaleFactor
+            Layout.fillWidth: true
+            Layout.minimumWidth: 80 * guiApp.scaleFactor
             elide: Qt.ElideMiddle
             visible: !isLoading && statusProtected !== "non-Active"
 

@@ -182,10 +182,10 @@ Page {
 
                             DapBigText {
                                 id: tagItm
-                                Layout.maximumWidth: 110 * guiApp.scaleFactor
-                                Layout.minimumWidth: 110 * guiApp.scaleFactor
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 80 * guiApp.scaleFactor
+                                Layout.maximumWidth: Math.max(tagItm.textElement.implicitWidth, 110 * guiApp.scaleFactor)
 
-                                width: 100 * guiApp.scaleFactor
                                 height: 30 * guiApp.scaleFactor
 
                                 tooltip.bottomRect.visible: false
@@ -208,11 +208,14 @@ Page {
                             Text {
                                 text: qsTr("Hash: ") + model.txHash
                                 Layout.alignment: Qt.AlignVCenter
+                                Layout.fillWidth: true
                                 Layout.fillHeight: true
+                                Layout.minimumWidth: 80 * guiApp.scaleFactor
                                 verticalAlignment: Text.AlignVCenter
                                 horizontalAlignment: Text.AlignLeft
                                 font: mainFont.dapFont.regular12
                                 color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
+                                elide: Text.ElideMiddle
 
                                 MouseArea {
                                     id: addrArea
