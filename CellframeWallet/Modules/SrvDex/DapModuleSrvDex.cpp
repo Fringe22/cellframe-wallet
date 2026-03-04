@@ -38,6 +38,12 @@ namespace
                     return QObject::tr("Order not found. It may have been cancelled or already filled.");
                 }
                 break;
+            case 5:
+                // DEX_CREATE_ERROR_RATE_IS_ZERO
+                return QObject::tr("Price cannot be zero. Please set a valid price for your order.");
+            case 7:
+                // DEX_PURCHASE_AUTO_ERROR_NO_MATCHES
+                return QObject::tr("No matching orders available for this trading pair. Try placing a limit order instead.");
             case 8:
                 // Error when trying to purchase own order
                 return QObject::tr("Cannot purchase your own order. You can only cancel it.");
@@ -59,6 +65,14 @@ namespace
         if (technicalMessage.contains("order not found", Qt::CaseInsensitive))
         {
             return QObject::tr("Order not found. It may have been cancelled or already filled.");
+        }
+        if (technicalMessage.contains("rate is zero", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Price cannot be zero. Please set a valid price for your order.");
+        }
+        if (technicalMessage.contains("no matching orders", Qt::CaseInsensitive))
+        {
+            return QObject::tr("No matching orders available for this trading pair. Try placing a limit order instead.");
         }
         if (technicalMessage.contains("network", Qt::CaseInsensitive) && 
             technicalMessage.contains("not found", Qt::CaseInsensitive))
