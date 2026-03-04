@@ -78,6 +78,9 @@ void SrvDexChartWorker::updateTrades(const QByteArray &json)
     
     if (tradesArray.isEmpty())
     {
+        // Emit signals even on empty trades so QML knows loading is complete
+        emit historyUpdated();
+        emit statsUpdated();
         return;
     }
     

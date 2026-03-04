@@ -26,6 +26,9 @@ Rectangle {
     readonly property int rowHeight: 24
     readonly property int columnSpacing: 8 * pt
 
+    // Empty state flag
+    readonly property bool hasOrders: (asksModel && asksModel.count > 0) || (bidsModel && bidsModel.count > 0)
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16 * pt
@@ -272,8 +275,8 @@ Rectangle {
             Item {
                 id: asksContainer
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.filterMode === 1 ? 0 : (listsContainer.itemLimit * root.rowHeight * pt)
-                visible: root.filterMode !== 1
+                Layout.preferredHeight: root.filterMode === 1 || !root.hasOrders ? 0 : (listsContainer.itemLimit * root.rowHeight * pt)
+                visible: root.filterMode !== 1 && root.hasOrders
                 clip: true
                 
                 Column {
@@ -343,6 +346,7 @@ Rectangle {
                 Layout.topMargin: 4 * pt
                 Layout.bottomMargin: 4 * pt
                 spacing: 4 * pt
+                visible: root.hasOrders
 
                 Text {
                     text: root.currentPrice > 0 
@@ -394,8 +398,8 @@ Rectangle {
             Item {
                 id: bidsContainer
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.filterMode === 2 ? 0 : (listsContainer.itemLimit * root.rowHeight * pt)
-                visible: root.filterMode !== 2
+                Layout.preferredHeight: root.filterMode === 2 || !root.hasOrders ? 0 : (listsContainer.itemLimit * root.rowHeight * pt)
+                visible: root.filterMode !== 2 && root.hasOrders
                 clip: true
                 
                 Column {
@@ -455,16 +459,24 @@ Rectangle {
                 }
             }
 
-            // Spacer
-            Item { Layout.fillHeight: true }
+            // Spacer (only when orders are present)
+            Item {
+                Layout.fillHeight: true
+                visible: root.hasOrders
+            }
 
-            // Empty state
-            Text {
-                Layout.alignment: Qt.AlignCenter
-                text: qsTr("No orders available")
-                font: mainFont.dapFont.medium14
-                color: currTheme.lightGray
-                visible: (!asksModel || asksModel.count === 0) && (!bidsModel || bidsModel.count === 0)
+            // Empty state - centered in available space
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: !root.hasOrders
+
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("No orders available")
+                    font: mainFont.dapFont.medium14
+                    color: currTheme.lightGray
+                }
             }
         }
     }

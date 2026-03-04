@@ -70,6 +70,9 @@ Item {
     
     // Canvas ready flag: prevents black rectangle flash on tab switch
     property bool canvasReady: false
+    
+    // FIX H2/H3: No data state — true when load completed but no candles available
+    property bool noData: false
 
     // Signals
     signal scrollOffsetUpdated(int newOffset)
@@ -574,18 +577,18 @@ Item {
         }
     }
     
-    // Cover to prevent black Canvas FBO flash on tab switch
-    // Sits on top of canvases, hides them until first successful paint
+    // Cover to prevent black Canvas FBO flash on tab switch + No data state
+    // Sits on top of canvases, hides them until first successful paint or shows "No data"
     Rectangle {
         id: canvasCover
         anchors.fill: parent
         color: currTheme.mainBackground
-        visible: !chartRoot.canvasReady
+        visible: !chartRoot.canvasReady || chartRoot.noData
         z: 50
 
         Text {
             anchors.centerIn: parent
-            text: qsTr("Loading...")
+            text: chartRoot.noData ? qsTr("No data for view") : qsTr("Loading...")
             font.family: "Quicksand"
             font.pixelSize: 14 * pt
             font.weight: Font.Medium
@@ -807,6 +810,24 @@ Item {
         target: chartWorker
         function onHistoryUpdated()
         {
+            var count = candlesModel ? candlesModel.count : 0
+
+            // Handle empty data state
+            if (count === 0)
+            {
+                chartRoot.noData = true
+                chartRoot.canvasReady = false  // Reset so cover shows
+                chartCanvas.visibleData = null // FIX H4: Clear cached visible data
+                chartRoot.hasHoveredData = false // FIX H4: Clear OHLC
+                chartRoot.hoveredOpen = 0
+                chartRoot.hoveredHigh = 0
+                chartRoot.hoveredLow = 0
+                chartRoot.hoveredClose = 0
+                chartRoot.hoveredVolume = 0
+                return
+            }
+            
+            chartRoot.noData = false
             gridCanvas.requestPaint()
             chartCanvas.requestPaint()
             if (!mouseInChart)
@@ -819,6 +840,16 @@ Item {
         target: candlesModel
         function onSizeChanged()
         {
+            var count = candlesModel ? candlesModel.count : 0
+            if (count === 0)
+            {
+                chartRoot.noData = true
+                chartRoot.canvasReady = false
+                chartCanvas.visibleData = null
+                chartRoot.hasHoveredData = false
+                return
+            }
+            chartRoot.noData = false
             gridCanvas.requestPaint()
             chartCanvas.requestPaint()
             if (!mouseInChart)

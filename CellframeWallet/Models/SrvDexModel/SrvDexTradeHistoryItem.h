@@ -82,7 +82,9 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
 
     bool operator==(const SrvDexTradeHistoryItem& other) const
     {
-        return txHash == other.txHash;
+        // txHash + prevTail uniquely identify each trade event
+        // (multiple events can share the same txHash within one transaction)
+        return txHash == other.txHash && prevTail == other.prevTail;
     }
 
     bool operator==(const DapGenericItem& other) const override
@@ -93,7 +95,7 @@ struct SrvDexTradeHistoryItem : public DapGenericItem
 
     size_t hashCode() const override
     {
-        return qHash(txHash);
+        return qHash(txHash) ^ qHash(prevTail);
     }
 };
 
