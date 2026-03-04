@@ -24,7 +24,7 @@ Item
         width: 154 * guiApp.scaleFactor
         height: 44 * guiApp.scaleFactor
         anchors.centerIn: parent
-        color: "#242831"
+        color: currTheme.secondaryBackground
         radius: 16 * guiApp.scaleFactor
         opacity: 0
 
@@ -36,7 +36,7 @@ Item
         width: 154 * guiApp.scaleFactor
         height: 44 * guiApp.scaleFactor
         anchors.centerIn: parent
-        color: "#B3A3FF"
+        color: currTheme.primaryPurple
         radius: 16 * guiApp.scaleFactor
         opacity: isPushed ? 1 : 0
 
