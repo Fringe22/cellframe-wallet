@@ -19,20 +19,26 @@ Item
     signal pushPage(var pageUrl)
     property string pathScreen
 
+    Rectangle {
+        id: hoverBackground
+        width: 154 * guiApp.scaleFactor
+        height: 44 * guiApp.scaleFactor
+        anchors.centerIn: parent
+        color: "#242831"
+        radius: 16 * guiApp.scaleFactor
+        opacity: 0
 
-    Image {
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+    }
+
+    Rectangle {
         id: backgroundImage
-        mipmap: true
-        height: parent.height
-        anchors.top: parent.top
-        anchors.left: parent.left
-        opacity: isPushed? 1: 0
-        source: pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
-        sourceSize: Qt.size(170 * guiApp.scaleFactor, 52 * guiApp.scaleFactor)
-
-        layer.enabled: true
-        fillMode: Image.PreserveAspectFit
-        smooth: true
+        width: 154 * guiApp.scaleFactor
+        height: 44 * guiApp.scaleFactor
+        anchors.centerIn: parent
+        color: "#B3A3FF"
+        radius: 16 * guiApp.scaleFactor
+        opacity: isPushed ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
@@ -99,7 +105,6 @@ Item
                 if(!buttonDelegate.isPushed)
                 {
                     mainButtonsList.currentIndex = index;
-                    backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
                     pushPage(page)
                 }
 
@@ -116,7 +121,6 @@ Item
                 if(!buttonDelegate.isPushed)
                 {
                     mainButtonsList.currentIndex = index;
-                    backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
                     pushPage(page)
                 }
             }
@@ -136,8 +140,7 @@ Item
                 delay(300,function() {
                     if(handler.containsMouse && !buttonDelegate.isPushed)
                     {
-                        backgroundImage.opacity = 1
-                        backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_hover.png"
+                        hoverBackground.opacity = 1
                     }
                 })
             }
@@ -149,7 +152,7 @@ Item
         {
             if(!buttonDelegate.isPushed)
             {
-                backgroundImage.opacity = 0
+                hoverBackground.opacity = 0
             }
 
             if(mainRowLayout.canCompactLeftMenu) mainRowLayout.expandOrCompress(false)
@@ -158,12 +161,13 @@ Item
         onClicked:
         {
             mainButtonsList.currentIndex = index;
-            backgroundImage.source = pathResources + pathTheme + "/icons/other/bg-menuitem_active.png"
+            hoverBackground.opacity = 0
             pushPage(page)
         }
     }
     onIsPushedChanged:
     {
         backgroundImage.opacity = isPushed ? 1 : 0
+        if (isPushed) hoverBackground.opacity = 0
     }
 }
