@@ -69,6 +69,12 @@ RowLayout {
                 {
                     currentIndex = savedIndex
                 }
+                else if (savedIndex < 0 && currentText)
+                {
+                    // Saved network not found in current model (e.g. after node mode switch)
+                    // Reset filter to match the current combobox selection
+                    srvDexModule.setNetworkFilter(currentText)
+                }
             }
             
             updateNetworkState()
