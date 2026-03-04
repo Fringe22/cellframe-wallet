@@ -177,7 +177,7 @@ Controls.DapTopPanel {
             text: currentWalletPkeyHash
             font: mainFont.dapFont.regular14
             color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
-            Layout.leftMargin: 4 * guiApp.scaleFactor
+            Layout.leftMargin: 4
             Layout.fillWidth: true
             Layout.minimumWidth: connectionIndicatorVisible ? 60 * guiApp.scaleFactor : 80 * guiApp.scaleFactor
             Layout.maximumWidth: implicitWidth
@@ -204,7 +204,7 @@ Controls.DapTopPanel {
         {
             visible: walletPkey.visible
             Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
-            Layout.leftMargin: 4 * guiApp.scaleFactor
+            Layout.leftMargin: 4
             Layout.rightMargin: 16 * guiApp.scaleFactor
             width: 16 * guiApp.scaleFactor
             height: 16 * guiApp.scaleFactor
