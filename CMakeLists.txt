@@ -176,6 +176,10 @@ file(GLOB_RECURSE HEADERS
 list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
 list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
 
+# Exclude Notifications module (compiled as separate static library)
+list(FILTER SOURCES EXCLUDE REGEX ".*/Notifications/.*")
+list(FILTER HEADERS EXCLUDE REGEX ".*/Notifications/.*")
+
 # Add QML resources
 qt_add_resources(SOURCES
     CellframeWallet/GUI/guiQrc.qrc
@@ -273,6 +277,7 @@ add_subdirectory(cpp-cellframe/SDKInterface)
 add_subdirectory(cpp-cellframe/node_globals)
 add_subdirectory(cpp-cellframe/NodeQmlWrapper)
 add_subdirectory(cellframe-ui-sdk)
+add_subdirectory(CellframeWallet/Modules/Notifications)
 
 # WalletConnect Project ID (uses OpenSSL for cryptography - no additional dependencies)
 if(NOT DEFINED WC_PROJECT_ID)
@@ -302,6 +307,7 @@ target_link_libraries(Cellframe-Wallet PRIVATE
     dap-node-globals
     dap-node-qml-wrapper
     dap-wallet-autocomplete
+    dap-notifications
     ${OPENSSL_LIBRARIES}
 )
 

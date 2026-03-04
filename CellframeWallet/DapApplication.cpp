@@ -12,9 +12,13 @@
 #include "handlers/CertificateManager/DapCertificateCommands.h"
 #include "handlers/CertificateManager/DapCertificateType.h"
 #include "Modules/SrvDex/SrvDexDataWorker/SrvDexChartWorker.h"
+<<<<<<< HEAD
 #include "DataManager/DapDataManager.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapCommandRegistrar.h"
+=======
+#include "DapNotificationController.h"
+>>>>>>> 8afbbb5f ([+] Added base push-notification code)
 
 using namespace Dap::WalletDefines;
 
@@ -79,6 +83,10 @@ void DapApplication::registerQmlTypes()
     
     // Register DapCoinCalculator for precise mathematical operations
     qmlRegisterType<DapCoinCalculator>("DapCoinCalculator", 1, 0, "DapCoinCalculator");
+
+    // Register DapNotificationController as QML singleton
+    qmlRegisterSingletonInstance("Notifications", 1, 0, "NotificationController",
+                                  DapNotificationController::instance());
     
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
     // qmlRegisterType<DapVPNOrdersController>("VPNOrdersController", 1,0, "VPNOrdersController");
