@@ -337,6 +337,7 @@ add_custom_target(build_all ALL
 if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
    BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
     add_subdirectory(CellframeWallet/Modules/TxExplorer/tests)
+    add_subdirectory(CellframeWallet/Modules/Notifications/tests)
 endif()
 
 if(NOT IOS)
