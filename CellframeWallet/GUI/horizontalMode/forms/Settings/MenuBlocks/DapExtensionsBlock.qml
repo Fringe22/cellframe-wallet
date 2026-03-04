@@ -214,7 +214,7 @@ Page
             Layout.fillWidth: true
             Layout.minimumHeight:  105 * guiApp.scaleFactor
             Layout.maximumHeight: !app.nodeMode ? (parent.height - parent.spacing) / 4
-                                                     : parent.height
+                                                     : (parent.height - popupWindowsBlock.height - parent.spacing)
 
             Layout.preferredHeight: contentData.implicitHeight
 
