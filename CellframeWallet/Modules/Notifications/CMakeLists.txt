@@ -11,6 +11,8 @@ set(NOTIFICATION_SOURCES
     DapNotificationHistoryModel.cpp
     DapSystemNotifier.h
     DapSystemNotifier.cpp
+    DapPlatformNotifier.h
+    DapPlatformNotifier.cpp
 )
 
 # --- Platform-specific sources ---

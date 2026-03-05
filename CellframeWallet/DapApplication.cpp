@@ -12,13 +12,12 @@
 #include "handlers/CertificateManager/DapCertificateCommands.h"
 #include "handlers/CertificateManager/DapCertificateType.h"
 #include "Modules/SrvDex/SrvDexDataWorker/SrvDexChartWorker.h"
-<<<<<<< HEAD
 #include "DataManager/DapDataManager.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapCommandRegistrar.h"
-=======
 #include "DapNotificationController.h"
->>>>>>> 8afbbb5f ([+] Added base push-notification code)
+#include <QFile>
+#include <QDateTime>
 
 using namespace Dap::WalletDefines;
 
@@ -87,6 +86,10 @@ void DapApplication::registerQmlTypes()
     // Register DapNotificationController as QML singleton
     qmlRegisterSingletonInstance("Notifications", 1, 0, "NotificationController",
                                   DapNotificationController::instance());
+
+    // #region agent log
+    { QFile f("/home/demlabs/Документы/Projects/cellframe-wallet/.cursor/debug.log"); if(f.open(QIODevice::Append)){f.write(("{\"hypothesisId\":\"H3\",\"location\":\"DapApplication.cpp:registerQmlTypes\",\"message\":\"QML singleton registered\",\"timestamp\":" + QString::number(QDateTime::currentMSecsSinceEpoch()) + "}\n").toUtf8()); f.close();} }
+    // #endregion
     
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
     // qmlRegisterType<DapVPNOrdersController>("VPNOrdersController", 1,0, "VPNOrdersController");
@@ -240,6 +243,14 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     initMigrateWallets();
 
     registerQmlTypes();
+
+    // Initialize notification controller
+    DapNotificationController::instance()->initialize(
+        Dap::WalletDefines::WalletStorage::DATA_PATH);
+
+    // #region agent log
+    { QFile f("/home/demlabs/Документы/Projects/cellframe-wallet/.cursor/debug.log"); if(f.open(QIODevice::Append)){f.write(("{\"hypothesisId\":\"H2b\",\"location\":\"DapApplication.cpp:setGuiApp\",\"message\":\"NotificationController initialized from DapApplication\",\"timestamp\":" + QString::number(QDateTime::currentMSecsSinceEpoch()) + "}\n").toUtf8()); f.close();} }
+    // #endregion
     
     // === Mark system as Ready and start polling ===
     // IMPORTANT: This must happen AFTER DapModulesController is created,
