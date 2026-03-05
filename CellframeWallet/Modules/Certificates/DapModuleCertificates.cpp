@@ -124,7 +124,7 @@ void DapModuleCertificates::executeCopyCertificate(const QString& path, const QS
         QString destinationPath;
         if(distPath == "Node")
         {
-            destinationPath = Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR;
+            destinationPath = QString::fromStdString(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
         }
         else
         {
@@ -254,7 +254,7 @@ void DapModuleCertificates::executeExportCertificate(const QString& path, Comman
         params.insert(Dap::KeysParam::CERT_NAME, cert.first);
         params.insert(Dap::KeysParam::PATH_CERT, cert.second);        
         QString destinationPath;
-        QString nodeDir = QDir::cleanPath(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        QString nodeDir = QDir::cleanPath(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR));
         QString clearPath = QDir::cleanPath(path);
 
         if (!nodeDir.endsWith('/'))
@@ -414,8 +414,8 @@ QStringList DapModuleCertificates::certificateDirectories() const
 
     if(DapNodeMode::getNodeMode()==DapNodeMode::LOCAL)
     {
-        result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
-        result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
+        result.append(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR));
+        result.append(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR));
     }
     
     result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
@@ -512,8 +512,8 @@ QString DapModuleCertificates::determinePrivacy(const int accessKeyType) const
 
 QString DapModuleCertificates::determineOwnership(const QString& directory) const
 {
-    if(arePathsEqual(directory, Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR) ||
-        arePathsEqual(directory, Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR))
+    if(arePathsEqual(directory, QString::fromStdString(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR)) ||
+        arePathsEqual(directory, QString::fromStdString(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR)))
     {
         return "node";
     }

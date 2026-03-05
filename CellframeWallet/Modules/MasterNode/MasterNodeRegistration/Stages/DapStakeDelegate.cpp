@@ -58,7 +58,7 @@ void DapStakeDelegate::stakeDelegate(const QVariantMap& masterNodeInfo)
 
     Dap::Coin fee256(m_masterNodeInfo.value(MasterNode::STAKE_FEE_KEY).toString().toStdString());
     QString feeDatoshi = QString::fromStdString(fee256.toDatoshiString());
-    QString certPath = Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH;
+    QString certPath = QString::fromStdString(Dap::UiSdkDefines::CellframeNode::PRIV_CERT_PATH);
     QVariantMap request = {{Dap::KeysParam::WALLET_NAME, m_masterNodeInfo.value(MasterNode::STAKE_WALLET_NAME_KEY).toString()}
                           ,{Dap::KeysParam::PATH_CERT, certPath}
                           ,{Dap::KeysParam::CERT_NAME, m_masterNodeInfo.value(MasterNode::CERT_NAME_KEY).toString()}

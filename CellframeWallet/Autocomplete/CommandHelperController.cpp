@@ -214,7 +214,7 @@ void CommandHelperController::collectData()
     QStringList pubCertName;
     QStringList privCertName;
     {
-        QDir pubDir(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
+        QDir pubDir(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR));
         pubDir.setFilter(QDir::Files | QDir::Hidden);
         QStringList files = pubDir.entryList();
         for(int i = 0; i < files.length(); ++i)
@@ -224,7 +224,7 @@ void CommandHelperController::collectData()
                 pubCertName.append(s);
         }
 
-        QDir privDir(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
+        QDir privDir(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR));
         privDir.setFilter(QDir::Files | QDir::Hidden);
         files = privDir.entryList();
         for(int i = 0; i < files.length(); ++i)

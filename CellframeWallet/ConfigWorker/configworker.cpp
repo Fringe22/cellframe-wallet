@@ -53,7 +53,7 @@ ConfigWorker::~ConfigWorker()
 
 QString ConfigWorker::getConfigPath()
 {
-    return Dap::UiSdkDefines::CellframeNode::CONFIG_PATH;
+    return QString::fromStdString(Dap::UiSdkDefines::CellframeNode::CONFIG_PATH);
 }
 
 QStringList ConfigWorker::getNetworkList()

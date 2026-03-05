@@ -254,7 +254,7 @@ public:
         }
         
         response["approval"] = approvalStr;
-        response["reason"] = result.message;
+        response["reason"] = QString::fromStdString(result.message);
         response["method"] = targetMethod;
         
         if (onResult) {

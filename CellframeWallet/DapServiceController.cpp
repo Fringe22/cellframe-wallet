@@ -239,8 +239,8 @@ QStringList DapServiceController::getCertificateDirectories() const
     QStringList result;
     
     if (DapNodeMode::getNodeMode() == DapNodeMode::LOCAL) {
-        result.append(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR);
-        result.append(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR);
+        result.append(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::DEFAULT_CA_DIR));
+        result.append(QString::fromStdString(Dap::UiSdkDefines::CellframeNode::SHARE_CA_DIR));
     }
     
     result.append(Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR);
