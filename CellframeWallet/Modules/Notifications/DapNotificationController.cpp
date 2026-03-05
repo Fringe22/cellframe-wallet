@@ -20,12 +20,8 @@ DapNotificationController *DapNotificationController::s_instance = nullptr;
 
 DapNotificationController *DapNotificationController::instance()
 {
-    if (!s_instance) {
+    if (!s_instance)
         s_instance = new DapNotificationController();
-        // #region agent log
-        { QFile f("/home/demlabs/Документы/Projects/cellframe-wallet/.cursor/debug.log"); if(f.open(QIODevice::Append)){f.write(("{\"hypothesisId\":\"H1\",\"location\":\"DapNotificationController.cpp:instance\",\"message\":\"Singleton created\",\"timestamp\":" + QString::number(QDateTime::currentMSecsSinceEpoch()) + "}\n").toUtf8()); f.close();} }
-        // #endregion
-    }
     return s_instance;
 }
 
@@ -77,10 +73,6 @@ void DapNotificationController::initialize(const QString &dataPath, const QStrin
 
     qInfo() << "[DapNotificationController] Initialized, data path:" << m_dataPath
             << ", history entries:" << m_historyModel->count();
-
-    // #region agent log
-    { QFile f("/home/demlabs/Документы/Projects/cellframe-wallet/.cursor/debug.log"); if(f.open(QIODevice::Append)){f.write(("{\"hypothesisId\":\"H2\",\"location\":\"DapNotificationController.cpp:initialize\",\"message\":\"Initialized OK\",\"data\":{\"dataPath\":\"" + m_dataPath + "\",\"historyCount\":" + QString::number(m_historyModel->count()) + "},\"timestamp\":" + QString::number(QDateTime::currentMSecsSinceEpoch()) + "}\n").toUtf8()); f.close();} }
-    // #endregion
 }
 
 // ─── Main API ───────────────────────────────────────────────────────

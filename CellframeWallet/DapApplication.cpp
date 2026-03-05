@@ -16,8 +16,6 @@
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapCommandRegistrar.h"
 #include "DapNotificationController.h"
-#include <QFile>
-#include <QDateTime>
 
 using namespace Dap::WalletDefines;
 
@@ -87,10 +85,6 @@ void DapApplication::registerQmlTypes()
     qmlRegisterSingletonInstance("Notifications", 1, 0, "NotificationController",
                                   DapNotificationController::instance());
 
-    // #region agent log
-    { QFile f("/home/demlabs/Документы/Projects/cellframe-wallet/.cursor/debug.log"); if(f.open(QIODevice::Append)){f.write(("{\"hypothesisId\":\"H3\",\"location\":\"DapApplication.cpp:registerQmlTypes\",\"message\":\"QML singleton registered\",\"timestamp\":" + QString::number(QDateTime::currentMSecsSinceEpoch()) + "}\n").toUtf8()); f.close();} }
-    // #endregion
-    
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
     // qmlRegisterType<DapVPNOrdersController>("VPNOrdersController", 1,0, "VPNOrdersController");
 }
@@ -248,10 +242,6 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
     DapNotificationController::instance()->initialize(
         Dap::WalletDefines::WalletStorage::DATA_PATH);
 
-    // #region agent log
-    { QFile f("/home/demlabs/Документы/Projects/cellframe-wallet/.cursor/debug.log"); if(f.open(QIODevice::Append)){f.write(("{\"hypothesisId\":\"H2b\",\"location\":\"DapApplication.cpp:setGuiApp\",\"message\":\"NotificationController initialized from DapApplication\",\"timestamp\":" + QString::number(QDateTime::currentMSecsSinceEpoch()) + "}\n").toUtf8()); f.close();} }
-    // #endregion
-    
     // === Mark system as Ready and start polling ===
     // IMPORTANT: This must happen AFTER DapModulesController is created,
     // because it initializes CommandRouter which sets up
