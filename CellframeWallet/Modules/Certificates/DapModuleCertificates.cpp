@@ -13,6 +13,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <algorithm>
+#include "DapNotificationController.h"
 #include <qqmlcontext.h>
 #include <QFileSystemWatcher>
 #include <QDir>
@@ -367,16 +368,37 @@ bool DapModuleCertificates::dataCheck(const QVariantMap &params)
 // Slots implementation
 void DapModuleCertificates::createCertificateSlot(const QVariant &rcvData)
 {
+    QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
+    if (json.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Certificate creation failed: %1").arg(json["error"].toObject()["errorMessage"].toString()));
+    else
+        DapNotificationController::instance()->info(tr("Certificate created successfully"));
+
     emit createCertificateResult(rcvData);
 }
 
 void DapModuleCertificates::copyCertificateSlot(const QVariant &rcvData)
 {
+    QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
+    if (json.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Certificate copy failed: %1").arg(json["error"].toObject()["errorMessage"].toString()));
+    else
+        DapNotificationController::instance()->info(tr("Certificate copied successfully"));
+
     emit copyCertificateResult(rcvData);
 }
 
 void DapModuleCertificates::removeCertificateSlot(const QVariant &rcvData)
 {
+    QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
+    if (json.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Certificate removal failed: %1").arg(json["error"].toObject()["errorMessage"].toString()));
+    else
+        DapNotificationController::instance()->info(tr("Certificate removed successfully"));
+
     emit removeCertificateResult(rcvData);
 }
 

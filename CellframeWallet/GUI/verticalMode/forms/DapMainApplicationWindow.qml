@@ -4,6 +4,7 @@ import QtQuick.Controls 2.5
 import Qt5Compat.GraphicalEffects
 import QtCore
 import QtQuick.Layouts 1.3
+import Notifications 1.0
 
 import "qrc:/widgets"
 import "Menu"
@@ -356,6 +357,23 @@ Page {
 
     PopupInfo {
         id: popupInfo
+    }
+
+    // Bridge: DapNotificationController → existing PopupInfo toast
+    Connections {
+        target: NotificationController
+        function onToastVisibleChanged() {
+            if (NotificationController.toastVisible) {
+                var text = NotificationController.toastMessage
+                var icon = "Verified.svg"
+                var type = NotificationController.toastType
+                if (type === 1) // Error
+                    icon = "ic_warning.svg"
+                else if (type === 2) // Warning
+                    icon = "ic_warning.svg"
+                showInfoNotification(text, icon)
+            }
+        }
     }
 
     Timer {

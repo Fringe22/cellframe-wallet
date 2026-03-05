@@ -3,6 +3,7 @@
 #include "DataManager/DapDataManager.h"
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
+#include "DapNotificationController.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
@@ -73,12 +74,28 @@ void DapModuleOrders::rcvXchangeOrderList(const QVariant &rcvData)
 
 void DapModuleOrders::rcvCreateVPNOrder(const QVariant &rcvData)
 {
+    QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
+    if (json.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("VPN order creation failed: %1").arg(json["error"].toString()));
+    else
+        DapNotificationController::instance()->info(
+            tr("VPN order created successfully"));
+
     slotUpdateOrders();
     emit sigCreateVPNOrder(rcvData);
 }
 
 void DapModuleOrders::rcvCreateStakeOrder(const QVariant &rcvData)
 {
+    QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
+    if (json.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Stake order creation failed: %1").arg(json["error"].toString()));
+    else
+        DapNotificationController::instance()->info(
+            tr("Stake order created successfully"));
+
     slotUpdateOrders();
     emit sigCreateStakeOrder(rcvData);
 }

@@ -21,6 +21,7 @@
 #include "Networks/DapModuleNetworks.h"
 #include "QrScanner/DapModuleQrScanner.h"
 #include "Notifications/DapPlatformNotifier.h"
+#include "Notifications/DapNotificationController.h"
 #include "Web3/Core/DapModuleWeb3.h"
 #include "Browser/DapModuleBrowser.h"
 
@@ -62,6 +63,8 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
                 QString(),              // requestId (not needed for UI operations)
                 QVariantMap()           // no additional params needed
             );
+            DapNotificationController::instance()->warning(
+                tr("Confirmation required: %1").arg(commandName));
         } else {
             // For read operations - use generic notification
             Dap::DapPlatformNotifier::instance()->showNotification(
@@ -69,6 +72,8 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
                 tr("Please review and confirm the operation"),
                 "warning"
             );
+            DapNotificationController::instance()->warning(
+                tr("%1: Please review and confirm").arg(title));
         }
         
         emit sendOperationDataToUI(data);

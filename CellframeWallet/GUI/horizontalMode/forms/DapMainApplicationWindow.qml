@@ -5,6 +5,7 @@ import QtCore
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 // import VPNOrdersController 1.0
+import Notifications 1.0
 
 import "qrc:/widgets"
 import "Networks"
@@ -161,6 +162,21 @@ Rectangle {
     DapPopupInfo {
         id: popupInfo
         scaleFactor: guiApp.scaleFactor
+    }
+
+    // Bridge: DapNotificationController → existing DapPopupInfo toast
+    Connections {
+        target: NotificationController
+        function onToastVisibleChanged() {
+            if (NotificationController.toastVisible) {
+                var text = NotificationController.toastMessage
+                var icon = "check_icon.png"
+                var type = NotificationController.toastType
+                if (type === 1 || type === 2) // Error or Warning
+                    icon = "no_icon.png"
+                showInfoNotification(text, icon)
+            }
+        }
     }
 
     DapTryCreatePasswordWalletPopup {

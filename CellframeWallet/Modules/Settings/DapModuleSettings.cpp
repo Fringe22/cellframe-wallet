@@ -4,6 +4,7 @@
 #include <QQmlApplicationEngine>
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
+#include "DapNotificationController.h"
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     : DapAbstractModule(parent)
@@ -437,6 +438,8 @@ void DapModuleSettings::timeoutVersionInfo()
     m_timerTimeoutService->stop();
     m_guiVersionRequest = false;
     emit guiRequestChanged();
+
+    DapNotificationController::instance()->warning(tr("Version service not found"));
 }
 
 void DapModuleSettings::clearNodeData()
@@ -446,6 +449,8 @@ void DapModuleSettings::clearNodeData()
 
     m_clearDataProcessing = true;
     clearDataProcessingChanged();
+
+    DapNotificationController::instance()->warning(tr("Node data cleared"));
 
     emit sigNodeDataRemoved();
 }

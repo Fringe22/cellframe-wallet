@@ -10,6 +10,7 @@
 #include <QJsonObject>
 #include "../../DapServiceController.h"
 #include "DataManager/DapDataManager.h"
+#include "DapNotificationController.h"
 
 DapSharedFundsController::DapSharedFundsController(DapServiceController *serviceCtrl, QObject *parent)
     : QObject(parent),
@@ -232,12 +233,17 @@ void DapSharedFundsController::rcvSharedHold(const QVariant &rcvData)
         }
     }
 
+    if (resultObj.value("success").toBool())
+        DapNotificationController::instance()->info(tr("Shared fund created successfully"));
+    else if (resultObj.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Shared fund creation failed: %1").arg(resultObj["error"].toString()));
+
     emit sigSharedHold(resultObj);
 }
 
 void DapSharedFundsController::rcvSharedRefill(const QVariant &rcvData)
 {
-
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj["result"].toObject();
@@ -250,13 +256,18 @@ void DapSharedFundsController::rcvSharedRefill(const QVariant &rcvData)
             return;
         }
     }
+
+    if (resultObj.value("success").toBool())
+        DapNotificationController::instance()->info(tr("Shared fund refilled successfully"));
+    else if (resultObj.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Shared fund refill failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedRefill(resultObj);
 }
 
 void DapSharedFundsController::rcvSharedTake(const QVariant &rcvData)
 {
-
     QJsonDocument replyDoc = QJsonDocument::fromJson(rcvData.toByteArray());
     QJsonObject replyObj = replyDoc.object();
     QJsonObject resultObj = replyObj["result"].toObject();
@@ -269,6 +280,12 @@ void DapSharedFundsController::rcvSharedTake(const QVariant &rcvData)
             return;
         }
     }
+
+    if (resultObj.value("success").toBool())
+        DapNotificationController::instance()->info(tr("Shared fund withdrawal successful"));
+    else if (resultObj.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Shared fund withdrawal failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedTake(resultObj);
 }
@@ -287,6 +304,12 @@ void DapSharedFundsController::rcvSharedSign(const QVariant &rcvData)
             return;
         }
     }
+
+    if (resultObj.value("success").toBool())
+        DapNotificationController::instance()->info(tr("Shared fund signed successfully"));
+    else if (resultObj.contains("error"))
+        DapNotificationController::instance()->error(
+            tr("Shared fund signing failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedSign(resultObj);
 }

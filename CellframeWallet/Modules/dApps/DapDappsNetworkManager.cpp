@@ -1,5 +1,6 @@
 #include "DapDappsNetworkManager.h"
 #include "HttpClient.h"
+#include "DapNotificationController.h"
 #include <QUrl>
 #include <QEventLoop>
 #include <QTimer>
@@ -120,6 +121,8 @@ void DapDappsNetworkManager::downloadFile(QString name)
             if(total > 0 && downloaded >= total && !*downloadCompleted) {
                 *downloadCompleted = true;
                 qDebug() << "Download completed, emitting sigDownloadCompleted for:" << path;
+                DapNotificationController::instance()->info(
+                    tr("dApp downloaded successfully"));
                 emit sigDownloadCompleted(path);
                 s_wait_http_req = false;
             }
@@ -128,6 +131,9 @@ void DapDappsNetworkManager::downloadFile(QString name)
         [this](int errorCode, const std::string &errorMsg) {
             qWarning() << "Download error - errorCode:" << errorCode << "errorMsg:" << QString::fromStdString(errorMsg);
             
+            DapNotificationController::instance()->error(
+                tr("dApp download failed: %1").arg(QString::fromStdString(errorMsg)));
+
             if (m_reload) {
                 qDebug() << "Reloading after error";
                 emit sigReload();
