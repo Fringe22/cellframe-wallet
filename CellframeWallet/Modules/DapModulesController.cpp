@@ -21,7 +21,6 @@
 #include "Networks/DapModuleNetworks.h"
 #include "QrScanner/DapModuleQrScanner.h"
 #include "Notifications/DapPlatformNotifier.h"
-#include "Notifications/DapNotificationController.h"
 #include "Web3/Core/DapModuleWeb3.h"
 #include "Browser/DapModuleBrowser.h"
 
@@ -49,33 +48,6 @@ DapModulesController::DapModulesController(QQmlApplicationEngine *appEngine, Dap
     connect(s_serviceCtrl->getNotifyController(), &DapNotifyController::sigNotifyTimeOut, this, &DapModulesController::notifyTimeOutSlot);
     connect(m_operationManager, &DapOperationUIManager::sendOperationData, this, [this](const QVariantMap& data)
             {
-        // Show platform notification to attract user attention (system tray, push notification)
-        QString title = data.value("head", tr("Confirmation Required")).toString();
-        QString commandName = data.value("commandName").toString();
-        QString operationType = data.value("operationType").toString();
-        
-        // Use appropriate notification based on operation type
-        if (operationType == "write") {
-            // For transactions - use approval notification
-            Dap::DapPlatformNotifier::instance()->showApprovalRequired(
-                tr("Wallet"),           // source name
-                commandName,            // method/command
-                QString(),              // requestId (not needed for UI operations)
-                QVariantMap()           // no additional params needed
-            );
-            DapNotificationController::instance()->warning(
-                tr("Confirmation required: %1").arg(commandName));
-        } else {
-            // For read operations - use generic notification
-            Dap::DapPlatformNotifier::instance()->showNotification(
-                title,
-                tr("Please review and confirm the operation"),
-                "warning"
-            );
-            DapNotificationController::instance()->warning(
-                tr("%1: Please review and confirm").arg(title));
-        }
-        
         emit sendOperationDataToUI(data);
     });
 
