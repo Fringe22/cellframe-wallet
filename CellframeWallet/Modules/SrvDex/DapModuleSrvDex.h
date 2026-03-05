@@ -17,6 +17,7 @@
 #include "SrvDexDataWorker/SrvDexChartWorker.h"
 
 #include "Models/SrvDexModel/SrvDexModels.h"
+#include "Models/DapDexNetworkProxyModel.h"
 
 /**
  * @brief Information about pending order in transaction queue
@@ -95,6 +96,9 @@ class DapModuleSrvDex : public DapAbstractModule
     Q_PROPERTY(SrvDexChartWorker* chartWorker READ chartWorker CONSTANT)
     Q_PROPERTY(SrvDexOrderBookWorker* orderBookWorker READ orderBookWorker CONSTANT)
     Q_PROPERTY(SrvDexOrdersWorker* ordersWorker READ ordersWorker CONSTANT)
+
+    // Filtered network model for DEX (excludes hidden networks)
+    Q_PROPERTY(DapDexNetworkProxyModel* dexNetworkModel READ dexNetworkModel CONSTANT)
 
 public:
     explicit DapModuleSrvDex(DapModulesController *parent = nullptr);
@@ -216,6 +220,7 @@ public:
     SrvDexOrderBookWorker* orderBookWorker() const { return m_orderBookWorker; }
     SrvDexOrdersWorker* ordersWorker() const { return m_ordersWorker; }
     SrvDexChartWorker* chartWorker() const { return m_chartWorker; }
+    DapDexNetworkProxyModel* dexNetworkModel() const { return m_dexNetworkModel; }
 
 public slots:
     void setNetworkFilter(const QString &network);
@@ -329,6 +334,9 @@ private:
     SrvDexOrderBookWorker *m_orderBookWorker;
     SrvDexOrdersWorker *m_ordersWorker;
     SrvDexChartWorker *m_chartWorker;
+
+    // Filtered network model for DEX
+    DapDexNetworkProxyModel *m_dexNetworkModel;
 
     // Slippage result model (single item)
     SrvDexSlippageModel *m_slippageModel;

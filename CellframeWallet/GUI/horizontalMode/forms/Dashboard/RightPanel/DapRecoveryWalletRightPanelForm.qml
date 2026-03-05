@@ -391,6 +391,11 @@ DapRectangleLitAndShaded {
                 fileNextButton.enabled = false;
                 fileActionButton.enabled = true;
                 
+                // Clear buffer and hash from any previously loaded file
+                walletInfo.recovery_hash = "";
+                walletHashManager.clearData();
+                backupFileName.text = "";
+                
                 var result = !logicWallet.restoreWalletMode 
                     ? qsTr("File saving error.")
                     : qsTr("File loading error.");

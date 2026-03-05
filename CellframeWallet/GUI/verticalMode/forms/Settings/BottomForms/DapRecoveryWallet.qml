@@ -542,6 +542,7 @@ DapBottomScreen{
         function onFileError()
         {
             backupFileNameText.visible = false
+            backupFileNameText.text = ""
             textBottomMessage.color = currTheme.red
             if (!logicMainApp.restoreWalletMode)
             {
@@ -551,6 +552,10 @@ DapBottomScreen{
             {
                 textBottomMessage.text = qsTr("File loading error.")
             }
+
+            // Clear buffer and hash from any previously loaded file
+            recovery_hash = ""
+            walletHashManager.clearData()
 
             actionButton.enabled = true
             nextButton.enabled = false

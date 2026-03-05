@@ -2,6 +2,7 @@ HEADERS += \
     $$PWD/DapInfoWalletModel.h \
     $$PWD/DapLogsModel.h \
     $$PWD/DapNetworkModel.h \
+    $$PWD/DapDexNetworkProxyModel.h \
     $$PWD/DapWalletListModel.h \
     $$PWD/DapOrdersModel.h \
     $$PWD/DapHistoryModel.h \
@@ -28,6 +29,7 @@ SOURCES += \
     $$PWD/DapInfoWalletModel.cpp \
     $$PWD/DapLogsModel.cpp \
     $$PWD/DapNetworkModel.cpp \
+    $$PWD/DapDexNetworkProxyModel.cpp \
     $$PWD/DapWalletListModel.cpp \
     $$PWD/DapOrdersModel.cpp \
     $$PWD/DapHistoryModel.cpp \

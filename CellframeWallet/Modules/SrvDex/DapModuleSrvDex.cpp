@@ -162,6 +162,7 @@ DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     , m_orderBookWorker(nullptr)
     , m_ordersWorker(nullptr)
     , m_chartWorker(nullptr)
+    , m_dexNetworkModel(nullptr)
     , m_slippageModel(nullptr)
     , m_pairsUpdateTimer(nullptr)
     , m_orderBookUpdateTimer(nullptr)
@@ -236,10 +237,16 @@ void DapModuleSrvDex::initWorkers()
     m_chartWorker = new SrvDexChartWorker(context, this);
     m_slippageModel = new SrvDexSlippageModel(this);
 
+    // Create filtered network model for DEX
+    m_dexNetworkModel = new DapDexNetworkProxyModel(this);
+
     if (context)
     {
         context->setContextProperty("srvDexModule", this);
         context->setContextProperty("srvDexSlippageModel", m_slippageModel);
+
+        // Register filtered model for DEX (sourceModel will be set later)
+        context->setContextProperty("dexNetworkModel", m_dexNetworkModel);
     }
 }
 
@@ -1190,6 +1197,27 @@ void DapModuleSrvDex::setStatusProcessing(bool status)
     {
         // Module activated - start timers and request data
         qDebug() << "[DapModuleSrvDex] Activated - starting data updates";
+
+        // Lazy-init: bind networkModel as sourceModel for dexNetworkModel
+        // (networkModel is created by DapModuleNetworks which initializes after SrvDex)
+        if (m_dexNetworkModel && !m_dexNetworkModel->sourceModel())
+        {
+            QQmlContext *context = m_modulesCtrl ? m_modulesCtrl->getQmlContext() : nullptr;
+            if (context)
+            {
+                QVariant networkModelVar = context->contextProperty("networkModel");
+                QObject *networkModelObj = networkModelVar.value<QObject*>();
+                if (networkModelObj)
+                {
+                    QAbstractItemModel *networkModel = qobject_cast<QAbstractItemModel*>(networkModelObj);
+                    if (networkModel)
+                    {
+                        m_dexNetworkModel->setSourceModel(networkModel);
+                        qDebug() << "[DapModuleSrvDex] Bound networkModel to dexNetworkModel";
+                    }
+                }
+            }
+        }
 
         // Detect node mode change since last activation — stale filter/data must be cleared
         // so that QML TopRow.onCompleted can set the correct network filter for the new mode
