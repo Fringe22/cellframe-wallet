@@ -58,6 +58,12 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
         if (!currentWallet.isEmpty() && wallet == currentWallet)
         {
+            // Skip updates for deactivated wallets — no history should be fetched
+            auto wStatus = getWalletManager()->getCurrentWalletInfo().status;
+            if (wStatus == Dap::WalletStatus::NON_ACTIVE_KEY)
+            {
+                return;
+            }
             // Wallet info updated for current wallet - try to update history again
             // This handles the case when wallet addresses weren't available during initial updateHistory()
             updateWalletAddresses();
@@ -551,6 +557,16 @@ void DapModuleTxExplorer::cleareData()
         return;
     }
 
+    // Deactivated wallet: clear model and stop — no history should be shown or fetched
+    const auto& currentWalletInfo = getWalletManager()->getCurrentWalletInfo();
+    if (currentWalletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+    {
+        m_cacheManager->stopAllUpdates();
+        m_historyModel->clear();
+        setIsUpdating(false);
+        return;
+    }
+
     updateWalletAddresses();
 
     // Try to load from cache first - if cached data exists, show it immediately
@@ -615,6 +631,17 @@ void DapModuleTxExplorer::updateHistory()
         }
         setIsUpdating(false);
         return;
+    }
+
+    // Deactivated wallet: no history should be loaded
+    {
+        const auto& wInfo = getWalletManager()->getCurrentWalletInfo();
+        if (wInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            setDataIsLoad(true);
+            setIsUpdating(false);
+            return;
+        }
     }
 
     // Show loader while loading data

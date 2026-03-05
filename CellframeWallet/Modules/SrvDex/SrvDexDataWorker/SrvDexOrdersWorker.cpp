@@ -267,7 +267,15 @@ void SrvDexOrdersWorker::clearMigrationOrders()
 
 QList<SrvDexOrderItem> SrvDexOrdersWorker::buildMyOrdersCombined() const
 {
+    // Build set of confirmed order hashes from fresh node data
+    QSet<QString> confirmedHashes;
+    for (const auto &order : m_myOrdersRaw)
+    {
+        confirmedHashes.insert(order.hash);
+    }
+
     // Build map of pending statuses by orderHash (only for active tab)
+    // Skip isFromMempool entries that are already confirmed on-chain
     QMap<QString, QString> pendingStatusByHash;
     QMap<QString, QString> pendingQueueHashByHash;
     for (const auto &pending : m_pendingOrdersRaw)
@@ -277,6 +285,11 @@ QList<SrvDexOrderItem> SrvDexOrdersWorker::buildMyOrdersCombined() const
 
         if (!pending.hash.isEmpty() && showInActive)
         {
+            // Don't overlay pending status on confirmed orders from mempool-discovered entries
+            if (pending.isFromMempool && confirmedHashes.contains(pending.hash))
+            {
+                continue;
+            }
             pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
             pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
         }
@@ -295,6 +308,7 @@ QList<SrvDexOrderItem> SrvDexOrdersWorker::buildMyOrdersCombined() const
     }
 
     // Add pending orders for creating/migrating (new orders not yet in chain)
+    // Skip entries whose hash already appears in confirmed orders (order is on-chain)
     QList<SrvDexOrderItem> combined;
     for (const auto &pending : m_pendingOrdersRaw)
     {
@@ -304,6 +318,12 @@ QList<SrvDexOrderItem> SrvDexOrdersWorker::buildMyOrdersCombined() const
         if (showInActive && (pending.pendingStatus.startsWith("creating") ||
                             pending.pendingStatus.startsWith("migrating")))
         {
+            // Order already confirmed on-chain — don't add duplicate pending entry
+            if (confirmedHashes.contains(pending.hash))
+            {
+                continue;
+            }
+
             SrvDexOrderItem item = pending;
             if (pending.pendingStatus.startsWith("migrating"))
             {
@@ -313,6 +333,7 @@ QList<SrvDexOrderItem> SrvDexOrdersWorker::buildMyOrdersCombined() const
         }
     }
     combined.append(ordersWithPending);
+
     return combined;
 }
 
@@ -936,6 +957,17 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
         item.queueHash = pending.queueHash;
         item.pendingStatus = pending.status;
         item.isPending = true;
+        item.isFromMempool = pending.isFromMempool;
+        item.timestamp = pending.timestamp;
+        item.date = formatDate(pending.timestamp);
+        item.network = pending.targetTab;  // Store targetTab in network field
+
+        // For mempool-discovered orders (another device) we have no detailed data
+        if (pending.isFromMempool)
+        {
+            m_pendingOrdersRaw.append(item);
+            continue;
+        }
         
         // Derive side from tokenSell/tokenBuy vs current pair if not provided
         // ASK = selling base token, BID = selling quote token (buying base)
@@ -1025,9 +1057,6 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
                 item.amount = "";
             }
         }
-        item.timestamp = pending.timestamp;
-        item.date = formatDate(pending.timestamp);
-        item.network = pending.targetTab;  // Store targetTab in network field
         
         // Set pair from base/quote tokens
         if (!item.baseToken.isEmpty() && !item.quoteToken.isEmpty())

@@ -36,6 +36,7 @@ struct PendingOrderInfo
     QString unit;           // "buy" or "sell" — how amount is denominated
     qint64 timestamp = 0;   // When added to queue
     QString targetTab;      // Where to show: "active", "migration", "both"
+    bool isFromMempool = false; // True if discovered from mempool (another device), incomplete data
 };
 
 /**
@@ -338,6 +339,7 @@ private:
     QTimer *m_chartUpdateTimer;
 
     // State
+    QString m_lastNodeMode;  // Track node mode to detect mode switch on activation
     QString m_networkFilter;
     QString m_tvl;
     QString m_high24h;

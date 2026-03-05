@@ -1104,7 +1104,7 @@ void DapModuleSrvDex::refreshAllData()
         qDebug() << "[DapModuleSrvDex] refreshAllData skipped - no network filter set";
         return;
     }
-    
+
     requestPairs();
     requestOrderBook();
     requestAllOrders();
@@ -1190,6 +1190,19 @@ void DapModuleSrvDex::setStatusProcessing(bool status)
     {
         // Module activated - start timers and request data
         qDebug() << "[DapModuleSrvDex] Activated - starting data updates";
+
+        // Detect node mode change since last activation — stale filter/data must be cleared
+        // so that QML TopRow.onCompleted can set the correct network filter for the new mode
+        QString currentMode = DapNodeMode::getNodeModeString();
+        if (!m_lastNodeMode.isEmpty() && m_lastNodeMode != currentMode)
+        {
+            qDebug() << "[DapModuleSrvDex] Node mode changed from" << m_lastNodeMode
+                     << "to" << currentMode << "— clearing stale data";
+            clearAllData();
+            m_networkFilter.clear();
+            emit networkFilterChanged();
+        }
+        m_lastNodeMode = currentMode;
 
         refreshAllData();
 
@@ -2234,7 +2247,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
     
     const auto &queue = controller->getQueue();
     QSet<QString> currentQueueHashes;
-    
+
     // Scan all wallets in queue for SrvDex commands
     for (auto it = queue.begin(); it != queue.end(); ++it)
     {
@@ -2351,6 +2364,9 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                     info.unit = tx.paramCommand.value(Dap::KeysParam::UNIT).toString();
                     info.timestamp = tx.time;
                     info.targetTab = targetTab;
+                    // Detect mempool-discovered entries: explicit flag OR "mempool_" prefix in queueHash
+                    info.isFromMempool = tx.paramCommand.value("FROM_MEMPOOL").toBool()
+                                        || tx.queueHash.startsWith("mempool_");
                     
                     m_pendingOrders.insert(tx.queueHash, info);
                     qDebug() << "[DapModuleSrvDex] Added pending order:" 
@@ -2360,7 +2376,8 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                              << "status:" << info.status
                              << "orderHash:" << info.orderHash
                              << "targetTab:" << targetTab
-                             << "inMempool:" << isInMempool;
+                             << "inMempool:" << isInMempool
+                             << "isFromMempool:" << info.isFromMempool;
                 }
                 else
                 {
@@ -2567,6 +2584,7 @@ void DapModuleSrvDex::syncPendingOrdersToWorker()
             }
         }
     }
+
     m_ordersWorker->updatePendingOrders(pendingList);
 }
 

@@ -856,11 +856,57 @@ Rectangle {
                 // Pending order properties
                 property bool isPending: model && model.isPending === true
                 property string pendingStatus: model && model.pendingStatus ? model.pendingStatus : ""
+                property bool isFromMempool: model && model.isFromMempool === true
                 
                 // Dimmed style for pending orders
                 opacity: isPending ? 0.7 : 1.0
 
+                // Mempool-discovered order (another device) — show info message
+                Row {
+                    visible: isFromMempool
+                    anchors.fill: parent
+                    anchors.leftMargin: 8 * pt
+                    spacing: 8 * pt
+
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 0
+
+                        Text {
+                            text: {
+                                var base = pendingStatus ? pendingStatus.replace("_queued", "").replace("_done", "") : ""
+                                if (base === "creating") return qsTr("Creating")
+                                if (base === "removing") return qsTr("Removing")
+                                if (base === "migrating") return qsTr("Migrating")
+                                return qsTr("Pending")
+                            }
+                            font.family: "Roboto Mono"
+                            font.pixelSize: 12 * pt
+                            font.weight: Font.Normal
+                            color: currTheme.darkYellow
+                        }
+
+                        Text {
+                            text: qsTr("in mempool")
+                            font.family: "Roboto Mono"
+                            font.pixelSize: 10 * pt
+                            color: "#545454"
+                        }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Operation performed on another device. Insufficient data.")
+                        font.family: "Roboto Mono"
+                        font.pixelSize: 11 * pt
+                        color: currTheme.lightGray
+                        elide: Text.ElideRight
+                        width: parent.width - 120 * pt
+                    }
+                }
+
                 RowLayout {
+                    visible: !isFromMempool
                     anchors.fill: parent
                     anchors.rightMargin: 8 * pt
                     spacing: 0
