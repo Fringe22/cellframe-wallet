@@ -23,24 +23,30 @@ if(APPLE AND NOT IOS AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     list(APPEND NOTIFICATION_PLATFORM_SOURCES
         os/macos/DapSystemNotifierMacOS.h
         os/macos/DapSystemNotifierMacOS.mm
+        os/macos/DapPlatformNotifierMacOS.cpp
+        os/macos/DapPlatformNotifier_macos.mm
     )
 elseif(IOS OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
     # iOS
     list(APPEND NOTIFICATION_PLATFORM_SOURCES
         os/ios/DapSystemNotifierIOS.h
         os/ios/DapSystemNotifierIOS.mm
+        os/ios/IOSLocalNotification.mm
+        os/ios/DapPlatformNotifierIOS.cpp
     )
 elseif(ANDROID)
     # Android
     list(APPEND NOTIFICATION_PLATFORM_SOURCES
         os/android/DapSystemNotifierAndroid.h
         os/android/DapSystemNotifierAndroid.cpp
+        os/android/DapPlatformNotifierAndroid.cpp
     )
 else()
     # Windows, Linux — Desktop
     list(APPEND NOTIFICATION_PLATFORM_SOURCES
         os/DapSystemNotifierDesktop.h
         os/DapSystemNotifierDesktop.cpp
+        os/DapPlatformNotifierDesktop.cpp
     )
 endif()
 
