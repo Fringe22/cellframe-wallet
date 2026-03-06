@@ -58,19 +58,6 @@ DapModuleWeb3::DapModuleWeb3(DapModulesController* parent)
     connect(m_dispatcher, &Web3Dispatcher::directMethodApprovalRequired,
             this, &DapModuleWeb3::directMethodApprovalRequired);
     
-    // Connect notifier signals
-    connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::approvalNotificationClicked,
-            this, [this](const QString& requestId)
-    {
-        qInfo() << LOG_TAG << "Approval notification clicked for request:" << requestId;
-    });
-    
-    connect(Dap::DapPlatformNotifier::instance(), &Dap::DapPlatformNotifier::proposalNotificationClicked,
-            this, [this](const QString& proposalId)
-    {
-        qInfo() << LOG_TAG << "Proposal notification clicked:" << proposalId;
-    });
-    
     initializeProtocols();
     
     // Start protocols when all modules are ready
@@ -458,12 +445,12 @@ void DapModuleWeb3::onProposalReceived(const QVariantMap& info)
         m_pendingProposals[proposalId] = info;
     }
     
-    // Show platform notification
-    Dap::DapPlatformNotifier::instance()->showSessionProposal(
-        peerName.isEmpty() ? "dApp" : peerName,
-        peerUrl,
-        proposalId
-    );
+    // Notify user about the session proposal
+    Dap::DapPlatformNotifier::instance()->notifyWithTitle(
+        tr("Connection Request"),
+        tr("%1 wants to connect\n%2").arg(peerName.isEmpty() ? "dApp" : peerName, peerUrl),
+        static_cast<int>(Dap::DapPlatformNotifier::Type::Info),
+        Dap::DapPlatformNotifier::InApp | Dap::DapPlatformNotifier::System);
     
     emit proposalReceived(info);
 }
@@ -588,13 +575,6 @@ void DapModuleWeb3::handleDeepLinkUri(const QString& uri)
     }
     
     qWarning() << LOG_TAG << "Unknown deep link scheme:" << uri.left(20);
-}
-
-// ==================== Platform Notifier ====================
-
-QObject* DapModuleWeb3::platformNotifier() const 
-{
-    return Dap::DapPlatformNotifier::instance();
 }
 
 // ==================== Network Update Handler ====================

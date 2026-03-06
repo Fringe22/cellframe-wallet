@@ -154,10 +154,6 @@ public:
     
     Q_INVOKABLE void handleDeepLinkUri(const QString& uri);
     
-    // ==================== Platform Notifier ====================
-    
-    Q_INVOKABLE QObject* platformNotifier() const;
-    
     // ==================== Data Providers ====================
     
     Q_INVOKABLE QStringList getAvailableWallets() const;
