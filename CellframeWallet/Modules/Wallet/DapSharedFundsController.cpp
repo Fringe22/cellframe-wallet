@@ -234,9 +234,9 @@ void DapSharedFundsController::rcvSharedHold(const QVariant &rcvData)
     }
 
     if (resultObj.value("success").toBool())
-        DapNotificationController::instance()->info(tr("Shared fund created successfully"));
+        dapNotifyInfo(tr("Shared fund created successfully"));
     else if (resultObj.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Shared fund creation failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedHold(resultObj);
@@ -258,9 +258,9 @@ void DapSharedFundsController::rcvSharedRefill(const QVariant &rcvData)
     }
 
     if (resultObj.value("success").toBool())
-        DapNotificationController::instance()->info(tr("Shared fund refilled successfully"));
+        dapNotifyInfo(tr("Shared fund refilled successfully"));
     else if (resultObj.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Shared fund refill failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedRefill(resultObj);
@@ -282,9 +282,9 @@ void DapSharedFundsController::rcvSharedTake(const QVariant &rcvData)
     }
 
     if (resultObj.value("success").toBool())
-        DapNotificationController::instance()->info(tr("Shared fund withdrawal successful"));
+        dapNotifyInfo(tr("Shared fund withdrawal successful"));
     else if (resultObj.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Shared fund withdrawal failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedTake(resultObj);
@@ -306,9 +306,9 @@ void DapSharedFundsController::rcvSharedSign(const QVariant &rcvData)
     }
 
     if (resultObj.value("success").toBool())
-        DapNotificationController::instance()->info(tr("Shared fund signed successfully"));
+        dapNotifyInfo(tr("Shared fund signed successfully"));
     else if (resultObj.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Shared fund signing failed: %1").arg(resultObj["error"].toString()));
 
     emit sigSharedSign(resultObj);

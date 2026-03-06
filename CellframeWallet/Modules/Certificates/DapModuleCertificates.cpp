@@ -370,10 +370,10 @@ void DapModuleCertificates::createCertificateSlot(const QVariant &rcvData)
 {
     QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     if (json.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Certificate creation failed: %1").arg(json["error"].toObject()["errorMessage"].toString()));
     else
-        DapNotificationController::instance()->info(tr("Certificate created successfully"));
+        dapNotifyInfo(tr("Certificate created successfully"));
 
     emit createCertificateResult(rcvData);
 }
@@ -382,10 +382,10 @@ void DapModuleCertificates::copyCertificateSlot(const QVariant &rcvData)
 {
     QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     if (json.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Certificate copy failed: %1").arg(json["error"].toObject()["errorMessage"].toString()));
     else
-        DapNotificationController::instance()->info(tr("Certificate copied successfully"));
+        dapNotifyInfo(tr("Certificate copied successfully"));
 
     emit copyCertificateResult(rcvData);
 }
@@ -394,10 +394,10 @@ void DapModuleCertificates::removeCertificateSlot(const QVariant &rcvData)
 {
     QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     if (json.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Certificate removal failed: %1").arg(json["error"].toObject()["errorMessage"].toString()));
     else
-        DapNotificationController::instance()->info(tr("Certificate removed successfully"));
+        dapNotifyInfo(tr("Certificate removed successfully"));
 
     emit removeCertificateResult(rcvData);
 }

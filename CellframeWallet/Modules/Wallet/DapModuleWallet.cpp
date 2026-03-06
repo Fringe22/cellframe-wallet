@@ -446,17 +446,17 @@ void DapModuleWallet::rcvCreateTx(const QVariant &rcvData)
     if (resultObj.value("success").toBool()) {
         bool toQueue = resultObj.value("toQueue").toBool();
         if (toQueue) {
-            DapNotificationController::instance()->info(
+            dapNotifyInfo(
                 tr("Transaction placed in queue"));
         } else {
-            DapNotificationController::instance()->info(
+            dapNotifyInfo(
                 tr("Transaction created successfully"));
         }
     } else if (resultObj.contains("error") || resultObj.contains("errorMessage")) {
         QString errMsg = resultObj.value("errorMessage").toString();
         if (errMsg.isEmpty())
             errMsg = resultObj.value("error").toString();
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Transaction failed: %1").arg(errMsg));
     }
 
@@ -477,7 +477,7 @@ void DapModuleWallet::rcvDefatultTxReply(const QVariant &rcvData)
         reply.insert("error", rcvObj["error"].toString());
         reply.insert("errorMessage", rcvObj["error"].toString());
 
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Transaction failed: %1").arg(rcvObj["error"].toString()));
     }
     else
@@ -488,7 +488,7 @@ void DapModuleWallet::rcvDefatultTxReply(const QVariant &rcvData)
         reply.insert("message", "Transaction created.");
 
         if (objResult["tx_create"].toBool()) {
-            DapNotificationController::instance()->info(
+            dapNotifyInfo(
                 tr("Transaction created successfully"));
         }
     }
@@ -507,10 +507,10 @@ void DapModuleWallet::rcvCreateWallet(const QVariant &rcvData)
     QJsonObject result = json["result"].toObject();
     if (result.value("success").toBool()) {
         QString walletName = result.value("walletName").toString();
-        DapNotificationController::instance()->info(
+        dapNotifyInfo(
             tr("Wallet '%1' created successfully").arg(walletName));
     } else if (json.contains("error")) {
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Wallet creation failed: %1").arg(json["error"].toString()));
     }
 
@@ -524,10 +524,10 @@ void DapModuleWallet::rcvRemoveWallet(const QVariant &rcvData)
     QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     QJsonObject result = json["result"].toObject();
     if (result.value("success").toBool()) {
-        DapNotificationController::instance()->info(
+        dapNotifyInfo(
             tr("Wallet removed successfully"));
     } else if (json.contains("error")) {
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Wallet removal failed: %1").arg(json["error"].toString()));
     }
 

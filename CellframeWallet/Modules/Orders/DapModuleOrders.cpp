@@ -76,10 +76,10 @@ void DapModuleOrders::rcvCreateVPNOrder(const QVariant &rcvData)
 {
     QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     if (json.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("VPN order creation failed: %1").arg(json["error"].toString()));
     else
-        DapNotificationController::instance()->info(
+        dapNotifyInfo(
             tr("VPN order created successfully"));
 
     slotUpdateOrders();
@@ -90,10 +90,10 @@ void DapModuleOrders::rcvCreateStakeOrder(const QVariant &rcvData)
 {
     QJsonObject json = QJsonDocument::fromJson(rcvData.toByteArray()).object();
     if (json.contains("error"))
-        DapNotificationController::instance()->error(
+        dapNotifyError(
             tr("Stake order creation failed: %1").arg(json["error"].toString()));
     else
-        DapNotificationController::instance()->info(
+        dapNotifyInfo(
             tr("Stake order created successfully"));
 
     slotUpdateOrders();

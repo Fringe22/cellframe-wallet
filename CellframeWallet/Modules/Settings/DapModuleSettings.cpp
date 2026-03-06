@@ -439,7 +439,7 @@ void DapModuleSettings::timeoutVersionInfo()
     m_guiVersionRequest = false;
     emit guiRequestChanged();
 
-    DapNotificationController::instance()->warning(tr("Version service not found"));
+    dapNotifyWarning(tr("Version service not found"));
 }
 
 void DapModuleSettings::clearNodeData()
@@ -450,7 +450,7 @@ void DapModuleSettings::clearNodeData()
     m_clearDataProcessing = true;
     clearDataProcessingChanged();
 
-    DapNotificationController::instance()->warning(tr("Node data cleared"));
+    dapNotifyWarning(tr("Node data cleared"));
 
     emit sigNodeDataRemoved();
 }

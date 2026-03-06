@@ -167,4 +167,9 @@ private:
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(DapNotificationController::Target)
 
+// ─── Convenience macros (à la dapDebug / dapWarning / dapError) ─────
+#define dapNotifyInfo(msg)    DapNotificationController::instance()->info(msg)
+#define dapNotifyError(msg)   DapNotificationController::instance()->error(msg)
+#define dapNotifyWarning(msg) DapNotificationController::instance()->warning(msg)
+
 #endif // DAPNOTIFICATIONCONTROLLER_H
