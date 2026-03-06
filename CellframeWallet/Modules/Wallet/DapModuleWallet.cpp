@@ -14,7 +14,7 @@
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "DWalletController.h"
 #include "handlers/Core/SessionRegistry.h"
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 
 DapModuleWallet::DapModuleWallet(DapModulesController *parent)
     : DapAbstractModule(parent)

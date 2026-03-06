@@ -10,7 +10,7 @@
 #include <QJsonObject>
 #include "../../DapServiceController.h"
 #include "DataManager/DapDataManager.h"
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 
 DapSharedFundsController::DapSharedFundsController(DapServiceController *serviceCtrl, QObject *parent)
     : QObject(parent),

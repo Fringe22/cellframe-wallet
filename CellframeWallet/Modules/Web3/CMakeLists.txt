@@ -176,7 +176,7 @@ target_link_libraries(dap-web3 PUBLIC
 
 # Note: Qt::Widgets for QSystemTrayIcon is linked via main CMakeLists.txt
 # Note: UserNotifications/UIKit/AppKit frameworks are linked via main CMakeLists.txt
-# The DapPlatformNotifier module is now in cellframe-ui-sdk/Notifications/
+# The DapPlatformNotifier module is in cellframe-ui-sdk/Notifications/
 
 # Compile definitions
 target_compile_definitions(dap-web3 PUBLIC

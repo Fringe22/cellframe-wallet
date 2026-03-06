@@ -4,7 +4,7 @@
 #include <QQmlApplicationEngine>
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 
 DapModuleSettings::DapModuleSettings(DapModulesController *parent)
     : DapAbstractModule(parent)

@@ -359,7 +359,7 @@ Page {
         id: popupInfo
     }
 
-    // Bridge: DapNotificationController → existing PopupInfo toast
+    // Bridge: DapPlatformNotifier → existing PopupInfo toast
     Connections {
         target: NotificationController
         function onToastVisibleChanged() {

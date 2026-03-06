@@ -19,8 +19,6 @@ class DapModulesController;
 
 namespace Web3 {
 
-class DapPlatformNotifier;
-
 /**
  * @brief Main Web3 module - QML facade
  * 

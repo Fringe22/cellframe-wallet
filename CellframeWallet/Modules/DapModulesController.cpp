@@ -20,7 +20,6 @@
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
 #include "QrScanner/DapModuleQrScanner.h"
-#include "DapPlatformNotifier.h"
 #include "Web3/Core/DapModuleWeb3.h"
 #include "Browser/DapModuleBrowser.h"
 
@@ -156,11 +155,6 @@ void DapModulesController::initModules()
     
     // Create QR Scanner module
     addModule("qrScannerModule", new QrScanner::DapModuleQrScanner(this));
-    
-    // Initialize platform notifier (shared module for all notifications)
-    auto* notifier = Dap::DapPlatformNotifier::instance();
-    notifier->initialize();
-    s_appEngine->rootContext()->setContextProperty("platformNotifier", notifier);
     
     // Create Web3 module
     auto* web3Module = new Web3::DapModuleWeb3(this);

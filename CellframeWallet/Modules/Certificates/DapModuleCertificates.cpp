@@ -13,7 +13,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <algorithm>
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 #include <qqmlcontext.h>
 #include <QFileSystemWatcher>
 #include <QDir>

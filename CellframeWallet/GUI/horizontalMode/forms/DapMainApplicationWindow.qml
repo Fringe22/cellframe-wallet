@@ -164,7 +164,7 @@ Rectangle {
         scaleFactor: guiApp.scaleFactor
     }
 
-    // Bridge: DapNotificationController → existing DapPopupInfo toast
+    // Bridge: DapPlatformNotifier → existing DapPopupInfo toast
     Connections {
         target: NotificationController
         function onToastVisibleChanged() {

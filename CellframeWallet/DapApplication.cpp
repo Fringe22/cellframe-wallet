@@ -15,7 +15,7 @@
 #include "DataManager/DapDataManager.h"
 #include "handlers/Factory/DapTaskRunner.h"
 #include "DapCommandRegistrar.h"
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 
 using namespace Dap::WalletDefines;
 
@@ -81,9 +81,9 @@ void DapApplication::registerQmlTypes()
     // Register DapCoinCalculator for precise mathematical operations
     qmlRegisterType<DapCoinCalculator>("DapCoinCalculator", 1, 0, "DapCoinCalculator");
 
-    // Register DapNotificationController as QML singleton
+    // Register DapPlatformNotifier as QML singleton
     qmlRegisterSingletonInstance("Notifications", 1, 0, "NotificationController",
-                                  DapNotificationController::instance());
+                                  Dap::DapPlatformNotifier::instance());
 
     /// TODO Restore when you need the VPN tab. Fix the QNetworkAccessManager crash
     // qmlRegisterType<DapVPNOrdersController>("VPNOrdersController", 1,0, "VPNOrdersController");
@@ -238,8 +238,8 @@ void DapApplication::setGuiApp(DapGuiApplication *guiApp)
 
     registerQmlTypes();
 
-    // Initialize notification controller
-    DapNotificationController::instance()->initialize(
+    // Initialize notification system
+    Dap::DapPlatformNotifier::instance()->initialize(
         Dap::WalletDefines::WalletStorage::DATA_PATH);
 
     // === Mark system as Ready and start polling ===

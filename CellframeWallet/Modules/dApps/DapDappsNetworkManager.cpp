@@ -1,6 +1,6 @@
 #include "DapDappsNetworkManager.h"
 #include "HttpClient.h"
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 #include <QUrl>
 #include <QEventLoop>
 #include <QTimer>

@@ -3,7 +3,7 @@
 #include "DataManager/DapDataManager.h"
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/SessionRegistry.h"
-#include "DapNotificationController.h"
+#include "DapPlatformNotifier.h"
 
 static DapOrdersModel *s_ordersModel = DapOrdersModel::global();
 
