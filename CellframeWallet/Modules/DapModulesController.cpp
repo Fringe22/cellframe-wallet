@@ -20,7 +20,7 @@
 #include "MasterNode/DapModuleMasterNode.h"
 #include "Networks/DapModuleNetworks.h"
 #include "QrScanner/DapModuleQrScanner.h"
-#include "Notifications/DapPlatformNotifier.h"
+#include "DapPlatformNotifier.h"
 #include "Web3/Core/DapModuleWeb3.h"
 #include "Browser/DapModuleBrowser.h"
 

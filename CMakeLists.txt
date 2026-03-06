@@ -176,9 +176,6 @@ file(GLOB_RECURSE HEADERS
 list(FILTER SOURCES EXCLUDE REGEX ".*/tests/.*")
 list(FILTER HEADERS EXCLUDE REGEX ".*/tests/.*")
 
-# Exclude Notifications module (compiled as separate static library)
-list(FILTER SOURCES EXCLUDE REGEX ".*/Notifications/.*")
-list(FILTER HEADERS EXCLUDE REGEX ".*/Notifications/.*")
 
 # Add QML resources
 qt_add_resources(SOURCES
@@ -277,7 +274,7 @@ add_subdirectory(cpp-cellframe/SDKInterface)
 add_subdirectory(cpp-cellframe/node_globals)
 add_subdirectory(cpp-cellframe/NodeQmlWrapper)
 add_subdirectory(cellframe-ui-sdk)
-add_subdirectory(CellframeWallet/Modules/Notifications)
+add_subdirectory(cellframe-ui-sdk/Notifications)
 
 # WalletConnect Project ID (uses OpenSSL for cryptography - no additional dependencies)
 if(NOT DEFINED WC_PROJECT_ID)
@@ -337,7 +334,7 @@ add_custom_target(build_all ALL
 if(BUILD_UNIT_TESTS OR BUILD_INTEGRATION_TESTS OR BUILD_E2E_TESTS OR
    BUILD_PERFORMANCE_TESTS OR BUILD_SECURITY_TESTS OR BUILD_FIXTURES_TESTS OR BUILD_UTILS_TESTS)
     add_subdirectory(CellframeWallet/Modules/TxExplorer/tests)
-    add_subdirectory(CellframeWallet/Modules/Notifications/tests)
+    add_subdirectory(cellframe-ui-sdk/Notifications/tests)
 endif()
 
 if(NOT IOS)

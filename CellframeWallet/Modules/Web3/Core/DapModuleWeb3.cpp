@@ -7,7 +7,7 @@
 #include "DapModuleWeb3.h"
 #include "../Protocol/Web3ProtocolFactory.h"
 #include "Web3Method.h"
-#include "../../Notifications/DapPlatformNotifier.h"
+#include "DapPlatformNotifier.h"
 #include "../../DapModulesController.h"
 #include "DataManager/DapDataManager.h"
 #include "DataManager/WalletsManager/DapWalletsManager.h"

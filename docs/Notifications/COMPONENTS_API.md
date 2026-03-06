@@ -4,7 +4,7 @@
 
 ### Расположение файлов
 ```
-CellframeWallet/Modules/Notifications/
+cellframe-ui-sdk/Notifications/
 ├── DapPlatformNotifier.h
 ├── DapPlatformNotifier.cpp
 └── os/

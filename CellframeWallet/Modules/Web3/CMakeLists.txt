@@ -147,7 +147,7 @@ target_include_directories(dap-web3 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Methods
     ${CMAKE_CURRENT_SOURCE_DIR}/Transport
     ${CMAKE_CURRENT_SOURCE_DIR}/Transport/os
-    ${CMAKE_CURRENT_SOURCE_DIR}/../Notifications
+    ${CMAKE_SOURCE_DIR}/cellframe-ui-sdk/Notifications
     ${CMAKE_CURRENT_SOURCE_DIR}/../Browser
     ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/os
     ${CMAKE_CURRENT_SOURCE_DIR}/../Browser/os/android
@@ -176,7 +176,7 @@ target_link_libraries(dap-web3 PUBLIC
 
 # Note: Qt::Widgets for QSystemTrayIcon is linked via main CMakeLists.txt
 # Note: UserNotifications/UIKit/AppKit frameworks are linked via main CMakeLists.txt
-# The DapPlatformNotifier module is now in CellframeWallet/Modules/Notifications/
+# The DapPlatformNotifier module is now in cellframe-ui-sdk/Notifications/
 
 # Compile definitions
 target_compile_definitions(dap-web3 PUBLIC

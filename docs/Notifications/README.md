@@ -203,8 +203,8 @@
 ### 1. DapPlatformNotifier (Core)
 
 **Файлы:**
-- `CellframeWallet/Modules/Notifications/DapPlatformNotifier.h`
-- `CellframeWallet/Modules/Notifications/DapPlatformNotifier.cpp`
+- `cellframe-ui-sdk/Notifications/DapPlatformNotifier.h`
+- `cellframe-ui-sdk/Notifications/DapPlatformNotifier.cpp`
 
 **Назначение:**
 Кроссплатформенная система уведомлений для привлечения внимания пользователя.
