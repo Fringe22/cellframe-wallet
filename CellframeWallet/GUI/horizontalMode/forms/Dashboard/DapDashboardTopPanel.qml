@@ -30,9 +30,16 @@ Controls.DapTopPanel {
         id: clipboard
     }
 
+    // Reserve space on right when "No connection" indicator is visible (in DapTopPanel)
+    property bool connectionIndicatorVisible: !isNodeWorking && walletModelList.count > 0 && !walletModule.isCachedData
+
     RowLayout {
         id: layout
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        anchors.rightMargin: connectionIndicatorVisible ? 320 * guiApp.scaleFactor : 0
         spacing: 0
 
         Text {
@@ -42,7 +49,7 @@ Controls.DapTopPanel {
             Layout.leftMargin: 24 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignVCenter
             Layout.bottomMargin: 1 * guiApp.scaleFactor
-            visible: isNodeWorking
+            visible: isNodeWorking || walletModelList.count > 0
         }
 
         DapWalletComboBox {
@@ -55,8 +62,8 @@ Controls.DapTopPanel {
             width: 220 * guiApp.scaleFactor
             displayText: walletModule.currentWalletName
             font: mainFont.dapFont.regular14
-            enabled: isNodeWorking
-            visible: isNodeWorking
+            enabled: isNodeWorking || walletModelList.count > 0
+            visible: isNodeWorking || walletModelList.count > 0
 
             model: walletModelList
 
@@ -79,7 +86,8 @@ Controls.DapTopPanel {
             width: 32 * guiApp.scaleFactor
             height: 32 * guiApp.scaleFactor
             radius: 4
-            visible: isNodeWorking && isModel
+            visible: (isNodeWorking || walletModelList.count > 0) && isModel
+            enabled: isNodeWorking
             color: area.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground
 
             Image {
@@ -126,7 +134,7 @@ Controls.DapTopPanel {
             radius: 4
             color: enabled ? settingsArea.containsMouse ? currTheme.rowHover : currTheme.secondaryBackground : currTheme.input
             enabled: isNodeWorking
-            visible: isNodeWorking
+            visible: isNodeWorking || walletModelList.count > 0
 
 
             Image {
@@ -236,7 +244,7 @@ Controls.DapTopPanel {
             color: addrArea.containsMouse || addrImgArea.containsMouse ? currTheme.lime : currTheme.white
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: 4 * guiApp.scaleFactor
-            Layout.maximumWidth: 300 * guiApp.scaleFactor
+            Layout.maximumWidth: connectionIndicatorVisible ? 150 * guiApp.scaleFactor : 300 * guiApp.scaleFactor
             elide: Qt.ElideMiddle
             visible: !isLoading && statusProtected !== "non-Active"
 
@@ -281,6 +289,28 @@ Controls.DapTopPanel {
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
+        }
+
+        // Cached data indicator — shown only on Wallet page when offline
+        Rectangle {
+            id: cachedIndicatorRect
+            Layout.rightMargin: 16 * guiApp.scaleFactor
+            Layout.alignment: Qt.AlignVCenter
+            height: 24 * guiApp.scaleFactor
+            width: cachedDataText.width + 16 * guiApp.scaleFactor
+            radius: 4
+            color: "transparent"
+            border.color: currTheme.orange
+            border.width: 1
+            visible: walletModule.isCachedData && walletModelList.count > 0
+
+            Text {
+                id: cachedDataText
+                anchors.centerIn: parent
+                font: mainFont.dapFont.regular12
+                color: currTheme.orange
+                text: qsTr("Offline — cached data")
+            }
         }
 
         // Payment button

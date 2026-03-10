@@ -45,6 +45,7 @@ public:
     Q_PROPERTY(QString currentNetworkName READ getCurrentNetworkName WRITE setCurrentNetworkName NOTIFY currentNetworkChanged)
     Q_PROPERTY(int currentWalletIndex READ getCurrentIndex NOTIFY currentWalletChanged)
     Q_PROPERTY(QString currentWalletName READ getCurrentWalletName NOTIFY currentWalletChanged)
+    Q_PROPERTY(bool isCachedData READ isCachedData NOTIFY isCachedDataChanged)
 
     Q_INVOKABLE void createWallet(const QStringList &args);
     Q_INVOKABLE void removeWallet(QStringList args);
@@ -67,6 +68,7 @@ public:
     Q_INVOKABLE QString getCurrentAddressWallet() const;
     Q_INVOKABLE QString getCurrentPkeyWallet() const;
 
+    Q_INVOKABLE bool isCachedData() const;
     Q_INVOKABLE void updateWalletList();
     Q_INVOKABLE void updateWalletInfo();
     Q_INVOKABLE void activateOrDeactivateWallet(const QString &walletName,
@@ -114,6 +116,8 @@ signals:
     void walletOperationSuccess(const QString &message);
     void walletOperationError(const QString &error);
 
+    void isCachedDataChanged();
+
 protected slots:
     virtual void rcvCreateTx(const QVariant &rcvData);
     void rcvCreateWallet(const QVariant &rcvData);
@@ -145,6 +149,14 @@ private:
     const QStringList &getNetworkList() const;
     const QPair<int, QString> &getCurrentWallet() const;
     void setCurrentWallet(const QPair<int, QString> &wallet);
+
+    /// Resolve isLoad state for a wallet's network, considering cached mode.
+    bool resolveNetworkLoadState(const QMap<QString, CommonWallet::WalletNetworkInfo> &walletInfo,
+                                 const QString &network) const;
+    /// Populate detail models (info, tokens) from cached data for the given wallet.
+    /// Returns the resolved network name actually used. No-op if not in cached mode.
+    void populateCachedDetailModels(const QMap<QString, CommonWallet::WalletNetworkInfo> &walletInfo,
+                                    const QString &preferredNetwork);
 
 protected:
     DapTokensWalletModel *m_tokenModel = nullptr;

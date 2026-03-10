@@ -217,11 +217,18 @@ void DapModuleNetworks::slotUpdateItemNetLoad()
 
 void DapModuleNetworks::slotNotifyIsConnected(bool isConnected)
 {
-    if(!isConnected)
+    if (!isConnected)
     {
         clearAll();
         emit sigNetsLoading(false);
         emit sigNetLoadProgress(0);
+        m_modulesCtrl->setIsNodeWorking(false);
+        m_modulesCtrl->setNodeIsConnected(false);
+    }
+    else
+    {
+        m_modulesCtrl->setIsNodeWorking(true);
+        m_modulesCtrl->setNodeIsConnected(true);
     }
 }
 

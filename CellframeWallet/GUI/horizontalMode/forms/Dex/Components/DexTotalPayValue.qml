@@ -41,38 +41,8 @@ Item
         if (result.indexOf(".") === -1) result += ".0"
         return result
     }
-    
-    // String-based divide by 100 (shift decimal point 2 places left)
-    // coinCalculator.divide doesn't work correctly with small decimals
-    function stringDivideBy100(numStr)
-    {
-        if (!numStr || numStr === "0" || numStr === "0.0") return "0.0"
-        
-        var str = String(numStr)
-        var negative = str.charAt(0) === '-'
-        if (negative) str = str.substring(1)
-        
-        if (str.indexOf(".") === -1) str += ".0"
-        
-        var parts = str.split(".")
-        var intPart = parts[0]
-        var decPart = parts[1] || ""
-        
-        var allDigits = intPart + decPart
-        var decimalPos = intPart.length
-        var newDecimalPos = decimalPos - 2
-        
-        while (newDecimalPos < 1) {
-            allDigits = "0" + allDigits
-            newDecimalPos++
-        }
-        
-        var result = allDigits.substring(0, newDecimalPos) + "." + allDigits.substring(newDecimalPos)
-        result = result.replace(/^0+(\d)/, "$1")
-        if (result.charAt(0) === '.') result = "0" + result
-        
-        return (negative ? "-" : "") + result
-    }
+
+    // String-based divide by 100 — delegated to C++ srvDexModule.stringDivideBy100()
 
     // Dimensions
     implicitWidth: parent ? parent.width : 338 * pt
@@ -90,7 +60,7 @@ Item
         {
             // serviceFee is percentage (0.05 = 0.05%), pctFee = amount * serviceFee / 100
             var multiplied = coinCalculator.multiply(normalizeNumber(root.amount), normalizeNumber(root.serviceFee))
-            return stringDivideBy100(multiplied)
+            return srvDexModule.stringDivideBy100(multiplied)
         }
         return root.serviceFee || "0"
     }

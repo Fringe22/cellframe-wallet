@@ -332,7 +332,8 @@ void SrvDexOrderBookWorker::calculatePrecisionSteps()
     int order = getOrderOfMagnitude(referencePrice);
     
     // Check if order changed - if not, keep current selection
-    int oldOrder = m_precisionSteps.isEmpty() ? INT_MIN : getOrderOfMagnitude(m_precisionSteps.at(3));
+    int oldCheckIdx = qMin(3, m_precisionSteps.size() - 1);
+    int oldOrder = m_precisionSteps.isEmpty() ? INT_MIN : getOrderOfMagnitude(m_precisionSteps.at(oldCheckIdx));
     if (order == oldOrder && !m_precisionSteps.isEmpty())
     {
         // Order didn't change, keep current precision
@@ -345,14 +346,40 @@ void SrvDexOrderBookWorker::calculatePrecisionSteps()
     // Range: from 10^(order-6) to 10^(order-1) — max ~1% of price
     // 6 powers of 10 + 1 intermediate value 5×10^(order-3) = 7 steps
     // Example for price 87805 (order=4): 0.01, 0.1, 1, 10, 50, 100, 1000
+    // Minimum power is -18 (1 datoshi = 0.000000000000000001)
     
-    m_precisionSteps.append(powerOfTenString(order - 6));      // min precision
-    m_precisionSteps.append(powerOfTenString(order - 5));
-    m_precisionSteps.append(powerOfTenString(order - 4));
-    m_precisionSteps.append(powerOfTenString(order - 3));
-    m_precisionSteps.append(fiveTimesPowerOfTenString(order - 3));  // intermediate
-    m_precisionSteps.append(powerOfTenString(order - 2));
-    m_precisionSteps.append(powerOfTenString(order - 1));      // max ~1%
+    static const int MIN_POWER = -18;
+    
+    // Generate candidate powers, clamped to datoshi minimum
+    QList<int> rawPowers = { order - 6, order - 5, order - 4, order - 3, order - 2, order - 1 };
+    int intermediatePower = order - 3; // for 5×10^n
+    
+    for (int p : rawPowers)
+    {
+        QString step = powerOfTenString(qMax(p, MIN_POWER));
+        if (!m_precisionSteps.contains(step))
+        {
+            m_precisionSteps.append(step);
+        }
+    }
+    
+    // Insert intermediate 5×10^(order-3) in correct position (after 10^(order-3))
+    if (intermediatePower >= MIN_POWER)
+    {
+        QString intermediateStep = fiveTimesPowerOfTenString(intermediatePower);
+        // Find position: after powerOfTenString(order-3), before powerOfTenString(order-2)
+        QString prevStep = powerOfTenString(qMax(order - 3, MIN_POWER));
+        int insertPos = m_precisionSteps.indexOf(prevStep);
+        if (insertPos >= 0 && !m_precisionSteps.contains(intermediateStep))
+        {
+            m_precisionSteps.insert(insertPos + 1, intermediateStep);
+        }
+    }
+    
+    if (m_precisionSteps.isEmpty())
+    {
+        return;
+    }
     
     // Try to restore previously selected precision in new steps list
     int newIndex = -1;
@@ -369,9 +396,10 @@ void SrvDexOrderBookWorker::calculatePrecisionSteps()
     }
     else
     {
-        // Default: select 4th element (index 3)
-        m_currentPrecisionIndex = 3;
-        m_currentPrecision = m_precisionSteps.at(3);
+        // Default: select middle element
+        int defaultIdx = qMin(3, m_precisionSteps.size() - 1);
+        m_currentPrecisionIndex = defaultIdx;
+        m_currentPrecision = m_precisionSteps.at(defaultIdx);
     }
     
     emit precisionStepsChanged();

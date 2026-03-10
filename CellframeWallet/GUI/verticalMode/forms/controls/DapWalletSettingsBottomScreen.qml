@@ -43,9 +43,8 @@ DapBottomScreen {
 
             onClicked: {
                 console.log("Create wallet clicked - vertical mode");
-                dapBottomPopup.hide();
                 logicMainApp.restoreWalletMode = false;
-                dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml");
+                dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapCreateWallet.qml");
             }
         }
 
@@ -62,9 +61,8 @@ DapBottomScreen {
 
             onClicked: {
                 console.log("Restore wallet clicked - vertical mode");
-                dapBottomPopup.hide();
                 logicMainApp.restoreWalletMode = true;
-                dapBottomPopup.show(pathForms + "/Settings/BottomForms/DapCreateWallet.qml");
+                dapBottomPopup.push(pathForms + "/Settings/BottomForms/DapCreateWallet.qml");
             }
         }
 

@@ -263,8 +263,8 @@ void DapModuleSettings::rcvVersionInfo(const QVariant& resultJson)
             
             if(isCriticalType) 
             {
-                qDebug() << "[DapModuleSettings::rcvVersionInfo] Critical type" << type << "- showing popup always";
-                emit needNodeUpdateSignal(false);
+                qDebug() << "[DapModuleSettings::rcvVersionInfo] Critical type" << type << "- showing popup, isManual:" << isManual;
+                emit needNodeUpdateSignal(isManual);
             }
             else 
             {

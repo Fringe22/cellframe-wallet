@@ -18,7 +18,6 @@
 #include <QDir>
 #include <QRegularExpression>
 #include <QUrl>
-
 DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
     : DapAbstractModule(parent)
     , m_certificatesModel(new DapGenericModel<DapCertificateItem>(this))
@@ -41,6 +40,25 @@ DapModuleCertificates::DapModuleCertificates(DapModulesController *parent)
 #else
     m_filePrefix = "file:///";
 #endif
+
+    // Ensure wallet CA directories exist at startup
+    for(const QString& dir : {Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR,
+                               Dap::WalletDefines::WalletStorage::SHARE_CA_DIR})
+    {
+        QDir d(dir);
+        if(!d.exists())
+        {
+            if(d.mkpath("."))
+            {
+                qDebug() << "[DapModuleCertificates] Created certificate directory:" << dir;
+            }
+            else
+            {
+                qWarning() << "[DapModuleCertificates] Failed to create certificate directory:" << dir
+                           << "- certificate operations may fail. Check permissions.";
+            }
+        }
+    }
 
     qDebug() << "[DapModuleCertificates] Module initialized with original model, getCertificateList and dumpCertificate delegated to Certificate Manager";
 }
@@ -130,6 +148,14 @@ void DapModuleCertificates::executeCopyCertificate(const QString& path, const QS
         {
             destinationPath = Dap::WalletDefines::WalletStorage::DEFAULT_CA_DIR;
         }
+        // Check if a certificate with the same name already exists in ANY directory (not just destination)
+        QVariantMap checkParams;
+        checkParams.insert(Dap::KeysParam::CERT_NAME, cert.first);
+        if(!dataCheck(checkParams))
+        {
+            return; // dataCheck already emitted errorMessageSignal
+        }
+
         qDebug() << "[DapModuleCertificates][copy] Copy certificate request";
         QVariantMap request = {{Dap::KeysParam::CERT_NAME, cert.first}
                                ,{Dap::KeysParam::PATH_CERT, cert.second}
@@ -358,7 +384,7 @@ bool DapModuleCertificates::dataCheck(const QVariantMap &params)
     });
     if(found != items.end())
     {
-        emit errorMessageSignal(tr("A certificate with that name already exists."));
+        emit errorMessageSignal(tr("Certificate name already exists"));
         return false;
     }
     return true;

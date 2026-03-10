@@ -30,23 +30,69 @@ Page {
                 fillMode: Image.PreserveAspectFit
             }
 
-            DapButton {
-                id: addWalletButton
+            // Wrapper item for button + tooltip overlay
+            Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 48 * guiApp.scaleFactor
+                implicitWidth: addWalletButton.implicitWidth
+                implicitHeight: addWalletButton.implicitHeight
 
-                enabled: modulesController.nodeIsConnected
+                DapButton {
+                    id: addWalletButton
+                    anchors.fill: parent
 
-                implicitWidth: 184 * guiApp.scaleFactor
-                implicitHeight: 36 * guiApp.scaleFactor
-                textButton: qsTr("Get started")
-                fontButton: mainFont.dapFont.medium14
-                horizontalAligmentText: Qt.AlignCenter
-                onClicked: {
-                    // Show wallet settings popup with no wallets available (false, false)
-                    mainWindow.walletSettingsPopup.show(false, false);
+                    enabled: modulesController.nodeIsConnected
+
+                    implicitWidth: 184 * guiApp.scaleFactor
+                    implicitHeight: 36 * guiApp.scaleFactor
+                    textButton: qsTr("Get started")
+                    fontButton: mainFont.dapFont.medium14
+                    horizontalAligmentText: Qt.AlignCenter
+                    onClicked: {
+                        // Show wallet settings popup with no wallets available (false, false)
+                        mainWindow.walletSettingsPopup.show(false, false);
+                    }
+                }
+
+                // Tooltip overlay on hover over the disabled button
+                MouseArea {
+                    id: disabledButtonHoverArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    visible: !addWalletButton.enabled
+
+                    DapCustomToolTip {
+                        visible: disabledButtonHoverArea.containsMouse
+                        contentText: disabledHintText.text
+                        wrapEnabled: true
+                        onVisibleChanged: updatePos()
+                    }
                 }
             }
+
+            // Hint text shown below the button when disabled
+            Text {
+                id: disabledHintText
+                Layout.topMargin: 12 * guiApp.scaleFactor
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: 360 * guiApp.scaleFactor
+
+                visible: !addWalletButton.enabled
+                color: currTheme.gray
+                font: mainFont.dapFont.regular12
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: {
+                    if (app.nodeMode === 1 && app.nodeURL === "") {
+                        return qsTr("To get started, enter the node address in Settings → General → Remote node address");
+                    } else if (app.nodeMode === 0) {
+                        return qsTr("Waiting for local node connection...");
+                    } else {
+                        return qsTr("Waiting for node connection...");
+                    }
+                }
+            }
+
             Item {
                 Layout.fillHeight: true
             }

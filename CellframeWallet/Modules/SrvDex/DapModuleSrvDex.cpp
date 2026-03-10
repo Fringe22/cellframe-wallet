@@ -39,6 +39,12 @@ namespace
                     return QObject::tr("Order not found. It may have been cancelled or already filled.");
                 }
                 break;
+            case 5:
+                // DEX_CREATE_ERROR_RATE_IS_ZERO
+                return QObject::tr("Price cannot be zero. Please set a valid price for your order.");
+            case 7:
+                // DEX_PURCHASE_AUTO_ERROR_NO_MATCHES
+                return QObject::tr("No matching orders available for this trading pair. Try placing a limit order instead.");
             case 8:
                 // Error when trying to purchase own order
                 return QObject::tr("Cannot purchase your own order. You can only cancel it.");
@@ -60,6 +66,14 @@ namespace
         if (technicalMessage.contains("order not found", Qt::CaseInsensitive))
         {
             return QObject::tr("Order not found. It may have been cancelled or already filled.");
+        }
+        if (technicalMessage.contains("rate is zero", Qt::CaseInsensitive))
+        {
+            return QObject::tr("Price cannot be zero. Please set a valid price for your order.");
+        }
+        if (technicalMessage.contains("no matching orders", Qt::CaseInsensitive))
+        {
+            return QObject::tr("No matching orders available for this trading pair. Try placing a limit order instead.");
         }
         if (technicalMessage.contains("network", Qt::CaseInsensitive) && 
             technicalMessage.contains("not found", Qt::CaseInsensitive))
@@ -149,6 +163,7 @@ DapModuleSrvDex::DapModuleSrvDex(DapModulesController *parent)
     , m_orderBookWorker(nullptr)
     , m_ordersWorker(nullptr)
     , m_chartWorker(nullptr)
+    , m_dexNetworkModel(nullptr)
     , m_slippageModel(nullptr)
     , m_pairsUpdateTimer(nullptr)
     , m_orderBookUpdateTimer(nullptr)
@@ -223,10 +238,16 @@ void DapModuleSrvDex::initWorkers()
     m_chartWorker = new SrvDexChartWorker(context, this);
     m_slippageModel = new SrvDexSlippageModel(this);
 
+    // Create filtered network model for DEX
+    m_dexNetworkModel = new DapDexNetworkProxyModel(this);
+
     if (context)
     {
         context->setContextProperty("srvDexModule", this);
         context->setContextProperty("srvDexSlippageModel", m_slippageModel);
+
+        // Register filtered model for DEX (sourceModel will be set later)
+        context->setContextProperty("dexNetworkModel", m_dexNetworkModel);
     }
 }
 
@@ -1082,7 +1103,7 @@ void DapModuleSrvDex::refreshAllData()
         qDebug() << "[DapModuleSrvDex] refreshAllData skipped - no network filter set";
         return;
     }
-    
+
     requestPairs();
     requestOrderBook();
     requestAllOrders();
@@ -1168,6 +1189,40 @@ void DapModuleSrvDex::setStatusProcessing(bool status)
     {
         // Module activated - start timers and request data
         qDebug() << "[DapModuleSrvDex] Activated - starting data updates";
+
+        // Lazy-init: bind networkModel as sourceModel for dexNetworkModel
+        // (networkModel is created by DapModuleNetworks which initializes after SrvDex)
+        if (m_dexNetworkModel && !m_dexNetworkModel->sourceModel())
+        {
+            QQmlContext *context = m_modulesCtrl ? m_modulesCtrl->getQmlContext() : nullptr;
+            if (context)
+            {
+                QVariant networkModelVar = context->contextProperty("networkModel");
+                QObject *networkModelObj = networkModelVar.value<QObject*>();
+                if (networkModelObj)
+                {
+                    QAbstractItemModel *networkModel = qobject_cast<QAbstractItemModel*>(networkModelObj);
+                    if (networkModel)
+                    {
+                        m_dexNetworkModel->setSourceModel(networkModel);
+                        qDebug() << "[DapModuleSrvDex] Bound networkModel to dexNetworkModel";
+                    }
+                }
+            }
+        }
+
+        // Detect node mode change since last activation — stale filter/data must be cleared
+        // so that QML TopRow.onCompleted can set the correct network filter for the new mode
+        QString currentMode = DapNodeMode::getNodeModeString();
+        if (!m_lastNodeMode.isEmpty() && m_lastNodeMode != currentMode)
+        {
+            qDebug() << "[DapModuleSrvDex] Node mode changed from" << m_lastNodeMode
+                     << "to" << currentMode << "— clearing stale data";
+            clearAllData();
+            m_networkFilter.clear();
+            emit networkFilterChanged();
+        }
+        m_lastNodeMode = currentMode;
 
         refreshAllData();
 
@@ -2087,6 +2142,58 @@ bool DapModuleSrvDex::isValidNumber(const QString &value)
     return regex.match(value).hasMatch();
 }
 
+QString DapModuleSrvDex::stringDivideBy100(const QString &value)
+{
+    if (value.isEmpty() || value == "0" || value == "0.0")
+        return QStringLiteral("0.0");
+
+    QString str = value;
+    bool negative = str.startsWith('-');
+    if (negative)
+        str = str.mid(1);
+
+    // Ensure decimal point exists
+    int dotIdx = str.indexOf('.');
+    if (dotIdx == -1)
+    {
+        str += QStringLiteral(".0");
+        dotIdx = str.indexOf('.');
+    }
+
+    // Combine into single string of digits (remove dot)
+    QString intPart = str.left(dotIdx);
+    QString decPart = str.mid(dotIdx + 1);
+    QString allDigits = intPart + decPart;
+    int decimalPos = intPart.length();
+
+    // New decimal position is 2 places to the left
+    int newDecimalPos = decimalPos - 2;
+
+    // Pad with leading zeros if needed
+    while (newDecimalPos < 1)
+    {
+        allDigits.prepend('0');
+        newDecimalPos++;
+    }
+
+    // Insert decimal point
+    QString result = allDigits.left(newDecimalPos)
+                   + QStringLiteral(".")
+                   + allDigits.mid(newDecimalPos);
+
+    // Remove leading zeros except one before decimal
+    static QRegularExpression leadingZeros(QStringLiteral("^0+(\\d)"));
+    result.replace(leadingZeros, QStringLiteral("\\1"));
+    if (result.startsWith('.'))
+        result.prepend('0');
+
+    // Remove trailing zeros after decimal, keep at least one
+    while (result.endsWith('0') && !result.endsWith(".0"))
+        result.chop(1);
+
+    return (negative ? QStringLiteral("-") : QString()) + result;
+}
+
 // Private helpers
 
 void DapModuleSrvDex::setLoading(bool loading)
@@ -2160,7 +2267,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
     
     const auto &queue = controller->getQueue();
     QSet<QString> currentQueueHashes;
-    
+
     // Scan all wallets in queue for SrvDex commands
     for (auto it = queue.begin(); it != queue.end(); ++it)
     {
@@ -2266,6 +2373,7 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                 {
                     PendingOrderInfo info;
                     info.queueHash = qHash;
+                    info.txHash = QString::fromStdString(tx.txHash);  // Real mempool TX hash (may be empty if not yet sent)
                     info.walletAddress = it.key();  // Queue key is wallet address
                     info.orderHash = getParam(Dap::KeysParam::ORDER_HASH);
                     if (info.orderHash.isEmpty())
@@ -2281,19 +2389,23 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                     info.unit = getParam(Dap::KeysParam::UNIT);
                     info.timestamp = tx.createdAt;
                     info.targetTab = targetTab;
+                    // Detect mempool-discovered entries: "mempool_" prefix in queueHash
+                    info.isFromMempool = QString::fromStdString(tx.queueHash).startsWith("mempool_");
 
                     m_pendingOrders.insert(qHash, info);
                     qDebug() << "[DapModuleSrvDex] Added pending order:"
                              << "queueHash:" << qHash
+                             << "txHash:" << info.txHash
                              << "wallet:" << info.walletAddress
                              << "status:" << info.status
                              << "orderHash:" << info.orderHash
                              << "targetTab:" << targetTab
-                             << "inMempool:" << isInMempool;
+                             << "inMempool:" << isInMempool
+                             << "isFromMempool:" << info.isFromMempool;
                 }
                 else
                 {
-                    // Update status if changed (e.g., moved from queue to mempool)
+                    // Update status and txHash if changed (e.g., moved from queue to mempool)
                     QString newStatus = isInMempool ? operationType : (operationType + "_queued");
                     if (m_pendingOrders[qHash].status != newStatus)
                     {
@@ -2301,6 +2413,12 @@ void DapModuleSrvDex::updatePendingOrdersFromQueue()
                                  << qHash << "from" << m_pendingOrders[qHash].status
                                  << "to" << newStatus;
                         m_pendingOrders[qHash].status = newStatus;
+                    }
+                    // Always update txHash — it may arrive after initial creation
+                    QString txHashStr = QString::fromStdString(tx.txHash);
+                    if (!txHashStr.isEmpty() && m_pendingOrders[qHash].txHash != txHashStr)
+                    {
+                        m_pendingOrders[qHash].txHash = txHashStr;
                     }
                 }
             }
@@ -2491,6 +2609,7 @@ void DapModuleSrvDex::syncPendingOrdersToWorker()
             }
         }
     }
+
     m_ordersWorker->updatePendingOrders(pendingList);
 }
 

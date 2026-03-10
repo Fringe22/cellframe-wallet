@@ -79,46 +79,9 @@ Rectangle {
         if (result.endsWith(".")) result += "0"
         return result
     }
-    
-    // String-based divide by 100 (shift decimal point 2 places left)
+
+    // String-based divide by 100 — delegated to C++ srvDexModule.stringDivideBy100()
     // "0.05" -> "0.0005", "1.0" -> "0.01", "10.5" -> "0.105"
-    function stringDivideBy100(numStr)
-    {
-        if (!numStr || numStr === "0" || numStr === "0.0") return "0.0"
-        
-        var str = String(numStr)
-        var negative = str.charAt(0) === '-'
-        if (negative) str = str.substring(1)
-        
-        // Ensure decimal point exists
-        if (str.indexOf(".") === -1) str += ".0"
-        
-        var parts = str.split(".")
-        var intPart = parts[0]
-        var decPart = parts[1] || ""
-        
-        // Combine into single string of digits
-        var allDigits = intPart + decPart
-        var decimalPos = intPart.length // position from left where decimal was
-        
-        // New decimal position is 2 places to the left
-        var newDecimalPos = decimalPos - 2
-        
-        // Pad with leading zeros if needed
-        while (newDecimalPos < 1) {
-            allDigits = "0" + allDigits
-            newDecimalPos++
-        }
-        
-        // Insert decimal point
-        var result = allDigits.substring(0, newDecimalPos) + "." + allDigits.substring(newDecimalPos)
-        
-        // Clean up: remove leading zeros except one before decimal
-        result = result.replace(/^0+(\d)/, "$1")
-        if (result.charAt(0) === '.') result = "0" + result
-        
-        return (negative ? "-" : "") + normalizeNumber(result)
-    }
 
     // Calculate with validation: multiply if true, divide if false
     function calculate(value, rate, multiply)
@@ -154,7 +117,7 @@ Rectangle {
     // Get rate for math calculations (inverted when swapped)
     function getMathRate(rate)
     {
-        var r = rate || "1.0"
+        var r = rate || "0.0"
         // Normalize rate: "1" -> "1.0"
         if (String(r).indexOf(".") === -1) r = r + ".0"
         return root.isSwapped ? root.invertRate(r) : r
@@ -700,8 +663,8 @@ Rectangle {
     // Original market rate from module (quote per base, e.g. tCELL per CELL)
     property string originalRate: srvDexModule.chartWorker ? (srvDexModule.chartWorker.currentPrice || "") : ""
 
-    // Effective rate for calculations - originalRate or fallback to "1.0"
-    readonly property string effectiveRate: (root.originalRate && root.originalRate !== "") ? root.originalRate : "1.0"
+    // Effective rate for display and calculations - originalRate or fallback to "0.0" (no market data)
+    readonly property string effectiveRate: (root.originalRate && root.originalRate !== "") ? root.originalRate : "0.0"
 
     // Signal to notify components about rate update from module
     signal rateUpdatedFromModule()
@@ -1058,8 +1021,9 @@ Rectangle {
             var pct = parseFloat(serviceFee) || 0
             if (pct > 0)
             {
-                var divisor = coinCalculator.add("1.0", coinCalculator.divide(String(pct), "100"))
-                maxAmount = coinCalculator.divide(maxAmount, divisor)
+                var pctAsFraction = srvDexModule.stringDivideBy100(normalizeNumber(String(pct)))
+                var divisor = coinCalculator.add("1.0", normalizeNumber(pctAsFraction))
+                maxAmount = coinCalculator.divide(normalizeNumber(maxAmount), normalizeNumber(divisor))
             }
         }
         
@@ -1470,11 +1434,16 @@ Rectangle {
                         // Recalculate receive when price changes
                         var payValue = limitPayBlock.text
                         if (!payValue || payValue === "0" || payValue === "0.")
+                        {
                             limitReceiveBlock.text = ""
+                            root.receiveAmount = ""
+                        }
                         else
                         {
                             var rate = text || root.effectiveRate
-                            limitReceiveBlock.text = root.calculate(payValue, root.getMathRate(rate), false)
+                            var calcReceive = root.calculate(payValue, root.getMathRate(rate), false)
+                            limitReceiveBlock.text = calcReceive
+                            root.receiveAmount = calcReceive
                             limitReceiveBlock.input.cursorPosition = 0
                         }
                     }
@@ -2551,12 +2520,12 @@ Rectangle {
                     // Add service fee if it's in pay token (not for limit orders - type 1)
                     if (root.orderType !== 1)
                     {
-                        if (serviceFeeType === "native" && serviceFeeTicker === currentPayToken)
-                        {
-                            requiredAmount = coinCalculator.add(requiredAmount, serviceFee || "0")
-                        }
-                        else if (serviceFeeType === "input_pct")
-                        {
+                    if (serviceFeeType === "native" && serviceFeeTicker === currentPayToken)
+                    {
+                        requiredAmount = coinCalculator.add(requiredAmount, serviceFee || "0")
+                    }
+                    else if (serviceFeeType === "input_pct")
+                    {
                             // For percentage type, service fee is calculated from payAmount
                             // serviceFee is percentage (0.05 = 0.05%, 10.0 = 10%)
                             // pctFee = payAmount * serviceFee / 100
@@ -2564,12 +2533,12 @@ Rectangle {
                             if (sfNormalized.indexOf(".") === -1) sfNormalized += ".0"
                             
                             if (coinCalculator.isGreater(sfNormalized, "0"))
-                            {
+                        {
                                 // Multiply first, then divide by 100 using string manipulation
                                 var multiplied = coinCalculator.multiply(normalizedPayAmount, sfNormalized)
-                                var pctFee = root.stringDivideBy100(multiplied)
+                                var pctFee = srvDexModule.stringDivideBy100(multiplied)
                                 
-                                requiredAmount = coinCalculator.add(requiredAmount, pctFee)
+                            requiredAmount = coinCalculator.add(requiredAmount, pctFee)
                             }
                         }
                     }
