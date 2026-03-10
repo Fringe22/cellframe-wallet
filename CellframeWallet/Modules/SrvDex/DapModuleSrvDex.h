@@ -17,6 +17,7 @@
 #include "SrvDexDataWorker/SrvDexChartWorker.h"
 
 #include "Models/SrvDexModel/SrvDexModels.h"
+#include "Models/DapDexNetworkProxyModel.h"
 
 /**
  * @brief Information about pending order in transaction queue
@@ -25,6 +26,7 @@ struct PendingOrderInfo
 {
     QString orderHash;      // Order hash (if known) or empty for new orders
     QString queueHash;      // Queue transaction hash
+    QString txHash;         // Real mempool transaction hash (from node response)
     QString walletAddress;  // Wallet address that owns this pending order
     QString status;         // creating, removing, migrating
     QString tokenSell;      // Token being sold
@@ -35,6 +37,7 @@ struct PendingOrderInfo
     QString unit;           // "buy" or "sell" — how amount is denominated
     qint64 timestamp = 0;   // When added to queue
     QString targetTab;      // Where to show: "active", "migration", "both"
+    bool isFromMempool = false; // True if discovered from mempool (another device), incomplete data
 };
 
 /**
@@ -93,6 +96,9 @@ class DapModuleSrvDex : public DapAbstractModule
     Q_PROPERTY(SrvDexChartWorker* chartWorker READ chartWorker CONSTANT)
     Q_PROPERTY(SrvDexOrderBookWorker* orderBookWorker READ orderBookWorker CONSTANT)
     Q_PROPERTY(SrvDexOrdersWorker* ordersWorker READ ordersWorker CONSTANT)
+
+    // Filtered network model for DEX (excludes hidden networks)
+    Q_PROPERTY(DapDexNetworkProxyModel* dexNetworkModel READ dexNetworkModel CONSTANT)
 
 public:
     explicit DapModuleSrvDex(DapModulesController *parent = nullptr);
@@ -214,6 +220,7 @@ public:
     SrvDexOrderBookWorker* orderBookWorker() const { return m_orderBookWorker; }
     SrvDexOrdersWorker* ordersWorker() const { return m_ordersWorker; }
     SrvDexChartWorker* chartWorker() const { return m_chartWorker; }
+    DapDexNetworkProxyModel* dexNetworkModel() const { return m_dexNetworkModel; }
 
 public slots:
     void setNetworkFilter(const QString &network);
@@ -328,6 +335,9 @@ private:
     SrvDexOrdersWorker *m_ordersWorker;
     SrvDexChartWorker *m_chartWorker;
 
+    // Filtered network model for DEX
+    DapDexNetworkProxyModel *m_dexNetworkModel;
+
     // Slippage result model (single item)
     SrvDexSlippageModel *m_slippageModel;
 
@@ -337,6 +347,7 @@ private:
     QTimer *m_chartUpdateTimer;
 
     // State
+    QString m_lastNodeMode;  // Track node mode to detect mode switch on activation
     QString m_networkFilter;
     QString m_tvl;
     QString m_high24h;

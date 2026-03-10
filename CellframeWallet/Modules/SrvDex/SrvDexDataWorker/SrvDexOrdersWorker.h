@@ -133,6 +133,7 @@ signals:
 private:
     void parseOrders(const QByteArray &json, QList<SrvDexOrderItem> &items);
     void applyFiltersToModel(const QList<SrvDexOrderItem> &source, SrvDexOrderModel *model);
+    QList<SrvDexOrderItem> buildMyOrdersCombined() const;
     void parseSummary(const QByteArray &json, QList<SrvDexOrderHistoryItem> &outList);
     void parseTradeEvents(const QByteArray &json, QList<SrvDexTradeHistoryItem> &outList);
     void parseMigrationOrders(const QByteArray &json, QList<SrvXchangeOrderItem> &outList);

@@ -117,7 +117,7 @@ Rectangle {
     // Get rate for math calculations (inverted when swapped)
     function getMathRate(rate)
     {
-        var r = rate || "1.0"
+        var r = rate || "0.0"
         // Normalize rate: "1" -> "1.0"
         if (String(r).indexOf(".") === -1) r = r + ".0"
         return root.isSwapped ? root.invertRate(r) : r
@@ -663,8 +663,8 @@ Rectangle {
     // Original market rate from module (quote per base, e.g. tCELL per CELL)
     property string originalRate: srvDexModule.chartWorker ? (srvDexModule.chartWorker.currentPrice || "") : ""
 
-    // Effective rate for calculations - originalRate or fallback to "1.0"
-    readonly property string effectiveRate: (root.originalRate && root.originalRate !== "") ? root.originalRate : "1.0"
+    // Effective rate for display and calculations - originalRate or fallback to "0.0" (no market data)
+    readonly property string effectiveRate: (root.originalRate && root.originalRate !== "") ? root.originalRate : "0.0"
 
     // Signal to notify components about rate update from module
     signal rateUpdatedFromModule()
@@ -1434,11 +1434,16 @@ Rectangle {
                         // Recalculate receive when price changes
                         var payValue = limitPayBlock.text
                         if (!payValue || payValue === "0" || payValue === "0.")
+                        {
                             limitReceiveBlock.text = ""
+                            root.receiveAmount = ""
+                        }
                         else
                         {
                             var rate = text || root.effectiveRate
-                            limitReceiveBlock.text = root.calculate(payValue, root.getMathRate(rate), false)
+                            var calcReceive = root.calculate(payValue, root.getMathRate(rate), false)
+                            limitReceiveBlock.text = calcReceive
+                            root.receiveAmount = calcReceive
                             limitReceiveBlock.input.cursorPosition = 0
                         }
                     }

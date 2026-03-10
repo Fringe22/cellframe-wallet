@@ -14,10 +14,10 @@ RowLayout {
 
     spacing: 12 * pt
 
-    // Network selector
+    // Network selector (uses filtered dexNetworkModel to hide certain networks)
     CFWalletComboBox {
         id: networkSelector
-        model: networkModel
+        model: dexNetworkModel
         textRole: "networkName"
         showBorder: false
         showIndicator: true
@@ -31,21 +31,21 @@ RowLayout {
         
         function updateNetworkState()
         {
-            if (currentIndex >= 0 && networkModel.count > 0)
-                currentNetworkState = networkModel.get(currentIndex).networkState || ""
+            if (currentIndex >= 0 && dexNetworkModel.count > 0)
+            {
+                var item = dexNetworkModel.get(currentIndex)
+                currentNetworkState = item ? (item.networkState || "") : ""
+            }
             else
+            {
                 currentNetworkState = ""
+            }
         }
         
         // Find network index by name
         function findNetworkIndex(networkName)
         {
-            for (var i = 0; i < networkModel.count; i++)
-            {
-                if (networkModel.get(i).networkName === networkName)
-                    return i
-            }
-            return -1
+            return dexNetworkModel.findNetworkIndex(networkName)
         }
         
         indicatorColor: {
@@ -69,6 +69,18 @@ RowLayout {
                 {
                     currentIndex = savedIndex
                 }
+                else if (savedIndex < 0 && currentText)
+                {
+                    // Saved network not found in current model (e.g. after node mode switch)
+                    // Reset filter to match the current combobox selection
+                    srvDexModule.setNetworkFilter(currentText)
+                }
+            }
+            
+            // Auto-select first network if none selected
+            if (currentIndex < 0 && dexNetworkModel.count > 0)
+            {
+                currentIndex = 0
             }
             
             updateNetworkState()
@@ -97,9 +109,19 @@ RowLayout {
     
     // Update network state periodically (networkState has no NOTIFY)
     Connections {
-        target: networkModel
+        target: dexNetworkModel
         function onDataChanged() { networkSelector.updateNetworkState() }
         function onModelReset() { networkSelector.updateNetworkState() }
+        function onCountChanged()
+        {
+            networkSelector.updateNetworkState()
+            
+            // Auto-select first network if none selected and model has data
+            if (dexNetworkModel.count > 0 && networkSelector.currentIndex < 0)
+            {
+                networkSelector.currentIndex = 0
+            }
+        }
     }
 
     WalletComboBox {

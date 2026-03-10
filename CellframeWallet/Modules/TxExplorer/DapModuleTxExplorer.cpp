@@ -7,6 +7,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlContext>
+#include <QSet>
+#include <algorithm>
 
 #include <QDebug>
 #include "handlers/Factory/DapTaskRunner.h"
@@ -56,6 +58,12 @@ DapModuleTxExplorer::DapModuleTxExplorer(DapModulesController *parent)
         QString currentWallet = s_serviceCtrl->getDataManager()->getCurrentWallet().second;
         if (!currentWallet.isEmpty() && wallet == currentWallet)
         {
+            // Skip updates for deactivated wallets — no history should be fetched
+            auto wStatus = getWalletManager()->getCurrentWalletInfo().status;
+            if (wStatus == Dap::WalletStatus::NON_ACTIVE_KEY)
+            {
+                return;
+            }
             // Wallet info updated for current wallet - try to update history again
             // This handles the case when wallet addresses weren't available during initial updateHistory()
             updateWalletAddresses();
@@ -497,6 +505,33 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList& txList, const QStrin
             txList.append(historyItem);
         }
     }
+
+    // Remove stale "PROCESSING" cache entries for transactions that were
+    // removed from queue (e.g. rejected by mempool with "Double spend")
+    const auto& removedHistory = controller->getRemovedHistory();
+    QSet<QString> removedTxHashes;
+    for (auto it = removedHistory.constBegin(); it != removedHistory.constEnd(); ++it)
+    {
+        for (const auto& removed : it.value())
+        {
+            if (!removed.hash.isEmpty())
+            {
+                removedTxHashes.insert(removed.hash);
+            }
+        }
+    }
+
+    if (!removedTxHashes.isEmpty())
+    {
+        txList.erase(
+            std::remove_if(txList.begin(), txList.end(),
+                [&removedTxHashes](const HistoryItem& item)
+                {
+                    return item.tx_status == "PROCESSING"
+                        && removedTxHashes.contains(item.tx_hash);
+                }),
+            txList.end());
+    }
 }
 
 void DapModuleTxExplorer::cleareData()
@@ -518,6 +553,16 @@ void DapModuleTxExplorer::cleareData()
         {
             setDataIsLoad(true);
         }
+        setIsUpdating(false);
+        return;
+    }
+
+    // Deactivated wallet: clear model and stop — no history should be shown or fetched
+    const auto& currentWalletInfo = getWalletManager()->getCurrentWalletInfo();
+    if (currentWalletInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+    {
+        m_cacheManager->stopAllUpdates();
+        m_historyModel->clear();
         setIsUpdating(false);
         return;
     }
@@ -586,6 +631,17 @@ void DapModuleTxExplorer::updateHistory()
         }
         setIsUpdating(false);
         return;
+    }
+
+    // Deactivated wallet: no history should be loaded
+    {
+        const auto& wInfo = getWalletManager()->getCurrentWalletInfo();
+        if (wInfo.status == Dap::WalletStatus::NON_ACTIVE_KEY)
+        {
+            setDataIsLoad(true);
+            setIsUpdating(false);
+            return;
+        }
     }
 
     // Show loader while loading data
