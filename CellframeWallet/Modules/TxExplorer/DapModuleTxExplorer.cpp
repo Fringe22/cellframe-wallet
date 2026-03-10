@@ -515,9 +515,9 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList& txList, const QStrin
     {
         for (const auto& removed : it.value())
         {
-            if (!removed.hash.isEmpty())
+            if (!removed.txHash.isEmpty())
             {
-                removedTxHashes.insert(removed.hash);
+                removedTxHashes.insert(removed.txHash);
             }
         }
     }

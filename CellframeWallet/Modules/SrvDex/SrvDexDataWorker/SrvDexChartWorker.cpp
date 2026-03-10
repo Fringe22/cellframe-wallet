@@ -333,8 +333,8 @@ QString SrvDexChartWorker::smartElide(const QString &value, int maxLength) const
     }
 
     // Normalize through Dap::Coin for clean representation
-    Dap::Coin coin(input);
-    QString normalized = coin.toCoinsString();
+    Dap::Coin coin(input.toStdString());
+    QString normalized = QString::fromStdString(coin.toCoinsString());
 
     // Strip trailing zeros but keep at least "X.0"
     if (normalized.contains('.'))
