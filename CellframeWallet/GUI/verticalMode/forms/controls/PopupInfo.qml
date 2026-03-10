@@ -150,18 +150,21 @@ Popup {
 
     function showInfo(width, height, text, image)
     {
-        // console.log("showInfo",
-        //     popup.x, popup.y, startY, stopY,
-        //     popup.parent.x, popup.parent.y)
-
         if(height)
             rectItem.height = height
+
         if(width)
             rectItem.width = width
+        else
+            rectItem.width = 168 * guiApp.scaleFactor
+
+        // Re-center horizontally after width change
+        popup.x = parent.width / 2 - rectItem.width / 2
 
         showTimer.stop()
         hideTimer.stop()
 
+        showAnim.stop()
         showAnim.start()
 
         infoText = text
