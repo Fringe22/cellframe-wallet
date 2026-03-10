@@ -11,6 +11,7 @@
 #include "handlers/Dispatcher/AppCommandRunner.h"
 #include "handlers/Core/CommandRegistry.h"
 #include "handlers/Core/SessionRegistry.h"
+#include <DapJsonCpp/DapJsonObject.h>
 
 #include <QDebug>
 #include <QJsonDocument>
@@ -42,7 +43,7 @@ CommandExecution::QuotaCheckResult Web3Dispatcher::checkMethodPermission(
     Web3Method* web3Method = Web3MethodRegistry::instance()->findMethod(method);
     if(!web3Method)
     {
-        return QuotaCheckResult::deny(QString("Unknown method: %1").arg(method));
+        return QuotaCheckResult::deny(QString("Unknown method: %1").arg(method).toStdString());
     }
 
     if(web3Method->handlesExecutionDirectly())
@@ -50,7 +51,7 @@ CommandExecution::QuotaCheckResult Web3Dispatcher::checkMethodPermission(
         if(web3Method->requiresApproval())
         {
             return QuotaCheckResult::requireApproval(
-                QString("Method %1 requires user approval").arg(method));
+                QString("Method %1 requires user approval").arg(method).toStdString());
         }
         return QuotaCheckResult::autoApprove("Local method - no approval needed");
     }
@@ -59,7 +60,7 @@ CommandExecution::QuotaCheckResult Web3Dispatcher::checkMethodPermission(
     const ICommandDescriptor* descriptor = CommandRegistry::instance()->findCommand(commandClass.toStdString());
     if(!descriptor)
     {
-        return QuotaCheckResult::deny(QString("Command not found: %1").arg(commandClass));
+        return QuotaCheckResult::deny(QString("Command not found: %1").arg(commandClass).toStdString());
     }
 
     Web3ExecutionSession* execSession = const_cast<Web3Dispatcher*>(this)->getExecutionSession(session);
@@ -72,10 +73,13 @@ CommandExecution::QuotaCheckResult Web3Dispatcher::checkMethodPermission(
     QVariantMap commandParams = web3Method->preprocessRequest(params, preprocessError);
     if(!preprocessError.isEmpty())
     {
-        return QuotaCheckResult::deny(preprocessError);
+        return QuotaCheckResult::deny(preprocessError.toStdString());
     }
 
-    return execSession->checkQuotas(descriptor, commandParams);
+    DapJsonObject dapParams;
+    for(auto it = commandParams.constBegin(); it != commandParams.constEnd(); ++it)
+        dapParams.insert(it.key().toStdString(), it.value().toString().toStdString());
+    return execSession->checkQuotas(descriptor, dapParams);
 }
 
 void Web3Dispatcher::dispatch(const RequestContext& ctx)
@@ -113,10 +117,10 @@ void Web3Dispatcher::dispatchDirectMethod(const RequestContext& ctx, Web3Method*
 
     if(quotaResult.decision == CommandExecution::QuotaDecision::Denied)
     {
-        qWarning() << LOG_TAG << "Direct method denied:" << quotaResult.message;
+        qWarning() << LOG_TAG << "Direct method denied:" << QString::fromStdString(quotaResult.message);
         if(ctx.onError)
         {
-            ctx.onError(-32003, quotaResult.message);
+            ctx.onError(-32003, QString::fromStdString(quotaResult.message));
         }
         emit requestCompleted(ctx.requestId, false);
         return;
@@ -233,7 +237,7 @@ Web3ExecutionSession* Web3Dispatcher::getExecutionSession(IWeb3Session* web3Sess
         return cached;
     }
 
-    auto* execSession = new Web3ExecutionSession(web3Session, this);
+    auto* execSession = new Web3ExecutionSession(web3Session);
     m_executionSessions[sessionId] = execSession;
 
     CommandExecution::SessionRegistry::instance()->registerSession(execSession);
@@ -242,12 +246,9 @@ Web3ExecutionSession* Web3Dispatcher::getExecutionSession(IWeb3Session* web3Sess
     {
         if(m_executionSessions.contains(sessionId))
         {
-            CommandExecution::SessionRegistry::instance()->unregisterSession(sessionId);
+            CommandExecution::SessionRegistry::instance()->unregisterSession(sessionId.toStdString());
             auto* session = m_executionSessions.take(sessionId);
-            if(session)
-            {
-                session->deleteLater();
-            }
+            delete session;
         }
     });
 

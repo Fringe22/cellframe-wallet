@@ -209,7 +209,7 @@ QString DapModuleLog::getLineText(qint64 index)
 
 QString DapModuleLog::getNodeLogPath()
 {
-    return Dap::UiSdkDefines::CellframeNode::LOG_PATH;
+    return QString::fromStdString(Dap::UiSdkDefines::CellframeNode::LOG_PATH);
 }
 
 QString DapModuleLog::getBrandLogPath()

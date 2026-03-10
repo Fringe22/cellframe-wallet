@@ -1,6 +1,7 @@
 #ifndef DAPWALLETPATHDEFINES_H
 #define DAPWALLETPATHDEFINES_H
 
+#include <QString>
 #include "Helpers/DapPathDefines.h"
 
 namespace Dap

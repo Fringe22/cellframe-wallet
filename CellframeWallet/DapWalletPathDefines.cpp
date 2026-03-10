@@ -1,5 +1,6 @@
 #include "DapWalletPathDefines.h"
 #include <QDir>
+#include "dap_common.h"
 
 #ifdef ANDROID
 // #include <QtAndroid>
@@ -38,7 +39,7 @@ auto username = []() -> char * {
 char *homeUser = username();
 
 const QString WalletDefines::WalletStorage::STORAGE_PATH =
-    QString("/Users/%1/Library/Application\ Support/%2")
+    QString("/Users/%1/Library/Application Support/%2")
         .arg(homeUser)
         .arg(DAP_BRAND);
 
