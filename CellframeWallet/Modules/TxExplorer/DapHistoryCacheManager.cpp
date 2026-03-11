@@ -302,14 +302,19 @@ void DapHistoryCacheManager::processHistoryResponse(const QVariant& rcvData)
     int newTransactionsCount = 0;
     int updatedTransactionsCount = 0;
     int receivedCount = historyArray.size();
+    int pendingCount = 0;
+    int skippedEmptyHash = 0;
 
     // Process each transaction and check for new ones or status changes
     for(int i = 0; i < historyArray.size(); i++)
     {
         HistoryItem item = parseHistoryItem(historyArray.at(i).toObject());
 
+        if(item.status == "Pending") pendingCount++;
+
         if(item.tx_hash.isEmpty())
         {
+            skippedEmptyHash++;
             continue;
         }
 

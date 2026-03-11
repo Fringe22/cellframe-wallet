@@ -372,6 +372,9 @@ void DapModuleTxExplorer::deleteNetworksSlot(const QStringList& list)
 void DapModuleTxExplorer::updateModel(const QString& walletName)
 {
     HistoryList txList = m_cacheManager->getFullHistory(walletName);
+    int cacheSize = txList.size();
+    int pendingInCache = 0;
+    for(const auto& item : txList) { if(item.status == "Pending") pendingInCache++; }
     updateHistoryByQueue(txList, walletName);
     
     // Sort order: Pending (in mempool) -> Queued (waiting) -> History (by timestamp)
@@ -528,7 +531,10 @@ void DapModuleTxExplorer::updateHistoryByQueue(HistoryList& txList, const QStrin
             std::remove_if(txList.begin(), txList.end(),
                 [&removedTxHashes](const HistoryItem& item)
                 {
+                    // Don't remove actual mempool transactions (status="Pending")
+                    // Only remove stale queue entries that were cancelled
                     return item.tx_status == "PROCESSING"
+                        && item.status != "Pending"
                         && removedTxHashes.contains(item.tx_hash);
                 }),
             txList.end());
