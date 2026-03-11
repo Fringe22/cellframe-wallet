@@ -119,6 +119,13 @@ public:
      */
     Q_INVOKABLE void toggleInverted();
 
+    /**
+     * @brief Smart elide for price display: truncate long decimal strings to fit maxLength chars
+     * For numbers >= 1: trims decimal digits from the end
+     * For numbers < 1 with many leading zeros: uses "0.0…" + significant digits
+     */
+    Q_INVOKABLE QString smartElide(const QString &value, int maxLength) const;
+
     // Models for QML
     SrvDexCandleModel* candlesModel() const { return m_candlesModel; }
     SrvDexPriceModel* pricesModel() const { return m_pricesModel; }
@@ -164,6 +171,9 @@ private:
     
     // Format value to max 6 characters with smart rounding
     static QString formatCompact6(double value);
+    
+    // Expand JS scientific notation (e.g. "1e-18") to full decimal string
+    static QString expandScientificNotation(const QString &input);
     
     // Format volume: >= 10K shows as "10.1234K", otherwise compact 6
     static QString formatVolume(double value);

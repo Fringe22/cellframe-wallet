@@ -87,7 +87,6 @@ void DapHistoryCacheManager::requestUpdate()
     {
         return;
     }
-
     if(m_currentWalletName.isEmpty())
     {
         qDebug() << "[DapHistoryCacheManager] requestUpdate: no wallet set - keeping loader";

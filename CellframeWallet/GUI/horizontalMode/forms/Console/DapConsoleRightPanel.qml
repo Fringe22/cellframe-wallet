@@ -17,6 +17,9 @@ Page
     property int historySize: 20
     ///@details processing flag to disable clicks while running
     property bool processing: false
+    onProcessingChanged: {
+        if (!processing) historyQuery = "";
+    }
 
     background: Rectangle {
         color: "transparent"
@@ -87,7 +90,7 @@ Page
                         id: historyQueryMouseArea
                         anchors.fill: textCommand
                         enabled: !processing
-                            onDoubleClicked: historyQuery = query
+                        onDoubleClicked: historyQuery = query
                     }
                 }
                 Text

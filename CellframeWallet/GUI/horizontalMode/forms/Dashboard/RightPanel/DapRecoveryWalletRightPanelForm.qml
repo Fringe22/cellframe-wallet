@@ -349,10 +349,8 @@ DapRectangleLitAndShaded {
         defaultSuffix: "walletbackup"
         onAccepted: {
             var path = saveFileDialog.file.toString();
+            // Don't enable Next button here - wait for successful file save (onSetFileName)
             walletHashManager.saveFile(path);
-            if (logicWallet.walletRecoveryType === "File") {
-                fileNextButton.enabled = true;
-            }
         }
         onRejected: {
             if (logicWallet.walletRecoveryType === "File") {
@@ -370,10 +368,8 @@ DapRectangleLitAndShaded {
         nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
         onAccepted: {
             var path = openFileDialog.file.toString();
+            // Don't enable Next button here - wait for successful file load (onSetFileName)
             walletHashManager.openFile(path, walletInfo.password);
-            if (logicWallet.walletRecoveryType === "File") {
-                fileNextButton.enabled = true;
-            }
         }
         onRejected: {
             if (logicWallet.walletRecoveryType === "File") {
@@ -394,6 +390,11 @@ DapRectangleLitAndShaded {
             if (logicWallet.walletRecoveryType === "File") {
                 fileNextButton.enabled = false;
                 fileActionButton.enabled = true;
+                
+                // Clear buffer and hash from any previously loaded file
+                walletInfo.recovery_hash = "";
+                walletHashManager.clearData();
+                backupFileName.text = "";
                 
                 var result = !logicWallet.restoreWalletMode 
                     ? qsTr("File saving error.")
@@ -416,6 +417,8 @@ DapRectangleLitAndShaded {
                 } else {
                     backupFileName.text = qsTr("File loaded") + "\n" + fileName;
                 }
+                // Enable Next button only after successful file load/save
+                fileNextButton.enabled = true;
             }
         }
     }

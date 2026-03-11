@@ -303,17 +303,18 @@ void DapApplication::stopServices()
     }
     
     // Shutdown DapTaskRunner thread pool: clear pending, wait for running
-    DapTaskRunner::shutdown(100);
+    DapTaskRunner::shutdown(500);
 
     // Clean up Qt resources
     QThreadPool::globalInstance()->clear();
     QThreadPool::globalInstance()->waitForDone(100);
-    
+
     // Process remaining events
     for (int i = 0; i < 5; ++i) {
         QCoreApplication::processEvents();
         QCoreApplication::sendPostedEvents();
     }
+
 }
 
 void DapApplication::clearData()

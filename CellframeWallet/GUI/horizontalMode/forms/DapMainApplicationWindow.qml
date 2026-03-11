@@ -609,7 +609,7 @@ Rectangle {
 
             append({
                 tag: "DEX",
-                name: qsTr("DEX"),
+                name: qsTr("DEX OLD"),
                 bttnIco: "icon_exchange.svg",
                 showTab: false,  // Hidden - old DEX
                 page: stockScreenPath
@@ -617,7 +617,7 @@ Rectangle {
 
             append({
                 tag: "DEX-2",
-                name: qsTr("DEX Beta"),
+                name: qsTr("DEX"),
                 bttnIco: "icon_exchange.svg",
                 showTab: true,
                 page: dexScreenPath
@@ -1048,7 +1048,7 @@ Rectangle {
                 nodeInstallationCheckTimer.start();
                 settingsModule.nodeUpdateType = 5;
                 settingsModule.setNeedDownloadNode();
-                openPopupUpdateNode();
+                openPopupUpdateNode(false);
             } else if (app.nodeMode === 0 && cellframeNodeWrapper.nodeInstalled) {
                 if (messagePopupUpdateNode.isNeedInstallNode) {
                     nodeInstallationCheckTimer.stop();
@@ -1090,7 +1090,7 @@ Rectangle {
                 nodeInstallationCheckTimer.start();
                 settingsModule.nodeUpdateType = 5;
                 settingsModule.setNeedDownloadNode();
-                openPopupUpdateNode();
+                openPopupUpdateNode(false);
             } else {
                 if (messagePopupUpdateNode.isNeedInstallNode) {
                     nodeInstallationCheckTimer.stop();

@@ -220,57 +220,7 @@ void SrvDexOrdersWorker::updateMyOrders(const QByteArray &json)
     qDebug() << "[SrvDexOrdersWorker] My orders:" << m_myOrdersRaw.size()
              << "pending:" << m_pendingOrdersRaw.size();
 
-    // Build map of pending statuses by orderHash (only for active tab)
-    QMap<QString, QString> pendingStatusByHash;
-    QMap<QString, QString> pendingQueueHashByHash;
-    for (const auto &pending : m_pendingOrdersRaw)
-    {
-        // Check targetTab stored in network field (reusing unused field)
-        QString targetTab = pending.network;
-        bool showInActive = (targetTab == "active" || targetTab == "both");
-        
-        if (!pending.hash.isEmpty() && showInActive)
-        {
-            pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
-            pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
-        }
-    }
-    
-    // Mark existing orders with pending status (for removing)
-    for (auto &order : m_myOrdersRaw)
-    {
-        if (pendingStatusByHash.contains(order.hash))
-        {
-            order.pendingStatus = pendingStatusByHash.value(order.hash);
-            order.queueHash = pendingQueueHashByHash.value(order.hash);
-            order.isPending = true;
-        }
-    }
-    
-    // Add pending orders for creating/migrating (new orders not yet in chain)
-    QList<SrvDexOrderItem> combined;
-    for (const auto &pending : m_pendingOrdersRaw)
-    {
-        QString targetTab = pending.network;
-        bool showInActive = (targetTab == "active" || targetTab == "both");
-        
-        // Show creating orders in Active tab
-        // Also show migrating orders in Active tab as "creating"
-        if (showInActive && (pending.pendingStatus.startsWith("creating") || 
-                            pending.pendingStatus.startsWith("migrating")))
-        {
-            SrvDexOrderItem item = pending;
-            // For migrating, show as "creating" in Active tab
-            if (pending.pendingStatus.startsWith("migrating"))
-            {
-                item.pendingStatus = QString(pending.pendingStatus).replace("migrating", "creating");
-            }
-            combined.append(item);
-        }
-    }
-    combined.append(m_myOrdersRaw);
-    
-    applyFiltersToModel(combined, m_myOrdersModel);
+    applyFiltersToModel(buildMyOrdersCombined(), m_myOrdersModel);
     emit myOrdersUpdated();
 }
 
@@ -313,6 +263,78 @@ void SrvDexOrdersWorker::clearMigrationOrders()
 {
     m_migrationOrdersModel->clear();
     emit migrationOrdersUpdated();
+}
+
+QList<SrvDexOrderItem> SrvDexOrdersWorker::buildMyOrdersCombined() const
+{
+    // Build set of confirmed order hashes from fresh node data
+    QSet<QString> confirmedHashes;
+    for (const auto &order : m_myOrdersRaw)
+    {
+        confirmedHashes.insert(order.hash);
+    }
+
+    // Build map of pending statuses by orderHash (only for active tab)
+    // Skip isFromMempool entries that are already confirmed on-chain
+    QMap<QString, QString> pendingStatusByHash;
+    QMap<QString, QString> pendingQueueHashByHash;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        QString targetTab = pending.network;
+        bool showInActive = (targetTab == "active" || targetTab == "both");
+
+        if (!pending.hash.isEmpty() && showInActive)
+        {
+            // Don't overlay pending status on confirmed orders from mempool-discovered entries
+            if (pending.isFromMempool && confirmedHashes.contains(pending.hash))
+            {
+                continue;
+            }
+            pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
+            pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
+        }
+    }
+
+    // Copy myOrdersRaw with pending statuses applied
+    QList<SrvDexOrderItem> ordersWithPending = m_myOrdersRaw;
+    for (auto &order : ordersWithPending)
+    {
+        if (pendingStatusByHash.contains(order.hash))
+        {
+            order.pendingStatus = pendingStatusByHash.value(order.hash);
+            order.queueHash = pendingQueueHashByHash.value(order.hash);
+            order.isPending = true;
+        }
+    }
+
+    // Add pending orders for creating/migrating (new orders not yet in chain)
+    // Skip entries whose hash already appears in confirmed orders (order is on-chain)
+    QList<SrvDexOrderItem> combined;
+    for (const auto &pending : m_pendingOrdersRaw)
+    {
+        QString targetTab = pending.network;
+        bool showInActive = (targetTab == "active" || targetTab == "both");
+
+        if (showInActive && (pending.pendingStatus.startsWith("creating") ||
+                            pending.pendingStatus.startsWith("migrating")))
+        {
+            // Order already confirmed on-chain — don't add duplicate pending entry
+            if (confirmedHashes.contains(pending.hash))
+            {
+                continue;
+            }
+
+            SrvDexOrderItem item = pending;
+            if (pending.pendingStatus.startsWith("migrating"))
+            {
+                item.pendingStatus = QString(pending.pendingStatus).replace("migrating", "creating");
+            }
+            combined.append(item);
+        }
+    }
+    combined.append(ordersWithPending);
+
+    return combined;
 }
 
 void SrvDexOrdersWorker::applyFiltersToModel(const QList<SrvDexOrderItem> &source, SrvDexOrderModel *model)
@@ -415,7 +437,7 @@ void SrvDexOrdersWorker::setSideFilter(const QString &side)
         
         // Re-apply filters to all models
         applyFiltersToModel(m_allOrdersRaw, m_allOrdersModel);
-        applyFiltersToModel(m_myOrdersRaw, m_myOrdersModel);
+        applyFiltersToModel(buildMyOrdersCombined(), m_myOrdersModel);
         applyFiltersToModel(m_historyRaw, m_historyModel);
         
         emit sideFilterChanged();
@@ -905,11 +927,47 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
     
     for (const auto &pending : pendingOrders)
     {
+        // Skip pending orders whose tokens don't match the current pair
+        // (order created on pair A/B must not appear when viewing pair C/D)
+        if (!pending.tokenSell.isEmpty() && !pending.tokenBuy.isEmpty())
+        {
+            bool matchesPair =
+                (pending.tokenSell == m_currentBaseToken && pending.tokenBuy == m_currentQuoteToken) ||
+                (pending.tokenSell == m_currentQuoteToken && pending.tokenBuy == m_currentBaseToken);
+            if (!matchesPair)
+            {
+                continue;
+            }
+        }
+        
         SrvDexOrderItem item;
-        item.hash = pending.orderHash.isEmpty() ? pending.queueHash : pending.orderHash;
+        // Hash priority: orderHash (remove/migrate) > txHash (mempool) > queueHash (uniqueness fallback)
+        if (!pending.orderHash.isEmpty())
+        {
+            item.hash = pending.orderHash;
+        }
+        else if (!pending.txHash.isEmpty())
+        {
+            item.hash = pending.txHash;
+        }
+        else
+        {
+            item.hash = pending.queueHash;  // Ensures unique identity in model
+        }
         item.queueHash = pending.queueHash;
         item.pendingStatus = pending.status;
         item.isPending = true;
+        item.isFromMempool = pending.isFromMempool;
+        item.timestamp = pending.timestamp;
+        item.date = formatDate(pending.timestamp);
+        item.network = pending.targetTab;  // Store targetTab in network field
+
+        // For mempool-discovered orders (another device) we have no detailed data
+        if (pending.isFromMempool)
+        {
+            m_pendingOrdersRaw.append(item);
+            continue;
+        }
         
         // Derive side from tokenSell/tokenBuy vs current pair if not provided
         // ASK = selling base token, BID = selling quote token (buying base)
@@ -927,9 +985,19 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
         }
         item.side = side;
         
-        // Set base/quote tokens from current pair (most reliable source)
-        item.baseToken = m_currentBaseToken;
-        item.quoteToken = m_currentQuoteToken;
+        // Derive base/quote tokens from order's own tokenSell/tokenBuy
+        if (side == "ask")
+        {
+            // ASK = selling base → tokenSell is base, tokenBuy is quote
+            item.baseToken = pending.tokenSell;
+            item.quoteToken = pending.tokenBuy;
+        }
+        else
+        {
+            // BID = selling quote → tokenSell is quote, tokenBuy is base
+            item.baseToken = pending.tokenBuy;
+            item.quoteToken = pending.tokenSell;
+        }
         
         item.price = pending.rate;
         
@@ -989,9 +1057,6 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
                 item.amount = "";
             }
         }
-        item.timestamp = pending.timestamp;
-        item.date = formatDate(pending.timestamp);
-        item.network = pending.targetTab;  // Store targetTab in network field
         
         // Set pair from base/quote tokens
         if (!item.baseToken.isEmpty() && !item.quoteToken.isEmpty())
@@ -1004,67 +1069,11 @@ void SrvDexOrdersWorker::updatePendingOrders(const QList<PendingOrderInfo> &pend
     qDebug() << "[SrvDexOrdersWorker] updatePendingOrders: pending=" << m_pendingOrdersRaw.size()
              << "myOrdersRaw=" << m_myOrdersRaw.size();
     
-    // Build map of pending statuses by orderHash (for Active tab only)
-    QMap<QString, QString> pendingStatusByHash;
-    QMap<QString, QString> pendingQueueHashByHash;
-    for (const auto &pending : m_pendingOrdersRaw)
-    {
-        QString targetTab = pending.network;
-        bool showInActive = (targetTab == "active" || targetTab == "both");
-        
-        if (!pending.hash.isEmpty() && showInActive)
-        {
-            pendingStatusByHash.insert(pending.hash, pending.pendingStatus);
-            pendingQueueHashByHash.insert(pending.hash, pending.queueHash);
-        }
-    }
-    
-    // Create copy of myOrdersRaw with pending statuses applied
-    QList<SrvDexOrderItem> ordersWithPending = m_myOrdersRaw;
-    for (auto &order : ordersWithPending)
-    {
-        if (pendingStatusByHash.contains(order.hash))
-        {
-            order.pendingStatus = pendingStatusByHash.value(order.hash);
-            order.queueHash = pendingQueueHashByHash.value(order.hash);
-            order.isPending = true;
-        }
-        else
-        {
-            // Clear pending status for orders not in pending list
-            order.pendingStatus.clear();
-            order.queueHash.clear();
-            order.isPending = false;
-        }
-    }
-    
-    // Add pending orders for creating/migrating (new orders not yet in chain)
-    QList<SrvDexOrderItem> combined;
-    for (const auto &pending : m_pendingOrdersRaw)
-    {
-        QString targetTab = pending.network;
-        bool showInActive = (targetTab == "active" || targetTab == "both");
-        
-        // Show creating orders in Active tab
-        // Also show migrating orders in Active tab as "creating"
-        if (showInActive && (pending.pendingStatus.startsWith("creating") || 
-                            pending.pendingStatus.startsWith("migrating")))
-        {
-            SrvDexOrderItem item = pending;
-            // For migrating, show as "creating" in Active tab
-            if (pending.pendingStatus.startsWith("migrating"))
-            {
-                item.pendingStatus = QString(pending.pendingStatus).replace("migrating", "creating");
-            }
-            combined.append(item);
-        }
-    }
-    combined.append(ordersWithPending);
-    
-    m_myOrdersModel->updateModel(combined);
+    // Rebuild my orders model using shared helper (includes pending + applies side filter)
+    applyFiltersToModel(buildMyOrdersCombined(), m_myOrdersModel);
     emit myOrdersUpdated();
     
-    qDebug() << "[SrvDexOrdersWorker] Updated model with pending statuses, total:" << combined.size();
+    qDebug() << "[SrvDexOrdersWorker] Updated model with pending statuses";
     
     // Also update migration orders if we have any
     if (!m_migrationOrdersRaw.isEmpty())

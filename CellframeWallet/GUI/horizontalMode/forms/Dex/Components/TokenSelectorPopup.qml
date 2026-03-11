@@ -46,11 +46,10 @@ Item {
         radius: 12 * guiApp.scaleFactor
         color: currTheme.secondaryBackground
 
-        // Block clicks and wheel events from propagating to parent
+        // Block clicks from propagating to parent (wheel handled by ListView natively)
         MouseArea {
             anchors.fill: parent
             onClicked: {}
-            onWheel: function(wheel) { wheel.accepted = true }
         }
 
         ColumnLayout {
@@ -222,11 +221,6 @@ Item {
                 spacing: 2 * guiApp.scaleFactor
                 boundsBehavior: Flickable.StopAtBounds
 
-                // Block wheel events from propagating to parent
-                WheelHandler {
-                    onWheel: function(event) { event.accepted = true }
-                }
-
                 ScrollBar.vertical: CFScrollBar {
                     policy: tokenListView.contentHeight > tokenListView.height
                             ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
@@ -324,8 +318,8 @@ Item {
         }
         var colors = [
             currTheme.green,
-            currTheme.primaryPurple,
-            currTheme.blue,
+            currTheme.coral,
+            currTheme.crayola,
             currTheme.orange,
             currTheme.red
         ]

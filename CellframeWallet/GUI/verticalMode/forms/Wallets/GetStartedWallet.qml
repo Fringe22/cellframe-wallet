@@ -38,6 +38,7 @@ Page {
         }
 
         DapButton {
+            id: addWalletButton
             Layout.topMargin: 32 * guiApp.scaleFactor
             Layout.alignment: Qt.AlignHCenter
 
@@ -53,6 +54,31 @@ Page {
             onClicked: {
                 console.log("Get started clicked - vertical mode");
                 dapBottomPopup.show(pathForms + "/controls/DapWalletSettingsBottomScreen.qml");
+            }
+        }
+
+        // Hint text shown when the button is disabled
+        Text {
+            id: disabledHintText
+            Layout.topMargin: 12 * guiApp.scaleFactor
+            Layout.leftMargin: 27 * guiApp.scaleFactor
+            Layout.rightMargin: 27 * guiApp.scaleFactor
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+
+            visible: !addWalletButton.enabled
+            color: currTheme.gray
+            font: mainFont.dapFont.regular12
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: {
+                if (app.nodeMode === 1 && app.nodeURL === "") {
+                    return qsTr("To get started, enter the node address in Settings → General → Remote node address");
+                } else if (app.nodeMode === 0) {
+                    return qsTr("Waiting for local node connection...");
+                } else {
+                    return qsTr("Waiting for node connection...");
+                }
             }
         }
 

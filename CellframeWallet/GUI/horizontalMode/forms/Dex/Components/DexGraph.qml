@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import Qt.labs.platform as Platform
+import "qrc:/widgets"
 
 Item {
     id: root
@@ -305,11 +306,14 @@ Item {
                         font: mainFont.dapFont.semiBold14
                         color: "#C4C4C4"
                     }
-                    Text {
-                        text: mainChart.hasHoveredData
+                    DapBigText {
+                        Layout.preferredWidth: textElement.implicitWidth
+                        Layout.maximumWidth: 105 * pt
+                        Layout.preferredHeight: 20 * pt
+                        fullText: mainChart.hasHoveredData
                               ? mainChart.formatPrice(mainChart.hoveredOpen) : "---"
-                        font: mainFont.dapFont.semiBold14
-                        color: mainChart.hasHoveredData
+                        textFont: mainFont.dapFont.semiBold14
+                        textColor: mainChart.hasHoveredData
                                ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
                                : "#C4C4C4"
                     }
@@ -324,11 +328,14 @@ Item {
                         font: mainFont.dapFont.semiBold14
                         color: "#C4C4C4"
                     }
-                    Text {
-                        text: mainChart.hasHoveredData
+                    DapBigText {
+                        Layout.preferredWidth: textElement.implicitWidth
+                        Layout.maximumWidth: 105 * pt
+                        Layout.preferredHeight: 20 * pt
+                        fullText: mainChart.hasHoveredData
                               ? mainChart.formatPrice(mainChart.hoveredHigh) : "---"
-                        font: mainFont.dapFont.semiBold14
-                        color: mainChart.hasHoveredData
+                        textFont: mainFont.dapFont.semiBold14
+                        textColor: mainChart.hasHoveredData
                                ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
                                : "#C4C4C4"
                     }
@@ -343,11 +350,14 @@ Item {
                         font: mainFont.dapFont.semiBold14
                         color: "#C4C4C4"
                     }
-                    Text {
-                        text: mainChart.hasHoveredData
+                    DapBigText {
+                        Layout.preferredWidth: textElement.implicitWidth
+                        Layout.maximumWidth: 105 * pt
+                        Layout.preferredHeight: 20 * pt
+                        fullText: mainChart.hasHoveredData
                               ? mainChart.formatPrice(mainChart.hoveredLow) : "---"
-                        font: mainFont.dapFont.semiBold14
-                        color: mainChart.hasHoveredData
+                        textFont: mainFont.dapFont.semiBold14
+                        textColor: mainChart.hasHoveredData
                                ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
                                : "#C4C4C4"
                     }
@@ -362,11 +372,14 @@ Item {
                         font: mainFont.dapFont.semiBold14
                         color: "#C4C4C4"
                     }
-                    Text {
-                        text: mainChart.hasHoveredData
+                    DapBigText {
+                        Layout.preferredWidth: textElement.implicitWidth
+                        Layout.maximumWidth: 105 * pt
+                        Layout.preferredHeight: 20 * pt
+                        fullText: mainChart.hasHoveredData
                               ? mainChart.formatPrice(mainChart.hoveredClose) : "---"
-                        font: mainFont.dapFont.semiBold14
-                        color: mainChart.hasHoveredData
+                        textFont: mainFont.dapFont.semiBold14
+                        textColor: mainChart.hasHoveredData
                                ? (mainChart.hoveredIsGreen ? currTheme.green : currTheme.red)
                                : "#C4C4C4"
                     }

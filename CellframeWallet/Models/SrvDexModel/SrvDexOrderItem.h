@@ -36,6 +36,7 @@ struct SrvDexOrderItem : public DapGenericItem
     QString pendingStatus;  // Status for orders in transaction queue
     QString queueHash;      // Queue hash for tracking pending transactions
     bool isPending = false; // True if order is in pending state
+    bool isFromMempool = false; // True if discovered from mempool (another device), incomplete data
 
     static constexpr auto fields()
     {
@@ -62,7 +63,8 @@ struct SrvDexOrderItem : public DapGenericItem
             std::make_pair("filledPct", &SrvDexOrderItem::filledPct),
             std::make_pair("pendingStatus", &SrvDexOrderItem::pendingStatus),
             std::make_pair("queueHash", &SrvDexOrderItem::queueHash),
-            std::make_pair("isPending", &SrvDexOrderItem::isPending)
+            std::make_pair("isPending", &SrvDexOrderItem::isPending),
+            std::make_pair("isFromMempool", &SrvDexOrderItem::isFromMempool)
         );
     }
 

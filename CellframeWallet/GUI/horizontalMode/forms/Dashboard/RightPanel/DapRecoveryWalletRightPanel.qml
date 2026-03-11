@@ -24,7 +24,8 @@ DapRecoveryWalletRightPanelForm
 
         function onClipboardError()
         {
-            dapButtonNext.setEnableNext(false)
+            // Use the widget's method, not the button's (button doesn't have setEnableNext)
+            dapSeedPhraseWidget.setEnableNext(false)
 
             mainWindow.infoItem.showInfo(
                         220 * guiApp.scaleFactor,60 * guiApp.scaleFactor,
@@ -37,20 +38,26 @@ DapRecoveryWalletRightPanelForm
 
         function onFileError()
         {
-            dapButtonNext.setEnableNext(false)
+            // File mode error handling is done in Form file's Connections
+            // This handler is only for Words mode
+            if (logicWallet.walletRecoveryType === "Words")
+            {
+                dapSeedPhraseWidget.setEnableNext(false)
 
-            var result
-            if (!logicWallet.restoreWalletMode)
-                result = qsTr("File saving error.")
-            else
-                result = qsTr("File loading error.")
+                var result
+                if (!logicWallet.restoreWalletMode)
+                    result = qsTr("File saving error.")
+                else
+                    result = qsTr("File loading error.")
 
-            mainWindow.infoItem.showInfo(
-                        185 * guiApp.scaleFactor,0,
-                        mainWindow.width*0.5,
-                        8 * guiApp.scaleFactor,
-                        result,
-                        pathResources + pathTheme + "/icons/other/no_icon.png")
+                mainWindow.infoItem.showInfo(
+                            185 * guiApp.scaleFactor,0,
+                            mainWindow.width*0.5,
+                            8 * guiApp.scaleFactor,
+                            result,
+                            pathResources + pathTheme + "/icons/other/no_icon.png")
+            }
+            // File mode popup is shown in DapRecoveryWalletRightPanelForm.qml
         }
 
         function onSetFileName(fileName)
@@ -161,29 +168,13 @@ DapRecoveryWalletRightPanelForm
         walletModule.createWallet(argsRequest);
     }
 
-    dapButtonNext.onClicked:
-    {
-        if (logicWallet.restoreWalletMode) {
-            if (logicWallet.walletRecoveryType === "Words") {
-                walletHashManager.getHashForWords(walletInfo.password)
-            }
-            else {
-                walletHashManager.getHashForFile(walletInfo.password)
-            }
-            createWalletFunc()
-        }
-        else {
-            mainWindow.awareSeedPhrasePopup.show(warning1, warning2, createWalletFunc)
-        }
-    }
-
     dapButtonAction.onClicked:
     {
         if (logicWallet.walletRecoveryType === "Words")
         {
             if (!logicWallet.restoreWalletMode)
             {
-                dapButtonNext.setEnableNext(true)
+                dapSeedPhraseWidget.setEnableNext(true)
                 walletHashManager.copyWordsToClipboard()
 
                 mainWindow.infoItem.showInfo(
@@ -211,7 +202,7 @@ DapRecoveryWalletRightPanelForm
                         currentField.paste()
                     }
                 } else {
-                    dapButtonNext.setEnableNext(walletHashManager.pasteClipboardWords())
+                    dapSeedPhraseWidget.setEnableNext(walletHashManager.pasteClipboardWords())
                 }
             }
         }
@@ -230,38 +221,7 @@ DapRecoveryWalletRightPanelForm
         }
     }
 
-    FileDialog {
-        visible: false
-        id: saveFileDialog
-        title: qsTr("Save wallet recovery file...")
-        fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
-        defaultSuffix: "walletbackup"
-        onAccepted:
-        {
-            var path = saveFileDialog.file.toString();
-            dapButtonNext.setEnableNext(true)
-            walletHashManager.saveFile(path)
-        }
-    }
 
-
-    FileDialog {
-        visible: false
-        id: openFileDialog
-        title: qsTr("Open wallet recovery file...")
-        fileMode: FileDialog.OpenFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        nameFilters: [qsTr("Wallet recovery files (*.walletbackup)"), qsTr("All files (*)")]
-        // defaultSuffix: "walletbackup"
-        onAccepted:
-        {
-            var path = openFileDialog.file.toString();
-            dapButtonNext.setEnableNext(true)
-            walletHashManager.openFile(path, walletInfo.password)
-        }
-    }
 
     dapButtonClose.onClicked:
     {
