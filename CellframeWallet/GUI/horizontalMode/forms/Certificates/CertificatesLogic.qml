@@ -281,7 +281,7 @@ Item {
 
             models.certificateInfo.append({
                 key: metadataElement.key,
-                keyView: keyView ? keyView : metadataElement.key,
+                keyView: keyView ? keyView : (metadataElement.key || qsTr("Metadata")),
                 value: metadataElement.value,
                 isCopy: false
             })
